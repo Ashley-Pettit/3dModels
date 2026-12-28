@@ -14,9 +14,9 @@ export const play = (a, b) => [TOWER[0] + A[0] * a + N[0] * b, TOWER[1] + A[1] *
 export const BARK = [[-100.5, -205.4], [-94.8, -193], [-104.9, -186.6], [-113.2, -181.6], [-113.5, -180.2], [-121.6, -178.1], [-127.5, -181.1], [-116.8, -190], [-118.2, -191.9]];
 export const SWING = [[-100.4, -199.3], [-103.3, -197.6]], NET = [-116.5, -186.4], BASKET = [-121.2, -181.75], RIDE = [-97.6, -194.4], SPRING = [-112.8, -184];
 export const PODS = [[-109, -194.1], [-109.6, -193.6], [-110.1, -193], [-111.2, -189.8], [-111.8, -189.4], [-112.4, -189.2], [-112.9, -188.9]];
-export const BBQ = [-122.9, -175.3], TAP = [-119, -176.7], TABLES = [[-127.2, -168.2, .55], [-118.8, -171.7, .35], [-117.2, -166.6, .4]];
-export const SEATS = [[-95.5, -204.3, 1.9], [-121.6, -192.6, -1.35], [-116, -176.1, -.25]], BINS = [[-93, -200.7, -.57, 0xb23a35, 0xb23a35], [-122.5, -167.3, .4, 0xb23a35, 0xd9b429]];
-export const PINES = [[-112.2, -174.9, 13, 4.6], [-109.4, -170.6, 11, 5.4], [-110.6, -164.6, 11.5, 5.2], [-117.2, -162, 12.5, 5.8]];
+// (these were up to 8 m out till 28 December 2026: his photos from the path, the big cypress and the car park's end put them within half a metre. The pale table is the one you can see on the aerial)
+export const BBQ = [-123.4, -170.5], TAP = [-119.6, -174.7], TABLES = [[-134.5, -166.9, 1.17], [-115, -163.4, -1.43], [-129.5, -153.7, -.663]];
+export const SEATS = [[-95.5, -204.3, 1.9], [-121.6, -192.6, -1.35]], BINS = [[-93, -200.7, -.57, 0xb23a35, 0xb23a35], [-130.2, -164.3, -.488, 0xb23a35, 0xb23a35]];   // (and one beside the pebbly path: inverloch-rainbow-south.mjs)
 // ---- the two fitness stops: their middles, the way they run, half as long and half as deep as they are
 export const STOPS = [{ mid: [-38.4, -180.7], u: [.999, -.037], long: 3.1, deep: 2.1 }, { mid: [-213.4, -65.8], u: [.745, -.667], long: 2.7, deep: 2.6 }];
 export const stop = (i, p, q) => { const { mid, u } = STOPS[i]; return [mid[0] + u[0] * p - u[1] * q, mid[1] + u[1] * p + u[0] * q]; };
@@ -43,9 +43,9 @@ export function build(K) {
   const up = (p, h) => [p[0], h, p[1]], bar = (a, b, r, hex) => K.beam(a, b, r, hex), stick = (p, y0, y1, r, hex) => K.pole(p[0], p[1], y0, y1, r, hex);
 
   // ==== the ground: bark in its timber edge, and slabs
-  K.lay("bark", BARK); K.edge([...BARK, BARK[0]], .15, .13, TIMBER);
+  K.lay("bark", BARK); { const on = line(BARK[4], BARK[5]); K.edge([on.at(2.15), ...BARK.slice(5), ...BARK.slice(0, 5)], .15, .13, TIMBER); }   // (with a gap at the corner, where the pebbly path comes in)
   const slab = (x, z, turn, w, d) => { const c = Math.cos(turn), s = Math.sin(turn), p = (a, b) => [x + a * c - b * s, z + a * s + b * c]; K.lay(SLAB, [p(-w, -d), p(w, -d), p(w, d), p(-w, d)]); };
-  for (const [x, z, t] of SEATS) slab(x, z, t, 1.15, .7); for (const [x, z, t] of TABLES) slab(x, z, t, 1.5, 1.45); for (const [x, z, t] of BINS) slab(x, z, t, .9, .55); slab(...BBQ, 0, 2.1, 1.35); slab(...TAP, .3, .8, .7);
+  for (const [x, z, t] of SEATS) slab(x, z, t, 1.15, .7); for (const [x, z, t] of TABLES) slab(x, z, t, 1.5, 1.45); for (const [x, z, t] of BINS) slab(x, z, t, .9, .55); slab(...BBQ, -1.047, 2.1, 1.35); slab(...TAP, 1.187, .8, .7);
   // ==== the two towers and what hangs off them. Heights are over the bark at the tall one
   { const Y = ground(...TOWER), P = (a, b, h) => { const [x, z] = play(a, b); return [x, Y + h, z]; }, leg = (a, b, h, hex = PINK) => { const p = play(a, b); K.box(p, A, .1, h + .25, .1, Y - .25, hex); K.box(p, A, .115, .05, .115, Y + h, ROOF); }, deck = (a, b, w, d, h) => K.box(play(a, b), A, w, .09, d, Y + h - .09, BLACK), S = .55;
     const lid = (a, b, he, hr) => { const r = S + .17, e = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([p, q]) => P(a + p, b + q, he)), t = [[-.14, -.14], [.14, -.14], [.14, .14], [-.14, .14]].map(([p, q]) => P(a + p, b + q, hr)), low = e.map(p => [p[0], p[1] - .13, p[2]]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; K.quad(solid, e[i], e[j], t[j], t[i], rgb(ROOF, i % 2 ? .84 : 1)); K.quad(solid, low[i], low[j], e[j], e[i], rgb(ROOF, 1.1)); } K.quad(solid, ...t, rgb(ROOF, 1.15)); for (const f of [[0, 1, 2], [0, 2, 3]]) K.roofed(...f.map(i => low[i]), 0x24407f); };
@@ -83,16 +83,11 @@ export function build(K) {
     const c = 3, yb = .52, R = 12; for (let i = 0; i < R; i++) { const a = i / R * 6.283, b = (i + 1) / R * 6.283, p = S(c + Math.cos(a) * .55, yb, Math.sin(a) * .55), q = S(c + Math.cos(b) * .55, yb, Math.sin(b) * .55); K.beam(p, q, .055, BLACK); if (i % 3 === 0) { bar(p, S(c, 2.6), .012, 0x55595a); bar(p, S(c - Math.cos(a) * .55, yb - .06, -Math.sin(a) * .55), .01, 0x4a4d4e); } } bar(S(c, 2.6), S(c, 3.55), .02, 0x8b9091); K.post(...BASKET, .16); }
 
   // ==== the barbecue, the drinking fountain, seats, tables and bins
-  { const [x, z] = BBQ, g = ground(x, z), F = K.on([x - 1.2, z - .52], [x + 1.2, z - .52], g); K.box(BBQ, [1, 0], 2.4, .88, 1.04, g - .05, 0x79858d); K.box(BBQ, [1, 0], 2.5, .06, 1.14, g + .83, 0xa9b0b2); for (const s of [-.6, .6]) K.box([x + s, z], [1, 0], .8, .04, .6, g + .89, 0xc3c7c7); K.wallIn([[x - 1.25, z - .57], [x + 1.25, z - .57], [x + 1.25, z + .57], [x - 1.25, z + .57]]);
-    const B = K.on([x + 1.2, z - .52], [x - 1.2, z - .52], g); B.flat(0x9aa2a4, .18, .85, .12, .62, .02); B.flat(0xc9ccc8, .32, .72, .3, .5, .035); }
-  { const g = ground(...TAP), u = [.955, .295]; K.box(TAP, u, .3, 1.35, .16, g - .05, 0xb9bfc0); const F = K.on([TAP[0] - u[0] * .15 + .02, TAP[1] - u[1] * .15], [TAP[0] + u[0] * .15, TAP[1] + u[1] * .15], g); F.flat(0x2f6fb4, .03, .27, .3, .62, .1); F.flat(0x27425c, .03, .27, .9, 1.24, .1); K.box([TAP[0] - u[0] * .3, TAP[1] - u[1] * .3], u, .34, .06, .3, g + .82, STEEL); K.post(...TAP, .2); }
+  { const [x, z] = BBQ, g = ground(x, z), u = [.5, -.866], q = (a, b) => [x + u[0] * a - u[1] * b, z + u[1] * a + u[0] * b], F = K.on(q(-1.2, -.52), q(1.2, -.52), g); K.box(BBQ, u, 2.4, .88, 1.04, g - .05, 0x79858d); K.box(BBQ, u, 2.5, .06, 1.14, g + .83, 0xa9b0b2); for (const s of [-.6, .6]) K.box(q(s, 0), u, .8, .04, .6, g + .89, 0xc3c7c7); K.wallIn([q(-1.25, -.57), q(1.25, -.57), q(1.25, .57), q(-1.25, .57)]);
+    const B = K.on(q(1.2, -.52), q(-1.2, -.52), g); B.flat(0x9aa2a4, .18, .85, .12, .62, .02); B.flat(0xc9ccc8, .32, .72, .3, .5, .035); }
+  { const g = ground(...TAP), u = [-.375, -.927]; K.box(TAP, u, .3, 1.35, .16, g - .05, 0xb9bfc0); const F = K.on([TAP[0] - u[0] * .15 + .02, TAP[1] - u[1] * .15], [TAP[0] + u[0] * .15, TAP[1] + u[1] * .15], g); F.flat(0x2f6fb4, .03, .27, .3, .62, .1); F.flat(0x27425c, .03, .27, .9, 1.24, .1); K.box([TAP[0] - u[0] * .3, TAP[1] - u[1] * .3], u, .34, .06, .3, g + .82, STEEL); K.post(...TAP, .2); }
   for (const [x, z, t] of SEATS) K.seat(x, z, t, { hex: 0xb79a6d, l: 1.7, leg: 0x2f3634 }); TABLES.forEach(([x, z, t], i) => K.picnic(x, z, t, i ? 0x4e4238 : 0x9c8a78, 1.95));  // (one more stood out east on the bark till Rod said, 27 December 2026)
   for (const [x, z, t, l, m] of BINS) { const u = [Math.cos(t), Math.sin(t)]; K.wheelie(x - u[0] * .42, z - u[1] * .42, t, l, 0x2b4034); K.wheelie(x + u[0] * .42, z + u[1] * .42, t, m, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .75); }
-
-  // ==== trees: the cypresses towards the beach, scrub and rocks across the path
-  for (const [x, z, h, r] of PINES) K.tree(x, z, h, r, { trunks: 3, bark: 0x54483f, leaf: [0x2b3c29, 0x34472f, 0x263523], r: .45, from: .34, clumps: small ? 8 : 12, fat: 1.2 });
-  for (let i = 0; i < (small ? 8 : 14); i++) { const t = i / (small ? 7 : 13), x = -95.4 + Math.sin(i * 2.3) * 1.3 + t * 1.6, z = -181.5 + t * 13.5, g = ground(x, z), h = 1.2 + (i * .618 % 1) * 1.1; K.leaves(x + 4.4, g + h * .7, z + 1.8, 1.7, h, [0x4c5e37, 0x596b41, 0x415231][i % 3], { rough: .22, sprays: small ? 0 : 3 }); }
-  for (const [x, z, r] of [[-101.6, -176.4, .55], [-101.2, -174.9, .42], [-101.4, -170.2, .3]]) { const g = ground(x, z); K.lump(x, g + r * .4, z, r * 1.2, r * .8, r, 0xb4b5b1); K.post(x, z, r); }
 
   // ==== the Glade: the top of the steps
   { const [a, b] = STEPS.sign, g = Math.max(ground(...a), ground(...b)), F = K.on(a, b, g), R = K.on(b, a, g); for (const p of [a, b]) { K.box(p, F.u, .07, 2.35, .07, ground(...p) - .15, 0x7d868a); K.post(...p, .07); } F.box(.04, F.L - .04, -.02, .02, .75, 2.12, 0xc3c7c5); F.pic("glade", .05, F.L - .05, .76, 2.11, .035); R.flat(0xb9bebd, .05, F.L - .05, .76, 2.11, .035); }
@@ -105,6 +100,6 @@ export function build(K) {
     if (!i) { sign(-1.9, -2.75, -.8, "heart"); let y = plank(-1, -.9, .43, -.9, .46, .46); post(-.8, -.9, .39, y); post(.5, -.9, .62, y); y = plank(.57, -.9, 1.4, -.9, .3, .3); post(1.3, -.9, .23, y); y = plank(0, 1.35, 2.85, 1.35, .6, .82, .16); post(.2, 1.35, .54, y); post(2.6, 1.35, .73, y); post(-.9, 1.3, .55); post(-1.5, 1.45, .42); const o = stop(0, -.3, .5); K.box(o, s.u, .16, 1.85, .16, ground(...o) - .1, 0x4e6b80); for (const h of [.75, 1.1]) bar(S(-.72, .5, h), S(.12, .5, h), .02, 0xb9bdbd); K.post(...o, .15); K.wallIn([stop(0, -1, -1.07), stop(0, 1.4, -1.07), stop(0, 1.4, -.73), stop(0, -1, -.73)]); }
     else { sign(-.45, .45, 2.15, "series"); for (const [p, q] of [[-1.7, .3], [1.75, -.7]]) { const y = plank(p, q - .75, p, q + .8, .38, .38), E = d => { const [x, z] = stop(1, p + d, q - .85); return [x, y + .56, z]; }; post(p, q + .65, .31, y); for (const d of [-.32, .32]) post(p + d, q - .85, .62, y); bar(E(-.32), E(.32), .02, 0xb9bdbd); K.wallIn([stop(1, p - .4, q - .95), stop(1, p + .4, q - .95), stop(1, p + .4, q + .82), stop(1, p - .4, q + .82)]); } { const y = plank(-1.45, -1.95, 1.55, -1.95, .74, 1.27, .16); for (const [p, h] of [[-1.3, .69], [.1, .94], [1.4, 1.17]]) post(p, -1.95, h, y); } for (let j = 0; j < 5; j++) { const o = stop(1, 3.35, -2.6 + j * 1.35); K.box(o, s.u, .16, 1.1, .16, ground(...o) - .15, 0x857a6a); K.post(...o, .12); } for (let j = 0; j < 7; j++) { const o = stop(1, 2.6 - j * .9, -3.9 - (j % 2) * .7); K.bush(...o, 1, 1.25, [0x6b7a50, 0x5c6b45][j % 2], 3); } } });
   // (all the places draw on one run of random numbers, so what's drawn here moves every tree after it. With this many more, no two bunches of leaves land in the same spot, on a computer or a phone. If the
-  // whole list's test finds one after a change here, try another number)
-  for (let i = 0; i < 502; i++) K.rnd();
+  // whole list's test finds one after a change here, try another number. It was 502 till 28 December 2026: the rest is what the made-up cypresses and scrub here drew, so nothing after them moved when they came out)
+  for (let i = 0; i < (small ? 1450 : 2611); i++) K.rnd();
 }

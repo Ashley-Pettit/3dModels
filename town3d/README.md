@@ -9465,3 +9465,23 @@ Rod took eight photos there on 28 December ("Update the model using the attached
 **Left out:** the phone number on the light pole, small print on the signs and lids, and everybody's cars.
 **Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it). The made-up houses along the street north of the bush, where the aerial has
 more bush.
+
+## Inverloch: Rainbow Park's south end, the gravel to The Glade and the shared path (28 December 2026)
+
+From 15 of Rod's photos of 27 December, off his own walk through it. The town had the map's two straight paths with a corner in them, two made-up cypresses, three rocks and a lawn.
+
+- **`inverloch-rainbow-south.mjs`** (`rainbowSouth` on Rod's list, last, so nothing after it moves): the concrete path round the foot of the fluted cypress and on past the information shelter, the pebbly path to the
+  playground, the gravel to The Glade, the way off it to the timber stairs, the narrow sandy one along the bush, the dark track down to the car park with its gate, posts and signs, four old cypresses' trunks, the bed of bark
+  with its boulders and brick edge, the two hoops and the two seats.
+- **How it was measured:** 25 things in 12 photos were solved together, with where he stood for each, to about 10 pixels in 1,600. The shelter's roof, which is on the aerial, says where the lot sits. The edges of the paths come from
+  the same photos put down on the land, and the shared path's off the aerial, where you can see it past the trees.
+- **The map's paths come up** (`clearings` with `roads`), and `townGlade`'s joints (`concrete`, in `app.html`) no longer run through the park. People walk the real ones (`ROUND_IT` in `tools/walkers/own_paths.py`).
+- **Moved in `inverloch-rainbow-park.mjs`:** the barbecue, the tap, the three tables and one lot of bins, by up to 8 m. Its made-up cypresses, scrub and rocks are out. It draws on the places' one run of random numbers, so
+  its last line burns what those used: nothing later moves.
+- **The gravel's end at the Soundshell** ran under its roof and through the ramp. It's off the aerial now, and stops at the ramp's foot.
+- **The information shelter:** a sandy gravel floor inside a timber edge, where it had a slab, and the shared path's sign half a metre over, beside the path and not on it.
+
+About 9,300 triangles, 6,800 on a phone. Test: `tools/test-inverloch-rainbow-south.mjs`.
+
+**Guesses:** which way the limbs go round the back, how high the tallest trees are (the photos cut them off), the trees at the back of the bed (the aerial alone), and what the two signs at the car park say, which Rod only had
+side on. **Left out:** the grass's dry patches but for a few by the track, and the leaf litter.
