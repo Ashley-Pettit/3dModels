@@ -403,6 +403,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   counts, how the walk goes, how a thumb ends it, or how far the view turns has changed, and no listener, timer, fetch or page change is new. **Not confirmed on his iPhone yet: if a stick drops only after a tap to walk, take this out first.**
 - **29 December 2026: Inverloch on a computer never builds a second town** (`single` and `inModel` in `townModelPair`, `tools/town/inverloch_high_in_place.py`). On a phone nothing's different in play: it already went between Low and Medium in place, at 3 ms of a frame, and still does. The model's file is new, and each tab's crash note is its own. No
   listener, timer or fetch while you play. If a stick drops in Inverloch and not in Moorooka, this isn't the first to look at.
+- **29 December 2026: the view doesn't hop, by itself** (all three towns: `bsGlide`, `bsFeet` and `bsSettle` in `app.html`). Only where the view and your own figure are drawn: the half metre you're helped along a fence glides, zoomed out goes by your eyes' smoothed height, and a car's view goes back behind it gently. What moves you, what stops you, and
+  the sticks' code are untouched, and no listener, timer, fetch or page change is new. **Not confirmed on his iPhone yet.** It can't let go of a stick, but if walking feels loose or behind your thumb, take out `bsGlide` first.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
