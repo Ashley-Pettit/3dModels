@@ -1,0 +1,23 @@
+name: Is the Apple key saved yet (lab)
+
+# Says yes or no, and never what it is. Lab branch only: never merged.
+on:
+  push:
+    branches: ["claude/ios-archive-lab"]
+
+permissions:
+  contents: read
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ]; then echo "KEYSTATE not saved yet"
+          elif python3 app-ios/apple_key.py | openssl pkey -noout 2>/dev/null; then echo "KEYSTATE saved and whole"
+          else echo "KEYSTATE saved but not whole"; fi
