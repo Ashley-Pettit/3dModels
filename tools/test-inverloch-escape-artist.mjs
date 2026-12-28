@@ -2,14 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { doubled, RULES, RUNWAYS, HOMES, runwayFor, SEEN, botName, isBot, throwDice, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
+import { doubled, RULES, RUNWAYS, HOMES, runwayFor, SEEN, botName, isBot, throwDice, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, LEVELS, levelOf, standings, streak } from "../town3d/escape-artist.mjs";
 import * as MOTO from "../town3d/motorbikes.mjs";
 import { KINDS as UNITS } from "../town3d/service-vehicles.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), near = (a, b, e = 0.02) => assert.ok(Math.abs(a - b) <= e, `${a} is about ${b}`);
 const at = (k, x, z = 0, h = 0, y = 0) => ({ k, x, y, z, h });
 
-test("the rules Ash asked for", () => { assert.equal(RULES.secs, 600); assert.deepEqual(RULES.double, [420, 540]); assert.equal(RULES.high, 200); assert.equal(RULES.stun, 3); assert.equal(RULES.grace, 5); assert.equal(RULES.rush, 8); assert.equal(RULES.twice, 2); assert.equal(RULES.top, 0.95); assert.equal(RULES.last, 60); assert.equal(RULES.reach, 1); assert.equal(RULES.steps, 8); assert.equal(RULES.step, 0.05); assert.equal(RULES.free, 30); assert.equal(RULES.each, 5); });
+test("the rules Ash asked for", () => { assert.equal(RULES.secs, 600); assert.deepEqual(RULES.double, [420, 540]); assert.equal(RULES.high, 200); assert.equal(RULES.stun, 3); assert.equal(RULES.grace, 5); assert.equal(RULES.rush, 6); assert.equal(RULES.twice, 2.5); assert.equal(RULES.top, 0.95); assert.equal(RULES.last, 60); assert.equal(RULES.reach, 1); assert.equal(RULES.steps, 8); assert.equal(RULES.step, 0.05); assert.equal(RULES.free, 30); assert.equal(RULES.each, 5); });
 // what everyone's times come to: the whole game, or as far as it got, less the first one's opening seconds with it (up to 30), which don't count
 const adds = (g, e = 1e-6) => near(g.table().reduce((n, r) => n + r.secs, 0), g.end - Math.min(RULES.free, g.chain[1]?.t ?? g.end), e);
 
@@ -188,14 +188,16 @@ test("a new escape artist's gold for five seconds and can't be caught, and it's 
   // (a third player stood right on them the whole time gets them as it wears off, and not before)
   const { G } = play({ ids: ["a", "b", "c"], move: (q, s) => at("walk", { a: 0, b: Math.max(1.2, 22 - s), c: s > 15 ? 1.6 : 60 }[q]), until: 40 }); for (let i = 2; i < G.a.chain.length; i++) assert.ok(G.a.chain[i].t - G.a.chain[i - 1].t >= 5); assert.ok(G.a.chain.length > 2); });
 
-test("speeds: twice as quick for eight seconds, 5% off the top after that and nothing off the pull, and quicker the further behind", () => { const C = chainOf([{ n: 1, by: "b", from: "a", t: 50 }], "a"), R = (a, b, c = 0) => [["a", a], ["b", b], ["c", c]].map(([id, pts]) => ({ id, pts })).sort((p, q) => q.pts - p.pts), V = (id, t, r) => { const v = speeds(id, C, t, r); return [v.top, v.pull].map(n => Math.round(n * 1000) / 1000); };
-  assert.deepEqual(V("b", 55, R(4, 4, 4)), [2, 2]); assert.deepEqual(V("b", 58, R(4, 4, 4)), [0.95, 1]); assert.deepEqual(V("a", 55, R(4, 4, 4)), [1, 1]); const s = speeds("a", chainOf([], "a"), 5, R(0, 0)); near(s.top, 0.95); assert.equal(s.pull, 1);  // (the first one has their head start, not the rush)
+test("speeds: two and a half times as quick for six seconds, 5% off the top after that and nothing off the pull, and quicker the further behind", () => { const C = chainOf([{ n: 1, by: "b", from: "a", t: 50 }], "a"), R = (a, b, c = 0) => [["a", a], ["b", b], ["c", c]].map(([id, pts]) => ({ id, pts })).sort((p, q) => q.pts - p.pts), V = (id, t, r) => { const v = speeds(id, C, t, r); return [v.top, v.pull].map(n => Math.round(n * 1000) / 1000); };
+  assert.deepEqual(V("b", 55, R(4, 4, 4)), [2.5, 2.5]); assert.deepEqual(V("b", 55.99, R(4, 4, 4)), [2.5, 2.5]); assert.deepEqual(V("b", 56, R(4, 4, 4)), [0.95, 1]); assert.deepEqual(V("a", 55, R(4, 4, 4)), [1, 1]); const s = speeds("a", chainOf([], "a"), 5, R(0, 0)); near(s.top, 0.95); assert.equal(s.pull, 1);  // (the first one has their head start, not the rush)
   assert.deepEqual(V("a", 70, R(3, 8)), [1.25, 1.25]); assert.deepEqual(V("a", 70, R(7, 8)), [1.05, 1.05]); assert.deepEqual(V("a", 70, R(8, 8)), [1, 1]);  assert.deepEqual(V("a", 70, R(0, 40)), [1.5, 1.5]);
   // (and whoever's in front is slower: 1% for each point they're ahead of the next one, 10% at most, a bot as well, and on top of how much slower the escape artist is)
-  assert.deepEqual(V("a", 70, R(9, 8)), [0.99, 0.99]); assert.deepEqual(V("a", 70, R(13, 8)), [0.95, 0.95]); assert.deepEqual(V("a", 70, R(90, 8)), [0.9, 0.9]); assert.deepEqual(V("b", 58, R(4, 9)), [0.903, 0.95]); assert.deepEqual(V("b", 55, R(4, 9)), [1.9, 1.9]);
+  assert.deepEqual(V("a", 70, R(9, 8)), [0.99, 0.99]); assert.deepEqual(V("a", 70, R(13, 8)), [0.95, 0.95]); assert.deepEqual(V("a", 70, R(90, 8)), [0.9, 0.9]); assert.deepEqual(V("b", 58, R(4, 9)), [0.897, 0.95]); assert.deepEqual(V("b", 55, R(4, 9)), [2.375, 2.375]);
   { const L = [{ id: "a*1", pts: 20 }, { id: "b", pts: 17 }]; near(speeds("a*1", chainOf([], "b"), 70, L).top, 0.97, 1e-9); }
   // (a bot's help is less than half that: they were being slowed down in the same breath)
   { const L = [{ id: "b", pts: 40 }, { id: "a*1", pts: 35 }], v = p => Math.round(speeds("a*1", chainOf([], "b"), 70, [L[0], { id: "a*1", pts: p }]).top * 1000) / 1000; assert.equal(v(35), 1.1); assert.equal(v(0), 1.2); }
+  // (and none at all for a medium or an easy one, or it'd have its handicap back within a few points. Still slower in front, and still quick for its first six seconds)
+  { const L = [{ id: "b", pts: 40 }, { id: "a*1", pts: 0 }], v = (hc, C = chainOf([], "b"), rows = L, t = 70) => speeds("a*1", C, t, rows, hc).top; assert.equal(v(0), 1.2); assert.equal(v(1), 1); assert.equal(v(2), 1); near(v(2, undefined, [{ id: "a*1", pts: 20 }, { id: "b", pts: 17 }]), 0.97, 1e-9); assert.equal(v(2, chainOf([{ n: 1, by: "a*1", from: "b", t: 68 }], "b")), 2.5); assert.equal(speeds("b", chainOf([], "a*1"), 70, [{ id: "a*1", pts: 40 }, { id: "b", pts: 0 }], 3).top, 1.5, "a person's handicap is their own business"); }
   // (it's quiet: nothing on the screen mentions it)
   assert.ok(!/say\([^\n]*(catch.?up|bonus|behind the leader)/i.test(src)); for (const want of ["* (C.tagPull || 1) *", "tagV = (C.tagTop || 1) / (C.tagPull || 1)", "C.tagGo = (top = 1, pull = top) =>"]) assert.ok(app.includes(want), want); assert.ok(src.includes("pacing(g.it() === me() && T.car?.in ? wing(T.car.pose?.()?.k, v.top) : v.top, v.pull)")); assert.ok(src.includes("G.hk = k; pacing(1, 1);")); });
 
@@ -223,7 +225,7 @@ test("rolls and gloats get to every phone, late or lost words and all, and every
   run(130); assert.equal(G.a.move("gloat"), true); assert.equal(G.a.move("roll"), false); run(133); at2.c.x = 0.9; run(137); for (const id of ids) { assert.equal(G[id].it(), "c", id); assert.equal(G[id].gloats[0].won, -2, id); assert.deepEqual(G[id].table(), G.a.table()); } });
 
 test("the escape artist slows down the longer they're free, 1.5% every five seconds, and starts again once caught", () => { const R = [{ id: "a", pts: 0 }, { id: "b", pts: 0 }], V = (t, C = chainOf([], "a")) => Math.round(speeds("a", C, t, R).top * 1000) / 1000; assert.equal(V(0), 0.95); assert.equal(V(5), 0.935); assert.equal(V(50), 0.8); assert.equal(V(115), 0.605); assert.equal(V(280), 0.6); assert.equal(speeds("a", chainOf([], "a"), 50, R).pull, 1);
-  const C = chainOf([{ n: 1, by: "b", from: "a", t: 60 }, { n: 2, by: "a", from: "b", t: 80 }], "a"); assert.equal(V(85, C), 2); assert.equal(V(88, C), 0.95); assert.equal(V(98, C), 0.92); });
+  const C = chainOf([{ n: 1, by: "b", from: "a", t: 60 }, { n: 2, by: "a", from: "b", t: 80 }], "a"); assert.equal(V(85, C), 2.5); assert.equal(V(86, C), 0.95); assert.equal(V(98, C), 0.914); });
 
 test("four to a game, with bots making it up and more if you want them", () => { assert.equal(RULES.fill, 4); assert.ok(src.includes("lobby.want - 1 - lobby.in.size")); assert.ok(STATION.bays.length >= 8); assert.ok(statSync(new URL("../town3d/voice/radio/gloat.mp3", import.meta.url)).size < 32000);
   assert.ok(src.includes("WTF! He dodged us!")); for (const want of ["C.tagRoll = side =>", "C.sawRoll = (id, side) =>", "const dg = T.car?.dodgePose?.(id);"]) assert.ok(app.includes(want), want); assert.ok(src.includes('if (e.pointerType !== "mouse") doMove(k); }, { passive: true });')); });
@@ -284,3 +286,7 @@ test("only someone who asks is let in, or anyone in the game says is in it. Left
 
 test("who the escape artist is: said on the card, first in the points, a pink light over them, and theirs the one pink name", () => { for (const want of ["`Escape artist: ${nameOf(A)}`", "content: attr(data-ea)", "is the escape artist!`", "mark.setMatrix(1, [w, 0, 0, 0, 0, HALO,", "T.peers?.star?.(mine ? null : A);", "T.peers?.star?.(null);"]) assert.ok(src.includes(want), want);
   for (const want of ["P.star = id =>", ".bs-peer.bs-player.bs-star {", "const quiet = starId ? id !== starId :"]) assert.ok(app.includes(want), want); assert.ok(!/started without you|game on already, with/.test(src), "nobody's told to wait"); });
+
+test("easy, medium and hard bots: 10% slower, 5% slower and as they were, and one, three and five dodges in ten", () => { assert.deepEqual(LEVELS, [["Hard", 0.5], ["Medium", 0.3], ["Easy", 0.1]]); assert.deepEqual([0, 1, 2, 5, undefined].map(v => levelOf(v)[0]), ["Hard", "Medium", "Easy", "Easy", "Hard"]);
+  for (const [hc, want] of [[0, 0.5], [1, 0.3], [2, 0.1]]) { let r = 4321 + hc; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; let yes = 0; for (let i = 0; i < 4000; i++) yes += throwDice(null, 5, 7, levelOf(hc)[1], rnd) === true; assert.ok(Math.abs(yes / 4000 - want) < 0.03, `${LEVELS[hc][0]}: ${yes / 40}%`); }
+  assert.ok(src.includes("throwDice(o.dice, d, close, levelOf(o.hc)[1])")); assert.ok(src.includes("speeds(id, q.chain, s, g.rows || [], o.hc)")); assert.ok(src.includes("k = 1 - RULES.step * hc, o = { id, hc,")); assert.ok(src.includes("if (isBot(id)) r.append(level(id)); else r.append(less, n, more);")); });
