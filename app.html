@@ -14124,6 +14124,11 @@ const handle = async (m, post) => {
         if (!dead && BS.town === T && next === mm) T.fitWestJetty(mm);
         return value;
       });
+      // The town moves whatever the computer asks for. Each of the three models stops everything of its own where the browser says "reduce motion": Windows' Animation effects switched off, a remote desktop,
+      // an iPhone's Reduce Motion. So Inverloch's 300 people stood frozen as they'd first been put, before the footpaths go down: up to 36 cm in the paving, and one inside a parked car. The water, the boats and the
+      // gulls stopped too, and so did the sharpness, which is what keeps a slow computer smooth. Ash, 28 December 2026, with pictures: "dude stuck in footpath", "another dude stuck", "stuck in car", "people stuck".
+      // It's a town to walk round in, not a page with decorations, and its cars and everyone you play with never stopped. The page's own animations still do as they're asked
+      mm.ready.then(() => mm.setAnimating?.(true), () => {});
       mm.t0 = t0; return mm; };
     // a handle Inverloch's town centre moves things with: always the one in the model that's showing
     const handle = real => { const H = { real, calls: new Map() };
@@ -21201,6 +21206,7 @@ const handle = async (m, post) => {
       for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      if (inv) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || invFewer(x, z); }  // (and three in ten of the rest, all over town)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -27312,6 +27318,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Nobody's stuck in the footpath", "If your computer asks for less motion (on Windows, Animation effects switched off), the town used to take that as stop everybody: they stood frozen where they were first put, up to 36 cm down in the footpath, and two were inside parked cars. The man at this window was one. They all walk now, whatever it's set to, and the water, boats and gulls move too", -36.7, -459.1, 0.67, -0.1],
+    ["Fewer people around town", "About 30% fewer, all over: on the footpaths, in the parks and on the beach. This is the main street", -164.1, -357.8, -0.127, -0.05],
     ["Williams Street's front doors", "Press this one to claim the townhouse, from 2 m or closer. Most of the new front doors along here did nothing before. The gaps between The Reefs' garages, where you could see through to the grass, are closed up too", 6.815, -508.115, -0.035, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
@@ -28061,6 +28069,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The town moves, whatever your computer's set to", "If your computer asks for less motion (on Windows, Animation effects switched off), a flood was just there all at once. It rises now, as it does for everyone else: Layers, then Flood", 5754.2, -13194.7, 0.292, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
     ["The race, the T-rex and the golden rides, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show extras off and they go, straight away, with this hotrod. Nobody's asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", 5789.2, -13196.9, 0.489, -0.08],
@@ -28178,6 +28187,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The town moves, whatever your computer's set to", "If your computer asks for less motion (on Windows, Animation effects switched off), nobody was out walking here and the water stood still. They're all out and about now, as they are for everyone else", -168.7, -278.9, 0.265, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
     ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
     ["Bins, tables and poles don't stop you", "Walk or drive straight through this picnic table, and the bins by it. Every small thing is the same now: bins, tables, seats, bollards, signs and poles. The trees still stop you, and so do fences, walls and other cars", -1101.5, 911.5, 2.012, -0.12],
@@ -69941,10 +69951,14 @@ float anNoise(vec2 p) {
     ]);
   }
 
+  // Three in ten of Inverloch's own people are left out, the same ones for everybody, picked by where they stand so they go evenly from the streets, the parks and the beach (Ash, 28 December 2026: "decrease the
+  // amount of people around town by about 30%"). The ones who walk near you, below, are down to match: 7 on a computer, 4 on a phone
+  // (fround: the model asks with the numbers it worked out, and again as they walk with the ones it kept, which are shorter)
+  const invFewer = (x, z) => { const n = Math.sin(Math.fround(x) * 12.9898 + Math.fround(z) * 78.233) * 43758.5453; return n - Math.floor(n) < 0.3; };
   function townWalkers(T, m, cfg) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), LIMB = new THREE.Matrix4(), W2 = new THREE.Matrix4();
-    const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, K = matchMedia("(pointer: coarse)").matches ? 6 : 10;
+    const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, few = matchMedia("(pointer: coarse)").matches, K = cfg.place === "inv" ? few ? 4 : 7 : few ? 6 : 10;
     // (where they walk: round Moorooka's shops; since 12 December 2026 Inverloch's town centre and Logan Central, round the council and
     // along Wembley Road too. Ash: walkers in Inverloch and Logan)
     const ZS = { moo: [[-180, -400, 380], [-700, -450, 330], [-470, -760, 220]], logan: [[5850, -13330, 450]] };
@@ -69979,6 +69993,7 @@ float anNoise(vec2 p) {
       // from the school and beside the BP while nobody used the paths past them. In the streets with no footpath they're still on the verge
       const folk = [], HOME = 60; let looks = 0, lookAt = 0;
       globalThis.anPeople = (i, x, z, dt, sp) => { const now = performance.now(); let w = folk[i]; if (w === null) return null;
+        if (w === 0 || w === undefined && globalThis.anNoPeople?.(x, z)) { folk[i] = 0; return STILL; }  // (left out: nobody to walk)
         if (!w) { if (now !== lookAt) { if (now - lookAt > 20) looks = 0; lookAt = now; } if (++looks > 4) return STILL;  // (a few at a time: finding their footpath takes a look at all of them)
           let best = null, far = 30; for (const W of ways) { const P = W.pts, A = W.at, k = (A.length >> 1) * 2; if (Math.hypot(P[k] - x, P[k + 1] - z) > W.length + far) continue;
             for (let j = 1; j < A.length; j++) { const ax = P[j * 2 - 2], az = P[j * 2 - 1], dx = P[j * 2] - ax, dz = P[j * 2 + 1] - az, t = bsClamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < far) { far = d; best = { walk: W, s: A[j - 1] + (A[j] - A[j - 1]) * t, dir: i % 2 ? 1 : -1 }; } } }
