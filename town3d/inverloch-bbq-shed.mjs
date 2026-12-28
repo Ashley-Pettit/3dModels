@@ -6,6 +6,7 @@
 import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=12";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
 import { trees } from "./inverloch-trees.mjs?v=1";
+import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=1";
 
 // ---- the shed's own measure: u metres along it from its middle to the north-east, v metres across it to the south-east (the open side, towards the playground)
 const C = [-114.26, -216.27], U = [.8341, -.5515], V = [.5515, .8341];
@@ -18,7 +19,8 @@ export const SIGN = [[3.05, -6.84], [.52, -7.65]], BOLLARDS = [[-1.06, -7.47], [
 // ---- the coloured fence: its first panel off the shed's end wall, then 18 more down the street, 2 m each
 export const FENCE = { wall: at(-5.03, -1.46), run: [[-120.51, -211.93], [-140.86, -182.12]], colours: "YOYOYOYOYGYOYRYORY" };
 // ---- the ground: the street's footpath where it really runs (3 m further from the shed than the map's), the way in, the path round the north-east end, and the short cut to the crossing
-const PATH = { street: [[-115.05, -232.15], [-118.9, -227.6], ...to([[-1.73, -9.25], [-3.74, -7.84], [-8.8, -3.43], [-13.89, -1.22]]), [-143.55, -182.3]], garden: [[-141.6, -181.7], [-131.13, -199.28], ...to([[-10.25, -.81], [-9.75, .55], [-7.72, -.18]])] };
+// (along the parking bays it's inverloch-rainbow-bays.mjs's, and so is the corner that goes up to their kerb, NORTH)
+const PATH = { street: [[-115.05, -232.15], [-118.9, -227.6], ...to([[-1.73, -9.25], [-3.74, -7.84]]), NORTH[2]], garden: [NORTH[1], bay(3.3, 13.75), ...to([[-10.25, -.81], [-9.75, .55], [-7.72, -.18]])] };
 export const CURB = [[-7.74, -.12], [-8.0, -.9], [-7.96, -1.76], [-7.55, -2.57], [-6.9, -3.68], [-6.03, -4.36], [-4.75, -4.98]];
 const WAYIN = [[-2.32, -1.98], [-2.42, -3.9], [-2.75, -4.25], [-3.2, -5.45], [-3.5, -6.2], [-4.75, -4.98], [-4.07, -3.7], [-3.82, -3.4], [-3.72, -1.98]];
 const ROUND = { inner: [[4.7, 7.75], [5.2, 7.7], [6.2, 7.25], [6.85, 6.4], [7.13, 5.3], [7.09, 3.27], [7.17, 2.7], [7.4, 2.2], [7.75, 1.65], [8.2, 1.17], [8.85, .7], [10.18, .22], [12, .05], [13.9, .4]], outer: [[13.9, 2.6], [11.98, 2.42], [10.7, 2.22], [9.93, 2.32], [9.3, 2.7], [8.9, 3.4], [8.78, 4.2], [8.88, 5], [9.02, 6], [8.98, 6.94], [8.7, 7.75], [8.2, 8.4], [7.45, 9], [6.5, 9.4], [4.7, 9.5]] };
@@ -33,7 +35,7 @@ export const LAWNS = { mat: box4(-4.95, 4.7, 7.75, 9.5), pavers: box4(-1.2, 1.6,
 
 export const gone = () => false;
 // (the beds run in under the paths, so the paths come first)
-export const onPath = (x, z) => inside(FOOTPATH, x, z) || toLine(CUT, x, z) < .78 || inside(to([...ROUND.inner, ...ROUND.outer]), x, z);
+export const onPath = (x, z) => inside(FOOTPATH, x, z) || inside(NORTH, x, z) || inside(ON, x, z) || toLine(CUT, x, z) < .78 || inside(to([...ROUND.inner, ...ROUND.outer]), x, z);
 export const noPeople = (x, z) => { const [u, v] = from(x, z); return !onPath(x, z) && (u > -8 && u < 7.2 && v > -8.7 && v < 7.75 || Object.values(BEDS).some(b => inside(b, x, z))); };
 // (roads: the map's footpath along the street, which ran past the shed's corner, and its path along the open side)
 export const clearings = [[[-123.4, -212.5], [-122.9, -215.6], [-119.5, -226], [-115.15, -232.2], [-113.15, -230.9], [-119.4, -213.6], [-120.4, -211.6]], [[-123.6, -214.4], [-119.4, -211], [-134.6, -188.3], [-139.6, -190.6]], [[-139.8, -191], [-134.4, -188], [-140.7, -181.4], [-144.2, -183]], [[-103, -223.4], [-102.9, -220.8], [-106.9, -214.6], [-114, -210.2], [-118.4, -211], [-117, -214.4], [-106.6, -223.6]]].flatMap(r => clear(r)).map(c => ({ ...c, roads: true }))
@@ -64,7 +66,7 @@ export function build(K) {
   K.lay(GREY, to(WAYIN), .016); K.lay({ paver: 0x9c5240 }, LAWNS.pavers); K.lay(0x5a704c, LAWNS.mat); K.strip({ paver: 0x9c5240 }, to(CURB), .3, .016); K.edge(to(CURB.map(([u, v], i) => [u + (i < 3 ? .22 : i < 5 ? .17 : .06), v + (i < 3 ? .02 : i < 5 ? .13 : .2)])), .1, .08, BRICK);
   const RIM = { side: [[-4.95, 7.8], [-5.95, 7.64], [-6.87, 7.03], [-7.48, 6.02], [-7.74, 4.6], [-7.78, .45]], corner: [[4.7, 7.78], [5.22, 7.72], [6.22, 7.27], [6.87, 6.42], [7.14, 5.32]] };
   K.edge(to([[-1.35, 7.78], ...RIM.side]), .09, .06, BRICK); K.edge(to([[1.7, 7.78], ...RIM.corner]), .09, .06, BRICK); K.strip({ paver: 0x9c5240 }, to(RIM.side.map(([u, v], i) => [u - [.02, .06, .11, .14, .17, .17][i], v + [.17, .16, .12, .08, .03, 0][i]])), .24, .012);
-  { const J = (a, b, h = .026) => K.mark([a, b], .025, 0x5d5c5a, h), s = PATH.street, g = PATH.garden; for (let i = 1; i < 15; i++) { const t = i / 15, m = (p, q) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; J(m(s[5], s[6]), m([-126.1, -207.36], g[0])); } J(at(-8.8, -3.43), at(-7.98, -1.85)); J(at(-6.4, -5.52), at(-5.2, -4.85)); J(at(-3.74, -7.84), at(-2.7, -6.8)); J(at(-1.73, -9.25), at(-.64, -8.36)); J(at(.3, -10.35), at(1.2, -9.5)); J(at(-3.95, -4.35), at(-2.95, -4.75), .03); for (const [a, b] of [[[7.12, 5.1], [8.95, 5.1]], [[7.1, 3.1], [8.9, 3.25]], [[8.6, 1.02], [9.7, 2.4]], [[10.9, .18], [11.1, 2.4]]]) J(at(...a), at(...b)); }
+  { const J = (a, b, h = .026) => K.mark([a, b], .025, 0x5d5c5a, h); J(at(-6.4, -5.52), at(-5.2, -4.85)); J(at(-3.74, -7.84), at(-2.7, -6.8)); J(at(-1.73, -9.25), at(-.64, -8.36)); J(at(.3, -10.35), at(1.2, -9.5)); J(at(-3.95, -4.35), at(-2.95, -4.75), .03); for (const [a, b] of [[[7.12, 5.1], [8.95, 5.1]], [[7.1, 3.1], [8.9, 3.25]], [[8.6, 1.02], [9.7, 2.4]], [[10.9, .18], [11.1, 2.4]]]) J(at(...a), at(...b)); }
 
   // ==== the floor: terracotta tiles, square to the shed inside and on the slant out under the pergola, with cream ones let in. Plain clay lies under them, so nothing shows through
   K.lay(0x8a4736, box4(-5.16, 5.16, 2.1, 6.03)); K.lay(0x8a4736, box4(-HU, HU, -HV, 2.1));
