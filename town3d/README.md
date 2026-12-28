@@ -9648,6 +9648,8 @@ Ash, with a picture from the footpath of the V sign up in the sky on three legs,
   aren't in one plane. A post holds the end by Benny's, which used to rest on Benny's own. `inverloch-beckett-south.mjs` lays iron over that roof and a lining under it, as the shops beside it have (facing down, the old sheet took the light off the grass
   and was nearly black). The sheet follows the land, which bends here, so the iron and the lining are 2 and 4 cm off it to clear it on Medium and Low as well. The sign's legs come down onto a plate each and run up the back of its boards, where they caught only the bottom 5 cm.
 - **Keeping something of the town centre's beside something that goes?** Leave a gap between them, a centimetre at least, and look at it from underneath.
+- **On Ultra** the old verandahs' beams, rafters, window frames and glass were still drawn, over both sides of the street (`detail-abeckett-ultra-v1.json`, which the model reads by itself): bare frames in front of Benny's, and out over the road
+  past TerryWhite's lace. All fourteen fronts it had have their own verandahs and windows now, so its list is empty. The beta reads the same file, so its old fronts on Ultra are as plain as they are on High.
 - About 180 triangles, no more draws, listeners, timers or fetches, and it's all built behind the loading screen. Tests: two in `tools/test-inverloch-beckett-south.mjs`, off the app's own code: neither the roof nor the boards touch what goes, and there's iron under each leg.
 
 **Guesses:** the post by Benny's, and what the lining's made of.

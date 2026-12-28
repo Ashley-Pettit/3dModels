@@ -55,6 +55,10 @@ test("their roof sign has a roof to stand on: iron under each of its legs, and a
   for (const g of BOTH) { for (const p of legs) { const { iron } = cover(g, p); assert.ok(iron > .01 && iron < .055, `the iron is ${(iron * 100).toFixed(1)} cm over the sheet at ${say(p)}, and the plates on it are 6${on(g.small)}`); }
     for (let s = -3.5; s < l; s += .25) for (let o = .02; o < 3.1; o += .22) { const p = spot(s, o), { iron, lining } = cover(g, p), n = `${s.toFixed(2)}, ${o.toFixed(2)}${on(g.small)}`; assert.ok(iron > .01, `the sheet comes through the iron at ${n}`); assert.ok(lining > .005, `the sheet comes through the lining at ${n}, or you'd see the sky`); assert.ok(o < .2 || !over(g, p).some(y => y > .6 && y < 3), `something to walk into at ${n}`); } } });
 
+test("Ultra doesn't draw the old verandahs' frames over the shops' own", () => {
+  // (the model reads this by itself on Ultra, and stands beams, rafters and glass where the old fronts were: both sides of the street have been drawn from photos since)
+  assert.deepEqual(JSON.parse(text("town3d/detail-abeckett-ultra-v1.json")), { fronts: [], trees: [] }); });
+
 test("tap a shop and it's that shop's card: each front is where its window is", () => {
   const front = { "Gigi by Nature": ["A3", 0, 8.03], "Salt & Sand Clothing": ["A3", 8.03, 14.37], "Mookah": ["ROW", 0, 5.4], "Style Mantra Inverloch": ["ROW", 5.4, 10.4], "Beachside Bargains": ["ROW", 10.4, 15.3], "Treat Time": ["ROW", 15.3, 20.5], "Dot + Lu": ["ROW", 20.5, 25.7], "Nurture Inverloch": ["ROW", 25.7, 31.05], "Teepees": ["ROW", 31.05, 43.2], "Tomo's Japanese": ["WEST", 0, 5.5], "Bass Coast Legal": ["WEST", 5.5, 10.8], "Inverloch Animal Doc": ["WEST", 10.8, 16.4], "A'Beckett Street Medical Clinic": ["WEST", 16.4, 26.1], "A'Beckett St Dental": ["WEST", 26.2, 36.5] };
   for (const [n, [k, a, b]] of Object.entries(front)) { const f = SHOPS.find(s => s.n === n).f; for (const [p, u] of [[[f[2], f[3]], a], [[f[0], f[1]], b]]) { const q = at(k, u, 0); assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) < .7, `${n}: ${say(p)}, not ${say(q)}`); } } });
