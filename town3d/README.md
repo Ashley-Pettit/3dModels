@@ -9463,5 +9463,30 @@ Rod took eight photos there on 28 December ("Update the model using the attached
 
 **Guesses.** Which bush stands where and how high each is, what's behind the front of it, the grasses in the garden one by one, and the fence and bushes on the corner past the timber fence.
 **Left out:** the phone number on the light pole, small print on the signs and lids, and everybody's cars.
-**Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it). The made-up houses along the street north of the bush, where the aerial has
-more bush.
+**Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it).
+
+## Inverloch: the bush track to Ayr Creek Reserve, from Rod's photos (28 December 2026)
+
+Rod walked the track from the roundabout on Ullathornes Road on 28 December and took 17 photos ("Update the model using the attached photos"). The town had a straight tan path over an open lawn, with no bush and no fences.
+`inverloch-ayr-track.mjs` (`ayrTrack`, on his list) has the track and what's beside it, and `tools/inverloch/ayr_track.py` puts the path, the trees and one house in the map.
+
+- **Where it goes.** The state's aerial photo shows it at each end and in a few gaps between the trees. The map's line was up to 5 m out in the middle: the track swings north behind number 44's house, comes back down between two old gums to the
+  back fences, and follows those. Each photo was lined up by the fence: its posts are 2.4 m apart and 1.8 m high, and the aerial has the line it's on. The gums are where the lines of sight from two photos cross. It's good to about a metre.
+- **The phone's compass was 10 to 35 degrees out** in there, one way looking east and the other looking west, so go by the fence and the gums, not by which way a photo says it faces.
+- **The track** is pale gravel, 1.5 to 1.9 m wide, with dead grass and gum leaves down both sides. The map's own path is taken up under it (`roads: true`), as on top of that it showed through from a few metres off. It's gravel all the way to the
+  reserve, though Rod's photos stop at the bend near (-1630, -522).
+- **On the north:** thick bush with a low front and round bushes behind, no two the same height, then thin pale tea-trees and eleven old gums, each where it is: the twin one at the bend, the one with a sawn limb, the one with a heap of dead branches
+  beside it, and the one with a burl. A post and rail at the west end, green pickets behind number 44's, and grey palings with fruit trees in front at the other end, one of them under a white net.
+- **On the south:** garden bushes and mulch behind the long house, a log on the grass, then the back fences of Julia Street: lapped boards with posts proud of them, a gate, and from there on a woven strip along the top. Two purple cordylines, flax, and
+  dark bushes past the junction.
+- **A concrete path comes up from the bend in Julia Street** between two houses. It's on the aerial, and in the photos you see where it joins. It's in the map now, so there's a ramp in the kerb.
+- **The block behind it.** Between Ullathornes Road, Glendale Court and the track it's bush on the aerial, with a few houses and their lawns. The town had lawn right across, with eight made-up houses along Glendale Court's south side that aren't
+  there. Those are left out, a ninth is the real one with the long pale roof now, and 225 of the town's own low-poly trees stand where the aerial has them, none within 9 m of the track.
+- **It's drawn with the roundabout,** in the set that isn't drawn unless you're looking that way (`OUT`): 29,600 triangles, 20,300 on a phone. No listener, timer or fetch, and it's all built behind the loading screen.
+- To do it again from the map, run `ullathornes.py` first, then `ayr_track.py --write`, `road-lines.mjs`, `kerbs.py` and `under_streets.py --write`. Tests: `tools/test-inverloch-ayr-track.mjs`.
+
+**A layer of ground cuts away what's under it** (`K.lay`), so one that's higher than the one beside it shows the lawn under its edge, as a thin green line. Lay them level.
+
+**Guesses.** Which bush stands where, how high the trees are, and what's behind the front of the bush. How the track runs between two photos.
+**Left out:** what's in people's back yards.
+**Not done yet:** what's beside the track east of the bend.

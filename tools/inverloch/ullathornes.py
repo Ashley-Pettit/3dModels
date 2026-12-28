@@ -41,7 +41,7 @@ LANES = {
     "west out": [at(ON["west out"]), (-1884.5, -567.9), (-1890, -568.9), (-1894, -569.6), (-1911, -571.8), (-1945, -576.2), (-1951.5, -577), (-1956.0, -577.9), WEST],
 }
 WIDTH = {"north": 75, "south": 75, "west": 55}
-# the west end of the bush track, from under the trees to the kerb by the light pole. Then over the road through the gap between the islands, and a bit of concrete to the footpath
+# the west end of the bush track, from under the trees to the kerb by the light pole (tools/inverloch/ayr_track.py lays the rest of it). Then over the road through the gap between the islands, and a bit of concrete to the footpath
 TRACK = [(-1847.9, -551.6), (-1856.0, -553.6), (-1866.0, -553.6), (-1869.9, -554.3)]
 OVER = [(-1869.9, -554.3), (-1875.1, -555.2), (-1879.6, -556.0), (-1883.9, -556.5)]
 
@@ -65,8 +65,8 @@ CHANGED = {(-1888.0, -589.0): (0, 5.2)}       # (and the one in the garden on th
 # the drives somebody built from garages on Headland Way, number 53's, number 51's and the one on the corner of Oceanic Drive: lines across each from the paving to the street, in centimetres
 DRIVES = [[[-191058, -58593, -191485, -58647], [-191042, -58230, -191560, -58300], [-191010, -58117, -191625, -58196]], [[-191722, -56551, -191106, -56473], [-191690, -56880, -191070, -56800], [-191710, -56990, -190993, -56898]],
           [[-194807, -59050, -194900, -59470], [-195490, -58955, -195505, -59336], [-195586, -58960, -195620, -59359]]]; PLAN = ROOT / "town3d/inverloch-driveways.json"
-# the ends of the lines people walk along (town3d/inverloch-walks.json, by their joins): they stop at the kerb. The bush track's, the bit of concrete across from it, and the way over Headland Way
-WALKS = {(619, 620): (16, [(-1856.0, -553.6), (-1866.0, -553.6), (-1868.3, -554.0)]), (621, 593): (0, [(-1881.4, -556.2), (-1883.9, -556.5)]), (601, 570): (0, [(-1945.7, -586.4), (-1945.5, -587.3), (-1946.3, -589.0)])}
+# the ends of the lines people walk along (town3d/inverloch-walks.json, by their joins): they stop at the kerb. The bit of concrete across from the bush track, and the way over Headland Way
+WALKS = {(621, 593): (0, [(-1881.4, -556.2), (-1883.9, -556.5)]), (601, 570): (0, [(-1945.7, -586.4), (-1945.5, -587.3), (-1946.3, -589.0)])}
 # where there's no concrete: the ground across the road, from the middle of the street
 GRASS = [[(-1868.5, -590), (-1855.5, -699), (-1812, -696), (-1812, -575), (-1796, -575), (-1796, -549), (-1866, -549), (-1874, -558), (-1870, -570)],
          [(-1920, -573), (-1889, -567), (-1880, -565), (-1880, -555), (-1889, -555.3), (-1910, -557), (-1920, -557)]]       # (and on the south-west corner, where one ran through the garden)
@@ -88,6 +88,9 @@ def repaint(rings, change, what):
                 k = int((new != a).any(2).sum()); n += k * m * m
                 if k and "--write" in sys.argv: Image.fromarray(new).save(f, lossless=True, quality=100, method=6)
     print(round(n), "m2 painted from", what)
+    if n and "--write" in sys.argv:          # (the pictures are asked for by the index's `made`, and it by its own version, as under_streets.py has them)
+        f = folder / "index.json"; index = json.loads(f.read_text()); index["made"] = index["under"] = hashlib.sha256(b"".join((folder / f"{t}.webp").read_bytes() for t in index["tiles"])).hexdigest()[:12]; f.write_text(json.dumps(index, separators=(",", ":")))
+        v = hashlib.sha256(f.read_bytes()).hexdigest()[:8]; app, k = re.subn(r"inverloch-surface/index\.json\?v=[0-9a-f]+", f"inverloch-surface/index.json?v={v}", APP.read_text(encoding="utf8")); APP.write_text(app, encoding="utf8"); print("inverloch-surface/index.json", v, k, "place(s) in app.html")
 
 
 def grass(): repaint(GRASS, lambda g, b, x, z, m: (g, b * 0), "concrete to grass")
@@ -105,10 +108,10 @@ def drives(plan):
     for d in DRIVES: q = next(q for q in plan["join"] if q[2][0] == d[0]); q[1:] = [len(d), d]
 
 
-def walks(plan):
+def walks(plan, ends=WALKS):
     for q in plan["lines"]:
-        if tuple(q[:2]) not in WALKS: continue
-        keep, more = WALKS[tuple(q[:2])]; p = [(q[2], q[3])]
+        if tuple(q[:2]) not in ends: continue
+        keep, more = ends[tuple(q[:2])]; p = [(q[2], q[3])]
         for k in range(4, len(q), 2): p.append((p[-1][0] + q[k], p[-1][1] + q[k + 1]))
         p = p[:keep] + [(round(x * 10), round(z * 10)) for x, z in more]; q[2:] = [*p[0], *[v for a, b in zip(p, p[1:]) for v in (b[0] - a[0], b[1] - a[1])]]
 
@@ -127,6 +130,15 @@ def trim():
     repaint([ROUND_IT], change, "asphalt to grass")
 
 
+def save(text, town):
+    """town.json as it is now, over what it was, with its counts and its version in app.html"""
+    roads, trees = town["roads"], range(town["counts"]["trees"])
+    pack = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False); i = text.index('"roads":[[') + 8; j = text.index(']],"', i) + 2; new = text[:i] + pack(roads) + text[j:]; new = re.sub(r'("counts":\{[^}]*"roads":)\d+', rf"\g<1>{len(roads)}", new, count=1); new = re.sub(r'("counts":\{[^}]*"trees":)\d+', rf"\g<1>{len(trees)}", new, count=1)
+    for k in ("houses", "trees"): new = re.sub(rf'("{k}":")[^"]*(")', rf"\g<1>{town[k]}\g<2>", new, count=1)
+    assert json.loads(new) == town
+    TOWN.write_text(new, encoding="utf8"); v = hashlib.sha256(TOWN.read_bytes()).hexdigest()[:8]; app = APP.read_text(encoding="utf8"); old = re.search(r'pre: \["town\.json\?v=([0-9a-f]{8})", "height\.png\?v=[0-9a-f]{8}", "ground\.webp', app)[1]; app, n = re.subn(rf"((?<![\w/-])town\.json\?v=){old}", rf"\g<1>{v}", app); APP.write_text(app, encoding="utf8"); print("town.json", v, n, "place(s) in app.html")
+
+
 def main():
     text = TOWN.read_text(encoding="utf8"); town = json.loads(text); names = town["names"]; roads = town["roads"]; flat = lambda line: [round(v * 10) for p in line for v in p]; before = len(roads)
     street = lambda r, n: r[4] >= 0 and names[r[4]] == n; near = lambda r, p, d=.6: any(math.hypot(r[5][i] / 10 - p[0], r[5][i + 1] / 10 - p[1]) < d for i in (0, len(r[5]) - 2))
@@ -143,17 +155,14 @@ def main():
         for n in new: r = next(r for r in was if r[4] == n[4] and (r[5][:2] == n[5][:2] or r[5][-2:] == n[5][-2:]) and (r[5][0] < r[5][-2]) == (n[5][0] < n[5][-2]) and (r[5][1] < r[5][-1]) == (n[5][1] < n[5][-1])); r[:] = n
     path = next(r for r in roads if r[0] == 7 and (near(r, OVER[-1], 1.2) or near(r, TRACK[-1], 1.2)) and near(r, (-1376.7, -502.2))); link = [7, 3, 0, 18, -1, flat(OVER)]
     if link not in roads: roads.append(link)
-    k = next(i for i in range(0, len(path[5]), 2) if path[5][i:i + 2] == flat(TRACK[:1])); path[5][k:] = flat(TRACK)
+    k = next((i for i in range(0, len(path[5]), 2) if path[5][i:i + 2] == flat(TRACK[:1])), None)
+    if k is not None: path[5][k:] = flat(TRACK)
     houses = list(struct.iter_unpack("<10h", base64.b64decode(town["houses"]))); k = next(i for i, h in enumerate(houses) if (h[0] / 4, h[1] / 4) == HOUSE[0]); houses[k] = tuple(HOUSE[1].get(i, v) for i, v in enumerate(houses[k])); town["houses"] = base64.b64encode(b"".join(struct.pack("<10h", *h) for h in houses)).decode()
     trees = list(struct.iter_unpack("<3h", base64.b64decode(town["trees"]))); mine = [(round(x * 4), round(z * 4), kind << 8 | round(high * 10)) for x, z, kind, high in TREES]; there = lambda t: BUSH[0] < t[0] / 4 < BUSH[1] and BUSH[2] < t[1] / 4 < BUSH[3]
-    if trees[-len(mine):] != mine: trees += mine
+    if mine[0] not in trees: trees += mine
     trees = [(x, z, CHANGED[x / 4, z / 4][0] << 8 | round(CHANGED[x / 4, z / 4][1] * 10)) if (x / 4, z / 4) in CHANGED else (x, z, v & 255) if there((x, z)) and v >> 8 == 2 else (x, z, v) for x, z, v in trees]; town["trees"] = base64.b64encode(b"".join(struct.pack("<3h", *t) for t in trees)).decode()
     town["counts"]["roads"] = len(roads); town["counts"]["trees"] = len(trees); print(before, "ways in the list before,", len(roads), "now;", len(trees), "trees")
-    if "--write" not in sys.argv: return town
-    pack = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False); i = text.index('"roads":[[') + 8; j = text.index(']],"', i) + 2; new = text[:i] + pack(roads) + text[j:]; new = re.sub(r'("counts":\{[^}]*"roads":)\d+', rf"\g<1>{len(roads)}", new, count=1); new = re.sub(r'("counts":\{[^}]*"trees":)\d+', rf"\g<1>{len(trees)}", new, count=1)
-    for k in ("houses", "trees"): new = re.sub(rf'("{k}":")[^"]*(")', rf"\g<1>{town[k]}\g<2>", new, count=1)
-    assert json.loads(new) == town
-    TOWN.write_text(new, encoding="utf8"); v = hashlib.sha256(TOWN.read_bytes()).hexdigest()[:8]; app = APP.read_text(encoding="utf8"); old = re.search(r'pre: \["town\.json\?v=([0-9a-f]{8})", "height\.png\?v=[0-9a-f]{8}", "ground\.webp', app)[1]; app, n = re.subn(rf"((?<![\w/-])town\.json\?v=){old}", rf"\g<1>{v}", app); APP.write_text(app, encoding="utf8"); print("town.json", v, n, "place(s) in app.html")
+    if "--write" in sys.argv: save(text, town)
     return town
 
 
