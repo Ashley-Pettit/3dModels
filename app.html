@@ -23639,9 +23639,10 @@ const handle = async (m, post) => {
         const raceOn = () => { if (!T.race && (cfg.place === "moo" || cfg.place === "inv" || cfg.place === "logan") && !OFF.has("race")) try { if (cfg.place === "moo") T.raceLap(Math.floor(Math.random() * RACE_MOO_LAPS.length)); else T.race = townRace(T, m, F, ground, box, cfg.place === "logan" ? RACE_LOGAN : RACE_INV); } catch (e) { console.warn("Town model: the race couldn't start", e); } };
         const tagOn = () => { if (chaseAsset && T.peers && !T.tag) try { T.tag = chaseAsset.installEscapeArtist(T, m, { root: $("bsFly") || box, view: $("bsTown") || box, fly: () => BS.fly, toast, myName: playerName, word: exSay, ground, share: townShareUrl, perk: () => townPerks().car, app: !!window.EXPLORE_APP, late: (msg, x) => exCrumb.late(msg, x), desk: matchMedia("(hover: hover) and (pointer: fine)").matches }); } catch (e) { T.tag = null; console.warn("Inverloch: Escape Artist could not be added", e); } };
         // Games on or off (Settings > Games): Escape Artist, the race, the potato hotrod with its T-rex, the golden rides and the possum's gold ring. Off, they're gone from the town, from Go to and from
-        // the Prime signs, and nobody's game asks you in. Done there and then. False if you're in the middle of one. Came by an invite to a game (?race, ?rex, ?escape): they're on for that visit
+        // the Prime signs, and nobody's game asks you in. Done there and then, and you're out of whatever you're in: anyone's T-rex fight or race puts you in it without asking, and the switch wouldn't turn off till
+        // it was over (Ash, 28 December 2026: "The trex and escape artist they should not get invited to"). False only for rings you've started yourself, and Dino Land, which have an end of their own. Came by an invite to a game (?race, ?rex, ?escape): they're on for that visit
         T.gamesOn = !exGamesOff() || /[?&](race|rex|escape)=/.test(location.search);
-        T.setGames = on => { if (T.race?.active?.() || T.tag?.busy?.() || T.car?.inGame?.()) return false;
+        T.setGames = on => { if (T.car?.inGame?.()) return false; const yes = on ? null : T.tag?.state?.()?.said; if (yes) T.peers?.tagSend?.(["no", yes.id]);  // (you'd said yes to a game of Escape Artist that hasn't started)
           T.gamesOn = on; T.car?.games?.(on); if (on) { raceOn(); tagOn(); return true; }
           for (const k of ["race", "tag"]) { try { T[k]?.dispose?.(); } catch (e) { console.warn("Town model: a game couldn't be put away", e); } T[k] = null; } return true; };
         if (T.gamesOn) { raceOn(); tagOn(); } else T.car?.games?.(false);
@@ -27279,7 +27280,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
-    ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either. It's only on your own device, and turning it on brings them all back", -229.5, -384, 2.527, -0.08],
+    ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -229.5, -384, 2.527, -0.08],
     ["Escape Artist: jump in late", "If a game's already on, you're asked if you want in, and Go to, Escape Artist puts you straight in it. No waiting for the next one. You start in a police car at the station, and if you left by mistake you're back in with your points", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: who the escape artist is", "A pink light goes up into the sky over them, their name's in pink and bigger than the rest, and the card at the top says who it is. They slow down sooner now: 1.5% for every 5 seconds they stay free, where it was 1%. And being behind on points is worth more: 5% quicker for each, up to 50%", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: R for air support doesn't reload the page", "Ctrl is right under Shift (Boost), and Ctrl+R is the browser's refresh, which is what most likely threw you out. In a game it's air support now, and Ctrl with the driving keys is just the driving keys. F5 still reloads", -220.5, -651.36, 0.345, -0.08],
@@ -28006,7 +28007,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
-    ["The race, the T-rex and the golden rides, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show extras off and they go, straight away, with this hotrod. Nobody's asks you in either. It's only on your own device, and turning it on brings them all back", 5789.2, -13196.9, 0.489, -0.08],
+    ["The race, the T-rex and the golden rides, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show extras off and they go, straight away, with this hotrod. Nobody's asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", 5789.2, -13196.9, 0.489, -0.08],
     ["No heads through the car's roof", "Your head came out through the roof of the golden car, behind the council. And a tall hat or a big hairdo stays under the roof of any other car now. The pizza chef's outfit stays in Moorooka, where it's from", 5791.9, -13199.0, 0.524, -0.1],
     ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Logan, then Start the race", 5754.2, -13194.7, 0.292, -0.05],
     ["The helicopter has more to look at", "In Civic Centre Park, by the police station. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", 5851.8, -12979.6, 1.768, -0.03],
@@ -28121,7 +28122,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and the race, the T-rex with this hotrod, the golden rides and the gold rings go, straight away. Nobody's game asks you in either. It's only on your own device, and turning it on brings them all back", -300.2, -405.8, -3.053, -0.08],
+    ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and the race, the T-rex with this hotrod, the golden rides and the gold rings go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -300.2, -405.8, -3.053, -0.08],
     ["For sale has its own button", "It's in the top row, where Pipes was. One press takes you up to Sky view with a pin on every home for sale, and another turns them off. Pipes is in Layers now: the water, sewer and stormwater, and seeing them through your camera.", -359.5, -470.8, -0.013, -0.04],
     ["Motorbikes wheelie on Boost", "Get on any motorbike, get rolling and hold Boost: the front wheel comes up and stays up until you let go or it runs out. It used to be only as you set off. The yellow trail bike's goes the highest, and this red one's next", -822, -396.5, -0.352, -0.16],
     ["No hats through the car's roof", "Have the best chips ever here at Big Boss Pizzas, then get in any car. The chef's hat came out through the roof: now you sit low enough to fit under it, whatever's on your head. And he stays the chef in Moorooka only", -112.6, -228.6, -0.98, 0],
@@ -65953,7 +65954,7 @@ float anNoise(vec2 p) {
         const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
-        const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
+        const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { if (T.race) T.race.got?.(raw, id); else if (T.gamesOn === false && raw?.[0] === "go") sendRace(["out", String(raw[1])]); /* (games off: a race puts everyone in town on its grid, so they're told you're not on it) */ } catch (e) { console.warn("Town model: a race message", e); } });
         { const [st, gt] = room.makeAction("tag"); P.tagSend = d => { try { st(d); } catch {} }; gt((raw, id) => { try { T.tag?.got?.(raw, id); } catch (e) { console.warn("Town model: an Escape Artist message", e); } }); }
         const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(nameless(raw, id), id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
         const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { if (window.EXPLORE_APP && Array.isArray(raw) && raw[0] === "to") raw[3] = P.nameOf(raw[2]) || "A player"; T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
@@ -79769,7 +79770,7 @@ float anNoise(vec2 p) {
     // to jump in with you, bring their own car, or not right now; anyone who came by your invite link is put in your lobby in a car. Those
     // in it see the same card (whose lobby, who's in, waiting for the host or the countdown) with Invite friends and Leave. The lobby's id
     // is the fight's, so they're in it the moment it starts, and anyone who joins with under 6 s to go gets 6 s to settle
-    let lobFid = "", lobEl = null, lobAt = 0, lobK = "", lobGo = 0, lobMine = null; const lobIn = new Map(), lobSeen = new Set();
+    let lobFid = "", lobEl = null, lobAt = 0, lobK = "", lobGo = 0, lobMine = null; const lobIn = new Map(), lobSeen = new Set(), lobNo = new Set(), lobTold = new Set();  // (lobNo: who has games off. lobTold: whose lobby you've told that you do)
     let cntEl = null, cntN = -1;
     const countShow = (left, sub) => { if (!cntEl) { cntEl = document.createElement("div"); cntEl.className = "bs-boss-count"; cntEl.setAttribute("role", "status"); cntEl.setAttribute("aria-live", "polite");
         cntEl.append(document.createElement("p"), document.createElement("b"), document.createElement("small")); $("bsFly")?.append(cntEl); }
@@ -79787,11 +79788,11 @@ float anNoise(vec2 p) {
       for (const [label, go, ok] of btns) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = label; if (ok === "x") { bt.className = "x"; bt.textContent = "\u00d7"; bt.setAttribute("aria-label", label); } else if (ok) bt.className = "ok"; bt.onclick = () => { bt.blur(); go(); }; row.push(bt); }
       el.replaceChildren(h, u, ul, tw, ...row); el.hidden = false; };
     // the host's: each second it tells the town (["lob", id, name, seconds left or -1 while waiting, who's in])
-    const lobTick = t => { if (!lobFid) { lobFid = Math.random().toString(36).slice(2, 10); lobIn.clear(); lobGo = 0; }
+    const lobTick = t => { if (!lobFid) { lobFid = Math.random().toString(36).slice(2, 10); lobIn.clear(); lobNo.clear(); lobGo = 0; }
       const now = rexMs(), left = lobGo ? Math.max(0, Math.ceil((REX_WAIT - t) / 1000)) : -1, me0 = String(playerName() || "").slice(0, 16), inN = [...lobIn.values()];
       if (now - lobAt > 1000) { lobAt = now; rexSend(["lob", lobFid, me0, left, [me0 || "Host", ...inN]]); }
       const ids = T.peers?.ids?.() || []; for (const id of [...lobIn.keys()]) if (!ids.includes(id)) lobIn.delete(id);  // (gone from the town; one riding with you isn't on the list of bodies, but is here)
-      const town = lobNames(ids.filter(id => !lobIn.has(id)).map(id => T.peers?.nameOf?.(id) || "A player"));
+      const town = lobNames(ids.filter(id => !lobIn.has(id) && !lobNo.has(id)).map(id => T.peers?.nameOf?.(id) || "A player"));
       const gid = gunnerOf()?.id, k = left + "|" + inN.join(",") + "|" + town.join(",") + "|" + (gid || ""); if (k === lobK) return; lobK = k; const n = 1 + lobIn.size;
       if (lobGo) { if (lobEl) lobEl.hidden = true; countShow(left, n > 1 ? `${n} of you. Friends who join now still make it.` : "Friends who join now still make it."); return; }
       lobDraw("🦖 Boss fight", "Start now, or invite friends first.",
@@ -79847,7 +79848,9 @@ float anNoise(vec2 p) {
         else if (lost) { rexSay("WRECKED!", 2600, true); spudBtn.hidden = true; ghostOff(false); if (rexOut && rexMs() - rexOutAt < 4000) deathRespawn(); /* (you were the last one out) */  }
         else { spudBtn.hidden = true; ghostOff(true);  } } };
     // the T-rex messages (townPeers' "rex"): what the host's is doing, a friend joining, hitting it, out, firing the nuke, and the end
-    C.rexGot = (raw, id) => { if (!REX_TOWN || gamesOff || !Array.isArray(raw) || typeof raw[1] !== "string") return; const [k, fid] = raw;
+    C.rexGot = (raw, id) => { if (!REX_TOWN || !Array.isArray(raw) || typeof raw[1] !== "string") return; const [k, fid] = raw;
+      // (games off: none of it's for you. Whoever has a lobby open is told once, so their card doesn't say you've been asked)
+      if (gamesOff) { if (k === "lob" && !lobTold.has(fid)) { lobTold.add(fid); rexSend(["lobno", fid], id); } return; } if (k === "lobno") { if (fid === lobFid && !lobIn.has(id)) { lobNo.add(id); lobK = ""; } return; }
       // the spud car for two (raw[1] is the driver): where its turret points, a dodge asked for, done or no room for, and a seat that's taken
       if (k === "aim") { if (fid.length < 80 && Number.isFinite(raw[2]) && Number.isFinite(raw[3])) { const mine = fid === T.peers?.myId?.(); if (mine ? gunnerOf()?.id === id : turs.size < 24) turSet(mine ? "" : fid, raw[2], bsClamp(raw[3], -0.2, 1.2), raw[4] === 1); } return; }
       if (k === "dodge") { if (fid === T.peers?.myId?.()) dodgeGo(+raw[2], id); return; }
@@ -82548,9 +82551,10 @@ float anNoise(vec2 p) {
     C.goldOut = (keep, only) => { const L = planes.filter(P => P.locked && !P.cop && (!only || P === only)); if (keep && T.cfg?.place === "inv") townPerkSet("goldPlane", true); for (const P of L) { P.locked = false; showPlane(P); } return L.length > 0; };  // (unlocked for good, both; or just the one you've jumped to, for this visit)
     // Games off (Settings > Games; T.setGames): the potato hotrod and what's golden come out of the lists everything here goes by, so there's no button for them, no T-rex and nothing to walk into, and they're
     // out of sight. Back on, they're where they were. (One that somebody else is driving just now goes too: that's only your copy of it, and you still see them in theirs)
-    const shelf = []; C.inGame = () => !!(mission || sky || rexRole || rexArmed || rexGhost || lobMine || epi || rex?.live);
+    const shelf = []; C.inGame = () => !!(mission || sky || epi);
     C.games = on => { gamesOff = !on;
       if (on) { for (const [L, q] of shelf.splice(0)) { q.shut = false; L.push(q); (L === planes ? showPlane : showOwn)(q); } return; }
+      rexOfferHide(); if (lobMine) lobLeave(); if (rex || rexRole || rexArmed) rexEnd();  // (out of the T-rex, wherever it's up to: a card asking you in, a friend's lobby, a fight. If it's your own it's over for everyone, as when you leave town)
       if (veh && (car?.own?.hotrod || car?.own?.gold || plane?.gold)) leave(false);
       for (const L of [owns, planes]) for (const q of L.filter(q => q.hotrod || q.gold)) { L.splice(L.indexOf(q), 1); q.shut = true; shelf.push([L, q]); (L === planes ? showPlane : showOwn)(q); } };
     C.planes = planes; C.owns = owns; C.gold = gold; C.goldHeli = planes.find(P => P.heli && P.gold) || null;
