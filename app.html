@@ -13456,7 +13456,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=10c70a59", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=64", assets: TOWN3D, place: "inv", pre: ["town.json?v=10c70a59", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13769,7 +13769,7 @@ const handle = async (m, post) => {
       preset: !fresh && [...invGraphicsPresets, "ultra-standard", "ultra"].includes(saved?.preset) ? saved.preset : "auto",
       frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
-    // (a phone can't have Ultra with high quality shadows, whose shadows alone are 128 MB: one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
+    // (a phone can't have Ultra with high quality shadows, whose shadows alone were 128 MB (32 now): one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
     const moved = g.preset === "ultra" && matchMedia("(pointer: coarse)").matches; if (moved) g.preset = "ultra-standard";
     if (fresh || moved) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
     return g;
@@ -13992,7 +13992,9 @@ const handle = async (m, post) => {
     const graphics = cfg.place === "inv" ? invGraphics : null;
     // Two Ultras (Ash, 25 December 2026: "I want a new graphics setting. Ultra with high quality shadows. This should be what it is today ... A mobile should not be
     // able to select this. Then create ultra standard. On ultra standard, I want the shadows to use the lighter shadows from medium/high"). To the model both are its
-    // "ultra": Ultra standard only has a smaller picture for the sun's shadows, High's on a computer (32 MB, not 128) and Medium's on a phone (8 MB): anUltraShadow
+    // "ultra": Ultra standard only has a smaller picture for the sun's shadows, Medium's (8 MB): anUltraShadow
+    // (On a computer every level went down one on 28 December 2026: "i want to dial down even high quality shadows". Ultra with high quality shadows has 2048 points across, 32 MB, where it had 4096 and
+    // 128, and the small things throw none in it either. High, which is where Auto goes, and Ultra standard have Medium's: 1024, over 110 m round you. A phone's are as they were)
     const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets].flatMap(p => p !== "ultra" ? [p] : touch ? ["ultra-standard"] : ["ultra-standard", "ultra"]) : invGraphicsPresets;
     const initialPreset = graphics ? (presets.includes(graphics.preset) ? graphics.preset : "auto") : LV.includes(seen.lock) ? seen.lock : "auto";
     let lock = initialPreset === "ultra-standard" ? "ultra" : initialPreset !== "auto" ? initialPreset : null;
@@ -14083,9 +14085,8 @@ const handle = async (m, post) => {
       // 0.3 m of a street's pavement, not 0.7, so they still stand there. Ash, 13 December 2026: "Move power poles out of footpaths".
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
-      globalThis.anUltraShadow = initialPreset === "ultra-standard" ? touch ? 1024 : 2048 : 0;  // (tools/town/shadows.py)
-      globalThis.anHighShadow = light() ? 1024 : 0;  // (and Moorooka's High standard)
-      globalThis.anFineShadow = lock === "ultra" && !globalThis.anUltraShadow;  // (Ultra with high quality shadows: the small things throw theirs too. apply_cast in tools/lidar/model_lidar.py)
+      globalThis.anUltraShadow = lock !== "ultra" ? 0 : initialPreset === "ultra-standard" ? 1024 : 2048;  // (tools/town/shadows.py)
+      globalThis.anHighShadow = light() || graphics && !touch ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High on a computer)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -27253,6 +27254,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The parking beside Rainbow Park", "From Rod's photos and the aerial: eleven bays on a slant along Ramsey Boulevard, nose to the footpath, with the coloured fence behind. The path runs right along the kerb, as it does there. It was grass. Past the last bay are two posts, a clump of tea-tree, the tall gum and the power pole, with its cable up the street.", -122.8, -215.6, 2.653, 0.03],
+    ["Lighter shadows on a computer", "Every level's gone down one: Auto, High and Ultra standard have Medium's shadows now, and Ultra with high quality shadows has a quarter of the points it had. Edges are a little softer, and shadows stop about 95 m ahead of you, not 130. A phone's are as they were. Settings > Graphics > Detail preset says which you're on", -160, -338, -1.13, -.06],
     ["Rainbow Park's path goes round the old cypress", "From Rod's photos: the concrete swings round the foot of a huge fluted cypress, with one that splits in three and a tall straight one behind it. There's a pebbly path to the playground with a seat, two hoops for bikes, and a bed of bark with boulders and a brick edge. It was two straight paths and three rocks on a lawn.", -105.9, -179.4, 3.03, -0.08],
     ["The gravel track down to the car park, and its gate", "Dark gravel for the mowers, from the path down past the cypress that's nearly four metres across at its foot, with the gate, the timber posts and a sign each side. The tables and the barbecue have moved up to 8 m, to where they are in the photos. It was all grass.", -119, -140.7, 0.919, -0.03],
     ["The gravel comes right up to the Soundshell's ramp", "On the line it has on the aerial, narrowing past the green mat. It ran in under the roof, and people walked through the ramp's rails: they stop at its foot now.", -3, -187.5, -2.27, -0.05],
@@ -27558,7 +27560,7 @@ const handle = async (m, post) => {
     ["Nobody's buried by the oval", "The people watching the footy in front of the Sand Bar stand on the grass bank. They were in it up to their chests", -284, -507, 2.2, .02],
     ["FoodWorks' crossings stay whole", "The white stripes in the car park, and the ones by the doors, are painted on the asphalt itself. From a few metres off, on Ultra on a phone, the asphalt came up through them", -121.9, -407.6, .12, -.12],
     ["Noticeboard: come closer to post", "The Noticeboard button shows within 3.5 m of the board. It was 7", -156.3, -370.15, -1.717, -.02],
-    ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. On a computer, Ultra with high quality shadows is the Ultra you had", -160, -338, -1.13, -.06],
+    ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. Ultra with high quality shadows is for computers only", -160, -338, -1.13, -.06],
     ["The skate park's letters, clear of the fence", "Reilly Street: INVERLOCH SKATE PARK stands on the street side of its fence, so the black posts only show in the gaps between the letters. They stood in front of them", -159.3, -431.3, 0.64, 0.03],
     ["The netball courts, level, from Rod's photos", "Recreation reserve: both courts are dead level, with 3.7 m between them and pale worn paint round them. They ran 1.3 m downhill and stood too close together", -198.4, -504.0, -2.271, -0.06],
     ["The courts' raised seats", "On the oval side: a ramp up to a long blue step with four white seats along it. Walk up", -203.6, -504.2, -1.329, -0.04],
