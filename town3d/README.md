@@ -9847,3 +9847,21 @@ escape artist", and "escape artist doesn't seem to be always invite everyone. ma
 - **The black van.** Ash, with a picture: "bug when sharing vehicle, driver may have press i". The wildlife van's logo is one picture shared by every one of them. After it's sent to the graphics chip, what's left here is thrown away (`letGo`), but it was marked as wanted again (`kept`). Putting the Lights on (1) makes a new van for
   everyone watching, the old one's picture went with it, and there was nothing to send again. Now a kept picture is kept.
 - **Ian's vest.** Ash: "Ian should have the high vis vest, not the other guy". `LOOK` in `inverloch-ian.mjs` has it, his badge sits on top of it, and the volunteer at the barbecue who had it is in the club's shirt.
+
+## Click to walk goes where you click (all three towns, 28 December 2026)
+
+Ash: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car".
+
+Two faults, both in where a click lands (`F.on.clickGo`; now `goSpot`, beside the turn's own sums), not in the walk:
+
+- **It aimed under the paving.** A click is a line from your eye, and it was followed down to the model's bare ground. What you see and stand on is laid over that, 18 to 30 cm higher (`T.footY`). From eye height that's about a tenth too far. And it looked every 40 cm or more, so you could be that much out as well. It's followed to what you
+  stand on now, and closed in on to the centimetre.
+- **It looked straight through houses in Inverloch.** The model's `solidAt` has none of them there. What stops you walking into one is the walls' outlines (`T.invStatic`), which the click never asked. So a click on a house went to the ground behind it, and you slid along its wall trying to get there: that's the car he felt. The line's now traced
+  through the outlines too (`trace` in `src/explore/collision.mjs`: run `python3 tools/explore_collision.py --write` after changing it), and you stop at the first thing you clicked on.
+- **The outlines don't say how high they are,** so: 2.2 m or more across is a building (of the town centre's 279 that wide, 271 are over 2.6 m tall), a car's 1.5 m, and anything thinner is a fence. The line meets a fence within a metre of the ground, or up to 1.7 m if there's no way past it 70 cm to either side. Trees and small things don't
+  stop it. **So a sign, or a gatepost over a metre, can still be clicked through.**
+- Anything with a card, a door or a seat of its own (a shop, a for sale sign, a car you can drive, Linda) is asked first, as before. A click on the ground past the end of a fence still takes you round it.
+- **Measured** with 720 clicks from 60 places on Inverloch's footpaths, against what's drawn under each. On the ground: 42% were within a metre before, 92% now, and half of them exact. On a wall or a car: half were 9 m past it before. Then eight were walked: no more than 15 cm off, in a straight line. A click takes under a millisecond. The
+  8% still out are garden beds and kerbs that are only drawn, which you walk through as well.
+- **Not tried on an iPhone.** A tap goes by it too.
+- `node --test tools/test-inverloch-click-walk.mjs`

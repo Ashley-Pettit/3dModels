@@ -171,6 +171,32 @@ function invCivicCollision(at, inPilot) {
     const hit = {};
     return contact(x,z,h,hl,hw,hit) > 0 ? hit.shape : null;
   };
+  // The first thing a straight line meets on its way from a to b: { t, shape }, t how far along (0 to 1), or null. `meets(shape, t)` has the say on each. Whatever it starts inside of doesn't count, nor do the
+  // small things you walk through. For a click on foot (goSpot)
+  function trace(ax,az,bx,bz,meets) {
+    const dx = bx-ax, dz = bz-az, parts = Math.max(1, Math.ceil(Math.hypot(dx,dz)/16)), id = ++stamp;
+    let best = null;
+    for (let i = 0; i < parts && !(best && best.t < i/parts); i++) {
+      const x0 = ax+dx*i/parts, z0 = az+dz*i/parts, x1 = ax+dx*(i+1)/parts, z1 = az+dz*(i+1)/parts;
+      eachCell(Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),k => {
+        for (const B of cells.get(k) || []) {
+          if (B.stamp === id || B.hidden || soft(B,0)) continue;
+          B.stamp = id;
+          let first = Infinity, crossings = 0;
+          for (const e of B.edges) {
+            const q = dx*e.dz - dz*e.dx;
+            if (Math.abs(q) < 1e-9) continue;
+            const ox = e.x-ax, oz = e.z-az, t = (ox*e.dz - oz*e.dx)/q, u = (ox*dz - oz*dx)/q;
+            if (u < 0 || u >= 1 || t < 0) continue;
+            crossings++; first = Math.min(first,t);
+          }
+          if (crossings % 2 || first > 1 || (best && best.t <= first) || !meets(B,first)) continue;
+          best = { t: first, shape: B };
+        }
+      });
+    }
+    return best;
+  }
   // A box translating alongside a wall can stay exactly tangent for many frames.
   // Sweep the box against the individual boundary segments, including concave corners.
   function straightDrive(x,z,h,dx,dz,hl,hw,hit) {
@@ -356,7 +382,7 @@ function invCivicCollision(at, inPilot) {
   // A quality swap reconstructs the renderer (including the cars in their original bays).
   const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
   // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
-  return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+  return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, slide, canDrive, trace, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
 }
 
 // Native wall rings are already in model metres. Register individual masses so open
