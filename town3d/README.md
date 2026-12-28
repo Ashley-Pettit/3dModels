@@ -9778,3 +9778,31 @@ Ash: "at the market stall, put the people who are most active at the front of th
   things by 48 cm (`WAYS`, `STOPS`). It's worked out from the clock, so everyone sees him in the same spot. He waves when you're within 8.5 m. He isn't solid: you can walk through him.
 - **Eleven pieces that bend** (`figure` in `inverloch-lions-stall.mjs`, `pose`): each foot that's down stays put while he goes over it. 12 things to draw, only while the market's up and you're within 75 m, 30 times a second.
 - `node --test tools/test-inverloch-ian.mjs`
+
+## Inverloch: Williams Street up to the roundabout, and two homes for sale you can walk into (28 December 2026)
+
+Ash: "Render the rest of William street up to the roundabout. The houses for sale I want fake interiors for", "For 20 22 these are for sale so use these photos as high quality", "Don't change anything that is already decently rendered" and "Render them a little sharper".
+Four of the buildings there were drawn as shops, and the rest were plain boxes.
+
+- **The street's west side** (`inverloch-williams-west.mjs`): 17's two cream brick units behind the brushwood fence, 19 with its split blocks and mauve box, 21B with the golden cane palms along its white piers, and 21A behind it. For 15, only the hedge, drive and fence: its house is `inverloch-childcare.mjs`'s
+  and hasn't changed. The big silver birch, and the 40 signs on their patches of red paving.
+- **The east side:** the eight townhouses of The Reefs at 20, with the wall out the front, the hedge and the pool (`inverloch-reefs.mjs`); the weatherboard cottage at 22 (`inverloch-twenty-two.mjs`); 24, 28, and in front of 26 its two gums, brick wall and gate (`inverloch-williams-east.mjs`). 26's own house is as it was.
+- **Not touched:** the BP, 23, the childcare centre, the cabins, 9 to 16, the road, the roundabout.
+- **What they're made of** is in `inverloch-home-parts.mjs`, on top of the kit: weatherboards, tiles and fence boards that are each their own piece, windows with curtains in them, gutters, gums. And one measure for the whole stretch, `at(u, v)`: u metres east and v metres north along the blocks. It's what everything below is in.
+- **Where things stand** is Vicmap's blocks (State of Victoria, CC BY 4.0), OpenStreetMap's outlines and the state's 2025 aerial. What's on the outsides was looked at and drawn by hand: Google Street View of October 2025, and for 22 and 4/20 the outside photos on their listings (2025). No picture is in here. **Guesses:**
+  most of their backs, 22's north side, 21A's walls, that all eight fronts at The Reefs are as number 4's is, and how high 22's floor is, as the land climbs faster here than it does in life. The footpath is up to 4 m inside the real boundary on the west side, so those front gardens are that much shorter.
+- **Left out:** who lives there, the agents' boards on 17, number plates.
+
+**The rooms** at 22 and 4/20 (`inverloch-open-homes.mjs`) **are made up, and have to stay so**, as 1 Albatross Drive's are: which room is where, their sizes and all that's in them. Nothing's from a listing's floor plan or its photos of the inside. A sign as you come in says so, and the card on the for sale sign does as well. No alarms, cameras or locks.
+
+- **How they're made.** `COTTAGE` and `TOWNHOUSE` list the walls with what's cut in each, the rooms, and what's solid. The outside walls and windows are the real ones (`CUTS` in 22's file, `FOUR` in The Reefs'), and each house's own file leaves out the glass and the doors when there are rooms to see (`homes` in what
+  `installRodsList` is given). Number 4 has three steps up to its kitchen. Its stairs are behind a shut door, and upstairs isn't there.
+- **The game still asks one thing**, `T.openHouse`, about all three houses: are you in one, where does a tap go, which way is it round the walls. `installOpenHomes` puts 1 Albatross Drive's answers and its own together, so nothing changed in how you walk, look or use the sticks. Only a tap's way round is new, and it goes by
+  the town's own walls as well (`planner`), so it knows the porch rails, the steps, the fence and the trees.
+- **Small furniture lets you through**, as small things do everywhere since this morning, but a tap takes you round it.
+- About 28,000 triangles in five draws and one small picture (the sign). The rooms show within 75 m, and past that their windows are plain dark glass. Working out the ways round takes about 45 ms while the town loads.
+- **When one's sold,** take it off the list (`tools/inverloch/sales.csv`): the test fails until it's out of `HOMES` too, or its card says so.
+- **Their for sale signs** stood on the footpath. 22's is against its front fence and 4/20's is on the grass by the kerb now (`STANDS` in `tools/inverloch/sales.py`). Run with `--homes`, that script turfs two ground pictures elsewhere in town again: put those back.
+- These homes can be claimed by pressing on them, though there was no house there for `front-doors.mjs` to find: a place that draws one says where its walls are (`HOMES` in its file, `drawn` in `home-claims.mjs`). Not 22 or 4/20.
+- **Not tried on an iPhone.** Looked at in a browser at phone and computer sizes, and walked through by tapping, in and out of both.
+- Tests: `tools/test-inverloch-open-homes.mjs` (every room can be walked to, no way into a wall, taps go round things, the land's under the floors, nothing flickers, the sign's words), and `tools/test-inverloch-rods-list.mjs`.

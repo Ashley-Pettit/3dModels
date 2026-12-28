@@ -18,6 +18,7 @@ export const FOUR = { mid: PAIRS[1][0], y: PAIRS[1][1], window: [2, 3.95, .95, 2
 const BASE = -.95, CEIL = 2.46;                                  // (how far down the walls go, over the ground floor; and up to under the balconies)
 const EAVE = 5.1, RIDGE = 7.2, PEAK = 6.35, MID = 7.8, G1 = (PEAK - EAVE) / 2.45, G2 = (RIDGE - EAVE) / (MID - 2.4), main = v => v < MID ? EAVE + G2 * (v - 2.4) : RIDGE - G2 * (v - MID);
 export const WALL = -6.02, POOL = { v0: 1.5, v1: 15.25, u0: 64.1, u1: 75.6, y: 21.66 }, HEDGE = [[4.6, -4.05], [61.6, -4.05]];
+export const HOMES = PAIRS.map(([u], i) => box4(u - (i ? OUT : 8.3), i === 1 ? u : u + OUT, 2.4, BACK));   // (whose walls you can press on to claim it: not number 4, which you walk into)
 const inLot = (x, z) => { const [u, v] = from(x, z); return u > -6.9 && u < 76.1 && v > -4.9 && v < 15.45; };
 export const noPeople = inLot, gone = () => false;
 // (what the model scatters goes from the whole block: the made-up house and the trees. The path across the front isn't touched)

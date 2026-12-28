@@ -94,6 +94,8 @@ export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, c
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring), where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
+// homes drawn where the town had made up a shop, or had nothing: their walls, so you can press on one to claim it (home-claims.mjs)
+export const homes = all.flatMap(p => p.HOMES || []);
 // what's parked there, for the town's own cars you can drive
 export const cars = all.flatMap(p => p.cars || []);
 // a building of the model's that a place draws part of: the outline it should have instead (x1, z1, x2, z2 ...), or nothing

@@ -102,8 +102,9 @@ test('driveways cross grass at intervals, without swallowing the through route',
   const lawn = (x,side) => covers(parts[0],x,-362.6+(x+273.6)*20.7/156.6+side*6.4,0x799554);
   assert.ok(lawn(-325,1) && lawn(-325,-1));
   assert.ok(!lawn(-309,1) && !lawn(-302,-1));
-  assert.ok(height(-33.5,-514)>.1 && height(-13,-521)>.1);
-  assert.ok(height(-37,-522)>.075 && height(-36,-542.5)>.065);
+  // (The Reefs' drive, and the one 17 and 19 share. There was paving at these four spots, out the front of shops that were made up there, until 28 December 2026: they're the houses' own gardens and grass)
+  assert.ok(height(-14.2,-506.4)>.1 && height(-30.3,-530.2)>.1);
+  for (const p of [[-33.5,-514],[-13,-521],[-37,-522],[-36,-542.5]]) assert.equal(height(...p),0);
   assert.equal(height(-32.6,-521),0);
   assert.equal(height(-12,-528),0);
 });
