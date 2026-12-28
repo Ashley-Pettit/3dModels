@@ -53,7 +53,7 @@ test("the town's walkers keep to the path, and go down both tracks", () => {
 test("the path to the east door starts where the slope down from it ends", () => { const [x, z] = C.at(C.EAST, -5.39); assert.ok(Math.hypot(ARMS[0][0][0] - x, ARMS[0][0][1] - z) < .02, `${x.toFixed(2)}, ${z.toFixed(2)}`); });
 
 test("the calendar for its open day stands on the lawn out the front, and nothing's in the way of it", async () => {
-  const { PLACES } = await import("../town3d/inverloch-whats-on.mjs?v=7"), { x, z, look } = PLACES.angling; for (const { room } of BOTH) { assert.ok(room(x, z) > 1, `${room(x, z).toFixed(2)}`); for (const p of along([[look[0], look[1]], [x, z]], .2)) assert.ok(room(...p) > .5, say(p)); } assert.ok(Math.abs(Math.atan2(look[0] - x, look[1] - z) - look[2]) < .1); });
+  const { PLACES } = await import("../town3d/inverloch-whats-on.mjs?v=8"), { x, z, look } = PLACES.angling; for (const { room } of BOTH) { assert.ok(room(x, z) > 1, `${room(x, z).toFixed(2)}`); for (const p of along([[look[0], look[1]], [x, z]], .2)) assert.ok(room(...p) > .5, say(p)); } assert.ok(Math.abs(Math.atan2(look[0] - x, look[1] - z) - look[2]) < .1); });
 
 test("the guesses are owned up to, nobody's name or number is on it, and New to check looks at it", () => {
   assert.match(SRC, /Guesses:/); assert.match(CLUB, /Guesses:/); for (const s of [SRC, CLUB]) assert.ok(!/@|www\.|https?:|\b04\d\d \d{3} \d{3}\b|\b\d{4} \d{4}\b/.test(s)); assert.ok(!/Robyn|Hridaya|Harmony|Gippsland Bridge/.test(CLUB));
