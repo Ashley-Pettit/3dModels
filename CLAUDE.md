@@ -386,6 +386,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   after all, look here early.
 - **28 December 2026: the town moves whatever the phone asks for, and Inverloch has 30% fewer people** (`setAnimating(true)` in `make`, `townModelPair`; `invFewer`). On an iPhone with Reduce Motion on, Inverloch's people, water, boats and gulls, and Moorooka's people and water, move as they always have on every other phone, and the
   sharpness looks after itself. With it off, the only change is less to walk about. No listener, timer, fetch or page change. If a stick drops on a phone with Reduce Motion on, have him turn that off (Settings, Accessibility, Motion) and try again before taking any code out.
+- **28 December 2026, night: Escape Artist's Restart, its Join button and who's been asked** (Inverloch only). The sticks' code isn't touched. New on the page: Restart on the game's card, and Join Escape Artist at the top while someone else's game is on, which comes, goes and changes only with no thumb down. Two more words between
+  phones, a few bytes each. The helicopter's Boost and Dodge are the buttons planes already had. A tap on a player's body now walks you there, where it brought up a card. No listener, timer or fetch is new. **Not confirmed on his iPhone yet: if a stick drops only while someone else has a game on, take out `joinShow` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
