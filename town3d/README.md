@@ -3500,9 +3500,10 @@ yellow path only show the path to the next checkpoint."
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
   - A click in the middle 40% of the screen swings you round to face the spot first, then you're off (Ash, 28 December 2026: "In the middle 40%, do an immediate rotate then walk or
-    sprint there"): a tenth of a second at most on a 21:9 screen (`GO_SPIN`, `goFace`). Outside it the view turns more slowly as you go, always
+    sprint there", then "do a very fast rotate, check that it feels nice"): up to three tenths of a second on a 21:9 screen, easing in and out, and you build up to speed as it settles
+    (`goFace`, `goSwing`). At a tenth of a second and one speed the picture jumped 109 pixels a frame at 3440 wide, and stopped dead: now it's 51 at most. Outside it the view turns more slowly as you go, always
     as far as the spot and up to 10 degrees past it at the edge (`goGain`, `goTurn`). A mouse's click only.
-  - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 16.5 m/s, where the walk's 11, easing back to
+  - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
     11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
     it'd have outrun everyone. A 79 m click takes 5 s, from 7.25.
 - **Number 6's stairs** (Ash: "Fix the stairs, I can walk up them and got stuck"):
