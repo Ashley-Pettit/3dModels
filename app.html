@@ -21038,7 +21038,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=36", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=37", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -27291,6 +27291,9 @@ const handle = async (m, post) => {
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -229.5, -384, 2.527, -0.08],
     ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree goes here on the lawn, and it's only there while that's on. It's made up, as nobody's sent a photo of one", 27, -204, -1.816, 0.08],
     ["The vacant land's fence stops you", "16 The Esplanade, across from The Inlet: the black pickets out the front and the mesh round the back were only drawn, and you drove or walked straight through them", -40, -190, -0.11, -0.08],
+    ["The Esplanade's line round the bend", "From Rod's photos: one white line with no gaps, round past The Ripple and the yacht club, where it was dashes", 70, -209, -1.78, -0.12],
+    ["Bayview Avenue's bike lanes", "Between Reilly Street and the BP, from Rod's photos: a white line in from each kerb, and dashes across the BP's drive", -70, -627.2, 1.641, -0.1],
+    ["The road by the caravan park", "From Rod's photos: there's nothing painted down the middle past the Angling Club, and the cabins are cream with white roofs. They were khaki, and the road had dashes all the way", 1066.9, -297, 1.169, -0.03],
     ["Escape Artist: softer walls", "In a game, cars come off walls, fences and other cars a bit more: you bounce back with 30% of your speed, not 20%, and glance off at up to 50 degrees, not 45, so you're stuck less. Out of a game it's as it was. Try the fences here", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: jump in late", "If a game's already on, you're asked if you want in, and Go to, Escape Artist puts you straight in it. No waiting for the next one. You start in a police car at the station, and if you left by mistake you're back in with your points", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: who the escape artist is", "A pink light goes up into the sky over them, their name's in pink and bigger than the rest, and the card at the top says who it is. They slow down sooner now: 1.5% for every 5 seconds they stay free, where it was 1%. And being behind on points is worth more: 5% quicker for each, up to 50%", -220.5, -651.36, 0.345, -0.08],
@@ -58428,7 +58431,9 @@ const handle = async (m, post) => {
     const [x0,z0] = units[0];
     const positions=[], colors=[], entrances=[];
     const paint=value=>new THREE.Color(value).toArray();
-    const cream=paint(0xd6c69b), metal=paint(0xa6a8a1), roof=paint(0xc4cbcc), trim=paint(0xe2dfca);
+    // cream, with nearly white roofs (Rod's photos from the Angling Club's end of The Esplanade, and the state's aerial). The colours are worked back from the town's light, as inverloch-kit.mjs does
+    // (its paint(), for an upright wall and for a roof): from the street you see the side the sun isn't on, and cream came out khaki
+    const cream=[2.42,1.79,1.05], metal=[1.4,1.14,.94], roof=[.86,.92,1], trim=[2.6,2.15,1.8];
     const boards=paint(0x68665c), glass=paint(0x384344);
     const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     const tri=(a,b,c,color)=>{

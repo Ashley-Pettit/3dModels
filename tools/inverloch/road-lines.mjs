@@ -30,6 +30,8 @@
 //   And the same at the top of Reilly Street, from photos of the scout hall's corner: the lines round its island, the stop line and the dashes beside it (town3d/inverloch-reilly-verge.mjs).
 //   And in front of the BP: the lines round the island in Williams Street, the give way dashes and the ones past the drive (town3d/inverloch-bp-corner.mjs).
 //   (Ullathornes Road's roundabout has its own, off Rod's photos and the aerial: town3d/inverloch-ullathornes.mjs lays them, as most run over the asphalt it puts between the lanes.)
+// - what Rod's photos and the aerial show in the street itself that these rules don't give (UNBROKEN, BARE and SIDES): The Esplanade's line down the middle unbroken round the
+//   bend past The Ripple and the yacht club, and none at all past the Angling Club, by the caravan park; and Bayview Avenue's bike lanes between Reilly Street and the BP.
 // Left alone: the Esplanade Hotel's junction (the model paints its own two, and its turning lanes are too short to want more) and Reilly
 // Street's line at the clock (the town centre's own).
 //
@@ -57,6 +59,13 @@ const HIGHWAY = 41;  // metres from Powlett Street's roundabout: past that the h
 // Centre dashes the model should lay by its own rule that don't come out, [x, z] of the middle of each: found by comparing its rule with the paint in the running
 // model, 22 December 2026 (model v78). A'Beckett Street's and Reilly Street's in the town centre aren't here: those have their own
 const LOST = [[-1183.9, -464.1], [242.2, -738], [-879.5, -674.5], [-1692.3, -470.9], [-1785.5, -518.4], [-1505.2, 433.5], [-1494.8, 439.2], [-2201.1, 389.7], [-2304.4, 376.8], [656.9, -429], [-220.9, -912.9], [190.4, -1090.3], [-972.9, -51.8], [-971.4, -63.6], [-2294.5, -198.6], [-1415.4, -214.1], [-1524.2, -779.5], [1173.8, -1116.4], [73.6, -599.7], [109.6, -596.1], [217.2, -582.7], [241.1, -579.6], [2224, -2656.4], [-2120.1, -165.6], [1860, -1026.8], [1748.3, -979.7], [1660.8, -991.7], [1674.2, -992.2], [1676, -986.2], [1664.8, -982.7], [-2078.1, -35.9], [1374.1, -1100.3], [1673.8, -1112.4], [-871.3, -142.7], [-2212.7, -580.9], [1527.8, -478.5], [1601.3, -363.9]];
+// A street, and where on it it starts and ends, [x, z]. UNBROKEN: a line down the middle with no gaps in it. BARE: nothing down the middle. From 959 it's the end of the line past the raised crossing by the club
+const UNBROKEN = [["The Esplanade", [62, -221.5], [161, -207.5]], ["The Esplanade", [961, -298], [973.5, -299.3]]];
+const BARE = [["The Esplanade", [973.5, -299.3], [1776.9, -259.1]]];
+// SIDES: the same, then which side of it (1 the north) and how far in from the edge of the asphalt: a bike lane's line. BIKES: by hand, where that lane carries on past the end of that piece of the avenue: beside
+// the island on the north side, and dashes over the BP's drive on the south
+const SIDES = [["Bayview Avenue", [-122, -626], [-57.9, -617.7], 1, 2.1], ["Bayview Avenue", [-124, -626.2], [-62, -618.2], -1, 2.1]];
+const BIKES = [[-57.4, -621.86, -44, -618.6, .16], ...[-58, -54.2, -50.4, -46.6].map(x => [x, -613.45 + (x + 58) * .02, x + 1.1, -613.43 + (x + 58) * .02, .16])];
 const RING = 2, ONE = 4, CELL = 30;
 
 export function plan(roads, names) {
@@ -285,6 +294,15 @@ export function plan(roads, names) {
     if (painted) note(endOf(h, e).x, endOf(h, e).z, h.name, "lane edge", painted); }
   for (const [ax, az, bx, bz] of APPROACH) { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 12)); for (let i = 0; i < n; i++) out.edges.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n, ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n, .16]); }
   note(HUB[0], HUB[1], "Powlett Street", "approach", APPROACH.length);
+  // ---- UNBROKEN, BARE and SIDES: the piece of that street that goes by both ends, and how far along it each of them is
+  const pieceOf = (name, ...ends) => { let best = null; for (const r of R) { if (r.name !== name) continue; const S = ends.map(([x, z]) => { let b = [1e9, 0]; for (let k = 0; k + 1 < r.cum.length; k++) { const dx = r.p[k * 2 + 2] - r.p[k * 2], dz = r.p[k * 2 + 3] - r.p[k * 2 + 1], t = Math.max(0, Math.min(1, ((x - r.p[k * 2]) * dx + (z - r.p[k * 2 + 1]) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(r.p[k * 2] + dx * t - x, r.p[k * 2 + 1] + dz * t - z); if (d < b[0]) b = [d, r.cum[k] + t * (r.cum[k + 1] - r.cum[k])]; } return b; });
+      const far = S.reduce((n, q) => n + q[0], 0); if (!best || far < best.far) best = { r, far, s: S.map(q => q[1]).sort((a, b) => a - b) }; } if (!best || best.far > 4) throw new Error(`road-lines: ${name} isn't where it was`); return best; };
+  for (const [list, line] of [[UNBROKEN, true], [BARE, false]]) for (const [name, a, b] of list) { const { r, s: [s0, s1] } = pieceOf(name, a, b), mid = q => { const S = pieceOf(name, [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]); return S.r === r && S.s[0] > s0 && S.s[0] < s1; }, near2 = q => { let d = 1e9; for (let k = 0; k + 3 < r.p.length; k += 2) d = Math.min(d, segDist((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, { ax: r.p[k], az: r.p[k + 1], bx: r.p[k + 2], bz: r.p[k + 3] })); return d < .5; };
+    for (const k of ["dashes", "lines"]) out[k] = out[k].filter(q => !(near2(q) && mid(q)));  // (what these rules had put there)
+    for (const d of broken(r)) if (d + 3 > s0 && d < s1) { const q = spot(r, d); out.skip.push([q.x, q.z]); }  // (and what the model puts there)
+    if (line) { const pts = []; for (let t = s0; ; t = Math.min(t + 1, s1)) { const q = spot(r, t); pts.push([q.x, q.z]); if (t >= s1) break; } stretch(pts, .16); } const q = spot(r, (s0 + s1) / 2); note(q.x, q.z, name, line ? "unbroken" : "bare", s1 - s0); }
+  for (const [name, a, b, side, inn] of SIDES) { const { r, s: [s0, s1] } = pieceOf(name, a, b), point = outOf(r), off = r.w / 2 - inn, way = (point(s0, off)[1] < point(s0, -off)[1] ? 1 : -1) * side, pts = []; for (let t = s0; ; t = Math.min(t + 1, s1)) { pts.push(point(t, off * way).slice(0, 2)); if (t >= s1) break; } stretch(pts, .16); note(pts[0][0], pts[0][1], name, "bike lane", s1 - s0); }
+  out.lines.push(...BIKES);
   out.lines.push(...wayIn(), ...reilly(), ...bpCorner()); note(-394, -659, "Sandy Mount Avenue", "by hand"); note(-131, -612, "Reilly Street", "by hand"); note(-12, -590, "Williams Street", "by hand");
   return out;
 }
