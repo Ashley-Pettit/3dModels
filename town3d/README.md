@@ -9806,3 +9806,16 @@ Four of the buildings there were drawn as shops, and the rest were plain boxes.
 - **Put right later the same day:** you could see through to the grass between two pairs of The Reefs' garages (their walls were 7 cm and 1 cm apart), and into the taller ones' roofs. A pot plant's leaves came out through 4/20's front wall, and the lining of 22's kitchen wall through its back corner.
 - **Not tried on an iPhone.** Looked at in a browser at phone and computer sizes, and walked through by tapping, in and out of both.
 - Tests: `tools/test-inverloch-open-homes.mjs` (every room can be walked to, no way into a wall, taps go round things, the land's under the floors, nothing flickers, the sign's words), and `tools/test-inverloch-rods-list.mjs`.
+
+## The town moves, whatever the computer asks for, and fewer people in Inverloch (28 December 2026)
+
+Ash, with five pictures from his computer: "dude stuck in footpath here", "another dude stuck", "another", "stuck in car", "people stuck". Then: "decrease the amount of people around town by about 30%".
+
+- **Why they were stuck.** Each town's model stops everything of its own when the browser says `prefers-reduced-motion: reduce`: Windows with Animation effects switched off, a remote desktop, an iPhone on Reduce Motion. Inverloch's 307 people are put out before its footpaths go down, and it's walking that lifts them onto
+  the paving and sends them along it (`townWalkers`, `anPeople`). So on a computer like that they stayed as first put: 50 of the 173 on the streets 10 to 36 cm down in the paving, two in parked cars. Opened in a browser set that way, the man at the Invy Cafe's window was exactly as in Ash's picture.
+- **What else had stopped:** the water, boats and gulls, the people out walking in Moorooka, a flood rising in Logan, and the sharpness that drops when a computer's slow, in Inverloch and Moorooka. So Auto never stepped down there either, as it waits for the sharpness to be at its lowest.
+- **Now** `make`, in `townModelPair`, says `setAnimating(true)` to every model once it's ready, a sharper one built later too. The app's own cars, players and walkers never stopped for that setting, so a still town round them wasn't what anyone had asked for. The page's own animations (spinners, cards sliding in, the
+  T-rex shaking the view) still do as they're told.
+- **30% fewer in Inverloch** (`invFewer`): three in ten are left out by where they stand, the same ones for everybody, from the streets, the parks and the beach alike: 273 down to 187. Nobody's walked who isn't there. The ones who walk near you are 7 on a computer (10 before) and 4 on a phone (6). Moorooka and Logan are as they were.
+- **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
+- `node --test tools/test-inverloch-town-moves.mjs`
