@@ -21092,7 +21092,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=18", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=97", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=98", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27252,6 +27252,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The brown-brick townhouses across The Esplanade", "Four along the street behind their paling fence, with the balconies, the brown tiles and the brick end walls standing up past the roofs, from Rod's photos off The Glade's lawn. Behind them, off the aerial, are five more, a pool and a carport. It was one navy box.", 47, -223.5, 0.032, 0.08],
     ["The Soundshell, as it really is", "From Rod's photos: a sheet of curved iron like a sail, leaning out over the lawn on white arches and open down both sides, with the stage under it, the charcoal room at the back, the ramp with its steel rails, and the green mat. It was a closed half barrel. Walk up the ramp and stand on the stage.", 33.1, -188.8, 2.096, 0.05],
     ["The Glade's old trees and tables", "The sawn-off trunk with one live limb, two trees with four posts round them, one in a cage, the saplings on their stakes, and the two brown tables on the path. There were two made-up trees and a table. Look round from here.", -13.2, -215.3, -2.517, 0.02],
     ["The big gums over The Glade's path", "Two huge ones side by side at the top by the car park, one 17 m high and one spreading, with three more along to the steps. There weren't any.", 26, -222, -1.153, 0.16],

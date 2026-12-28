@@ -9417,3 +9417,18 @@ About 17,700 triangles, 13,200 on a phone; 7,700 went with the old shell. Tests:
 
 **Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. **Left out:** the badge on the back wall
 (a plain one hangs there), what the notices say, and the paint on the back of the room.
+
+## Inverloch: the townhouses across The Esplanade from The Glade (28 December 2026)
+
+Two of Rod's photos from The Glade's lawn have them along the skyline. The town had one navy box, off a single outline on the map that goes right round the pool (building 230).
+
+- **`inverloch-esplanade-units.mjs`** (`espUnits` on Rod's list): four along the street with garages between them, five more behind that step up the hill, the unit in the corner, the pool, the court and the carport. Each
+  row has its own frame, `P(u, n)`: along it from the west end, and out from the back wall.
+- **The plan is off the state's aerial**, about 30 cm out. Its lamp posts stand upright on it, so nothing leans there. Heights are off the photos, with a small tree on the lawn to say where the horizon is: every eave and
+  ridge along the front comes out at one level.
+- **The brick end walls** go up past the roof, over the ridge and step down beside the balcony (`OUT`). That's what you notice about them from the lawn.
+- **The pool's level**: dug into the bank at its top corner, walled at the bottom one.
+
+About 4,600 triangles. Test: `tools/test-inverloch-esplanade-units.mjs`.
+
+**Guesses:** everything behind the front row but where it stands and the shape of its roofs, what's under the balconies, and the garage doors.
