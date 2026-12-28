@@ -73,6 +73,8 @@ export const FENCE = [[-1846.4, -546.4], [-1859.6, -548.4], [-1866.5, -549.4], [
 
 // the garden on the south side of Headland Way, by the corner: big bushes with yellow tops, and a dark one nearest the road: x, z, how wide (half), how high, which colour
 export const BUSHES = [[-1890.6, -560.2, 1.9, 3, "tea"], [-1894.3, -560.7, 1.5, 2.4, "gold"], [-1897, -560.9, 1.7, 2.8, "gold"], [-1899.8, -560.8, 1.6, 2.6, "lime"], [-1892.7, -562, .7, .9, "fresh"], [-1901.4, -562.1, .8, 1, "olive"], [-1895.8, -562.3, .55, .7, "lime"],
+  // (at the north end of the bush, round the corner into Glendale Court)
+  [-1849.8, -698, 1.5, 2.7, "tea"], [-1847, -698.9, 1.8, 3.2, "olive"], [-1843.8, -698.4, 1.7, 2.8, "dark"], [-1841.9, -696.6, 1.3, 2.2, "tea"],
   // (and down the road past the timber fence, three as high as the houses)
   [-1869.3, -538.4, 2.3, 5.2, "dark"], [-1869.9, -533, 2.5, 6, "tea"], [-1869.6, -527.4, 1.9, 4.4, "olive"]];
 const HOUSES = [[-1835.25, -681], [-1815.25, -677.5], [-1838.75, -664], [-1823.25, -657.25], [-1839.25, -645.75], [-1822.5, -647.5], [-1844.5, -627.5], [-1825.75, -625.25], [-1848.75, -592.75]];

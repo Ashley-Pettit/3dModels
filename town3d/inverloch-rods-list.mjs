@@ -83,8 +83,9 @@ import * as ullathornes from "./inverloch-ullathornes.mjs?v=2";   // (the rounda
 import * as rainbowBays from "./inverloch-rainbow-bays.mjs?v=1";   // (Ramsey Boulevard beside the park: the footpath along the parking bays, and the trees past them)
 import * as verges from "./inverloch-verges.mjs?v=1";   // (bush and trees beside places that were here before them: behind the jetty's boating signs, and behind L.A. Auto Service's)
 import * as rainbowSouth from "./inverloch-rainbow-south.mjs?v=1";   // (Rainbow Park from the playground down: the path round the old cypresses, the bed with the boulders, the gravel to The Glade and to the car park, and the gate)
+import * as ayrTrack from "./inverloch-ayr-track.mjs?v=1";   // (the bush track from there to Ayr Creek Reserve: gravel, the bush and old gums along its north side, and the back fences of Julia Street)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, verges };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring), where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
@@ -95,7 +96,7 @@ export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) |
 
 // The ones out at the edges of the town, each with the other places' pictures it draws with. They've a kit of their own with only those in it, so they're pieces of their own: none of it's drawn unless you're
 // looking that way, and it doesn't add to what's drawn in the middle of town
-export const OUT = { ullathornes: ["ripple.bushy", "ripple.clump", "gladeBush.top", "surfside.keep"] };
+export const OUT = { ullathornes: ["ripple.bushy", "ripple.clump", "gladeBush.top", "surfside.keep"], ayrTrack: ["ripple.clump", "ripple.bushy", "gladeBush.top"] };
 
 export function installRodsList(THREE, T, m, o = {}) {
   const names = Object.keys(PLACES), art = Object.fromEntries(names.flatMap(name => Object.entries(PLACES[name].art || {}).map(([n, a]) => [name + "." + n, a])));
