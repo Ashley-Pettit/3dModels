@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=22";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=23";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=8";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
@@ -137,12 +137,13 @@ function kit(THREE, m, grid, seed = 20261222) {
   const tar = buf(), base = buf(), solid = buf(), paint = [], cars = [];
 
   // ---- kerbs: up from the asphalt, a flat top, down to the ground behind. `out` is the side away from the asphalt
+  let rise = RISE;  // (a car park can have a lower one: `rise`)
   const top = rgb(KERB), face = rgb(KERB_SIDE);
   const kerb = (a, b, na, nb) => { const o = (p, n, d) => [p[0] + n[0] * d, p[1] + n[1] * d];
-    quad(base, V(a, TOP - .03), V(b, TOP - .03), V(o(b, nb, .03), TOP + RISE), V(o(a, na, .03), TOP + RISE), face);
-    flat(base, V(o(a, na, .03), TOP + RISE), V(o(b, nb, .03), TOP + RISE), V(o(b, nb, .2), TOP + RISE), V(o(a, na, .2), TOP + RISE), top);
-    quad(base, V(o(a, na, .2), TOP + RISE), V(o(b, nb, .2), TOP + RISE), V(o(b, nb, .3), -.1), V(o(a, na, .3), -.1), face); };
-  const kerbEnd = (p, n) => { const o = (d, y) => [p[0] + n[0] * d, y, p[1] + n[1] * d]; quad(base, o(0, TOP - .03), o(.03, TOP + RISE), o(.2, TOP + RISE), o(.3, -.1), face); };  // (closed off where it stops)
+    quad(base, V(a, TOP - .03), V(b, TOP - .03), V(o(b, nb, .03), TOP + rise), V(o(a, na, .03), TOP + rise), face);
+    flat(base, V(o(a, na, .03), TOP + rise), V(o(b, nb, .03), TOP + rise), V(o(b, nb, .2), TOP + rise), V(o(a, na, .2), TOP + rise), top);
+    quad(base, V(o(a, na, .2), TOP + rise), V(o(b, nb, .2), TOP + rise), V(o(b, nb, .3), -.1), V(o(a, na, .3), -.1), face); };
+  const kerbEnd = (p, n) => { const o = (d, y) => [p[0] + n[0] * d, y, p[1] + n[1] * d]; quad(base, o(0, TOP - .03), o(.03, TOP + rise), o(.2, TOP + rise), o(.3, -.1), face); };  // (closed off where it stops)
   const outward = (pts, sign) => pts.map((p, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
     let nx = u[1] / lu + v[1] / lv, nz = -u[0] / lu - v[0] / lv; const l = Math.hypot(nx, nz) || 1, c = Math.max(.5, l / 2); return [nx / l / c * sign, nz / l / c * sign]; });
   // no kerb: the asphalt's edge, worn, and half a metre of sand down to the ground (each end square to the edge, as the kerbs are)
@@ -226,7 +227,7 @@ function kit(THREE, m, grid, seed = 20261222) {
 
   // ---- a whole car park
   let nth = Math.floor(rnd() * 11);
-  const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel";
+  const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel"; rise = L.rise ?? RISE;
     if (!L.bare) fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT));  // (bare: its surface is laid with the place it belongs to, as the school's is)
     if (!loose) runKerb(edge.pts, edge.open, 1);
     // where the kerb stops at a way in, with a street close behind it: asphalt behind its last metre and a half as well, or there's a scrap of grass between the two

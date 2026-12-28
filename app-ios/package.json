@@ -1,7 +1,7 @@
 {
   "name": "inverloch-3d-ios",
   "private": true,
-  "description": "Inverloch 3D, the iPhone app: Explore's Inverloch page bundled with Capacitor. See README.md.",
+  "description": "Inverloch Prime, the iPhone app: Explore's Inverloch page bundled with Capacitor. See README.md.",
   "scripts": {
     "sync": "cap sync ios"
   },

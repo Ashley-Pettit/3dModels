@@ -26,6 +26,9 @@ through the wall, the garden bed or a column. PUB goes: one way along between th
 
 Rainbow Park's south end (his photos of 27 December; town3d/inverloch-rainbow-south.mjs): the map's path went down it in two straight lines with a corner. ROUND_IT is the real one, round the foot of the old cypress,
 to where the gravel from The Glade comes in (MEET), and on along the shared path as it was from SHORE. The gravel's other end ran through the Soundshell's ramp (town3d/inverloch-soundshell.mjs): it stops at its foot.
+
+Ramsey Boulevard's footpath beside the park (the same photos; town3d/inverloch-rainbow-bays.mjs): it runs right along the kerb of the parking bays, 2 to 4 m nearer the road than it was laid by the barbecue shed. BESIDE
+is that, from the shed's corner to its end by the two posts, and on over the bare earth to where the map's stopped.
 """
 import hashlib
 import json
@@ -105,13 +108,16 @@ ROUND_IT = [
      (-134.0, -126.0), (-136.9, -123.6), (-140.0, -121.8), SHORE],
     [BEACH, (-46.0, -184.3), (-39.6, -185.1), (-26.0, -185.5), (-12.0, -185.8), (0.0, -185.7), (2.8, -184.9), (4.8, -183.1), (6.6, -180.9), (8.2, -178.5)],
 ]
+TREES = (-145.9, -176.7)
+FENCE, BESIDE = [[SOUTH, CORNER], [SOUTH, TREES]], [[CORNER, (-124.2, -212.4), (-146.4, -181.6), (-146.4, -179.8), (-146.0, -177.8), TREES]]
 # (a line that comes from a long way off: what's put starts with the rest of it, from its other end to just before this spot)
 BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7), PIES: (-166.0, -338.8)}
 # (and one that goes on a long way: the rest of it, from this spot)
 AFTER = [PORCH, SHORE]
 SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
         "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2]),
-        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1]), "Rainbow Park's south end": (STRAIGHT, ROUND_IT, ROUND_IT[0])}
+        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1]), "Rainbow Park's south end": (STRAIGHT, ROUND_IT, ROUND_IT[0]),
+        "the bays on Ramsey Boulevard": (FENCE, BESIDE, BESIDE[0])}
 
 
 def points(line):
