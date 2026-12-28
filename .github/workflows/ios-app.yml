@@ -44,8 +44,8 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          if ! printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | openssl pkey -noout 2>/dev/null; then
-            echo "::error::ASC_KEY_P8 isn't a whole .p8 file. Copy everything in it, the BEGIN and END lines too, and save the secret again."
+          if ! python3 app-ios/apple_key.py | openssl pkey -noout 2>/dev/null; then
+            echo "::error::ASC_KEY_P8 isn't a whole .p8 file. Copy everything in it and save the secret again."
             exit 1
           fi
       - uses: maxim-lobanov/setup-xcode@v1
@@ -83,7 +83,7 @@ jobs:
           set -o pipefail
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           trap 'rm -f "$KEY"' EXIT
-          printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' > "$KEY"
+          python3 ../../apple_key.py > "$KEY"
           sed "s/TEAM_ID_SET_BY_THE_WORKFLOW/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
           # Signed for the App Store at the export, not here. Signing here needs a development profile, and Apple won't make one until an iPhone is
           # registered to the team, which ours has never needed. "-" is how Apple's own build service, Xcode Cloud, does it
