@@ -9682,3 +9682,14 @@ can put in a request for them to update their house". Inverloch and Moorooka (`h
 - **Asking for an update** writes an email to Ash in your own email app, as a for sale sign's high res offer does: your first name, what it looks like now, a link that opens the town at the house, and that it's your home or you have its owner's OK. None of that's kept in the game.
 - A scripted browser's claims stay on its own screen (`dry`), so testers don't put signs in the real town. `node --test tools/test-inverloch-home-claims.mjs`.
 - **When the Lions' page is up** ([#1849](https://github.com/Ashley-Pettit/3dModels/pull/1849)), the update request could point there instead.
+
+## Inverloch: Ian, of the Lions, on market day (28 December 2026)
+
+Ash: "at the market stall, put the people who are most active at the front of the barbecue", then "Ian from lions is keen" and "Make Ian walk around the market in his lions gear" (`inverloch-ian.mjs`, put up by `glade-market.mjs` with the stalls).
+
+- **The one volunteer with a name, because he said yes**, through Ash. His first name and the club's, and nothing else. He isn't a likeness: the same plain figure as the other eight, who are still nobody in particular, in the club's blue shirt and cap, with a name badge.
+  Anybody else goes in the same way: once they've said yes themselves.
+- **His lap** is 125 m and two and a half minutes: 18 s at the front of the barbecue, looking out at the path, along the front of stalls 45 to 56 with a word at 48, round the end, back up the aisle with a word at 13, and round by the bins. It clears every stall by 1.4 m and the Lions' own
+  things by 48 cm (`WAYS`, `STOPS`). It's worked out from the clock, so everyone sees him in the same spot. He waves when you're within 8.5 m. He isn't solid: you can walk through him.
+- **Eleven pieces that bend** (`figure` in `inverloch-lions-stall.mjs`, `pose`): each foot that's down stays put while he goes over it. 12 things to draw, only while the market's up and you're within 75 m, 30 times a second.
+- `node --test tools/test-inverloch-ian.mjs`
