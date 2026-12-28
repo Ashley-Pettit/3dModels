@@ -9601,6 +9601,19 @@ Everything on Rod's list draws on one run of the kit's dice, so taking the jetty
 
 About 3,000 triangles, 2,300 on a phone, for 66 trees fewer. Test: `tools/test-inverloch-verges.mjs`.
 
+## Inverloch: lines on The Esplanade and Bayview Avenue, and the caravan park's cabins (28 December 2026)
+
+Three small things left over from going back through Rod's photos, checked against the state's aerial.
+
+- **The Esplanade round the bend** past The Ripple and the yacht club has one unbroken line down the middle, from x 62 to 161 (`UNBROKEN` in `tools/inverloch/road-lines.mjs`), and a short one past the raised crossing by the Angling Club.
+- **Past the Angling Club** there's no line at all, all the way along by the caravan park (`BARE`). The model's own dashes there are left out (`SKIP` in `inverloch-lines.mjs`).
+- **Bayview Avenue between Reilly Street and the BP** has a bike lane each side: a line 2.1 m in from each kerb (`SIDES`), and on past the end of that piece of the avenue, with dashes over the BP's drive (`BIKES`). The avenue's 1.4 m
+  wider here than in life, so it's the distance to the kerb that's right.
+- **The ten cabins across the road from the Angling Club's end** (`invCuttrissDeluxeCabins` in `app.html`) are cream with nearly white roofs. Their colours are worked back from the town's light, as `inverloch-kit.mjs` does.
+- **Left out:** the bikes painted in the lanes, the parking bay at the top by Reilly Street, and the second line past the raised crossing. **A guess:** where the avenue's north line starts, as a tree hides it from the air.
+
+Test: `tools/test-inverloch-road-paint.cjs`.
+
 ## Games, on or off (all three towns, 28 December 2026)
 
 Rod: "suggest a Games enable/disable in settings that hides some of the more gamey features." Ash: "yes both" (the other's the switch that keeps market day and the carnival up).
@@ -9618,16 +9631,3 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 - **Came by an invite to a game** (`?race`, `?rex` or `?escape`): they're on for that visit, whatever the switch says.
 - No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
 - `tools/test-inverloch-games-switch.mjs`.
-
-## Inverloch: lines on The Esplanade and Bayview Avenue, and the caravan park's cabins (28 December 2026)
-
-Three small things left over from going back through Rod's photos, checked against the state's aerial.
-
-- **The Esplanade round the bend** past The Ripple and the yacht club has one unbroken line down the middle, from x 62 to 161 (`UNBROKEN` in `tools/inverloch/road-lines.mjs`), and a short one past the raised crossing by the Angling Club.
-- **Past the Angling Club** there's no line at all, all the way along by the caravan park (`BARE`). The model's own dashes there are left out (`SKIP` in `inverloch-lines.mjs`).
-- **Bayview Avenue between Reilly Street and the BP** has a bike lane each side: a line 2.1 m in from each kerb (`SIDES`), and on past the end of that piece of the avenue, with dashes over the BP's drive (`BIKES`). The avenue's 1.4 m
-  wider here than in life, so it's the distance to the kerb that's right.
-- **The ten cabins across the road from the Angling Club's end** (`invCuttrissDeluxeCabins` in `app.html`) are cream with nearly white roofs. Their colours are worked back from the town's light, as `inverloch-kit.mjs` does.
-- **Left out:** the bikes painted in the lanes, the parking bay at the top by Reilly Street, and the second line past the raised crossing. **A guess:** where the avenue's north line starts, as a tree hides it from the air.
-
-Test: `tools/test-inverloch-road-paint.cjs`.
