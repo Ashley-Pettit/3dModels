@@ -9667,6 +9667,22 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
   switch these off before taking any code out.**
 
+## Claim this as my house, in Layers (28 December 2026)
+
+Ash: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house", then that the card should say why a house doesn't look like the real one, "that building houses takes time and effort, and if they'd like, they
+can put in a request for them to update their house". Inverloch and Moorooka (`home-claims.mjs`, `T.claims`). Not Logan, which is the council's, and not the iPhone app, which sends nothing you type to other players.
+
+- **How it goes.** On foot, out the front of a house and facing it, open Layers and press it. Type a first name and a sign the shape of a house goes in a couple of steps in front of you, on the house's side of the kerb: "Sam's house". One house a person: claiming another moves
+  your name there. After that the line in Layers is "My house", which takes you there, takes your name off, or asks for the house to be updated.
+- **It puts a first name on a real home, for anyone to see, and nobody checks.** So it's one word, letters only, and a claim that comes in with anything more is never shown (`firstName`, `settle`). The swear words are the noticeboard's. The card says everyone will see it and to
+  ask a parent first. There's no street address with it. And anyone can take a name off, for everyone, with two taps on the sign: whoever lives there might not be who put it there.
+- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which didn't need changing: it holds them a day. Every hour `tools/board/homes.py` files them in `board/homes.json` on the `board` branch, by the same rules, and
+  drops the ones that have been taken off, name and all. To take one off by hand: the Noticeboard workflow, `house`, with its id.
+- **Nothing in the middle of a game.** What's claimed is asked for as the town loads, and again as Layers opens (once in 45 s at most). The signs are made again only if that changed, and never under a thumb. No touch or pointer listener. All the signs are one shape and one picture.
+- **Asking for an update** writes an email to Ash in your own email app, as a for sale sign's high res offer does: your first name, what it looks like now, a link that opens the town at the house, and that it's your home or you have its owner's OK. None of that's kept in the game.
+- A scripted browser's claims stay on its own screen (`dry`), so testers don't put signs in the real town. `node --test tools/test-inverloch-home-claims.mjs`.
+- **When the Lions' page is up** ([#1849](https://github.com/Ashley-Pettit/3dModels/pull/1849)), the update request could point there instead.
+
 ## Inverloch: the bus is a V/Line coach, at the coach stop (28 December 2026)
 
 Ash: "Park the bus at the bus stop near envo centre. Make it a vline bus".
