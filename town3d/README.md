@@ -9582,3 +9582,18 @@ Everything on Rod's list draws on one run of the kit's dice, so taking the jetty
 `inverloch-ripple.mjs` does the same with its own. (A check that all the other places came out as they were: `node` a script that asks `K.rnd()` for its next few numbers after the place, before and after.)
 
 About 3,000 triangles, 2,300 on a phone, for 66 trees fewer. Test: `tools/test-inverloch-verges.mjs`.
+
+## Games, on or off (all three towns, 28 December 2026)
+
+Rod: "suggest a Games enable/disable in settings that hides some of the more gamey features." Ash: "yes both" (the other's the switch that keeps market day and the carnival up).
+
+- **Settings, just under Controls: Show games.** For everybody, on unless you turn it off, and kept on that device only (`an3d-games` is `"off"`; nothing's kept while it's on). In Logan it's Show extras, as nothing there says
+  game (1 December 2026).
+- **What goes:** Escape Artist (and the police car asking if you want to play), the race with whoever starts it, the T-rex and the potato hotrod that brings it, the golden car, plane and helicopter, and the gold rings (the possum's
+  mission, number 6's pool, the sky rings). Out of Go to, Jump to and the Prime signs' lists too, and nobody else's game asks you in. **What stays:** everything you can drive, fly, ride or be, other players, chat, emotes, the
+  mechanic, and the big buttons at The Glade and the reserve.
+- **It's done there and then**, with no loading: `T.setGames(on)` in `app.html`. The race and Escape Artist are taken out by their own `dispose` and made again, and `C.games` in `townCar` takes the hotrod and the golden rides out of
+  `owns` and `planes`, the two lists everything there goes by (what's near, what a tap finds, what's solid), and puts them back. They're still in memory, just not drawn. It won't turn off in the middle of a game.
+- **Came by an invite to a game** (`?race`, `?rex` or `?escape`): they're on for that visit, whatever the switch says.
+- No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
+- `tools/test-inverloch-games-switch.mjs`.

@@ -3,7 +3,7 @@
 //
 // Everything a place says is from the pages it lists, in our own words, checked on the day in CHECKED, or is about what's in the town itself. Fourteen are the landmarks', with the same words
 // (moorooka-landmarks.mjs), so there's one place to change them. No phone numbers. There's no video of Moorooka, so its sign hasn't got that button.
-import { HERE, fill as show } from "./inverloch-prime-menu.mjs?v=15";  // (the copy Inverloch's own signs ask for. Raise this whenever theirs goes up)
+import { HERE, fill as show } from "./inverloch-prime-menu.mjs?v=16";  // (the copy Inverloch's own signs ask for. Raise this whenever theirs goes up)
 import { LANDMARKS, CHECKED as READ } from "./moorooka-landmarks.mjs?v=3";
 
 export const CHECKED = "27 December 2026";
@@ -22,8 +22,8 @@ export const FUN = [
   { id: "ibis", silly: true, n: "Be a bin chicken", t: "An ibis, by the bins at Luxworth Place. It flies, and it honks.", ride: /ibis$/i, wild: true, pitch: -.3, told: "There's the ibis. Press Be the ibis." },
   { id: "brush-turkey", silly: true, n: "Be a brush turkey", t: "At Koala Park. Hold Dig and it rakes up the garden.", ride: /brush turkey$/i, wild: true, pitch: -.3, told: "There's the brush turkey. Press Be the brush turkey." },
   { id: "possum", silly: true, n: "Control a possum", t: "In Kingwell Street. Climb the street lights and run over the roofs.", ride: /possum$/i, wild: true, pitch: -.16, told: "There's the possum. Press Be the possum." },
-  { id: "race", silly: true, n: "Race around Moorooka with your friends", t: "One lap of the suburb. Invite people first if you like.", go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
-  { id: "trex", silly: true, n: "Fight a T-rex", t: "You're in the potato hotrod behind Woolworths. Start when you're ready.", go: T => T.car?.bossGo?.() !== false && !!T.car?.bossGo },
+  { id: "race", silly: true, n: "Race around Moorooka with your friends", t: "One lap of the suburb. Invite people first if you like.", when: T => !!T.race, go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
+  { id: "trex", silly: true, n: "Fight a T-rex", t: "You're in the potato hotrod behind Woolworths. Start when you're ready.", when: T => T.gamesOn !== false, go: T => T.car?.bossGo?.() !== false && !!T.car?.bossGo },
 ];
 
 // ---- the third sign: the start card's own six (START_SPOTS in app.html), then the landmarks, each from where you'd read its sign
