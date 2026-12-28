@@ -36,4 +36,4 @@ test("number 23 stands where the shop was, clear of the street, the BP's fence a
   for (const { room } of BOTH) { assert.ok(room(-46, -573) < .01, "you can't walk into it"); assert.ok(room(-31, -570) > 1, "the grass in front's clear"); } });
 
 test("the app leaves its own give way sign off the verge there: this one's on the island", () => {
-  const m = app.match(/INV_OWN_SIGNS = \[\[(-?[\d.]+), (-?[\d.]+)\]\]/); assert.ok(m, "the list"); const p = [+m[1], +m[2]]; assert.ok(Math.hypot(p[0] - S.POLE[0], p[1] - S.POLE[1]) < 14, say(p)); assert.match(app, /townRoundabouts\(T, m, invRings\(m\), INV_OWN_SIGNS\)/); });
+  const m = app.match(/INV_OWN_SIGNS = \[\[(-?[\d.]+), (-?[\d.]+)\]\]/); assert.ok(m, "the list"); const p = [+m[1], +m[2]]; assert.ok(Math.hypot(p[0] - S.POLE[0], p[1] - S.POLE[1]) < 14, say(p)); assert.match(app, /townRoundabouts\(T, m, invRings\(m\)[^;]*, INV_OWN_SIGNS\)/); });
