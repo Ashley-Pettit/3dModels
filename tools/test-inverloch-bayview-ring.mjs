@@ -4,11 +4,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, along, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-bayview-ring.mjs?v=4";
-import * as BP from "../town3d/inverloch-bp-corner.mjs?v=5";
+import * as B from "../town3d/inverloch-bayview-ring.mjs?v=5";
+import * as BP from "../town3d/inverloch-bp-corner.mjs?v=6";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { plan } from "./inverloch/road-lines.mjs";
 import { fights } from "./flicker/planes.mjs";
+import { unpack } from "../town3d/inverloch-kerbs.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), xz = r => r.map(([x, z]) => [x, z]), loop = r => [...r, r[0]];
 const lend = ["reserveWayIn"], BOTH = [false, true].map(small => ({ small, ...place(["bpCorner", "bayviewRing"], { small, lend }) })), PARTS = Object.entries(B.ISLANDS).flatMap(([n, q]) => q.parts.map(p => [n, xz(p)]));
 const roads = town.roads.map(r => ({ kind: r[0], flags: r[2], half: r[3] / 20, name: town.names[r[4]], line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(r => r.kind <= 4 && r.line.some(([x, z]) => Math.hypot(x - B.MID[0], z - B.MID[1]) < 60));
@@ -17,7 +18,7 @@ const onLane = (x, z, more = 0) => roads.some(r => toLine(r.line, x, z) < (r.fla
 
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => {
   for (const { parts } of [...BOTH, place(["bpCorner", "bayviewRing"], { land: LANDS.Medium, lend })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts), []); }
-  const [a, b] = [false, true].map(small => place(["bayviewRing"], { small, lend }).parts.reduce((n, p) => n + p.positions.length / 9, 0)); assert.ok(a < 3000, `${a} triangles`); assert.ok(b < a * .9, `${b} on a phone, ${a} on a computer`); });
+  const [a, b] = [false, true].map(small => place(["bayviewRing"], { small, lend }).parts.reduce((n, p) => n + p.positions.length / 9, 0)); assert.ok(a < 3100, `${a} triangles`); assert.ok(b < a * .9, `${b} on a phone, ${a} on a computer`); });
 
 // Ash, 29 December 2026, with a picture: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". The islands were right and the footpaths were up to 11 m along the street from them
 test("a footpath comes to the kerb on both sides of the road in line with the way through each island", () => {
@@ -28,6 +29,12 @@ test("a footpath comes to the kerb on both sides of the road in line with the wa
     const c = [0, 1].map(k => cross.reduce((t, p) => t + p[k] / 4, 0)), street = n === "west" || n === "east" ? [0, 1] : [1, 0], along = [street[1], street[0]];
     const ends = kerb.map(p => [(p[0] - c[0]) * street[0] + (p[1] - c[1]) * street[1], (p[0] - c[0]) * along[0] + (p[1] - c[1]) * along[1]]).filter(([d]) => Math.abs(d) < 10).filter(([, o]) => Math.abs(o) < 3.2);
     if (n !== "the BP's") for (const s of [-1, 1]) assert.ok(ends.some(([d]) => d * s > 3), `the ${n} one: no path to the kerb on one side (${ends.map(say)})`); else assert.ok(ends.some(([d]) => d > 3), "the BP's: none on its east side"); } });
+
+// Cut square, the BP's stuck out 65 cm over the road at one corner, and the south-east one stopped 45 cm short at the other (Ash, 29 December 2026: "The footpath on the BP's corner sticks out over the kerb into Williams Street")
+test("each path that comes to a kerb stops along it, under its back", () => {
+  const from = app.indexOf("Round the roundabout they're where", app.indexOf("function invCentreFootpaths(")), code = app.slice(from, app.indexOf("0xc9c8c0", from)), N = String.raw`(-?[\d.]+)`, ends = [...code.matchAll(new RegExp(String.raw`\[\[${N},${N}\],\[${N},${N}\]\]`, "g"))].map(m => m.slice(1).map(Number)); assert.equal(ends.length, 8, "the BP's, the one by number 28's drive, and six ways over");
+  const { runs } = unpack(JSON.parse(text("town3d/inverloch-kerbs-plan.json"))), behind = (x, z) => { let best = [9]; for (const r of runs) for (let i = 1; i < r.far.length; i++) { const ax = r.p[i * 2 - 2], az = r.p[i * 2 - 1], dx = r.p[i * 2] - ax, dz = r.p[i * 2 + 1] - az, l = Math.hypot(dx, dz), t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / l / l)), d = Math.hypot(x - ax - dx * t, z - az - dz * t); if (d < best[0]) best = [d, (x - ax) * dz - (z - az) * dx > 0]; } return best[1] ? best[0] : -best[0]; };
+  for (const [a, b, c, d] of ends) for (const [x, z] of [[a, b], [c, d]]) { const o = behind(x, z); assert.ok(o > .1 && o < .2, `${o.toFixed(2)} m behind the kerb's face at ${say([x, z])}`); } });
 
 // (the app's own stood on the verges as well, two of them in the middle of the new paths)
 test("nothing else says give way on the verges: each island has its own sign", () => {

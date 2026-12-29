@@ -12,6 +12,15 @@ export const NORTH = [[-12.88, -594.85, .45], [-9.22, -593.42, .5], [-9.82, -591
 export const CROSS = [[-12.54, -591.62], [-9.78, -591.62], [-10.44, -589.98], [-12.5, -589.98]], POLE = [-11.22, -592.95];
 // the gap the town's two lanes leave there: asphalt goes under it all, a little lower than the road and in under its edges
 export const GAP = [[-13, -593.7], [-8.25, -592.95], [-8.35, -592.45], [-11.5, -585.9], [-11.95, -585.9]];
+// the edge of Williams Street past the BP, where its kerb is, from the south to the north. The town's own was up to 80 cm out into the road, and at the south end of the BP's drive it stepped back almost as far, with the kerb
+// broken there (Ash, 29 December 2026: "fix"). So there's asphalt out to here, laid with the roundabout's (inverloch-bayview-ring.mjs), INNER being its side in under the town's; tools/inverloch/kerbs.py runs the kerb along
+// it, and the BP's drive starts at it (inverloch-bp.mjs). Where the lines and the kerb are is off the aerial, to about 10 cm.
+// (South of -577 the town's street is up to 45 cm wider than that. Its edge had a jog of half a metre in it at number 23's drive, which this goes straight past)
+export const EDGE = [[-20.18, -571.34], [-19.86, -572.6], [-19.47, -574], [-19.07, -575.4], [-18.7, -576.8], [-18.44, -578.4], [-18.24, -579.7], [-18.06, -581.1], [-17.92, -582.6], [-17.82, -584.2], [-17.77, -585.8], [-17.76, -587.2], [-17.79, -588.7], [-17.84, -590], [-17.91, -591], [-18, -592], [-18.12, -593], [-18.28, -594], [-18.47, -595], [-18.72, -596.2], [-19, -597.1], [-19.48, -598]];
+export const INNER = [[-17.9, -597.6], [-17.1, -594.5], [-16.7, -591], [-16.4, -587], [-16.4, -582.5], [-16.7, -580.5], [-17.6, -577.4], [-19.2, -571.6]];
+export const DRIVE = EDGE.slice(7, 15);  // (the BP's way in: this much of it)
+// how high that asphalt is over the land. The town's own is 2 cm higher for the last 3 m before the south end of the drive, and one of the dashes lay half on each: this goes over the top of it there
+export const LAID = (x, z) => .295 + .023 * Math.max(0, Math.min(1, (z + 584.5) / 3, (-576.4 - z) / 3));
 export const SIGN = [[-21.6, -594.35], [-19.2, -594.35]], LIGHT = [-25.5, -601.1], GUIDE = [-23.3, -580.05];
 // number 23: the house, the lower part behind it, and its carport's roof. (The town's own outline, 260 in town.json)
 export const HOUSE = [[-53.5, -579.2], [-37.1, -577], [-38.5, -566.8], [-54.9, -569.1]], BACK = [[-54.6, -568.9], [-46.7, -567.85], [-47.3, -563.3], [-55.2, -564.4]], PORT = [[-45.6, -567.6], [-38.3, -566.6], [-38.9, -561.9], [-46.2, -562.9]];
@@ -27,7 +36,8 @@ export const art = {
 
 // ---- the white paint, [x, z, x, z, how wide], which tools/inverloch/road-lines.mjs puts in with the rest of the town's: the short dashes along the edge of the road past the BP's drive. (Round the island it's
 // inverloch-bayview-ring.mjs's, with the other three's)
-export const strokes = () => [[-16.65, -584.6], [-16.7, -580.7], [-17.1, -576.7], [-17.6, -572.7], [-18.15, -568.7]].map(([x, z]) => [x, z - .5, x - .05, z + .5, .15]);
+// (where they are in the aerial. They were up to 65 cm further out: Ash, 29 December 2026)
+export const strokes = () => [[-17.27, -584.54], [-17.36, -580.67], [-17.56, -576.66], [-17.94, -572.67], [-18.35, -568.58]].map(([x, z], i) => [x + .015 * i, z - .5, x - .02 * i, z + .5, .2]);
 
 // ---- a traffic island, for this one and the other three round the roundabout (inverloch-bayview-ring.mjs). parts: its kerbs at the road, corners as above, the inside filled with `fill` (one of the kit's kinds of
 // ground), or concrete right over for a part with `solid` on it; cross: the flat bit you walk through; pads: the white dots there, [x, z, how far round, wide, long]; up: how high the street is over the land

@@ -8,7 +8,7 @@ import * as C from "../town3d/inverloch-ayr-creek.mjs?v=2";
 import * as first from "../town3d/inverloch-ayr-track.mjs?v=3";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { fights } from "./flicker/planes.mjs";
-import { noDash } from "../town3d/inverloch-streets.mjs?v=42";
+import { noDash } from "../town3d/inverloch-streets.mjs?v=44";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), lend = ["ripple", "gladeBush", "ayrTrack"], MINE = 366;
 const BOTH = [false, true].map(small => ({ small, ...place(["ayrCreek"], { small, lend }) })), rows = (k, n) => { const b = Buffer.from(town[k], "base64"); return Array.from({ length: b.length / 2 / n }, (_, i) => Array.from({ length: n }, (_, j) => b.readInt16LE((i * n + j) * 2))); };
 const ways = town.roads.map(r => ({ kind: r[0], half: r[2] === 4 ? Math.min(r[3] / 20, 2.25) : r[3] / 20, name: town.names[r[4]], line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })), same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .08;

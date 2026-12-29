@@ -10289,6 +10289,24 @@ Ash, with the same view from above once the islands were in: "this still doesn't
 - **How high the lines lie:** the town's own paint is 7 cm off the road and this is 2, so a lead starts as high as that and comes down over 1.2 m: seen from low down, the two didn't meet. And the ring's asphalt is 8 cm over Bayview Avenue's lanes on the east side, so a line comes up to it over a metre.
 - `node --test tools/test-inverloch-bayview-ring.mjs`: the line's the same way off on three sides, the bars start at its corner, and nothing turns more than 9 degrees within a line, or 14 where one joins another. Looked at in the built town at Low, from Ash's view and close up. **Not tried on an iPhone.**
 
+## Inverloch: the kerbs and footpaths round that roundabout (29 December 2026)
+
+Ash said "fix" to five things noticed while doing the lines: the BP's footpath stuck out over the kerb into Williams Street; the kerb was broken at the south end of the BP's drive, and had dark slivers in it on the north-east corner; a loose triangle of path lay by the drive on
+the south-east corner; the dashes past the BP were about half a metre too far out; and a window flickered on the brick house there.
+
+- **Past the BP there's one line for everything:** `EDGE` in `inverloch-bp-corner.mjs`, off the aerial. The town's street stopped up to 80 cm short of it, and stepped back almost as far at the south end of the drive, with the kerb in two pieces and paint over the gap. Now there's asphalt out to it (`GAPS` in
+  `inverloch-bayview-ring.mjs`), the kerb runs along it, the BP's drive starts at it, and the dashes are measured from it.
+- **To move a street's edge by hand,** put the line in `tools/inverloch/edges.json` and run `python3 tools/inverloch/kerb_edges.py` (a second; nothing to install). It changes that kerb in the plan and no other. `kerbs.py` does the same at its end, so it isn't lost. `flat` is a driveway somebody has built that the kerb
+  goes right across, flush, however wide it is: over 9 m of paving usually stops the kerb.
+- **The BP's drive has ends** (`FANS` in `inverloch-bp.mjs`). Its slope down from the kerb stopped dead, so there was a wedge 27 cm high standing open at the south end. They're drawn with the kit's `pave`, not `bank`: its concrete ground counts as street (`roadSurfaceAt`), so the kerb went round the outside of them, a metre up the drive.
+- **Number 23's drive next door** is in `edges.json` too. Left to be found by `seen`, the kerb came up a few centimetres too soon and a corner of the drive stuck out through it.
+- **The slivers** were the ring's asphalt, 8 cm over Bayview Avenue's lanes on the east: its edge ran out through the kerb's channel at a slant, on both corners. By the kerb it comes down to them over 2.5 m now.
+- **Paths stop along the kerb.** `path` in `invCentreFootpaths` takes the two corners of its end, 16 cm behind the kerb's face (under its back) and as high as the street is there. Cut square, one corner stuck out over the road, by 65 cm at worst, and the other stopped short. All eight that meet a kerb there have them, and the white dots
+  run along the kerb too.
+- **The window** (28 Williams Street): the back of its sill was a millimetre off the bricks. What's fixed to a wall in `inverloch-home-parts.mjs` starts right on it now, and a box like that is made with no back, so the fix is in every house that uses it.
+- **Not as in the photo:** south of the BP the town's street is up to 45 cm wider than the real one, so the kerb eases out to it, and the BP's way in is about 3 m further north than the real one. Both were like that before.
+- `node --test tools/test-inverloch-bp-corner.mjs tools/test-inverloch-bayview-ring.mjs tools/test-inverloch-kerbs.mjs tools/test-inverloch-home-parts.mjs`. **Not tried on an iPhone.**
+
 ## Inverloch: the middle of the roundabout by the BP (29 December 2026)
 
 Told that the real middle is gravel with a bluestone cross and no tree, and asked if ours should be changed to match, Ash said "Yes".
