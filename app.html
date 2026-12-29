@@ -256,8 +256,8 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
 .ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
+.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=2db38f0c"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
@@ -2056,6 +2056,9 @@ body.bsdrone .bs-fly-x.bs-coo { min-width: 84px; }
 .bs-fly-x.bs-dfollow[hidden], .bs-fly-x.bs-dhome[hidden] { display: none; }
 .bs-fly-x.bs-dfollow.on, .bs-fly-x.bs-dhome.on { background: #ffd257; }
 @media (orientation: landscape) { .bs-dronecam { inset: 20% 26% 26%; } }
+/* (Take photo anywhere else, on a computer: the whole view, gently, as there's no frame) */
+body.bsboss #bsPicBtn::after { display: none; }  /* (Z fires there) */
+.bs-picflash { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; background: #fff; } .bs-picflash.snap { animation: bsPicFlash .35s ease-out; } @keyframes bsPicFlash { from { opacity: 0.55; } } @media (prefers-reduced-motion: reduce) { .bs-picflash.snap { animation: none; } }
 .bs-dronecam.snap { animation: bsSnap .4s ease-out; } @keyframes bsSnap { from { background-color: rgba(255, 255, 255, 0.85); } }
 body.bsdrone .bs-fly-x.bs-grip { min-width: 104px; }
 /* the photo you took, on an iPhone: always there, and only shown or not. On the left, so Take photo's still there to press */
@@ -2676,6 +2679,7 @@ body:has(.bs-welcome) .bs-keys, body:has(.bs-welcome) #bsLockBtn { visibility: h
 .bs-wel-spots button[aria-checked=true]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: #ffd166 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%231b1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
 .bs-wel-tick { display: flex; gap: 10px; align-items: center; cursor: pointer; } .bs-wel-tick[hidden] { display: none; }
 .bs-wel-tick input { width: 20px; height: 20px; accent-color: #ffd166; flex: none; }
+.bs-priv { display: grid; gap: 4px; } .bs-priv-note.bs-priv-note { margin: 0 0 0 30px; font-size: 0.86rem; line-height: 1.35; color: rgba(255, 255, 255, 0.78); }
 .bs-wel-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 6px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1.05rem var(--ui); cursor: pointer; }
 /* (always in sight: with the places on it the card's longer than a phone's screen, so the rest slides under Start) */
 .bs-welcome .bs-wel-go { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 18px 0 4px #161826, 0 -8px 10px 4px #161826; } .bs-askwrap .bs-welcome { scroll-padding-bottom: 80px; }
@@ -3454,7 +3458,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-car" type="button" id="bsCarBtn" data-key="E" hidden>Get in the car</button>
     <button class="bs-fly-x bs-boost" type="button" id="bsBoostBtn" data-key="Shift" hidden>Boost</button>
     <button class="bs-fly-x bs-hand" type="button" id="bsHandBtn" data-key="Space" hidden>Handbrake</button>
-    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
+    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsPicBtn" type="button" data-key="Z">Take photo</button><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
     <div class="bs-aim" aria-hidden="true"><i></i></div>
     <button class="bs-turn" id="bsTurnL" type="button" tabindex="-1" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button><button class="bs-turn" id="bsTurnR" type="button" tabindex="-1" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
@@ -12613,6 +12617,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && (e.repeat ? BS.town?.car?.gripKey?.() : BS.town?.car?.grip?.() || BS.town?.car?.bePossum?.())) { e.preventDefault(); return; }  // the possum's Grippy (one press a go: held down, the key's repeat took hold and let go over and over), and Be the possum while that button is up
         if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: $("bsInviteBtn") ? "bsInviteBtn" : "bsShareBtn", KeyL: !$("bsTownFlood").hidden ? "bsTownFlood" : $("bsEoBtn").dataset.key === "L" ? "bsEoBtn" : $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
+        if (e.code === "KeyZ" && !e.ctrlKey && !e.metaKey && !e.altKey && (e.repeat ? BS.town?.car?.photoKey?.() : BS.town?.car?.photo?.(true))) { e.preventDefault(); return; }  // Take photo (in the boss fight Z fires, and the button's the way)
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
         F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code) || (e.code === "Tab" && BS.town?.car?.in)) e.preventDefault();  // (Tab: the SES siren's wah wah, not the next button)
         if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -12951,6 +12956,8 @@ const handle = async (m, post) => {
           const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
         const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
       if (!matchMedia("(pointer: coarse)").matches) { F.on.boxSize = () => requestAnimationFrame(place); addEventListener("resize", F.on.boxSize); F.boxT = setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
+    // Take photo, beside it on a computer: on foot, in whatever you drive or fly, and in Sky view (C.photo, the drone's own. Ash, 29 December 2026)
+    { const pb = $("bsPicBtn"); if (pb) pb.onclick = () => { pb.blur(); BS.town?.car?.photo?.(); }; }
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       const goFull = on => { try { if (!on) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} };
@@ -13031,7 +13038,8 @@ const handle = async (m, post) => {
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", fullKept()) : [null, null];
           const [tutL, tutC] = needTut ? tick("Show me the controls (under a minute)", true) : [null, null];
-          if (fsL) card.append(fsL); if (tutL) card.append(tutL);
+          const [privB, privC] = privateTick(townPrivate());  // (nobody sees you till Start's pressed, so ticking it here is in time: join, in townPeers)
+          if (fsL) card.append(fsL); if (tutL) card.append(tutL); card.append(privB);
           const go = el("button", "bs-wel-go", "Start"); if (desk) { const k = el("kbd", "", "Enter"); k.setAttribute("aria-hidden", "true"); go.append(k); }  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
           go.type = "submit"; card.append(go);
           const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm; };
@@ -13051,6 +13059,7 @@ const handle = async (m, post) => {
             if (inp && !(inp.value || "").replace(/[<>]/g, "").trim()) { nameErr.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", nameErr.id); try { inp.focus({ preventScroll: true }); } catch {} return; }  // (no name yet: not without one)
             ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
             if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
+            if (privC.checked !== townPrivate()) { if (BS.town?.peers?.setPrivate) BS.town.peers.setPrivate(privC.checked); else townPrivateKeep(privC.checked); }
             if (needTut) try { if (!ls("an-tut")) localStorage.setItem("an-tut", "offered"); } catch {}
             BS.mapStyle?.(earth ? "earth" : gm, true); F.waitPlay = false;
             try { localStorage.setItem("an3d-start2", sv); } catch {} startIn(sv); if (picked) T.startAt?.(spot[2], sv !== "explore");
@@ -21232,7 +21241,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21281,7 +21290,7 @@ const handle = async (m, post) => {
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
     const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=5", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=9", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21334,7 +21343,7 @@ const handle = async (m, post) => {
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
-    const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=10" : "../moorooka-landmarks.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
+    const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=11" : "../moorooka-landmarks.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
@@ -21354,8 +21363,9 @@ const handle = async (m, post) => {
     // Moorooka's are at the kerb all of the day before and all of the day, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs). Inverloch's the same since 27 December 2026
     // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
     const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
-    const binning = inv ? import(new URL("inverloch-bins.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
+    const binning = inv ? import(new URL("inverloch-bins.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async q => { T.binsFar = null;  // (and the rest of the streets', on the two days they're out: Ash, 29 December 2026)
+        if ([0, 1, 2].some(q.out(new Date(), binShow))) try { T.binsFar = await import(new URL("inverloch-bin-streets.mjs?v=1", new URL(cfg.assets, document.baseURI))); } catch (error) { console.warn("Inverloch: the other streets' bins could not be loaded", error); } return q; }).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
@@ -24000,6 +24010,7 @@ const handle = async (m, post) => {
           m.insides?.().scene.traverse(o => { const L = o.name === "street-detail" && o.userData.anStood, P = L && o.geometry.attributes.position; if (!P?.array?.length) return; let n = 0;
             L.forEach((q, k) => { const y = Math.max(...q[2].map(c => T.footY(c[0], c[1]))), up = bsClamp(y - q[1], -0.6, 0.6); if (!(Math.abs(up) > 0.01)) return; for (let i = q[0], e = L[k + 1]?.[0] ?? P.count; i < e; i++) P.array[i * 3 + 1] += up; q[1] += up; n++; });
             if (n) P.needsUpdate = true; T.binsUp = n; }); } catch (e) { console.warn("Inverloch: the parked cars could not be put on top of the paving", e); }
+        if (inv && T.binsFar && T.footY) try { T.binRows = T.binsFar.installStreets(T, m, { out: globalThis.anBinOut, draw: binsAsset.draw, bins: T.bins }); const at = BS.fly?.pos || m.getCamera?.(); if (at) T.binRows.show?.(at); } catch (e) { T.binRows = null; console.warn("Inverloch: the other streets' bins could not be put out", e); }  // (on top of the paving too)
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -27556,12 +27567,19 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
+    ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -187.65, -368.65, 0.44, -0.42],
+    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
+    ["The driftwood teepees, as they really are", "All 15 along the beach are done again from photos of the real ones: big tangled heaps of crooked silver tea-tree limbs, long ones with two peaks, and small steep ones you can get into. Forked limbs stand up out of the top, and more trail off across the sand", -616.7, 253.3, -1.400, -0.02],
+    ["Bins on the other streets", "Nearly every home in town puts its bins out now, not just the ones in the middle: 4,332 more, on the grass by the driveway. They're out on Tuesdays and Wednesdays, as before, with the lids that go that week. Tap one for the council's calendar", -1715.1, -476.4, 1.67, -0.08],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -253, -480.6, 2.138, -0.03],
     ["The golden plane's always at the old airfield", "Across the strip from the scenic flights plane, pointing the same way. It was on a lawn somewhere in town, a different one each visit, unless Skip gave it to you. It's still hidden till you've done the golden possum mission or Skip's rings, or you jump to it from Settings, Admin", 655, -2713.5, -1.138, -0.03],
     ["The drone's Follow: pick who", "Fly the drone and press Follow (V on a computer). White corners go round everybody it could follow: click or tap the one you want, and it's off. Press Follow again to cancel. It used to take whoever was nearest the middle", -320.51, 119.34, -2.042, -0.42],
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -320.51, 119.34, -2.042, -0.42],
+    ["The clock's pictures open every time", "Click one, then the next, as fast as you like: each opens straight away. After you shut a card, none would open for 15 seconds, and that's gone. A click on the bricks in front of one walks you there", -180.7, -360.3, -1.686, -0.3],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -320.51, 119.34, -2.042, -0.42],
+    ["The writing on the ambulance", "It's parked on the gravel by the sheds at the footy oval. The bonnet says AMBULANCE, to be read from in front: each letter was back to front, and they ran into each other. The words on its sides and over the back doors are spaced out a bit more too", -206, -606.23, -1.751, -0.12],
     ["The primary school's way in, with no gaps", "Bayview Avenue. The concrete block under the narrow pane meets the glass, the ramp's white wall runs on to the yellow frame, and there's a sill under every door. There was grass showing through all three", -154.9, -647.6, 0.05, -0.2],
+    ["The loading picture, taken again", "Reload the page: the picture behind the name has the Rotary clock's corner as it is now, with the new clock, gardens and picture blocks, the war memorial and The Hub. This is where it was taken from", -191.5, -354, -0.83, 0.02],
     ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Just you, Always up.", -183.6, -375.4, 2.36, 0.1],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
@@ -27598,7 +27616,7 @@ const handle = async (m, post) => {
     ["The drone: take a photo", "On the picnic table at Pensioners Point. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -320.51, 119.34, -2.042, -0.42],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
     ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: the middle of the view is straight ahead. Let go to hover (the plane flies on, level). Drag with the right button to pivot on the spot. Scroll to go up, or down to land (the plane lands with the right button)", -253, -480.6, 2.138, -0.03],
-    ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
+    ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Click the ground or the front doors beside it and you walk, with no card in the way", -174.6, -401.6, 1.413, 0.05],
     ["The helicopter's the air ambulance", "On the grass behind The Hub, by the footy oval, and out at Bunurong Field. The size and shape of the real one: 13.6 m long, on wheels, with five blades. Red, white and blue, with AMBULANCE along the tail, HEMS up the fin, a winch over the big door on the right, and two seats, a bed and the instrument panel inside. The surf rescue one is saved, and it's still the one in Moorooka and Logan. The golden one's still gold", -248.8, -469.6, 1.181, 0.03],
     ["Fewer people, fewer parked cars", "Three in ten of the people about town are gone, and a quarter of the parked cars. This is the FoodWorks car park: there are spare bays now", -105, -405, 0.0, -0.05],
     ["Click a doorway to go through it", "In The Hub, both arcades and the three houses you can walk into. Click or tap the opening ahead: you go through and face into the next room. Top right says which room you're in, with Leave beside it. Click a wall and you stop a step back from it", -198.909, -389.346, -0.148, -0.05],
@@ -28097,7 +28115,6 @@ const handle = async (m, post) => {
     ["The houses for sale, in more detail", "13 Wonthaggi Road. The houses for sale have weatherboards or bricks, a tiled or iron roof, window frames and curtains, a proper front door, gutters and downpipes, and a garden bed and letterbox. It's our own detail, not the real house's: the listing has that", 68.6, -1262.1, 3.069, 0.06],
     ["A house for sale with a garage", "67 Tamara Crescent. Where a drive runs up to the front there's a garage door at the end of it. There's an air conditioner round the side and a meter box", -2042.6, -39.1, 0.051, 0.05],
     ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the sharp graphics are in and what's all round you is loaded. Then walk off and turn right round straight away: it should be smooth", -184.5, -350.2, -0.46, 0.04],
-    ["Inverloch Prime's loading screen", "Reload the page: it says Inverloch Prime now, over a picture of the Rotary clock and the war memorial. You're standing where it was taken", -184.5, -350.2, -0.46, 0.04],
     ["The Glade's path, and the car park it goes to", "From your satellite picture: one path, along the lawn from the side of the Soundshell to the bottom of the wooden stairs, then down through the park to the car park. It's nearly 3 m wide all the way, and on market day the stalls stand along both sides", -55, -180.9, -1.469, -0.06],
     ["The fire station", "28 A'Beckett Street, up the top end: three engine bays with red doors, the pumper in the middle one, the red blade wall, the brick and board office, the flagpoles and the radio tower out the back. You can walk into the open bay. It's in Go to as well, and https://inverloch.prime3d.au/fire-station opens you here", -360.5, -375.8, -0.12, 0.05],
     ["Two motels at the top of A'Beckett", "Motel on A'Beckett (24), with its balcony, blue rails, palms and drive-through, and the Inverloch Central Motor Inn (32 to 34), red brick with its conifers and blue signs. The telephone exchange is between them. Tap a front for its phone number", -304.2, -369.2, 0.156, 0.03],
@@ -28408,6 +28425,8 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
+    ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
+    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", 5851.8, -12979.6, 1.768, -0.03],
     ["The golden plane has a place of its own", "On the big lawn in Civic Centre Park, beside the other plane and pointing the same way, with room to take off. It was somewhere different each visit", 5736.2, -13011.5, -2.21, -0.05],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane's the same", 5851.8, -12979.6, 1.768, -0.03],
@@ -28554,6 +28573,8 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -168.7, -278.9, 0.265, -0.05],
+    ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
+    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Moorooka Prime logo at the top right, and the name over any other player who's in it. A yellow Click to read sign isn't on it", -221.5, -455.5, 1.754, 0.02],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -455.2, -1537.6, 2.052, -0.03],
     ["The drone's Follow: pick who", "Fly the drone and press Follow (V on a computer). White corners go round everybody it could follow: click or tap the one you want, and it's off. Press Follow again to cancel. It used to take whoever was nearest the middle", -256, -992.9, -1.265, 0.02],
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -256, -992.9, -1.265, 0.02],
@@ -57237,51 +57258,58 @@ const handle = async (m, post) => {
       matrix, roughness: .85, doubleSide: true }]);
   }
 
-  // Inverloch's beach teepees: the driftwood stick huts people build on the beach, a lot of them along Inverloch's (Ash, 20 December 2026:
-  // "Add some of inverlochs specialist teapeas. The stick things they build on the beach. Add maybe 15 sporadic placed or so around the
-  // Inverloch coastline in sand"). 15 spread along the sand from the surf beach in the west to the inlet beaches in the east, each on dry,
-  // level sand above high tide (1.3 m), off any road, path or building, picked from the town seen from above and checked against the
-  // model's ground. Their places are made up, as is each one's shape: 13 to 19 weathered sticks leant together, their tops crossed
-  // above, a gap left for the way in. Their sticks stop you, the way in doesn't
-  const INV_TEEPEES = [[-3957.3, 2148.7], [-3585.3, 1576.7], [-2581.3, 1104.7], [-2069.3, 1126.7], [-1485.3, 882.7], [-1021, 412], [-608.3, 251.9], [-227.3, 22.7], [468.7, -227.3], [854.7, -215.3], [1238.7, -173.3], [1724.7, -195.3], [1962.7, -521.3], [2384.7, -117.3], [2714.7, -259.3]];
-  // Bigger and more like the real ones (Ash, 20 December 2026: "Make the teepees look a bit more like the Inverloch teepees. A bit
-  // bigger, driftwood"): Inverloch's are built from washed-up driftwood and tea-tree limbs fallen in king tides (Bass Coast Post,
-  // "The tepees of Inverloch"), weathered silver and smooth, seaweed tangled in them. So each is now 4 to 5 m round and 3.8 to 4.6 m
-  // high, 34 to 46 limbs thick and crooked (two bends each, a broken side branch on some), splaying out well past the top, with a few
-  // short pieces leant at the foot and a strand or two of dark seaweed caught low down; silver-grey, darker and browner near the sand.
-  // Open-ended five-sided pieces: about 4,000 corners a teepee
+  // Inverloch's beach teepees: the driftwood huts people build on the beach, a lot of them along Inverloch's (Ash, 20 December 2026: "Add some of inverlochs specialist teapeas. The stick things they build on the beach.
+  // Add maybe 15 sporadic placed or so around the Inverloch coastline in sand"). 15 spread along the sand from the surf beach in the west to the inlet beaches in the east, each on dry, level sand above high tide (1.3 m),
+  // off any road, path or building. Their places are made up, as is each one's shape. [x, z, kind, which way its way in or its long side faces]
+  const INV_TEEPEES = [[-3957.3, 2148.7, "heap"], [-3585.3, 1576.7, "cone"], [-2581.3, 1104.7, "ridge"], [-2069.3, 1126.7, "heap"], [-1485.3, 882.7, "heap"], [-1021, 412, "cone"], [-608.3, 251.9, "heap"], [-227.3, 22.7, "cone"], [468.7, -227.3, "heap"], [854.7, -215.3, "cone"], [1238.7, -173.3, "heap"], [1724.7, -195.3, "ridge"], [1962.7, -521.3, "cone"], [2384.7, -117.3, "heap"], [2714.7, -259.3, "cone"]];
+  // What they look like (Ash, 29 December 2026: "the wood teepees on inverloch beach arent quite right, look up what they look like"): they were tidy steep cones of nearly straight poles. The real ones, in photos put up in the
+  // last two years, are of three kinds. A heap, as wide as three of you lying down and not much over head height, of tea-tree limbs leant in every which way. A long one with a peak at each end, taller. And a small steep
+  // cone you can get into. All of crooked limbs that wander as they go, silvery where the sun gets at them and dark inside, with two or three forked ones standing up out of the top like antlers, a low dark way in, long
+  // limbs trailing off across the sand and bits lying about.
+  // The shape alone, as numbers: { P, N, C, posts }. ground: how high the sand is; rnd: 0 to 1; small: on a phone, about a third as much
+  function invTeepeeShape(kind, cx, cz, ground, rnd, small) { const P = [], N = [], C = [], posts = [], span = (a, b) => a + (b - a) * rnd(), TAU = Math.PI * 2, hex = h => [16, 8, 0].map(k => Math.pow(((h >> k) & 255) / 255, 2.2));
+    const PALE = [0xe9e1d3, 0xdcd1c0, 0xcfc2ae, 0xe4ded3].map(hex), MID = [0xc0b29e, 0xb3a38d, 0xbbae9c].map(hex), DARK = [0x84735f, 0x716152, 0x917f69].map(hex), pick = L => L[Math.floor(rnd() * L.length) % L.length], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+    // a limb along `at` (0 to 1 gives [x, y, z]), r0 thick at its foot and r1 at its tip, from one colour to another
+    const limb = (at, r0, r1, c0, c1, n) => { const sides = small || r0 < .046 ? 3 : 4, rings = []; let u = null; for (let i = 0; i <= n; i++) { const t = i / n, p = at(t), a = at(Math.max(0, t - .5 / n)), b = at(Math.min(1, t + .5 / n)), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; d.forEach((v, k) => { d[k] = v / l; });
+        if (!u) u = Math.abs(d[1]) < .9 ? [d[2], 0, -d[0]] : [1, 0, 0]; const k = u[0] * d[0] + u[1] * d[1] + u[2] * d[2]; u = u.map((v, q) => v - k * d[q]); const m = Math.hypot(...u) || 1; u = u.map(v => v / m); const w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], r = r0 + (r1 - r0) * t;
+        rings.push(Array.from({ length: sides }, (_, s) => { const g = s / sides * TAU + .4, n1 = [0, 1, 2].map(q => u[q] * Math.cos(g) + w[q] * Math.sin(g)); return [p.map((v, q) => v + n1[q] * r), n1, mix(c0, c1, t)]; })); }
+      for (let i = 0; i < n; i++) for (let s = 0; s < sides; s++) { const a = rings[i][s], b = rings[i][(s + 1) % sides], c = rings[i + 1][(s + 1) % sides], d = rings[i + 1][s]; for (const v of [a, b, c, a, c, d]) { P.push(...v[0]); N.push(...v[1]); C.push(...v[2]); } } };
+    // from a to b, wandering off the line and back twice as driftwood does. bend: by how much of its length
+    const wander = (a, b, bend) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, h = Math.hypot(d[0], d[2]) || 1, side = [-d[2] / h, 0, d[0] / h], up = [-d[0] * d[1] / (h * l), h / l, -d[2] * d[1] / (h * l)], A = span(-1, 1) * bend * l, B = span(-.6, .6) * bend * l, A2 = span(-.6, .6) * bend * l, ph = span(0, TAU);
+      return t => { const e = Math.sin(Math.PI * t), k = A * e + B * Math.sin(TAU * t + ph) * e, q = A2 * e; return [0, 1, 2].map(i => a[i] + d[i] * t + side[i] * k + up[i] * q); }; };
+    // the forks towards a limb's end, going on the way it goes and out to the side
+    const forks = (at, n, len, r, c) => { for (let i = 0; i < n; i++) { const t = span(.5, .93), o = at(t), e = at(Math.min(1, t + .08)), d = [e[0] - o[0], e[1] - o[1], e[2] - o[2]], l = Math.hypot(...d) || 1, g = span(0, TAU), k = span(.45, .9), L = len * span(.5, 1.1), to = [o[0] + (d[0] / l + Math.cos(g) * k) * L, o[1] + Math.max(-.05, d[1] / l + span(-.1, .5)) * L, o[2] + (d[2] / l + Math.sin(g) * k) * L]; limb(wander(o, to, .1), r * (1 - t * .5), .008, c, c, 2); } };
+    const sand = (x, z) => ground(x, z), segs = small ? 3 : 5;
+    // (each peak: where, how high it's piled, how far out its feet are, and how many limbs)
+    const face = span(0, TAU), K = small ? .42 : 1, peaks = kind === "cone" ? [{ x: cx, z: cz, h: span(2.7, 3.1), r: span(1.75, 2.1), n: 42, tall: 2, lay: 9 }] : kind === "heap" ? [{ x: cx, z: cz, h: span(2.2, 2.6), r: span(3, 3.5), n: 72, tall: 3, lay: 28 }]
+      : [-1, 1].map(s => ({ x: cx + Math.cos(face) * 1.9 * s, z: cz + Math.sin(face) * 1.9 * s, h: span(2.8, 3.2) + s * .2, r: span(2.2, 2.6), n: 46, tall: 2, lay: 16 }));
+    const door = kind === "ridge" ? face + Math.PI / 2 : span(0, TAU), out = (p, a, r) => [p.x + Math.cos(a) * r, p.z + Math.sin(a) * r];
+    for (const p of peaks) { const top = [p.x + span(-.2, .2), p.z + span(-.2, .2)], half = Math.asin(Math.min(.9, .62 / p.r)), wide = kind === "cone" ? .34 : kind === "heap" ? 1.15 : .8;  // (half: half the way in, 1.2 m across; wide: how far from the middle they cross)
+      const lean = (a, r, hc, over, r0, c0, c1, bend, n = segs) => { const [x, z] = out(p, a, r), g = sand(x, z), g1 = span(0, TAU), k = wide * Math.sqrt(rnd()), X = [top[0] + Math.cos(g1) * k, sand(p.x, p.z) + hc, top[1] + Math.sin(g1) * k], d = [X[0] - x, X[1] - g, X[2] - z], l = Math.hypot(...d), at = wander([x, g - .12, z], [X[0] + d[0] / l * over, X[1] + d[1] / l * over, X[2] + d[2] / l * over], bend); limb(at, r0, r0 * span(.28, .5), c0, c1, n); return at; };
+      const n = Math.round(p.n * K), way = i => { for (let q = 0; q < 9; q++) { const a = i * 2.39996 + span(-.3, .3) + q; if (Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) > half + .1) return a; } return door + Math.PI; };
+      // the dark ones underneath first, then the bleached ones over them, the higher they cross the fewer
+      for (let i = 0; i < n; i++) { const low = i < n * .35, hc = p.h * (low ? span(.62, .9) : 1 - .42 * rnd() * rnd()), r = p.r * (low ? span(.7, .95) : span(.85, 1.22)), t = span(.03, .062) * (rnd() < .12 ? 1.5 : 1) * (small ? 1.35 : 1); const at = lean(way(i), r, hc, rnd() < .2 ? span(.9, 1.5) : span(.1, .8), t, low ? pick(DARK) : pick(rnd() < .35 ? DARK : MID), low ? pick(MID) : pick(PALE), .17, low ? 3 : segs); if (!low && rnd() < .4) forks(at, 1, .8, t * .6, pick(PALE)); }
+      // thrown on after, lying round the side at any slope, so it's a tangle and not a tent
+      for (let i = 0; i < Math.round(p.lay * K); i++) { const a = way(i * 3 + 1), h0 = span(.15, 1.5), h1 = h0 + span(.3, 1.6), b = a + (rnd() < .5 ? -1 : 1) * span(.35, 1.25), at = h => p.r * Math.max(.16, 1.04 - .86 * h / p.h), A = out(p, a, at(h0)), B = out(p, b, at(Math.min(h1, p.h))), M = out(p, (a + b) / 2, at((h0 + h1) / 2) * 1.12), g = sand(p.x, p.z), w = wander([A[0], g + h0, A[1]], [B[0], g + h1, B[1]], .1), t0 = span(.03, .055) * (small ? 1.35 : 1), C1 = pick(PALE);
+        const f = t => { const v = w(t), k = 4 * t * (1 - t) * .8; return [v[0] + (M[0] - (A[0] + B[0]) / 2) * k, v[1], v[2] + (M[1] - (A[1] + B[1]) / 2) * k]; }; limb(f, t0, t0 * .4, pick(MID), C1, small ? 3 : 4); if (rnd() < .45) forks(f, 1, .7, t0 * .55, C1); }
+      // two stout ones either side of the way in, meeting over it, and one across
+      if (p === peaks[0]) { const w = [-1, 1].map(s => out(p, door + half * s, p.r * 1.02)), m = out(p, door, p.r * .58), y = sand(...m) + 1.65; w.forEach(([x, z], i) => limb(wander([x, sand(x, z) - .1, z], [m[0] + (m[0] - x) * .35, y + .45, m[1] + (m[1] - z) * .35], .06), .075, .04, pick(MID), pick(PALE), segs)); }
+      // the antlers: long forked ones standing well out of the top
+      for (let i = 0; i < p.tall; i++) { const c = pick(PALE), at = lean(way(i * 7 + 3), p.r * span(.35, .7), p.h * span(.9, 1), span(1.5, 2.3), .06, pick(MID), c, .15); forks(at, small ? 2 : 4, .85, .035, c); }
+      // what stops you: a ring of feet, open at a cone's way in. The other two are solid through
+      const ring = Math.max(6, Math.round(p.r * 9)); for (let i = 0; i < ring; i++) { const a = i / ring * TAU; if (kind !== "cone" || Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) > half + .12) posts.push([...out(p, a, p.r * (kind === "cone" ? .97 : .86)), .16]); } }
+    // the long side of a ridge: limbs laid along it, from one peak to the other
+    if (peaks[1]) for (let i = 0; i < Math.round(26 * K); i++) { const [a, b] = rnd() < .5 ? peaks : [peaks[1], peaks[0]], o = span(-.9, .9), h = span(1, 2.5), e = span(-.9, .9), f = [Math.cos(face + Math.PI / 2), Math.sin(face + Math.PI / 2)], A = [a.x - (b.x - a.x) * span(0, .35) + f[0] * o, sand(a.x, a.z) + h, a.z - (b.z - a.z) * span(0, .35) + f[1] * o], B = [b.x + (b.x - a.x) * span(0, .35) + f[0] * e, sand(b.x, b.z) + span(.8, 2.4), b.z + (b.z - a.z) * span(0, .35) + f[1] * e]; limb(wander(A, B, .08), span(.035, .06), .02, pick(MID), pick(PALE), segs); }
+    // limbs trailing off across the sand, out of one side, and bits lying about
+    const R = kind === "ridge" ? 3.4 : peaks[0].r, side = door + Math.PI + span(-.9, .9), lie = (x, z, a, L, r, h0) => { const w1 = span(.35, .7) * L * .16, w2 = span(1.2, 2), ph = span(0, TAU), at = t => { const s = Math.sin(t * TAU * .5 * w2 + ph) - Math.sin(ph), px = x + Math.cos(a) * L * t - Math.sin(a) * w1 * s, pz = z + Math.sin(a) * L * t + Math.cos(a) * w1 * s, d = Math.max(0, 1 - t / .38); return [px, sand(px, pz) + r * .8 + h0 * d * d + .1 * Math.abs(Math.sin(t * 9 + ph)) * (1 - d), pz]; }; const c = pick(PALE); limb(at, r, r * .35, pick(MID), c, small ? 4 : 8); if (!small || h0) forks(at, 2, .6, r * .55, c); };
+    const base = { x: cx, z: cz }; for (let i = 0; i < (kind === "cone" ? 2 : small ? 3 : 5); i++) { const a = side + span(-.55, .55); lie(...out(base, a, R * .75), a + span(-.35, .35), span(2.6, kind === "cone" ? 3.6 : 5.4), span(.045, .085), span(.5, 1.1)); }
+    for (let i = 0; i < (small ? 2 : 5); i++) { const a = span(0, TAU); if (Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) < .6) continue; lie(...out(base, a, R * span(1.35, 2.1)), span(0, TAU), span(.8, 2.1), span(.04, .075), 0); }
+    return { P, N, C, posts }; }
   function invBeachTeepees(T, m, THREE) {
-    const P = [], C = [], col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    const DRIFT = [0xb9b6ae, 0xa8a49b, 0xc8c4ba, 0x9a958b, 0xaea79a, 0xd2cdc2, 0x8f877a], LOW = [0x7d7264, 0x8a7e6d, 0x6f665a], WEED = [0x3d3a22, 0x4a4426, 0x2f3320];
-    const stick = (a, b, r0, r1, hex) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); if (L < .05) return;
-      const g = new THREE.CylinderGeometry(r1, r0, L, 5, 1, true).toNonIndexed(); q.setFromUnitVectors(up, v.set(dx / L, dy / L, dz / L));
-      M4.compose(v.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, one); g.applyMatrix4(M4); const pa = g.attributes.position; col.setHex(hex);
-      for (let i = 0; i < pa.count; i++) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); C.push(col.r, col.g, col.b); } g.dispose(); };
-    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    INV_TEEPEES.forEach(([cx, cz], k) => { let sd = 20261220 + k * 7919; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-      const pick = A => A[Math.floor(rnd() * A.length)];
-      const g0 = m.groundAt(cx, cz), R = 2.0 + rnd() * .5, H = 3.8 + rnd() * .8, ax = cx + (rnd() - .5) * .35, az = cz + (rnd() - .5) * .35, door = rnd() * Math.PI * 2, n = 34 + Math.floor(rnd() * 13);
-      for (let i = 0; i < n; i++) { const t = door + .5 + (i + rnd() * .7) / n * (Math.PI * 2 - 1.0);  // round the ring, all but the way in (about a metre wide)
-        const rr = R * (.85 + rnd() * .3), bx = cx + Math.cos(t) * rr, bz = cz + Math.sin(t) * rr, by = m.groundAt(bx, bz) - .2;
-        const top = [ax + (rnd() - .5) * .5, g0 + H + (rnd() - .5) * .5, az + (rnd() - .5) * .5], over = .5 + rnd() * 1.4;  // past the top, crossed with the rest
-        const end = [top[0] + (top[0] - bx) / rr * over * .5, top[1] + over, top[2] + (top[2] - bz) / rr * over * .5];
-        const r0 = .07 + rnd() * .08, hex = rnd() < .25 ? pick(LOW) : pick(DRIFT), base = [bx, by, bz];
-        // crooked: two bends, each pushed sideways a little
-        const k1 = lerp(base, end, .35 + rnd() * .1), k2 = lerp(base, end, .68 + rnd() * .1), wob = () => (rnd() - .5) * .38;
-        k1[0] += wob(); k1[2] += wob(); k2[0] += wob(); k2[2] += wob();
-        stick(base, k1, r0, r0 * .8, hex); stick(k1, k2, r0 * .8, r0 * .6, hex); stick(k2, end, r0 * .6, r0 * .35, hex);
-        if (rnd() < .3) { const o = lerp(base, end, .45 + rnd() * .35), t2 = t + (rnd() - .5) * 1.6, L2 = .35 + rnd() * .6;  // a broken side branch, out and up
-          stick(o, [o[0] + Math.cos(t2) * L2, o[1] + .2 + rnd() * .4, o[2] + Math.sin(t2) * L2], r0 * .45, r0 * .2, hex); }
-        if (i % 2 === 0) grid.post(bx, bz, .12, (x, z) => [x, z]); }
-      for (let j = 0; j < 6; j++) { const t = door + .7 + rnd() * (Math.PI * 2 - 1.4), rr = R * (1.05 + rnd() * .25), bx = cx + Math.cos(t) * rr, bz = cz + Math.sin(t) * rr;  // short pieces leant at the foot
-        const h = .8 + rnd() * 1.1, f = 1 - h / H; stick([bx, m.groundAt(bx, bz) - .1, bz], [cx + Math.cos(t) * R * f * .95, g0 + h, cz + Math.sin(t) * R * f * .95], .06 + rnd() * .05, .04, pick(LOW)); }
-      for (let j = 0; j < 3; j++) { const t = door + .9 + rnd() * 4.3, h = .8 + j * .9 + rnd() * .3, f = 1 - h / H, b = t + 1.0 + rnd() * .7;  // thinner pieces woven across
-        stick([cx + Math.cos(t) * R * f, g0 + h, cz + Math.sin(t) * R * f], [cx + Math.cos(b) * R * f, g0 + h + (rnd() - .5) * .35, cz + Math.sin(b) * R * f], .04, .03, pick(DRIFT)); }
-      for (let j = 0; j < 2; j++) { const t = door + 1 + rnd() * 4, h = .3 + rnd() * .6, f = 1 - h / H, b = t + .25 + rnd() * .3;  // seaweed caught low down
-        const a = [cx + Math.cos(t) * R * f * 1.02, g0 + h, cz + Math.sin(t) * R * f * 1.02], c = [cx + Math.cos(b) * R * f * 1.02, g0 + h - .25, cz + Math.sin(b) * R * f * 1.02];
-        const mid = lerp(a, c, .5); mid[1] -= .25; stick(a, mid, .05, .04, pick(WEED)); stick(mid, c, .04, .03, pick(WEED)); } });
-    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .95, doubleSide: true }]);
+    const P = [], N = [], C = [], grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), add = (to, L) => { for (let i = 0; i < L.length; i++) to.push(L[i]); };
+    INV_TEEPEES.forEach(([cx, cz, kind], k) => { let sd = 20261229 + k * 7919; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; for (let i = 0; i < 4; i++) rnd();
+      const S = invTeepeeShape(kind, cx, cz, (x, z) => m.groundAt(x, z), rnd, BS_PASSIVE); add(P, S.P); add(N, S.N); add(C, S.C); for (const [x, z, r] of S.posts) grid.post(x, z, r, (a, b) => [a, b]); });
+    m.addParts([{ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), color: [1.36, 1.3, 1.2], matrix: new THREE.Matrix4().elements, roughness: .95 }]);  // (over 1: as bright as they look in the sun)
     T.invTeepeeCorners = P.length / 3;  // (for checking in the console)
   }
 
@@ -65051,7 +65079,7 @@ float anNoise(vec2 p) {
         ws.onclose = () => { S.ok = false; clearInterval(S.ping); later(); }; ws.onerror = () => {}; };
       const later = () => { if (dead) return; S.tries++; setTimeout(open, Math.min(30000, 1500 * S.tries)); };
       open(); };
-    const got = (topic, body) => { const parts = topic.slice(base.length + 1).split("/"), id = parts[0], name = parts[1]; if (!id || id === me) return;
+    const got = (topic, body) => { if (dead) return; const parts = topic.slice(base.length + 1).split("/"), id = parts[0], name = parts[1]; if (!id || id === me) return;
       if (name === "bye") { if (seen.has(id)) { seen.delete(id); onLeave(id); } return; }
       const now = performance.now(), was = seen.get(id); seen.set(id, now); if (!was) onJoin(id);
       let data; try { data = JSON.parse(dec.decode(body)); } catch { return; } if (data && data.k && data.k !== me) return;  // sent to someone else
@@ -65065,7 +65093,7 @@ float anNoise(vec2 p) {
     const bye = () => send("bye", 1); addEventListener("pagehide", bye);
     return { id: me, makeAction: name => [(data, to) => send(name, data, to), cb => { acts[name] = cb; }], onPeerJoin: f => { onJoin = f; }, onPeerLeave: f => { onLeave = f; },
       count: () => socks.filter(S => S.ok).length,
-      leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); for (const S of socks) { clearInterval(S.ping); try { S.ws?.close(); } catch {} } } };
+      leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); for (const S of socks) { S.ok = false; clearInterval(S.ping); try { S.ws?.close(); } catch {} } } };
   }
   // Chat, with the emotes under it, behind one button (Ash, 29 December 2026: "Merge emotes under chat"). Chat, or Enter, opens the box ready to type in, with the emotes under it while you're on foot. T opens
   // it without the cursor in the box, so 1 to 7 pick an emote. Sending, picking one, Chat again, Esc, or a tap anywhere else while you're typing shuts both. The iPhone app has no typed chat (App Store guideline
@@ -65239,6 +65267,14 @@ float anNoise(vec2 p) {
   globalThis.anRoofDetail = roofDetail;
   // the box for your name, on the welcome card and in Settings (Ash, 29 December 2026: "Change player name to be Name - tip (shown to others inside the model)")
   function nameLabel(label) { const tip = document.createElement("small"); tip.className = "bs-name-tip"; tip.textContent = " (shown to others inside the model)"; label.append(tip); return label; }
+  // Private mode, ticked on the welcome card or in Settings (Ash, 29 December 2026: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration
+  // purposes] (Words to that effect)"). With it on you never join the others: nothing about you goes out to them, and none of them comes in (townPeers, `solo`). It's kept on this device, for every town
+  const townPrivate = () => { try { return localStorage.getItem("an3d-private") === "1"; } catch { return false; } };
+  const townPrivateKeep = on => { try { if (on) localStorage.setItem("an3d-private", "1"); else localStorage.removeItem("an3d-private"); } catch {} };
+  function privateTick(on, change) { const box = document.createElement("div"), lab = document.createElement("label"), tick = document.createElement("input"), t = document.createElement("span"), note = document.createElement("p");
+    box.className = "bs-priv"; lab.className = "bs-wel-tick"; tick.type = "checkbox"; tick.checked = on; t.textContent = "Private mode"; note.className = "bs-priv-note"; note.id = "bsPriv" + Math.random().toString(36).slice(2, 8); tick.setAttribute("aria-describedby", note.id);
+    note.textContent = "Other players can't see you, and you can't see them. Your data may still be seen for running the game.";
+    tick.onchange = () => { if (change?.(tick.checked) === false) tick.checked = !tick.checked; }; lab.append(tick, t); box.append(lab, note); return [box, tick]; }
   // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
   // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
   // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
@@ -65963,9 +65999,9 @@ float anNoise(vec2 p) {
   const TOWN_COP_PLANE = { g: "#16296e", rg: "#c8322b" };
   function townPeers(T, m, F, ground, place, box) {
     const P = { frame() {}, dispose() {}, count: 0 };
-    // (everyone in town always shows to everyone, whatever they picked while Settings had a switch for it: Ash, 23 December 2026, with a
-    // picture of it, "remove, those settings force on", and "yes" to the iPhone app too. Its privacy and support pages say so, app-ios/pages:
-    // if there's ever a way to hide again, change them with it)
+    // (everyone in town shows to everyone, but for anyone in private mode, who isn't in the room at all: `solo`, below. There was a switch to
+    // hide until 23 December 2026, when Ash had it forced on, and private mode is his from the 29th. The iPhone app's privacy and support
+    // pages say how it works, app-ios/pages: change them with it)
     if (!m.addParts || !m.getCamera) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;
     const M2s = new THREE.Matrix4(), T1s = new THREE.Matrix4(), T2s = new THREE.Matrix4(), T3s = new THREE.Matrix4();  // (another player's SES truck's ladder, up)
@@ -66086,14 +66122,14 @@ float anNoise(vec2 p) {
       card.replaceChildren(b, sp, bar); potLeft = sp; potSec = Math.ceil(ms / 1000); potFx.hidden = false; try { T.snd?.pop?.(); } catch {} };
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
-    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
+    let solo = townPrivate(), room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     // (the iPhone app sends no name you typed and shows none that others did: its privacy page says so. Besides "name" itself (tell and named,
     // below) and a race's (townRace), some words of the T-rex fight carry one, and one of a seat swap. They're taken out here, both ways)
     const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!window.EXPLORE_APP || !Array.isArray(d) || !NAMED[d[0]]) return d; const nm = id ? P.nameOf(id) || "A player" : ""; d = d.slice(); d[2] = nm;
       if (d[0] === "lob" && Array.isArray(d[4])) d[4] = id ? [nm, ...d[4].slice(1).map(() => "Player")] : ["Host", ...d[4].slice(1)]; return d; };
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(nameless(d), to); } catch {} };  // (the T-rex fight with friends: townCar)
-    let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
+    let sendRace = null, soloId = null; P.myId = () => room?.id || (solo ? soloId ||= tagKept()?.me || Math.random().toString(36).slice(2, 10).padEnd(8, "0") : null);  /* (in private mode, an id of your own, for a game against bots) */ P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
     // (the race's words to the others. On a line of its own: from 11 December 2026 (#1098) to 23 December it sat inside the comment above, so
     // no race reached anyone else)
     P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -66366,7 +66402,7 @@ float anNoise(vec2 p) {
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
-      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row);
+      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row, privateTick(solo, on => { if (!P.setPrivate(on)) return false; toast(on ? "Private mode is on: other players can't see you." : "Private mode is off. Other players can see you now.", 3000, true); })[0]);
       if (place === "inv" && T.pair.lock === "ultra" && m.setCoastalMist) {
         const effects = el("div", "bs-me-sec"), mist = el("button", "bs-me-show");
         effects.append(el("span", "bs-me-lbl", "Ultra effects"));
@@ -66493,7 +66529,7 @@ float anNoise(vec2 p) {
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://ashley-pettit.github.io/3dModels/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
@@ -66660,10 +66696,11 @@ float anNoise(vec2 p) {
       for (const q of L) { const row = el("div", "bs-invite-who"), t = el("p"), go = el("button", "ok", "Go to them"), here = el("button", "", "Bring here"); row.setAttribute("role", "group"); row.setAttribute("aria-label", q.name); t.append(el("b", "", q.name), el("small", "", invAway(q.d)));
         go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
       if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
-      item("link", "Send a link", "Brings them to you", invLink);
+      if (solo) item("ok", "Turn off private mode", "Then you can see each other", () => { if (P.setPrivate(false)) { invClose(); toast("Private mode is off. Other players can see you now.", 3000, true); } });
+      else item("link", "Send a link", "Brings them to you", invLink);
       item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
-      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
+      invPick.replaceChildren(head, el("p", "", solo ? "You're in private mode, so you and the other players can't see each other." : L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
         ...(share.length ? [el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
@@ -66697,7 +66734,8 @@ float anNoise(vec2 p) {
     // here by an invite link: once you're in town and can see them, straight to them
     try { const qs = new URLSearchParams(location.search); if (qs.has("join")) { invArrive = { id: (qs.get("join") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16), name: (qs.get("from") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16), from: 0 };
       qs.delete("join"); qs.delete("from"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } } catch {}
-    const invLook = now => { const A = invArrive; if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
+    const invLook = now => { const A = invArrive; if (A && solo && !F.waitPlay) { invArrive = null; return toast(`Private mode is on, so you can't join ${A.name || "your friend"}. Turn it off in Settings, then open the link again.`, 6000, true); }
+      if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
       const L = P.list(), hit = L.find(v => v.id === A.id) || (A.name ? L.find(v => v.name.toLowerCase() === A.name.toLowerCase()) : null);
       if (hit && now - A.from > 1500) { invArrive = null; const how = T.joinPlayer?.(hit.id); if (how) try { sendInvite?.(["came"], hit.id); } catch {}
         return toast(how === "ride" ? `You're riding with ${hit.name}.` : how ? `You're with ${hit.name}.` : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
@@ -66706,6 +66744,8 @@ float anNoise(vec2 p) {
     // nothing is fetched or connected until the model has had a moment to itself
     let joining = null;
     const join = wait => { joining = setTimeout(async () => { try { if (dead) return;
+        if (F.waitPlay || document.querySelector(".bs-welcome")) return void join(500);  // (not while the welcome card's up: private mode's on it)
+        if (solo) return void toast("Private mode is on: other players can't see you.", 3200);
         // through public message brokers, not phone to phone (Ash, 15 November 2026: "Still can't see another player": phones on
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
         room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
@@ -66729,6 +66769,14 @@ float anNoise(vec2 p) {
       } catch (e) { console.warn("Town model: other players couldn't connect", e); } }, wait); };
     // (always in the room: everyone in town sees everyone. Ash, 15 November 2026: "I can't see the person I'm next to")
     join(2500);
+    // private mode, on or off, from Settings or the welcome card. On: you leave the room (the others are told, so you go at once) and everyone in it goes from your screen. Off: you join, as when a town opens
+    P.isPrivate = () => solo;
+    P.setPrivate = on => { on = !!on; if (on === solo) return true;
+      if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
+      solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
+      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
+      else { soloId = null; join(200); }
+      return true; };
     // what I am doing now, as seven small numbers
     let lastWalk = null;  // (where you last stood in Explore: mine, below)
     P.myKind = () => String(mine()[4]);  // (how others see you, on foot or in something: Escape Artist's decoys look the same)
@@ -79341,7 +79389,7 @@ float anNoise(vec2 p) {
     KEYS.heli = [[["W", "S"], "Forward, back"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["\u2191"], "Up (Space too)"], [["\u2193"], "Down (C too)"], [["Drag"], "Look around"], [["E"], "Get out, once you have landed"]];
     // on foot, on a computer: the buttons for getting in, Boost and getting out are not shown there, so the keys are listed instead
     // (Ash, 15 November 2026: "On computer hide emote and get in the car, instead show as controls")
-    KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around"], [["Right click"], "The mouse as a pointer for the menus, or back to looking around"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Sky view on or off (your player stays put)", "Sky view on or off (you stay put)")], [["Enter"], "Chat, with the emotes under it"], [["T"], "The emotes: 1 to 7 pick one"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
+    KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around"], [["Right click"], "The mouse as a pointer for the menus, or back to looking around"], [["O"], "Full screen"], [["Z"], "Take a photo"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Sky view on or off (your player stays put)", "Sky view on or off (you stay put)")], [["Enter"], "Chat, with the emotes under it"], [["T"], "The emotes: 1 to 7 pick one"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
     // a few keys back, bottom left: only the ones without a button on the screen (Ash, 17 November 2026: "Add back here a few key
     // controls, don't include those that are already on the screen"); none for the possum
     // Free view in Google Earth style on a computer (Ash, 18 December 2026)
@@ -83670,7 +83718,7 @@ float anNoise(vec2 p) {
     // my computer or phone, removing the noise"). It's read off the town's own picture in the frame it's drawn (it's gone the moment that's on the screen), so nothing's drawn twice and it's as sharp as what you see.
     // A computer or an Android phone saves it straight away. An iPhone only lets a page save to Photos from its share sheet, which needs a tap: a small card with the photo and Save photo, which comes up once no thumb's on a stick
     const picIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), picBox = document.createElement("div"), picImg = document.createElement("img"), picSave = document.createElement("button"), picNo = document.createElement("button"), picSay = document.createElement("p");
-    picBox.className = "bs-dronepic"; picBox.setAttribute("role", "dialog"); picBox.setAttribute("aria-label", "Your photo"); picSave.type = picNo.type = "button"; picSave.className = "ok"; picNo.textContent = "\u00d7"; picNo.setAttribute("aria-label", "Close"); picImg.alt = "The photo you took from the drone"; picBox.inert = true; picBox.append(picImg, picSave, picNo, picSay); $("bsFly")?.append(picBox);
+    picBox.className = "bs-dronepic"; picBox.setAttribute("role", "dialog"); picBox.setAttribute("aria-label", "Your photo"); picSave.type = picNo.type = "button"; picSave.className = "ok"; picNo.textContent = "\u00d7"; picNo.setAttribute("aria-label", "Close"); picImg.alt = "The photo you took"; picBox.inert = true; picBox.append(picImg, picSave, picNo, picSay); $("bsFly")?.append(picBox);
     let pics = [], picURL = "", picBusy = false;  // (pics: the ones not saved yet, so taking a few with a thumb down loses none)
     const picShut = () => { picBox.classList.remove("on"); picBox.inert = true; if (picURL) URL.revokeObjectURL(picURL); picURL = ""; pics = []; picImg.removeAttribute("src"); };
     const picDown = q => { const a = document.createElement("a"), u = URL.createObjectURL(q.blob); a.href = u; a.download = q.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); };
@@ -83679,21 +83727,29 @@ float anNoise(vec2 p) {
     picSave.onclick = async e => { e.stopPropagation(); const files = pics.map(q => new File([q.blob], q.name, { type: q.blob.type })); if (!files.length) return; try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); picShut(); return; } } catch (err) { if (err?.name === "AbortError") return; } pics.forEach(picDown); picShut(); };
     // On the photo (Ash, 29 December 2026: "Drone photos, keep player names, not the things on the sides but just above them" and "Render the Inverloch prime logo top right"): the name over each player who's in it, right where it is on
     // your screen (T.peers.tags), but none of the ones pinned to the sides; and the town's own icon with Inverloch Prime (or Moorooka Prime) beside it, as on the share card. The icon's fetched as you pick up the remote, not as you press Take photo
-    let picIcon = null; const picLogo = () => { const at = document.querySelector('link[rel="apple-touch-icon"]')?.href; if (picIcon || !at) return; picIcon = new Image(); picIcon.src = at; };
+    let picIcon = null; const picName = place === "logan" ? "Explore Logan" : `${REX_TOWN.name} Prime`, picLogo = () => { const at = document.querySelector('link[rel="apple-touch-icon"]')?.href; if (picIcon || !at) return; picIcon = new Image(); picIcon.src = at; };
     const picDress = (g, W, H) => { const FONT = '"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif', round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-      const T1 = T.peers?.tags?.(), k = T1?.w ? W / T1.w : 1; g.save(); g.textBaseline = "middle"; g.textAlign = "left"; g.font = `700 ${13 * k}px ${FONT}`;
+      const T1 = document.body.classList.contains("bscam") ? null : T.peers?.tags?.(), k = T1?.w ? W / T1.w : 1; g.save(); g.textBaseline = "middle"; g.textAlign = "left"; g.font = `700 ${13 * k}px ${FONT}`;
       for (const q of T1?.list || []) { const w = g.measureText(q.name).width + 20 * k, h = 24 * k, x = bsClamp(q.x * k - w / 2, 4 * k, Math.max(4 * k, W - w - 4 * k)), y = Math.max(4 * k, q.y * k - h); round(x, y, w, h, h / 2); g.fillStyle = q.star ? "#d6166e" : "rgba(20, 22, 34, 0.82)"; g.fill(); g.lineWidth = 2 * k; g.strokeStyle = q.star ? "#fff" : "#ffd166"; g.stroke(); g.fillStyle = "#fff"; g.fillText(q.name, x + 10 * k, y + h / 2 + 0.5 * k); }
-      const s = Math.sqrt(W * H) * 0.055, pad = s * 0.45, name = `${REX_TOWN.name} Prime`, icon = picIcon?.complete && picIcon.naturalWidth ? picIcon : null; g.font = `800 ${s * 0.62}px ${FONT}`; const x = W - pad - g.measureText(name).width, y = pad + s / 2;
+      const s = Math.sqrt(W * H) * 0.055, pad = s * 0.45, name = picName, icon = picIcon?.complete && picIcon.naturalWidth ? picIcon : null; g.font = `800 ${s * 0.62}px ${FONT}`; const x = W - pad - g.measureText(name).width, y = pad + s / 2;
       g.shadowColor = "rgba(0, 0, 0, 0.5)"; g.shadowBlur = s * 0.22; g.shadowOffsetY = s * 0.03; g.fillStyle = "#fff"; g.fillText(name, x, y + s * 0.03);
       if (icon) { const ix = x - s * 1.24; round(ix, pad, s, s, s * 0.22); g.fill(); g.shadowColor = "transparent"; g.clip(); g.drawImage(icon, ix, pad, s, s); } g.restore(); };
-    const snapPic = () => { if (picBusy) return; picBusy = true; const D = new Date(), two = n => String(n).padStart(2, "0"), name = `${REX_TOWN.dir}-drone-${D.getFullYear()}-${two(D.getMonth() + 1)}-${two(D.getDate())}-${two(D.getHours())}${two(D.getMinutes())}${two(D.getSeconds())}.jpg`; let n = 0;
-      const over = why => { picBusy = false; if (why) toast(why, 2200); }, sad = "That photo didn't come out. Try again.";
+    const snapPic = () => { if (picBusy) return; picBusy = true; const lands = T.lands, shy = on => { if (lands) lands.hush = on; }; shy(true);  // (shy: the yellow Click to read sign's out of the way for the frame it's taken in)
+      const D = new Date(), two = n => String(n).padStart(2, "0"), name = `${REX_TOWN.dir}-${veh === "drone" ? "drone" : "photo"}-${D.getFullYear()}-${two(D.getMonth() + 1)}-${two(D.getDate())}-${two(D.getHours())}${two(D.getMinutes())}${two(D.getSeconds())}.jpg`; let n = 0, clear = false;
+      const over = why => { picBusy = false; shy(false); if (why) toast(why, 2200); }, sad = "That photo didn't come out. Try again.";
       const look = () => setTimeout(() => requestAnimationFrame(() => { if (BS.town !== T) return over(); let c = null;  // (setTimeout: so it's behind the town's own turn in the next frame. Some frames aren't drawn, and then there's nothing there)
         try { const from = [...($("bsTown")?.querySelectorAll("canvas") || [])].filter(q => q.width > 299 && q.clientWidth).sort((a, b) => b.width * b.height - a.width * a.height)[0], t = document.createElement("canvas"); t.width = t.height = 4; const g = t.getContext("2d"); if (from) g.drawImage(from, 0, 0, 4, 4);
-          if (g.getImageData(0, 0, 4, 4).data.some((v, i) => i % 4 === 3 && v > 200)) { c = document.createElement("canvas"); c.width = from.width; c.height = from.height; const G = c.getContext("2d"); G.drawImage(from, 0, 0); try { picDress(G, c.width, c.height); } catch (err) { console.warn("The names and logo couldn't be put on the drone's photo", err); } } } catch (err) { console.warn("The drone's photo couldn't be read", err); return over(sad); }
+          if (g.getImageData(0, 0, 4, 4).data.some((v, i) => i % 4 === 3 && v > 200)) { c = document.createElement("canvas"); c.width = from.width; c.height = from.height; const G = c.getContext("2d"); G.drawImage(from, 0, 0); try { picDress(G, c.width, c.height); } catch (err) { console.warn("The names and logo couldn't be put on the photo", err); } } } catch (err) { console.warn("The photo couldn't be read", err); return over(sad); }
         if (!c) return ++n < 40 ? look() : over(sad);
-        camBox.classList.remove("snap"); void camBox.offsetWidth; camBox.classList.add("snap");
+        if (lands && !clear) { clear = true; return look(); }  // (the next one's the first without the sign)
+        shy(false);
+        const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2200); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
+    // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the button beside Full screen, or Z, on foot, in anything you drive or fly, and in Sky view. The same
+    // photo as the drone's: the town with no buttons on it, the names over the players and the logo. In Camera mode (?), which hides the names, they're not on the photo either. (key: by Z, which fires in the boss fight, so it's the button there)
+    const picFlash = document.createElement("div"); picFlash.className = "bs-picflash"; picFlash.setAttribute("aria-hidden", "true"); $("bsFly")?.append(picFlash);
+    C.photoKey = () => !C.bossKind?.(); C.photo = key => { if (key && !C.photoKey()) return false; picLogo(); snapPic(); return true; };
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) picLogo();  // (its icon's here before you need it)
     C.coo = () => { if (veh === "drone") { droneCam(!dr.cam); return true; } if (veh !== "pigeon" && !(veh === "animal" && an.K.call)) return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; if (veh === "animal") { an.calling = 0.8; T.animalKit.heard(snd, an.k, "call"); T.peers?.coo?.(true); } else T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
     cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(cooBtn);
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };
@@ -83899,7 +83955,7 @@ float anNoise(vec2 p) {
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
     C.zoo = zoo;  // (for checks)
-    C.dispose = () => { for (const A of zoo) A.remove(); pickOff(); pickBtn.remove(); camBox.remove(); trk = null; sel = null; for (const b of selBoxes) b.remove(); lockBox.remove(); folBtn.remove(); homBtn.remove(); picShut(); picBox.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { for (const A of zoo) A.remove(); pickOff(); pickBtn.remove(); camBox.remove(); picFlash.remove(); trk = null; sel = null; for (const b of selBoxes) b.remove(); lockBox.remove(); folBtn.remove(); homBtn.remove(); picShut(); picBox.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) for (const L of P.looks || [P.parts]) L.remove(); for (const G of owns) { G.parts.remove(); G.ski?.remove(); } motoOff(true); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // (Rod starts where everyone does. From 3 to 23 December 2026 he was stood on the boat ramp's jetty by Rescue 31. Ash: "Remove spawn rod at boat ramp")
     return C;
@@ -84358,7 +84414,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
+    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.binRows?.frame(F.pos, F.joys?.some(j => j.held())); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -84546,7 +84602,7 @@ float anNoise(vec2 p) {
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    T.indoors?.dispose(); T.indoors = null; if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.linda?.dispose(); T.linda = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.claims?.dispose(); T.claims = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.carnivalBtn?.dispose(); T.carnivalBtn = null; T.carnivalDay?.dispose(); T.carnivalDay = null; T.xmasDay?.dispose(); T.xmasDay = null; T.xmas?.dispose(); T.xmas = null; T.carnival?.dispose(); T.carnival = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    T.indoors?.dispose(); T.indoors = null; if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.linda?.dispose(); T.linda = null; T.binRows?.dispose(); T.binRows = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.claims?.dispose(); T.claims = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.carnivalBtn?.dispose(); T.carnivalBtn = null; T.carnivalDay?.dispose(); T.carnivalDay = null; T.xmasDay?.dispose(); T.xmasDay = null; T.xmas?.dispose(); T.xmas = null; T.carnival?.dispose(); T.carnival = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
