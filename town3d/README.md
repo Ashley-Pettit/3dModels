@@ -10134,6 +10134,17 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
 
+### Take photo on a computer, anywhere in town (29 December 2026)
+
+Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
+
+- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
+- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right, and straight to your downloads. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
+- **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
+- **In Camera mode** (?), which hides the names, they're not on the photo either.
+- **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
+- Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
+
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
 Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
@@ -10497,3 +10508,32 @@ Ash: "move the golden plane when it spawns to somewhere that makes sense". It st
 - **Moorooka's** hasn't moved. It already had its own, on a sports ground.
 - It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
 - `node --test tools/test-inverloch-airfield.mjs`.
+
+## Inverloch: the driftwood teepees, as they really are (29 December 2026)
+
+Ash: "the wood teepees on inverloch beach arent quite right, look up what they look like". Ours were tidy steep cones of nearly straight poles, all much the same.
+
+- **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
+  [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
+- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
+- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
+  limbs trailing off across the sand, and bits lying about.
+- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
+- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+- `node --test tools/test-inverloch-teepees.mjs`.
+
+## Private mode (29 December 2026)
+
+Ash: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration purposes] (Words to that effect)". All three towns, the website and the iPhone app.
+
+- **Where:** a tick box on the start card (over Start) and in Settings under your top's colour, both from `privateTick`. Under it: "Other players can't see you, and you can't see them. Your data may still be seen for running the game."
+  It's kept on the device (`an3d-private`), for every town. The start card only shows once, so after that it's in Settings, and a short note says it's on as you come into a town.
+- **What it does:** you never join the town's room (`solo`, in `townPeers`), so nothing about you goes out, and nothing of anyone else's comes in: where you are, your name, chat, emotes, invites, races, Escape Artist, the T-rex fight. Ticked part way through, you leave the
+  room there and then: the others are told, so you go from their screens at once. Unticked, you join as when a town opens.
+- **It works both ways on purpose.** Seeing the others while they can't see you would be watching them without their knowing.
+- **Nobody sees you while the start card's up,** private or not: the room is joined once it's gone, so ticking the box there is in time.
+- **On your own:** Escape Artist and the race play against bots, as they do with nobody else in town. It can't be changed in the middle of either. Join a friend says you're in private mode, with a button to turn it off, and an invite link you open says so too.
+- **What still goes:** the visits log (player name, town, how long: `USAGE_NTFY`), crash and stick notes, and anything you put up for everyone yourself, such as claiming a house or a note on the noticeboard.
+- The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
+- **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
+- `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
