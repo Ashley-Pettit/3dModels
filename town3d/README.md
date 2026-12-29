@@ -953,7 +953,7 @@ standard plane", and of Logan's corner note "remove the bottom right disclaimer"
 - **Inverloch:** a plane, a red car and the golden car on the lawn by The Hub, off A'Beckett Street. **Logan:** the
   same on the lawn out the front of the council, where you start. All are in Jump to. Get in shows when walking.
 - **The golden plane** in those two stands on open ground from the town's `roam` list (parks, ovals, a point), a
-  different one each visit, skipping any under water. It is not in Jump to.
+  different one each visit, skipping any under water. It is not in Jump to. (Since 29 December 2026 it has a place of its own: "The golden plane's place", at the end.)
 - **Logan's model** gained `addParts` (ai-forge branch `claude/logan-drive`, on top of `claude/logan-no-704-pin`);
   `logan-model.js` is rebuilt from it (`?v=30`), the data files unchanged.
 - **Golden car and plane:** now a fifth better than the standard ones (`GOLD = 1.2`): top speed, push, turn and boost.
@@ -10369,7 +10369,8 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 
 Ash: "add to drone some drone like features like auto track a person or car".
 
-- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
+  You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
 - **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
 - **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
@@ -10453,3 +10454,13 @@ Ash: "move the drone remote control to the penisoners point pinic table. Add ano
   while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
 - **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
+
+### The golden plane's place (29 December 2026)
+
+Ash: "move the golden plane when it spawns to somewhere that makes sense". It stood on one of six lawns, a different one each visit and facing any way, which was as often as not in the middle of town with no room to take off. Which place is ours to say:
+
+- **Inverloch:** the old airfield, on the mown grass 36 m past the scenic flights plane and 17.5 m to the side of its run, pointing down the strip with 880 m to go. It's hidden till it's unlocked, as before.
+- **Logan** has no airfield: beside the plane on the big lawn in Civic Centre Park, pointing the same way.
+- **Moorooka's** hasn't moved. It already had its own, on a sports ground.
+- It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
+- `node --test tools/test-inverloch-airfield.mjs`.
