@@ -5,7 +5,7 @@
 // Where they are, their shape, the ways through them and the lines are off the state's aerial photo (Vicmap), to about a quarter of a metre. How they're made is the BP's, which is the same in Rod's photos: a low
 // concrete kerb with gravel in it. That each has a give way and a keep left sign on one pole is a guess from that one too: the aerial shows a pole's shadow at each.
 import { line, inside, paint } from "./inverloch-kit.mjs?v=13";
-import { isle, pole, within, GAP, NORTH, SOUTH, CROSS } from "./inverloch-bp-corner.mjs?v=5";
+import { isle, pole, within, GAP, NORTH, SOUTH, CROSS, EDGE, INNER } from "./inverloch-bp-corner.mjs?v=6";
 
 export const MID = [-7.86, -607.93];
 // (the model draws none of its own on this ring. The middle's inverloch-bayview-middle.mjs's)
@@ -22,11 +22,18 @@ export const ISLANDS = {
     cross: [[9.23, -608.94], [10.77, -608.78], [10.77, -607.27], [9.33, -607.06]], pads: [[10.02, -608, .06, 1.2, .8]], pole: [[8.75, -607.95], [.996, .087]], up: .24, fill: "gravel" },
 };
 // ---- the asphalt between the lanes, in under their edges, and how high it is over the land there (a little lower than the lanes are)
+const ramp = (...q) => { const [[a, b, u], [c, d, v], [e, f, w]] = q, n = (c - a) * (f - b) - (e - a) * (d - b); return [(x, z) => u + ((x - a) * ((v - u) * (f - b) - (w - u) * (d - b)) + (z - b) * ((c - a) * (w - u) - (e - a) * (v - u))) / n, q.map(p => p.slice(0, 2))]; };
 export const GAPS = [
   [() => .275, [[-36.2, -614.1], [-21.6, -613.95], [-22.7, -608.35], [-23.2, -608.45], [-28.8, -610.95], [-36.2, -613.6]]],
   [() => .275, [[-2.7, -634.4], [-1.6, -634.4], [-1.95, -626], [-2, -621.5], [-2.9, -621.45], [-7.3, -622.75], [-7.2, -623.4], [-6.2, -625.5], [-4.5, -628.9]]],
   [(x, z) => .14 + .065 * ease(z, -608.8, -606.8), [[7.05, -609.1], [13.4, -607.75], [13.4, -607.25], [9, -606.2], [7.05, -605.7]]],
   [() => .245, GAP],
+  // and out to the kerb past the BP, where the town's street stops short of it
+  [() => .295, [...EDGE, ...INNER]],
+  // The ring's asphalt stands 8 cm over Bayview Avenue's lanes on the east, and its edge ran out through the kerb's channel at a slant on both corners: dark slivers in the concrete, and a step in the kerb (Ash, 29 December
+  // 2026: "dark slivers on the north-east corner"). So by the kerb it comes down to them over 2.5 m: level as far as the ring goes, then a slope in two pieces
+  ...[[[9.9, -612.86], [8.6, -612.2], [6.6, -613.05], [5.75, -614.55], [6, -614.88], [6.7, -614.3], [7.36, -613.88]], [[9.6, -602.04], [8.4, -602.9], [5.8, -601.5], [5.25, -600.2], [5.3, -599.86], [5.73, -600.23], [6.19, -600.58], [7.13, -601.03]]]
+    .flatMap(([e, f, a, ...b]) => { const d = b.at(-1); return [[() => .303, [a, ...b]], ramp([...a, .303], [...d, .303], [...f, .225]), ramp([...d, .303], [...e, .225], [...f, .225])]; }),
 ];
 // ---- the paint. Round the end of each island nearest the ring, one line the same distance off its concrete on all three sides, from the way through round to the way through again. (In the photo it's .25 to .4 m off,
 // but for the north one's west side, which is .8: that one's evened up)
