@@ -21024,7 +21024,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=15", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -27361,6 +27361,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The footy's back on as you take off", "Get in this helicopter, land it in the middle of the footy oval next door, and wait for the paramedics to put the patient in. Then lift off: once you're 10 m up the players run straight back on, round the ambulance as it packs up, and the ball's in play about 11 seconds after you left the grass. It used to take 26. Come back down and they clear it for you again", -258.4, -480.2, 2.64, -0.05],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
     ["Tap an artwork from further back", "6 m now, where it was 4, for every mural, mosaic and sculpture whose artist we credit. You're about 5.3 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -173.76, -358.67, 1.456, -0.14],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", -159.3, -346.5, 3.02, 0.05],
