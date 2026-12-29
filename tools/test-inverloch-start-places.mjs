@@ -16,6 +16,11 @@ test("Inverloch starts on foot facing the three signs, near enough to tap them",
   assert.ok(Math.hypot(x - mx, z - mz) < NEAR); assert.ok(Math.abs(yaw - Math.atan2(x - mx, z - mz)) < .05);
   for (const q of SIGNS) assert.ok((x - q.at[0]) * q.face[0] + (z - q.at[1]) * q.face[1] > 5, `in front of ${q.id}`); });
 
+test("somebody new starts on foot in Inverloch and in Sky view elsewhere, and what you picked last time has the say", () => {
+  const i = app.indexOf("const startPref = ") + "const startPref = ".length, pref = (place, kept, role = "", restored = false, walk = true) => new Function("ls", "T", "townRole", `return (${app.slice(i, app.indexOf("; },", i) + 3)})();`)(() => kept, { restored, walk, cfg: { place } }, () => role);
+  assert.equal(pref("inv", null), "explore"); for (const p of ["moo", "logan"]) assert.equal(pref(p, null), "free", p);
+  for (const p of ["inv", "moo", "logan"]) { assert.equal(pref(p, "free"), "free", p); assert.equal(pref(p, "explore"), "explore", p); assert.equal(pref(p, null, "worker"), "free", p); assert.equal(pref(p, null, "", true, false), "free", p); } });
+
 test("six in Moorooka, the vet first, each with a small picture", () => {
   assert.deepEqual(START_SPOTS.moo.map(s => s[0]), ["The vet", "The shops", "Woolworths", "Skate park", "Pegg's Park", "Magic Mile"]);
   assert.equal(START_SPOTS.moo[0][2], null);
