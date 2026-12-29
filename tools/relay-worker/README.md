@@ -8,6 +8,8 @@ Ash, 30 December 2026: "How could we decrease multiplayer lag? ATM feels like 25
   people there and on the beta don't see each other. `build.py` makes the beta's page from the live one, with `an-relay` in its head (`TOWN_AU`).
 - **What it is:** a Worker, `explore-relay`, on Ash's Cloudflare account, with one Durable Object a room, asked to live in Oceania (`locationHint: "oc"`). A hint is
   only a hint, and a room stays where it was first made.
+- **How quick:** from Ash's PC in Brisbane, one line to another through it: 40 ms, 41 at the 95th percentile (30 December 2026, 150 words). The same morning the public brokers took 198 ms (EMQX) and 356 ms
+  (shiftr.io), and the app takes whichever comes first.
 - **What it keeps:** nothing. A word comes in and goes to the others in the room, or to the one it's for.
 - **Limits:** the rooms in `ROOMS`; pages on prime3d.au, ashley-pettit.github.io and this computer; 40 people a room; 32 KB a message; 200 messages a second
   from one person. The checks keep other sites' pages out. They don't stop a program that says it's one of ours.
