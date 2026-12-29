@@ -12845,7 +12845,7 @@ const handle = async (m, post) => {
       if (wall && hit === ground) hit = wall;  // (nothing with a card or a door of its own under the click, only a wall, a fence or a parked car: up to it, not to the ground behind it)
       if (hit && T.indoors) hit = T.indoors.step(F.pos, hit);  // (indoors: a step back from the wall)
       if (!hit) { if (!mouse) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t))) }; } return; }  // (a finger's tap on the sky: nowhere to walk, but you turn that way)
-      const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
+      const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z) || T.indoors?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive, or in The Hub or an arcade: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(end[0], end[1]); return; }
       // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
       if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t))) }; return; }
@@ -13193,13 +13193,13 @@ const handle = async (m, post) => {
   // by a jump, or a car door) they let you walk out
   // Inside 1 Albatross Drive (T.openHouse) the doorways are 86 cm to a metre: you can get as close as 18 cm, and the view starts at 7 cm so it can't cut into a wall
   // at that (13 cm to its corners on the widest screen). It was 30 cm, which left a gap you could miss with a thumb (Ash, 24 December 2026: "I can't walk around it")
-  const BS_NEAR = .3, bsIndoors = T => { const p = BS.fly?.pos; return !!p && !!T.openHouse?.holds(p.x, p.z); }, bsScene = T => T.model?.insides?.() || (T.footWalls && window.anCam ? { scene: window.anScene, camera: window.anCam } : null);
-  const bsRoom = T => { if (bsIndoors(T)) return .18; const c = bsScene(T)?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  const BS_NEAR = .3, bsIndoors = T => { const p = BS.fly?.pos; return !!p && !!T.openHouse?.holds(p.x, p.z); }, bsHall = T => { const p = BS.fly?.pos; return !!p && !!T.indoors?.hall(p.x, p.z); }, bsHallFree = T => bsHall(T) && !(T.invStatic?.depth(BS.fly.pos.x, BS.fly.pos.z, 0, 0, .02) > 0), bsScene = T => T.model?.insides?.() || (T.footWalls && window.anCam ? { scene: window.anScene, camera: window.anCam } : null);
+  const bsRoom = T => { if (bsIndoors(T)) return .18; if (bsHall(T)) return .3; const c = bsScene(T)?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
   function bsNearWall(T) { const { scene, camera } = bsScene(T) || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
-    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && F?.walk && BS.town === T && bsIndoors(T)) { c.near = .07; c.updateProjectionMatrix(); } else if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && F?.walk && BS.town === T && bsIndoors(T)) { c.near = .07; c.updateProjectionMatrix(); } else if (c === camera && F?.walk && BS.town === T && bsHall(T)) { c.near = .1; c.updateProjectionMatrix(); } else if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   // A phone held upright sees 37 degrees across, a slit in a room a few metres wide: you couldn't see the doorways either side of you. In 1 Albatross Drive it opens
   // out to about 54 across, coming on over the last couple of metres to the door and going again as you leave (Ash, 24 December 2026: "I can't walk around it")
-  function bsHouseLens(T) { const F = BS.fly, c = T.openHouse && T.model?.insides?.()?.camera; if (!c || !F) return; const k = F.walk && !T.tween ? T.openHouse.wide(F.pos.x, F.pos.z) : 0; if (!k && !c.userData.anFov) return;
+  function bsHouseLens(T) { const F = BS.fly, c = T.openHouse && T.model?.insides?.()?.camera; if (!c || !F) return; const k = F.walk && !T.tween ? Math.max(T.openHouse.wide(F.pos.x, F.pos.z), T.indoors?.wide(F.pos.x, F.pos.z) || 0) : 0; if (!k && !c.userData.anFov) return;
     const base = c.userData.anFov ||= c.fov, most = bsClamp(Math.atan(.51 / c.aspect) * 360 / Math.PI, base, 82), fov = base + (most - base) * k * k * (3 - 2 * k); if (Math.abs(fov - c.fov) > .01) { c.fov = fov; c.updateProjectionMatrix(); } if (!k) c.userData.anFov = 0; }
   // a walk with corners in it, in and round 1 Albatross Drive (T.openHouse.way): G.via is where to go in turn, and the view turns with you, a little ahead of each
   // corner, then to what you tapped. Not the big turn a tap makes in the street, which leaves you facing a wall in a room. Gives the way to go this frame, or null when there
@@ -13217,7 +13217,7 @@ const handle = async (m, post) => {
     const ux = dx / step, uz = dz / step, ok = (s, on) => !grid.depth(ox - uz * s + ux * on, oz + ux * s + uz * on, 0, 0, F.room - .01), way = (F.pos.z - oz) * ux - (F.pos.x - ox) * uz < 0 ? -1 : 1;
     for (let k = 1; k < 9; k++) for (const s of [way * k * .07, -way * k * .07]) if (ok(s, .5) && ok(s, .3) && ok(s, .12)) { const by = Math.sign(s) * Math.min(Math.abs(s), step); F.pos.x = ox - uz * by; F.pos.z = oz + ux * by; grid.slide(F.pos, ox, oz, F.room, true); return; } }
   function bsBlock(F, ox, oz) { const T = BS.town;
-    if (T?.invStatic) { bsNearWall(T); const home = bsIndoors(T), x = F.pos.x, z = F.pos.z; T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T), home); if (home) bsToDoor(F, T.invStatic, ox, oz, x, z); }
+    if (T?.invStatic) { bsNearWall(T); const home = bsIndoors(T) || bsHall(T), x = F.pos.x, z = F.pos.z; T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T), home); if (home) bsToDoor(F, T.invStatic, ox, oz, x, z); }
     else if (T?.footWalls && !T.bal6?.up?.(ox, oz) && T.footWalls.depth(ox, oz, 0, 0, .01) < .6) { bsNearWall(T); T.footWalls.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
@@ -13229,7 +13229,7 @@ const handle = async (m, post) => {
   // lets you step to (a wall, number 6's edges and glass: bsBlock), so you slide round a corner or along a rail rather than through it;
   // and if nothing lets you step anywhere at all, nothing takes a step back for the next 0.7 s
   function bsUnstick(F, dx, dz) { const T = BS.town, wall = (x, z) => !!(T?.solidWalk && T.solid?.(x, z)), now = performance.now(); F.unstuck = (F.unstuck || 0) + 1;
-    if (T?.car?.walkStuck?.() || (T && bsIndoors(T))) return;  // (indoors, up against a wall isn't stuck: with nowhere clear of everything to step to, it let you through the wall)
+    if (T?.car?.walkStuck?.() || (T && (bsIndoors(T) || bsHallFree(T)))) return;  // (indoors, up against a wall isn't stuck: with nowhere clear of everything to step to, it let you through the wall)
     if (wall(F.pos.x, F.pos.z)) { for (let r = 0.5; r <= 4; r += 0.5) for (let a = 0; a < 16; a++) { const x = F.pos.x + Math.sin(a * Math.PI / 8) * r, z = F.pos.z + Math.cos(a * Math.PI / 8) * r; if (!wall(x, z)) { F.pos.x = x; F.pos.z = z; return; } } return; }
     const grid = T?.invStatic || (T?.bal6?.up?.(F.pos.x, F.pos.z) ? null : T?.footWalls), near = !(F.room > .35) || grid?.depth(F.pos.x, F.pos.z, 0, 0, F.room) > .02 ? .35 : F.room;  // (in a narrow place already, or not: see bsRoom)
     const free = (x, z) => { if (wall(x, z) || grid?.depth(x,z,0,0,near)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
@@ -13253,8 +13253,12 @@ const handle = async (m, post) => {
       const on = now - (F.keyT ?? -1e9) < 4000; if (on !== !!F.keyOn) { F.keyOn = on; document.body.classList.toggle("bskeys", on); } }
     if (F.drive) return F.drive(dt);  // driving a car in a town model (townCar): the car moves, and the view follows it
     // on foot, the gym makes you 10% quicker and Pandy's lime cordial lets you sprint half as fast again (Shift, or the Sprint button)
-    const indoors = !!F.walk && !!BS.town?.openHouse?.holds(F.pos.x, F.pos.z);  // (inside 1 Albatross Drive: walking pace, and a hop that stays under the ceiling)
-    const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) * (F.tagK || 1) * (indoors ? 0.33 : 1) : 1;
+    const home = !!F.walk && !!BS.town?.openHouse?.holds(F.pos.x, F.pos.z), hall = !!F.walk && !home && bsHall(BS.town || {}), indoors = home || hall;  // (in a house, The Hub or an arcade: walking pace, and a hop that stays under the ceiling)
+    // How slow (T.indoors.PACE: Ash, 29 December 2026, "When inside a building slow my movement down more"). It comes on and goes over a couple of tenths of a second, not in one frame. In a game of Escape Artist it's as it was: everyone's at
+    // the one speed, but in a house. F.inPace: what your pace is of what it is outside
+    const tagged = indoors && !!BS.town?.tag?.active?.(), pace = !indoors ? 1 : tagged ? (home ? 0.33 : 1) : BS.town?.indoors?.PACE?.[home ? "house" : "hall"] ?? (home ? 0.33 : 1);
+    F.inPace = F.walk ? (F.inPace ?? pace) + (pace - (F.inPace ?? pace)) * Math.min(1, Math.min(dt, 0.1) * 14) : 1; if (Math.abs(F.inPace - pace) < 0.005) F.inPace = pace;
+    const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) * (F.tagK || 1) * F.inPace : 1;
     const sp = (has("ShiftLeft", "ShiftRight") ? 34 : 11) * (F.speed ? F.speed() : 1) * Math.min(dt, 0.1) * (F.walk && has("ShiftLeft", "ShiftRight") ? 11 / 34 : 1) * legs;  // the whole-town model flies faster the higher you are
     // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. F.numbTil: so does someone
     // held still in Escape Artist, for two or three seconds as someone's caught. The sticks themselves
@@ -13284,9 +13288,9 @@ const handle = async (m, post) => {
       const turnP = () => G.p = Math.min(1, G.t / G.secs);
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP(), secs: G.secs, m: G.m }; F.goTo = null; }
       // (far off: a sprint, unless you're on the cordial's already, and never in Escape Artist, where everyone on foot runs at the one speed)
-      else { const dash = G.far && !(F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) && !BS.town?.tag?.active?.() ? goDash(gd) : 1; go = [gx / gd, gz / gd, Math.min(1, gd / 1.5) * dash];
+      else { const dash = G.far && !indoors && !(F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) && !BS.town?.tag?.active?.() ? goDash(gd) : 1; go = [gx / gd, gz / gd, Math.min(1, gd / 1.5) * dash];
         if (!G.keep) { G.t += lk; F.yaw = goYaw(G, turnP()); }
-        const off = G.keep ? 0 : Math.abs(G.y0 + G.turn - F.yaw); if (G.wait && off > GO_NEAR) go = null; else { go[2] *= G.wait ? Math.min(1, (G.on = (G.on || 0) + lk) / GO_EASE) : goPace(off); const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) { if (!G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: G.p || 0, secs: G.secs, m: G.m }; F.goTo = null; } } } }  // (stopped by a wall: the turn goes on to its end)
+        const off = G.keep ? 0 : Math.abs(G.y0 + G.turn - F.yaw); if (G.wait && off > GO_NEAR) go = null; else { go[2] *= G.wait ? Math.min(1, (G.on = (G.on || 0) + lk) / GO_EASE) : goPace(off); const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * F.inPace * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) { if (!G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: G.p || 0, secs: G.secs, m: G.m }; F.goTo = null; } } } }  // (stopped by a wall: the turn goes on to its end)
     // (there before the turn's done: it carries on to the end of the same turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
@@ -13299,7 +13303,7 @@ const handle = async (m, post) => {
     // walk yourself: Ash, 25 November 2026, "With autowalk(walk 25% faster), if I press sprint, get up to sprint speed")
     // (now the same as the stick pushed right forward, 11 m/s; Pandy's cordial sprint still goes half as fast again: Ash, 25 November 2026,
     // "Make the auto walk faster so it's the same speed as having my control stick forward"). A click a long way off sprints there, at 14.3 (goDash)
-    if (F.walk && (kb || go || F.wv?.some(Math.abs))) { const run = has("ShiftLeft", "ShiftRight"), n = Math.hypot(f, r) || 1, want = kb ? (run ? 12 : 5.5) * legs * (indoors ? 1.55 : 1) : go ? Math.min((run ? 12 : 11) * legs * go[2], go[3] ? Math.max(.4, go[3] / Math.max(lk, .001)) : 99) : 0;
+    if (F.walk && (kb || go || F.wv?.some(Math.abs))) { const run = has("ShiftLeft", "ShiftRight"), n = Math.hypot(f, r) || 1, want = kb ? (run ? 12 : 5.5) * legs * (1 + 0.82 * (1 - F.inPace)) : go ? Math.min((run ? 12 : 11) * legs * go[2], go[3] ? Math.max(.4, go[3] / Math.max(lk, .001)) : 99) : 0;
       const tx = go && !kb ? go[0] * want : (-sy * f + cy * r) / n * want, tz = go && !kb ? go[1] * want : (-cy * f - sy * r) / n * want; F.wv ||= [0, 0]; const ease = go?.[3] ? 1 : Math.min(1, lk * (want ? 9 : 12));
       F.wv[0] += (tx - F.wv[0]) * ease; F.wv[1] += (tz - F.wv[1]) * ease; if (Math.hypot(...F.wv) < 0.05 && !want) F.wv = [0, 0];
       const ox = F.pos.x, oz = F.pos.z; F.pos.x = bsClamp(F.pos.x + F.wv[0] * lk, lim[0], lim[1]); F.pos.z = bsClamp(F.pos.z + F.wv[1] * lk, lim[2], lim[3]); bsBlock(F, ox, oz);  }
@@ -21310,7 +21314,7 @@ const handle = async (m, post) => {
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
     const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -27549,6 +27553,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -187.65, -368.65, 0.44, -0.42],
     ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
+    ["A slower walk indoors", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You slow to a walk as you go in and speed up again outside. Click the floor round a corner and you go round to it, you don't catch on door frames, and on a phone held upright you see more of the room. Zoomed out, you're back in your own eyes till you leave", -198.88, -389.85, -0.148, -0.02],
     ["The driftwood teepees, as they really are", "All 15 along the beach are done again from photos of the real ones: big tangled heaps of crooked silver tea-tree limbs, long ones with two peaks, and small steep ones you can get into. Forked limbs stand up out of the top, and more trail off across the sand", -616.7, 253.3, -1.400, -0.02],
     ["Bins on the other streets", "Nearly every home in town puts its bins out now, not just the ones in the middle: 4,332 more, on the grass by the driveway. They're out on Tuesdays and Wednesdays, as before, with the lids that go that week. Tap one for the council's calendar", -1715.1, -476.4, 1.67, -0.08],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -253, -480.6, 2.138, -0.03],
@@ -65325,7 +65330,7 @@ float anNoise(vec2 p) {
     // they zoom out (+ and -, or Ctrl and the wheel: F.camOut) (Ash, 18 December 2026: "with the ses and construction worker, stay in 1st person
     // unless the user zooms out"). Their hi-vis hides new clothes, so no show round them either
     const kitRole = () => { const r = townRole(); return r === "builder" || r === "worker" || r === "ses"; };
-    P.third = () => ((lc && townLookOf(lc).giant) || (performance.now() < showUntil && !kitRole()) || F.camOut > 0.05) && T.walk && !T.openHouse?.holds(F.pos.x, F.pos.z) && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
+    P.third = () => ((lc && townLookOf(lc).giant) || (performance.now() < showUntil && !kitRole()) || F.camOut > 0.05) && T.walk && !T.openHouse?.holds(F.pos.x, F.pos.z) && !T.indoors?.hall(F.pos.x, F.pos.z) && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
     P.frame = () => { const t0 = performance.now(); if (t0 - perkAt > 500) { perkAt = t0; chef = townChef(T); lc = townLookCode(); const lk = JSON.stringify(townPerks().look || {}); if (lc0 !== null && lk !== lc0) { showFrom = t0; showUntil = t0 + 7000; showYaw = F.yaw; } lc0 = lk; }
       // (in a car you're at its wheel: the same figure, sat down, its legs put away, so it's no more memory than you on foot. Ash, 28 December 2026: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem")
       // (flying the drone, you're stood at its remote with it in your hands, seen from the drone or anywhere else: C.droneMan)
@@ -83475,7 +83480,7 @@ float anNoise(vec2 p) {
     };
     C.walkStuck = () => {
       if (!C.canUnstickWalk()) return false;
-      const { x, z } = F.pos; if (T.openHouse?.holds(x, z)) return false;  // (inside 1 Albatross Drive you're nearly always within 35 cm of something: only bsUnstick's little side-step there)
+      const { x, z } = F.pos; if (T.openHouse?.holds(x, z) || (T.indoors?.hall(x, z) && !(T.invStatic?.depth(x, z, 0, 0, .02) > 0))) return false;  // (inside 1 Albatross Drive, The Hub or an arcade you're nearly always within 35 cm of something: only bsUnstick's little side-step there)
       if (!inside(x, z) || groundSolid(x, z)) {
         const p = findWalkSpot(x, z, F.yaw, false, true);
         if (p) { standClear(p); return true; }
