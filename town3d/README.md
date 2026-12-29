@@ -10148,7 +10148,7 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
 
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
-- **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
+- **Saving it:** an Android phone downloads it straight away, and a computer puts it in the folder you chose (below). An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
 - **"The noise"** could be the clutter on the screen or the drone's buzz, so both went. It was the clutter: Ash, that evening, "in camera mode keep drone sounds", so it buzzes through the camera too.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
@@ -10158,11 +10158,22 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
 
 - **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
-- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right, and straight to your downloads. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
+- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
 - **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
 - **In Camera mode** (?), which hides the names, they're not on the photo either.
 - **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
 - Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
+
+### No save box while you play (all three towns, on a computer, 29 December 2026)
+
+Ash: "try to fix windows(pc OS) makes a sound error when i use take photo. It prompts me where to save, i press location, I then try to play game, i hear error sound".
+
+- **Why:** Chrome can be set to ask where each file goes, and his is. So every photo opened a Save As box, and while a box is up Windows won't let you at the window behind it: click on the game and it makes that sound. **That's worked out from how Windows and Chrome behave, not seen on his PC.**
+- **Now (Chrome and Edge, `picPick`):** the first photo waits on the card, on the left. **Choose a folder**, and it's saved there, and every photo after it goes there by itself: no box (`picWrite`). The folder's kept in the browser for next time (`picKeep`). If the browser wants to be asked again, the card says Save to and the folder's name.
+- **Download**, on the same card, is how it was: straight to your downloads, from then on. If a box comes up for it (the page loses the keys straight after), the next photo's on the card again.
+- **Two in the same second** get `-2`, not one over the other. If the folder's gone, the photo's back on the card, not lost.
+- **Full screen:** Chrome drops out of it to ask for a folder. The next click or key in the town goes back (`F.fullAgain`).
+- Phones, tablets, Firefox and Safari save as they did. `node --test tools/test-inverloch-drone.mjs`.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
