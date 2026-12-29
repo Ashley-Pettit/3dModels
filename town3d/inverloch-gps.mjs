@@ -68,7 +68,7 @@ export const PLACES = [
   p(HELP, "Warrawee Club", "Over 50s club, 22 A'Beckett Street", -284, -386, "seniors senior citizens over 50s", { quiet: true }),
   p(HELP, "Inverloch Coast Care Community", "Aged care, 119 Cashin Street", -1190, -953, "opal nursing home aged care"),
   p(HELP, "Church of the Ascension", "Anglican, The Crescent", -571.8, -363.7, "church anglican", { look: [-545.6, -359.6, 1.136] }),
-  p(HELP, "The Uniting Church", "9 Williams Street", -67, -414.6, "church uniting", { look: [-49.98, -419.09, 1.08] }),
+  p(HELP, "The Uniting Church", "9 Williams Street", -67, -414.6, "church uniting", { look: [-49.98, -419.09, 1.803] }),
   p(HELP, "The Catholic church", "Between Alma and Scarborough Streets", -316, -214, "church catholic", { look: [-294, -190, .733] }),
   p(HELP, "Inverloch Transfer Station", "The tip, 61 Old Ford Road", 1838, -616, "tip rubbish dump recycling waste", { is: ["transfer station"], look: [1845, -600, .412] }),
   p(HELP, "Cash machine, Bendigo Bank", "16C Williams Street", -15.1, -483.3, "atm cash money bank", { quiet: true, look: [-15.1, -483.3, -1.73] }),
