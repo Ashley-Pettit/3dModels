@@ -5,6 +5,8 @@
 // pale, rails and all, so it's all the one weathered timber as the rails at the top. How high each step is, where there's a longer board and how far the legs reach are worked out from the ground here, which is
 // drawn half as high again as it is: those are guesses.
 //
+// Shack Bay's, the next beach along, are built with these sums too (inverloch-shack-bay.mjs has its line): `line` is where they go and `flat` the level stretches, [from, to] in metres along.
+//
 // `stairs(ground)` is only sums, so a test can walk it: `steps`, each from `a` to `b` metres along at height `y`; `level(d)`, how high you stand; `deckAt(x, z)`, the same by where you are (null: not on them).
 import { line, four } from "./inverloch-kit.mjs?v=13";
 
@@ -13,9 +15,9 @@ export const LINE = [[-5250, 3586.5], [-5239.4, 3575.6], [-5238.7, 3570.4], [-52
 export const WIDE = 2, RISE = .185, GOING = .265, CLEAR = .05, FLAT = [[5, 6.2]], RAIL = 1;
 const HALF = WIDE / 2, OUT = 1 + .07 / HALF, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function stairs(ground, L = LINE) {
+export function stairs(ground, L = LINE, even = FLAT) {
   // ---- a ribbon down the line: at each bend, `m` is the way across it to the right-hand edge. A sharp one has a landing, square on to each flight
-  const legs = L.slice(1).map((b, i) => line(L[i], b)), nodes = [], flat = FLAT.map(f => [...f]); let far = 0;
+  const legs = L.slice(1).map((b, i) => line(L[i], b)), nodes = [], flat = even.map(f => [...f]); let far = 0;
   const put = (c, d, m, bend = false) => nodes.push({ c, d, m, bend });
   L.forEach((c, i) => { const p = legs[i - 1], q = legs[i], A = (p || q).n, B = (q || p).n, k = HALF / (1 + A[0] * B[0] + A[1] * B[1]), m = [(A[0] + B[0]) * k, (A[1] + B[1]) * k], turn = Math.acos(clamp(A[0] * B[0] + A[1] * B[1], -1, 1));
     if (turn > .35) { const r = HALF * Math.tan(turn / 2) + .05; put(p.at(p.L - r), far - r, A.map(v => v * HALF)); put(c, far, m, true); put(q.at(r), far + r, B.map(v => v * HALF)); flat.push([far - r, far + r]); } else put(c, far, m);
@@ -47,8 +49,8 @@ export function stairs(ground, L = LINE) {
 }
 
 // drawn with a place's kit: the boards, their fronts and undersides, a bearer down each side, and the posts and rails, which stop you, with the drop behind them
-export function build(K, T, { hex, wood = 0xa39479, small = K.small } = {}) {
-  const S = stairs(K.ground), { steps, at, side, slope } = S, { solid, rgb, quad } = K, P = (d, o, y) => { const [x, z] = at(d, o); return [x, y, z]; }, E = .97;
+export function build(K, T, { hex, wood = 0xa39479, small = K.small, line: way = LINE, flat = FLAT } = {}) {
+  const S = stairs(K.ground, way, flat), { steps, at, side, slope } = S, { solid, rgb, quad } = K, P = (d, o, y) => { const [x, z] = at(d, o); return [x, y, z]; }, E = .97;
   // (the fronts are close to the boards in colour: any darker, and from the beach the far steps shimmer as you move)
   steps.forEach(({ a, b, y }, i) => { const next = steps[i + 1], n = Math.max(1, Math.round((b - a) / (small ? .9 : .45))), low = next ? next.y : y - .6;
     for (let k = 0; k < n; k++) { const p = a + (b - a) * k / n + (k ? .008 : 0), q = a + (b - a) * (k + 1) / n; quad(solid, P(p, -E, y), P(p, E, y), P(q, E, y), P(q, -E, y), rgb(wood, .95 + (i * 7 + k * 3) % 5 * .022)); }
