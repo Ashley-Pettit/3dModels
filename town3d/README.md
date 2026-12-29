@@ -5513,6 +5513,20 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
 
+## Inverloch: what's on the town centre's flat roofs (29 December 2026)
+
+- Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
+  the sheeting's ribs across the short way, clear sheets, vents, a hatch, fans on its air conditioners, and solar panels on about one in three.
+- `roofDetail` in `app.html` (`globalThis.anRoofDetail`) draws it. Used by the model's own flat roofs within 420 m of the middle of town (`apply_roofs` in `tools/lidar/model_lidar.py`), the arcade's block, FoodWorks, and
+  Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
+- It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
+- `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
+
+## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
+
+- Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
+  That's still all of them from anywhere round the oval's fence or the court. Whoever's watching from the boundary stays, as past 180 m before.
+
 ## Inverloch: trees drawn a bit less far on foot (29 December 2026)
 
 - Ash: "If on foot, decrease the render trees distance a bit". On foot every tree distance is four fifths of what it was: 188, 568 and 3,040 m at High (full, plainer, last drawn), and 80, 304 and 1,760 at Low.
@@ -9203,7 +9217,7 @@ Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a
 - **Five parts:** the body with its seats and panel, the rotor (about the mast, 2.45 m up, as it was), the blur, the glass (see-through, as the cars') and the tail rotor (`TOWN_HELI_TAIL`), which turns two and a half times as fast as the rotor. Once
   they're up to speed the blur stands in for both, and the hub stays put. Other players' have no blur: their blades are seen going round.
 - **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
-- **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
+- **Made up**, after no make or model. EXPLORE is along the golden one's tail (the other's been a surf rescue one since 29 December 2026, below). There's no registration or owner's name on it.
 - 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
 
 ## Inverloch: the fence round the footy oval, the nets behind its goals and the timekeepers' building (27 December 2026)
@@ -9911,6 +9925,15 @@ escape artist", and "escape artist doesn't seem to be always invite everyone. ma
     another throw; and on a no it still swerved about in front of you. Now one throw covers everything it can do (`botEvade`, or the roll, or on foot a sharp turn), it's 8 seconds at least to the next (`AGAIN`), and on a no it holds its line (`firm`). The other way round, a police bot you'd dodged had hold of you again
     the moment your two seconds were up: in 12 games against hard ones, 12 dodges out of 18 were caught within 4 seconds. Now it goes on past, as you would, and has to come round (`past`): 5 out of 26.
   - **Your own car rolls again when you dodge.** Its line had ended up in the comment beside it when gloating from a car went in (#1877), so you dodged but nothing showed.
+  - **How long it is** ("Make game length adjustable by host on loading screen"): 3, 5, 10 or 15 minutes, on the card you start it from (`howLong`, `LENGTHS`), ten if nobody's picked, and kept on their phone. It goes round as the last thing in "host", "go", "at" and "ok" (`len`), so everyone who's said yes sees it, and whoever comes in late, comes back
+    after a crash or never heard Start plays the same length. A phone with an older copy says nothing about it, and that's ten minutes. Points count twice for the two minutes before the last one, and less of a game under six minutes (`doubleOf`: from 1:10 in three minutes, 2:20 in five).
+  - **The zone** ("Do 2, 3", of the ideas he'd been sent: "for the last 2 minutes the play area closes in on the town centre, so everyone ends up in one big chase"; `town3d/escape-zone.mjs`). An orange wall comes in from 1.3 km at 11.5 m/s to 280 m round the shops, and stays there for the last half minute. It starts with 1:30 to go in five minutes and
+    1:15 in three, from nearer. Where it is goes by the clock alone, so nothing's said about it between phones. **What it does is our call:** nobody's stopped, slowed or pushed, only the escape artist has to mind it, and outside it's a point off every 2 seconds (`out`), which is more than they make by staying free, with points counting twice or not. Not
+    while they're gold, and not below nothing. That goes in the list as a power-up does, so everyone has it. Outside, the edge of the screen's orange and the arrow points back in. There's a call on the radio as it starts (`radio/zone.mp3`, in the voice of the others). Landmarks and yellow boxes at the end are inside it, whoever's in the police a long way off gets Autodrive as it starts, and a bot on the run thinks 12 seconds ahead of the edge
+    (`zoneSoon`), as on foot it isn't as quick: in 16 whole games, hard and easy, none was ever caught outside.
+  - **Awards** (the other idea): longest run, most dodges, cheekiest gloater (gloats nobody stopped) and quickest catch, one person each (`awards`). They go up over the cars once everyone's flown in, 0.75 s apart, so the ending's up to 3 seconds longer, and they're on the results. Level on one, it goes to whoever has fewer of them so far, then fewer points, so they
+    get about. Worked out from the lists, so it's the same on every phone.
+  - `node --test tools/test-inverloch-escape-zone.mjs`. The zone, its fines, the awards and the length were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
   - **A bot could stop the whole game.** With the way to you worked out as "there already" and nothing in it, reading its first spot threw an error every frame. It took about 30 games to come up.
   - **Unstick** ("Unstick is coming up when I'm not stuck or too early. Consider if should have two triggers but not as fast if I'm not actually stuck"). It came up every time you backed up from a standstill: that only takes you 1.2 m in the first second. Now **wedged**, with no way out forwards or back (`boxed`), it's there in
     about a second and does itself a second later; **only getting nowhere**, it's there after four seconds, or eight of going back and forth in one spot, and it's yours to press. On foot it's quick only if you're hemmed in. The race's is as it was, but not for backing up. `tools/test-inverloch-escape-unstick.mjs`.
@@ -10004,3 +10027,69 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+## Inverloch: the islands into the roundabout by the BP (29 December 2026)
+
+Ash, with a picture from above of the roundabout at Williams Street and Bayview Avenue: "Fix the blocks that lead into this roundabout". The model's own splitter islands are set in 45 cm from the lanes, with nothing under them, so each stood in a green triangle. The
+eastern one was too small for it to draw, so there was only the triangle. And its old wedge still showed on top of the island in front of the BP, which `inverloch-bp-corner.mjs` was meant to have cut out.
+
+- **`inverloch-bayview-ring.mjs`** (`bayviewRing`, on Rod's list) has the other three islands, the asphalt between the lanes under all four (`GAPS`, in the streets' own colour, as at Ullathornes Road) and the paint round the three.
+- **Where things are** is off the state's aerial photo (Vicmap), laid over the model's own asphalt: the two agree to about a quarter of a metre. Each island's in two parts with a way through between them. How they're made is the BP's, which is off Rod's photos.
+  **A guess:** that each has the BP's two signs on its pole. The aerial shows a pole's shadow at each, not what's on it.
+- **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
+- **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
+- **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
+- **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
+- `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
+
+Ash, with a picture of what the middle sign opens: "Polish this". It was three white boxes the same size, each with two or three lines to read.
+
+- **The video's the big one.** Its first frame (`prime/inverloch-prime.webp`, 39 KB, fetched as the card opens) with a yellow play button and how long it is. Nothing of the video itself is fetched till it's pressed, as before.
+- **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
+- Moorooka has no video, so its card is just the two rows.
+- What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
+
+## Explore: a better drone (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Improve the drone". It was eleven boxes with a silent rotor that went round the body, not four that went round their own motors.
+
+- **It's a proper quadcopter** (`townDroneParts` in `app.html`, made up after no make or model): a rounded body with a stripe, four arms with a motor, a leg and a light on each, white in front and red behind, two eyes and a camera under the nose. About 1,000 triangles. The remote (`townRemoteParts`) has a screen, sticks and aerials.
+- **The rotors** are still blades on the ground and a blur in the air, as the helicopter's are. The motors are at the corners of a square, so the shimmer is a quarter turn of all four about the middle.
+- **Camera** (X on a computer): what the drone's camera sees, level however it leans. The right stick or the mouse points it. With it on, the left stick flies forward and back and turns, as the keys do. The button's the pigeon's Coo, in the same place. The frame round the picture is there from the start and only fades in.
+- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It tips forward to go and back to stop, drifts a little as it hangs there, and bounces softly off what it hits, where it stopped dead.
+- **It flew in circles** if you were looking off to one side: the view went round with the drone and the drone went after the view. Once you've turned the view yourself it stays put while a stick's flying, so forward is where you're looking. If you haven't, it goes round behind the drone straight away.
+- **In Inverloch it faces away from you** when you walk up to it (`away`), so you take off from behind it and see the remote's screen.
+- **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
+- Other players see the new one, with its blur. Beta has the old one.
+- `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
+## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
+
+Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
+
+- **The colours** are off photos of the real ones: a white nose (`NOSE`), a red cabin and engine (`BODY`), and a yellow belly, tail and slash behind the windscreen (`COL`), with a white line where the red and the yellow meet. The tail rotor has red and white bands.
+- **The words** are RESCUE across the doors and SURF RESCUE along the tail, in the same dots as EXPLORE was. The real ones carry the service's badge and their sponsor's name. Those are theirs, so they're left off, and there's still no registration on it.
+- **New on it:** a winch over the back door on the right with its hook hanging, and a searchlight under the nose on the left.
+- 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
+- `node --test tools/test-inverloch-helicopter.mjs`
+
+## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
+
+Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
+
+- **The paint:** white over sea blue, a sunset line where they meet, waved like water and rising to the tail, and the sun over two waves on the fin. SCENIC FLIGHTS is on both sides, on top of the wing (read from behind, as you fly it) and under it (read from the ground as it comes towards you). It's made up: no real operator's name, and no registration.
+- **The letters** are the helicopter's dots, now in one table for both (`TOWN_DOTS`, with N, I, G, H and T added). `townWord` makes a word out of as few bars as it can for a flat place.
+- 1,860 triangles, where it was 750, in the same three draws. Its size, its wheels, what it bumps into and how it flies haven't changed.
+- `node --test tools/test-inverloch-scenic-plane.mjs`
+
+## Explore: the emotes are under Chat (all three towns, 29 December 2026)
+
+Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat was in Emote's menu as well. Now there's Chat, where Emote was: just under Get in the car on a phone, top left on a computer. `townTalk` in `app.html`.
+
+- **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
+- **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
+- **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
+- On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
+- `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
