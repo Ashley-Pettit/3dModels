@@ -30,6 +30,6 @@ export const CHECKED = "23 December 2026", EVENTS = [
   {"at":"centre","n":"Beginner line dancing","also":"class every week music dance","on":[["2027-02-01 2027-02-08 2027-02-15 2027-02-22 2027-03-01 2027-03-08 2027-03-15","11:00-12:00"]],"say":"No partner needed, and a good way to meet people. Free, for seniors. You have to book first.","u":"https://www.brisbane.qld.gov.au/events/beginner-line-dancing/","ids":{"2027-02-01":"202339602","2027-02-08":"202339603","2027-02-15":"202339604","2027-02-22":"202339605","2027-03-01":"202339606","2027-03-08":"202339607","2027-03-15":"202339608"}},
 ];
 // ---- end
-export const MOOROOKA = { apart: true, labels: true, tz: "Australia/Brisbane", places: PLACES, events: EVENTS, post: "Moorooka QLD 4105", all: ["More in Hey Moorooka", "https://ashley-pettit.github.io/3dModels/hey-moorooka/#todo"],
+export const MOOROOKA = { apart: true, labels: true, tz: "Australia/Brisbane", places: PLACES, events: EVENTS, post: "Moorooka QLD 4105", all: ["More in Hey Moorooka", "https://moorooka.prime3d.au/hey-moorooka/#todo"],
   from: `From Brisbane City Council and the organisers, checked ${CHECKED}.`, what: `classes, family days, films in the park. Tap one for dates and times. Checked ${CHECKED}.` };
 export const installWhatsOn = (T, m, o) => install(T, m, { ...o, town: MOOROOKA });

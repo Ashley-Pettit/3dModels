@@ -48,7 +48,7 @@ def commit_id(commit=None):
     return commit[:7] or "dev"
 
 
-def stage(dst, commit=None, url="https://ashley-pettit.github.io/3dModels/logan-lidar/", desktop=False, base=None):
+def stage(dst, commit=None, url="https://prime3d.au/logan-lidar/", desktop=False, base=None):
     dst = Path(dst)
     if dst.exists():
         shutil.rmtree(dst)
@@ -98,7 +98,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
     ap.add_argument("--commit")
-    ap.add_argument("--url", default="https://ashley-pettit.github.io/3dModels/logan-lidar/")
+    ap.add_argument("--url", default="https://prime3d.au/logan-lidar/")
     ap.add_argument("--desktop", action="store_true")
     ap.add_argument("--base", help="a baked set of squares to use in place of logan-lidar/base")
     a = ap.parse_args()

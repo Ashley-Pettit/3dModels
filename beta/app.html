@@ -10752,7 +10752,7 @@ const handle = async (m, post) => {
   // in the weather's own town instead. which: "inv" (the default), "moo" or "logan".
   // Explore lives on its own site now (Ash, 16 November 2026: "hook up the news app so the links go here instead"): from the news app,
   // every way into a town's 3D model goes to its page there. (The beta pages keep their own, for trying changes.)
-  const EXPLORE_HOME = "https://ashley-pettit.github.io/3dModels/", exploreMoved = /^\/awesome-news\//.test(location.pathname) && !/\/beta\//.test(location.pathname);
+  const EXPLORE_HOME = "https://prime3d.au/", exploreMoved = /^\/awesome-news\//.test(location.pathname) && !/\/beta\//.test(location.pathname);
   const exploreSite = k => EXPLORE_HOME + ({ moo: "moorooka", logan: "logan", inv: "inverloch" }[k] || "inverloch") + "/explore/";
   // 41 Paperbark Place. A split skillion and an independent garage approach.
   function invPaperbarkPlace41(T, model, THREE) {
@@ -51192,12 +51192,12 @@ const handle = async (m, post) => {
       g.fillStyle = "#fff"; g.font = "600 32px system-ui, -apple-system, Segoe UI, sans-serif"; const names = W.names.slice(0, 5).join(" · ") + (W.names.length > 5 ? ` +${W.names.length - 5}` : "");
       g.fillText(names, 60, 420); g.font = "500 26px system-ui, -apple-system, Segoe UI, sans-serif"; g.fillStyle = "rgba(255,255,255,0.85)";
       g.fillText(`⏱ ${Math.floor(W.sec / 60)}:${String(W.sec % 60).padStart(2, "0")}  ·  ${new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}  ·  ${REX_TOWN.name}, Explore`, 60, 462);
-      g.font = "600 24px system-ui, -apple-system, Segoe UI, sans-serif"; g.fillStyle = "#ffd23a"; g.fillText(`ashley-pettit.github.io/3dModels/${REX_TOWN.dir}`, 60, 590); return c; };
+      g.font = "600 24px system-ui, -apple-system, Segoe UI, sans-serif"; g.fillStyle = "#ffd23a"; g.fillText(`prime3d.au/${REX_TOWN.dir}`, 60, 590); return c; };
     let shareEl = null; const shareShow = () => { const W = lastWin; if (!W || BS.town !== T) return; let c; try { c = shareImage(W); } catch { return; }
       if (!shareEl) { shareEl = document.createElement("div"); shareEl.className = "bs-share-card"; shareEl.setAttribute("role", "dialog"); shareEl.setAttribute("aria-label", "Share your win"); $("bsFly")?.append(shareEl); }
       const img = document.createElement("img"), go = document.createElement("button"), no = document.createElement("button"); img.alt = "We took down Mumma T-rex"; img.src = c.toDataURL("image/png");
       go.type = no.type = "button"; go.className = "ok"; go.textContent = "Share picture"; no.textContent = "Close"; no.onclick = () => { shareEl.hidden = true; };
-      go.onclick = () => c.toBlob(async b => { if (!b) return; const f = new File([b], "mumma-t-rex.png", { type: "image/png" }), text = `${W.names.length > 1 ? "We" : "I"} took down Mumma T-rex in ${REX_TOWN.name}!`, url = `https://ashley-pettit.github.io/3dModels/${REX_TOWN.dir}/`;
+      go.onclick = () => c.toBlob(async b => { if (!b) return; const f = new File([b], "mumma-t-rex.png", { type: "image/png" }), text = `${W.names.length > 1 ? "We" : "I"} took down Mumma T-rex in ${REX_TOWN.name}!`, url = `https://prime3d.au/${REX_TOWN.dir}/`;
         try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], text, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
         const a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = "mumma-t-rex.png"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }, "image/png");
       shareEl.replaceChildren(img, go, no); shareEl.hidden = false; clearTimeout(shareEl.tm); shareEl.tm = setTimeout(() => { if (shareEl) shareEl.hidden = true; }, 45000); };
