@@ -54,7 +54,7 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
                  "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
                  "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
                  "alt": "A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime."},
-         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 3, "every": True,
+         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 4, "every": True,
                  "title": "Inverloch Prime: Inverloch, Victoria, in 3D",
                  "desc": "Walk, drive and fly around Inverloch in 3D. Visit the Rotary clock and the surf beach, or meet the local dinosaur. Free, in your browser, nothing to install.",
                  "alt": "Inverloch Prime: the Rotary clock and the war memorial on A'Beckett Street, in 3D.",
@@ -111,8 +111,8 @@ def share_page(site, title, desc, page, image, image_here, alt, button, go, extr
 <meta name="twitter:description" content="{q(desc)}">
 <meta name="twitter:image" content="{q(image)}">
 <meta name="theme-color" content="#12324d">
-<link rel="icon" type="image/png" href="{q(icons)}explore-icon.png?v=3">
-<link rel="apple-touch-icon" href="{q(icons)}explore-icon.png?v=3">
+<link rel="icon" type="image/png" href="{q(icons)}explore-icon.png?v=4">
+<link rel="apple-touch-icon" href="{q(icons)}explore-icon.png?v=4">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{width:100%;max-width:560px;background:#fff;color:#1b1830;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
 img{{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#4a4560}}
@@ -462,15 +462,17 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                      .replace(f"{site_url}icons/share-card.png?v=3", f"{url}share.png?v=2")
                      .replace("Awesome News app icon and name", f"{nm} app icon and name")
                      .replace('href="manifest.webmanifest"', f'href="{d}/manifest.webmanifest"')
-                     .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=3"')
-                     .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=3"'))
+                     .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=4"')
+                     .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=4"'))
         prime = PRIME.get(slug)
+        if prime and prime.get("every"): lhead = lhead.replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{prime["name"]}"')
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(stamped(prime_head(lhead, slug, prime, nm, b["tagline"], url, f"{url}share.png?v=2", f"{nm} app icon and name") if prime and prime.get("every") else lhead, lbody, out) + lbody.strip() + "\n</body>\n</html>\n")
         for fn in ("icon-180.png", "icon-192.png", "icon-512.png", "share.png"):
             shutil.copy(os.path.join(here, "local", slug, fn), out)
         with open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-            json.dump({"name": nm, "short_name": b["short"], "description": b["tagline"], "start_url": "./", "scope": "./", "id": "./",
+            app = {"name": prime["name"], "short_name": prime["name"], "description": prime["desc"]} if prime and prime.get("every") else {"name": nm, "short_name": b["short"], "description": b["tagline"]}
+            json.dump({**app, "start_url": "./", "scope": "./", "id": "./",
                        "display": "standalone", "background_color": "#f6f5fa", "theme_color": "#f6f5fa",
                        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
         # Its 3D model's own share page (/<dir>/explore/): a link preview with a picture of the model and "3D model of <suburb>",
@@ -480,6 +482,8 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             ex = os.path.join(out, "explore"); os.makedirs(ex, exist_ok=True)
             for fn in ("explore-share.jpg", "explore-icon.png", "explore-icon-192.png", "explore-icon-512.png"):
                 shutil.copy(os.path.join(here, "local", slug, fn), ex)
+            # what it's called under its icon on a phone's Home Screen (Ash, 29 December 2026: "update the phone icon and name 'Inverloch Prime'". It said Inverloch 3D). One that's there already keeps the name it was added with
+            on_phone = prime["name"] if prime and prime.get("every") else f"{sub} 3D"
             t, dsc, eu = f"3D model of {sub}", f"Explore {sub} in 3D: fly over it and walk its streets, right in your browser. Built from open map data.", f"{url}explore/"
             # The full app at this address (so a link preview, which runs the page, stays here), with the 3D model's own card and
             # icon, and a flag that opens Explore straight away
@@ -490,10 +494,10 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                           .replace(f'content="{url}"', f'content="{eu}"').replace(f'href="{url}"', f'href="{eu}"')
                           .replace(f"{url}share.png?v=2", f"{eu}explore-share.jpg?v=2")
                           .replace(f"{nm} app icon and name", f"{t}, seen from the air")
-                          .replace(f'href="{d}/icon-192.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
-                          .replace(f'href="{d}/icon-180.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
+                          .replace(f'href="{d}/icon-192.png?v=4"', f'href="{d}/explore/explore-icon.png?v=4"')
+                          .replace(f'href="{d}/icon-180.png?v=4"', f'href="{d}/explore/explore-icon.png?v=4"')
                           .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"')
-                          .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{sub} 3D"')
+                          .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{on_phone}"')
                           .replace("<head>\n", f'<head>\n<meta name="an-explore" content="{slug}">\n', 1))
             assert "explore-share.jpg" in ehead and "an-explore" in ehead and '<base href="../../">' in ehead, "explore page head"
             # straight to the loading screen from the first paint, not the app's own page showing until the script puts the loading
@@ -587,7 +591,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
 <meta name="twitter:description" content="{q(c["desc"])}">
 <meta name="twitter:image" content="{q(ci)}">
 <meta name="theme-color" content="#0e0d16">
-<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=3">
+<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=4">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#0e0d16;color:#f5f3fb;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{width:100%;max-width:560px;background:#1a1826;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
 img{{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#b4afc6}}
@@ -635,7 +639,7 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-                json.dump({"name": prime["name"] if prime else t, "short_name": f"{sub} 3D", "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
+                json.dump({"name": prime["name"] if prime else t, "short_name": on_phone, "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
                            "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
             # its front page, for people who don't know what it is yet, and for Google, which only reads the first 2 MB of a page and so never got past the town's loading screen
