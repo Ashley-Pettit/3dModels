@@ -551,6 +551,32 @@ def apply_own_club(b):
     return r.sub(lambda q: q.group(1) + CLUB_MARK + "if(!globalThis.anOwnClub){" + q.group(6) + "}" + q.group(7), b, count=1)
 
 
+BEACH_MARK = "/*anOwnBeach1*/"
+
+
+def apply_own_beach(b):
+    """Inverloch's surf beach: where the app has its own day at the beach (globalThis.anOwnBeach: town3d/inverloch-beach-day.mjs), the model leaves out its
+    two still flags, its tent, its red boat and its boards, and the plain umbrellas on this beach. Its own people there have bare legs, and don't walk in
+    among the towels (`near`). Nothing else it places moves: the dice are thrown just as often."""
+    if BEACH_MARK in b:
+        return b
+    for was, to in [
+        (r"(i\.frame\([\w$]+,t\.yAt\([\w$]+,[\w$]+\),[\w$]+,[\w$]+\);)(for\(const ([\w$]+) of\[-1,1\]\)\{const ([\w$]+)=\3\*32,.{0,1300}?P\(3116992\)\);)(return i\.frame\(\),\{beach:)",
+         lambda q: q.group(1) + BEACH_MARK + "if(!globalThis.anOwnBeach){" + q.group(2) + "}" + q.group(5)),
+        (r"(u\.push\(\(([\w$]+),([\w$]+)\)=>\{const ([\w$]+)=e\.metresAt\(\2,\3\);return )(\4>=[\w$]+&&\4<=[\w$]+&&f\(\2,\3\))\}",
+         lambda q: "%s%s&&!globalThis.anOwnBeach?.near(%s,%s)}" % (q.group(1), q.group(5), q.group(2), q.group(3))),
+        (r"globalThis\.anNoPeople\?\.\((c\[[\w$]+\*3\]),(c\[[\w$]+\*3\+2\])\)\?",
+         lambda q: "globalThis.anNoPeople?.(%s,%s)||globalThis.anOwnBeach?.on(%s,%s)?" % (q.group(1), q.group(2), q.group(1), q.group(2))),
+        (r"(A\.set\(\[2765632,3817803,6968153,4871020,2236962,9075316\]\[([\w$]+)\*7%6\]\))",
+         lambda q: "globalThis.anOwnBeach?.on(l[%s*3],l[%s*3+2])?A.multiply(new A.constructor(14264711)):%s" % (q.group(2), q.group(2), q.group(1))),
+    ]:
+        r = re.compile(was, re.S)
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find the surf beach's things (%d matches): %s" % (len(r.findall(b)), was[:60]))
+        b = r.sub(to, b, count=1)
+    return b
+
+
 WIDER_MARK = "/*anWider1*/"
 
 # what the wider ground needs, in the model and in its worker both: joining the two lists of the town, and the cliffs' finer ground
@@ -1595,7 +1621,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
+            out = apply_own_beach(apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))))
             out = apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
