@@ -10014,3 +10014,12 @@ Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, n
 - **New on it:** a winch over the back door on the right with its hook hanging, and a searchlight under the nose on the left.
 - 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
 - `node --test tools/test-inverloch-helicopter.mjs`
+
+## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
+
+Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
+
+- **The paint:** white over sea blue, a sunset line where they meet, waved like water and rising to the tail, and the sun over two waves on the fin. SCENIC FLIGHTS is on both sides, on top of the wing (read from behind, as you fly it) and under it (read from the ground as it comes towards you). It's made up: no real operator's name, and no registration.
+- **The letters** are the helicopter's dots, now in one table for both (`TOWN_DOTS`, with N, I, G, H and T added). `townWord` makes a word out of as few bars as it can for a flat place.
+- 1,860 triangles, where it was 750, in the same three draws. Its size, its wheels, what it bumps into and how it flies haven't changed.
+- `node --test tools/test-inverloch-scenic-plane.mjs`
