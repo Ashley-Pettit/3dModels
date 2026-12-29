@@ -4,7 +4,7 @@
 // top of The Glade's tea-trees. All by their full names, so a place that uses this adds nothing to the signs' picture.
 //
 // `scrub(K, { seed })` rolls its own dice, not the kit's, so what's built before it changes nothing here. If you move something and a test says two leaves share a spot, try the next seed.
-import { inside, line, toLine } from "./inverloch-kit.mjs?v=13";
+import { inside, line, toLine } from "./inverloch-kit.mjs?v=14";
 
 const TEA = [0x424f30, 0x3b482b, 0x495737], FRESH = [0x49602f, 0x425731], GREY = [0x566049, 0x4d573f], DEEP = 0x1b2314;
 // what's painted over the cut-outs: how much of their red, green and blue is left

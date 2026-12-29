@@ -6,9 +6,9 @@
 // (October 2025), looked at and drawn by hand: none of them is in here, and nothing from the floor plan is either.
 // Guesses: the north side, which only shows from above; how high the floor is (the land climbs twice as fast here as it does in life, so the street end stands further off the ground than the real one);
 // just where each tree is. The footpath here is 2.6 m inside the real boundary, so the front garden's that much shorter.
-import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=2";
+import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
 
 // the plan, in the street's own measure (u east, v north). FLOOR: over the sea. The main part, the wing, and the little yard at the back door, open to the south
 export const FLOOR = 24.13, MAIN = [-1.9, 12.9, 22.6, 28.3], WING = [12.9, 17.3, 19.95], TURN = 24.95, NORTH = 28.9, NOOK = [17.3, 18.45, 26.1], THICK = .16;

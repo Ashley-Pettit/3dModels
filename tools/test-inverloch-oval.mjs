@@ -3,13 +3,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-oval.mjs?v=2";
+import * as S from "../town3d/inverloch-oval.mjs?v=3";
 import { OVAL, WATCH, footy, oval } from "../town3d/inverloch-players.mjs";
-import { DRIVE, DRIVE_EAST } from "../town3d/inverloch-carnival.mjs?v=6";
-import { RING, TOWERS } from "../town3d/inverloch-reserve-way-in.mjs?v=4";
+import { DRIVE, DRIVE_EAST } from "../town3d/inverloch-carnival.mjs?v=7";
+import { RING, TOWERS } from "../town3d/inverloch-reserve-way-in.mjs?v=5";
 import * as club from "../town3d/inverloch-club-rooms.mjs";
 import { mem, search } from "../town3d/escape-bot.mjs";
-import { line } from "../town3d/inverloch-kit.mjs?v=13";
+import { line } from "../town3d/inverloch-kit.mjs?v=14";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-oval.mjs"), say = p => (p || []).map(v => v.toFixed(1)).join(", ");
 const BOTH = [false, true].map(small => ({ small, ...place(["oval"], { small }) }));
@@ -54,6 +54,6 @@ test("Go to, the sign and its link all stand you behind the west goals, in front
   assert.deepEqual(at.slice(0, 3), look); assert.deepEqual(link, at); const [x, z, yaw] = look, [a, b] = oval.in(x, z), up = oval.out(0, 0); assert.ok(a < -OVAL.a - 2 && Math.abs(b) < .5, `${say([a, b])}`); assert.ok(Math.abs(Math.atan2(x - up[0], z - up[1]) - yaw) < .02); for (const { room } of BOTH) assert.ok(room(x, z) > 1, `${room(x, z).toFixed(1)} m`); });
 
 test("the building's by the car park, behind the line, and the app has it all", () => {
-  for (const r of S.SOLID) for (const p of along([...r, r[0]], .25)) assert.ok(past(...p) > 1.4, `${past(...p).toFixed(2)} m at ${say(p)}`); for (const b of S.BOLLARDS) assert.ok(BOTH.every(q => q.room(...S.at(...b)) < .2)); assert.match(text("town3d/inverloch-rods-list.mjs"), /import \* as oval from "\.\/inverloch-oval\.mjs\?v=2"/);
+  for (const r of S.SOLID) for (const p of along([...r, r[0]], .25)) assert.ok(past(...p) > 1.4, `${past(...p).toFixed(2)} m at ${say(p)}`); for (const b of S.BOLLARDS) assert.ok(BOTH.every(q => q.room(...S.at(...b)) < .2)); assert.match(text("town3d/inverloch-rods-list.mjs"), /import \* as oval from "\.\/inverloch-oval\.mjs\?v=3"/);
   const at = n => { const e = app.match(new RegExp(`\\["${n}", "[^"]*", (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+)\\]`)); assert.ok(e, n); return e.slice(1).map(Number); };
   for (const [n, target, far] of [["The footy oval's fence, from Rod's photos", S.NETS[0][2], 36], ["The timekeepers' building", S.at(5, 2), 20]]) { const [x, z, yaw] = at(n), d = [target[0] - x, target[1] - z], l = Math.hypot(...d), off = Math.acos(Math.min(1, (d[0] * -Math.sin(yaw) + d[1] * -Math.cos(yaw)) / l)); assert.ok(l < far && off < .5, `${n}: ${l.toFixed(0)} m off, ${off.toFixed(2)} to one side`); assert.ok(BOTH.every(q => q.room(x, z) > 1), n); } });

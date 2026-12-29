@@ -8,7 +8,7 @@
 // Shack Bay's, the next beach along, are built with these sums too (inverloch-shack-bay.mjs has its line): `line` is where they go and `flat` the level stretches, [from, to] in metres along.
 //
 // `stairs(ground)` is only sums, so a test can walk it: `steps`, each from `a` to `b` metres along at height `y`; `level(d)`, how high you stand; `deckAt(x, z)`, the same by where you are (null: not on them).
-import { line, four } from "./inverloch-kit.mjs?v=13";
+import { line, four } from "./inverloch-kit.mjs?v=14";
 
 export const LINE = [[-5250, 3586.5], [-5239.4, 3575.6], [-5238.7, 3570.4], [-5237.2, 3556.7], [-5236.4, 3542.2], [-5235.2, 3533.4], [-5232.2, 3520], [-5230, 3513.9], [-5224.2, 3504.2], [-5215.2, 3495.9], [-5210.8, 3497.7]];
 // how wide between the rails, how high a step is and the least there is to stand on, and how far over the ground it keeps. The level stretch part way down the first flight [from, to]
