@@ -13,7 +13,7 @@ import * as cfa from "./inverloch-cfa.mjs?v=16";
 import * as arcade from "./inverloch-arcade-front.mjs?v=10";
 import * as netball from "./inverloch-netball.mjs?v=10";
 import * as shop from "./inverloch-bottle-shop.mjs?v=12";
-import * as skate from "./inverloch-skate-corner.mjs?v=6";
+import * as skate from "./inverloch-skate-corner.mjs?v=7";
 import * as ramsey from "./inverloch-ramsey.mjs?v=3";
 import * as childcare from "./inverloch-childcare.mjs?v=9";
 import * as almare from "./inverloch-almare.mjs?v=8";
@@ -32,7 +32,7 @@ import * as cabins from "./inverloch-cabins.mjs?v=5";
 import * as theInlet from "./inverloch-the-inlet.mjs?v=6";
 import * as surfside from "./inverloch-surfside.mjs?v=5";
 import * as kinder from "./inverloch-kinder.mjs?v=4";
-import * as toilets from "./inverloch-jetty-toilets.mjs?v=4";
+import * as toilets from "./inverloch-jetty-toilets.mjs?v=5";
 import * as jetty from "./inverloch-jetty.mjs?v=5";
 import * as coach from "./inverloch-coach-stop.mjs?v=2";
 import * as prime from "./inverloch-prime-signs.mjs?v=27";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
@@ -97,9 +97,11 @@ import * as abeckettHomes from "./inverloch-abeckett-homes.mjs?v=2";   // (the s
 import * as reillyUnits from "./inverloch-reilly-units.mjs?v=2";   // (the six brick units round a drive across Reilly Street from the scout hall)
 import * as beatonPlace from "./inverloch-beaton-place.mjs?v=3";   // (behind the shops: what stands about the yard and the gravel, the two-storey units and the brick one across the car park, and the lines on the asphalt)
 import * as ascension from "./inverloch-ascension.mjs?v=2";   // (the Church of the Ascension on The Crescent, its gravel and its gums)
-import * as eagles from "./inverloch-eagles.mjs?v=2";   // (Eagles Nest: the car park, the shelter, the lawns, the small lookout, the top of the stairs and the bush)
+import * as eagles from "./inverloch-eagles.mjs?v=3";   // (Eagles Nest: the car park, the shelter, the lawns, the small lookout, the top of the stairs and the bush)
+import * as shackBay from "./inverloch-shack-bay.mjs?v=1";   // (the stairs down to the beach there, and the gravel to the top of them)
+import * as barToilets from "./inverloch-bar-toilets.mjs?v=1";   // (the toilets by the bar beach car park on Surf Parade, and the path past them)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges, mitreVerge, reefs, twentyTwo, williamsEast, williamsWest, fifteen, bayviewRing, bayviewMiddle, ayrCreek, abeckettHomes, reillyUnits, beatonPlace, ascension, eagles };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges, mitreVerge, reefs, twentyTwo, williamsEast, williamsWest, fifteen, bayviewRing, bayviewMiddle, ayrCreek, abeckettHomes, reillyUnits, beatonPlace, ascension, eagles, shackBay, barToilets };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring; ownSplitters: only the ones in the streets coming in, not the middle), where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), ownSplitters = (x, z) => all.some(p => p.ownSplitters?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
@@ -113,8 +115,8 @@ export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) |
 // The ones out at the edges of the town, each with the other places' pictures it draws with. They've a kit of their own with only those in it, so they're pieces of their own: none of it's drawn unless you're
 // looking that way, and it doesn't add to what's drawn in the middle of town
 export const OUT = { ullathornes: ["ripple.bushy", "ripple.clump", "gladeBush.top", "surfside.keep"], ayrTrack: ["ripple.clump", "ripple.bushy", "gladeBush.top"] };
-// (and four that are a piece each by themselves: Eagles Nest is 5 km off; one's nowhere near those, one's half a kilometre long, and the church on The Crescent is mostly the big gums round it, 350 m from the clock)
-export const APART = { mitreVerge: ["ripple.clump", "ripple.bushy", "gladeBush.top"], ayrCreek: ["ripple.clump", "ripple.bushy", "gladeBush.top", "ayrTrack.grit", "ayrTrack.litter"], ascension: ["ripple.clump", "ripple.bushy", "gladeBush.top"], eagles: ["ripple.clump", "ripple.bushy", "gladeBush.top"] };
+// (and five that are a piece each by themselves: Eagles Nest is 5 km off and Shack Bay 6; one's nowhere near those, one's half a kilometre long, and the church on The Crescent is mostly the big gums round it, 350 m from the clock)
+export const APART = { mitreVerge: ["ripple.clump", "ripple.bushy", "gladeBush.top"], ayrCreek: ["ripple.clump", "ripple.bushy", "gladeBush.top", "ayrTrack.grit", "ayrTrack.litter"], ascension: ["ripple.clump", "ripple.bushy", "gladeBush.top"], eagles: ["ripple.clump", "ripple.bushy", "gladeBush.top"], shackBay: [] };
 
 export function installRodsList(THREE, T, m, o = {}) {
   const names = Object.keys(PLACES), art = Object.fromEntries(names.flatMap(name => Object.entries(PLACES[name].art || {}).map(([n, a]) => [name + "." + n, a])));

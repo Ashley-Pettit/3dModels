@@ -2,7 +2,7 @@
   "name": "Logan LiDAR Viewer",
   "short_name": "LiDAR Viewer",
   "description": "Queensland's 1 m LiDAR ground, anywhere in the City of Logan, in 3D.",
-  "id": "./",
+  "id": "/logan-lidar/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
