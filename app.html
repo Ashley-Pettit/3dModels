@@ -21195,7 +21195,7 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=40", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))
@@ -21486,7 +21486,7 @@ const handle = async (m, post) => {
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
         if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
-        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
+        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings; T.far = joinAsset?.farThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.lock === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -83939,7 +83939,8 @@ float anNoise(vec2 p) {
       for (const g of roots) { if (g.rest || !g.list.length) continue; const L0 = g.list[0], p = M.copy(L0.place).multiply(T.toTG).multiply(L0.o.matrixWorld).elements, far = Math.hypot((g.x = p[12]) - F.pos.x, (g.z = p[14]) - F.pos.z) > (g.far ? 850 : 900);
         if (far) { if (!g.far) for (const L of g.list) L.h.setMatrix(L.i, AWAY); } else for (const L of g.list) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); g.far = far; } }
     // (what's too small to see from here isn't drawn: looked at every 20 frames, and as soon as you've gone 25 m, so nothing's missing when you jump somewhere)
-    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); } }
+    // (and on foot nothing built is drawn past 1 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
+    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1000 : 0); } }
     if (T.glow) for (const E of T.glow) { const e = E.mat.emissive, k = E.mat.emissiveIntensity * 1e7 + e.getHex();
       if (k !== E.k) { E.k = k; E.h.setEmissive(E.i, e.r, e.g, e.b, E.mat.emissiveIntensity); } }
   }
