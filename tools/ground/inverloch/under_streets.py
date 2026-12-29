@@ -26,8 +26,9 @@ from PIL import Image
 HERE = Path(__file__).resolve().parents[3]; sys.path.insert(0, str(HERE / 'tools/inverloch'))
 import asphalt
 INSET, BAND = .35, 1.55                         # metres: how far in from the street's edge it starts, and as far as the pictures can say (127 / 80)
-# lanes in town.json that a place takes out, so there's no street over them: the ones through the Angling Club's old car park (inverloch-angling-shore.mjs), up to the street's edge
-GONE = shapely.Polygon([(1006, -297.6), (1015, -298.2), (1022, -298.65), (1053, -297.35), (1064, -297), (1066, -262), (1006, -262)])
+# what a place takes out, so there's no street over it: the lanes through the Angling Club's old car park (inverloch-angling-shore.mjs), up to the street's edge, and Williams Street's extra width by the BP (WIDER in inverloch-bp-corner.mjs)
+GONE = shapely.union_all([shapely.Polygon([(1006, -297.6), (1015, -298.2), (1022, -298.65), (1053, -297.35), (1064, -297), (1066, -262), (1006, -262)]),
+    shapely.Polygon([(-20.98, -566), (-20.45, -567.4), (-19.95, -569.6), (-19.58, -571.25), (-19.36, -572.6), (-19.135, -574), (-18.915, -575.4), (-18.61, -577.4), (-20.2, -577.4), (-22.2, -566.2)])])
 ROOT = HERE / 'town3d'; SURF = ROOT / 'inverloch-surface'; T = json.load(open(ROOT / 'town.json')); INDEX = json.load(open(SURF / 'index.json')); BS, RES = INDEX['block'], INDEX['res']; M = BS / RES; PAD = 16
 
 

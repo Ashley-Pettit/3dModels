@@ -15,20 +15,21 @@ export const GAP = [[-13, -593.7], [-8.25, -592.95], [-8.35, -592.45], [-11.5, -
 // the edge of Williams Street past the BP, where its kerb is, from the south to the north. The town's own was up to 80 cm out into the road, and at the south end of the BP's drive it stepped back almost as far, with the kerb
 // broken there (Ash, 29 December 2026: "fix"). So there's asphalt out to here, laid with the roundabout's (inverloch-bayview-ring.mjs), INNER being its side in under the town's; tools/inverloch/kerbs.py runs the kerb along
 // it, and the BP's drive starts at it (inverloch-bp.mjs). Where the lines and the kerb are is off the aerial, to about 10 cm.
-// (South of -577 the town's street is up to 45 cm wider than that. Its edge had a jog of half a metre in it at number 23's drive, which this goes straight past)
-export const EDGE = [[-20.18, -571.34], [-19.86, -572.6], [-19.47, -574], [-19.07, -575.4], [-18.7, -576.8], [-18.44, -578.4], [-18.24, -579.7], [-18.06, -581.1], [-17.92, -582.6], [-17.82, -584.2], [-17.77, -585.8], [-17.76, -587.2], [-17.79, -588.7], [-17.84, -590], [-17.91, -591], [-18, -592], [-18.12, -593], [-18.28, -594], [-18.47, -595], [-18.72, -596.2], [-19, -597.1], [-19.48, -598]];
+// (South of the drive the town's street was up to 60 cm wider than it is, so its asphalt's cut back to this line there, `clearings` below, and it's on the town's own edge again by -566, where the real one opens out into a
+// parking bay. The BP's way in was 4 m too far north as well: Ash, 30 December 2026, "Fix the list known issues")
+export const EDGE = [[-20.98, -566], [-20.45, -567.4], [-19.95, -569.6], [-19.58, -571.25], [-19.36, -572.6], [-19.135, -574], [-18.915, -575.4], [-18.61, -577.4], [-18.44, -578.4], [-18.24, -579.7], [-18.06, -581.1], [-17.92, -582.6], [-17.82, -584.2], [-17.77, -585.8], [-17.76, -587.2], [-17.79, -588.7], [-17.84, -590], [-17.91, -591], [-18, -592], [-18.12, -593], [-18.28, -594], [-18.47, -595], [-18.72, -596.2], [-19, -597.1], [-19.48, -598]];
 export const INNER = [[-17.9, -597.6], [-17.1, -594.5], [-16.7, -591], [-16.4, -587], [-16.4, -582.5], [-16.7, -580.5], [-17.6, -577.4], [-19.2, -571.6]];
-export const DRIVE = EDGE.slice(7, 15);  // (the BP's way in: this much of it)
+export const DRIVE = EDGE.slice(7, 15), WIDER = [...EDGE.slice(0, 8), [-20.2, -577.4], [-22.2, -566.2]];  // (the BP's way in: this much of it. And where the town's asphalt went on past the edge)
 // how high that asphalt is over the land. The town's own is 2 cm higher for the last 3 m before the south end of the drive, and one of the dashes lay half on each: this goes over the top of it there
 export const LAID = (x, z) => .295 + .023 * Math.max(0, Math.min(1, (z + 584.5) / 3, (-576.4 - z) / 3));
-export const SIGN = [[-21.6, -594.35], [-19.2, -594.35]], LIGHT = [-25.5, -601.1], GUIDE = [-23.3, -580.05];
+export const SIGN = [[-21.6, -594.35], [-19.2, -594.35]], LIGHT = [-25.5, -601.1], GUIDE = [-22.2, -578.55];
 // number 23: the house, the lower part behind it, and its carport's roof. (The town's own outline, 260 in town.json)
 export const HOUSE = [[-53.5, -579.2], [-37.1, -577], [-38.5, -566.8], [-54.9, -569.1]], BACK = [[-54.6, -568.9], [-46.7, -567.85], [-47.3, -563.3], [-55.2, -564.4]], PORT = [[-45.6, -567.6], [-38.3, -566.6], [-38.9, -561.9], [-46.2, -562.9]];
 const OLD = [-46, -573.02];
 export const gone = (x, z) => Math.hypot(OLD[0] - x, OLD[1] - z) < 2;
 export const noPeople = (x, z) => [HOUSE, BACK, PORT, GAP].some(r => inside(r, x, z));
 // what grows on the house's block goes. (The model's own wedge in the road isn't drawn at all: ownSplitters, in inverloch-bayview-ring.mjs)
-export const clearings = [...clear([[-57, -581], [-31, -577.5], [-32.5, -562], [-58.5, -565.5]], OLD)];
+export const clearings = [...clear([[-57, -581], [-31, -577.5], [-32.5, -562], [-58.5, -565.5]], OLD), ...clear(WIDER).map(c => ({ ...c, roads: true }))];
 
 export const art = {
   korum: [2.4, .46, 60, (g, w, h, { box, text }) => { box("#dfe6df", 0, 0, w, h); box("#1f6a43", 3, 3, w - 6, h - 6); g.fillStyle = "#e6ebe4"; g.beginPath(); for (const [i, [x, y]] of [[.035, .5], [.085, .18], [.105, .18], [.068, .5], [.105, .82], [.085, .82]].entries()) g[i ? "lineTo" : "moveTo"](w * x, h * y); g.fill(); text("C441", w * .21, h * .53, h * .54, w * .17, "#e3c84c", { weight: 800 }); text("Korumburra", w * .56, h * .53, h * .58, w * .48, "#e6ebe4", { weight: 700 }); text("28", w * .9, h * .53, h * .58, w * .12, "#e6ebe4", { weight: 700 }); }, false, 1],
@@ -91,6 +92,8 @@ export function build(K) {
     const roof = (R, h, out, fall, hex) => { const c = [0, 1].map(k => R.reduce((s, p) => s + p[k], 0) / 4), P = R.map((p, i) => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]), k = 1 + out / l; return [c[0] + (p[0] - c[0]) * k, base + h + (i < 2 ? fall : 0), c[1] + (p[1] - c[1]) * k]; }); K.plate([P[3], P[2], P[1], P[0]], hex, { t: .16, edge: 0x4a5054, under: 0xb9bcb8 }); };
     roof(HOUSE, H + .17, .75, .3, 0xc3c7c5); roof(BACK, 2.67, .5, .12, 0xbfc3c1); roof(PORT, 2.45, .1, .06, 0xc6cac8); for (const p of [PORT[2], PORT[3], PORT[1]]) { const c = [p[0] + (p[0] > -42 ? -.25 : .25), p[1] + (p[1] > -565 ? -.3 : .3)]; K.pole(...c, ground(...c) - .2, base + 2.4, .045, 0xc9ccca); K.post(...c, .1); }
     K.lay("concrete", [[-45.4, -567.3], [-38.2, -566.3], [-38.8, -562.1], [-46, -563.1]]);
+    // (and its drive, from the crossing it shares with 21B, as in the aerial)
+    K.lay("concrete", [[-38.2, -566.3], [-28.7, -565.7], [-29.1, -563.15], [-38.5, -564.35]]);
     // (the shrubs along its front, which are most of what you see)
     const bushes = [[-35.4, -575.6, 1.5, 2.4, 0x5d6b38], [-34.6, -573.2, 1.7, 2.9, 0x4b5b34], [-35.6, -570.6, 1.4, 2.1, 0x66733f], [-33.2, -575.2, 1.1, 1.5, 0x77833f], [-36.2, -568.2, 1, 1.3, 0x55663d]]; for (const [x, z, r, h, c] of bushes) K.leaves(x, ground(x, z) + h * .42, z, r, h * .6, c, { rough: .22, sprays: small ? 2 : 6 });
     K.tree(-32.6, -571.4, 5.2, 2.6, { bark: 0x6b6256, leaf: [0x55673a, 0x4b5b34, 0x61733f], trunks: 2, clumps: small ? 6 : 9, r: .1, from: .3, sprays: small ? 1 : 3 }); }

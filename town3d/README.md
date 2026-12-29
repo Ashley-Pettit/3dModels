@@ -10331,8 +10331,22 @@ the south-east corner; the dashes past the BP were about half a metre too far ou
 - **Paths stop along the kerb.** `path` in `invCentreFootpaths` takes the two corners of its end, 16 cm behind the kerb's face (under its back) and as high as the street is there. Cut square, one corner stuck out over the road, by 65 cm at worst, and the other stopped short. All eight that meet a kerb there have them, and the white dots
   run along the kerb too.
 - **The window** (28 Williams Street): the back of its sill was a millimetre off the bricks. What's fixed to a wall in `inverloch-home-parts.mjs` starts right on it now, and a box like that is made with no back, so the fix is in every house that uses it.
-- **Not as in the photo:** south of the BP the town's street is up to 45 cm wider than the real one, so the kerb eases out to it, and the BP's way in is about 3 m further north than the real one. Both were like that before.
+- **Not as in the photo:** south of the BP the town's street was up to 45 cm wider than the real one, and the BP's way in about 3 m further north. Both were put right the next day (below).
 - `node --test tools/test-inverloch-bp-corner.mjs tools/test-inverloch-bayview-ring.mjs tools/test-inverloch-kerbs.mjs tools/test-inverloch-home-parts.mjs`. **Not tried on an iPhone.**
+
+## Inverloch: the BP's way in, and Williams Street's edge south of it (30 December 2026)
+
+Ash: "Fix the list known issues", and two of them were the ones left above. Both were measured again in the state's aerial photo, and both were a bit more than was written down: the street up to 60 cm too wide, the way in 4 m too far north.
+
+- **The street's edge** (`EDGE` in `inverloch-bp-corner.mjs`, and the same points in `tools/inverloch/edges.json`) goes on south to -566 now, within 10 cm of the photo as far as -569. The town's asphalt is cut back to it (`WIDER`: a clearing with `roads`), since the kerb looks for where the
+  asphalt really ends. South of there the real street opens into a parking bay over a metre wider than the town's. That's not done.
+- **The BP's way in** (`DRIVE`) runs from -577.4 to -587.2. It slants: `inFrom` in `inverloch-bp.mjs` is a spot so far in from the road, and the slope, the forecourt's edge and `FANS` all go by it. What was made to suit: the ends of both gardens, the price sign (3 m nearer the street), the drain and its post, and the footpath,
+  which bends in towards the street before the BP as the real one does. There's grass again between the way in and the way over to the island.
+- **Number 23's drive** had a crossing of its own at -575, where the photo has grass, and now the BP's is there. Its real one is shared with 21B, at -562, so that's twice as wide, and a drive goes from it to 23's carport.
+- **The ground pictures** had asphalt and concrete painted where there's grass now, and it showed beside the kerb. `hand_drives.py` has `turf` for that, and `under_streets.py` leaves `WIDER` alone.
+- **A trap:** `K.edge` rolls the kit's dice once for every 2.4 m, so making one a little longer moves every plant drawn after it. The garden kerbs here have as many pieces as before.
+
+**Guess:** exactly where the price sign stands. In the photo it leans over its own foot, so it may be half a metre out.
 
 ## Inverloch: the middle of the roundabout by the BP (29 December 2026)
 
