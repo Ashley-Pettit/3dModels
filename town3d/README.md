@@ -3511,7 +3511,7 @@ yellow path only show the path to the next checkpoint."
   much same controls"):
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
-  - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
+  - On a phone: a tap on the view walks you to the spot. The stick walks you, and a drag anywhere else looks round (there's no Look stick since 29 December 2026, but for Sky view's own).
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
     intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
     `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
@@ -5521,6 +5521,7 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
   Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
 - It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
 - `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
