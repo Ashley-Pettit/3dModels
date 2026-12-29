@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, place, LANDS } from "./inverloch/places-stub.mjs";
 import { fights } from "./flicker/planes.mjs";
-import * as hub from "../town3d/inverloch-hub.mjs?v=5";
-import * as ins from "../town3d/inverloch-hub-inside.mjs?v=4";
+import * as hub from "../town3d/inverloch-hub.mjs?v=6";
+import * as ins from "../town3d/inverloch-hub-inside.mjs?v=5";
 import { EDGE, NEAR, away, installHubClose, make } from "../town3d/inverloch-hub-close.mjs?v=1";
 import { sheets } from "../town3d/inverloch-hub-close-art.mjs?v=1";
 

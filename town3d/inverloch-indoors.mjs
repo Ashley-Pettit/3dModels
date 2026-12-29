@@ -3,17 +3,22 @@
 //   - A doorway's something to click or tap. One goes through it, to a step or two inside the next room, and turns you to face into it. Click the floor you can see through one and you go there, as you did.
 //   - The top right corner says which room you're in, with a button to leave, where street names, Tide, Layers and For sale are outside. They do nothing in there.
 //   - You stop a step back from a wall (1.3 m from your eyes) instead of right up against it, where all you'd see is paint.
+// And (Ash, later that day: "When inside a building slow my movement down more. Make it easy to navigate") you walk slowly in all six (PACE), and The Hub and the arcades have what the houses had: a click on the floor
+// goes round the corners in the way, the view opens out on a phone held upright, and you stay in your own eyes in there.
 //
 // Which room is where, and the ways through, come from each building's own file, so they move with it. Nothing's drawn here, and it listens for nothing: app.html asks as you click (F.on.clickGo, F.on.over), and the
 // corner's looked at six times a second. On a phone it only ever changes with no finger down (the stick rules in CLAUDE.md).
 import * as one from "./inverloch-open-house.mjs?v=5";
 import * as homes from "./inverloch-open-homes.mjs?v=2";
-import * as hub from "./inverloch-hub.mjs?v=5";
-import * as hubIn from "./inverloch-hub-inside.mjs?v=4";
+import * as hub from "./inverloch-hub.mjs?v=6";
+import * as hubIn from "./inverloch-hub-inside.mjs?v=5";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
 import * as scott from "./inverloch-scott-arcade.mjs?v=3";
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
+// how fast you walk in there, of what you do outside: 3 m/s with the stick or a tap in a house, 5.5 in The Hub and the arcades, which are longer. (3.6 and 11, as outside, until 29 December 2026, then 2.4 and 3.1 for
+// that afternoon: "Inside a building is now a bit too slow. Somewhere in between")
+export const PACE = { house: .27, hall: .5 }, LENS = 1.5;   // and how far in from the door the view's opened right out
 const plain = n => n.replace(/ (bay|end)$/, "");
 // a way through: [[a, b], [a, b]] its two sides, how high it is over the floor, and out: it's a way out of the building
 const gap = (a0, b0, a1, b1, top = 2.1, out = false) => ({ p: [a0, b0], q: [a1, b1], top, out });
@@ -59,7 +64,7 @@ body.bstown.bswalk.bsindoor .bs-indoor { display: flex; } body.bstown.bsindoor .
 
 export function installIndoors(T, m, { root, fly, to, floor, menu = () => false }) {
   const L = places({ to }), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }, style = el("style", "", CSS), box = el("div", "bs-indoor"), words = el("span"), room = el("b"), name = el("small"), out = el("button"); document.head.append(style);
-  box.setAttribute("role", "group"); box.setAttribute("aria-label", "Where you are"); out.type = "button"; words.append(room, name); box.append(words, out); root.append(box); const Q = { places: L, on: null };
+  box.setAttribute("role", "group"); box.setAttribute("aria-label", "Where you are"); out.type = "button"; words.append(room, name); box.append(words, out); root.append(box); const Q = { places: L, on: null, PACE };
   // (which building you're in, or by: within `k` metres of a room of it)
   const bounds = new Map(L.map(P => { const xs = P.rooms.flatMap(({ r }) => [[r[0], r[2]], [r[0], r[3]], [r[1], r[2]], [r[1], r[3]]].map(q => P.at(...q))); return [P, [Math.min(...xs.map(q => q[0])), Math.max(...xs.map(q => q[0])), Math.min(...xs.map(q => q[1])), Math.max(...xs.map(q => q[1]))]]; }));
   const by = (x, z, k) => L.filter(P => { const b = bounds.get(P); return x > b[0] - k && x < b[1] + k && z > b[2] - k && z < b[3] + k; });
@@ -89,6 +94,14 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false 
   // (in a doorway you're still in the room you came from. Two looks the same before it changes, and never with a finger down or a menu open)
   let n = 0, was = "", next = 0; Q.frame = () => { const now = performance.now(); if (Q.dead || (++n % 10 && now < next)) return; next = now + 170; const F = fly(); if (!F) return; const at = T.walk && F.walk && !F.drive && !T.tween, w = at ? Q.where(F.pos.x, F.pos.z) || (Q.on && Q.where(F.pos.x, F.pos.z, .7) ? Q.on : null) : null, key = w ? w.P.id + w.room : ""; if (key !== was) { was = key; return; }
     if (key === (Q.on ? Q.on.P.id + Q.on.room : "") || F.touches?.size || F.joys?.some(j => j.held()) || menu()) return; if (w && !w.P.house) plan(w.P).planned(); show(w); };
+  // The Hub or the arcade you're in, or null (a doorway counts, and so do the walls between its rooms). Asked several times a frame, so nothing's made
+  const halls = L.filter(P => !P.house); Q.hall = (x, z) => { if (Q.dead) return null; for (const P of halls) { const b = bounds.get(P); if (x < b[0] - .3 || x > b[1] + .3 || z < b[2] - .3 || z > b[3] + .3) continue; const [u, w] = P.from(x, z); if (roomOf(P, u, w, .3)) return P; } return null; };
+  // in one, and not inside a wall of it: nothing to be helped out of, however close you are to one
+  Q.clear = (x, z) => !!Q.hall(x, z) && !(T.invStatic?.depth(x, z, 0, 0, .02) > 0);
+  // how far the view's opened out, 0 at the way out to 1 a step or two in: nothing changes out on the footpath
+  Q.wide = (x, z) => { const P = Q.hall(x, z); if (!P) return 0; const [u, w] = P.from(x, z); let k = 1; for (const d of P.doors) if (d.out) { const s = Math.max(0, Math.abs((u - d.c[0]) * d.t[0] + (w - d.c[1]) * d.t[1]) - d.half), n = Math.abs((u - d.c[0]) * d.n[0] + (w - d.c[1]) * d.n[1]); k = Math.min(k, Math.hypot(s, n) / LENS); } return k; };
+  // a click on the floor in one, with a corner in the way: the way round it. Null if you can go straight there
+  Q.way = (x0, z0, x1, z1) => { const P = Q.hall(x0, z0); if (!P || !Q.hall(x1, z1)) return null; const r = way(P, x0, z0, x1, z1); return r?.length > 1 ? r : null; };
   Q.dispose = () => { Q.dead = true; show(null); box.remove(); style.remove(); };
   return Q;
 }

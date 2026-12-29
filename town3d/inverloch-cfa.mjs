@@ -6,12 +6,12 @@
 // seven of the photos lined up with each other (to about 2 px in 1600). Explore's hills are half as high again as life, so the drive falls away faster than it does, and the yard stands up to a
 // metre over the RSL's side of the fence. The units are only seen from the drive in the photos: their other sides are plain, and guessed.
 import { line, four, inside, clear } from "./inverloch-kit.mjs?v=13";
-import { at, uv, floor28 } from "./inverloch-abeckett-top.mjs?v=10";
+import { at, uv, floor28 } from "./inverloch-abeckett-top.mjs?v=11";
 export { at };
 
 const P = (...q) => q.map(p => at(...p));
 // the back wall of the engine bays; the office [its west wall, its east, its back]; the shed; the middle of the tower and half its width
-export const BACK = 19.96, OFFICE = [16.42, 24.52, 26.3], SHED = [16.4, 25.09, 30.34, 35.52], TOWER = [10.64, 38.15, .58], DOORS = [[15.47, 11.87], [10.93, 7.14], [6.17, 2.3]];
+export const BACK = 19.96, OFFICE = [16.42, 24.52, 26.3], SHED = [16.4, 26.15, 30.34, 36.6], TOWER = [10.64, 38.15, .58], DOORS = [[15.47, 11.87], [10.93, 7.14], [6.17, 2.3]];
 // the drive: from its kerb on the west to the cream fence on the east, and the palings beyond the garden
 export const KERB = 1.5, END = 80.66, EAST = v => 12.75 - (v - 35.5) * .0076, PALE = v => .95 - (v - 21.7) * .0152;
 export const UNITS = [[-14.2, -3.6, 41.6, 51], [-14.6, -5.5, 57, 70.5]];
@@ -76,7 +76,7 @@ export function build(K, T, m) {
   // ==== the shed: concrete panels with a white cap, and the green generator on its slab beside it
   { const [u0, u1, v0, v1] = SHED, y = S(u0, 33) + .02, g = 0x7d7e77, W = K.on(at(u0, v1), at(u0, v0), y), Z = K.on(at(u0, v0), at(u1, v0), y), E = K.on(at(u1, v0), at(u1, v1), y), N = K.on(at(u1, v1), at(u0, v1), y), U = v => v1 - v, H = 3.8, h1 = 3.7;
     W.wall("plain", g, [[0, -1.6], [W.L, -1.6], [W.L, H], [0, H]], [{ at: [U(34.59), U(31.24), 0, 2.4], d: .16, roller: REDW, jamb: 0x4e504e }]); for (const u of [.45, U(34.72), U(31.1), W.L - .5]) W.flat(0x4a4c4a, u, u + .025, u > .6 && u < 4.5 ? 2.44 : -1.5, H, .013); W.flat(0xb4b7b2, U(34.59), U(31.24), .01, .07, -.13); W.box(4.58, 4.86, 0, .1, 2.05, 2.33, 0x26292b); W.box(4.64, 4.8, 0, .12, 2.11, 2.27, 0xaaa793);
-    Z.wall("plain", 0xa1a6a5, [[0, -3], [Z.L, -3], [Z.L, h1], [0, H]], [{ at: [5.6, 6.45, .5, 2.52], d: .08, door: 0x7a322b, jamb: 0x6a7073 }]); for (const u of [2.3, 4.6, 6.9]) Z.flat(0x858b8b, u, u + .025, -2.8, 3.7, .013); Z.box(7.5, 7.7, 0, .1, 2.2, 2.42, 0x2a2d2f); E.skin("plain", 0x5f6466, [[0, -3.6], [E.L, -3.6], [E.L, h1], [0, h1]]); N.skin("plain", 0x6d7274, [[0, -3.6], [N.L, -3.6], [N.L, H], [0, h1]]);
+    Z.wall("plain", 0xa1a6a5, [[0, -3], [Z.L, -3], [Z.L, h1], [0, H]], [{ at: [5.6, 6.45, .5, 2.52], d: .08, door: 0x7a322b, jamb: 0x6a7073 }]); for (const u of [2.3, 4.6, 6.9]) Z.flat(0x858b8b, u, u + .025, -2.8, 3.7, .013); Z.box(7.5, 7.7, 0, .1, 2.2, 2.42, 0x2a2d2f); E.skin("plain", 0x939c9f, [[0, -3.6], [E.L, -3.6], [E.L, h1], [0, h1]]); N.skin("plain", 0x99a4a8, [[0, -3.6], [N.L, -3.6], [N.L, H], [0, h1]]); for (const [F, us] of [[N, [3.4, 5.95]], [E, [3.1]]]) for (const u of us) F.flat(0x565b5b, u, u + .025, -3.4, 3.7, .013);  // (its north and east sides, from Rod's photos of the RSL's yard, 28 December 2026: pale concrete with a joint every panel)
     K.plate([Z.X(-.06, .06, H + .08), Z.X(Z.L + .06, .06, h1 + .08), Z.X(Z.L + .06, -W.L - .06, h1 + .08), Z.X(-.06, -W.L - .06, H + .08)], 0xb9bfc2, { t: .13, edge: 0xb6bdbf }); K.wallIn(rect(...SHED));
     const s = S(16.4, 28.6) + .33, R = P([15.2, 27.5], [21, 27.5], [21, 29.85], [15.3, 29.85]); K.pave(R, s, 0xa9a9a3); R.forEach((p, i) => { const q = R[(i + 1) % 4]; if (i !== 2) K.quad(K.solid, [p[0], s - 1.4, p[1]], [q[0], s - 1.4, q[1]], [q[0], s, q[1]], [p[0], s, p[1]], rgb(i === 3 ? 0x6b6f6f : 0x7f8484)); }); K.floor(R, s); K.wallIn(P([16.4, 27.9], [17.5, 27.9], [17.5, 29.8], [16.4, 29.8]));
     { const F = K.on(at(16.45, 29.78), at(16.45, 27.92), s); F.box(0, F.L, -1, 0, .02, .3, 0x1f2426); F.box(-.02, F.L + .02, -1.03, .02, .3, 1.32, 0x46594f); for (const u of [.42, 1.36]) F.flat(0x35463d, u, u + .015, .4, 1.28, .034); F.box(1.24, 1.32, .02, .05, .72, .84, 0x9aa39a); K.pole(...at(17.1, 29.4), s + 1.3, s + 1.5, .04, 0x2a2e30); }

@@ -1,8 +1,8 @@
 // The pictures for The Hub up close (inverloch-hub-close.mjs): sharper ones for what's on its walls, and new ones for what's only there when you're near (posters, booklets, shirts, cut-outs,
 // screens). Like the rest of The Hub's they're ours, drawn here, not copies of what's in Rod's photos: no real artist's work, no council badge, no phone numbers, dates, prices or opening hours.
 // Each is [metres wide, metres high, pixels to the metre, draw, cut out?, 1]. The 1 puts it on the kit's second sheet, which is only as tall as it needs to be
-import * as hub from "./inverloch-hub.mjs?v=5";
-import * as ins from "./inverloch-hub-inside.mjs?v=4";
+import * as hub from "./inverloch-hub.mjs?v=6";
+import * as ins from "./inverloch-hub-inside.mjs?v=5";
 const { blob, soft, dot, fern, teeth, eye, VIEWS } = ins, P2 = Math.PI * 2;
 const gill = "'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif", heavy = "'Arial Black', 'Helvetica Neue', Arial, sans-serif", serif = "Georgia, 'Times New Roman', serif";
 
@@ -114,8 +114,8 @@ const CLOSE = {
       const v = g.createRadialGradient(X(.5), Y(.5), a * .2, X(.5), Y(.5), a * .62); v.addColorStop(0, "rgba(60,40,15,0)"); v.addColorStop(1, "rgba(60,40,15,.34)"); g.fillStyle = v; g.fillRect(x, y, a, b); }); g.strokeStyle = "#efe6d0"; g.lineWidth = a * .012; g.strokeRect(x + a * .006, y + a * .006, a * .988, b - a * .012); } }],
 };
 const SKIP = new Set(["brochures", "leaflets", "frames"]), sharp = (key, A, by, most) => Object.entries(A).filter(([n]) => key !== "hubInside" || !SKIP.has(n)).map(([n, a]) => { const c = key === "hubInside" && CLOSE[n]; return [key + "." + n, c ? [c[0], c[1], c[2], c[3], !!c[4], 1] : [a[0], a[1], Math.min(most, a[2] * by), spoken(n, a[3]), a[4], 1]]; });
-// (the plants round the outside, and the panels on its roof, are as good as they were)
-export const LEFT = ["hub.tuft", "hub.cells"];
+// (the plants round the outside, the panels on its roof and the Community House's painted wall, which is sharp already, are left as they are)
+export const LEFT = ["hub.tuft", "hub.cells", "hub.mural"];
 // (on a phone a fifth smaller each way, on top of what the kit takes off there)
 export const sheets = small => { const k = small ? .8 : 1; return {
   sharper: Object.fromEntries([...sharp("hub", hub.art, 2.6, 240), ...sharp("hubInside", ins.art, 3.1, 300)].map(([n, a]) => LEFT.includes(n) ? [n, [a[0], a[1], 4, () => {}, a[4], 1]] : [n, [a[0], a[1], a[2] * k, a[3], a[4], 1]])),
