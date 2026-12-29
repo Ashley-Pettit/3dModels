@@ -10127,6 +10127,21 @@ Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, n
 - 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
 - `node --test tools/test-inverloch-helicopter.mjs`
 
+## Inverloch: the helicopter's the air ambulance, and the surf rescue one's saved (29 December 2026)
+
+Ash, with Ambulance Victoria's page about its helicopters: "Change helicopter, save that one I might put it back". `townAmbulanceParts` in `app.html`, for both of Inverloch's helicopters (behind The Hub and at Bunurong Field) and for other players'.
+
+- **To put the surf rescue one back:** `const TOWN_HELI_INV = "ambulance";` in `app.html`, make it `"rescue"`. That's all. Everything that goes by a helicopter's size is in `TOWN_HELIS` beside it: where its rotors turn, where you get out, how far back the view is, how near you walk up to it,
+  what a possum holds on to, and Escape Artist's box round it (`T.heliBox`). The tests go by the air ambulance being in, so `test-inverloch-air-ambulance.mjs` will say so.
+- **Inverloch only.** The surf rescue one is still the one in Moorooka and Logan, as Ambulance Victoria doesn't fly in Queensland. The golden one is the small one everywhere. Both are the same to the last triangle: only the few helpers they share moved, to `TOWN_HELI_KIT`.
+- **The shape** is the AW139 they fly, by its published size: 13.6 m nose to tail, 13.8 m across the blades, on wheels. The paint is off photos taken between July and November 2026.
+- **How it's painted:** `LIVERY` is a list of outlines seen from the side (or from above, for the windscreen), the top one first. The skin is cut along them and each piece is one colour, so the windows, the slashes and the blue aren't laid over anything and can't flicker. Only the words are, 16 mm off.
+- **Left off:** the service's badge, the operator's name, the maker's and the registration. Those are theirs. AMBULANCE and HEMS are on it, as they say what it is.
+- **Guesses:** how the inside's laid out, and how far each window is along it to within about 20 cm.
+- 8,450 triangles, where it was 3,920, in the same five draws, two of them in town. The shape's worked out once for both, behind the loading screen. No listener, timer, fetch or picture is new, and the sticks' code isn't touched.
+- How it flies hasn't changed. Its blades clear the hangar at Bunurong Field by 3 m, and the trees behind The Hub by 2.
+- `node --test tools/test-inverloch-air-ambulance.mjs tools/test-inverloch-helicopter.mjs`
+
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
 Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
@@ -10167,6 +10182,8 @@ Ash, with a picture of the wreck of the Amazon's board from the air: "I want to 
 
 - **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
   far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
+- **The three Prime signs** too, in Inverloch and Moorooka (Ash, the same day, with a picture of them from the air: "Allow tap from sky view"): either side of one, or within a fingertip, and it opens where you are, ahead of a landmark. `P.skyTap` in `inverloch-prime-signs.mjs`.
+- **The Market day and Carnival buttons** as well ("Also market and carnival btns"), from up to 100 m off, on the button or the sign over it. It said "Get out and walk" up there, so nothing went up on top of you: now that goes by where you left yourself on foot, not by the camera. When Ash presses one it's for everyone, as on foot. `P.skyTap` in `invStand`.
 - **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
 - A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
 - No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**
