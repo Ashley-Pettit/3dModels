@@ -1441,7 +1441,7 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-
 .bs-fly-x.bs-flip.spin { bottom: calc(254px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #e8b923 var(--charge, 100%), #8d8676 var(--charge, 100%)); }
 body.bsboss .bs-fly-x.bs-flip.spin { bottom: calc(378px + env(safe-area-inset-bottom)); }
 /* the SES boat's and truck's Lights and Siren (Ash, 3 December 2026): where the golden car's 180 goes, and above it; lit up while on */
-/* the Ladder button in the middle column with Emote and Get in, not up by the Look stick: the next one up, or in Get in's place when
+/* the Ladder button in the middle column with Chat and Get in, not up by the Look stick: the next one up, or in Get in's place when
    that's not showing (Ash, 4 December 2026: "move ladder btn") */
 .bs-fly-x.bs-ladderb { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(216px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
 body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(166px + env(safe-area-inset-bottom)); }
@@ -1739,8 +1739,9 @@ body:is(.bsboss, .bsracing, .bsdrive, .bscam) .bs-peer.bs-freenote { display: no
 .bs-peer.said.top::after { display: none; }
 .bs-peer.said b { display: block; font-size: 0.66rem; font-weight: 700; color: #5b6070; }
 .bs-peer.said::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px; background: #fff; transform: rotate(45deg); }
-/* Chat: under Emote; the box to type in sits at the top, clear of the phone's keyboard */
-.bs-fly-x.bs-chat { position: absolute; left: 50%; right: auto; top: auto; bottom: calc(66px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+/* Chat: just under Get in the car, between the sticks. It opens the box to type in, at the top, clear of the phone's keyboard, with the emotes
+   under it (Ash, 29 December 2026: "Merge emotes under chat": there was an Emote button as well, where this is now, and Chat under it) */
+.bs-fly-x.bs-chat { position: absolute; left: 50%; right: auto; top: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
 .bs-fly-x.bs-chat[hidden] { display: none; }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(116px + env(safe-area-inset-bottom)); }  /* in a car: above Get out */
 /* in the plane, the helicopter and the drone on a phone, where Up and Down stand in the middle at the bottom: above Get out on a phone
@@ -2033,6 +2034,13 @@ body.bstown:has(#bsKeys:not([hidden])) #bsFlyTip { display: none !important; }
 .bs-fly-x.bs-grip[hidden] { display: none; }
 .bs-fly-x.bs-coo { top: auto; left: auto; right: 34px; bottom: calc(370px + env(safe-area-inset-bottom)); min-width: 64px; background: #cfd8e3; color: #1b1830; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bs-fly-x.bs-coo[hidden] { display: none; }
+.bs-fly-x.bs-coo.on { background: #ffd257; }
+body.bsdrone .bs-fly-x.bs-coo { min-width: 84px; }
+/* the drone's camera: four corners round the middle of the picture, and a dot in it. Always there, and only ever faded in and out */
+.bs-dronecam { position: absolute; inset: 24% 13% 34%; z-index: 0; pointer-events: none; opacity: 0; --c: rgba(255, 255, 255, 0.86); filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55));
+  background: linear-gradient(var(--c) 0 0) 0 0 / 26px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 26px, linear-gradient(var(--c) 0 0) 100% 0 / 26px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 26px, linear-gradient(var(--c) 0 0) 0 100% / 26px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 26px, linear-gradient(var(--c) 0 0) 100% 100% / 26px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 26px, radial-gradient(circle, var(--c) 0 2px, transparent 2.6px) 50% 50% / 8px 8px; background-repeat: no-repeat; }
+.bs-dronecam.on { opacity: 1; }
+@media (orientation: landscape) { .bs-dronecam { inset: 20% 26% 26%; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-coo { right: auto; left: calc(50% - 8px); transform: translateX(-100%); bottom: calc(116px + env(safe-area-inset-bottom)); } }
 /* on a computer: Plant and Grippy side by side over Human (Grippy sat on top of Plant: Ash, 16 November 2026, "Grippy on is over the top
    of grow atm on desktop") */
@@ -2169,7 +2177,7 @@ body.bsdrive .bs-fly-x.bs-sprint, body.bsdrive .bs-fly-x.bs-jumpb { display: non
 .bs-askwrap .bs-askname button { flex: 1 1 0; min-height: 46px; font-size: 1rem; border-radius: 12px; }
 .bs-chatbar input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 11px; background: #fff; color: #1b1830; font: 500 16px var(--ui); user-select: text; -webkit-user-select: text; }
 .bs-chatbar button { height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: #ffd166; color: #1b1830; font: 700 0.86rem var(--ui); cursor: pointer; }
-/* my player: a button on the right edge, above Emote, and the small panel it opens */
+/* my player: a button on the right edge, and the small panel it opens */
 /* Settings, in the towns with other players (body.bsme): a gear top left opens the panel under it. Walk and Fly sit beside the
    gear; Exit explore lives in the panel, and the height (or speed while driving) sits under the gear. */
 .bs-fly-x.bs-me-btn { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 16px; right: auto; bottom: auto; width: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -2388,33 +2396,30 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-exit:hover { background: rgba(255, 255, 255, 0.1); }
 .bs-me p { margin: 0; color: rgba(255, 255, 255, 0.68); font-size: 0.72rem; }
 .bs-me :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
-/* things to do to other players: a button on the right edge, and what it opens */
-/* Emote: just under Get in the car, between the sticks (Ash, 15 November 2026), its menu opening above the car button */
-.bs-fly-x.bs-emote { position: absolute; left: 50%; right: auto; top: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
-.bs-emotes { pointer-events: auto; position: absolute; z-index: 3; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(214px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 6px; }
+/* things to do to other players: the emotes, under Chat's box */
+.bs-emotes { pointer-events: auto; position: absolute; z-index: 5; left: 50%; top: calc(122px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(440px, calc(100% - 32px)); box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+.bs-emotes.alone { top: calc(62px + env(safe-area-inset-top)); }  /* (the iPhone app: no box to type in) */
 .bs-emotes[hidden] { display: none; }
-.bs-emotes button { position: relative; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--bs-scrim); color: var(--bs-ink); font: 600 0.85rem/1 var(--ui); text-align: left; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.bs-emotes button { position: relative; min-height: 40px; padding: 0 4px; white-space: nowrap; border: 0; border-radius: 999px; background: var(--bs-scrim); color: var(--bs-ink); font: 600 0.85rem/1 var(--ui); text-align: center; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 /* Share: the link is copied on the tap, then these offer other ways to send it */
 .bs-share { pointer-events: auto; position: absolute; z-index: 4; width: min(240px, calc(100% - 32px)); box-sizing: border-box; padding: 10px; border-radius: 18px; background: rgba(22, 24, 34, 0.86); color: #fff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 6px; font: 500 0.78rem/1.35 var(--ui); }
 .bs-share[hidden] { display: none; }
 .bs-share p { margin: 2px 4px 4px; font-weight: 700; font-size: 0.86rem; }
 .bs-share a, .bs-share button { display: block; min-height: 38px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.16); color: inherit; font: 650 0.8rem/1.2 var(--ui); text-align: left; text-decoration: none; cursor: pointer; }
 .bs-share :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
-.bs-emotes .bs-emote-chat { grid-column: 1 / -1; text-align: center; background: #fff; color: #1b1830; }
+.bs-emotes .bs-emote-potion { grid-column: 1 / -1; background: #fff; color: #1b1830; }
+.bs-emotes .wide { grid-column: span 2; }  /* (a long name, such as Disco ball) */
 .bs-emotes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (max-height: 560px) { .bs-emotes { grid-template-columns: repeat(4, auto); } }
-/* On a computer: Emote and Chat are top left, in the row beside Settings and Invite, and Emote's menu opens under them (Ash, 24 December 2026: "On pc
-   only move emote and chat the the top left"). Phones keep them in the middle at the bottom, and so does a window too narrow for the row (under
-   760 px, or under 1000 px in a race, whose card is along the top) */
+/* a phone on its side: the box right at the top and the emotes close under it, so the keyboard leaves them showing */
+@media (max-height: 560px) { .bs-chatbar { top: calc(8px + env(safe-area-inset-top)); } .bs-emotes, .bs-emotes.alone { top: calc(66px + env(safe-area-inset-top)); gap: 6px; } .bs-emotes button { min-height: 34px; padding: 0 4px; font-size: 0.78rem; } }
+/* On a computer Chat is top left, in the row beside Settings and Invite (Ash, 24 December 2026: "On pc only move emote and chat the the top left").
+   Phones keep it in the middle at the bottom, and so does a window too narrow for the row (under 760 px, or under 1000 px in a race, whose card is
+   along the top) */
 @media (hover: hover) and (pointer: fine) and (min-width: 760px) {
-  body:not(.bsracing) .bs-fly-x.bs-emote, body:not(.bsracing) .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
-  body:not(.bsracing) .bs-fly-x.bs-emote:not([hidden]) ~ .bs-fly-x.bs-chat { left: 188px !important; }
-  body:not(.bsracing) .bs-emotes { left: 108px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+  body:not(.bsracing) .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
-  body.bsracing .bs-fly-x.bs-emote, body.bsracing .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
-  body.bsracing .bs-fly-x.bs-emote:not([hidden]) ~ .bs-fly-x.bs-chat { left: 188px !important; }
-  body.bsracing .bs-emotes { left: 108px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+  body.bsracing .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
 }
 .bs-keys-now { margin: 0; font-weight: 700; }
 .bs-keys-now:empty { display: none; }
@@ -2853,15 +2858,14 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
   body.bstown.bspossum:has(#bsHandBtn[hidden]) .bs-fly-x.bs-boost { bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the plain possum: down one each) */
   body.bstown.bspossum:has(#bsHandBtn[hidden]) .bs-fly-x.bs-grip { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
   /* (Explore and Free view move left, beside Settings and Share, so the GPS row up the right doesn't sit on Free view; and on foot the
-     middle column comes down to the bottom edge, Chat lowest, then Emote, then Get in the car: Ash, 25 November 2026, "Polish the
-     rotated phone look so that items don't overlap. Move emote down on horizontal view") */
+     middle column comes down to the bottom edge, Chat lowest, then Get in the car: Ash, 25 November 2026, "Polish the rotated phone
+     look so that items don't overlap. Move emote down on horizontal view". Emote was between them until it went in under Chat) */
   body.bstown .bs-town-mode { left: calc(max(16px, env(safe-area-inset-left)) + 98px); transform: none; }
   body.bstown .bs-fly-x.bs-chat, body.bstown.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(10px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-emote { bottom: calc(56px + env(safe-area-inset-bottom)); }
-  body.bstown:not(.bsdrive) .bs-fly-x.bs-car { bottom: calc(102px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-possum-in { bottom: calc(150px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(148px + env(safe-area-inset-bottom)); }  /* (Ladder: next up the middle column) */
-  body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(102px + env(safe-area-inset-bottom)); }
+  body.bstown:not(.bsdrive) .bs-fly-x.bs-car { bottom: calc(56px + env(safe-area-inset-bottom)); }
+  body.bstown .bs-fly-x.bs-possum-in { bottom: calc(104px + env(safe-area-inset-bottom)); }
+  body.bstown .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(102px + env(safe-area-inset-bottom)); }  /* (Ladder: next up the middle column) */
+  body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 /* Desktop: the keys and the mouse move you, so no sticks or Up and Down buttons; the controls are listed bottom left instead */
 @media (hover: hover) and (pointer: fine) {
@@ -3382,10 +3386,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-share-btn" type="button" id="bsShareBtn" data-key="P" aria-label="Share a link to this 3D model" title="Share" aria-expanded="false" aria-controls="bsShareBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <div class="bs-me" id="bsMe" hidden></div>
     <!-- EXPLORE_PATCH_NOTES -->
-    <button class="bs-fly-x bs-emote" type="button" id="bsEmoteBtn" data-key="T" aria-expanded="false" aria-controls="bsEmotes" hidden>Emote</button>
-    <div class="bs-emotes" id="bsEmotes" hidden></div>
-    <button class="bs-fly-x bs-chat" type="button" id="bsChatBtn" data-key="Enter" aria-controls="bsChatBar" hidden>Chat</button>
+    <button class="bs-fly-x bs-chat" type="button" id="bsChatBtn" data-key="Enter" aria-expanded="false" aria-controls="bsChatBar bsEmotes" hidden>Chat</button>
     <form class="bs-chatbar" id="bsChatBar" hidden><input id="bsChatIn" type="text" maxlength="120" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="Say something to everyone here" aria-label="Message to everyone in town"><button type="submit">Send</button></form>
+    <div class="bs-emotes" id="bsEmotes" role="group" aria-label="Emotes" hidden></div>
     <div class="bs-share" id="bsShareBox" role="group" aria-label="More ways to share" hidden></div>
     <button class="bs-fly-x bs-car" type="button" id="bsCarBtn" data-key="E" hidden>Get in the car</button>
     <button class="bs-fly-x bs-boost" type="button" id="bsBoostBtn" data-key="Shift" hidden>Boost</button>
@@ -12548,7 +12551,7 @@ const handle = async (m, post) => {
         // in a town, ? hides every button for a clean view (camera mode), and ? brings them back (Ash, 15 November 2026: "? Doesn't
         // work. Make that instead go to camera mode (hides all buttons) other than press ? To return")
         if (e.key === "?") { if (BS.town?.on) { exCam(); return; } if (!F.hot?.keys?.()) bsTipToggle(); return; }  // the list of controls: the walking one, or the one for what you are driving
-        // E gets in and out of things, Enter opens Chat, T is Emote (Ash, 16 November 2026: "Let's make E the btn to get intro vehicles. Make
+        // E gets in and out of things, Enter opens Chat with the emotes under it, T the same with nothing typed, so 1 to 7 pick an emote (Ash, 16 November 2026: "Let's make E the btn to get intro vehicles. Make
         // enter the btn for chat"). A focused button keeps its own Enter
         // (a button clicked earlier, such as Jump to, kept the focus, and Enter pressed it again and again: Ash, 16 November 2026, "The
         // enter key is stuck on jump to and I can't use enter to get in a car". Now only a list or menu that is open keeps Enter)
@@ -13041,8 +13044,7 @@ const handle = async (m, post) => {
     if (document.body.classList.contains("bscam")) { exCam(false); return true; }
     if (BS.town?.shops?.close() || BS.town?.lands?.close() || BS.town?.bins?.close() || BS.town?.whatson?.close()) return true;  // (a shop's card, a landmark's, the bins' or what's on)
     const open = id => { const el = $(id); return el && !el.hidden ? el : null; };
-    const em = open("bsEmotes"); if (em) { em.hidden = true; return true; }
-    const ch = open("bsChatBar"); if (ch) { ch.hidden = true; $("bsChatIn")?.blur(); return true; }
+    if (open("bsEmotes") || open("bsChatBar")) { $("bsEmotes").hidden = $("bsChatBar").hidden = true; $("bsChatBtn")?.setAttribute("aria-expanded", "false"); $("bsChatIn")?.blur(); return true; }  // (Chat, and the emotes under it)
     const tb = open("bsFlyTimeBox"); if (tb) { tb.hidden = true; $("bsTimeBtn")?.setAttribute("aria-expanded", "false"); return true; }
     const rv = document.querySelector(".bs-review:not([hidden]) .x, .bs-review.full:not([hidden]) .stop"); if (rv) { rv.click(); return true; }
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
@@ -21124,7 +21126,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -27413,6 +27415,11 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", -44.6, -308.7, -1.706, -0.08],
+    ["The drone: a better one, and its own camera", "On the lawn out the front of The Hub. Pick up the remote. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with the right stick and forward is the way you're looking: it used to fly in circles", -187.65, -368.65, 0.44, -0.42],
+    ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 39.2, 19.9, -1.72, 0.0],
+    ["The plane's a scenic flights one", "At the old airfield. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 661, -2698, -0.905, -0.03],
+    ["The helicopter's a surf rescue one", "On the grass behind The Hub, by the footy oval. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -253, -480.6, 2.138, -0.03],
+    ["Footy and netball, less far on foot", "On foot, the players are drawn and play within 135 m of the reserve now, not 180, so there's less to do away from it. From here they're on: walk back towards the shops and they stop after about 35 m. In a car or from the air it's 180 m, as it was", -188.5, -442.6, 0.929, -0.05],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -35.2, -499.2, 1.25, -0.05],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -35.2, -499.2, 1.25, -0.05],
     ["Learn about Inverloch Prime: a tidier card", "Tap the middle sign. The video's up top now, with its picture and a play button, and Show me the buttons and Tell the team are short rows under it. On a computer they sit side by side", -97.6, -353.2, -0.074, 0.02],
@@ -27573,7 +27580,7 @@ const handle = async (m, post) => {
     ["The beach by the Angling Club", "Sand from the foot of the bush, dune grass, and the tepee of driftwood. The town had a high ridge of lawn here that the sea has taken since, so you couldn't see the water. That's gone.", 1024.3, -225.6, -1.683, -0.03],
     ["The gap by the toilets on The Esplanade", "The bush opens up here and you look straight out over the beach to Point Smythe, past the old tree leaning over the path. The bush goes on both ways along the shore, off the state's aerial photo.", 976.3, -278.9, 2.594, -0.05],
     ["The way in to the holiday park", "The orange welcome sign, the map, the yellow and white hump, the 10 on the road, the brown cabin under the gums, and the old timber fence with its warning sign.", 1066.4, -299.6, -2.021, -0.04],
-    ["The helicopter has more to look at", "On the grass behind The Hub, by the footy oval. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", -253, -480.6, 2.138, -0.03],
+    ["The helicopter has more to look at", "On the grass behind The Hub, by the footy oval. Doors and windows you can see through, to two seats, a bench and the instrument panel. The engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", -253, -480.6, 2.138, -0.03],
     ["Fifty places on the sign, each with its own link", "Tap the blue sign beside the fish and chip shop. There were 20 places, and there are 50 now: The Hub, the Espy, the arcade, Rainbow Park, the Men's Shed, the scouts, the carnival, the jetty, the yacht club, the surf club, the mini golf, the BMX track and more, with a button along the top for each part of the list. Under each picture, Go takes you there and Copy link copies that place's own address, such as inverloch.prime3d.au/skate-park. Paste it to someone and it opens right there", -95.2, -357, -0.462, 0.02],
     ["Pensioners Point, from Rod's photos", "Three dark picnic tables on slabs, the brown seat, the bins, the emergency marker with its yellow DANGEROUS CURRENT sign, and sand right up to the path. It was green lawn with things about where they should be; now they're where they are. Linda's van stands in a real parking bay, and the green Cape Paterson sign is behind it.", -310.2, 118.5, 2.343, 0.0],
     ["The old cypress at Pensioners Point", "You can walk under it. Its lowest limb runs off along the ground, and a young one has grown up from the end of it. The tall bare trunk is on its left, and the thick dark one is further up the path.", -340.6, 149.4, -0.983, 0.12],
@@ -27614,7 +27621,7 @@ const handle = async (m, post) => {
     ["The car park near 18A Ramsey Boulevard, in gravel", "From Rod's 15 photos. It was sealed, with white lines, on a bare lawn. It's a gravel drive now, in off the road and both ways: down past the old cypress to the fitness stop, and through the trees to Rainbow Park. The cars are on the grass beside it, and the bush comes right up to it and to the shared path, all the way down to the beach", -193.6, -106.6, -1.124, 0.04],
     ["The old cypress, sawn off", "In the same car park: a grey trunk as wide as a car with its limbs cut, green growing up its foot, and the living one behind it", -192.6, -106.8, 2.09, 0.16],
     ["Through the trees to Rainbow Park", "The gravel's other end. Logs and four posts where the grass track goes up through the trees, the big gum, the cabbage trees, and the information shelter at the far end", -167.4, -130.6, -0.92, 0.06],
-    ["The plane has more to look at", "At the old airfield. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", 661, -2698, -0.905, -0.03],
+    ["The plane has more to look at", "At the old airfield. A spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", 661, -2698, -0.905, -0.03],
     ["4 Williams Street, the house and its fence", "From Rod's six photos. The white weatherboard house with its two gables, the stone-ended verandah (you can walk up onto it), the chimney and the pink hydrangeas. The black steel fence goes all the way round now: up on a low blue wall along Williams Street, round the corner and right along the front to The Inlet, then palings up the side. There's a footpath outside it where there was only grass, and the cream house with the green roof behind", -41.6, -300.6, -0.95, 0.03],
     ["2 Williams Street's shops, and the ramp on the corner", "The long awning on its twelve posts, Inver Accessories' black windows with the gold stroke, and the stepped wall over them. They stop where the house's boards start. The footpath runs on past the power pole to a ramp with two pale panels, for the crossing", -50.9, -302.4, -0.79, 0.05],
     ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
@@ -27847,7 +27854,7 @@ const handle = async (m, post) => {
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -184.5, -350.2, -0.46, 0.04],
     ["The switch: On foot and Sky view", "The switch at the top, and the start card, say On foot and Sky view now, where they said Explore and Free view. They do the same things, and F still swaps between them. The tips and keys lists say the new names too", 39.2, 19.9, -1.72, 0.0],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", 39.2, 19.9, -1.72, 0.0],
-    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 39.2, 19.9, -1.72, 0.0],
+    ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", 39.2, 19.9, -1.72, 0.0],
     ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
     ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
     ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", -184.5, -350.2, -0.46, 0.04],
@@ -28208,6 +28215,9 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", 5754.5, -13207.2, 0.477, 0.02],
+    ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 5754.2, -13194.7, 0.292, -0.05],
+    ["The plane's a scenic flights one", "On the big lawn in Civic Centre Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 5740.9, -12989.9, 1.672, -0.03],
+    ["The helicopter's a surf rescue one", "In Civic Centre Park, by the police station. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", 5851.8, -12979.6, 1.768, -0.03],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", 5754.2, -13194.7, 0.292, -0.05],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", 5754.2, -13194.7, 0.292, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
@@ -28223,15 +28233,15 @@ const handle = async (m, post) => {
     ["The race, the T-rex and the golden rides, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show extras off and they go, straight away, with this hotrod. Nobody's asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", 5789.2, -13196.9, 0.489, -0.08],
     ["No heads through the car's roof", "Your head came out through the roof of the golden car, behind the council. And a tall hat or a big hairdo stays under the roof of any other car now. The pizza chef's outfit stays in Moorooka, where it's from", 5791.9, -13199.0, 0.524, -0.1],
     ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Logan, then Start the race", 5754.2, -13194.7, 0.292, -0.05],
-    ["The helicopter has more to look at", "In Civic Centre Park, by the police station. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", 5851.8, -12979.6, 1.768, -0.03],
-    ["The plane has more to look at", "On the big lawn in Civic Centre Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did", 5740.9, -12989.9, 1.672, -0.03],
+    ["The helicopter has more to look at", "In Civic Centre Park, by the police station. Doors and windows you can see through, to two seats, a bench and the instrument panel. The engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", 5851.8, -12979.6, 1.768, -0.03],
+    ["The plane has more to look at", "On the big lawn in Civic Centre Park. A spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did", 5740.9, -12989.9, 1.672, -0.03],
     ["The Mayor and the postie stand on the lawn", "Out the front of the council. They were 25 cm down in it", 5848, -13199.6, -0.829, -0.06],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", 5754.2, -13194.7, 0.292, -0.05],
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", 5754.2, -13194.7, 0.292, -0.05],
     ["The switch: On foot and Sky view", "The switch at the top, and the start card, say On foot and Sky view now, where they said Explore and Free view. They do the same things, and F still swaps between them. The tips and keys lists say the new names too", 5754.2, -13194.7, 0.292, -0.05],
     ["The postie's letter card fits", "Out the front of the council: the whole letter shows, with Send it under it. The × closes it", 5851.4, -13206.3, -0.829, 0.02],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", 5754.2, -13194.7, 0.292, -0.05],
-    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 5754.2, -13194.7, 0.292, -0.05],
+    ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", 5754.2, -13194.7, 0.292, -0.05],
     ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
@@ -28336,6 +28346,10 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", -51.1, -59.2, -0.188, -0.05],
+    ["The drone: a better one, and its own camera", "On the roof of 6 Beaudesert Road, with its remote on the front path. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with the right stick and forward is the way you're looking: it used to fly in circles", -256, -992.9, -1.265, 0.02],
+    ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", -168.7, -278.9, 0.265, -0.05],
+    ["The plane's a scenic flights one", "In Alexander Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", -246.9, 456.8, 2.237, -0.03],
+    ["The helicopter's a surf rescue one", "On the field off School Road. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -455.2, -1537.6, 2.052, -0.03],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -168.7, -278.9, 0.265, -0.05],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -168.7, -278.9, 0.265, -0.05],
     ["Learn about Moorooka Prime: a tidier card", "Tap the green sign. Show me the buttons and Tell the team are short rows now, with less to read", -221.5, -455.5, 1.754, 0.02],
@@ -28358,9 +28372,9 @@ const handle = async (m, post) => {
     ["Motorbikes wheelie on Boost", "Get on any motorbike, get rolling and hold Boost: the front wheel comes up and stays up until you let go or it runs out. It used to be only as you set off. The yellow trail bike's goes the highest, and this red one's next", -822, -396.5, -0.352, -0.16],
     ["No hats through the car's roof", "Have the best chips ever here at Big Boss Pizzas, then get in any car. The chef's hat came out through the roof: now you sit low enough to fit under it, whatever's on your head. And he stays the chef in Moorooka only", -112.6, -228.6, -0.98, 0],
     ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Moorooka, then Start the race", -168.7, -278.9, 0.265, -0.05],
-    ["The helicopter has more to look at", "On the field off School Road. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", -455.2, -1537.6, 2.052, -0.03],
+    ["The helicopter has more to look at", "On the field off School Road. Doors and windows you can see through, to two seats, a bench and the instrument panel. The engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", -455.2, -1537.6, 2.052, -0.03],
     ["Copy a link to any place on the sign", "Tap the orange sign beside the vet. Under each of the 20 places, Go takes you there and Copy link copies a link that opens right there, to paste to someone", -235.2, -457.07, 2.186, 0.02],
-    ["The plane has more to look at", "In Alexander Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", -246.9, 456.8, 2.237, -0.03],
+    ["The plane has more to look at", "In Alexander Park. A spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", -246.9, 456.8, 2.237, -0.03],
     ["Brighter shopfronts in the shade", "The shops under the awnings and on the shady side of Beaudesert Road were nearly as dark as the back of a house. They get twice the light in the shade now, so you can read the signs. What's in the sun looks the same", -115.3, -220.3, -0.976, 0.09],
     ["Yeronga Park's swimming pools", "This was all lawn. The 50 m pool's here now, with its eight lanes, and the 25 m one behind it under its blue shade, the children's pool, the sails, the brollies and the loungers. They're measured off the 2026 satellite view. Walk in: it's a paddle", -312.6, -1553.3, 0.939, -0.08],
     ["Toohey Forest's picnic grounds", "They were grey boxes. This is the notice board at Mayne Estate, as it is in Street View, with the dark roof beside it, then the white one with the barbecue. Over the hill there are three more shelters and the toilets", 1461, 213.5, 0.271, 0.04],
@@ -28511,7 +28525,7 @@ const handle = async (m, post) => {
     ["The switch: On foot and Sky view", "The switch at the top, and the start card, say On foot and Sky view now, where they said Explore and Free view. They do the same things, and F still swaps between them. The tips and keys lists say the new names too", -168.7, -278.9, 0.265, -0.05],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", -168.7, -278.9, 0.265, -0.05],
     ["Beaudesert Road's lines", "The lines are where the aerial photo has them now, all the way from Ipswich Road to the overpass. Gone: the stray bits of give way line in the middle of the road and the fat dashes that sat crooked on the bends. New: stop lines and crossings at the lights, proper turn arrows, dashes across the gaps, give way lines at the side streets, and wide soft bars on the median where it had a zebra crossing look. You're by the lights at Durack Street", -200.2, -477.7, 2.963, -0.1],
-    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", -168.7, -278.9, 0.265, -0.05],
+    ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", -168.7, -278.9, 0.265, -0.05],
     ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", -212.6, -465.1, 2.03, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
@@ -64011,8 +64025,8 @@ float anNoise(vec2 p) {
   // walk into the house. Now (Ash, 24 November 2026: "Move the drone outside of 6 Beaudesert rd, maybe on the roof") it waits up on number
   // 6's roof, in the middle of the ridge and facing the street (`roof6`: T.bal6.roofTop), the remote still on the front path
   // (Inverloch's is on the lawn out the front of The Hub since 26 December 2026, a few steps from the clock: Ash, "Move the drone away from 11 Norman Rd, somewhere near city")
-  TOWN_RIDES.inv.drone = { at: [-189.9, -371.3, 0.35], name: "The Hub: the drone", what: "A remote control on the lawn out the front of The Hub, the drone beside it. Pick up the remote to fly it",
-    stand: { x: -187.8, z: -368.9, yaw: Math.atan2(1.44, 2.64) } };  // (back far enough that the remote and the drone are both in view on a phone)
+  TOWN_RIDES.inv.drone = { at: [-189.9, -371.3, 0.35], away: true, name: "The Hub: the drone", what: "A remote control on the lawn out the front of The Hub, the drone beside it. Pick up the remote to fly it",
+    stand: { x: -187.65, z: -368.65, yaw: 0.44 } };  // (away: the two of them face the way you do, so the remote's screen is towards you and you take off from behind the drone)  // (back far enough that the remote and the drone are both in view on a phone)
   TOWN_RIDES.moo.drone = { at: [-251.0, -994.7, 1.9], roof6: true, name: "6 Beaudesert Road: the drone", what: "A remote control on the front path of 6 Beaudesert Road. The drone is up on the roof" };
   for (const t of Object.values(TOWN_RIDES)) if (t.more) { t.planes = [...t.planes, ...t.more.planes]; t.cars = [...t.cars, ...t.more.cars]; }
   // Other players (Ash, 15 November 2026: "making this multiplayer so I can see other people walking around and their names",
@@ -64760,6 +64774,27 @@ float anNoise(vec2 p) {
       count: () => socks.filter(S => S.ok).length,
       leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); for (const S of socks) { clearInterval(S.ping); try { S.ws?.close(); } catch {} } } };
   }
+  // Chat, with the emotes under it, behind one button (Ash, 29 December 2026: "Merge emotes under chat"). Chat, or Enter, opens the box ready to type in, with the emotes under it while you're on foot. T opens
+  // it without the cursor in the box, so 1 to 7 pick an emote. Sending, picking one, Chat again, Esc, or a tap anywhere else while you're typing shuts both. The iPhone app has no typed chat (App Store guideline
+  // 1.2), so its button says Emote and opens only those. `fill` puts the emotes in, `say` sends what was typed
+  function townTalk({ btn, bar, input, emotes, app = false, fill, say, later = setTimeout, clock = () => performance.now() }) {
+    let foot = false, pressed = -1e9; const isOpen = () => !bar.hidden || !emotes.hidden, mark = () => btn.setAttribute("aria-expanded", String(isOpen())), press = () => { pressed = clock(); };
+    if (app) { btn.textContent = "Emote"; btn.dataset.key = "T"; emotes.classList.add("alone"); }
+    const K = { isOpen,
+      show(type) { if (btn.hidden || app && !foot) return false; if (foot) fill(); emotes.hidden = !foot; bar.hidden = app; if (!app) { input.value = ""; if (type) input.focus(); } mark(); return true; },
+      shut() { if (!isOpen()) return; bar.hidden = emotes.hidden = true; mark(); input.blur(); },
+      menu() { if (btn.hidden || !foot) return false; if (isOpen()) K.shut(); else K.show(false); return true; },
+      // every frame: on foot or not, riding in something or not, whether anyone else is in town, and whether a thumb's on a stick
+      tick(onFoot, riding, about, held) { foot = onFoot && about; if (!foot && !emotes.hidden) { emotes.hidden = true; mark(); } const want = foot || !app && riding && about; if (btn.hidden === want && !held) btn.hidden = !want; },
+      close() { K.shut(); btn.hidden = true; btn.onclick = bar.onsubmit = input.onkeydown = input.onkeyup = input.onblur = null; emotes.removeEventListener("pointerdown", press); } };
+    const send = () => { const t = input.value; input.value = ""; K.shut(); say(t); };
+    btn.onclick = () => { if (isOpen()) K.shut(); else K.show(true); if (document.activeElement === btn) btn.blur(); };
+    input.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") K.shut(); else if (e.key === "Enter") { e.preventDefault(); send(); } }; input.onkeyup = e => e.stopPropagation();
+    // (tapping an emote takes the cursor out of the box just before the tap lands, so it waits for that: longer while one's being pressed)
+    emotes.addEventListener("pointerdown", press, { passive: true });
+    input.onblur = () => later(() => { const on = document.activeElement; if (on !== input && !bar.contains(on) && !emotes.contains(on) && clock() - pressed > 900) K.shut(); }, 150);
+    bar.onsubmit = e => { e.preventDefault(); send(); };
+    return K; }
   const TOWN_EMOTES = [["wave", "Wave", "\ud83d\udc4b", "wave", 2.6], ["dance", "Dance", "\ud83d\udd7a", "dance", 4.5], ["jump", "Jump", "\u2b06\ufe0f", "jump", 2], ["cheer", "Cheer", "\ud83d\ude4c", "cheer", 2.8],
     ["spin", "Spin", "\ud83c\udf00", "spin", 2], ["bow", "Bow", "\ud83d\ude47", "bow", 2.2], ["heart", "Heart", "\u2764\ufe0f", "send a heart", 3],
     ["kick", "360 kick", "\ud83e\udd4b", "do a 360 kick", 1.7], ["yoga", "Yoga", "\ud83e\uddd8", "do some yoga", 5], ["disco", "Disco ball", "\ud83e\udea9", "summon a disco ball", 9]];  // (the disco ball only while you're drunk)  // (yoga once Little Village has taught it)  // (the kick takes Spin's place once Cr Steve Griffiths has taught it to you)
@@ -65617,19 +65652,13 @@ float anNoise(vec2 p) {
     // (the police car and the surf club's: "police", and "police~l" with its lights on; "redboat", and "redboat~w" afloat)
     if (T.unitKit) for (const k of Object.keys(T.unitKit.KINDS)) SHAPES[k] = () => T.unitKit.parts(k);
     const peers = new Map(); let sendEmote = null, emoteAt = 0; const SH = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], R1 = new THREE.Matrix4(), R2 = new THREE.Matrix4();
-    const emoteBtn = $("bsEmoteBtn"), emoteBox = $("bsEmotes"), chatBtn = $("bsChatBtn"), chatBar = $("bsChatBar"), chatIn = $("bsChatIn");
+    const talk = townTalk({ btn: $("bsChatBtn"), bar: $("bsChatBar"), input: $("bsChatIn"), emotes: $("bsEmotes"), app: !!window.EXPLORE_APP, fill: () => fillEmotes(), say: t => chatSaid(t) });
     // Chat (Ash, 15 November 2026: "Add chat, under emote chat. If I press chat then open up the keyboard. Show as cloud box above
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
     const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
-    P.chat = () => { if (window.EXPLORE_APP || (emoteBtn.hidden && chatBtn.hidden)) return false;  // (the iPhone app has no free-text chat: App Store guideline 1.2)
-    chatBar.hidden = false; emoteBox.hidden = true; chatIn.value = ""; chatIn.focus(); return true; };
-    const chatClose = () => { chatBar.hidden = true; chatIn.blur(); };
-    chatBtn.onclick = () => { if (chatBar.hidden) P.chat(); else chatClose(); };
-    chatIn.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") chatClose(); else if (e.key === "Enter") { e.preventDefault(); chatSend(); } }; chatIn.onkeyup = e => e.stopPropagation();
-    chatIn.onblur = () => setTimeout(() => { if (document.activeElement !== chatIn) chatBar.hidden = true; }, 150);
-    chatBar.onsubmit = e => { e.preventDefault(); chatSend(); };
-    const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
+    P.chat = () => talk.show(true); P.menu = () => talk.menu();
+    const chatSaid = said => { const t = clean(said); if (!t) return;
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
@@ -65688,16 +65717,12 @@ float anNoise(vec2 p) {
     P.coo = quiet => { if (!quiet) T.snd?.coo?.(1); if (sendEmote && peers.size) try { sendEmote("coo"); } catch {} };
     const emoted = (name, id) => { if (name === "coo") { const s = peers.get(id)?.shown, d = s ? Math.hypot(s.x - F.pos.x, s.z - F.pos.z) : 1e9; const who = peers.get(id); if (who?.creature) { if (d < 120) T.animalKit?.heard?.(T.snd, String(who.kind).split("~")[0], "call", 1 - d / 120); return; } if (d < 80) T.snd?.coo?.(Math.max(0.15, 1 - d / 80)); return; } /* (a gull's squawk or a dolphin's whistle, if that's what they are) */ const q = peers.get(id), e = TOWN_EMOTES.find(v => v[0] === name); if (q && e) { q.emote = { e, t0: performance.now() }; if (name === "disco") discoAt(() => q.shown || null, e[4]); } };
     P.emote = n => { const e = typeof n === "number" ? townEmoteList()[n] : TOWN_EMOTES.find(v => v[0] === n), now = performance.now(); if (!e || now - emoteAt < 1200) return false;  // (it used to do nothing with no one else about)
-      emoteAt = now; if (e[0] === "disco") discoAt(() => ({ x: F.pos.x, y: ground(F.pos.x, F.pos.z), z: F.pos.z }), e[4]); if (sendEmote && peers.size) try { sendEmote(e[0]); } catch {} if (T.me) T.me.emote = { e, t0: now }; toast(`${e[2]} You ${e[3]}.`, 1800); emoteBox.hidden = true; emoteBtn.setAttribute("aria-expanded", "false"); return true; };
-    P.menu = () => { if (emoteBtn.hidden) return false; if (emoteBox.hidden) fillEmotes(); emoteBox.hidden = !emoteBox.hidden; emoteBtn.setAttribute("aria-expanded", String(!emoteBox.hidden)); return true; };
-    // Chat is the first thing in it (Ash, 15 November 2026: "Move chat into emotes"), then the emotes
-    const chatItem = document.createElement("button"); chatItem.type = "button"; chatItem.className = "bs-emote-chat"; chatItem.textContent = "\ud83d\udcac Chat"; chatItem.dataset.key = "T";
-    chatItem.onclick = () => { emoteBox.hidden = true; emoteBtn.setAttribute("aria-expanded", "false"); P.chat(); };
+      emoteAt = now; if (e[0] === "disco") discoAt(() => ({ x: F.pos.x, y: ground(F.pos.x, F.pos.z), z: F.pos.z }), e[4]); if (sendEmote && peers.size) try { sendEmote(e[0]); } catch {} if (T.me) T.me.emote = { e, t0: now }; toast(`${e[2]} You ${e[3]}.`, 1800); talk.shut(); return true; };
     // the emotes (the 360 kick in Spin's place once you've learnt it), and a love potion while you have one (the pharmacy's)
-    const potionItem = document.createElement("button"); potionItem.type = "button"; potionItem.className = "bs-emote-chat";
-    potionItem.onclick = () => { emoteBox.hidden = true; emoteBtn.setAttribute("aria-expanded", "false"); P.potion(); potionItem.blur(); };
+    const potionItem = document.createElement("button"); potionItem.type = "button"; potionItem.className = "bs-emote-potion";
+    potionItem.onclick = () => { talk.shut(); P.potion(); potionItem.blur(); };
     const fillEmotes = () => { const n = Math.min(1, townPerks().potions | 0); potionItem.textContent = "\ud83d\udc98 Love potion";
-      emoteBox.replaceChildren(chatItem, ...(n > 0 ? [potionItem] : []), ...townEmoteList().map(([id, label, sign], i) => { const bn = document.createElement("button"); bn.type = "button"; bn.textContent = `${sign} ${label}`; bn.dataset.key = String(i + 1); bn.onclick = () => { P.emote(id); bn.blur(); }; return bn; })); };
+      $("bsEmotes").replaceChildren(...(n > 0 ? [potionItem] : []), ...townEmoteList().map(([id, label, sign], i) => { const bn = document.createElement("button"); bn.type = "button"; bn.textContent = `${sign} ${label}`; if (label.length > 8) bn.className = "wide"; if (i < 7) bn.dataset.key = String(i + 1); bn.onclick = () => { P.emote(id); bn.blur(); }; return bn; })); };
     fillEmotes();
     // a love potion (Ash, 16 November 2026: "buy a love potion that forces another player to follow you for 30 seconds"): it goes to the
     // nearest other player on foot within 40 m, whose app walks them after you for 30 seconds
@@ -65722,7 +65747,6 @@ float anNoise(vec2 p) {
       card.replaceChildren(b, sp, bar); potLeft = sp; potSec = Math.ceil(ms / 1000); potFx.hidden = false; try { T.snd?.pop?.(); } catch {} };
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
-    emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
     let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     // (the iPhone app sends no name you typed and shows none that others did: its privacy page says so. Besides "name" itself (tell and named,
@@ -65749,7 +65773,7 @@ float anNoise(vec2 p) {
       askBox.onsubmit = e => { e.preventDefault(); const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) done(v); else { inp.placeholder = "Type a name, or tap Skip"; inp.focus(); } };
       skip.onclick = () => done("");
       inp.onkeydown = e => e.stopPropagation(); inp.onkeyup = e => e.stopPropagation();
-      askBox.append(q, inp, go, skip); chatBar.parentElement.appendChild(askWrap); try { inp.focus({ preventScroll: true }); } catch {} }, 1800);
+      askBox.append(q, inp, go, skip); $("bsChatBar").parentElement.appendChild(askWrap); try { inp.focus({ preventScroll: true }); } catch {} }, 1800);
     // the note for whoever's in Free view. Looked at twice a second, and never changed under a held thumb
     const noteEl = document.createElement("div"), noteTx = document.createElement("span"); noteEl.className = "bs-peer bs-freenote"; noteEl.hidden = true; noteEl.setAttribute("role", "status");
     noteEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>'; noteEl.append(noteTx); box.appendChild(noteEl);
@@ -66403,16 +66427,9 @@ float anNoise(vec2 p) {
         // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
         stillN = moved ? 0 : stillN + 1;
         if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
-      const can = !!T.walk && !T.car?.in && (nFolk > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
-      // Chat (in the Emote menu too) gets a button of its own while another player is within 200 m (Ash, 16 November 2026: "When another
-      // player is near, show chat as seperate to emote")
-      // (as the possum too: Ash, 16 November 2026, "Whilst the possum I still want to be able to chat")
-      // (and in a car, a plane, a helicopter or as the pigeon: Ash, 18 November 2026, "When in car or something allow chat")
-      // (in a vehicle or as the possum, whenever anyone else is in town, near or not, since the Emote menu that holds Chat is hidden
-      // then: Ash, 26 November 2026, "When in a vehicle I still want to be able to chat")
-      { const ride = !!T.car?.in || document.body.classList.contains("bspossum"); let near = ride && (nFolk > 0 || isAsh());
-        if (!near && can && nFolk) for (const q of peers.values()) { const s2 = q.shown; if (s2 && !q.bot && Math.hypot(s2.x - F.pos.x, s2.z - F.pos.z) < 200) { near = true; break; } }
-        if (chatBtn.hidden === near) chatBtn.hidden = !near; }
+      // Chat shows while anyone else is in town: on foot, and in a car, a plane, a helicopter or as the possum or the pigeon (Ash, 16, 18 and 26 November 2026: "When in a vehicle I still want to be able to
+      // chat"). On foot it came and went as you walked within 200 m of someone, with Emote always there: it's the one button now, so it stays. It never comes or goes under a held thumb
+      talk.tick(!!T.walk && !T.car?.in, !!T.car?.in || document.body.classList.contains("bspossum"), nFolk > 0 || isAsh(), !!F.joys?.some(j => j.held()));
       // what you just said: over you when you can see yourself (the worker view), otherwise at the top of the screen, for 30 s
       // (Ash, 15 November 2026: "The speech bubble didn't work": in your own eyes' view there was no you to put it over)
       const saying = myChat && now - myChat.t < CHAT_MS, mine3 = saying && T.me?.third?.();
@@ -66492,7 +66509,7 @@ float anNoise(vec2 p) {
         sayIn(q.el, q.name, q.chat, now, sign);
         if (base === "heli" || kind === "goldheli") { q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 2.45, 0.1)).multiply(new THREE.Matrix4().makeRotationY(now / 60)).elements);
           q.parts.setMatrix(2, M.elements.slice()); q.parts.setMatrix(3, M.clone().multiply(new THREE.Matrix4().makeTranslation(...TOWN_HELI_TAIL)).multiply(new THREE.Matrix4().makeRotationX(now / 24)).elements); }  // (its glass, and its tail rotor)
-        if (kind === "drone") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeRotationY(now / 25)).elements);  // its rotors
+        if (kind === "drone") { q.parts.setMatrix(1, NONE.slice()); q.parts.setMatrix(2, M.clone().multiply(new THREE.Matrix4().makeRotationY(Math.floor(now / 34) % 4 * Math.PI / 2)).elements); }  // its rotors, which are only ever a blur: nobody's in it when it's on the ground
         if (kind === "pigeon" || kind === "goldpigeon") { const air = s.y - ground(s.x, s.z) > 0.4, fl = air ? 0.25 + 0.75 * Math.sin(now / 45) : -0.15;  // its wings: beating in the air, folded on the ground
           for (const [i, sx] of [[1, 1], [2, -1]]) q.parts.setMatrix(i, M.clone().multiply(new THREE.Matrix4().makeTranslation(sx * 0.07, 0.31, 0.03)).multiply(new THREE.Matrix4().makeRotationY(air ? 0 : sx * 1.45)).multiply(new THREE.Matrix4().makeRotationZ(sx * fl)).elements); }
         if (kind === "possum") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.27)).multiply(new THREE.Matrix4().makeRotationY(0.22 * Math.sin(now / 160))).elements);  // its tail, swaying
@@ -66520,7 +66537,7 @@ float anNoise(vec2 p) {
             const [ax, az] = at(a); if (Math.hypot(ax - bx, az - bz) < 25) { b.hidden = true; break; } } }
           for (const side of ["l", "r"]) { let last = -1e9; for (const e of E) { if (e.hidden || e.dataset.side !== side) continue; const y = Math.max(+e.dataset.ey, last + 30); last = y;
             if (y !== +e.dataset.ey) e.style.transform = side === "r" ? `translate(${w - 8}px, ${y}px) translate(-100%, -50%)` : `translate(8px, ${y}px) translate(0, -50%)`; } } } } };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
@@ -66798,16 +66815,18 @@ float anNoise(vec2 p) {
       // (a motorbike, `bike`: how low it ticks over, how far it climbs, and for one that thumps, how many beats to a turn and how deep: town3d/motorbikes.mjs has each one's)
       start(kind, bike = null) { const a = ctx(); if (!a) return; this.stop(); const t = a.currentTime, heli = kind === "heli", plane = kind === "plane" || heli;
         const o1 = a.createOscillator(), o2 = a.createOscillator(), mix = a.createGain(), lp = a.createBiquadFilter(), out = a.createGain(), chop = a.createGain();
-        o1.type = "sawtooth"; o2.type = heli ? "triangle" : plane ? "sawtooth" : "square"; mix.gain.value = 0.5; lp.type = "lowpass"; lp.frequency.value = 300; out.gain.value = 0;
+        o1.type = "sawtooth"; o2.type = heli ? "triangle" : plane || kind === "drone" ? "sawtooth" : "square"; mix.gain.value = 0.5; lp.type = "lowpass"; lp.frequency.value = 300; out.gain.value = 0;
         o1.connect(mix); o2.connect(mix); mix.connect(lp); lp.connect(chop); chop.connect(out); out.connect(master);
         let beat = null; if (plane) { beat = a.createOscillator(); beat.type = "sine"; const bg = a.createGain(); beat.frequency.value = heli ? 4.5 : 16; bg.gain.value = heli ? 0.28 : 0.3; chop.gain.value = heli ? 0.62 : 0.8;  /* (the helicopter's whop softer: Ash, 16 November 2026, "heli is a bit intense") */ beat.connect(bg); bg.connect(chop.gain); beat.start(t); }  // the rotor's whop, the propeller's beat
         if (bike?.[2]) { beat = a.createOscillator(); beat.type = "sine"; const bg = a.createGain(); beat.frequency.value = bike[0] * bike[2]; bg.gain.value = bike[3]; chop.gain.value = 1 - bike[3] / 2; beat.connect(bg); bg.connect(chop.gain); beat.start(t); }
         const wn = noise(), wf = a.createBiquadFilter(), wg = a.createGain(); wf.type = "bandpass"; wf.frequency.value = heli ? 420 : 700; wf.Q.value = 0.6; wg.gain.value = 0; wn.connect(wf); wf.connect(wg); wg.connect(plane ? chop : master);  // wind and road (chopped by the rotor or propeller)
         const sn = noise(), sf = a.createBiquadFilter(), sg = a.createGain(); sf.type = "bandpass"; sf.frequency.value = 2300; sf.Q.value = 3; sg.gain.value = 0; sn.connect(sf); sf.connect(sg); sg.connect(master);  // tyres
         for (const n of [o1, o2, wn, sn]) n.start(t);
-        eng = { plane, heli, bike, o1, o2, lp, out, wf, wg, sg, beat, all: [o1, o2, wn, sn, beat].filter(Boolean) }; },
+        eng = { plane, heli, drone: kind === "drone", bike, o1, o2, lp, out, wf, wg, sg, beat, all: [o1, o2, wn, sn, beat].filter(Boolean) }; },
       // every frame: how fast the engine turns (0 to 1), how hard it works (0 to 1), the speed (m/s), the boost, and tyres sliding (0 to 1)
       set(rev, load, speed, boost, skid) { if (!eng || !ac) return; const t = ac.currentTime, to = (p, v, k = 0.07) => p.setTargetAtTime(v, t, k);
+        // (the drone: a thin buzz, its two notes a hair apart so it wavers as four motors do. A third as loud as a car, as it's high and it never stops)
+        if (eng.drone) { const f = 96 + 92 * rev + 34 * load + (boost ? 26 : 0); to(eng.o1.frequency, f, 0.12); to(eng.o2.frequency, f * 1.013 + 1.6 * load, 0.12); to(eng.lp.frequency, 620 + 1250 * load + (boost ? 500 : 0), 0.12); to(eng.out.gain, rev * (0.017 + 0.017 * load + (boost ? 0.008 : 0)), 0.12); to(eng.wf.frequency, 700 + 900 * Math.min(1, speed / 16)); to(eng.wg.gain, rev * 0.008 + Math.min(0.03, speed * speed * 0.00013), 0.12); return; }
         const f = (eng.heli ? 38 + 34 * rev : eng.plane ? 50 + 62 * rev : eng.bike ? eng.bike[0] + eng.bike[1] * rev : 36 + 150 * rev) * (boost ? 1.3 : 1), up = eng.plane ? 1.6 : 1;
         to(eng.o1.frequency, f); to(eng.o2.frequency, f * (eng.heli ? 11 : eng.plane ? 1.5 : 0.5)); if (eng.beat) to(eng.beat.frequency, eng.heli ? 4.2 + 3 * rev : eng.bike ? f * eng.bike[2] : 11 + 24 * rev);
         to(eng.lp.frequency, (eng.heli ? 420 : eng.bike ? 320 : 240) + (eng.heli ? 800 : eng.bike ? 2100 : 1500) * load + (boost ? 1500 : 0)); to(eng.out.gain, (0.042 + 0.1 * load + (boost ? 0.06 : 0)) * (eng.heli ? 1 : up));  // (turned down by about two fifths: Ash, "the engine sounds are slightly too loud")
@@ -71233,8 +71252,8 @@ float anNoise(vec2 p) {
         return show(q, say, L ? [["Show me the way", () => { guide = { x: L.x, z: L.z, label: L.name, found: about === "possum" ? "There's the possum! Walk up to it and be the possum." : `Here's ${L.name}.` }; toast(`Follow the arrow to ${about === "possum" ? "the possum" : L.name}.`, 2400); }, "ok"], ["Thanks", () => {}]] : [["Thanks", () => {}]]); }
       if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
       // (one at a time, gone once used: Ash, 6 December 2026, "After use it should disappear. Max 1 in inventory. Destroy after use")
-      if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (Emotes, T, near another player), then come back for another." : "Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds. One at a time.",
-        [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! Use it from Emotes (T) near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
+      if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (it's under Chat, near another player), then come back for another." : "Love potion? Give it to another player near you (it'll be under Chat) and they'll follow you around for 30 seconds. One at a time.",
+        [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! It's under Chat: use it near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
       if (q.id === "bar") return show(q, "What'll it be?", [["A beer", () => drink(1), "ok"], ["A cocktail", () => drink(2), "ok"], ["Just a water", () => toast(BS.fly.drunk ? "Water helps, but you'll still need the doctor at the Moorooka Medical Hub (by Woolworths) before you drive." : "Refreshing.", 3000)]]);
       if (q.id === "pizza" && /pigeon$/.test(T.car?.pose?.()?.k || "")) {
         if (k.goldPigeon) return show(q, "Well I'll be! The golden pigeon of Moorooka! On the house, mate.", [["Cheers", () => {}]]);
@@ -74049,9 +74068,12 @@ float anNoise(vec2 p) {
   // Somebody's legs (the fourth and fifth of their parts, made with `stride`), hanging from the hips of a body at M and swinging by a: the one on an arm's own side goes the other way to it
   function townStride(parts, M, a) { const L = townStride.l ||= new BS.B.THREE.Matrix4(), W = townStride.w ||= new BS.B.THREE.Matrix4(); for (const sd of [-1, 1]) { L.makeRotationX(sd * a).setPosition(sd * 0.13, 0.86, 0); parts.setMatrix(sd < 0 ? 3 : 4, W.multiplyMatrices(M, L).elements.slice()); } }
   // The helicopter (Ash, 27 December 2026: "Helicopter needs a little more detail"; it was 230 triangles, with no doors, seats or tail rotor): a light one, 7.9 m from nose to tail, facing +Z with its
-  // skids on y = 0. Made up, after no make or model. Five parts: the body with its seats, the rotor (it turns about the mast, 2.45 m up), the blur the two rotors make at speed (about the mast too), the
+  // skids on y = 0. Made up, after no make or model. Painted like a surf life saving one since 29 December 2026 (Ash: "Make the chopper styled like surf life saving chopper"): white nose, red cabin, yellow belly and tail, and a winch, with nobody's name or badge on it. Five parts: the body with its seats, the rotor (it turns about the mast, 2.45 m up), the blur the two rotors make at speed (about the mast too), the
   // glass, and the tail rotor (about its own shaft, TOWN_HELI_TAIL). The golden one is gold all over
   const TOWN_HELI_TAIL = [0.235, 1.7, -5.36];
+  // plain letters in dots, five across and seven down: each a list of [row, first dot, how many]. And a word as few bars, for a flat place: [dots across, down, wide, high] each, never across the row `split`
+  const TOWN_DOTS = { S: [[0, 1, 4], [1, 0, 1], [2, 0, 1], [3, 1, 3], [4, 4, 1], [5, 4, 1], [6, 0, 4]], U: [[0, 0, 1], [0, 4, 1], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 1], [3, 4, 1], [4, 0, 1], [4, 4, 1], [5, 0, 1], [5, 4, 1], [6, 1, 3]], F: [[0, 0, 5], [1, 0, 1], [2, 0, 1], [3, 0, 4], [4, 0, 1], [5, 0, 1], [6, 0, 1]], C: [[0, 1, 4], [1, 0, 1], [2, 0, 1], [3, 0, 1], [4, 0, 1], [5, 0, 1], [6, 1, 4]], " ": [], E: [[0, 0, 5], [1, 0, 1], [2, 0, 1], [3, 0, 4], [4, 0, 1], [5, 0, 1], [6, 0, 5]], X: [[0, 0, 1], [0, 4, 1], [1, 0, 1], [1, 4, 1], [2, 1, 1], [2, 3, 1], [3, 2, 1], [4, 1, 1], [4, 3, 1], [5, 0, 1], [5, 4, 1], [6, 0, 1], [6, 4, 1]], P: [[0, 0, 4], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 4], [4, 0, 1], [5, 0, 1], [6, 0, 1]], L: [[0, 0, 1], [1, 0, 1], [2, 0, 1], [3, 0, 1], [4, 0, 1], [5, 0, 1], [6, 0, 5]], O: [[0, 1, 3], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 1], [3, 4, 1], [4, 0, 1], [4, 4, 1], [5, 0, 1], [5, 4, 1], [6, 1, 3]], R: [[0, 0, 4], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 4], [4, 0, 1], [4, 2, 1], [5, 0, 1], [5, 3, 1], [6, 0, 1], [6, 4, 1]], N: [[0, 0, 1], [0, 4, 1], [1, 0, 2], [1, 4, 1], [2, 0, 1], [2, 2, 1], [2, 4, 1], [3, 0, 1], [3, 3, 2], [4, 0, 1], [4, 4, 1], [5, 0, 1], [5, 4, 1], [6, 0, 1], [6, 4, 1]], I: [[0, 1, 3], [1, 2, 1], [2, 2, 1], [3, 2, 1], [4, 2, 1], [5, 2, 1], [6, 1, 3]], G: [[0, 1, 4], [1, 0, 1], [2, 0, 1], [3, 0, 1], [3, 3, 2], [4, 0, 1], [4, 4, 1], [5, 0, 1], [5, 4, 1], [6, 1, 4]], H: [[0, 0, 1], [0, 4, 1], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 5], [4, 0, 1], [4, 4, 1], [5, 0, 1], [5, 4, 1], [6, 0, 1], [6, 4, 1]], T: [[0, 0, 5], [1, 2, 1], [2, 2, 1], [3, 2, 1], [4, 2, 1], [5, 2, 1], [6, 2, 1]] };
+  const townWord = (word, split = 9) => [...word].flatMap((ch, k) => { const L = TOWN_DOTS[ch], used = new Set(), out = []; L.forEach(([r, c, n], i) => { if (used.has(i)) return; let e = r + 1; for (let j; e !== split && (j = L.findIndex((q, m) => !used.has(m) && q[0] === e && q[1] === c && q[2] === n)) >= 0; e++) used.add(j); out.push([k * 6 + c, r, n, e - r]); }); return out; });
   // a car that's driven into the water: a runabout. cop: Escape Artist's police boat, with a light bar on an arch, whose two lamps are shapes of their own (they take turns)
   function townRunabout(cop = false) { const LAMPS = []; const P = [], N = [], K = [], c = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(q => Math.pow(q / 255, 2.2)); };
       const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
@@ -74080,8 +74102,10 @@ float anNoise(vec2 p) {
         const hull = [P.splice(0), N.splice(0), K.splice(0)]; for (const [x0, x1, col] of [[-0.48, -0.04, "#ff2a2a"], [0.04, 0.48, "#2a5bff"]]) { box(x0, x1, 2.08, 2.24, -1.04, -0.84, col); LAMPS.push({ positions: new Float32Array(P.splice(0)), normals: new Float32Array(N.splice(0)), colors: new Float32Array(K.splice(0)), color: [1, 1, 1], unlit: true, doubleSide: true }); } P.push(...hull[0]); N.push(...hull[1]); K.push(...hull[2]); }
       return [{ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], roughness: 0.55, doubleSide: true }, ...LAMPS]; }
   function townHeliParts(stripe = "#c8322b") {
-    const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); }, gold = stripe === "#e2ad1c", COL = lin(stripe), BODY = gold ? COL : lin("#f3f3ee");
-    const PIN = lin(gold ? "#8a5f10" : "#22324a"), INK = lin(gold ? "#8a5f10" : "#f6f4ec"), DARK = lin("#2a2c30"), RUBBER = lin("#17181a"), SEAM = lin(gold ? "#a87a14" : "#9ea3a6"), STEEL = lin("#b9bcc0"), PIPE = lin("#6f6a66"), GLASS = lin("#22384a"), SEAT = lin("#3b3f46"), PAD = lin(gold ? "#8a5f10" : "#a3352e"), YEL = lin("#f2c230"), RED = lin("#d8261c"), GRN = lin("#1fae4d"), LAMP = lin("#fff6d8"), SCREEN = lin("#3fb7c9");
+    const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); }, gold = stripe === "#e2ad1c";
+    // (COL: the belly and the tail; BODY: the cabin; NOSE: the front of it and the tailplane)
+    const COL = lin(gold ? stripe : "#f5bd0c"), BODY = gold ? COL : lin("#c81a1f"), NOSE = gold ? COL : lin("#f5f4ee");
+    const PIN = lin(gold ? "#8a5f10" : "#f5f4ee"), INK = lin(gold ? "#8a5f10" : "#c81a1f"), DARK = lin("#2a2c30"), RUBBER = lin("#17181a"), SEAM = lin(gold ? "#a87a14" : "#9ea3a6"), STEEL = lin("#b9bcc0"), PIPE = lin("#6f6a66"), GLASS = lin("#22384a"), SEAT = lin("#3b3f46"), PAD = lin(gold ? "#8a5f10" : "#a3352e"), YEL = lin("#f2c230"), RED = lin("#d8261c"), GRN = lin("#1fae4d"), LAMP = lin("#fff6d8"), SCREEN = lin("#3fb7c9");
     const unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, sub = (a, b) => a.map((v, i) => v - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
     const mesh = () => { const P = [], N = [], C = [];
       // (n: the corners' own directions, for a smooth surface, and which way round it goes. Without them it's flat)
@@ -74111,7 +74135,7 @@ float anNoise(vec2 p) {
     const pane = (i, j) => wind(i) && j >= 3 || (front(i) || back(i)) && (j === 3 || j === 4) || chin(i) && j === 1 || eye(i) && j === 6;
     const b = mesh(), g = mesh();
     for (let i = 0; i + 1 < Z.length; i++) for (let j = 0; j < 8; j++) for (const s of [1, -1]) { const L = [at(i, j, s), at(i, j + 1, s), at(i + 1, j + 1, s), at(i + 1, j, s)], [A, B, D, E] = s > 0 ? L : [L[1], L[0], L[3], L[2]], n = [A[1], B[1], D[1], E[1]];
-      if (pane(i, j)) g.quad(A[0], B[0], D[0], E[0], GLASS, n); else b.quad(A[0], B[0], D[0], E[0], j < 2 || Z[i] <= -2.25 ? Z[i] === -4.18 ? INK : COL : BODY, n); }
+      if (pane(i, j)) g.quad(A[0], B[0], D[0], E[0], GLASS, n); else b.quad(A[0], B[0], D[0], E[0], Z[i] > 1.17 ? NOSE : j < 2 || Z[i] <= -2.25 || Z[i] > 1 ? Z[i] === -4.18 ? INK : COL : BODY, n); }
 
     // ---- lines on the skin: a strip `w` wide along points [z, q], a few millimetres out from it, cut wherever the skin is, so it lies flat on every piece
     const grid = (i, t) => { const A = round(Z[i]), B = round(Z[i + 1]); return A.map((v, k) => v + (B[k] - v) * t); }, piece = z => { let i = 0; while (i < Z.length - 2 && Z[i + 1] >= z) i++; return i; };
@@ -74125,9 +74149,9 @@ float anNoise(vec2 p) {
     const loop = (z0, z1, q0, q1) => [[z0, q0], [z0, q1], [z1, q1], [z1, q0], [z0, q0]];
     // the paint's edge, the seals round the windows, the doors, and their handles
     strip(Z.filter(z => z <= 2.14 && z >= -1.87).map(z => [z, paint(z)]), 0.05, PIN, 0.007);
-    strip(loop(0.98, 0.18, SILL, HEAD), 0.034, RUBBER); strip(loop(0.06, -0.76, SILL, HEAD), 0.034, RUBBER); strip(loop(1.94, 1.42, -0.67, -0.34), 0.026, RUBBER, 0.012); strip([[1.08, SILL], [1.08, 0.999]], 0.05, BODY, 0.012); strip([1.94, 1.7, 1.42, 1.16, 1.08].map(z => [z, foot(z)]), 0.03, RUBBER, 0.011); strip([[1.94, foot(1.94)], [1.94, 0.999]], 0.03, RUBBER, 0.011);
+    strip(loop(0.98, 0.18, SILL, HEAD), 0.034, RUBBER); strip(loop(0.06, -0.76, SILL, HEAD), 0.034, RUBBER); strip(loop(1.94, 1.42, -0.67, -0.34), 0.026, RUBBER, 0.012); strip([[1.08, SILL], [1.08, 0.999]], 0.05, COL, 0.012); strip([1.94, 1.7, 1.42, 1.16, 1.08].map(z => [z, foot(z)]), 0.03, RUBBER, 0.011); strip([[1.94, foot(1.94)], [1.94, 0.999]], 0.03, RUBBER, 0.011);
     strip(loop(1.03, 0.12, -0.46, 0.62), 0.012, SEAM, 0.004); strip(loop(0.12, -0.83, -0.46, 0.62).slice(1), 0.012, SEAM, 0.004); for (const z of [0.3, -0.64]) strip([[z + 0.08, -0.15], [z - 0.08, -0.15]], 0.03, DARK, 0.016);
-    for (const s of [1, -1]) { const L = [1.94, 1.7, 1.42, 1.16, 1.08].map(z => skin(z, 1)[0]); if (s > 0) for (let i = 0; i + 1 < L.length; i++) b.quad([0.024, L[i][1] + 0.012, L[i][2]], [-0.024, L[i][1] + 0.012, L[i][2]], [-0.024, L[i + 1][1] + 0.012, L[i + 1][2]], [0.024, L[i + 1][1] + 0.012, L[i + 1][2]], BODY); }  // (the bar down the middle of the windscreen)
+    for (const s of [1, -1]) { const L = [1.94, 1.7, 1.42, 1.16, 1.08].map(z => skin(z, 1)[0]); if (s > 0) for (let i = 0; i + 1 < L.length; i++) b.quad([0.024, L[i][1] + 0.012, L[i][2]], [-0.024, L[i][1] + 0.012, L[i][2]], [-0.024, L[i + 1][1] + 0.012, L[i + 1][2]], [0.024, L[i + 1][1] + 0.012, L[i + 1][2]], NOSE); }  // (the bar down the middle of the windscreen)
 
     // ---- inside: the floor, two seats and a bench, the panel with its screens, a stick and pedals each, and the wall behind
     { const wide = (z, y) => { const [w, lo, mid, hi, n] = cut(z); return w * (1 - (Math.abs(y - mid) / (y < mid ? mid - lo : hi - mid)) ** n) ** (1 / n) - 0.035; }, F = [-0.86, -0.4, 0.1, 0.6, 1.1, 1.5].map(z => [wide(z, 0.63), 0.64, z]), W = [0.64, 0.85, 1.2, 1.55, 1.8].map(y => [wide(-0.88, y), y, -0.87]);  // (as wide as the skin is there)
@@ -74139,7 +74163,7 @@ float anNoise(vec2 p) {
     // ---- on top: the engine's housing with an intake and a grille each side, two exhausts, the mast and its plate
     { const H = [[0.86, 0.06, 1.98, 0.02], [0.72, 0.2, 1.99, 0.12], [0.45, 0.29, 2.01, 0.21], [0.05, 0.33, 2.02, 0.25], [-0.5, 0.33, 2.01, 0.24], [-1.05, 0.29, 1.96, 0.21], [-1.5, 0.2, 1.9, 0.15], [-1.85, 0.07, 1.86, 0.06]], n = 8, R = H.map(([z, w, y, h]) => Array.from({ length: n + 1 }, (_, j) => { const a = -0.35 + j / n * (Math.PI + 0.7), c = Math.cos(a), s = Math.sin(a), k = [Math.sign(c) * Math.abs(c) ** 0.8, Math.sign(s) * Math.abs(s) ** 0.8]; return [[w * k[0], y + h * k[1], z], unit([c / w, s / h, 0])]; }));
       R.forEach((r, i) => { const A = H[Math.max(0, i - 1)], B = H[Math.min(H.length - 1, i + 1)], sl = (A[2] + A[3] - B[2] - B[3]) / (A[0] - B[0]); r.forEach(q => { q[1] = unit([q[1][0], q[1][1], -sl * Math.max(0, q[1][1])]); }); });
-      for (let i = 0; i + 1 < R.length; i++) for (let j = 0; j < n; j++) { const [A, B, D, E] = [R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j]]; b.quad(A[0], B[0], D[0], E[0], COL, [A[1], B[1], D[1], E[1]]); } }
+      for (let i = 0; i + 1 < R.length; i++) for (let j = 0; j < n; j++) { const [A, B, D, E] = [R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j]]; b.quad(A[0], B[0], D[0], E[0], BODY, [A[1], B[1], D[1], E[1]]); } }
     for (const s of [1, -1]) { const oval = (x, y, z, n, rx, ry, col) => { const u = unit(cross([0, 1, 0], n)), v = cross(n, u), P = k => [0, 1, 2].map(q => [x, y, z][q] + u[q] * Math.cos(k * 0.7854) * rx + v[q] * Math.sin(k * 0.7854) * ry); for (let k = 0; k < 8; k++) b.tri([x, y, z], P(k), P(k + 1), col); };
       oval(s * 0.262, 2.13, 0.62, unit([s * 0.82, 0.32, 0.48]), 0.1, 0.075, SEAM); oval(s * 0.27, 2.133, 0.626, unit([s * 0.82, 0.32, 0.48]), 0.082, 0.058, RUBBER);
       for (let k = 0; k < 4; k++) { const z = -0.14 - k * 0.12; b.quad([s * 0.349, 2.05, z], [s * 0.349, 2.05, z - 0.07], [s * 0.325, 2.16, z - 0.07], [s * 0.325, 2.16, z], RUBBER); }
@@ -74153,15 +74177,19 @@ float anNoise(vec2 p) {
 
     // ---- the tail: the tailplane with its end plates, the fin above and below, the box the tail rotor turns on, and a bent bar under it
     { const w = (x0, x1, y, t, z0, z1, z2, z3, col) => { const p = (x, up, z) => [x, y + up * t / 2, z]; b.quad(p(x0, 1, z0), p(x0, 1, z1), p(x1, 1, z3), p(x1, 1, z2), col); b.quad(p(x0, -1, z1), p(x0, -1, z0), p(x1, -1, z2), p(x1, -1, z3), col); b.quad(p(x0, -1, z0), p(x0, 1, z0), p(x1, 1, z2), p(x1, -1, z2), col); b.quad(p(x0, 1, z1), p(x0, -1, z1), p(x1, -1, z3), p(x1, 1, z3), col); };
-      for (const s of [1, -1]) { w(s * 0.1, s * 0.96, 1.66, 0.045, -4.42, -4.82, -4.5, -4.82, BODY); b.plate([[-4.36, 1.62], [-4.56, 1.98], [-4.92, 1.98], [-4.92, 1.42], [-4.72, 1.42]], s * 0.985, 0.035, COL); b.plate([[-4.545, 1.953], [-4.56, 1.98 + 0.014], [-4.934, 1.98 + 0.014], [-4.934, 1.86], [-4.6, 1.86]], s * 0.985, 0.05, BODY); b.box(s * 1.03 - 0.03, s * 1.03 + 0.03, 1.63, 1.69, -4.62, -4.5, s > 0 ? RED : GRN); } }
+      for (const s of [1, -1]) { w(s * 0.1, s * 0.96, 1.66, 0.045, -4.42, -4.82, -4.5, -4.82, NOSE); b.plate([[-4.36, 1.62], [-4.56, 1.98], [-4.92, 1.98], [-4.92, 1.42], [-4.72, 1.42]], s * 0.985, 0.035, COL); b.plate([[-4.545, 1.953], [-4.56, 1.98 + 0.014], [-4.934, 1.98 + 0.014], [-4.934, 1.86], [-4.6, 1.86]], s * 0.985, 0.05, BODY); b.box(s * 1.03 - 0.03, s * 1.03 + 0.03, 1.63, 1.69, -4.62, -4.5, s > 0 ? RED : GRN); } }
     b.plate([[-4.86, 1.78], [-5.42, 2.66], [-5.74, 2.66], [-5.56, 1.76]], 0, 0.05, COL); b.plate([[-5.31, 2.46], [-5.448, 2.675], [-5.756, 2.675], [-5.713, 2.46]], 0, 0.066, BODY); b.plate([[-5.04, 1.6], [-5.42, 1.06], [-5.62, 1.06], [-5.5, 1.62]], 0, 0.045, COL);
     b.bar([[0, 1.1, -5.44], [0, 0.94, -5.6], [0, 0.98, -5.86]], 0.018, DARK, 5); b.box(-0.03, 0.03, 2.675, 2.735, -5.64, -5.52, RED); b.box(-0.03, 0.03, 1.68, 1.74, -5.67, -5.61, LAMP);
     b.bar([[0.08, TOWN_HELI_TAIL[1], TOWN_HELI_TAIL[2]], [TOWN_HELI_TAIL[0] - 0.02, TOWN_HELI_TAIL[1], TOWN_HELI_TAIL[2]]], [0.075, 0.05], STEEL, 8);
     b.bar([[0, 1.79, -3.1], [0, 1.95, -3.16]], [0.012, 0.006], DARK, 4); b.box(-0.03, 0.03, 0.55, 0.6, 1.6, 1.78, DARK); b.bar([[0, 0.66, 1.94], [0, 0.6, 2.06]], 0.075, STEEL, 9, LAMP); b.bar([[0.2, 0.86, 2.14], [0.2, 0.86, 2.42]], 0.011, STEEL, 5);  // (the aerials, the landing light under the nose, and the little tube that tells its speed)
-    // EXPLORE along the boom, both sides
-    { const F = { E: [[0, 0, 5], [1, 0, 1], [2, 0, 1], [3, 0, 4], [4, 0, 1], [5, 0, 1], [6, 0, 5]], X: [[0, 0, 1], [0, 4, 1], [1, 0, 1], [1, 4, 1], [2, 1, 1], [2, 3, 1], [3, 2, 1], [4, 1, 1], [4, 3, 1], [5, 0, 1], [5, 4, 1], [6, 0, 1], [6, 4, 1]], P: [[0, 0, 4], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 4], [4, 0, 1], [5, 0, 1], [6, 0, 1]], L: [[0, 0, 1], [1, 0, 1], [2, 0, 1], [3, 0, 1], [4, 0, 1], [5, 0, 1], [6, 0, 5]], O: [[0, 1, 3], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 1], [3, 4, 1], [4, 0, 1], [4, 4, 1], [5, 0, 1], [5, 4, 1], [6, 1, 3]], R: [[0, 0, 4], [1, 0, 1], [1, 4, 1], [2, 0, 1], [2, 4, 1], [3, 0, 4], [4, 0, 1], [4, 2, 1], [5, 0, 1], [5, 3, 1], [6, 0, 1], [6, 4, 1]] }, px = 0.032, word = "EXPLORE", W = word.length * 6 * px - px;
+    // SURF RESCUE along the boom, both sides, and RESCUE under the back windows (the golden one says EXPLORE)
+    { const F = TOWN_DOTS, px = gold ? 0.032 : 0.026, word = gold ? "EXPLORE" : "SURF RESCUE", W = word.length * 6 * px - px, MID = gold ? -3.28 : -3.2;
       // (down the side of the boom: each row a little further round it)
-      for (const s of [1, -1]) [...word].forEach((ch, k) => { for (const [r, c, n] of F[ch]) { const z = u => { const d = -W / 2 + (k * 6 + u) * px; return -3.28 - s * d; }, p = (u, row) => { const zz = z(u), [w, lo, mid, hi] = cut(zz), y = mid + (3.5 - row) * px, x = w * Math.sqrt(Math.max(0, 1 - ((y - mid) / ((hi - lo) / 2)) ** 2)) + 0.012; return [s * x, y, zz]; }; b.quad(p(c, r + 1), p(c + n, r + 1), p(c + n, r), p(c, r), INK); } }); }
+      for (const s of [1, -1]) [...word].forEach((ch, k) => { for (const [r, c, n] of F[ch]) { const z = u => { const d = -W / 2 + (k * 6 + u) * px; return MID - s * d; }, p = (u, row) => { const zz = z(u), [w, lo, mid, hi] = cut(zz), y = mid + (3.5 - row) * px, x = w * Math.sqrt(Math.max(0, 1 - ((y - mid) / ((hi - lo) / 2)) ** 2)) + 0.012; return [s * x, y, zz]; }; b.quad(p(c, r + 1), p(c + n, r + 1), p(c + n, r), p(c, r), INK); } });
+      // (on the cabin it lies on the skin, cut where the skin is: each row by how far round it is at that height)
+      if (!gold) { const k = 0.034, w = "RESCUE", L = w.length * 6 * k - k, q = y => { const [, lo, mid] = cut(-0.6); return -(((mid - y) / (mid - lo)) ** (2.7 / 2)); }; for (const s of [1, -1]) [...w].forEach((ch, m) => { for (const [r, c, n] of F[ch]) { const z = u => 0.14 - s * (-L / 2 + (m * 6 + u) * k), y = 0.89 + (3 - r) * k; strip([[z(c), Math.asin(q(y)) / Math.PI * 2], [z(c + n), Math.asin(q(y)) / Math.PI * 2]], k, NOSE, 0.01, [s]); } }); } }
+    // a winch over the back door on the right, its hook hanging, and a lamp for searching under the nose on the left
+    if (!gold) { b.bar([[-0.5, 1.97, -0.32], [-0.78, 2.04, -0.32], [-0.99, 2.03, -0.32]], 0.035, STEEL, 6); b.bar([[-0.99, 2.01, -0.16], [-0.99, 2.01, -0.48]], 0.075, DARK, 8, STEEL); b.bar([[-1.055, 2.0, -0.32], [-1.055, 1.74, -0.32]], 0.008, STEEL, 4, null); b.box(-1.075, -1.035, 1.66, 1.74, -0.335, -0.305, YEL); b.bar([[0.46, 0.5, 1.02], [0.46, 0.33, 1.06]], 0.03, DARK, 5); b.bar([[0.46, 0.3, 0.98], [0.46, 0.29, 1.2]], [0.075, 0.095], DARK, 8, LAMP); }
 
     // ---- the rotor: four blades, drooping a little, on a hub with a grip each. About the top of the mast
     const r = mesh(); b.bar([[0, 2.38, 0.1], [0, 2.5, 0.1]], 0.13, STEEL, 10); b.bar([[0, 2.5, 0.1], [0, 2.55, 0.1]], [0.1, 0.05], DARK, 8);  // (the hub itself stays with the body, as the blades go when it's the blur)
@@ -74171,11 +74199,39 @@ float anNoise(vec2 p) {
     const d = mesh(), ring = (c, r0, r1, n, col, side) => { for (let i = 0; i < n; i++) { const p = (k, q) => { const a = k / n * Math.PI * 2; return side ? [c[0], c[1] + Math.cos(a) * q, c[2] + Math.sin(a) * q] : [c[0] + Math.cos(a) * q, c[1], c[2] + Math.sin(a) * q]; }; if (r0) d.quad(p(i, r0), p(i, r1), p(i + 1, r1), p(i + 1, r0), col); else d.tri(c, p(i, r1), p(i + 1, r1), col); } };
     ring([0, 0, 0], 0, 3.88, 28, STEEL); ring([0, 0, 0], 3.88, 4.1, 28, YEL); ring([0, 0, 0], 4.1, 4.3, 28, STEEL); { const c = [TOWN_HELI_TAIL[0], TOWN_HELI_TAIL[1] - 2.45, TOWN_HELI_TAIL[2] - 0.1]; ring(c, 0, 0.5, 14, STEEL, 1); ring(c, 0.5, 0.6, 14, RED, 1); }
     // the tail rotor, about its shaft (along x): two blades with red tips
-    const t = mesh(); t.bar([[-0.03, 0, 0], [0.05, 0, 0]], [0.05, 0.035], STEEL, 8); for (const s of [1, -1]) { const y = (a, b) => s > 0 ? [a, b] : [-b, -a]; t.box(-0.008, 0.012, ...y(0.04, 0.5), -0.05, 0.055, DARK); t.box(-0.0085, 0.0125, ...y(0.5, 0.6), -0.05, 0.055, RED); }
+    const t = mesh(); t.bar([[-0.03, 0, 0], [0.05, 0, 0]], [0.05, 0.035], STEEL, 8); for (const s of [1, -1]) { const y = (a, b) => s > 0 ? [a, b] : [-b, -a]; for (const [a, c, col] of gold ? [[0.04, 0.5, DARK], [0.5, 0.6, RED]] : [[0.04, 0.2, NOSE], [0.2, 0.3, RED], [0.3, 0.4, NOSE], [0.4, 0.5, RED], [0.5, 0.6, NOSE]]) t.box(...(col === RED ? [-0.0085, 0.0125] : [-0.008, 0.012]), ...y(a, c), -0.05, 0.055, col); }
     return [b.part({}), r.part({}), d.part({ opacity: 0.2, unlit: true }), g.part({ opacity: 0.42, roughness: 0.12 }), t.part({})];
   }
   // (a town's bus: Inverloch's is a V/Line coach, on this screen and on everyone else's)
   const townBusParts = T => T.cfg?.place === "inv" ? townPlaneParts(undefined, "coach") : townPlaneParts("#2f7fc4", "bus");
+  // The drone (Ash, 29 December 2026: "Improve the drone"; it was eleven boxes, and its four rotors went round the body, not round their own motors): a quadcopter 0.9 m across, facing +Z with its feet on
+  // y = 0. Made up, after no make or model. Three parts: the body; the blades, for when they're still; and the blur they make. The motors are at the corners of a square, so a quarter turn of the blur about
+  // the middle puts each disc where the next one was, the other way round: that's its shimmer, and nothing has to turn about its own motor
+  function townDroneParts(mesh, lin, trim) { const b = mesh(), r = mesh(), d = mesh(), C = 0.44, TOP = lin("#e6e9ec"), SIDE = lin("#b4bbc2"), DARK = lin("#24272c"), MID = lin("#3b4047"), CAP = lin("#8d969f"), LENS = lin("#0c1626"), RIM = lin("#69727d"), TRIM = lin(trim);
+    // (an upright drum, open underneath)
+    const drum = (x, z, y0, y1, r0, r1, n, col, top = col) => { for (let i = 0; i < n; i++) { const p = (k, q, y) => [x + Math.sin(k / n * Math.PI * 2) * q, y, z + Math.cos(k / n * Math.PI * 2) * q]; b.quad(p(i, r0, y0), p(i + 1, r0, y0), p(i + 1, r1, y1), p(i, r1, y1), col); b.tri([x, y1, z], p(i, r1, y1), p(i + 1, r1, y1), top); } };
+    // the body, rounded off at the nose and the tail, with a stripe down its back, a dark belly, and three little lights at the tail that say how full the battery is
+    const S = [[-0.3, 0.07, 0.2, 0.265], [-0.2, 0.112, 0.17, 0.315], [0.04, 0.125, 0.16, 0.335], [0.2, 0.108, 0.17, 0.315], [0.3, 0.062, 0.2, 0.27]]; S.slice(1).forEach((q, i) => b.hull(S[i], q, SIDE, TOP, i === 0 || i === 3));
+    for (const [z0, y0, z1, y1] of [[-0.2, 0.327, 0.04, 0.347], [0.04, 0.347, 0.2, 0.327]]) b.hull([z0, 0.024, y0 - 0.03, y0], [z1, 0.024, y1 - 0.03, y1], TRIM); b.box(-0.08, 0.08, 0.14, 0.18, -0.2, 0.17, DARK); for (const x of [-0.034, 0, 0.034]) b.box(x - 0.01, x + 0.01, 0.226, 0.24, -0.312, -0.29, lin("#57d36c"));
+    // its two eyes, and the camera hung under the nose
+    for (const x of [-0.032, 0.032]) b.box(x - 0.014, x + 0.014, 0.226, 0.246, 0.29, 0.31, LENS); b.box(-0.056, 0.056, 0.135, 0.165, 0.18, 0.24, MID); for (const x of [-0.05, 0.05]) b.box(x - 0.007, x + 0.007, 0.075, 0.15, 0.205, 0.235, MID); b.box(-0.036, 0.036, 0.06, 0.13, 0.19, 0.27, DARK);
+    for (let i = 0; i < 10; i++) { const p = (k, q, z) => [Math.sin(k / 5 * Math.PI) * q, 0.095 + Math.cos(k / 5 * Math.PI) * q, z]; b.quad(p(i, 0.03, 0.27), p(i + 1, 0.03, 0.27), p(i + 1, 0.028, 0.296), p(i, 0.028, 0.296), RIM); b.quad(p(i, 0.028, 0.296), p(i + 1, 0.028, 0.296), p(i + 1, 0.02, 0.296), p(i, 0.02, 0.296), RIM); b.tri([0, 0.095, 0.29], p(i, 0.02, 0.296), p(i + 1, 0.02, 0.296), LENS); }
+    // four arms, each with its motor, a leg, and a light under it: white in front, red behind
+    [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sz], n) => { const x = sx * C, z = sz * C; b.hull([sz * 0.12, 0.04, 0.2, 0.255, sx * 0.085], [z, 0.022, 0.215, 0.25, x], MID, DARK); drum(x, z, 0.19, 0.3, 0.048, 0.044, 10, DARK, CAP); drum(x, z, 0.3, 0.328, 0.017, 0.012, 8, CAP);
+      b.hull([z - 0.013, 0.013, 0, 0.2, x], [z + 0.013, 0.013, 0, 0.2, x], MID); drum(x, z, 0, 0.028, 0.026, 0.02, 8, DARK); b.box(x - 0.022, x + 0.022, 0.196, 0.216, z + sz * 0.052 - 0.01, z + sz * 0.052 + 0.01, sz > 0 ? lin("#fffbe6") : lin("#ff3a2c"));
+      // two blades, tapered and a little twisted, with a bright tip, each pair stopped its own way round
+      const a0 = [0.5, 2.1, 2.7, 1][n]; for (const t of [0, Math.PI]) { const c = Math.cos(a0 + t), s = Math.sin(a0 + t), P = (u, v, y) => [x + c * u - s * v, 0.318 + y, z + s * u + c * v]; for (const [u0, w0, u1, w1, col] of [[0.012, 0.012, 0.08, 0.024, DARK], [0.08, 0.024, 0.18, 0.017, DARK], [0.18, 0.017, 0.216, 0.008, TRIM]]) r.quad(P(u0, -w0, 0), P(u1, -w1, 0), P(u1, w1, 0.008), P(u0, w0, 0.008), col); }
+      // the blur: a disc, the ring the tips draw, and two darker wedges that show it's going
+      for (let i = 0; i < 20; i++) { const p = (k, q, y = 0.32) => [x + Math.sin(k / 10 * Math.PI) * q, y, z + Math.cos(k / 10 * Math.PI) * q]; d.tri([x, 0.32, z], p(i, 0.186), p(i + 1, 0.186), CAP); d.quad(p(i, 0.186), p(i, 0.216), p(i + 1, 0.216), p(i + 1, 0.186), TRIM); if (i % 10 < 3) d.tri([x, 0.332, z], p(i, 0.186, 0.332), p(i + 1, 0.186, 0.332), DARK); } });
+    return [b.part({ roughness: 0.5 }), r.part({ roughness: 0.6 }), d.part({ opacity: 0.24, unlit: true })]; }
+  // its remote, drawn twice the size so you can find it in the grass: two grips, a stick on each with a cap, a row of buttons, two aerials, and a screen stood up at the back with the drone's own view on it. On y = 0
+  function townRemoteParts(mesh, lin) { const b = mesh(), K = lin("#2a2e34"), K2 = lin("#444b54"), G = lin("#8b929b"), RD = lin("#e2462b"), GR = lin("#57d36c");
+    b.hull([-0.07, 0.085, 0, 0.034], [0.05, 0.1, 0, 0.044], K, K2); for (const s of [-1, 1]) { b.hull([-0.1, 0.02, 0.002, 0.03, s * 0.088], [0.03, 0.028, 0, 0.048, s * 0.1], K, K2); b.box(s * 0.052 - 0.021, s * 0.052 + 0.021, 0.036, 0.047, -0.014, 0.028, K); b.box(s * 0.052 - 0.005, s * 0.052 + 0.005, 0.04, 0.066, 0.002, 0.012, G); b.box(s * 0.052 - 0.011, s * 0.052 + 0.011, 0.066, 0.073, -0.004, 0.018, G); b.box(s * 0.076 - 0.004, s * 0.076 + 0.004, 0.04, 0.125, 0.052, 0.058, K2); }
+    for (const [x, c] of [[-0.016, GR], [0, G], [0.016, RD]]) b.box(x - 0.005, x + 0.005, 0.03, 0.046, -0.03, -0.02, c);
+    // the screen, leaning back: its case, then a sky, some sea and some grass
+    const at = (u, h, o) => [u, 0.046 + h * 0.92 - o * 0.39, 0.056 + h * 0.39 + o * 0.92], slab = (u0, u1, h0, h1, o, c) => b.quad(at(u0, h0, o), at(u1, h0, o), at(u1, h1, o), at(u0, h1, o), c); slab(-0.066, 0.066, 0, 0.084, 0.006, K); slab(-0.066, 0.066, 0, 0.084, -0.004, K); for (const [u0, h0, u1, h1] of [[-0.066, 0, -0.066, 0.084], [0.066, 0, 0.066, 0.084], [-0.066, 0.084, 0.066, 0.084], [-0.066, 0, 0.066, 0]]) b.quad(at(u0, h0, 0.006), at(u1, h1, 0.006), at(u1, h1, -0.004), at(u0, h0, -0.004), K);
+    slab(-0.06, 0.06, 0.044, 0.078, -0.009, lin("#8fc4ea")); slab(-0.06, 0.06, 0.032, 0.044, -0.009, lin("#2f86a8")); slab(-0.06, 0.06, 0.006, 0.032, -0.009, lin("#6fa04a"));
+    for (let i = 0; i < b.P.length; i++) b.P[i] *= 2; return [b.part({ roughness: 0.5 })]; }
   function townPlaneParts(stripe = "#1f6fb2", car = false, look = null, stride = false) {  // (stride: a person's legs as parts of their own, after the arms, each hanging from its hip)
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
     const WHITE = lin("#f3f3ee"), BLUE = lin(stripe), GLASS = lin("#1c2a36"), DARK = lin("#2a2c30"), TYRE = lin("#17181a"), GREY = lin("#b9bcc0");
@@ -74286,22 +74342,8 @@ float anNoise(vec2 p) {
       const big = q => { for (let i = 0; i < q.positions.length; i++) q.positions[i] *= 1.5; return q; };
       return [big(b.part({ roughness: 0.9 })), big(wing(1)), big(wing(-1))];
     }
-    if (car === "drone") {  // a little quadcopter about 0.7 m across: a dark body, four arms out to the corners, a camera under the front, and
-      // (a part of its own, so they spin) four rotors. Skids on y = 0, facing +Z
-      const BODY = lin("#2b2e33"), ARM = lin("#1b1d20"), LIT = lin(stripe === "gold" ? "#e8b923" : "#e2462b"), CAM = lin("#101114"), ROT = lin("#9aa3ad");
-      b.box(-0.12, 0.12, 0.1, 0.2, -0.16, 0.16, BODY); b.box(-0.08, 0.08, 0.2, 0.24, -0.1, 0.1, LIT); b.box(-0.04, 0.04, 0.05, 0.11, 0.1, 0.17, CAM);
-      for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { b.hull([sz * 0.12, 0.018, 0.13, 0.17, sx * 0.1], [sz * 0.28, 0.018, 0.13, 0.17, sx * 0.28], ARM); b.box(sx * 0.28 - 0.03, sx * 0.28 + 0.03, 0.13, 0.22, sz * 0.28 - 0.03, sz * 0.28 + 0.03, ARM); }
-      for (const sx of [-0.1, 0.1]) b.box(sx - 0.01, sx + 0.01, 0, 0.1, -0.1, 0.1, ARM);  // the legs
-      const r = mesh(); for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { r.box(sx * 0.28 - 0.14, sx * 0.28 + 0.14, 0.225, 0.235, sz * 0.28 - 0.015, sz * 0.28 + 0.015, ROT); r.box(sx * 0.28 - 0.015, sx * 0.28 + 0.015, 0.225, 0.235, sz * 0.28 - 0.14, sz * 0.28 + 0.14, ROT); }
-      const big = q => { for (let i = 0; i < q.positions.length; i++) q.positions[i] *= 1.6; return q; };
-      return [big(b.part({ roughness: 0.6 })), big(r.part({ roughness: 0.6 }))];
-    }
-    if (car === "remote") {  // the drone's remote: a black controller with two sticks and an aerial, about 0.2 m wide, drawn twice the size. On y = 0
-      const K = lin("#17181b"), G = lin("#5a5f66"), RD = lin("#e2462b");
-      b.box(-0.1, 0.1, 0, 0.035, -0.06, 0.06, K); for (const sx of [-0.05, 0.05]) b.box(sx - 0.012, sx + 0.012, 0.035, 0.06, -0.012, 0.012, G); b.box(-0.008, 0.008, 0.035, 0.045, 0.02, 0.035, RD);
-      b.box(0.075, 0.085, 0.035, 0.16, -0.05, -0.04, G);
-      for (let i = 0; i < b.P.length; i++) b.P[i] *= 2; return [b.part({ roughness: 0.5 })];
-    }
+    if (car === "drone") return townDroneParts(mesh, lin, stripe === "gold" ? "#e8b923" : "#e2462b");
+    if (car === "remote") return townRemoteParts(mesh, lin);
     if (car === "loft") {  // a backyard pigeon loft: a timber box on legs, about 1.8 m wide, with a wire front of little doorways, a landing board and a sloped roof. Facing +Z
       const WD = lin("#e9e3d2"), TR = lin("#6b4a2b"), RF = lin("#7d8a95"), HOLE = lin("#232323"), WIRE = lin("#9aa0a6");
       for (const sx of [-0.85, 0.85]) for (const sz of [-0.55, 0.55]) b.box(sx - 0.05, sx + 0.05, 0, 0.75, sz - 0.05, sz + 0.05, TR);  // legs
@@ -74509,6 +74551,8 @@ float anNoise(vec2 p) {
     // (more to look at since 27 December 2026. Ash: "The plane needs a little more detail in the model". A spinner and air intakes on its nose, a propeller with yellow tips, a wing with a
     // curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side, a door, covers over the wheels, struts with some
     // thickness, an aerial and a beacon on the fin. Nothing's moved: the wheels, the span and the hub are where they were. Whatever's laid on a surface stands 1.2 cm off it, so nothing flickers)
+    // (and a scenic flights one since 29 December 2026: Ash, "Let's go with a scenic flights plane instead". The golden one and the police's are as they were)
+    const TOUR = stripe === "#1f6fb2", SEA = TOUR ? lin("#0d7ba6") : BLUE, SUN = TOUR ? lin("#f0852a") : BLUE, SAND = lin("#f8cf4c"), WORDS = lin("#0b5c80");
     const RED = lin("#c8322b"), GREEN = lin("#1f9d4d"), LAMP = lin("#fff3c4"), SEAM = lin("#8d9299"), TIPY = lin("#e9b824");
     const S = [[2.62, 0.36, 1.03, 1.52], [2.5, 0.45, 0.95, 1.6], [1.5, 0.58, 0.85, 1.75], [0.85, 0.6, 0.8, 2.0], [-1.0, 0.58, 0.85, 1.98], [-2.8, 0.3, 1.2, 1.75], [-4.4, 0.08, 1.45, 1.7]];
     S.slice(0, -1).forEach((s, i) => b.hull(s, S[i + 1], WHITE, i === 2 ? GLASS : WHITE, i === 0 || i === S.length - 2));  // the slope from the cowl up to the roof is the windscreen
@@ -74530,11 +74574,12 @@ float anNoise(vec2 p) {
       face([gx(1.4), 1.6, 1.4], [gx(0.9), 1.36, 0.9], [gx(0.9), 1.9, 0.9], [gx(1.4), 1.72, 1.4], GLASS, out);  // and the windscreen comes round the corner
       for (const [z0, z1, y0, y1] of [[0.77, 0.79, 0.9, 1.93], [0.02, 0.04, 0.9, 1.93], [0.04, 0.77, 0.9, 0.92]]) face([dx(z1), y0, z1], [dx(z0), y0, z0], [dx(z0), y1, z0], [dx(z1), y1, z1], SEAM, out);  // the door, and its handle
       b.box(Math.min(sx * 0.59, sx * 0.635), Math.max(sx * 0.59, sx * 0.635), 1.245, 1.275, 0.1, 0.2, DARK);
-      b.quad([sx * 0.47, 1.2, 2.45], [sx * 0.6, 1.22, 1.45], [sx * 0.6, 1.36, 1.45], [sx * 0.47, 1.34, 2.45], BLUE); b.quad([sx * 0.6085, 1.0, 1.45], [sx * 0.615, 1.0, -1.0], [sx * 0.615, 1.2, -1.0], [sx * 0.6085, 1.2, 1.45], BLUE);  // the stripe (a full centimetre off the cabin at its widest: it was 4 mm)
-      b.quad([sx * 0.6, 1.02, -1.0], [sx * 0.31, 1.36, -2.8], [sx * 0.31, 1.5, -2.8], [sx * 0.6, 1.2, -1.0], BLUE); b.quad([sx * 0.31, 1.36, -2.8], [sx * 0.09, 1.5, -4.38], [sx * 0.09, 1.6, -4.38], [sx * 0.31, 1.5, -2.8], BLUE);
+      if (!TOUR) {
+        b.quad([sx * 0.47, 1.2, 2.45], [sx * 0.6, 1.22, 1.45], [sx * 0.6, 1.36, 1.45], [sx * 0.47, 1.34, 2.45], BLUE); b.quad([sx * 0.6085, 1.0, 1.45], [sx * 0.615, 1.0, -1.0], [sx * 0.615, 1.2, -1.0], [sx * 0.6085, 1.2, 1.45], BLUE);  // the stripe (a full centimetre off the cabin at its widest: it was 4 mm)
+        b.quad([sx * 0.6, 1.02, -1.0], [sx * 0.31, 1.36, -2.8], [sx * 0.31, 1.5, -2.8], [sx * 0.6, 1.2, -1.0], BLUE); b.quad([sx * 0.31, 1.36, -2.8], [sx * 0.09, 1.5, -4.38], [sx * 0.09, 1.6, -4.38], [sx * 0.31, 1.5, -2.8], BLUE); }
       face([sx * 0.17, 1.27, 2.632], [sx * 0.32, 1.27, 2.632], [sx * 0.32, 1.45, 2.632], [sx * 0.17, 1.45, 2.632], DARK, [0, 0, 1]);  // an air intake each side of the spinner
       // the wing's tip, rounded off, with its light: red on the left (+x), green on the right
-      [[0.965, 0.2, 1.99, 2.072], [0.6, 0.38, 1.99, 2.212], [0.0, 0.41, 1.99, 2.182], [-0.565, 0.33, 1.99, 2.047]].forEach((s, i, L) => { if (i < L.length - 1) { const e = L[i + 1]; b.hull([...s, sx * (4.99 + s[1])], [...e, sx * (4.99 + e[1])], BLUE, BLUE, i === 0 || i === L.length - 2); } });
+      [[0.965, 0.2, 1.99, 2.072], [0.6, 0.38, 1.99, 2.212], [0.0, 0.41, 1.99, 2.182], [-0.565, 0.33, 1.99, 2.047]].forEach((s, i, L) => { if (i < L.length - 1) { const e = L[i + 1]; b.hull([...s, sx * (4.99 + s[1])], [...e, sx * (4.99 + e[1])], SEA, SEA, i === 0 || i === L.length - 2); } });
       b.box(Math.min(sx * 5.73, sx * 5.79), Math.max(sx * 5.73, sx * 5.79), 2.06, 2.14, 0.42, 0.58, sx > 0 ? RED : GREEN);
       // flaps inboard and ailerons outboard: the line they hinge on, and where each starts and stops
       face([sx * 0.62, wingTop(-0.215), -0.215], [sx * 4.97, wingTop(-0.215), -0.215], [sx * 4.97, wingTop(-0.185), -0.185], [sx * 0.62, wingTop(-0.185), -0.185], SEAM, up);
@@ -74543,20 +74588,37 @@ float anNoise(vec2 p) {
       face([sx * 0.052, 1.76, -4.13], [sx * 0.052, 1.76, -4.16], [sx * 0.052, 2.56, -4.16], [sx * 0.052, 2.56, -4.13], SEAM, out);  // and the rudder's
       bar([sx * 0.56, 0.92], [sx * 2.4, 2.02], 0.42, 0.3, 0.04, GREY);  // wing strut
       bar([sx * 0.5, 0.9], [sx * 1.17, 0.46], -0.04, -0.2, 0.05, GREY); b.wheel(sx * 1.2, 0.24, -0.12, 0.24, 0.14);  // main wheels, each under its cover
-      run([[0.34, 0.035, 0.27, 0.37], [0.14, 0.1, 0.17, 0.5], [-0.12, 0.105, 0.15, 0.54], [-0.44, 0.08, 0.2, 0.47], [-0.74, 0.02, 0.31, 0.37]], sx * 1.2, WHITE, BLUE);
+      run([[0.34, 0.035, 0.27, 0.37], [0.14, 0.1, 0.17, 0.5], [-0.12, 0.105, 0.15, 0.54], [-0.44, 0.08, 0.2, 0.47], [-0.74, 0.02, 0.31, 0.37]], sx * 1.2, WHITE, SEA);
     }
     run([[0.95, 5.0, 2.0, 2.06], [0.6, 5.0, 2.0, 2.2], [0.0, 5.0, 2.0, 2.17], [-0.55, 5.0, 2.0, 2.035]], 0, WHITE);  // the wing, over the cabin: flat underneath, curved on top
     run([[-3.45, 1.15, 1.545, 1.575], [-3.85, 1.8, 1.52, 1.6], [-4.1, 1.8, 1.534, 1.586], [-4.35, 1.8, 1.548, 1.572]], 0, WHITE);  // tailplane, swept at the front
-    b.hull([-3.3, 0.04, 1.68, 1.7], [-4.42, 0.04, 1.68, 2.95], WHITE); b.hull([-3.98, 0.05, 2.6, 2.62], [-4.44, 0.05, 2.6, 2.97], BLUE);  // fin, with a blue tip (a centimetre proud of it each side: it was half that)
+    b.hull([-3.3, 0.04, 1.68, 1.7], [-4.42, 0.04, 1.68, 2.95], TOUR ? SEA : WHITE); b.hull([-3.98, 0.05, 2.6, 2.62], [-4.44, 0.05, 2.6, 2.97], SUN);  // fin, with a blue tip (a centimetre proud of it each side: it was half that)
     b.box(-0.03, 0.03, 2.9, 3.04, -4.43, -4.35, RED); b.box(-0.03, 0.03, 1.54, 1.62, -4.46, -4.39, LAMP);  // the beacon on top of it, and the white light at the tail
     b.box(-0.04, 0.04, 0.2, 0.95, 1.95, 2.05, GREY); b.wheel(0, 0.2, 2.0, 0.2, 0.12);  // nose wheel
-    run([[2.36, 0.03, 0.23, 0.31], [2.2, 0.085, 0.15, 0.42], [2.0, 0.09, 0.13, 0.46], [1.74, 0.07, 0.18, 0.4], [1.5, 0.02, 0.27, 0.32]], 0, WHITE, BLUE);
-    for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2; b.tri([0, 1.31, 2.93], [Math.cos(a0) * 0.14, 1.31 + Math.sin(a0) * 0.14, 2.6], [Math.cos(a1) * 0.14, 1.31 + Math.sin(a1) * 0.14, 2.6], BLUE); }  // the spinner
+    run([[2.36, 0.03, 0.23, 0.31], [2.2, 0.085, 0.15, 0.42], [2.0, 0.09, 0.13, 0.46], [1.74, 0.07, 0.18, 0.4], [1.5, 0.02, 0.27, 0.32]], 0, WHITE, SEA);
+    for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2; b.tri([0, 1.31, 2.93], [Math.cos(a0) * 0.14, 1.31 + Math.sin(a0) * 0.14, 2.6], [Math.cos(a1) * 0.14, 1.31 + Math.sin(a1) * 0.14, 2.6], SUN); }  // the spinner
     face([0.13, 1.07, 2.632], [0.27, 1.07, 2.632], [0.27, 1.15, 2.632], [0.13, 1.15, 2.632], LAMP, [0, 0, 1]); b.box(-0.31, -0.23, 0.78, 0.95, 1.82, 1.9, DARK);  // landing light, exhaust
     face([-0.02, 1.7687, 1.4848], [0.02, 1.7687, 1.4848], [0.02, 2.0037, 0.8738], [-0.02, 2.0037, 0.8738], WHITE, [0, 1, 0.4]);  // the post up the middle of the windscreen
     face([-0.459, 1.9868, -1.0415], [0.459, 1.9868, -1.0415], [0.402, 1.928, -1.5015], [-0.402, 1.928, -1.5015], GLASS, [0, 1, 0]);  // the back window, behind the wing
     b.box(-0.012, 0.012, 2.15, 2.4, 0.02, 0.12, WHITE); b.box(-0.008, 0.008, 1.96, 2.42, -0.78, -0.764, DARK);  // aerials
     b.box(3.0, 3.03, 1.9, 2.01, 0.62, 0.7, GREY); b.box(2.995, 3.035, 1.895, 1.935, 0.62, 0.98, GREY);  // the pitot tube under the left wing
+    if (TOUR) {  // the scenic flights paint: the sea along the bottom, rising to the tail, a sunset line over it, and the name on both sides, on top of the wing (read from behind, as you fly it) and under it (read from the ground)
+      const NAME = "SCENIC FLIGHTS", at = (L, z) => { let i = 0; while (i < L.length - 2 && z < L[i + 1][0]) i++; const [a, c] = [L[i], L[i + 1]]; return a[1] + (c[1] - a[1]) * (a[0] - z) / (a[0] - c[0]); }, low = z => at(S.map(q => [q[0], q[2]]), z);
+      const crest = z => at([[2.5, 1.17], [1.5, 1.1], [0, 1.05], [-1, 1.09], [-2, 1.22], [-2.8, 1.33], [-3.6, 1.42], [-4.4, 1.5]], z) + 0.035 * Math.sin(z * 6.6) * Math.min(1, (z + 4.4) / 2);
+      const Z = [2.49, 2.3, 2.1, 1.9, 1.7, 1.5, 1.3, 1.1, 0.85, 0.65, 0.45, 0.25, 0.05, -0.15, -0.35, -0.55, -0.75, -1, -1.2, -1.4, -1.6, -1.8, -2, -2.2, -2.4, -2.6, -2.8, -3.2, -3.6, -4, -4.38];
+      for (const sx of [-1, 1]) { const o = [sx, 0, 0], X = z => sx * (side(z) + 0.013);
+        Z.slice(0, -1).forEach((z, i) => { const w = Z[i + 1], A = crest(z), B = crest(w); for (const [lo, hi, col] of [[null, 0, SEA], [0.018, 0.052, SUN], [0.068, 0.09, SAND]]) face([X(z), lo === null ? low(z) + 0.006 : A + lo, z], [X(w), lo === null ? low(w) + 0.006 : B + lo, w], [X(w), B + hi, w], [X(z), A + hi, z], col, o); });
+        { const k = 0.0265, W = (NAME.length * 6 - 1) * k, y = r => 1.52 + (7 - r) * k; for (const [c, r, n, h] of townWord(NAME)) { const z0 = -2.12 - sx * (c * k - W / 2), z1 = z0 - sx * n * k; face([X(z0), y(r), z0], [X(z1), y(r), z1], [X(z1), y(r + h), z1], [X(z0), y(r + h), z0], WORDS, o); } }
+        // three bands at each end of the wing, the sea outermost
+        for (const [x, w, col] of [[4.36, 0.06, SAND], [4.54, 0.07, SUN], [4.83, 0.15, SEA]]) run([[0.976, w, 1.986, 2.072], [0.6, w, 1.986, 2.224], [0, w, 1.986, 2.194], [-0.576, w, 1.986, 2.059]], sx * x, col);
+        // the sun over the waves, on the fin
+        const f = sx * 0.064, P = (a, q) => [f, 2.13 + Math.sin(a) * q, -4.02 + Math.cos(a) * q], tri = (a, c, e, col) => sx > 0 ? b.tri(a, c, e, col) : b.tri(e, c, a, col); for (let i = 0; i < 14; i++) tri([f, 2.13, -4.02], P((i + 1) / 7 * Math.PI, 0.12), P(i / 7 * Math.PI, 0.12), SAND);
+        for (let i = 0; i < 9; i++) { const a = -0.35 + i / 8 * (Math.PI + 0.7); face(P(a - 0.07, 0.148), P(a + 0.07, 0.148), P(a + 0.05, 0.19), P(a - 0.05, 0.19), SAND, o); }
+        for (const [y, z0] of [[1.92, -3.56], [1.83, -3.48]]) for (let i = 0; i < 8; i++) { const u = q => z0 + (-4.4 - z0) * q / 8, v = q => y + 0.018 * Math.sin(q * 1.7 + y * 9); face([f, v(i) - 0.013, u(i)], [f, v(i + 1) - 0.013, u(i + 1)], [f, v(i + 1) + 0.013, u(i + 1)], [f, v(i) + 0.013, u(i)], WHITE, o); } }
+      S.slice(1, -1).forEach((q, i) => { const e = S[i + 2]; face([-q[1] - 0.012, q[2] - 0.012, q[0]], [q[1] + 0.012, q[2] - 0.012, q[0]], [e[1] + 0.012, e[2] - 0.012, e[0]], [-e[1] - 0.012, e[2] - 0.012, e[0]], SEA, [0, -1, 0]); });  // and its belly
+      const top = z => z > 0 ? 2.182 + 0.05 * z : wingTop(z), K = 0.09, U = 0.092;
+      for (const [w, sx] of [["SCENIC", 1], ["FLIGHTS", -1]]) { const n = w.length * 6 - 1; for (const [c, r, m, h] of townWord(w, 6)) { const x0 = sx * 2.45 + n * K / 2 - c * K, x1 = x0 - m * K, z0 = 0.54 - r * K, z1 = z0 - h * K; face([x0, top(z0), z0], [x1, top(z0), z0], [x1, top(z1), z1], [x0, top(z1), z1], WORDS, [0, 1, 0]); }
+        for (const [c, r, m, h] of townWord(w)) { const x0 = -sx * 2.45 - n * U / 2 + c * U, x1 = x0 + m * U, z0 = 0.23 - r * U, z1 = z0 - h * U; face([x0, 1.988, z0], [x1, 1.988, z0], [x1, 1.988, z1], [x0, 1.988, z1], WORDS, [0, -1, 0]); } } }
     // the propeller: two blades, thinner toward their yellow tips (the spinner over its middle is on the body, so a friend's plane has one too)
     const p = mesh(), K = [[0.03, 0.07, 0.02], [0.5, 0.085, 0.02], [0.82, 0.066, 0.016], [0.95, 0.05, 0.012]];  // (how far out, half its width, half its thickness)
     const LEAN = 1.2, cl = Math.cos(LEAN), sl = Math.sin(LEAN);  // (stopped, it leans over, clear of the air intakes)
@@ -78446,7 +78508,7 @@ float anNoise(vec2 p) {
     const pos = PS ? { x: PS.x, z: PS.z, h: PS.h, y: 0, p: 0, r: 0, v: 0, vy: 0, t: 0, mode: "ground", wall: null, jumped: false } : null;
     // the pigeon (Moorooka: MOO_PIGEON): walks, and flies with Jump; built the first time you come within 400 m of it
     // the drone and its remote (RIDES.drone): placed the first time you come within 400 m of where they are
-    const DR = RIDES.drone, dr = DR ? { x: 0, z: 0, y: 0, h: 0, v: 0, vy: 0, p: 0, r: 0, spin: 0, flip: null, at: null, home: null } : null; let droneMesh = null, remoteMesh = null, remoteAt = null;
+    const DR = RIDES.drone, dr = DR ? { x: 0, z: 0, y: 0, h: 0, v: 0, vy: 0, p: 0, r: 0, spin: 0, rev: 0, bob: 0, t: 0, cam: false, flip: null, at: null, home: null } : null; let droneMesh = null, remoteMesh = null, remoteAt = null;
     const droneSpot = () => { if (remoteAt || !DR) return remoteAt;
       if (DR.pad) { const L = T.pads?.[0]; if (!L) return null; const fx = L.s, fz = L.c, lx = L.c, lz = -L.s; remoteAt = { x: L.x + fx * DR.pad[1] + lx * DR.pad[0], z: L.z + fz * DR.pad[1] + lz * DR.pad[0], h: Math.atan2(fx, fz) }; }
       else if (DR.at) remoteAt = { x: DR.at[0], z: DR.at[1], h: DR.at[2] };
@@ -78455,6 +78517,7 @@ float anNoise(vec2 p) {
       if (st) Object.assign(dr, { x: st.x, z: st.z, h: st.h, y: st.y });
       else if (top) Object.assign(dr, { x: top.x, z: top.z, h: top.h, y: top.y });
       else { Object.assign(dr, { x: remoteAt.x + Math.cos(remoteAt.h) * 1.4, z: remoteAt.z - Math.sin(remoteAt.h) * 1.4, h: remoteAt.h }); dr.y = surf(dr.x, dr.z); }
+      if (DR.away) { dr.h = wrap(dr.h + Math.PI); remoteAt.h = wrap(remoteAt.h + Math.PI); }
       return remoteAt; };
     // number 6's room (townRoom6): in it, in its doorway and on the landing the drone has the room's floor under it and the room's ceiling
     // over it; everywhere else, what everything has (surf: the ground, a roof, a tree, a car)
@@ -78463,7 +78526,9 @@ float anNoise(vec2 p) {
     // it, it is the roof, not the model's own, which stands a little higher in places)
     const roof6 = (x, z) => (DR?.roof6 ? T.bal6?.roofY?.(x, z) : null) ?? null;
     const dsurf = (x, z, y) => R6()?.floorAt(x, z, y) ?? roof6(x, z) ?? surf(x, z);
-    const showDrone = () => { if (!droneMesh) return; if (dr.takenBy) return hideAll(droneMesh, 2); M.compose(V.set(dr.x, dr.y, dr.z), Q.setFromEuler(E.set(-dr.p, dr.h, dr.r, "YXZ")), ONE); droneMesh.setMatrix(0, M.elements.slice()); droneMesh.setMatrix(1, M.clone().multiply(TURN.makeRotationY(dr.spin)).elements.slice()); };
+    // (rev: how fast its rotors are going, 0 to 1: the blades up to a third of that, and the blur they make from there. Seen through its own camera, it isn't drawn)
+    const showDrone = () => { if (!droneMesh) return; if (dr.takenBy || (dr.cam && veh === "drone")) return hideAll(droneMesh, 3); M.compose(V.set(dr.x, dr.y + dr.bob, dr.z), Q.setFromEuler(E.set(-dr.p, dr.h, dr.r, "YXZ")), ONE); const fast = dr.rev > 0.33;
+      droneMesh.setMatrix(0, M.elements.slice()); droneMesh.setMatrix(1, fast ? NONE.slice() : M.elements.slice()); droneMesh.setMatrix(2, fast ? M.clone().multiply(TURN.makeRotationY(Math.floor(dr.spin) % 4 * Math.PI / 2)).elements.slice() : NONE.slice()); };
     const wakeDrone = () => { if (droneMesh || !droneSpot()) return; droneMesh = m.addParts(townPlaneParts(undefined, "drone").map(q => ({ ...q, matrix: M.identity().elements.slice() })));
       remoteMesh = m.addParts(townPlaneParts(undefined, "remote").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); M.compose(V.set(remoteAt.x, ground(remoteAt.x, remoteAt.z), remoteAt.z), Q.setFromEuler(E.set(0, remoteAt.h, 0, "YXZ")), ONE); remoteMesh.setMatrix(0, M.elements.slice()); showDrone(); };
     const PG = RIDES.pigeon, pg = PG ? { x: PG.x, z: PG.z, h: PG.h, y: 0, p: 0, r: 0, v: 0, vy: 0, t: 0, mode: "ground", air: false, flapped: false } : null; let pigeonMesh = null;
@@ -78686,7 +78751,7 @@ float anNoise(vec2 p) {
     KEYS.heli = [[["W", "S"], "Forward, back"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["\u2191"], "Up (Space too)"], [["\u2193"], "Down (C too)"], [["Drag"], "Look around"], [["E"], "Get out, once you have landed"]];
     // on foot, on a computer: the buttons for getting in, Boost and getting out are not shown there, so the keys are listed instead
     // (Ash, 15 November 2026: "On computer hide emote and get in the car, instead show as controls")
-    KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around"], [["Right click"], "The mouse as a pointer for the menus, or back to looking around"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Sky view on or off (your player stays put)", "Sky view on or off (you stay put)")], [["Enter"], "Chat"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
+    KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around"], [["Right click"], "The mouse as a pointer for the menus, or back to looking around"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Sky view on or off (your player stays put)", "Sky view on or off (you stay put)")], [["Enter"], "Chat, with the emotes under it"], [["T"], "The emotes: 1 to 7 pick one"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
     // a few keys back, bottom left: only the ones without a button on the screen (Ash, 17 November 2026: "Add back here a few key
     // controls, don't include those that are already on the screen"); none for the possum
     // Free view in Google Earth style on a computer (Ash, 18 December 2026)
@@ -78713,7 +78778,7 @@ float anNoise(vec2 p) {
       [["Scroll", "+", "-"], "Zoom in and out (or right drag)"], [["Double click"], "Zoom in there (right double click: out)"], [["R"], "Back to the start"], [["F"], "Back on foot"]];
     KEYS.bus = KEYS.car; KEYS.gold = [...KEYS.car.slice(0, 4), [["X"], "180: hop and spin round, still going"], ...KEYS.car.slice(4)];
     KEYS.possum = [[["W", "A", "S", "D"], "Run that way, from where you're looking (the arrows too)"], [["W"], "Into a street light or a wall: climb it"], [["S"], "Walk backwards (on a wall: let go)"], [["Space"], "Jump (off a wall too)"], [["Shift"], "Boost"], [["Q"], "Grippy: takes hold of the car, plane or helicopter you're on or beside. Press it again (Grippy off) to let go"], [["Drag"], "Look around"], [["E"], "Human again"]];
-    KEYS.drone = [[["W", "S"], "Forward, back (\u2191 and \u2193 too)"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["Space", "C"], "Up, down"], [["Shift"], "Boost"], [["Q"], "A 360"], [["Drag"], "Look around"], [["E"], "Put the remote down: back to you"]];
+    KEYS.drone = [[["W", "S"], "Forward, back (\u2191 and \u2193 too)"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["Space", "C"], "Up, down"], [["Shift"], "Boost"], [["Q"], "A 360"], [["X"], "Its camera"], [["Drag"], "Look around"], [["E"], "Put the remote down: back to you"]];
     KEYS_FEW.drone = [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn"], [["Space", "C"], "Up, down"]];
     KEYS.roo = [[["W", "A", "S", "D"], "Hop that way, from where you're looking"], [["Space"], "A big jump"], [["Shift"], "Faster"], [["C"], "Kick"], [["Drag"], "Look around"], [["E"], "Human again"]];
     KEYS_FEW.roo = [[["W", "A", "S", "D"], "Hop that way"], [["Space"], "A big jump"], [["Shift"], "Faster"], [["C"], "Kick"], [["E"], "Human again"]];
@@ -80868,7 +80933,7 @@ float anNoise(vec2 p) {
       else if (was === "animal") { const A = an; an = null; if (!step) A.goHome();  // flying off as the camera, a jump to a place or starting again: back where it lives
         else { A.settle(worldOf(A)); const at = landfall(A.x, A.z), S = A.home.stand; F.pos.x = at ? at[0] : S.x; F.pos.z = at ? at[1] : S.z; F.yaw = Math.atan2(F.pos.x - A.x, F.pos.z - A.z); F.pitch = -0.08;  // you stand beside it, or on the nearest bit of shore
           if (at && at[2] > 25) A.goHome(); } }  // (come ashore a long way from it: it goes back to where it lives, where you can find it again)
-      else if (was === "drone") { const D = dr; D.v = 0; D.vy = 0; D.flip = null; D.r = 0; D.p = 0; D.y = dsurf(D.x, D.z, D.y); showDrone();  // it lands where it is
+      else if (was === "drone") { const D = dr; droneCam(false); D.v = 0; D.vy = 0; D.rev = 0; D.bob = 0; D.flip = null; D.r = 0; D.p = 0; D.y = dsurf(D.x, D.z, D.y); showDrone();  // it lands where it is
         if (D.home && step) { F.pos.set(D.home.x, D.home.y, D.home.z); F.yaw = D.home.yaw; F.pitch = D.home.pitch; } D.home = null; }  // and you're back where you stood
       else if (was === "pigeon") { const P = pg; P.v = 0; P.flap = 0; poopEnd(false, "You stopped being the pigeon, so the game's over. Eat Big Boss's chips to have another go.");
         if (!step) pigeonHome();  // flying off as the camera, a jump to a place or starting again: back to the shops
@@ -81277,21 +81342,26 @@ float anNoise(vec2 p) {
         // pointed from where you were looking, and the view swinging round behind it as it turned, A or D took it round in circles and S
         // turned it about, then about again
         const kf = (has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0), kt = (has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0);
-        const mag = Math.min(1, Math.hypot(F.stick.x, F.stick.y)), goH = mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-F.stick.x, F.stick.y) : Dr.h, turn = wrap(goH - Dr.h);
-        let want = 0, bank = 0; Dr.yr = (Dr.yr || 0) + ((mag > 0.15 ? 0 : kt) - (Dr.yr || 0)) * Math.min(1, dt * 6);
-        if (mag > 0.15) { Dr.h += Math.sign(turn) * Math.min(Math.abs(turn), 3 * dt); want = (35 / 3.6) * (boost ? 1.6 : 1) * mag * Math.max(0.2, Math.cos(turn)); bank = bsClamp(-turn * 0.5, -0.4, 0.4); }
-        else { Dr.h -= Dr.yr * 1.9 * dt; want = kf > 0 ? (35 / 3.6) * (boost ? 1.6 : 1) : kf < 0 ? -15 / 3.6 : 0; bank = Dr.yr * (Math.abs(Dr.v) > 1 ? 0.3 : 0.12); }
-        Dr.v += (want - Dr.v) * Math.min(1, dt * 3);
-        Dr.vy += (vin * 4 - Dr.vy) * Math.min(1, dt * 4);
+        // (through its camera the stick's like the keys: up and down go forward and back, and sideways turns it, or a push to the side would spin the view)
+        const eye = !!Dr.cam, dead = v => Math.abs(v) < 0.15 ? 0 : Math.sign(v) * (Math.abs(v) - 0.15) / 0.85, go = kf || (eye ? dead(F.stick.y) : 0), swing = kt || (eye ? dead(F.stick.x) * 0.8 : 0);
+        const mag = eye ? 0 : Math.min(1, Math.hypot(F.stick.x, F.stick.y)), goH = mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-F.stick.x, F.stick.y) : Dr.h, turn = wrap(goH - Dr.h), fastest = (35 / 3.6) * (boost ? 1.6 : 1);
+        let want = 0, bank = 0; Dr.yr = (Dr.yr || 0) + ((mag > 0.15 ? 0 : swing) - (Dr.yr || 0)) * Math.min(1, dt * 6);
+        if (mag > 0.15) { Dr.h += Math.sign(turn) * Math.min(Math.abs(turn), 3 * dt); want = fastest * mag * Math.max(0.2, Math.cos(turn)); bank = bsClamp(-turn * 0.5, -0.4, 0.4); }
+        else { Dr.h -= Dr.yr * 1.9 * dt; want = go > 0 ? fastest * go : go * 15 / 3.6; bank = Dr.yr * (Math.abs(Dr.v) > 1 ? 0.3 : 0.12); }
+        const push = want - Dr.v; Dr.v += push * Math.min(1, dt * 3);
+        Dr.vy += (vin * (boost ? 6.5 : 4) - Dr.vy) * Math.min(1, dt * 4);
         for (let n = Math.max(1, Math.ceil(Math.abs(Dr.v) * dt / 0.4)), i = 0, st = dt / n; i < n; i++) { const x = Dr.x + Math.sin(Dr.h) * Dr.v * st, z = Dr.z + Math.cos(Dr.h) * Dr.v * st;
           const fl = R6()?.floorAt(x, z, Dr.y);  // (indoors the floor rises to the landing's rail on the way out of the door: it is let up that, not stopped by it)
-          if (!inside(x, z) || (fl != null ? fl > Dr.y + 0.7 : dsurf(x, z, Dr.y) > Dr.y + 0.3)) { Dr.v = 0; break; } Dr.x = x; Dr.z = z; if (fl != null && Dr.y < fl) Dr.y = fl; }
+          if (!inside(x, z) || (fl != null ? fl > Dr.y + 0.7 : dsurf(x, z, Dr.y) > Dr.y + 0.3)) { const hit = Math.abs(Dr.v); Dr.v = hit > 2 ? -0.35 * Dr.v : 0; if (hit > 4) snd.thud(0.12); break; } Dr.x = x; Dr.z = z; if (fl != null && Dr.y < fl) Dr.y = fl; }
         Dr.y = Math.min(Dr.y + Dr.vy * dt, ground(Dr.x, Dr.z) + 120); const top = R6()?.ceilAt(Dr.x, Dr.z, Dr.y); if (top != null && Dr.y > top - 0.3) { Dr.y = top - 0.3; Dr.vy = Math.min(0, Dr.vy); }
         const s0 = dsurf(Dr.x, Dr.z, Dr.y); if (Dr.y < s0) { Dr.y = s0; Dr.vy = Math.max(0, Dr.vy); }
         // the 360 (Q, or the button): a roll right round
         if (nestAsk) { nestAsk = false; if (!Dr.flip && Dr.y > s0 + 1) { Dr.flip = 0; snd.whoosh(); } else if (!Dr.flip) toast("Up in the air first, then the 360.", 1800); }
         if (Dr.flip != null) { Dr.flip += dt / 0.8; Dr.r = Math.PI * 2 * Math.min(1, Dr.flip); if (Dr.flip >= 1) { Dr.flip = null; Dr.r = 0; } } else Dr.r += (bank - Dr.r) * Math.min(1, dt * 5);
-        Dr.p += (bsClamp(Dr.v / 25, -0.2, 0.35) - Dr.p) * Math.min(1, dt * 5); Dr.spin += dt * (Dr.y > s0 + 0.05 || Math.abs(Dr.v) > 0.1 || Math.abs(Dr.yr) > 0.1 || vin > 0 ? 60 : 0); showDrone();
+        // (nose down as it pulls away, up as it brakes. The rotors take half a second to come up to speed and a second to stop; it drifts a couple of centimetres as it hangs there)
+        const up0 = Dr.y - s0, off0 = up0 > 0.05, busy = off0 || Math.abs(Dr.v) > 0.1 || Math.abs(Dr.yr) > 0.1 || vin > 0; Dr.p += (bsClamp(Dr.v / 34 + push / 22, -0.32, 0.42) - Dr.p) * Math.min(1, dt * 5);
+        Dr.rev += bsClamp((busy ? 1 : 0) - Dr.rev, -dt, dt * 2); Dr.spin += dt * 30; Dr.t += dt; Dr.bob = (Math.sin(Dr.t * 2.1) * 0.018 + Math.sin(Dr.t * 3.7) * 0.007) * Dr.rev * bsClamp(up0 - 0.2, 0, 1);
+        snd.set(Dr.rev, Math.min(1, 0.3 + Math.abs(push) / 14 + Math.max(0, Dr.vy) / 8 + Math.abs(Dr.v) / 40), Math.abs(Dr.v), boost && (Math.abs(want) > 1 || vin > 0), 0); showDrone();
         if ((gripLook -= dt) <= 0) { gripLook = 0.25; if (gripBtn.hidden) gripBtn.hidden = false; if (gripBtn.textContent !== "360") gripBtn.textContent = "360"; gripBtn.classList.remove("on"); }
         const home = R6()?.floorAt(Dr.x, Dr.z, Dr.y) != null; hint(home && R6().ceilAt(Dr.x, Dr.z, Dr.y) != null ? (touch ? "Push the left stick forward: out the front door" : "W: out the front door") : "");
         const up = home ? Dr.y - s0 : Dr.y - ground(Dr.x, Dr.z); Dr.air = home || up > 0.3;
@@ -81482,7 +81552,8 @@ float anNoise(vec2 p) {
       // don't like that. Not if I've purposely adjusted my camera to be different")
       // (the possum always settles back behind, as before: Ash, 26 November 2026, "we also accidentally hit the possum. Undo that re camera
       // perspective for the possum")
-      bsSettle(settle, off, dt, idle > 1.2 && o.v > (settle.k ? 0.3 : 1) && (camSet < 0.15 || veh === "possum" || (veh === "animal" && !an.K.free) || (veh === "ride" && ride?.k === "possum")) && !(veh === "animal" && an.K.free), !idle || gunLive() || !!rexLook);
+      // (the drone on the sticks goes the way you push from where you're looking, so if you got in looking at its side or its face, the view goes round behind it straight away)
+      bsSettle(settle, off, dt, idle > (veh === "drone" ? 0.15 : 1.2) && o.v > (settle.k ? 0.3 : 1) && (camSet < 0.15 || veh === "possum" || (veh === "animal" && !an.K.free) || (veh === "ride" && ride?.k === "possum")) && !(veh === "animal" && an.K.free), !idle || gunLive() || !!rexLook);
       // the view: behind and above, swinging round after it; closer in where a building is behind, so it is not from inside one
       // (in the T-rex fight, in a car or the helicopter: swung round part of the way towards the dinosaur, so it's usually in the picture,
       // unless it's behind you. Not once you've set the view yourself. Ash, 27 November 2026: "With the camera pan, look for an angle that
@@ -81491,6 +81562,9 @@ float anNoise(vec2 p) {
       { let want = 0; if (aim) { const rel = wrap(Math.atan2(aim[0] - o.x, aim[2] - o.z) - o.h), hd = Math.hypot(aim[0] - o.x, aim[2] - o.z); if (Math.abs(rel) < 2.3 && hd > 6 && hd > (o.y - aim[3]) * 0.5) want = bsClamp(rel * 0.75, -1.25, 1.25); }
         rexCam.yaw = (rexCam.yaw || 0) + (want - (rexCam.yaw || 0)) * Math.min(1, dt * 1.6); }
       const yaw0 = camYaw; camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
+      // (and once you've turned the view yourself, it stays where you point it while a stick flies the drone, so forward is where you're looking. The view went round with the drone and the drone went after the view: looking
+      // off to one side, a push forward flew it in circles)
+      if (veh === "drone" && !dr.cam && camSet >= 0.15 && Math.hypot(F.stick.x, F.stick.y) > 0.15) off[0] = wrap(off[0] - wrap(camYaw - yaw0));
       // (the kangaroo: the view stays the way you left it, whichever way it hops, so you see its side when it goes sideways and its face when it comes back. Leave the view alone and it
       // drifts round behind, slowly. A car's view swings round after it, and that's half of what makes a thing feel like a car: Ash, 26 December 2026, "make sure doesn't feel like a car")
       if (veh === "animal" && an.K.free) { off[0] = wrap(off[0] - wrap(camYaw - yaw0)); const to = wrap(o.h + Math.PI - camYaw - off[0]); if ((F.mdOn || idle > 1.5) && o.v > 3) { if (Math.abs(to) < 2.2) off[0] = wrap(off[0] + to * Math.min(1, dt * (F.mdOn ? 1.8 : 0.35))); off[1] -= off[1] * Math.min(1, dt * 0.6); } }
@@ -81524,6 +81598,8 @@ float anNoise(vec2 p) {
       const e = 1 - Math.exp(-dt * 9), to = [px - o.x, py - o.y, pz - o.z];
       if (!camOff || Math.hypot(F.pos.x - o.x - camOff[0], F.pos.z - o.z - camOff[2]) > 60) camOff = to; else for (let i = 0; i < 3; i++) camOff[i] += (to[i] - camOff[i]) * e;
       F.pos.x = o.x + camOff[0]; F.pos.y = Math.max(o.y + camOff[1], (critter ? surf(F.pos.x, F.pos.z) + 0.5 : ground(F.pos.x, F.pos.z) + 0.7)); F.pos.z = o.z + camOff[2]; F.yaw = yaw;
+      // (the drone's own camera: from under its nose, level however it leans, looking where you point it. camOff's let go of, so the view goes straight back behind it after)
+      if (veh === "drone" && dr.cam) { F.pos.x = dr.x + Math.sin(dr.h) * 0.3; F.pos.z = dr.z + Math.cos(dr.h) * 0.3; F.pos.y = Math.max(dr.y + dr.bob + 0.12, ground(F.pos.x, F.pos.z) + 0.3); camOff = null; }
       // (and tipped up or down to fit in its head and feet as well as you, where they'll both fit; you come first)
       { let tilt = 0; if (aim) { const hv = (innerWidth / innerHeight < 0.8 ? 38 : 30) * Math.PI / 180 * 0.8, v0 = pitch + tilt, ang = (x, y, z) => Math.atan2(y - F.pos.y, Math.hypot(x - F.pos.x, z - F.pos.z) || 1);
           const look = Math.atan2(o.x - F.pos.x, o.z - F.pos.z), seen = Math.abs(wrap(Math.atan2(aim[0] - F.pos.x, aim[2] - F.pos.z) - look)) < 0.9;
@@ -82516,9 +82592,9 @@ float anNoise(vec2 p) {
         document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); if (!swapQuiet) toast(`You're riding with ${q.name}. Look around with the right stick.`, 3000); }
       else if (c.possum) { if (!townPerks().wasPossum) townPerkSet("wasPossum", true); veh = "possum"; pos.v = 0; pos.jumped = true; camYaw = pos.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "possum") toast("Ready.", 1200); }); } }  // (no Up and Down: Jump sits where Boost does, over the right stick)
-      else if (c.remote) { veh = "drone"; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0;
+      else if (c.remote) { veh = "drone"; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; dr.rev = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0;
         if (T.cfg?.place === "moo") loadRoofs();
-        toast(touch ? "Flying the drone! Left stick to fly, Up and Down to climb and drop, Boost to go faster. Get out to go back to you." : "Flying the drone! W and S forward and back, A and D turn, Space up, C down, Shift boost, Q for a 360. E puts the remote down.", 5500); }
+        toast(touch ? "Flying the drone! Left stick to fly, Up and Down to climb and drop. Press Camera to see what it sees." : "Flying the drone! W and S forward and back, A and D turn, Space up, C down, Shift boost, Q for a 360, X for its camera. E puts the remote down.", 5500); }
       else if (c.pigeon) { veh = "pigeon"; pg.v = 0; pg.flapped = true; pg.up = townPerks().pigeon || null; gripLook = 0; pg.qAt = 0; pg.power = null;
  camYaw = pg.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "pigeon") toast("Ready.", 1200); }); }
@@ -82561,9 +82637,9 @@ float anNoise(vec2 p) {
       idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
-      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" || veh === "animal" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || car?.moto || car?.U?.on ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon" && veh !== "animal"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "animal" ? an.K.hand : veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" || veh === "animal" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && (!!car?.van && !car.fire || !!car?.U?.amber)); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && sirens()) || !!C.tagOn; sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon" && !(veh === "animal" && an.K.call); cooBtn.textContent = (veh === "animal" && an.K.call) || "Coo"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
+      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" || veh === "animal" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || car?.moto || car?.U?.on ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon" && veh !== "animal"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "animal" ? an.K.hand : veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" || veh === "animal" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && (!!car?.van && !car.fire || !!car?.U?.amber)); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && sirens()) || !!C.tagOn; sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon" && veh !== "drone" && !(veh === "animal" && an.K.call); cooBtn.textContent = veh === "drone" ? "Camera" : (veh === "animal" && an.K.call) || "Coo"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
       boostBtn.textContent = veh === "animal" ? an.K.jump : veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" || veh === "animal" ? "Space" : "Shift";
-      if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal") { if (car?.moto || car?.U?.body) snd.thud(0.2); else snd.door(); engineOn(); } showKeys(veh === "animal" ? an.k : veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
+      if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh === "drone") snd.start("drone"); else if (veh !== "possum" && veh !== "pigeon" && veh !== "animal") { if (car?.moto || car?.U?.body) snd.thud(0.2); else snd.door(); engineOn(); } showKeys(veh === "animal" ? an.k : veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal" && !T.race?.active?.() && !rexRole && !copQuiet) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : car?.moto ? "Left stick to ride, right stick to look around. Hold Boost and the front wheel comes up." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
@@ -82861,7 +82937,10 @@ float anNoise(vec2 p) {
     gripBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (veh === "possum") gripAsk = true; else if (veh === "pigeon" || veh === "drone") nestAsk = true; }, { passive: BS_PASSIVE }); $("bsFly")?.append(gripBtn);
     // the pigeon's Coo (X): everyone near hears it
     const cooBtn = document.createElement("button"); cooBtn.type = "button"; cooBtn.className = "bs-fly-x bs-coo"; cooBtn.textContent = "Coo"; cooBtn.dataset.key = "X"; cooBtn.hidden = true; let cooAt = 0;
-    C.coo = () => { if (veh !== "pigeon" && !(veh === "animal" && an.K.call)) return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; if (veh === "animal") { an.calling = 0.8; T.animalKit.heard(snd, an.k, "call"); T.peers?.coo?.(true); } else T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
+    // the drone's camera, on and off: X, or its button. The frame round the picture's always there and only fades in, so nothing on the page moves
+    const camBox = document.createElement("div"); camBox.className = "bs-dronecam"; camBox.setAttribute("aria-hidden", "true"); $("bsFly")?.append(camBox);
+    const droneCam = on => { if (!dr || dr.cam === on) return; dr.cam = on; camBox.classList.toggle("on", on); cooBtn.classList.toggle("on", on); if (veh === "drone") { off = [0, 0]; camSet = 0; camOff = null; showDrone(); if (on) snd.tone(880, 1320, 0.09, 0.03); } };
+    C.coo = () => { if (veh === "drone") { droneCam(!dr.cam); return true; } if (veh !== "pigeon" && !(veh === "animal" && an.K.call)) return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; if (veh === "animal") { an.calling = 0.8; T.animalKit.heard(snd, an.k, "call"); T.peers?.coo?.(true); } else T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
     cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(cooBtn);
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };
     C.gripKey = () => veh === "possum" || veh === "pigeon" || veh === "drone";  // (Q is theirs: its repeat, held down, does nothing more)
@@ -83066,7 +83145,7 @@ float anNoise(vec2 p) {
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
     C.zoo = zoo;  // (for checks)
-    C.dispose = () => { for (const A of zoo) A.remove(); pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { for (const A of zoo) A.remove(); pickOff(); pickBtn.remove(); camBox.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) for (const L of P.looks || [P.parts]) L.remove(); for (const G of owns) { G.parts.remove(); G.ski?.remove(); } motoOff(true); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // (Rod starts where everyone does. From 3 to 23 December 2026 he was stood on the boat ramp's jetty by Rescue 31. Ash: "Remove spawn rod at boat ramp")
     return C;
