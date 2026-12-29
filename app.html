@@ -79749,7 +79749,7 @@ float anNoise(vec2 p) {
       if (!obj && k === "car" && LOOK.test(lc || "")) { const S = striped.find(S => !S.G && lc === S.kind + S.col[0].slice(1) && Math.hypot(S.x - x, S.z - z) < 25); if (S) stripeOwn(S); obj = S?.G || carToo(lc, x, z); }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at, gone) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
-      if (obj.extra && (gone || !(at?.y - ground(at?.x, at?.z) < 4))) return heliOff(obj);  // (they've left town, or it up in the air)
+      if (obj.extra && (gone || !(at?.y - ground(at?.x, at?.z) < 15))) return heliOff(obj);  // (they've left town, or it well up in the air. You can get out from just under 6 m, and what you see of it here is a moment behind: at 4 m it vanished for everyone else as they got out, Ash, 30 December 2026)
       if (obj.guest && (gone || !at)) return carOff(obj);
       if (obj.model) { if (!(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) { const near = at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000;
           if (near && Math.hypot(at.x - obj.model[0], at.z - obj.model[1]) > 5 || !cover(obj.model)) carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
