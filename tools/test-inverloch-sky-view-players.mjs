@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 const app = fs.readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, from); return app.slice(a, b); };
-const upCode = cut("    const upTop = b =>", "\n"), seenCode = cut("    const known = b =>", "\n") + "\n" + upCode;
+const upCode = cut("    const FIG = /", ", manOff") + ";\n" + cut("    const upTop = b =>", "\n"), seenCode = cut("    const known = b =>", "\n") + "\n" + upCode;
 const about = players => { const P = {}; new Function("P", "peers", "exSay", "performance", `${seenCode}\n${cut("    P.list = () =>", "\n    // (holding on")}\n${cut("    P.arlos = () =>", "\n")}\nP.poseOf = ${cut("P.poseOf = id =>", "  // (where they are: the race").slice(11)}`)(P, new Map(Object.entries(players)), a => a, { now: () => 1000 }); return P; };
 const who = (b, more = {}) => ({ name: "Rod", b: { x: 5, y: 1, z: 6, h: 2, p: 0, r: 0, k: "walk", fx: 0, free: false, ...b }, shown: { x: 5, y: 1, z: 6, h: 2, p: 0, r: 0 }, arlo: { x: 7, z: 6, h: 0, t: 900 }, ...more });
 
@@ -15,12 +15,17 @@ test("up in Sky view there's nobody there to draw, follow or walk a dog", () => 
 test("they're still in town: Go to and invites have them, at the spot they went up from, even if they were never seen on foot", () => {
   const [q] = about({ rod: who({ free: true }, { shown: null }) }).list(); assert.deepEqual([q.name, q.free, q.high, q.x, q.z], ["Rod", true, false, 5, 6]);
 });
+test("up from a car, it's still there and still theirs: where it's drawn, not a place with nobody in it", () => {
+  const P = about({ rod: who({ free: true, k: "car~m" }) }), [q] = P.list(); assert.deepEqual([q.k, q.free, P.poseOf("rod").x], ["car", true, 5]);
+  const frame = cut("      for (const [id, q] of peers) { if (!q.b) continue;", "    const manAt = "); assert.match(frame, /depth > 1500 \|\| upTop\(q\.b\)\) q\.el\.hidden = true/, "with no name over it"); assert.match(frame, /\/\^moto~\/\.test\(q\.b\.k\) \? q\.b\.k \+ "u"/, "and a motorbike with nobody on it");
+  assert.match(app, /!T\.walk && \(!T\.car\?\.in \|\| T\.car\.held\?\.\(\)\) && a\[4\] !== "none" \? 32 : 0/, "whoever's up there from a car says so");
+});
 test("a ghost in the T-rex fight stays, so a friend can bring them back", () => {
   const upTop = new Function(`${upCode}\nreturn upTop;`)(); assert.deepEqual([upTop({ k: "walk~a1", free: true }), upTop({ k: "ghost", free: true }), upTop({ k: "walk", free: false }), upTop(null)], [true, false, false, false]);
 });
 test("the frame takes their figure, name and arrow away, and sets them down fresh", () => {
   const frame = cut("      for (const [id, q] of peers) { if (!q.b) continue;", "        // where they are now, as near as can be told");
-  assert.match(frame, /const kind = upTop\(q\.b\) \? "none" : q\.b\.k/); assert.match(frame, /if \(!q\.parts\) \{ q\.el\.hidden = true; if \(upTop\(q\.b\)\) \{ q\.shown = null; q\.el\.edge\.hidden = true; \} continue; \}/);
+  assert.match(frame, /const kind = gone\(q\.b\) \? "none" : /); assert.match(frame, /if \(!q\.parts\) \{ q\.el\.hidden = true; if \(gone\(q\.b\)\) \{ q\.shown = null; q\.el\.edge\.hidden = true; \} continue; \}/);
 });
 test("on the way down you're where you'll land, not under the view", () => {
   const mine = cut("    const mine = () => {", "\n    P.here ="), at = T => new Function("T", "F", "BS", "ground", "look", `let lastWalk = null;\n${mine}\nreturn mine();`)(T, { pos: { x: 100, y: 90, z: 0 }, yaw: 0, jumpH: 0 }, { fly: { home: { x: 1, z: 2, yaw: 0 } } }, () => 3, () => "walk");
