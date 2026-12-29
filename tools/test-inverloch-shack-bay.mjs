@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { place, along, inside } from "./inverloch/places-stub.mjs";
 import { WEST } from "./inverloch/land.mjs";
 import { RISE, stairs } from "../town3d/inverloch-beach-stairs.mjs?v=2";
-import * as S from "../town3d/inverloch-shack-bay.mjs?v=1";
+import * as S from "../town3d/inverloch-shack-bay.mjs?v=2";
 import * as coast from "../town3d/inverloch-coast.mjs";
 import { PLACES as GPS } from "../town3d/inverloch-gps.mjs";
 import { fights } from "./flicker/planes.mjs";
