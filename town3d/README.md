@@ -9297,7 +9297,7 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 - **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
 - **If the Worker doesn't answer, they're up.**
 - **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk.
-- **The carnival's calendar** goes by whether it's up, not only by "always up", so it doesn't tell you to press a button for what's already in front of you. (Its page on the Prime sign is to follow, on its own.)
+- **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
 - **What it costs,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
   computer on High: 69,000 more at the gate (2.73 to 2.80 million) and 41 more draws. How long it took to open and to draw a frame, and its memory, moved less than two openings of the same thing do, so there's no number for those.
 - **Not tried on an iPhone.** `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs tools/test-inverloch-glade-lazy.mjs`
@@ -10570,6 +10570,18 @@ Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a f
 - **The letters** are the helicopter's dots, now in one table for both (`TOWN_DOTS`, with N, I, G, H and T added). `townWord` makes a word out of as few bars as it can for a flat place.
 - 1,860 triangles, where it was 750, in the same three draws. Its size, its wheels, what it bumps into and how it flies haven't changed.
 - `node --test tools/test-inverloch-scenic-plane.mjs`
+
+### Scenic Flights is for entertainment only (Inverloch, 30 December 2026)
+
+Ash: "'Scenic Flights' - Indicate it's for entertainment purposes only. Scenic Flights are not really available from this private airstrip."
+
+- **A board by Skip** at the old airfield (`BOARD`, `SAYS` and `art` in `inverloch-airfield.mjs`), the same on both sides: SCENIC FLIGHTS, FOR ENTERTAINMENT ONLY, and that real ones aren't available from this private airstrip. It faces between the track in and where the airfield's own link stands you. The real strip has no sign. It's a sign, so you walk and roll
+  through it, and the kit's second picture is no taller for it.
+- **Skip says it first,** before he offers the rings. His card is one line longer than it was, so what he says about the course is shorter (it has to fit a phone on its side).
+- **As you get in a plane,** once a visit (`C.notReal` in `getIn`), at either airfield: not in Escape Artist, a race or the T-rex's fight, nor with Skip's rings up, as he's just said it.
+- **In the lists:** the plane in Go to, Fly the plane and The old airfield on the Inverloch Prime signs, and the airfield's own link.
+- Moorooka's and Logan's planes have the same paint and don't say any of it: they're in a park, and he asked about the airstrip.
+- `node --test tools/test-inverloch-airfield.mjs`
 
 ## Explore: the emotes are under Chat (all three towns, 29 December 2026)
 
