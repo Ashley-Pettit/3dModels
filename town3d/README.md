@@ -8063,7 +8063,7 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
   told, so you carry on the way you were going, and letting go puts it back in the one frame.
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
-- **The button** is low on the right on a phone, where the Look stick was, under your right thumb, and over Dodge on a computer. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
+- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
 ### Its bots (27 December 2026)
 
@@ -10853,3 +10853,16 @@ notices in the porch, number plates, and the tents and trailers people had there
   that it's 4 m more as well is our guess. On foot nothing's changed.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
+
+## Explore: the buttons for your right thumb, on a phone (all three towns, 29 December 2026)
+
+Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", then "Like boost and handbrake etc…". They were all stacked over where the Look stick was: the lowest 192 px up on a phone held upright, and 146 px in from the edge on its side, with nothing under them or beside them.
+
+- **In the corner, big and round** (76 px): the Handbrake with Boost over it, and Sprint, Jump, Flap, Dive, Spuds, Rockets and the like. The ones you hold.
+- **In a column over them** (beside them on its side), 44 px high: Lights, Code 1, the Radio, the Ladder, 180, Roll, Grippy, Coo, the drone's Camera, Follow, Home and Circle. It starts lower when there's no Handbrake.
+- **Flying,** Up and Down (Faster and Slower in a plane) are in the corner, where Sky view has had them since 6 December, with Boost over them (beside them on its side). They were in the middle, by the Move stick.
+- **The middle** (Get out, Chat, Swap seats) is the same in everything now, one over another. Upright, it's halfway between the stick and the corner, not up against the stick.
+- **Put right on the way:** on its side, a race's power-up was off the top of the screen, and the golden car's 180 was over Go to. Swap seats sat on Chat.
+- **To move one:** every button has `--up` (from the bottom of the corner) and `--in` (from its right), in the last block of `app.html`'s styles. `--row` is where the column starts, `--n` a button's place in it. `--tr` and `--tb` are the corner. Escape Artist's use the same corner, in `escape-artist.mjs`.
+- **A computer's not touched**, and neither is the Move stick.
+- **Checked** in Chrome at 390x797 and 844x390, on foot and in 12 rides, with the buttons of a fight, a race, Escape Artist and a passenger shown as well: nothing on top of anything else. **Not tried on an iPhone.**
