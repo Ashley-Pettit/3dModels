@@ -21201,7 +21201,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=876b83b4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=24", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=25", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27360,6 +27360,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Escape Artist: you pick how long", "On the card you start it from: 3, 5, 10 or 15 minutes. Everyone who's said yes sees it, and it's kept for next time. Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: the zone closes in", "For the last two minutes (less in a short game) an orange wall closes in on the middle of town. The escape artist has to stay inside it: outside it's a point off every 2 seconds, and an arrow points the way back. You can go straight through it. If you're the police and a long way off, Autodrive turns up as it starts", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: awards", "Four of them, as the winners fly in and on the results: longest run, most dodges, cheekiest gloater and quickest catch", -221.2, -649.4, -0.13, -0.05],
     ["Trees, a bit less far on foot", "On foot, trees change to their plainer shapes and stop being drawn a fifth nearer than they did, so there's less to draw. Look down the street and to the hills, then get in a car: they come back", -100, -342, 1.87, 0.0],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -35.2, -499.2, 1.25, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -35.2, -499.2, 1.25, -0.05],

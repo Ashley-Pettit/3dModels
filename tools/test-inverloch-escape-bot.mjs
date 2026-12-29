@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { BOT, COP, JET, PLAIN, clearWay, mem, newBot, search } from "../town3d/escape-bot.mjs";
 import { RULES, gap, newGame, riding } from "../town3d/escape-artist.mjs";
 
-const read = p => readFileSync(new URL(p, import.meta.url), "utf8"), app = read("../app.html"), src = read("../town3d/escape-bot.mjs"), tag = read("../town3d/escape-artist.mjs");
+const read = p => readFileSync(new URL(p, import.meta.url), "utf8"), app = read("../app.html"), src = read("../town3d/escape-bot.mjs"), tag = read("../town3d/escape-artist.mjs"), powers = read("../town3d/escape-powers.mjs");
 const dice = seed => { let r = seed * 7919 % 2147483647 || 1; return () => (r = (r * 16807) % 2147483647) / 2147483647; };
 // a town of boxes, [x0, z0, x1, z1], in a square 300 m each way. cars: parked ones, solid like the boxes
 function town(boxes = [], cars = []) { const L = 300, hits = (x, z, r) => Math.abs(x) > L - r || Math.abs(z) > L - r || boxes.some(([a, b, c, d]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - d)) < r) || cars.some(c => !c.taken && Math.hypot(Math.max(Math.abs(x - c.x) - 0.95, 0), Math.max(Math.abs(z - c.z) - 2.25, 0)) < r);
@@ -88,7 +88,7 @@ test("three of them at once: still one escape artist, and one list", () => { con
 
 test("nobody's caught before the five seconds are up, bot or not", () => { for (let seed = 1; seed <= 4; seed++) { const { G } = whole({ seed, first: seed % 2 }); assert.ok(G.me.chain[1].t >= RULES.head, `${G.me.chain[1].t}`); } });
 
-test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=13"')); });
+test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=14"')); assert.ok(powers.includes('from "./escape-bot.mjs?v=14"'), "one copy of it, not two"); });
 
 test("in the town: nobody to chat to, so Chat and Emote don't come and go under your thumb as it runs about", () => {
   for (const want of ["const nFolk = folk();", "const can = !!T.walk && !T.car?.in && (nFolk > 0 || isAsh());", "let near = ride && (nFolk > 0 || isAsh());", "if (!near && can && nFolk) for (const q of peers.values())", "if (s2 && !q.bot && Math.hypot("]) assert.ok(app.includes(want), want);
