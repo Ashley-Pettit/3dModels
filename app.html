@@ -9909,8 +9909,12 @@ const handle = async (m, post) => {
         { const pv = new THREE.CylinderGeometry(4.2, 4.2, 0.1, 40); put(mg, pv, 0xb5654f, mm(0, G0 + 0.06, 0)); }  // the round red-brick forecourt (Street View)
         { const dx = MX - D.c[0], dz = MZ - D.c[1], L = Math.hypot(dx, dz), t = (5 + (L - 4)) / 2 / L;  // a red-brick path across the lawn to the clock's plaza
           put(mg, new THREE.BoxGeometry(2, 0.1, L - 8.6), 0xb5654f, mtx(D.c[0] + dx * t, G0 + 0.055, D.c[1] + dz * t, Math.atan2(dx, dz))); }
-        if (W.invAustr) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 7.5, 8), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4 })); pole.applyMatrix4(mm(-2.4, G0 + 3.75, -3.2)); TG.add(pole);  // the Australian flag behind it
-          const fg = new THREE.Group(); fg.applyMatrix4(mm(-2.4, G0 + 6.9, -3.2, Math.PI / 2)); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshStandardMaterial({ map: W.invAustr, side: THREE.DoubleSide, roughness: .8 })); fl.position.set(0.82, 0, 0); fg.add(fl); TG.add(fg); W.invFlags.push(fg); }
+        if (W.invAustr) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 7.5, 8), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4 })); pole.applyMatrix4(mm(-2.4, G0 + 3.75, -3.2)); TG.add(pole); }  // the pole behind it
+        // the town's own memorial (TOWN_MEMORIAL) has two flags. They're made here, not with its stone and poles in townModelExtras, so they swing in the wind with The Hub's: they were part of the stonework till
+        // 29 December 2026, and never moved. (8.9 m over the plaza, which is 0.2 m up; the town's block adds 0.08)
+        if (W.invAustr) { const [mx, mz, mr] = TOWN_MEMORIAL, look = new THREE.MeshStandardMaterial({ map: W.invAustr, side: THREE.DoubleSide, roughness: .8 });
+          for (const [a, b] of TOWN_MEMORIAL_POLES) { const fg = new THREE.Group(), fl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), look); fl.position.set(0.95, 0, 0); fg.add(fl);
+            fg.position.set(mx + Math.cos(mr) * a + Math.sin(mr) * b, G0 + 8.9 + 0.2 - 0.08, mz - Math.sin(mr) * a + Math.cos(mr) * b); TG.add(fg); W.invFlags.push(fg); } }
         for (let i = 0; i < 6; i++) put(mg, new THREE.TorusGeometry(1 + i * 0.6, 0.012, 3, 40).rotateX(Math.PI / 2), 0x8f4c3b, mm(0, G0 + 0.115, 0));
         part(new THREE.BoxGeometry(2.8, 0.25, 2.8), 0, G0 + 0.22, 0); part(new THREE.BoxGeometry(2.3, 1.0, 2.3), 0, G0 + 0.85, 0);  // the step and the base
         part(new THREE.BoxGeometry(2.4, 0.12, 2.4), 0, G0 + 1.41, 0);
@@ -13407,11 +13411,13 @@ const handle = async (m, post) => {
     if (inTown || NO_NEWS) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone). On this site there's nothing else: before the town's up it's a blank screen
       const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms;  // (Logan: always midday, so its lights never come on)
       const alt = bsSun(ms).alt / bsRad, night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
-      const lit = bsClamp(night * 0.95 + dusk * 0.35, 0, 1) * (0.85 + 0.15 * Math.sin(t * 0.7)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const lit = bsClamp(night * 0.95 + dusk * 0.35, 0, 1) * (0.85 + 0.15 * Math.sin(t * 0.7));
       if (!inTown) st.wind = tg.wind;  // (what the flags hang by)
       bsLights(W, lit, t);
       if (BS.fly) { bsFlyTick(dt); cam.position.copy(BS.fly.pos); cam.rotation.set(BS.fly.pitch, BS.fly.yaw, 0, "YXZ"); } else cam.position.copy(B.camBase);
-      bsGuests(W, t, ms, dt, lit, still, st);
+      // (never `still`, whatever the computer asks for, as with the town's own people and water: setAnimating in townModelPair. With Windows' Animation effects off, or over a remote desktop, the flags at The Hub
+      // stood stiff at the angle they were made at, and the wombats, the joey and the couple at Norman Road never moved. Ash, 29 December 2026: "flags have stopped moving")
+      bsGuests(W, t, ms, dt, lit, false, st);
       if (inTown) townModelFrame(); return;
     }
     // In Listen's quick run through the day the forecast changes every few frames, so cloud cover and wind follow more
@@ -24162,6 +24168,7 @@ const handle = async (m, post) => {
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
   const TOWN_MEMORIAL = [17.2, 18.0, Math.PI - 0.115];  // the memorial: where it stands and which way it faces (the lawn)
+  const TOWN_MEMORIAL_POLES = [[-2.6, 3.0], [4.2, 0.0]];  // its two flagpoles, in its own frame: across, and out towards the front
   // The Rotary clock. Measured on 29 December 2026 off five of Google's street-level pictures of October 2025 (the bearings to it cross within half a metre) and the
   // state's aerial photo: its poles stand on the brick, at the back of the garden along A'Beckett Street, a metre west and 13 m south of the memorial. Its two
   // faces look straight up and down the street, its ship sails south, and it's 1.7 m across the cogs, 4.7 m up to the middle of the dials and 6.4 m to the masthead.
@@ -27598,6 +27605,7 @@ const handle = async (m, post) => {
     ["Indoors, a bit quicker", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You still slow down as you go in, but not as much: The Hub and the arcades are half your pace outside, and the houses are about halfway between how they were and how slow they went today", -198.88, -389.85, -0.148, -0.02],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", -159.3, -346.5, 3.02, 0.05],
     ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
+    ["The flags are moving again", "The two at the war memorial and the two out the front of The Hub swing in the same wind now. The memorial's had never moved, and The Hub's stood still on a computer or phone that's set to show less motion", -172.7, -362.8, 0.814, 0.22],
     ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
     ["The pink rail behind the arcade", "At the car park end of the arcade at 7 A'Beckett Street. It runs straight along the wooden fence now, level and hard up against it, with a post at each end. It used to stick out across the bricks at an angle", -174.64, -302.88, -1.795, -0.18],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
@@ -37764,7 +37772,7 @@ const handle = async (m, post) => {
       if (W.invSkateSign) { const sg = W.invSkateSign, [cx2, cz2] = sg.userData.samples[2], [X, Z] = block.at(cx2, cz2);  // level, on the highest ground under it
         const top = T.skateBase != null ? T.skateBase + 0.93 - 0.04 - sg.userData.foot : Math.max(...sg.userData.samples.map(([x, z]) => m.groundAt(...block.at(x, z))));  // (on the skate park's own wall, 0.93 m over its floor)
         fixed(sg, new THREE.Matrix4().makeTranslation(X - cx2, top + 0.04 - G0, Z - cz2)); }
-      flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) <= 7) return;  // (the memorial has its own two)
+      flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG);
         const { x, y, z } = v, p = globalThis.anHub?.flag(...block.at(x, z));  // (The Hub's two fly where its poles really are, and smaller: inverloch-hub.mjs)
         whole(f, p ? new THREE.Matrix4().makeTranslation(p.at[0], m.groundAt(...p.at) + p.up, p.at[1]).multiply(new THREE.Matrix4().makeScale(p.k, p.k, p.k)).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z)) : block.place(x, z)); });
       // somewhere to stand for the bakery (out in the mouth of Reilly Street, across from it) and for the war memorial (in front of it)
@@ -51857,11 +51865,9 @@ const handle = async (m, post) => {
         collision.post(...at(a,b),.59);
         put(bits, new THREE.DodecahedronGeometry(0.3, 0), 0x4d4944, a + 0.35, PL + 0.2, b - 0.3, i, 0.4, 0, 1.2, 0.8, 1);
         put(bits, box(0.55, 0.36, 0.03), 0x7a6a3e, a, PL + 0.3, b + 0.62, r * 0.3, -0.3); });
-      // the flagpoles either side in front, and the flags out on the breeze
-      const flag = W.invAustr?.image ? mesh({ map: townKept(W.invAustr.image), roughness: 0.8, doubleSide: true }) : null;
-      [[-2.6, 3.0, 0.5], [4.2, 0.0, 0.2]].forEach(([a, b, r]) => { put(bits, rod(0.06, 9.5, 10, 0.045), 0xf4f3ef, a, PL + 4.75, b); put(bits, new THREE.SphereGeometry(0.09, 10, 8), 0xf4f3ef, a, PL + 9.55, b); put(bits, rod(0.14, 0.12, 10), 0xdedad2, a, PL + 0.06, b);
-        collision.post(...at(a,b),.11);
-        if (flag) put(flag, new THREE.PlaneGeometry(1.8, 0.9), 0, a + Math.cos(r) * 0.95, PL + 8.9, b - Math.sin(r) * 0.95, r); });
+      // the flagpoles either side in front (their flags swing in the wind, so they're made with The Hub's, in bsBuild)
+      TOWN_MEMORIAL_POLES.forEach(([a, b]) => { put(bits, rod(0.06, 9.5, 10, 0.045), 0xf4f3ef, a, PL + 4.75, b); put(bits, new THREE.SphereGeometry(0.09, 10, 8), 0xf4f3ef, a, PL + 9.55, b); put(bits, rod(0.14, 0.12, 10), 0xdedad2, a, PL + 0.06, b);
+        collision.post(...at(a,b),.11); });
     }
 
     // ---- the last touches from Street View: the speed and bike-lane signs on their post in the clock's garden, the parking sign, and the
