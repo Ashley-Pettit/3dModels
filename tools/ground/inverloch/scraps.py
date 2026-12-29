@@ -15,7 +15,7 @@ Only the edges next to what goes are touched. Run it again and it finds next to 
 A whole strip of an old drive is square-cornered, so the rules above keep it. `--at` takes out just the piece of concrete at each spot, however big, and touches nothing else. It stops
 if there isn't one there, or if it runs into a street (29 December 2026, the strip across the footpath on Venus Street by Abbott Street: --at=-966.5,45.7):
 
-    python3 tools/ground/inverloch/scraps.py --at=x,z [--at=x,z ...] [--write]
+    python3 tools/ground/inverloch/scraps.py --at=x,z [--at=x,z ...] [--write]       (then under_streets.py --write, which marks the list)
 """
 import hashlib, json, os, re, sys
 from pathlib import Path
