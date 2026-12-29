@@ -6410,6 +6410,22 @@ Ash: "On sky view I want to be able to click businesses for hours and bookings".
 
 Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: the footy's umpire, who yells if you walk on (29 December 2026)
+
+Ash: "if I walk onto the footy oval and its not in the heli scene have an umpire come over and yell at me". There was no umpire at the footy, so there's one now: `town3d/inverloch-umpire.mjs`, put in and drawn by `inverloch-players.mjs` (`T.players.umpire`).
+
+- **When nobody's on:** they trail the ball by 15 m or so, pull up when they've caught up with it, and keep out of the players' way.
+- **You walk on** (1.2 m over the line, for half a second): the whistle goes, they run over at up to 13.5 m/s, start on you from 20 m and pull up 3.4 m in front of you. Turn your back and they come round. One hand points at the nearest way off, the other's jabbing at you. A yell every
+  5 seconds or so, then every 9 once you've heard the lot. Walk off and it's "And STAY off!"; come back and it's "YOU again?".
+- **When they leave you be:** the helicopter scene (`T.players.landing.busy`: from the oval being cleared to the ambulance gone), when they stand off with the players, in a gap between two of them and never across the gate; in a vehicle or Sky view (`anOnFoot`); and in the middle of Escape
+  Artist, a race or the T-rex fight (`T.players.game`).
+- **The yells** (`LINES`): seven recordings in `voice/umpire`, made with ElevenLabs (the voice "Brucey - Classic Aussie Bloke", at about the loudness of the police radio's), 90 KB, fetched as the town opens and played by `T.snd.line`. Turn Town sounds off, or the game's sound, and there's only the bubble.
+  To change what one says, change the recording and its words and length in `LINES` together. The whistle is the town sounds' own (`inverloch-town-sound.mjs`, when `blows` goes up).
+- **The look:** a plain orange top, black shorts and a whistle on a cord. No club, league or badge, and nobody's likeness. Four draws and under 1,500 triangles in the townspeople's own material. The mouth is a piece of its own, opened as loud as they are.
+- Each player's umpire is their own, like the match: nobody else sees you told off. They aren't solid: walk at them and they step round you.
+
+Tests: `tools/test-inverloch-umpire.mjs`. Looked at in a browser at desktop and phone sizes, on Low. Not tried on a phone, and nobody's listened to the yells in the game yet.
+
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
@@ -6422,7 +6438,7 @@ Ash, with a picture of a netball game and one of a footy game: "Add these unifor
 Keep it low memory", then "They don't need to play properly".
 
 - `town3d/inverloch-players.mjs` (`T.players`): eighteen a side on the Recreation Reserve's oval, seven a side on the court nearest the pavilion. They run, kick, mark, pass, defend and shoot, in a
-  loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
+  loose way with no score or rules to speak of (there's an umpire since 29 December: the notes on them are next). Each player's game is their own: it isn't sent to anybody else in town.
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line (further where the fence is, since 27 December) and 3 beside the court, facing the game (`WATCH`).
