@@ -3,7 +3,7 @@
  "phone": "iPhone 17",
  "modes": "first,next",
  "times": "2",
- "only": "",
+ "only": "1",
  "extra": "",
  "builds": {
   "before": "f5a80754e1488eea8e5c294c04524fdf5151996f",
