@@ -1497,9 +1497,9 @@ body.bsboss .bs-ridecard { display: none; }  /* (who's riding with you: it sat b
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.bstown .bs-fly-x.bs-dodge { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); } body.bstown .bs-fly-x.bs-dodge.bs-dodge-r { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); }  /* (one over the other: side by side, the right one met Chat) */ }
 .bs-boss { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(420px, calc(100% - 32px)); z-index: 3; pointer-events: none; color: #fff; font: 800 0.74rem var(--ui); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
 .bs-boss[hidden], .bs-boss-call[hidden] { display: none; }
-body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
+body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg, body.bsfly.bsboss .bs-away { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
 body.bsfly.bsboss .bs-gps { top: var(--bs-gps-t, calc(150px + env(safe-area-inset-top))); }  /* (and the GPS: the choppa's way. Both set to fit by townCar) */
-@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
+@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg, body.bsfly.bsboss .bs-away { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
 .bs-boss-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
 .bs-boss-name span { color: #ffd23a; margin-left: auto; }
 /* the boss fight, uncluttered (Ash, 27 November 2026: "Clean up the clutter. Hide the car upgrade during boss fight. Hide street signs gps,
@@ -2830,6 +2830,17 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 .bs-chg button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
 .bs-chg button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .bs-chg.on { animation: bsChg 9s linear both; }
+/* What was said in Chat while you were away (awayCard). Made as the note above is */
+.bs-away { position: absolute; top: calc(112px + env(safe-area-inset-top)); left: 50%; z-index: 4; box-sizing: border-box; width: min(360px, calc(100% - 32px)); max-height: 55%; overflow: hidden; padding: 10px 4px 12px 14px; border-radius: 14px; display: flex; align-items: flex-start; gap: 4px;
+  background: rgba(16, 18, 34, 0.94); color: #fff; pointer-events: none; visibility: hidden; opacity: 0; transform: translateX(-50%); }
+.bs-away > div { flex: 1; min-width: 0; }
+.bs-away strong { display: block; margin: 0 0 6px; font: 750 0.92rem/1.3 var(--ui); }
+.bs-away ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font: 500 0.88rem/1.35 var(--ui); overflow-wrap: anywhere; }
+.bs-away b { font-weight: 750; }
+.bs-away small { margin-left: 6px; font-size: 0.76rem; color: rgba(255, 255, 255, 0.75); }
+.bs-away button { flex: none; width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
+.bs-away button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.bs-away.on { animation: bsChg var(--away, 14s) linear both; }
 @keyframes bsChg { 0% { visibility: visible; opacity: 0; } 3%, 96% { visibility: visible; opacity: 1; } 100% { visibility: hidden; opacity: 0; } }
 /* Logan only: a standing note in the bottom right corner, small, under the Look stick (on a computer, under the sliders) */
 .bs-town-note { position: absolute; right: 12px; bottom: calc(5px + env(safe-area-inset-bottom)); margin: 0; padding: 1px 7px; border-radius: 999px; pointer-events: none;
@@ -3390,6 +3401,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-flood-warn-go"><button type="button" data-warn="yes">Close</button></div>
     </div></div>
     <div class="bs-chg" id="bsChg" role="status"><p>Charging your phone while playing may cause joystick issues.</p><button type="button" aria-label="Dismiss">&times;</button></div>
+    <div class="bs-away" id="bsAway" role="status"><div><strong>While you were away</strong><ul></ul></div><button type="button" aria-label="Dismiss">&times;</button></div>
     <div class="bs-town-ask" id="bsTownAsk" role="alertdialog" aria-labelledby="bsTownAskText" hidden><p id="bsTownAskText"></p><div><button type="button" data-ask="yes">Yes</button><button type="button" data-ask="no">No</button></div></div>
     <div class="bs-fly-time bs-town-tide bs-town-rise" id="bsTownRise" hidden><span>Water</span><input type="range" id="bsTownRiseIn" min="0" max="1" step="0.01" value="1" aria-label="Flood water level"><output id="bsTownRiseOut" for="bsTownRiseIn"></output></div>
     <button class="bs-fly-x bs-fly-jump" type="button" id="bsFlyJump" data-key="J" hidden>Jump to Norman Rd</button>
@@ -5875,7 +5887,8 @@ const handle = async (m, post) => {
     const prime = () => { if (primed || !canSpeak) return; primed = true; unlockOn.forEach(k => document.removeEventListener(k, prime, true));
       try { if (tts.paused) tts.resume(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0.01; tts.speak(u); } catch {} };
     unlockOn.forEach(k => document.addEventListener(k, prime, { passive: true, capture: true }));
-    return text => { if (q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; })();
+    // (all: every one of them is read, however many are waiting: what was said while you were away)
+    const say = (text, all) => { if (!all && q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
   aud.preload = "auto";
@@ -6697,7 +6710,7 @@ const handle = async (m, post) => {
     const t = $("toast");
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
-    t.style.top = document.body.classList.contains("bsfly") ? underTop(Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") : "";
+    t.style.top = document.body.classList.contains("bsfly") ? underTop((Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") + (Date.now() < (BS.awayUp || 0) ? ", .bs-away" : "")) : "";
     t.textContent = msg; t.classList.toggle("p2", !!small);
     t.classList.add("show");
     clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
@@ -21079,8 +21092,8 @@ const handle = async (m, post) => {
     // the houses people have claimed (Ash, 28 December 2026: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house"): a little sign out the front of each with a first
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
     const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=6", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
-    // who made the artworks: a card when you click or tap one from within 6 m (Ash, 25 December 2026; it was 2 m until the next day, and 4 m until 29 December)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    // who made the artworks: a card when you click or tap one from within 8 m (Ash, 25 December 2026; it was 2 m until the next day, 4 m until 29 December, and 6 m for an hour), or in Sky view (A.skyTap)
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21162,7 +21175,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=98bbc17b", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=28", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -22082,7 +22095,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invUllathornesRoad5357(T, m, BS.B.THREE);
         const gmDesk = () => document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches && !T.admin?.tool;
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
-        const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only. A car within 9 m of you: C.skyClick)
+        const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only. A car within 11 m of you: C.skyClick)
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinWarehouse70(T, m, BS.B.THREE);
         if (inv && m.addParts && !rodAsset?.PLACES?.dirtyThree) invCashinCellar64(T, m, BS.B.THREE);  // (inverloch-dirty-three.mjs has it now)
@@ -22208,14 +22221,16 @@ const handle = async (m, post) => {
             // (Inverloch: a click or short tap on a for sale sign within 30 m of the view opens its card in Free view too. Ash, 24 December 2026. Explore's own taps on them, and their 8 m, are as they were)
             // (and a business: its front, its roof or its floating name opens its card, with its hours, phone number and booking link. Ash, 26 December 2026: "On sky view I want to be able to click businesses for hours and bookings". inverloch-shops.mjs, P.under)
             if (p?.one && !p.dz && !ptrs.size && e.type === "pointerup" && p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (e.pointerType === "mouse" ? 6 : 10) && e.timeStamp - p.t < 450) {
-              // (a car or something else to ride within 9 m: the first click puts the ring round it, the second gets you in, on foot from there. C.skyClick. Before the double click below, so the second one doesn't zoom)
-              if (!driveTap && T.car?.skyClick?.(townRayAt(m, F, e.clientX, e.clientY, 60), e.pointerType !== "mouse")) { lastTap = null; clearTimeout(shopT); T.shops?.close(); T.lands?.close(); T.rooAsk?.hide(); return; }
-              const on = !driveTap && !!T.whatson?.tapAt(e.clientX, e.clientY), sale = on || (T.sales?.on ? !!T.sales.sale : !!T.sales?.tapAt(e.clientX, e.clientY)), R = !sale && !driveTap && (T.shops || T.lands || T.prime) && townRayAt(m, F, e.clientX, e.clientY, 60); if (sale) { T.shops?.close(); T.lands?.close(); }  // (a what's on calendar first: it stands in front of whatever's behind it)
+              // (a car or something else to ride within 11 m: the first click puts the ring round it, the second gets you in, on foot from there. C.skyClick. Before the double click below, so the second one doesn't zoom)
+              if (!driveTap && T.car?.skyClick?.(townRayAt(m, F, e.clientX, e.clientY, 60), e.pointerType !== "mouse")) { lastTap = null; clearTimeout(shopT); T.shops?.close(); T.lands?.close(); T.art?.close(); T.rooAsk?.hide(); return; }
+              const on = !driveTap && !!T.whatson?.tapAt(e.clientX, e.clientY), sale = on || (T.sales?.on ? !!T.sales.sale : !!T.sales?.tapAt(e.clientX, e.clientY)), R = !sale && !driveTap && (T.shops || T.lands || T.prime || T.art) && townRayAt(m, F, e.clientX, e.clientY, 60); if (sale) { T.shops?.close(); T.lands?.close(); T.art?.close(); }  // (a what's on calendar first: it stands in front of whatever's behind it)
               if (R) { const name = [...box.querySelectorAll(".inv-label")].find(b => { if (b.style.visibility === "hidden") return false; const c = b.getBoundingClientRect(); return c.width && e.clientX > c.left - 4 && e.clientX < c.right + 4 && e.clientY > c.top - 4 && e.clientY < c.bottom + 10; })?.textContent;
                 // (and a landmark first: its Tap to read sign, a board of ours or the thing itself opens its story. Ash, 29 December 2026, "I want to be able to press this from sky view". A fingertip's about 20 px either way, a mouse's half that)
-                const open = () => { if (BS.town !== T) return; const wide = (e.pointerType === "mouse" ? 20 : 40) / (R.h * R.f); if ([T.gladeBtn, T.carnivalBtn].some(q => q?.skyTap?.(e.clientX, e.clientY)) || T.prime?.skyTap(R, [R.dx, R.dy, R.dz], wide)) { T.shops?.close(); T.lands?.close(); return; }  // (and before that, the Market day and Carnival buttons and the Prime signs. Ash, the same day: "Allow tap from sky view", "Also market and carnival btns")
+                // (an artwork first of all, right on it: the blocks by the Rotary clock, a mural. Within a fingertip of one only after everything else but the kangaroo's 8 m. Ash, that night, with a picture of the blocks from the air: "allow click from sky view")
+                const open = () => { if (BS.town !== T) return; const wide = (e.pointerType === "mouse" ? 20 : 40) / (R.h * R.f), art = pad => !!T.art?.skyTap(R, [R.dx, R.dy, R.dz], pad, far => T.car?.skySees?.(R, far) ?? true); if (art(0)) { T.shops?.close(); T.lands?.close(); return; }
+                  if ([T.gladeBtn, T.carnivalBtn].some(q => q?.skyTap?.(e.clientX, e.clientY)) || T.prime?.skyTap(R, [R.dx, R.dy, R.dz], wide)) { T.shops?.close(); T.lands?.close(); return; }  // (and before that, the Market day and Carnival buttons and the Prime signs. Ash, the same day: "Allow tap from sky view", "Also market and carnival btns")
                   // (then the kangaroo itself; and once it's no business either, anywhere within 8 m of the kangaroo)
-                  if (T.lands?.skyTap(R, [R.dx, R.dy, R.dz], wide) || T.rooAsk?.tap(R, wide, false, e.clientX, e.clientY)) T.shops?.close(); else if (!T.shops?.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name)) T.rooAsk?.tap(R, wide, true, e.clientX, e.clientY); };
+                  if (T.lands?.skyTap(R, [R.dx, R.dy, R.dz], wide) || T.rooAsk?.tap(R, wide, false, e.clientX, e.clientY)) T.shops?.close(); else if (!T.shops?.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name) && !art(wide)) T.rooAsk?.tap(R, wide, true, e.clientX, e.clientY); };
                 if (e.pointerType === "mouse" || earthOn()) shopT = setTimeout(open, 300); else open(); } }  // (where a double click or tap zooms, only once it isn't one: the card would be in the way of the second)
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
             if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && (p.b === 0 || p.b === 2))) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
@@ -27365,14 +27380,18 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -187.65, -368.65, 0.44, -0.42],
     ["The Hub: the library's doors", "Look through the glass at the books, then at the panel, the notices on the corner cupboard, the board and the umbrella bin. It's measured off Rod's photo, and it was a flat picture before. The marks along the glass are dinosaur tracks. You walk round the cupboard, the board and the bin now", -199.12, -389.98, 1.452, -0.06],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", -159.3, -346.5, 3.02, 0.05],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
-    ["Tap an artwork from further back", "6 m now, where it was 4, for every mural, mosaic and sculpture whose artist we credit. You're about 5.3 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -173.76, -358.67, 1.456, -0.14],
+    ["Artworks, from Sky view", "Press Sky view here, zoom down over the blocks by the Rotary clock and click a picture: it says what it's called and who made it, without you landing. Every mural and sculpture whose artist we credit does the same, from up to 150 m off. Fly away, or click something else, and the card goes", -173.76, -358.67, 1.456, -0.14],
+    ["Tap an artwork from further back", "8 m now, where it was 6, for every mural, mosaic and sculpture whose artist we credit. You're about 7.3 m from Samuel Anderson's mosaic, the one nearest the Rotary clock: tap it", -171.78, -358.43, 1.456, -0.12],
+    ["Two helicopters on the footy oval", "Best with somebody else. Get in this helicopter and hover over the footy oval next door, then have them come into town, get in theirs from this same spot and fly over too. You're each brought down on a spot of your own, and the ambulance has a patient for each of you, one after the other. You both see the same thing now, and if one of you gets out, their helicopter stays put", -258.4, -480.2, 2.64, -0.05],
     ["Turn the helicopter's blades off", "Get in and press Blades off (R on a computer) while it's on the ground. They take about five seconds to stop, and the sound goes with them. Press Blades on, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -258.4, -480.2, 2.64, -0.05],
-    ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", -159.3, -346.5, 3.02, 0.05],
+    ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 11 m from a car does it now, where it was 9, and the view can be 16 m up, where it was 14. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work as they did", -159.3, -346.5, 3.02, 0.05],
     ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", -35.2, -499.2, 1.25, -0.05],
     ["The Church of the Ascension", "On The Crescent, from Rod's photos. The pale brick church with its little cupola, the glass porch under the white cross, the gravel loop with log rails round the grass, the red sign and the gums. Seven made-up houses and sheds stood there", -545.6, -359.6, 1.136, 0.08],
+    ["Escape Artist: look back", "Hold Look back, by your right thumb, or F on a keyboard, to see what's behind you. Let go and you're looking ahead again, and you carry on the way you were going all along. On foot, driving and flying, whichever side you're on. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
     ["What's on calendars, sharper", "This is the one out by The Hub. The date and the month are painted at four times the size they were, so they're clear when you walk up to one. All of them, in Moorooka too", -212.30, -371.60, 0.702, 0.10],
     ["The footy's back on as you take off", "Get in this helicopter, land it in the middle of the footy oval next door, and wait for the paramedics to put the patient in. Then lift off: once you're 10 m up the players run straight back on, round the ambulance as it packs up, and the ball's in play about 11 seconds after you left the grass. It used to take 26. Come back down and they clear it for you again", -258.4, -480.2, 2.64, -0.05],
     ["Indoors, a fifth slower", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You walk 20% slower in all six than you did earlier tonight: 40% of your pace outside in The Hub and the arcades, and about a fifth of it in the houses", -198.88, -389.85, -0.148, -0.02],
@@ -28260,9 +28279,10 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 5816.9, -13318.1, 1.951, -0.5],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 5816.9, -13318.1, 1.951, -0.5],
-    ["Get in a car from Sky view", "One's parked just here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", 5816.9, -13318.1, 1.951, -0.5],
+    ["Get in a car from Sky view", "One's parked just here. Go up to Sky view and zoom down: 11 m from a car does it now, where it was 9, and the view can be 16 m up, where it was 14 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work as they did", 5816.9, -13318.1, 1.951, -0.5],
     ["Turn the helicopter's blades off", "Get in and press Blades off (R on a computer) while it's on the ground. They take about five seconds to stop, and the sound goes with them. Press Blades on, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", 5847.4, -12979.4, 1.89, -0.05],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 5816.9, -13318.1, 1.951, -0.5],
     ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", 5754.2, -13194.7, 0.292, -0.05],
@@ -28420,11 +28440,13 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -221.5, -455.5, 1.754, 0.02],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 390.5, 44.5, -2.486, -0.12],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 390.5, 44.5, -2.486, -0.12],
-    ["Tap an artwork from further back", "6 m now, where it was 4, for every painted box whose artist we credit. You're about 5.4 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -162.1, -281.05, 2.143, -0.14],
+    ["Artworks, from Sky view", "Press Sky view here, zoom down and click Cooktown Orchid, the painted box by the crossing at 139 Beaudesert Road: it says who painted it, without you landing. The other painted boxes do the same, from up to 150 m off", -162.1, -281.05, 2.143, -0.14],
+    ["Tap an artwork from further back", "8 m now, where it was 6, for every painted box whose artist we credit. You're about 7.4 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -160.42, -282.13, 2.143, -0.12],
     ["Turn the helicopter's blades off", "Get in and press Blades off (R on a computer) while it's on the ground. They take about five seconds to stop, and the sound goes with them. Press Blades on, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -466.4, -1537.8, -2.68, -0.05],
-    ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", 390.5, 44.5, -2.486, -0.12],
+    ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view and zoom down: 11 m from a car does it now, where it was 9, and the view can be 16 m up, where it was 14 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work as they did", 390.5, 44.5, -2.486, -0.12],
     ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", -168.7, -278.9, 0.265, -0.05],
     ["What's on calendars, sharper", "The date and the month are painted at four times the size they were, so they're clear when you walk up to one. This is the community centre's", -491, 84.3, -1.98, 0.02],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 390.5, 44.5, -2.486, -0.12],
@@ -65153,6 +65175,37 @@ float anNoise(vec2 p) {
   // purposes] (Words to that effect)"). With it on you never join the others: nothing about you goes out to them, and none of them comes in (townPeers, `solo`). It's kept on this device, for every town
   const townPrivate = () => { try { return localStorage.getItem("an3d-private") === "1"; } catch { return false; } };
   const townPrivateKeep = on => { try { if (on) localStorage.setItem("an3d-private", "1"); else localStorage.removeItem("an3d-private"); } catch {} };
+  // Chat for whoever's away (Ash, 29 December 2026: "if someone msgs me whilst im not in the game, store the chats and play once im back"). Each line said in Chat goes to Ash's Worker too, which keeps it a week
+  // (tools/posts-worker, /kept/said). When you're back (the town opens, or you come back to it from another window or app) what was said there since comes up on a card, oldest first, and is read out. Ash gets all
+  // three towns'. Not what you said yourself, or saw as it was said; and what was read out while the game was behind another window is shown but not read again. Nothing the first time in a town, or in private mode.
+  // `free` says when it can come up: not with a thumb on the glass or in a game. Asked for once as you come back, and each minute after that only if it didn't answer
+  const SAID = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-said-m7c2r", SAID_KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/said", SAID_TOWNS = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" };
+  function townAway({ town, all = () => false, name, get, post, store, tidy = t => t, free, show, read, clock = () => Date.now() }) {
+    const KEY = "an3d-said", WEEK = 7 * 864e5, MOST = 8, line = (n, t) => n + "\u0000" + t, aloud = new Set(); let due = null, owed = true, asking = false, asked = -1e9, marked = 0;
+    const load = () => { try { const s = JSON.parse(store.getItem(KEY)); if (s && typeof s === "object") return { left: s.left || {}, had: Array.isArray(s.had) ? s.had : [] }; } catch {} return { left: {}, had: [] }; };
+    const save = s => { try { store.setItem(KEY, JSON.stringify({ left: s.left, had: s.had.slice(-40) })); } catch {} }, towns = () => all() ? Object.keys(SAID_TOWNS) : [town];
+    // you're up to date as of now (kept on this device)
+    const mark = () => { const s = load(), t = marked = clock(); for (const g of towns()) s.left[g] = t; save(s); };
+    const last = (s, g) => s.left[g] || (all() ? Math.max(0, ...Object.values(s.left)) : 0);
+    const back = async () => { if (asking) return; const s = load(), t = clock(), from = Math.min(...towns().map(g => last(s, g) || Infinity)); if (from === Infinity || t - from < 5000) { owed = false; if (!due) mark(); return; }
+      asking = owed = true; asked = t; try { const d = await get(Math.ceil(Math.min(WEEK, Math.max(0, t - from)) / 1000) + 30), me = name().toLowerCase(), now = load(), was = new Set((due || []).map(q => q.id));
+        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, q.t) && Math.abs(at - q.time * 1000) < 120000));
+        if (L.length) due = [...(due || []), ...L]; owed = false; if (!due) mark(); } catch {} finally { asking = false; } };
+    return { back, get due() { return due?.length || 0; },
+      // said by you: kept for the others
+      keep(text) { post(JSON.stringify({ k: "c", g: town, n: name(), t: text })); },
+      // said by somebody else as you play. seen: the game's in front of you; if not, it comes up when you're back, and isn't read again if it was read out
+      heard(who, text, seen, wasRead) { if (seen) { const s = load(); s.had.push([line(who, text), clock()]); save(s); } else if (wasRead) aloud.add(line(who, text)); },
+      gone() { if (!owed && !due) mark(); },
+      frame() { const t = clock(); if (owed && asked > 0 && !asking && t - asked > 60000) back(); else if (!owed && !due && t - marked > 60000) mark();
+        if (!due || !free()) return; const s = load(), L = due.sort((a, b) => a.time - b.time), few = L.slice(-MOST); due = null; for (const q of L) s.had.push([q.id, t]); save(s);
+        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, q.t))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
+  // the card they come up on: it's on the page from the start, touches nothing but its own cross, and goes by its own animation, so nothing's written while a thumb's on a stick
+  function awayCard(L, more, hush, now = Date.now()) { const el = document.getElementById("bsAway"); if (!el) return; const ul = el.querySelector("ul"), secs = Math.min(40, 8 + L.reduce((n, q) => n + 2 + q.text.length / 15, 0));
+    const when = at => { const d = new Date(at), h = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date(now).toDateString() ? h : `${d.toLocaleDateString("en-AU", { weekday: "short" })} ${h}`; };
+    ul.replaceChildren(...L.map(q => { const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("small"); b.textContent = q.who; s.textContent = [when(q.at), q.town].filter(Boolean).join(", "); li.append(b, s, document.createElement("br"), q.text); return li; }));
+    el.querySelector("strong").textContent = more > 0 ? `While you were away (the last ${L.length} of ${L.length + more})` : "While you were away"; el.classList.remove("on"); el.style.top = underTop(document.querySelector(".toast.show") ? ", .toast" : ""); void el.offsetWidth; el.style.setProperty("--away", secs + "s"); el.classList.add("on"); BS.awayUp = now + secs * 1000;
+    const x = el.querySelector("button"), shut = () => { if (Date.now() >= BS.awayUp) return; BS.awayUp = 0; el.classList.remove("on"); el.shut?.(); }; el.shut = hush; if (!x.dataset.on) { x.dataset.on = "1"; x.addEventListener("touchend", shut, { passive: true }); x.addEventListener("click", shut); } }
   function privateTick(on, change) { const box = document.createElement("div"), lab = document.createElement("label"), tick = document.createElement("input"), t = document.createElement("span"), note = document.createElement("p");
     box.className = "bs-priv"; lab.className = "bs-wel-tick"; tick.type = "checkbox"; tick.checked = on; t.textContent = "Private mode"; note.className = "bs-priv-note"; note.id = "bsPriv" + Math.random().toString(36).slice(2, 8); tick.setAttribute("aria-describedby", note.id);
     note.textContent = "Other players can't see you, and you can't see them. Your data may still be seen for running the game.";
@@ -65912,15 +65965,20 @@ float anNoise(vec2 p) {
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
     const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    // (not in the iPhone app, which has no typed chat, nor for a scripted browser: a test's chatter isn't for anyone)
+    const away = window.EXPLORE_APP || navigator.webdriver ? null : townAway({ town: place, all: isAsh, name: playerName, store: localStorage, tidy: invBoardClean, read: s => chatVoice(s, true), show: (L, more) => { T.snd?.pop?.(); awayCard(L, more, () => chatVoice.hush()); },
+      get: s => fetch(`${SAID_KEPT}?ago=${s}`, { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }), post: body => { fetch(SAID, { method: "POST", body, keepalive: true }).catch(() => {}); },
+      free: () => !dead && !document.hidden && !F.waitPlay && !document.querySelector(".bs-welcome") && !F.touches?.size && !F.joys?.some(j => j.held()) && !T.tag?.active?.() && !T.race?.active?.() });
+    const awayVis = () => { if (solo || !room) return; document.hidden ? away.gone() : away.back(); }, awayGone = () => { if (!solo && room) away.gone(); }; if (away) { document.addEventListener("visibilitychange", awayVis); addEventListener("pagehide", awayGone); }
     P.chat = () => talk.show(true); P.menu = () => talk.menu();
     const chatSaid = said => { const t = clean(said); if (!t) return;
-      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
+      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!solo) away?.keep(t); if (!folk()) toast(solo || !away ? "Said. No one else is here right now to see it." : "Said. No one else is here right now, so it's kept for when they're back.", 3000); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and read out, in Emma's voice, if you'd hear them (townHears; it had a switch in Settings until 23 December 2026)
-      const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
+      let read = false; const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
       // (their last word of where they are, not where they were last drawn: nothing's drawn while the game's behind another window)
-      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) try { chatVoice(text); } catch {} };
+      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) { read = true; try { chatVoice(text); } catch {} } if (q.name) away?.heard(q.name, text, !document.hidden, read); };
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
@@ -66415,7 +66473,7 @@ float anNoise(vec2 p) {
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your player name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
@@ -66642,7 +66700,7 @@ float anNoise(vec2 p) {
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
         room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
-        const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
+        const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted); away?.back();
         const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
@@ -66667,7 +66725,7 @@ float anNoise(vec2 p) {
     P.setPrivate = on => { on = !!on; if (on === solo) return true;
       if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
       solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
-      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendOval = sendKit = sendArlo = null; P.tagSend = null; }
+      if (on) { away?.gone(); for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendOval = sendKit = sendArlo = null; P.tagSend = null; }
       else { soloId = null; join(200); }
       return true; };
     // what I am doing now, as seven small numbers
@@ -66693,7 +66751,7 @@ float anNoise(vec2 p) {
     P.here = () => { const v = mine(); return v[4] === "none" ? null : { x: v[0], y: v[1], z: v[2] }; };  // (where everyone else sees you: a ghost waiting to be brought back, townCar)
     // the Emote button: while you walk, when another player is about, or for Ash (Ash, 15 November 2026: "hide them unless name is ash or another player is near")
     let smitLast = 0;
-    P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
+    let awayAt = 0; P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now); if (away && !solo && now - awayAt > 400) { awayAt = now; away.frame(); }
       // Invite: how many others are in town on it; and here by a link, a look for them each second
       const nFolk = folk(); { if (invN !== nFolk) { invN = nFolk; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
@@ -66840,7 +66898,7 @@ float anNoise(vec2 p) {
     P.standing = () => [...peers.values()].flatMap(q => q.b?.man ? [q.b.man] : q.shown && FIG.test(String(q.b?.k)) ? [q.shown] : []);
     // the names over the players on your screen, where they are on it, for the drone's photo: not the ones pinned to its sides
     P.tags = () => { const L = [], w = box.clientWidth, on = p => p && p[0] >= 0 && p[0] <= w; for (const [id, q] of peers) { const star = id === starId; if (on(q.at)) L.push({ x: q.at[0], y: q.at[1], star, name: q.man && q.name ? `${q.name}'s drone` : q.name }); if (on(q.man?.at)) L.push({ x: q.man.at[0], y: q.man.at[1], star, name: q.name }); } return { w, list: L }; };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { if (away) { awayGone(); document.removeEventListener("visibilitychange", awayVis); removeEventListener("pagehide", awayGone); } try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
@@ -83076,7 +83134,8 @@ float anNoise(vec2 p) {
     // helicopter, a bus, the drone's remote or another player's ride: as near as you'd have to be to get in on foot. The ring, the 3 seconds and the button are the ones above. It's asked by the click's own pointerup in Sky view
     // (gest.pointerup), before the double click that zooms, so it adds no listener; and never with a thumb on a stick
     // (4 m further off, and 4 m higher, since that evening: "increase click distance on fly to get into vehicles by 4m". So 9 m from a car's sides, 14 m up, and 4 m more than on foot for what flies, and a bus)
-    const SKY_NEAR = 9, SKY_LOW = 14, SKY_MORE = 4, skyKind = w => w.plane ? { of: w.plane, ring: w.plane.kit ? [6, 4] : w.plane.heli ? [12, 5] : [9.5, 11], tall: 3, say: "fly" } : w.bus ? { of: w.bus, ring: [12.6, 3.6], tall: 3.2, say: "get on" } : w.ride ? { of: w.ride, ring: /plane|heli/.test(w.ride.k) ? [10, 8] : /bus/.test(w.ride.k) ? [12.6, 3.6] : w.ride.k === "possum" ? [1.4, 1.4] : [5.6, 2.9], tall: 2, say: "ride with them" }
+    // (and 2 m more for a car, across and up, later that night: "Also increase click for car by 2m on sky view". So 11 m, and 16 m up; what flies and a bus are as they were across the ground)
+    const SKY_NEAR = 11, SKY_LOW = 16, SKY_MORE = 4, skyKind = w => w.plane ? { of: w.plane, ring: w.plane.kit ? [6, 4] : w.plane.heli ? [12, 5] : [9.5, 11], tall: 3, say: "fly" } : w.bus ? { of: w.bus, ring: [12.6, 3.6], tall: 3.2, say: "get on" } : w.ride ? { of: w.ride, ring: /plane|heli/.test(w.ride.k) ? [10, 8] : /bus/.test(w.ride.k) ? [12.6, 3.6] : w.ride.k === "possum" ? [1.4, 1.4] : [5.6, 2.9], tall: 2, say: "ride with them" }
       : w.remote ? { of: remoteAt, ring: [1.6, 1.6], tall: 1.4, say: "fly the drone" } : w.possum ? { of: w.possum, ring: [1.5, 1.5], tall: 0.9, say: "be the possum" } : w.pigeon ? { of: w.pigeon, ring: [1.2, 1.2], tall: 0.8, say: "be the pigeon" } : null;
     const skyGap = (k, px, pz) => { const h = k.heading ?? k.h, dx = px - k.x, dz = pz - k.z; if (k.go || !Number.isFinite(h)) return Math.max(0, Math.hypot(dx, dz) - (k.go ? 0 : 1.5)); const [A, B] = k.bus || k.own?.bus ? [6.2, 1.5] : k.own?.ses ? [3.6, 1.4] : k.own?.moto ? [1.4, 0.75] : [2.3, 0.95];
       return Math.hypot(Math.max(0, Math.abs(dx * Math.sin(h) + dz * Math.cos(h)) - A), Math.max(0, Math.abs(dx * Math.cos(h) - dz * Math.sin(h)) - B)); };
@@ -83086,11 +83145,14 @@ float anNoise(vec2 p) {
       if (c.mine) { T.toMode?.(true, true); return; }
       const { x: kx, z: kz } = c.go ? c : pickAt(c), a = Math.atan2(F.pos.x - kx, F.pos.z - kz), x = kx + Math.sin(a) * 2, z = kz + Math.cos(a) * 2, s = C.walkSpotNear?.(x, z, a) || { x, z }; T.standAt(s.x, s.z, Math.atan2(s.x - kx, s.z - kz));
       if (c.go) C.getIn(c.go); else C.enterCar(c); };
+    // how high the building at x, z is, if there's one (g: the ground there); and whether a click's line is clear of them for the first `far` metres
+    const skyTop = (x, z, g) => place === "inv" ? invSolid(x, z) : solid(x, z) ? roofAt(x, z) ?? g + 4 : null;
+    C.skySees = (R, far) => { for (let t = 0.5; t < far; ) { const x = R.x + R.dx * t, y = R.y + R.dy * t, z = R.z + R.dz * t, g = m.groundAt?.(x, z) ?? y, top = y > g + 9 || C.carNear(x, z, 3) ? null : skyTop(x, z, g); if (top != null && y < top) return false; t += Math.max(0.3, (y - g - 9) * 0.8); } return true; };
     C.skyClick = (R, touch) => { const was = pick.sky ? pick.c : null, til = pick.til; pickOff(); if (T.walk || !R || (veh && !held) || document.body.classList.contains("bsracing") || F.joys?.some(j => j.held())) return false;
       const over = (k, t) => onCar(k, R, 400, slack(t), [2.35, 1, 0.95]) || onCar(k, R, 400, slack(t), [1.4, 0.85, 1.45]);  // (its body, or its cabin: from up here the click on the next car goes over this one's bonnet)
       const pad = touch ? 40 : 14, slack = t => Math.min(1.5, pad / (R.h * R.f) * t); let c = null, tc = Infinity, wall = Infinity;
       // (along the click's line to the ground, the first car it goes through, and none behind a building)
-      for (let t = 0.5; t < 400; ) { const x = R.x + R.dx * t, y = R.y + R.dy * t, z = R.z + R.dz * t, g = m.groundAt?.(x, z) ?? y; if (y < g - 0.3) break; const top = y > g + 9 || C.carNear(x, z, 3) ? null : place === "inv" ? invSolid(x, z) : solid(x, z) ? roofAt(x, z) ?? g + 4 : null; /* (a parked car turned on an angle looks as big as a shed to it) */ if (top != null && y < top) { wall = t; break; } if (y > g + 2.2) { t += Math.max(0.3, (y - g - 9) * 0.8); continue; }
+      for (let t = 0.5; t < 400; ) { const x = R.x + R.dx * t, y = R.y + R.dy * t, z = R.z + R.dz * t, g = m.groundAt?.(x, z) ?? y; if (y < g - 0.3) break; const top = y > g + 9 || C.carNear(x, z, 3) ? null : skyTop(x, z, g); /* (a parked car turned on an angle looks as big as a shed to it) */ if (top != null && y < top) { wall = t; break; } if (y > g + 2.2) { t += Math.max(0.3, (y - g - 9) * 0.8); continue; }
         const k = C.carNear(x, z, 2 + slack(t)); if (k && over(k, t)) { c = k; tc = t; break; } t += 0.3; }
       const v = [C.pickRay(R, [R.dx, R.dy, R.dz], true)].find(q => q && q.t < wall + 3), K = v && !v.want.animal ? v.want.own ? null : skyKind(v.want) : null; if (v?.want.own && !c) { const G = v.want.own; if (!G.takenBy && onCar({ own: G, x: G.x, z: G.z, h: G.h, bus: G.bus }, R, 400, slack(v.t))) c = { own: G, gold: G.gold, distance: 0, x: G.x, z: G.z, heading: G.h }; }
       if (K && v.t < tc) c = { id: "go:" + (Object.keys(v.want)[0]) + ":" + (K.of.id ?? K.of.name ?? ""), go: v.want, x: v.x, z: v.z, heading: K.of.h ?? 0, ring: K.ring, tall: K.tall, say: K.say, near: v.reach };
@@ -84425,7 +84487,7 @@ float anNoise(vec2 p) {
     T.streets?.update();
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
-    T.car?.frame(); T.me?.frame(); T.peers?.frame();
+    T.car?.frame(); T.me?.frame(); T.tag?.look?.(); T.peers?.frame();
     T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.binRows?.frame(F.pos, F.joys?.some(j => j.held())); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.hubClose?.frame(); T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
