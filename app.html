@@ -21151,8 +21151,8 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
-    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=876b83b4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
+    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=f1d18e8a", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
     const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
@@ -27358,6 +27358,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["What's on calendars, sharper", "This is the one out by The Hub. The date and the month are painted at four times the size they were, so they're clear when you walk up to one. All of them, in Moorooka too", -212.30, -371.60, 0.702, 0.10],
     ["Indoors, a fifth slower", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You walk 20% slower in all six than you did earlier tonight: 40% of your pace outside in The Hub and the arcades, and about a fifth of it in the houses", -198.88, -389.85, -0.148, -0.02],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", -168.7, -278.9, 0.265, -0.05],
     ["Go to finds what you mean", "Press Go to and type pizza, piza, loo or helicopter. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", -184.5, -350.2, -0.46, 0.04],
@@ -28396,6 +28397,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["What's on calendars, sharper", "The date and the month are painted at four times the size they were, so they're clear when you walk up to one. This is the community centre's", -491, 84.3, -1.98, 0.02],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 390.5, 44.5, -2.486, -0.12],
     ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 390.5, 44.5, -2.486, -0.12],
     ["Go to finds what you mean", "Press Go to and type helicopter, piza or loo. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", 176.5, -168, 3.12, 0.05],
