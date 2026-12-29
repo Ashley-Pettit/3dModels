@@ -7438,6 +7438,7 @@ const handle = async (m, post) => {
   const bsDate = ms => new Intl.DateTimeFormat("en-AU", { timeZone: BS.D.tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
   function bsRiseSet(key) { const m0 = bsMidnight(key); let rise = null, set = null, prev = bsSun(m0).alt; for (let i = 5; i <= 1440; i += 5) { const a = bsSun(m0 + i * 60000).alt; if (prev < -0.833 * bsRad && a >= -0.833 * bsRad) rise = m0 + i * 60000; if (prev >= -0.833 * bsRad && a < -0.833 * bsRad) set = m0 + i * 60000; prev = a; } return { rise, set }; }
   const bsClamp = (x, a, b) => x < a ? a : x > b ? b : x, bsLerp = (a, b, t) => a + (b - a) * t;
+  const almostDown = (heli, up, v, lift) => heli ? up < 6 && Math.abs(v) < 12.5 : up < 4 && v < Math.max(20, lift * 1.5);  // (near enough landed to get out: up in metres, v and the speed it takes off at in metres a second)
   // two fingers up or down to tilt Free view on a phone: off from (Ash, 6 December 2026: "very cool but
   // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
   // 22 December 2026: "Add back free tilt as default")
@@ -21198,7 +21199,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21604,7 +21605,7 @@ const handle = async (m, post) => {
         if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T), share: townShareUrl } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
-        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
+        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
@@ -27522,6 +27523,9 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Be the kangaroo, from Sky view", "Press Sky view here and tap the kangaroo, or the grass within 8 m of it. It asks Be the kangaroo? Press Yes and you're it, wherever you'd left yourself. If somebody else is the kangaroo, it doesn't ask", -8.2, -175.2, 2.159, -0.12],
+    ["The oval clears for a helicopter", "Get in this helicopter and fly it over the footy oval, next door. The game stops, all 36 run off to the boundary, somebody in hi-vis runs out with orange wands to wave you down in the middle, and the ambulance drives on through the gate, opens its back doors and rolls a stretcher out ready. Once you're down they bring it over to you. Fly off again, it all packs up and they play on", -258.4, -480.2, 2.64, -0.05],
+    ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
+    ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -258.4, -480.2, 2.64, -0.05],
     ["The units across from the scout hall", "On Reilly Street: six brick units under pale iron roofs, two at the front with gardens and four up the drive in pairs, their garages on to a court. They were five plain boxes. Walk up the drive between the letterboxes", -134.6, -573.6, -1.45, 0.02],
     ["A'Beckett Street's real homes", "From across the road: the charcoal house on the corner of Alma Street, the brick one with the verandah, the weatherboards with the stone tower, the house in the trees, the white one with the long deck, and the one with the gable and the palm. They were plain boxes", -329, -375.6, 3.0, 0.02],
     ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up, over the clock, the pier and the inlet, out to Townsend Bluff and back to the strip. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
@@ -28348,6 +28352,8 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", 5847.4, -12979.4, 1.89, -0.05],
+    ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", 5847.4, -12979.4, 1.89, -0.05],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: the race and the T-rex are the last things on the list, under Games. Or type race or games in the box", 5754.2, -13194.7, 0.292, -0.05],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", 5754.2, -13194.7, 0.292, -0.05],
     ["The buttons in a ride, on a computer", "Get in the helicopter here, or any car. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", 5851.8, -12979.6, 1.768, -0.03],
@@ -28486,6 +28492,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", -466.4, -1537.8, -2.68, -0.05],
+    ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -466.4, -1537.8, -2.68, -0.05],
     ["The sky rings only when you ask", "They never start by themselves now. Walk up to the pilot, by the plane in Alexander Park, and say you're in: they go up there and then, and the clock starts as you leave the ground. Also at the bottom of Go to: Plane rings", -255.6, 464.6, 2.844, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: the race and the T-rex are the last things on the list, under Games. Or type race or games in the box", -221.5, -455.5, 1.754, 0.02],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -256, -992.9, -1.265, 0.02],
@@ -70176,7 +70184,7 @@ float anNoise(vec2 p) {
     // travel to"): the box opens big with places to go. The nearest plane, helicopter and kangaroo first (Moorooka and Logan have no kangaroo), then the well known places, and the games last of all
     // (Ash, 29 December 2026: "Move the fun features down in go to, start with the plane, helicopter, kangaroo then well known places", and "Add back escape artist and similar to jump but down the bottom"). Between them, places to eat, shops and the rest, nearest first
     const suggestions = () => { const [hx, hz] = here(), far = (x, z) => Math.hypot(x - hx, z - hz), dist = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
-      const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look, beast: p.beast });
+      const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look, beast: p.beast, near: p.near });
       const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(row);
       const out = [], group = (head, list) => { if (list.length) out.push({ head }, ...list); }, seen = new Set(), once = p => { const k = p.text.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; };
       let told = false; const extras = () => { if (told) return; told = true; try { out.push(...(G.extras?.() || [])); } catch {} };  // (who's in town and the rest of what was in Jump to, but for the games: set by the town)
@@ -70221,14 +70229,14 @@ float anNoise(vec2 p) {
         const nw = now?.get(q), x = nw ? nw.x : Array.isArray(q.at) ? q.at[0] : q.x, z = nw ? nw.z : Array.isArray(q.at) ? q.at[1] : q.z; if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
         const kind = q.k === "roo" ? "roo" : R.planes?.includes(q) || R.more?.planes?.includes(q) ? (q.heli ? "heli" : "plane") : "";
-        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
-        out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
+        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q, near: q.stand }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
+        out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
     const local = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
       const [hx, hz] = here(), own = ownPlaces(), found = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8), mine = found.map(p => ({ text: p.text, sub: p.sub, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's and Moorooka's own list first, by name or by what it is: "toilets", "war", "dog")
       const same = new Set([...own.flatMap(p => p.is || []), ...(T.gpsMore?.SAME || [])]);
-      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast }));
+      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast, near: p.ride }));
       const pl = [...mine, ...spots.filter(p => !mine.some(o => o.text.toLowerCase() === p.text.toLowerCase()))];
       const seen = new Set([...pl.map(p => p.text.toLowerCase()), ...(cfg.place === "moo" ? found.flatMap(p => p.is || []) : [])]), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
       const named = mp.filter(p => plain(p.name).includes(w)), kind = w.length >= 3 ? mp.filter(p => !plain(p.name).includes(w) && plain(` ${p.what} ${p.also || ""}`).includes(cfg.place === "inv" ? " " + w : w)) : [];
@@ -70264,11 +70272,14 @@ float anNoise(vec2 p) {
     goBtn.onclick = e => { e.currentTarget.blur(); const R = route; if (!R || !T.car?.in) return;
       if (T.car.drivePath?.(R.pts.slice(Math.max(0, R.i - 2) * 2), { hoon: true })) { R.dest.auto = R.dest.was = true; R.t0 = performance.now(); toast("Autodrive's got it.", 1600); }
       else toast("Autodrive can't take over here. Drive onto the line and try again.", 3000); goShow(); };
+    const the = t => String(t).replace(/^The /, "the ");
     // Jump: on your feet at the place, or the nearest clear spot to it (an address is often inside its building), facing it
-    const jumpThere = (x, z, label, look) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)), W = T.invStatic, inWay = (a, b) => W?.wholeTown ? W.taken(a, b, 0, 0, 0.25) > 0 : blocked(a, b); let px = x, pz = z;  // (inWay: where you can walk, in Inverloch, which takes in the surf club's shed. The model has the whole building solid)
+    const jumpThere = (x, z, label, look, near) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)), W = T.invStatic, inWay = (a, b) => W?.wholeTown ? W.taken(a, b, 0, 0, 0.25) > 0 : blocked(a, b); const by = near ? T.car?.rideAt?.(near) : null; let px = x, pz = z;  // (inWay: where you can walk, in Inverloch, which takes in the surf club's shed. The model has the whole building solid)
       // (in something: it comes too)
-      const ride = (qx, qz) => { const how = T.walk && !T.tween ? T.car?.takeTo?.(x, z, qx, qz) : false; if (how) toast(how === "car" ? `You're at ${label}, on the nearest road.` : how === "air" ? `${label} is just ahead.` : `You're at ${label}.`, 2400); return !!how; };
-      if (look && !inWay(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
+      const ride = (qx, qz) => { const how = T.walk && !T.tween ? T.car?.takeTo?.(x, z, qx, qz, by) : false; if (how) toast(how === "by" ? `You're right beside ${the(label)}.` : how === "car" ? `You're at ${label}, on the nearest road.` : how === "air" ? `${label} is just ahead.` : `You're at ${label}.`, 2400); return !!how; };
+      // (a plane or a helicopter, on foot: by its left door, off its nose and clear of the wing, looking at it. Straight to where it is stood you inside it)
+      if (by?.wing) { const s = Math.sin(by.h), c = Math.cos(by.h), qx = by.x + c * 4.2 + s * 3.4, qz = by.z - s * 4.2 + c * 3.4; if (!inWay(qx, qz)) { x = by.x; z = by.z; look = [qx, qz, Math.atan2(qx - x, qz - z), -0.06]; } }
+      if (look && !inWay(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(by?.wing ? `You're right beside ${the(label)}.` : `You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
       if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
       if (ride(px, pz)) return;
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
@@ -70284,10 +70295,10 @@ float anNoise(vec2 p) {
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
         if (s.beast) T.car?.bring?.(s.beast);  // (an animal you can be: home again, if somebody had left it somewhere)
-        if (how === "jump") { G.close(); G.stop?.(); const jump = () => { if (!dead) jumpThere(x, z, s.label || s.text, s.look); };
+        if (how === "jump") { G.close(); G.stop?.(); const jump = () => { if (!dead) jumpThere(x, z, s.label || s.text, s.look, s.near); };
           // (from Free view with something parked under you: back in it first, so it comes along)
           if (!T.walk && F.home?.veh && T.car?.held?.()) { T.toMode?.(true, true); const t0 = performance.now(), wait = () => { if ((!T.walk || T.tween || T.car?.held?.()) && performance.now() - t0 < 5000) setTimeout(wait, 100); else jump(); }; wait(); } else jump(); return; }
-        lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
+        lastPick = { x, z, label: s.label || s.text, auto: how === "auto", near: s.near }; G.close();
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
         const [ex, ez] = T.exploreAt?.() ?? [F.pos.x, F.pos.z];  // (where you stand in Explore, before the view glides down: Ash, 12 December 2026)
@@ -70389,7 +70400,9 @@ float anNoise(vec2 p) {
       // second allowance before ending the gps", then "If the gps finishes at its destination, finish it up in 5 seconds"). Drive off
       // more than 40 m in that time and it carries on showing the way there
       const there = toDest < 15 || left < 12, to = String(R.dest.label).split(",")[0];  // (the address without its suburb, so it fits on a phone)
-      if (there && !R.arr && !R.dest.ses) { R.arr = now; toast(`You've arrived: ${R.dest.label}.`, 3200); if (R.dest.auto) { T.car?.autoStop?.(); T.car?.faceTo?.(R.dest.x, R.dest.z); } }
+      if (there && !R.arr && !R.dest.ses) { R.arr = now; toast(`You've arrived: ${R.dest.label}.`, 3200); if (R.dest.auto) { T.car?.autoStop?.(); T.car?.faceTo?.(R.dest.x, R.dest.z); }
+        // (the end of the road, and the plane's still a way off over the paddock: the car's put down beside it)
+        const by = toDest > 25 && R.dest.near && ride?.kind === "car" ? T.car.rideAt?.(R.dest.near) : null; if (by?.wing && T.car.takeTo?.(by.x, by.z, by.x, by.z, by) === "by") toast(`The road stops short, so you're right beside ${the(to)}.`, 3200); }
       if (R.arr) { if (!there && toDest > 40) R.arr = 0;
         else { if (now - R.arr > 5000) { G.stop(); return; } cb.textContent = `You've arrived at ${to}`; cs.textContent = `This clears in ${Math.ceil((5000 - (now - R.arr)) / 1000)} s`; goShow(); return; } }
       if (R.dest.auto && now - R.t0 > 1500 && !T.car?.autoOn?.()) { R.dest.auto = false;  // you've taken the wheel (or got out): the line stays
@@ -82978,6 +82991,10 @@ float anNoise(vec2 p) {
       F.pos.set(G.x, ground(G.x, G.z) + F.eye, G.z); F.yaw = G.h; F.pitch = -0.1; return !!C.getIn({ own: G, gold: false, distance: 0 }); };
     C.getIn = (w, x, z) => { if (veh || !T.walk) return false; if (!w && x != null) { const q = parked(x, z, 2.5); if (!q) return false; w = { ...q, distance: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) }; }
       if (!w) return false; want = { distance: 0, ...w }; try { return C.enter(); } finally { want = null; } };
+    // Get out when you've almost landed (Ash, 29 December 2026: "If i press get out when in plane or helicopter say land first, be forgiving allowing the player to get out when almost landed"). Within a few metres of the ground and not going
+    // fast, it's set down where it is and you're out: the helicopter from 6 m up at under 45 km/h, the plane from 4 m up at up to about its landing speed, or still rolling along after it. Never over a roof or a building, where there's nowhere to stand
+    const nearlyDown = () => { const P = veh === "plane" ? plane : null; if (!P) return false; if (P.air ? !almostDown(P.heli, P.y - ground(P.x, P.z), P.v, LIFT) || roofAt(P.x, P.z) != null || solid(P.x, P.z) : P.heli || Math.abs(P.v) >= LIFT) return false;
+      if (P.air || Math.abs(P.v) > 6) snd.thud(0.35); P.air = false; P.v = P.vy = P.turn = 0; P.flip = null; P.roll = 0; return true; };
     C.enter = () => { if (F.numbTil > performance.now()) return true;  // (caught in Escape Artist: no getting in or out for two seconds)
       if (!veh && dizzyTil > rexMs()) { rexSay("💫 TOO DIZZY…", 1200); return true; } if (!veh && rexGhost) { rexSay("👻 GHOSTS CAN'T DRIVE", 1600); return true; }  // (the T-rex fight: no toasts in it, Ash, 27 November 2026)
       if (!veh && F.drunk) { toast("You've had a few at the Willow. No driving till the doctor at the Moorooka Medical Hub (by Woolworths) has checked you.", 3800); return true; }  // (Ash, 16 November 2026: "you can get drunk")
@@ -82988,7 +83005,8 @@ float anNoise(vec2 p) {
         if (door) leave(true, door); else toast(car.boat && (car.moto || car.U?.wet) ? `You can't get ${car.moto || car.U.on ? "off out here" : "out on the water"}. Take it back to the shore first.` : `Both sides are blocked. Move the ${car.moto ? "motorbike" : "car"} and try again.`, 2600);
         return true;
       }
-      if (veh) { if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it is on the ground." : F.simple ? "Land first: hold the right button until it's on the ground." : "Land first: hold the up arrow (or C) until it is on the ground."), true;
+      if (veh) { nearlyDown();  // (almost landed: it's put down for you, and you're out)
+      if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it's nearly on the ground." : F.simple ? "Land first: hold the right button until it's nearly on the ground." : "Land first: hold the up arrow (or C) until it's nearly on the ground."), true;
       if (veh === "plane" && (plane.air || plane.v > 6)) return toast(touch ? "Land and stop first: hold Slower and it comes down as it slows, then hold Slower on the ground to stop." : F.simple ? "Land and stop first: hold the right button." : "Land and stop first: S slows the plane, and it comes down as it slows (or hold the up arrow)."), true; return leave(true), true; }
       if (!T.walk || T.tween) return false;
       let c = want || reach();
@@ -83264,6 +83282,7 @@ float anNoise(vec2 p) {
       if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } else if (show && now - un.placed > 500) { un.placed = now; unPlace(); } };
     const recover = () => { if (T.race?.rescue?.()) return; if (C.canUnstickWalk()) { recoverWalk(); return; } if (veh !== "car" || !car || !T.roadsAll) return;
       if (toRoad(car.x, car.z, C.tagOn ? 8 : 1)) toast("Back on the road.", 2000); else toast("Couldn't find a clear bit of road near here.", 2500); };
+    const roadBy = (cx, cz, far) => (T.roadsAll || []).some(r => { if (r.cls > 5) return false; const p = r.pts; for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = bsClamp(((cx - p[k]) * dx + (cz - p[k + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(cx - p[k] - dx * t, cz - p[k + 1] - dz * t) < far) return true; } return false; });
     // the car you're in onto the road nearest cx, cz, in its lane: true if there was room (Unstick's, and a Go to jump's)
     const toRoad = (cx, cz, tries = 1) => { const roads = T.roadsAll; if (!roads) return false;
       const near = [];  // (the nearest point on each road; a jump tries the next few as well)
@@ -83287,11 +83306,23 @@ float anNoise(vec2 p) {
         if (place === "inv") { if (auto) autoEnd(); car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = car.teamTil = 0; }
         car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.steer = 0; if (place === "inv") sit(0); unReset(); snd.whoosh?.(); return true; }
       return false; };
+    // the car you're in right beside something you could get into (Ash, 29 December 2026: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". The nearest road to Inverloch's plane is 247 m off, so that's
+    // where the car went). Side on, along its left first, where the way in is, so your door's towards it: clear of a plane's wings, and never in front of it, where it takes off. On dry ground with nothing in the way; false if there's no room
+    const besideIt = q => { const SH = car.bus ? BUS : car.ses || car.fire ? TRUCK : car.moto ? MOTO : car.pts || CAR, s = Math.sin(q.h), c = Math.cos(q.h), gap = (q.wing ? 7.5 : 4) + (car.bus ? 0.5 : 0);
+      const at = (side, along) => { const x = q.x + c * side + s * along, z = q.z - s * side + c * along; if (!inside(x, z) || !fits(SH, x, z, q.h) || ground(x, z) - ground.bed(x, z) > 0.2) return false;
+        if (place === "inv" && (!SH.every(([a, b]) => dryInside(x + s * a - c * b, z + c * a + s * b)) || !vacant(x, z, q.h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))) return false;
+        car.x = x; car.z = z; car.h = car.dir = q.h; car.v = 0; car.steer = 0; if (place === "inv") { car.teamTil = 0; sit(0); } unReset(); snd.whoosh?.(); return true; };
+      for (const d of [gap, gap + 2, gap + 5, gap + 9]) for (const along of [0, -4, 3, -8]) for (const side of [1, -1]) if (at(side * d, along)) return true;
+      return [gap + 5, gap + 9].some(d => at(0, -d)); };
+    // where something you could get into is now, and which way it's facing. (wing: a plane or a helicopter)
+    C.rideAt = q => { const P = planes.find(P => P.home === q), G = P ? null : owns.find(G => G.src === q), o = P || G || (q && Number.isFinite(q.x) ? q : null); return o && Number.isFinite(o.x) ? { x: o.x, z: o.z, h: o.h || 0, wing: !!P } : null; };
     // Go to, on Jump, takes what you're in along (Ash, 24 December 2026: "If I use go to jump, take my vehicle with me"): a car, the bus, the truck and the like onto the
     // road nearest the place; a plane or a helicopter over it, still flying; the possum and the pigeon to the spot itself (px, pz). False where nothing can
     // come: on foot, riding in someone else's, the drone, or in the middle of a race or a fight. Then you go on foot, as ever
-    C.takeTo = (x, z, px, pz) => { if (!veh || veh === "ride" || veh === "drone" || T.race?.locked?.() || T.tag?.active?.() || rex?.live) return false;
+    // (by: what C.rideAt said, going to something you could get into. A plane or a helicopter: always right beside it. The rest only if the road's more than 15 m off)
+    C.takeTo = (x, z, px, pz, by = null) => { if (!veh || veh === "ride" || veh === "drone" || T.race?.locked?.() || T.tag?.active?.() || rex?.live) return false;
       if (veh === "car" && car) { if (auto) autoEnd(); const was = [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY]; car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = 0;
+        if (by && (by.wing || !roadBy(by.x, by.z, 15)) && besideIt(by)) { C.camReset(); return "by"; }
         if (!toRoad(x, z, 8)) { [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY] = was; return false; } C.camReset(); return "car"; }
       if (veh === "plane" && plane) { const back = plane.heli ? 45 : 170, y = ground(x, z) + (plane.heli ? 35 : 70); if (auto) autoEnd();
         plane.x = bsClamp(x - Math.sin(plane.h) * back, F.lim[0] + 5, F.lim[1] - 5); plane.z = bsClamp(z - Math.cos(plane.h) * back, F.lim[2] + 5, F.lim[3] - 5); plane.y = Math.max(plane.air ? plane.y : 0, y, ground(plane.x, plane.z) + 35);
