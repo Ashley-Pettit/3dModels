@@ -21332,8 +21332,8 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
-    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=98bbc17b", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
+    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=1c548eee", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
     const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=30", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
@@ -32958,9 +32958,10 @@ const handle = async (m, post) => {
     // (behind the loading screen, as the town opens: Ash, 24 December 2026, "Do 1 2 4 6", 4 being "Build the Glade market before play starts". You start 270 m
     // from the Soundshell, so it was built while you walked your first 20 m, in one hitch of about a tenth of a second. The loading screen waits for it
     // (load.busy) for as long as it waits for anything: never past its own time limit. If it isn't in by then it goes on as before. If the files can't be
-    // fetched, near() has another go later. Market day, if Ash left it on, is asked for at the same time, and the stalls go up here too if the answer's in time)
-    load.early = () => { if (p || T.glade || !exLoad || !T.on || gone()) return; busy = true; T.marketDay?.refresh?.();
-      load().then(ok => { if (ok && exLoad && !gone()) T.marketDay?.follow?.(); }).catch(() => {}).then(() => { busy = false; }); };
+    // fetched, near() has another go later. Market day's asked for at the same time, and the stalls go up here too: since 30 December 2026 the screen waits for that answer as well, as they're
+    // up to start with now (INV_UP), and it's better done here than as you walk)
+    load.early = () => { if (p || T.glade || !exLoad || !T.on || gone()) return; busy = true; const asked = T.marketDay?.refresh?.();
+      load().then(async ok => { if (!ok) return; await asked; if (exLoad && !gone()) T.marketDay?.follow?.(); }).catch(() => {}).then(() => { busy = false; }); };
     load.busy = () => busy;
     load.near = () => { const now = performance.now(); if (p || T.glade || now < nextLook) return; nextLook = now + 500;
       if (exLoad || !T.on || now - failedAt < 60000 || T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live) return;
@@ -32974,10 +32975,14 @@ const handle = async (m, post) => {
   // Asked for within 400 m of the Glade, then every 30 s there while the page is showing. As with the vet's sign and the map edits, nothing
   // is asked for or put up under a held thumb, nor in a race or a T-rex fight, and nothing's redone unless Ash changed it. If you're
   // standing (or parked) where a stall goes, it waits until you've moved
-  function invMarketDay(T, m) { return invKept(T, { layer: "inverloch-market", at: INV_GLADE_AT, has: () => !!T.glade?.market, set: (on, pose) => T.glade.market.setEnabled(T.pair?.cur || m, on, pose), stand: () => T.gladeBtn,
+  // Both are up as the town opens now (Rod, 30 December 2026: "For now, suggest that the glade market & carnival are on by default each time at startup. Much more interesting", and Ash: "Do all these"). INV_UP is when that began. It counts
+  // as a press of Ash's (`opens` in invKept), so it wins over every press before it, and any press of his after it wins as always: packed away by him, it's away for everyone till he puts it back. Their big yellow buttons stay, and anybody else who
+  // packs one away has it back the next time they open the town. To have them off to start with again, take `opens` out of the two below
+  const INV_UP = Date.UTC(2026, 11, 29, 22);
+  function invMarketDay(T, m) { return invKept(T, { layer: "inverloch-market", opens: INV_UP, at: INV_GLADE_AT, has: () => !!T.glade?.market, set: (on, pose) => T.glade.market.setEnabled(T.pair?.cur || m, on, pose), stand: () => T.gladeBtn,
     sorry: "Market day couldn't be saved for everyone yet. It'll keep trying while you're here." }); }
   // The Family Carnival's the same, by its own button (Ash, 27 December 2026: "have a btn to turn it on like the market day btn"), in a layer of its own, within 400 m of the reserve
-  function invCarnivalDay(T) { return invKept(T, { layer: "inverloch-carnival", at: [-172, -536], has: () => !!T.carnival, set: (on, pose) => T.carnival.setEnabled(on, pose), stand: () => T.carnivalBtn,
+  function invCarnivalDay(T) { return invKept(T, { layer: "inverloch-carnival", opens: INV_UP, at: [-172, -536], has: () => !!T.carnival, set: (on, pose) => T.carnival.setEnabled(on, pose), stand: () => T.carnivalBtn,
     sorry: "The carnival couldn't be saved for everyone yet. It'll keep trying while you're here." }); }
   // The town's Christmas tree, out the front of The Hub, from Rod's photos (inverloch-xmas-tree.mjs). It has no big button: it goes up and comes down with the time of year, and Ash can switch it for everyone, below. Nothing of it's fetched till it's up,
   // and it goes up once it's here (setEnabled says false meanwhile, so it's asked again). (get: how it's fetched; the test hands in its own)
@@ -32998,7 +33003,8 @@ const handle = async (m, post) => {
   // Always up (Rod, 28 December 2026: "Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear", and Ash:
   // "yes both"): Ash's switches in Settings, Just you (S.keep). It's kept as a 2 where a press is a 1, which a page from before this reads as on. While it is, S.kept says so: the stand with its big button is gone
   // for everybody, and so are the players' own switches in Settings
-  function invKept(T, { layer, at: MID, has, set, sorry, stand = () => null, season = null }) {
+  // (opens: up as the town opens, since then, till Ash next presses it. INV_UP, above)
+  function invKept(T, { layer, at: MID, has, set, sorry, stand = () => null, season = null, opens = 0 }) {
     const S = { on: null, kept: false, at: 0, dead: false }, API = EDITS_API + layer;
     let seen = 0, asked = -Infinity, look = 0, busy = null, owed = null, sending = false, sentAt = -Infinity, told = false;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
@@ -33007,6 +33013,7 @@ const handle = async (m, post) => {
     S.refresh = () => busy ||= (async () => { asked = performance.now();
       try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) { S.at = q[1]; S.on = !!q[0]; S.kept = q[0] === 2; } } catch {}
       const due = season?.(); if (due && due[1] > S.at) { S.at = due[1]; S.on = S.kept = due[0]; }
+      if (opens > S.at) { S.at = opens; S.on = true; S.kept = false; }  // (if the Worker doesn't answer, too)
       busy = null; })();
     const send = async () => { if (sending || !owed || S.dead) return; sending = true; sentAt = performance.now(); const q = owed; let bad = -1;
       try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Name": playerName() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
