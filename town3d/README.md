@@ -8159,6 +8159,10 @@ made-up playground: part of the clock block (`townModelBlock` in `app.html`), wh
 - **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
 - **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`, from `plants(K)`, which the inside uses as well.
 - **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **The Community House's wall was done again on 29 December 2026** (Ash, with a picture of it: "render a bit sharper, use rods photos"), from Rod's photo of 26 December that looks along it. Where he stood was worked out from the window's corners and the boards' (8 pixels out in 2,000), and
+  the model was photographed from the same spot. The painting's at 104 pixels to the metre, where it was 40 (`paintSea`: its boards' shape and its colours are off the photo, the waves and the shell are ours), and INVERLOCH isn't cut off. The downpipe is round the corner (it stood across the
+  painting's end), and the bed, the hoops and their slab are 1.2 m nearer the wall. New: the sill of bricks on edge, the thick bar and the card in the window, the plate and the pale joint. The drawn tuft of grass is finer, at 150, everywhere it's used. What it costs: 171 triangles, no new
+  draws, and 128 more rows of the second picture (1 MB on a computer, a third of that on a phone).
 - **Guessed:** the walls along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyard behind the library. **Ours, not copies:** the sea on the
   Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
   for in a game.
@@ -8526,6 +8530,12 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
   set up. `tools/test-inverloch-old-centre-goes.mjs`.
 - **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
   through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
+- **Where each tree stands is kept once** (`apply_trees_once` in `tools/lidar/model_lidar.py`). Each tree has a near, a middle and a far shape, and each kept its own list of the same places and colours. Now the three read one: 11 MB down to 5.5 on a phone and 18.3 to 9.1 on a
+  computer, in the page. The graphics chip saves next to nothing (0.3 MB after ten stops round town): it's only sent a shape's list once that shape's drawn, and rarely needs all three. Every tree's where it was. `s.trees.settle()` sends the list again after a tree's taken out (`edit-things.mjs`), or its other shapes would stay behind. `tools/test-inverloch-trees-once.mjs`.
+- **The ground pictures are packed for the graphics chip** (`town3d/ground-pack.mjs`, asked for by the model: `apply_ground_pack` in `tools/lidar/model_lidar.py`): the whole-town picture, the coast's two and the town centre's close-up. 35 MB less on a phone
+  (185 MB of pictures down to 150) and 90 on a computer at High (384 to 294). The files are the same ones: a thread of its own packs each as it arrives, in about a sixth of a second for the phone's and half a second for the computer's, BC7 on computers and ASTC on phones. A chip or browser that can't
+  gets them as before. Drawn the same moment both ways from eight spots, 0.1% of the dots at most were more than 12 of 255 out, but for one spot on a computer at 0.5%. **An eighth-size copy comes along unpacked** (`anTone`): the shader reads it to say what's lawn, what's paved and what's sand, and packed, those edges
+  moved. It shares the map layers' sampler (`uOver`), as the ground already reads 16 pictures, an iPhone's limit: **don't add a 17th.** `inverloch-surface/` can't be packed (two switches in the lowest bits of its colours), so this saves less than the 50 and 120 MB first guessed. `tools/test-inverloch-ground-pack.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
