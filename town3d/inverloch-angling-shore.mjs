@@ -172,8 +172,7 @@ export function build(K, _, model) {
   // (an old grey stump by the welcome sign)
   { const [x, z] = [1078.4, -292.7], g = ground(x, z); K.limb([x, g - .1, z], [x - .25, g + .85, z - .2], .17, .08, 0x9c968c); K.limb([x + .1, g, z + .1], [x + .35, g + .55, z + .2], .12, .05, 0x8d877d); K.post(x, z, .25); }
 
-  // ==== the tepee: grey driftwood leaning in every which way, and a few sticks lying about; and the old post by the dry grass
-  { const [x, z] = TEPEE, g = ground(x, z), n = small ? 28 : 50, WOOD = [0x9b948a, 0x8a8379, 0xaaa398, 0x7d766c]; for (let i = 0; i < n; i++) { const a = i * 2.4 + span(-.2, .2), r = span(1.3, 2.6), h = span(1.5, 2.75), past = span(.1, 1.1), b = a + Math.PI + span(-1.1, 1.1), t = span(.04, .09), f = [x + Math.cos(a) * r, z + Math.sin(a) * r]; K.limb(up(f, -.05), [x + Math.cos(b) * past, g + h, z + Math.sin(b) * past], t, t * .55, WOOD[i % 4], span(.85, 1.1)); } K.limb([x + .5, g + .3, z], [x - .55, g + 4, z + .2], .06, .02, 0x6f675d); K.limb([x - .3, g + 3.1, z + .1], [x - .75, g + 3.6, z + .3], .03, .01, 0x6f675d); K.post(x, z, 2.35); }
+  // ==== the tepee itself is with the beach's others since 29 December 2026 (INV_TEEPEES in app.html), so you can walk into it too: here, a few sticks lying about it; and the old post by the dry grass
   for (const [x, z, a, l, r] of [[1033.6, -226.4, .5, 1.5, .06], [1034.4, -225.4, 1.2, .9, .05], [1032.9, -222.6, -.3, 2, .07], [1044, -218.6, .9, 1.2, .05]]) { const p = [x - Math.cos(a) * l / 2, z - Math.sin(a) * l / 2], q = [x + Math.cos(a) * l / 2, z + Math.sin(a) * l / 2]; K.limb(up(p, r * .7), up(q, r * .9), r, r * .5, 0x8a7f70); }
   post([1016.4, -237.2], 0x857b69, .85, .15);
 }

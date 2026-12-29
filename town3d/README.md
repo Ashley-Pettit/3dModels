@@ -10586,11 +10586,17 @@ Ash: "the wood teepees on inverloch beach arent quite right, look up what they l
 
 - **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
   [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
-- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
-- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
-  limbs trailing off across the sand, and bits lying about.
-- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
-- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+
+Later that day, Ash: "the stick things on inverloch beach still aren't quite right. They should be taller (Higher) and able to be sort of walked inside. People use them to avoid the sun". Only the small cones had let you in, and most were about 2.5 m high.
+
+- **Every one's a hut now.** Limbs lean in all round and cross 4.3 to 4.9 m up (it was 2.2 to 3.4), with the tips up to 7 m. The way in is 1.9 m wide at your feet and closes over your head at 2.4 m, on the side facing the water, so the sun's behind it. Inside there's room to stand and walk about. Another photo looked at for the
+  shape: [Pexels 18572936](https://www.pexels.com/photo/stack-of-branches-on-sandy-beach-18572936/), one at Inverloch, about two thirds as high as it's wide. None shows the inside of one, so that's a guess.
+- **Three kinds** (`INV_TEEPEES`): a steep **cone**, a wider, more tangled **heap**, and a **ridge**, 9 to 10 m long with a limb along the top. All of crooked tea-tree limbs, silvery outside and dark inside (`dim`), with some laid round the sides, forked ones out of the top, and more trailing off across the sand.
+- **Nothing's ever in your way:** `clear` says where you'd walk and how high, and `limb` won't draw one that goes through it. It's tried again somewhere else.
+- **Its wall stops you**, as one shape with the way in open (`wall`). It was posts, and small posts haven't stopped anybody since 28 December, so you walked through the sticks. (`fence: false`, because the list of low things has the Angling Club's.)
+- **Shade:** they throw real shadows where there are any, and there's a dappled patch on the sand under each as well, for a phone on Low, which has none.
+- **Where they stand** hasn't changed, and is made up. The 16th is the one by the Angling Club, from Rod's photos: it's drawn with these now, taller than in his photo, so you can get into it too.
+- **What it costs:** about 100,000 triangles on a computer and 30,000 on a phone for all 16, where it was 58,000 and 16,000: about 1% more than a phone was drawing there. Two shapes and one small picture, all behind the loading screen: no listener, timer or fetch. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-teepees.mjs`.
 
 ## Private mode (29 December 2026)
