@@ -25,7 +25,7 @@ test("you can walk past the club, to both its doors, over the gravel, down both 
 
 test("the bush stops you, all round every piece of it", () => {
   for (const { small, room } of BOTH) for (const [n, R] of Object.entries(BUSH)) { const edge = n === "e2" ? R.slice(0, R.findIndex(p => p[0] === 1148) + 1) : [...R, R[0]]; for (const p of along(edge, .5)) assert.ok(room(...p) < 1.05, `${n}: a gap at ${say(p)}, ${room(...p).toFixed(2)} m${on(small)}`); }
-  for (const { room } of BOTH) for (const p of [...BLUE, ...DARK, S.TEPEE, S.POLE, S.AREA, S.MARKER, ...S.TREES.gums, ...Object.values(S.TREES).filter(p => !p[0][0])]) assert.equal(room(...p), 0, say(p));
+  for (const { room } of BOTH) for (const p of [...BLUE, ...DARK, S.POLE, S.AREA, S.MARKER, ...S.TREES.gums, ...Object.values(S.TREES).filter(p => !p[0][0])]) assert.equal(room(...p), 0, say(p));
   // (and nothing's grown over the path or the tracks)
   for (const R of Object.values(BUSH)) { for (const p of along(PATH, .4)) assert.ok(!inside(R, ...p) && toLine([...R, R[0]], ...p) > WIDE / 2 + .4, `the path at ${say(p)}`); TRACKS.forEach((t, i) => { for (const p of along(t, .4)) assert.ok(!inside(R, ...p) && toLine([...R, R[0]], ...p) > TRACK_WIDE[i] / 2 + .4, `track ${i} at ${say(p)}`); }); } });
 

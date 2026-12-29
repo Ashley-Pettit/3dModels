@@ -23,3 +23,12 @@ test("a quarter of the parked cars are never made, evenly, whoever adds them, an
   // (the model's own loop, on five people and two umbrellas)
   const code = inv.match(/if\(globalThis\.anNoPeople\)(\{const no=globalThis\.anNoPeople;.*?c\.length=k\*3\})const w=/)[1], run = new Function("l", "h", "u", "c", code), l = [0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1, 0, 4, 1, 0], h = [0, 1, 2, 3, 4], u = [..."abcde"], c = [1, 0, 0, 2, 0, 0];
   globalThis.anNoPeople = x => x === 1 || x === 4; run(l, h, u, c); delete globalThis.anNoPeople; assert.deepEqual([l, h, u, c], [[0, 1, 0, 2, 1, 0, 3, 1, 0], [0, 2, 3], ["a", "c", "d"], [2, 0, 0]]); });
+
+test("the flags swing whatever the computer asks for, the war memorial's two as well as The Hub's", () => {
+  const cut = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
+  const loop = cut("if (inTown || NO_NEWS) {", "townModelFrame(); return;"); assert.match(loop, /bsGuests\(W, t, ms, dt, lit, false, st\);/); assert.doesNotMatch(loop, /reduced-motion/);
+  const guests = new Function("BS", cut("  function bsGuests(", "  function renderWeather()") + "return bsGuests;")({}), W = { invFlags: [0, 1, 2, 3].map(() => ({ rotation: { y: -1.7 } })) }, seen = W.invFlags.map(() => new Set());
+  for (let t = 0; t < 3; t += .25) { guests(W, t, 0, .25, 0, false, { wind: 9 }); W.invFlags.forEach((f, i) => { assert.ok(f.rotation.y > -.21 && f.rotation.y < .51, "all in the same wind"); seen[i].add(f.rotation.y.toFixed(2)); }); } for (const s of seen) assert.ok(s.size > 8);
+  // (a flag for each of the memorial's poles, among the ones that swing, and none left in its stonework)
+  const poles = JSON.parse(app.match(/const TOWN_MEMORIAL_POLES = (\[\[.*?\]\]);/)[1].replace(/\.0\b/g, "")); assert.equal(poles.length, 2); assert.match(cut("  function bsBuild(", "  function bsLights("), /of TOWN_MEMORIAL_POLES\) \{[^]*?W\.invFlags\.push\(fg\);/);
+  const stone = cut("  function townModelExtras(", "W.invStood = "); assert.match(stone, /TOWN_MEMORIAL_POLES\.forEach/); assert.doesNotMatch(stone, /invAustr/); });
