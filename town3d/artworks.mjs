@@ -1,11 +1,11 @@
 // Who made the artworks round Inverloch and Moorooka (Ash, 25 December 2026, about the pictures by the Rotary clock: "If clicked within 2m please show the
 // artists name", then "If any artwork around moorooka is clicked plz credit the artist, like on the local coffee shops businesses mural").
-// Click or tap one from within 8 m (2 at first; 4 after Ash, 26 December 2026: "Increase click distance on artworks by approx x2"; 6 after "increase click distance for the artists paintings by 2m", 29 December, and 8 that night: "add another 2m") and a card says what it's called and who made it. From Sky view too (Ash, that night, with a picture of the clock's blocks from the air: "allow click from sky view"). Nothing is drawn here: it's only where each one is, and the card.
+// Click or tap one from within 10 m (2 at first; 4 after Ash, 26 December 2026: "Increase click distance on artworks by approx x2"; 6 after "increase click distance for the artists paintings by 2m", 29 December, 8 that night: "add another 2m", and 10 after "also another 2m for artworks on foot") and a card says what it's called and who made it. From Sky view too (Ash, that night, with a picture of the clock's blocks from the air: "allow click from sky view"). Nothing is drawn here: it's only where each one is, and the card.
 // What's on the walls in Explore is a simple drawing of our own of the same subject, never a copy: under Australian copyright law a painting, a mural or a mosaic
 // can't be reproduced without its artist's permission just because it's in public (section 65 covers sculpture and craft). The card says so.
 // One whose maker isn't known isn't in the list. Add one with the page its maker's name came from.
-export const NEAR = 8;     // how close you have to be (m, from you to the artwork)
-export const LEAVE = 11;   // and how far off its card goes away
+export const NEAR = 10;    // how close you have to be (m, from you to the artwork)
+export const LEAVE = 13;   // and how far off its card goes away
 export const SKY = 20;     // in Sky view, how far off you can tap one (m, straight from the view). 150 for its first hour, as for the landmarks and the Prime signs; then Ash, 29 December 2026: "20m"
 export const UNDER = .12, OVER = .06; // how far below and above one a click still counts as on it (m). It was 25 cm each way: the ground in front opened it, and so did the picture on the block behind
 const side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };

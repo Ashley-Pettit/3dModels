@@ -14,9 +14,10 @@ test("the clock's eight pictures are eight different ones, each by its own artis
   const tiles = INVERLOCH.slice(0, 8); assert.equal(new Set(tiles.map(t => t.title)).size, 8);
   assert.deepEqual(tiles.map(t => t.by), ["Kathy Everitt", "Ted Smythe", "Jill Hill", "Janice Orchard", "Ivan Fell", "John Mutsaers", "Janice Orchard", "Valda Cooper"]);
 });
-test("a click from within 8 m finds the artwork in front of you, and not from further off or from behind it", () => {
-  assert.equal(NEAR, 8); assert.ok(LEAVE > NEAR + 2);
-  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.equal(hit([a], flat, ...look(s, 7.9)), a, a.title + " from 7.9 m"); assert.notEqual(hit([a], flat, ...look(s, 8.2)), a, a.title + " from 8.2 m");
+// (8 m till later that night: "also another 2m for artworks on foot")
+test("a click from within 10 m finds the artwork in front of you, and not from further off or from behind it", () => {
+  assert.equal(NEAR, 10); assert.ok(LEAVE > NEAR + 2);
+  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.equal(hit([a], flat, ...look(s, 9.9)), a, a.title + " from 9.9 m"); assert.notEqual(hit([a], flat, ...look(s, 10.2)), a, a.title + " from 10.2 m");
     assert.equal(hit([a], flat, ...look(s, 1.2, 3.5)), a, a.title + ", seen from behind you"); }
   const s = INVERLOCH[8].sides[0], [you, eye, way] = look(s, 1.2); assert.equal(hit(INVERLOCH, flat, you, eye, way.map(v => -v)), null); assert.equal(hit(INVERLOCH, flat, you, eye, [0, 1, 0]), null);
   assert.ok(away(INVERLOCH[8], you.x, you.z) < 1.3);
