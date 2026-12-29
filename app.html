@@ -81778,7 +81778,7 @@ float anNoise(vec2 p) {
         for (const e of A.rides({ way: mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : null, push: mag, fast: has("ShiftLeft", "ShiftRight"), jump: has("Space") || !!F.boost, kick: low, dive: low }, worldOf(A), dt * (C.hcK || 1))) T.animalKit.heard(snd, A.k, e);
         const [y, back, up] = K.view(A), high = A.K.flies ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
         o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: !!A.K.flies && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
-      } else if (veh === "drone" && trk && !(F.flyHand && trkEnd("You've got it."))) { const dead = v => Math.abs(v) < 0.15 ? 0 : Math.sign(v) * (Math.abs(v) - 0.15) / 0.85, one = v => bsClamp(v, -1, 1);
+      } else if (veh === "drone" && trk && !(F.flyHand && trkEnd("You've got it."))) { if (F.turnBy) { if (trk.mode !== "home") { trk.ang += F.turnBy * 1.4; trk.idle = 0; } F.turnBy = 0; }  /* (the right button, which pivots it: round them) */ const dead = v => Math.abs(v) < 0.15 ? 0 : Math.sign(v) * (Math.abs(v) - 0.15) / 0.85, one = v => bsClamp(v, -1, 1);
         text = trkFly(dt, { x: one((has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + dead(F.stick.x)), y: one((has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + dead(F.stick.y)), up: one((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert) });
         o = dr; D = 3.6 + Math.min(4, Math.abs(dr.v) / 5);
       } else if (veh === "drone") { const Dr = dr, hand = F.flyHand; let vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);

@@ -10339,6 +10339,16 @@ Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next
 - **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
 - `node --test tools/test-inverloch-ayr-creek.mjs`.
 
+### Opens in full screen (29 December 2026)
+
+Ash: "default should be to open the app as full screen". On a computer, in every town. The welcome card always had it ticked, but nobody who's played before sees the card. A browser only allows full screen on a click or a key, so without the card your
+first one in the town does it (`firstFull` in `app.html`), as the button or key comes up, so what you clicked still happens.
+
+- Leave with the button or O, or untick it on the card, and it's kept in that browser (`an3d-full`) until you go full screen again. Esc isn't kept.
+- **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
+- Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
+- `node --test tools/test-inverloch-full-screen.mjs`.
+
 ## The drone: Follow, Circle and Home (Inverloch and Moorooka, 29 December 2026)
 
 Ash: "add to drone some drone like features like auto track a person or car".
@@ -10352,16 +10362,6 @@ Ash: "add to drone some drone like features like auto track a person or car".
 - **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
 - **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
 - `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, on a slow machine: followed and circled someone walking, followed a car at 29 km/h, and flew home, at 760x520 and at phone size. Not tried in Moorooka's build.
-
-### Opens in full screen (29 December 2026)
-
-Ash: "default should be to open the app as full screen". On a computer, in every town. The welcome card always had it ticked, but nobody who's played before sees the card. A browser only allows full screen on a click or a key, so without the card your
-first one in the town does it (`firstFull` in `app.html`), as the button or key comes up, so what you clicked still happens.
-
-- Leave with the button or O, or untick it on the card, and it's kept in that browser (`an3d-full`) until you go full screen again. Esc isn't kept.
-- **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
-- Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
-- `node --test tools/test-inverloch-full-screen.mjs`.
 
 ## The drone: one each, you at the remote, and names and the logo on its photos (Inverloch and Moorooka, 29 December 2026)
 
