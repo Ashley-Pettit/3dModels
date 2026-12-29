@@ -11131,6 +11131,18 @@ Two more from the same list: Go to took you to toilets that weren't drawn, and t
 - **Guesses:** what's behind the doors (they're shut), the slab's colour, and the seat to within about half a metre.
 - Go to stands you in front of each one now. `tools/test-inverloch-bar-toilets.mjs`
 
+## Inverloch: more room for signs (30 December 2026)
+
+From Ash's list of known issues ("Fix the list known issues"). Every sign, mural and window of the places on Rod's list goes on one of two shared pictures. Both were nearly full: the first had 18 rows left of 1,024, and one more would have
+made it twice as high; the second had 11 of 3,456.
+
+- **Packed closer together** (`pack` in `inverloch-kit.mjs`). It used to hang the tallest first, wherever it'd go highest. Now the lowest gap gets the biggest sign that fits it, so 97% of the second picture is signs, not 89%. It's 3,200 rows, 256 fewer: about
+  2.8 MB less on a computer and 1 MB on a phone. The first has 33 rows spare.
+- **One more sign costs 128 rows at most,** on either picture. The first grows a bit at a time past 1,024 now, as the second does.
+- Nothing looks different: each sign's drawn as it was, at the size it was, in the order it was (the kit's dice go by that), in another spot on the picture.
+- `tools/test-inverloch-sign-room.mjs` checks that none overlap, that both are nearly all signs, and what one more costs. The second's limit in `tools/test-inverloch-rods-list.mjs` is 3,200 rows.
+- It's worked out behind the loading screen, in a few milliseconds. No listener, timer, fetch or page change.
+
 ## Inverloch: flags that move (30 December 2026)
 
 From Ash's list of known issues: the flags at the police station, the RSL, The Ripple, the Esplanade Hotel and the surf club stood still, while The Hub's, the war memorial's and the surf beach's moved.

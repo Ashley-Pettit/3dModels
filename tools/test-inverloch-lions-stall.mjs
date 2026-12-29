@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, LANDS, along, inside, toLine } from "./inverloch/places-stub.mjs";
-import * as L from "../town3d/inverloch-lions-stall.mjs?v=6";
+import * as L from "../town3d/inverloch-lions-stall.mjs?v=7";
 import { createGladeMarket, LIONS_ROOF } from "../town3d/glade-market.mjs";
 import { marketSites, siteDepth } from "../town3d/glade-market-data.mjs";
 import { gladeWalkingRoute } from "../town3d/glade-walking.mjs";
