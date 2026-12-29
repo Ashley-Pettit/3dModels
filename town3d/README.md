@@ -3513,7 +3513,7 @@ yellow path only show the path to the next checkpoint."
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
-    intuitive and nice"). Three tenths of a second for a spot 30 degrees round and four for 54, easing in and out; you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
+    intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
     `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
     past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
@@ -5512,6 +5512,12 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 - **The forecourt** needed nothing: `inverloch-police.mjs` had already taken its place.
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
+
+## Inverloch: trees drawn a bit less far on foot (29 December 2026)
+
+- Ash: "If on foot, decrease the render trees distance a bit". On foot every tree distance is four fifths of what it was: 188, 568 and 3,040 m at High (full, plainer, last drawn), and 80, 304 and 1,760 at Low.
+  Driving, flying and Sky view are as they were. `apply_trees_on_foot` in `tools/lidar/model_lidar.py` (`TREES_FOOT`), and `globalThis.anOnFoot` in `app.html` says which it is.
+- It's only which of the shapes already there are shown: nothing's loaded, made or let go of.
 
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
@@ -9905,6 +9911,15 @@ escape artist", and "escape artist doesn't seem to be always invite everyone. ma
     another throw; and on a no it still swerved about in front of you. Now one throw covers everything it can do (`botEvade`, or the roll, or on foot a sharp turn), it's 8 seconds at least to the next (`AGAIN`), and on a no it holds its line (`firm`). The other way round, a police bot you'd dodged had hold of you again
     the moment your two seconds were up: in 12 games against hard ones, 12 dodges out of 18 were caught within 4 seconds. Now it goes on past, as you would, and has to come round (`past`): 5 out of 26.
   - **Your own car rolls again when you dodge.** Its line had ended up in the comment beside it when gloating from a car went in (#1877), so you dodged but nothing showed.
+  - **How long it is** ("Make game length adjustable by host on loading screen"): 3, 5, 10 or 15 minutes, on the card you start it from (`howLong`, `LENGTHS`), ten if nobody's picked, and kept on their phone. It goes round as the last thing in "host", "go", "at" and "ok" (`len`), so everyone who's said yes sees it, and whoever comes in late, comes back
+    after a crash or never heard Start plays the same length. A phone with an older copy says nothing about it, and that's ten minutes. Points count twice for the two minutes before the last one, and less of a game under six minutes (`doubleOf`: from 1:10 in three minutes, 2:20 in five).
+  - **The zone** ("Do 2, 3", of the ideas he'd been sent: "for the last 2 minutes the play area closes in on the town centre, so everyone ends up in one big chase"; `town3d/escape-zone.mjs`). An orange wall comes in from 1.3 km at 11.5 m/s to 280 m round the shops, and stays there for the last half minute. It starts with 1:30 to go in five minutes and
+    1:15 in three, from nearer. Where it is goes by the clock alone, so nothing's said about it between phones. **What it does is our call:** nobody's stopped, slowed or pushed, only the escape artist has to mind it, and outside it's a point off every 2 seconds (`out`), which is more than they make by staying free, with points counting twice or not. Not
+    while they're gold, and not below nothing. That goes in the list as a power-up does, so everyone has it. Outside, the edge of the screen's orange and the arrow points back in. There's a call on the radio as it starts (`radio/zone.mp3`, in the voice of the others). Landmarks and yellow boxes at the end are inside it, whoever's in the police a long way off gets Autodrive as it starts, and a bot on the run thinks 12 seconds ahead of the edge
+    (`zoneSoon`), as on foot it isn't as quick: in 16 whole games, hard and easy, none was ever caught outside.
+  - **Awards** (the other idea): longest run, most dodges, cheekiest gloater (gloats nobody stopped) and quickest catch, one person each (`awards`). They go up over the cars once everyone's flown in, 0.75 s apart, so the ending's up to 3 seconds longer, and they're on the results. Level on one, it goes to whoever has fewer of them so far, then fewer points, so they
+    get about. Worked out from the lists, so it's the same on every phone.
+  - `node --test tools/test-inverloch-escape-zone.mjs`. The zone, its fines, the awards and the length were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
   - **A bot could stop the whole game.** With the way to you worked out as "there already" and nothing in it, reading its first spot threw an error every frame. It took about 30 games to come up.
   - **Unstick** ("Unstick is coming up when I'm not stuck or too early. Consider if should have two triggers but not as fast if I'm not actually stuck"). It came up every time you backed up from a standstill: that only takes you 1.2 m in the first second. Now **wedged**, with no way out forwards or back (`boxed`), it's there in
     about a second and does itself a second later; **only getting nowhere**, it's there after four seconds, or eight of going back and forth in one spot, and it's yours to press. On foot it's quick only if you're hemmed in. The race's is as it was, but not for backing up. `tools/test-inverloch-escape-unstick.mjs`.
@@ -9998,3 +10013,26 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+## Inverloch: the islands into the roundabout by the BP (29 December 2026)
+
+Ash, with a picture from above of the roundabout at Williams Street and Bayview Avenue: "Fix the blocks that lead into this roundabout". The model's own splitter islands are set in 45 cm from the lanes, with nothing under them, so each stood in a green triangle. The
+eastern one was too small for it to draw, so there was only the triangle. And its old wedge still showed on top of the island in front of the BP, which `inverloch-bp-corner.mjs` was meant to have cut out.
+
+- **`inverloch-bayview-ring.mjs`** (`bayviewRing`, on Rod's list) has the other three islands, the asphalt between the lanes under all four (`GAPS`, in the streets' own colour, as at Ullathornes Road) and the paint round the three.
+- **Where things are** is off the state's aerial photo (Vicmap), laid over the model's own asphalt: the two agree to about a quarter of a metre. Each island's in two parts with a way through between them. How they're made is the BP's, which is off Rod's photos.
+  **A guess:** that each has the BP's two signs on its pole. The aerial shows a pole's shadow at each, not what's on it.
+- **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
+- **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
+- **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
+- **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
+- `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
+
+Ash, with a picture of what the middle sign opens: "Polish this". It was three white boxes the same size, each with two or three lines to read.
+
+- **The video's the big one.** Its first frame (`prime/inverloch-prime.webp`, 39 KB, fetched as the card opens) with a yellow play button and how long it is. Nothing of the video itself is fetched till it's pressed, as before.
+- **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
+- Moorooka has no video, so its card is just the two rows.
+- What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
