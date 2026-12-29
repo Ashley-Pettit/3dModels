@@ -9634,6 +9634,8 @@ run by `inverloch-surf-beach.mjs` (`T.surfBeach`).
 - **Who's there:** 18 lots along 170 m of dry sand (`LOTS`), 32 people. Each lot is a middle, which way it faces, how far it reaches, and what's in it: `put(across, down, turn)` stands the next thing beside the middle (on the slope), `put.up` stands it straight up. `POSES` has the twelve ways of lying, sitting and standing. To add
   a lot, add a line: the test says if it's too near another, in the way down to the water (`LANE`) or below the tide.
 - **What the model leaves out:** its two still flags, tent, red boat, boards and plain umbrellas on this beach, only when this has loaded (`globalThis.anOwnBeach`, `apply_own_beach` in `tools/lidar/model_lidar.py`). Its own people don't stand or walk in among the lots (`near`), and on this beach they have bare legs (`on`).
+- **Fewer of the town's ordinary people** (later that day; Ash: "decrease the amount of standard people drawn at the beach by 80%, keep the ones that are beach specific"): 22 of the model's own stood or walked here, now 4 (`fewer`, asked through `anNoPeople`, so they're never made). Everybody in `LOTS` stays. The town's other
+  beaches, and the few who walk the footpaths near you, are as they were.
 - **The flags** ripple within 70 m of you (`FLUTTER`), 30 times a second at most. From further off the cloth keeps still. Whatever the computer asks for, as the town's other flags do.
 - **The green buggy** (`BUGGY`, `bigbuggy` in `TOWN_RIDES`) is parked by the patrol's tent, facing the sea, still to drive. The black one's in the shed.
 - **On Low** there are no shadows in town, so there's a patch of shade under each umbrella (`dim`). It goes when the town's own shadows are on.
