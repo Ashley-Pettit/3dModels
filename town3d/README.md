@@ -10142,6 +10142,25 @@ Ash, with Ambulance Victoria's page about its helicopters: "Change helicopter, s
 - How it flies hasn't changed. Its blades clear the hangar at Bunurong Field by 3 m, and the trees behind The Hub by 2.
 - `node --test tools/test-inverloch-air-ambulance.mjs tools/test-inverloch-helicopter.mjs`
 
+## Inverloch: getting about indoors (29 December 2026)
+
+Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the hub and the two arcades". So in 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, and the arcades at 10 and 7 A'Beckett Street
+(`town3d/inverloch-indoors.mjs`):
+
+- **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
+  card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
+- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+  the rest, facing away. In a game you walk it.
+- **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
+
+Good to know:
+
+- Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
+  files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
+- The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
+- Not done: zooming out indoors still puts the camera up in the roof.
+- `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
+
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
 Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.

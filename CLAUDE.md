@@ -439,6 +439,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   layout change while you play. **Not confirmed on his iPhone yet.**
 - **29 December 2026: Tap to read signs from Sky view** (Inverloch and Moorooka, `P.skyTap` in `town3d/inverloch-landmarks.mjs`). It's in the tap Sky view already had for businesses, when the finger lifts: no listener, timer or fetch. In play, the one
   yellow sign that already moved about on foot moves in Sky view too. Nothing opens or shuts under a thumb on a stick. **Not confirmed on his iPhone yet: if a stick drops in Sky view and not on foot, take the `fromSky(F)` line out of `P.frame` first.**
+- **29 December 2026: getting about indoors, by itself** (Inverloch only: `town3d/inverloch-indoors.mjs`). The sticks' code isn't touched, and there's no new touch or pointer listener on the view, timer or fetch while you play. New in play, in the three houses, The Hub and both arcades: the top right corner swaps as you go in and out (a room's name
+  and Leave, for Tide, Layers and For sale), only with no finger down; the way round The Hub or an arcade is worked out once, as you first go in, then too; and a tap on a doorway walks you through it. **Not confirmed on his iPhone yet: if a stick drops only in one of those, or just after going in or out, take out `T.indoors?.frame()` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
