@@ -6,6 +6,7 @@
 // One whose maker isn't known isn't in the list. Add one with the page its maker's name came from.
 export const NEAR = 4;     // how close you have to be (m, from you to the artwork)
 export const LEAVE = 7;    // and how far off its card goes away
+export const REST = 15000; // how long after you shut one before a click opens another (ms)
 const R = Math.SQRT1_2, side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
 // a side of one: from a to b, left to right as you face it, and how high it goes from the ground
 // the four blocks by the Rotary clock, the nearest the clock first, a picture on each side: e looks at the A'Beckett and Reilly Streets corner, w at Sandy Mount Avenue
@@ -26,7 +27,7 @@ export const INVERLOCH = [
   { title: "The wave on The Local's wall", by: "Rohan Manhal", about: "An Inverloch artist. The real one is a big surf wave in black, white and grey.", from: WALLS, 
     sides: [side([-25.9, -341.8], [-32.25, -342.63], .2, 4.8), side([-32.25, -342.63], [-36.02, -343.13], 3.1, 4.8)] },  // (the second is over the takeaway window: a tap on that is on The Local, inverloch-shops.mjs)
   { title: "Serious Surf Stuff's lane mural", by: "Set It Off", about: "A Melbourne mural artist, 2021.", from: WALLS, sides: [side([-93.2, -399], [-57.63, -393.81], 0, 4.6)] },
-  { title: "The Community House's seaside mural", by: "more than 600 local school children", about: "From Inverloch and Kongwak, over about three years.", from: WALLS, sides: [side([-180.4, -398.85], [-178.5, -410.79], 0, 4.4)] },
+  { title: "The Community House's seaside mural", by: "more than 600 local school children", about: "From Inverloch and Kongwak, over about three years.", from: WALLS, sides: [side([-179.74, -397], [-178.39, -406], 0, 4.62)] },  // (the painted end wall, at(14.1, -15) to at(14.1, -24.1) in inverloch-hub.mjs. It ran 5 m on past it, over The Hub's front doors, until 29 December 2026)
   { title: "The skate park's murals", by: "Tom Murray-White and Rohan Manhal, with local school children", about: "Painted together at the Mural Jam in 2015.", from: WALLS, sides: [side([-191.186, -444.448], [-229.115, -450.253], 0, 3.1), side([-183.66, -440.514], [-187.249, -441.063], .7, 3.5)] },
   { title: "The Birdseat", by: "Colin Suggett", about: "A sculpture you can sit on, outside the Bunurong Environment Centre.", from: "https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art", sides: [side([-85.525, -272.212], [-87.034, -270.095], 0, 1.7)], },
   // the environment centre's wall to the street: the fish, the big mangrove and the leaves round the corner are all the one work
@@ -76,17 +77,20 @@ export function install(T, m, place, { root, canvas, fly }) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const style = el("style", "", CSS), card = el("div", "bs-art"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, far = art => { const F = fly(); return F ? away(art, F.pos.x, F.pos.z) : Infinity; };
-  A.close = () => { if (card.hidden) return false; card.hidden = true; A.art = null; return true; };
+  // Shut one and none opens for 15 s, so the clicks that walk you past don't bring it straight back (Ash, 29 December 2026: "left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on
+  // cooldown for 15 seconds"). Not when it shuts by itself, as you walk off (away)
+  let rest = 0; const resting = () => performance.now() < rest;
+  A.close = away => { if (card.hidden) return false; card.hidden = true; A.art = null; if (away !== true) rest = performance.now() + REST; return true; };
   A.open = art => { A.art = art; T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
     who.append(el("span", "tag", "Artwork"), el("h2", "", art.title), el("p", "by", `By ${art.by}`)); hd.append(who, x); card.setAttribute("aria-label", `${art.title}, by ${art.by}`);
     card.replaceChildren(hd, el("p", "in", art.about), el("p", "ck", "What you see here is our own simple version, not a copy. Go and see the real one.")); card.hidden = false; };
   // a click or a short tap at a spot on the screen: true if it was on an artwork you're within NEAR of
-  A.tapAt = (sx, sy) => { const F = fly(); if (A.dead || !F || !foot() || held() || !m.getCamera || !list.some(art => far(art) <= NEAR)) { A.close(); return false; }
+  A.tapAt = (sx, sy) => { const F = fly(); if (A.dead || !F || !foot() || held() || !m.getCamera || !list.some(art => far(art) <= NEAR)) { A.close(true); return false; }
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
-    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = hit(list, floor, F.pos, c, d.map(v => v / l));
-    if (!art) { A.close(); return false; } A.open(art); return true; };
-  A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && list.some(art => far(art) <= NEAR) && !!hit(list, floor, F.pos, eye, way); };  // (is there one under the pointer? Only looked at)
-  let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; if (!foot() || far(A.art) > LEAVE) A.close(); };
+    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = resting() ? null : hit(list, floor, F.pos, c, d.map(v => v / l));
+    if (!art || art === A.art) { A.close(); return false; } A.open(art); return true; };  // (a click on the one that's open shuts it, and walks you there)
+  A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && !resting() && list.some(art => far(art) <= NEAR) && ![null, A.art].includes(hit(list, floor, F.pos, eye, way)); };  // (is there one under the pointer? Only looked at)
+  let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; if (!foot() || far(A.art) > LEAVE) A.close(true); };
   A.dispose = () => { A.dead = true; card.remove(); style.remove(); };
   return A;
 }
