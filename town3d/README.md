@@ -4842,7 +4842,7 @@ shed that isn't there any more.
 
 - **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
   canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
-  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
+  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The black buggy, the two jet skis and the two boats on trolleys are to drive (the green buggy's down on the sand since 29 December 2026), and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
 - **Outside:** (the ute in its bay is one to drive: `service-vehicles.mjs`) the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
   school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
 - **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
@@ -4854,7 +4854,7 @@ shed that isn't there any more.
 - **Left out:** number plates, boat numbers, makers', sponsors' and the club's own badges, prices, phone numbers, cameras and people. The surf school's trailer has its name in plain letters.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
-  it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+  it again after a rebuild**). If the list doesn't load, the box stays. The flags, tent and boards on the beach are `inverloch-beach-day.mjs`'s since 29 December 2026.
 - **What it costs:** 23,500 triangles on a computer and 18,000 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
@@ -9569,6 +9569,21 @@ came from the survey the model's ground was made from, before the sea took that 
 About 5,400 triangles, 3,000 on a phone. The list's limit goes from 690,000 to 700,000. Tests: `tools/test-inverloch-surf-shore.mjs`, which looks out from where Rod stood, and `tools/test-inverloch-surf-beach.mjs`.
 
 **Guesses:** the bank past the first 30 m, and each stick, creeper and picket. **Left out:** the council's and the state's badges, the QR code and the small print on the signs.
+
+## Inverloch: a day at the surf beach (29 December 2026)
+
+Ash: "add a bit more detail to the inverloch surf beach, like realistic umbrellas, moving surf flag (if close), people lying in sand, people wearing beach gear, Move one of the life rescue vehicles out there from the shed, some towels in the sand". It's `inverloch-beach-day.mjs`, loaded and
+run by `inverloch-surf-beach.mjs` (`T.surfBeach`).
+
+- **Who's there:** 18 lots along 170 m of dry sand (`LOTS`), 32 people. Each lot is a middle, which way it faces, how far it reaches, and what's in it: `put(across, down, turn)` stands the next thing beside the middle (on the slope), `put.up` stands it straight up. `POSES` has the twelve ways of lying, sitting and standing. To add
+  a lot, add a line: the test says if it's too near another, in the way down to the water (`LANE`) or below the tide.
+- **What the model leaves out:** its two still flags, tent, red boat, boards and plain umbrellas on this beach, only when this has loaded (`globalThis.anOwnBeach`, `apply_own_beach` in `tools/lidar/model_lidar.py`). Its own people don't stand or walk in among the lots (`near`), and on this beach they have bare legs (`on`).
+- **The flags** ripple within 70 m of you (`FLUTTER`), 30 times a second at most. From further off the cloth keeps still. Whatever the computer asks for, as the town's other flags do.
+- **The green buggy** (`BUGGY`, `bigbuggy` in `TOWN_RIDES`) is parked by the patrol's tent, facing the sea, still to drive. The black one's in the shed.
+- **On Low** there are no shadows in town, so there's a patch of shade under each umbrella (`dim`). It goes when the town's own shadows are on.
+- **What it costs:** 45,000 triangles (27,000 on a phone) and up to four draws, within 170 m. Umbrellas and flags to 420 m. Nothing stops you walking through it.
+
+**Made up:** who's there, what they're wearing and what they've brought. No photos of a day there were sent. The flags' places are near where the model had them, 25 to 30 m nearer the water.
 
 ## Inverloch: the arcade at 7 A'Beckett Street, off Rod's photos (28 December 2026)
 
