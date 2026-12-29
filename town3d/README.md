@@ -6817,7 +6817,7 @@ Ash: "inlet fish and chips could be a touch better". Held up against Google Stre
 - **The umbrellas** stand folded between the tables, as in Street View. They lay on the ground in Rod's photos of 24 December. Plain yellow and navy: theirs have a brand on them. You walk through them.
 - **The council's bins:** punched panels, a label each, and lids like half barrels.
 - **Also:** three units on the roof, and brick with a black board over it where there was a metre and a half of bare wall between the red wall and Inverloch Palace.
-- **What it costs:** about 2,900 triangles, and 128 more rows of the second shared picture (3,456 now): 1 MB on a computer, less on a phone. No listener, timer or fetch.
+- **What it costs:** about 2,400 triangles, and 128 more rows of the second shared picture (3,456 now): 1 MB on a computer, less on a phone. No listener, timer or fetch.
 
 ## Moorooka: Woolworths' front, up close (24 December 2026)
 
