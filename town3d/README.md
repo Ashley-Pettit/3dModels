@@ -8159,6 +8159,10 @@ made-up playground: part of the clock block (`townModelBlock` in `app.html`), wh
 - **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
 - **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`, from `plants(K)`, which the inside uses as well.
 - **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **The Community House's wall was done again on 29 December 2026** (Ash, with a picture of it: "render a bit sharper, use rods photos"), from Rod's photo of 26 December that looks along it. Where he stood was worked out from the window's corners and the boards' (8 pixels out in 2,000), and
+  the model was photographed from the same spot. The painting's at 104 pixels to the metre, where it was 40 (`paintSea`: its boards' shape and its colours are off the photo, the waves and the shell are ours), and INVERLOCH isn't cut off. The downpipe is round the corner (it stood across the
+  painting's end), and the bed, the hoops and their slab are 1.2 m nearer the wall. New: the sill of bricks on edge, the thick bar and the card in the window, the plate and the pale joint. The drawn tuft of grass is finer, at 150, everywhere it's used. What it costs: 171 triangles, no new
+  draws, and 128 more rows of the second picture (1 MB on a computer, a third of that on a phone).
 - **Guessed:** the walls along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyard behind the library. **Ours, not copies:** the sea on the
   Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
   for in a game.
