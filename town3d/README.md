@@ -7680,6 +7680,36 @@ Ash: "I want to be able to talk to Linda", then, once it was live, "more generic
 
 Tests: `tools/test-inverloch-linda.mjs`, and `tools/test-inverloch-wildlife.mjs` for how she stops.
 
+## Inverloch: talk to the guide at The Hub's visitor centre (29 December 2026)
+
+Ash, with a picture of the empty counter under "Customer & Visitor Services": "In here render a person i can talk to about inverloch, she should offer to take me to their website outside of the game".
+
+- **She stands behind the counter** in a blue polo with a lanyard and a badge, her hands on the counter. She waves as you come in, looks at you, blinks, and uses her hands as she talks. Click or tap her within 4.5 m and she talks; from across the room, or from the lobby
+  through the doorway, it walks you round to the counter first (`T.indoors.way`). The card closes when you walk off, leave the room, press Esc or its cross.
+- **She's nobody real,** and not one of the centre's staff, which the foot of her card says. No name, no council badge, no photo of anyone.
+- **The website is her first offer,** and its yellow button is there whatever you ask: <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre>, the centre's own page on Visit Bass Coast, the council's tourism site. It's an ordinary link to a new tab, as Linda's are, so the
+  game carries on behind it. **Not tried in the iPhone app.**
+- **It's the only way she gives to get in touch,** as Ash asked of Linda: no phone numbers, emails, addresses or opening hours. A test checks that, and that everything she says is here word for word.
+- **Set questions, so it costs nothing to run.** Typing your own would need Hey Moorooka's chat server to know about Inverloch, and that's paid for by the answer.
+- **Four files.** `inverloch-visitor-guide.mjs` is what she looks like, how she stands and her settings (`TALK`). `inverloch-visitor-guide-says.mjs` is what she says, fetched the first time you talk to her. `inverloch-linda.mjs` has the taps and the card for both of
+  them now (`installTalk`), and `inverloch-wildlife.mjs` what both are made with (`shape`, `kit`).
+- **Light:** ten pieces and one small picture, about 9,500 triangles on a computer and 6,000 on a phone, sent behind the loading screen. She's 1.9 times brighter than she'd be in the street (`LIGHT`), as the town has no lights indoors and her face came out nearly black.
+- **Guessed:** everything about how she looks. Rod's photos of the counter had nobody at it to copy, and we wouldn't have.
+
+She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre's website, outside the game?" Checked 29 December 2026:
+
+| What you can ask | What she says | Where it's from |
+|---|---|---|
+| What should I see? | Eagles Nest, a big rock stack on the coast road to Cape Paterson. Then the shell museum at the Bunurong Environment Centre: it has more than 6,000 shells. | <https://www.parks.vic.gov.au/places-to-see/parks/yallock-bulluk-marine-and-coastal-park/attractions/cape-paterson---inverloch>, <https://www.sgcs.org.au/our-centre> |
+| Any dinosaurs? | Yes! Australia's first dinosaur bone, a claw, was found at Eagles Nest in 1903 by William Ferguson. You can see fossils at the Bunurong Environment Centre. | <https://www.parks.vic.gov.au/places-to-see/parks/yallock-bulluk-marine-and-coastal-park/attractions/cape-paterson---inverloch>, <https://www.dinosaurdreaming.net/bass-coast-sites>, <https://www.sgcs.org.au/our-centre> |
+| Where can I swim? | At the surf beach while lifesavers are on patrol, between the red and yellow flags. The inlet's beaches are popular too, but they have strong currents and nobody patrols them, so watch children closely. | <https://islsc.org.au/patrols>, <https://www.visitbasscoast.com.au/inverloch-anderson-inlet-beaches> |
+| Any good walks? | Try Screw Creek: 1.8 km each way through mangroves to a lookout over the inlet. Or Ayr Creek, through bush and wetlands: 3.4 km there and back. | <https://www.visitgippsland.com.au/products/screw-creek-nature-walk>, <https://www.visitbasscoast.com.au/ayr-creek-walk> |
+| What's the Amazon? | A wooden sailing ship, blown along the coast and wrecked on the surf beach in December 1863. Everyone got off alive. One of her timbers is here in The Hub, in the hall's foyer. | <https://amazon1863.org.au/the-amazon/> (the timber: Rod's photos) |
+| What's on in town? | There's a farmers' market at The Glade on the last Sunday of the month. The website has a calendar of what else is coming up. | <https://www.visitbasscoast.com.au/inverloch-community-farmers-market>, <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre> |
+| What does the real visitor centre do? | Its staff and volunteers have maps, tickets for attractions, ideas for places to stay, and souvenirs. You can also borrow a beach wheelchair for free. | <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre> |
+
+Tests: `tools/test-inverloch-visitor-guide.mjs`, and `tools/test-inverloch-linda.mjs` for what she shares with Linda.
+
 ## Inverloch: what each real estate agent is selling (26 December 2026)
 
 Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
@@ -8903,7 +8933,7 @@ Beaudesert Road) and its 2026 aerial photograph.
 
 **Ours, not copies.** The dinosaurs, the jungle, the whale, the paintings and photographs, the posters, the brochures, the shirts and the fossil map.
 
-**Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
+**Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say. (Since 29 December there's one person, made up: the guide behind the counter. See "talk to the guide at The Hub's visitor centre".)
 
 ## Inverloch: The Hub up close (29 December 2026)
 
@@ -8924,7 +8954,7 @@ Ash: "if i step near or inside the inverloch hub, i want it to be more detailed.
   (a stand of booklets, shelves of real books, an easel, a desk), where there was one flat picture; the panel with the library's name; the black board; the umbrella bin; and the film on the front windows with the words the wrong way round. You can't walk through the cupboard, the board or the bin (`THINGS`). The marks along the
   glass doors are a dinosaur's tracks, not gulls. Left out of what's in the photo: the camera, the fire hose reel's sign, the extinguisher and its signs, the security gates, the locks, the screen on the cupboard, the phone number and the hours. The room behind the glass is ours, not a copy. **Guessed:** what's in it.
 - **No keyholes:** every door up close had one, and Ash's rule for all the towns is no locks (25 December 2026). They've gone. The desks behind the visitor centre's counter are plain ones of ours, and a card on the counter says so.
-- **Not here,** as in the rooms: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
+- **Not here,** as in the rooms: people (but for the made-up guide at the counter), staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
 - `node --test tools/test-inverloch-hub-close.mjs`.
 
 ## Moorooka: the three Moorooka Prime signs (27 December 2026)
