@@ -10300,3 +10300,13 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 - **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
 - Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
 - `node --test tools/test-inverloch-full-screen.mjs`.
+
+### Chat is read out more often (all three towns, 29 December 2026)
+
+Ash, on a computer: "my dad is typing but it's not reading out what he is saying". Chat was only read out from within 40 m, though its words show from anywhere. Then: "Always read out a passenger in your vehicle", "Use the PC's built-in voice until
+the download finishes", "Make it 60m. Also if there are less than 3 players, always read the chat". `townHears`, `chatted` and `chatVoice` in `app.html`.
+
+- **Fewer than 3 players in town, you among them:** always read out. Bots aren't counted. With 3 or more, it's anyone within 60 m.
+- **Someone riding with you:** always. A passenger sends no place of their own, so theirs stayed where they'd got in, and they went quiet 40 m down the road. If you're a passenger too, anyone else who's a passenger is read out, as nothing says whose car they're in.
+- **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
+- `node --test tools/test-inverloch-chat-read-out.mjs`.

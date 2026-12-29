@@ -6006,6 +6006,7 @@ const handle = async (m, post) => {
       get loaded() { return loaded; },
       say: (text, sid) => ask({ text, voice: aiVoice(), sid }).then(d => wavURL(d.audio, d.sr)),
       sayAs: (text, voice) => ask({ text, voice }).then(d => wavURL(d.audio, d.sr)),  // (in a voice of its own, whichever is picked for Listen)
+      ready: () => loaded ? Promise.resolve() : ask({}),  // (downloads and starts the voice, and says nothing)
       skip: sid => { start(); send({ live: sid }); },
     };
   })();
@@ -6021,13 +6022,17 @@ const handle = async (m, post) => {
   // Emma?"). On a computer, Emma herself: the voice that runs on the device, downloaded once (about 90 MB) the first time someone near you says
   // something. On a phone, the phone's own voice, an English woman's where it has one: Emma runs out of memory on phones, and downloading
   // her in the middle of a game would make it lag. One line at a time; up to three wait their turn
-  const chatVoice = (() => { const q = [], el = new Audio(); let busy = false, emmaBad = false, primed = false;
+  // While she's downloading, a computer's own voice reads (Ash, 29 December 2026: "Use the PC's built-in voice until the download finishes"):
+  // the first lines were silent for a minute or more
+  const chatVoice = (() => { const q = [], el = new Audio(); let busy = false, emmaBad = false, getting = false, primed = false;
     const phone = () => isIOS || matchMedia("(pointer: coarse)").matches;
     const device = (text, done) => { if (!canSpeak) return done(); try { const vs = tts.getVoices().filter(v => /^en/i.test(v.lang)), u = new SpeechSynthesisUtterance(text);
         const v = vs.find(v => /GB|AU/i.test(v.lang) && /emma|serena|kate|karen|catherine|libby|sonia|natasha|female/i.test(v.name)) || vs.find(v => /GB|AU/i.test(v.lang)) || vs[0];
         if (v) { u.voice = v; u.lang = v.lang; } let over = false; const end = () => { if (!over) { over = true; done(); } }; u.onend = u.onerror = end; if (tts.paused) tts.resume(); tts.speak(u); setTimeout(end, 4000 + text.length * 120); } catch { done(); } };
     const next = () => { if (busy || !q.length) return; busy = true; const text = q.shift(); let over = false; const done = () => { if (over) return; over = true; busy = false; setTimeout(next, 250); };
-      if (!phone() && aiOK && !aiBroken && !emmaBad) { AI.sayAs(text, "bf_emma").then(url => { el.onended = el.onerror = () => { URL.revokeObjectURL(url); done(); }; el.src = url; el.play().catch(done); setTimeout(done, 30000); })
+      const emma = !phone() && aiOK && !aiBroken && !emmaBad;
+      if (emma && !AI.loaded && canSpeak) { if (!getting) { getting = true; AI.ready().catch(() => { emmaBad = true; }); } device(text, done); return; }
+      if (emma) { AI.sayAs(text, "bf_emma").then(url => { el.onended = el.onerror = () => { URL.revokeObjectURL(url); done(); }; el.src = url; el.play().catch(done); setTimeout(done, 30000); })
         .catch(() => { emmaBad = true; device(text, done); }); return; }
       device(text, done); };
     // (a phone speaks only after a touch: the first one in the game says nothing, quietly, so later lines can be heard)
@@ -27498,6 +27503,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", -72, -330, 0.0, -0.75],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -72, -330, 0.0, -0.75],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -187.65, -368.65, 0.44, -0.42],
     ["The bins stand where you'd put them out", "They're out all Tuesday and Wednesday (any other day, put ?bins=out on the end of the address). They'd been put at random: some stood on driveways or in each other. Now each home up close has its own, on the grass by its own driveway with a gap between them. The colours and days were right already", -340, -250, 1.45, -0.06],
@@ -28318,6 +28324,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", 5754.2, -13194.7, 0.292, -0.05],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", 5754.2, -13194.7, 0.292, -0.05],
     ["The buttons in a ride, on a computer", "Get in the helicopter here, or any car. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", 5851.8, -12979.6, 1.768, -0.03],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", 5754.2, -13194.7, 0.292, -0.05],
@@ -28455,6 +28462,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", -256, -992.9, -1.265, 0.02],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -256, -992.9, -1.265, 0.02],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -256, -992.9, -1.265, 0.02],
     ["The Prime signs open from Sky view", "Press Sky view here and tap any of the Moorooka Prime signs: it opens, as it does on foot", -221.5, -455.5, 1.754, 0.02],
@@ -64941,6 +64949,9 @@ float anNoise(vec2 p) {
     input.onblur = () => later(() => { const on = document.activeElement; if (on !== input && !bar.contains(on) && !emotes.contains(on) && clock() - pressed > 900) K.shut(); }, 150);
     bar.onsubmit = e => { e.preventDefault(); send(); };
     return K; }
+  // Whether another player's chat is read out to you: always with fewer than 3 players in town, you among them (others: how many besides you), and always from someone riding with you, else from within 60 m (Ash, 29
+  // December 2026: "Always read out a passenger in your vehicle", "Make it 60m. Also if there are less than 3 players, always read the chat"). A passenger sends no place of their own, so theirs stayed where they'd got in
+  const townHears = ({ me, them, withYou, others }) => others < 2 || !!withYou || !!me && !!them && Math.hypot(them.x - me.x, them.z - me.z) < 60;
   const TOWN_EMOTES = [["wave", "Wave", "\ud83d\udc4b", "wave", 2.6], ["dance", "Dance", "\ud83d\udd7a", "dance", 4.5], ["jump", "Jump", "\u2b06\ufe0f", "jump", 2], ["cheer", "Cheer", "\ud83d\ude4c", "cheer", 2.8],
     ["spin", "Spin", "\ud83c\udf00", "spin", 2], ["bow", "Bow", "\ud83d\ude47", "bow", 2.2], ["heart", "Heart", "\u2764\ufe0f", "send a heart", 3],
     ["kick", "360 kick", "\ud83e\udd4b", "do a 360 kick", 1.7], ["yoga", "Yoga", "\ud83e\uddd8", "do some yoga", 5], ["disco", "Disco ball", "\ud83e\udea9", "summon a disco ball", 9]];  // (the disco ball only while you're drunk)  // (yoga once Little Village has taught it)  // (the kick takes Spin's place once Cr Steve Griffiths has taught it to you)
@@ -65847,8 +65858,10 @@ float anNoise(vec2 p) {
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
-      // and always read out, in Emma's voice, when they're within 40 m of you (it had a switch in Settings until 23 December 2026)
-      const s = q.shown || q.b, me = F.home || F.pos; if (s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
+      // and read out, in Emma's voice, if you'd hear them (townHears; it had a switch in Settings until 23 December 2026)
+      const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
+      // (their last word of where they are, not where they were last drawn: nothing's drawn while the game's behind another window)
+      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) try { chatVoice(text); } catch {} };
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
