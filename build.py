@@ -20,6 +20,7 @@ from tempfile import TemporaryDirectory
 from tools.explore_collision import sync_preview
 from tools.pages import first_paint
 from tools.pages.own_town import own_town
+from tools.pages.patch_notes import patch_notes
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
 here = os.path.dirname(os.path.abspath(__file__))
@@ -165,39 +166,11 @@ if not revision:
         revision = ""
 
 
-# How many changes Patch notes goes back (Settings, About). It was 6, about an hour's worth on a busy day, so a change from that morning had already gone (Ash, 29 December 2026: "Can't see in change log", and "Yes" to more).
-# 100 is a day or two, and about 30 KB of each page
-PATCH_NOTES = 100
-
-
-def patch_notes(commit):
-    if not re.fullmatch(r"[0-9a-fA-F]{7,64}", commit) or not os.path.exists(os.path.join(here, ".git")):
-        return []
-    try:
-        log = subprocess.check_output(
-            ["git", "log", "--no-merges", f"-{PATCH_NOTES}", "-z", "--encoding=UTF-8", "--format=%H%x00%s%x00%b%x00%cI", commit, "--"],
-            cwd=here, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
-        )
-    except (OSError, subprocess.CalledProcessError):
-        return []
-    notes = []
-    fields = log.split("\0")
-    for start in range(0, len(fields) - 3, 4):
-        sha, subject, message, date = fields[start:start + 4]
-        message = message.rstrip("\n")
-        description, _, last_paragraph = message.rpartition("\n\n")
-        if all(re.fullmatch(r"(?:Co-Authored-By|Claude-Session):[ \t]*\S.*", line, re.IGNORECASE)
-               for line in last_paragraph.split("\n")):
-            message = description.rstrip("\n")
-        notes.append({"sha": sha, "subject": subject, "body": message, "date": date})
-    return notes
-
-
 patch_notes_marker = "<!-- EXPLORE_PATCH_NOTES -->"
 patch_notes_script = ""
 if patch_notes_marker in body:
     # Prevent a commit message from closing the script element inside the HTML parser.
-    notes = json.dumps(patch_notes(revision), separators=(",", ":")).replace("<", "\\u003c")
+    notes = json.dumps(patch_notes(revision, here), separators=(",", ":")).replace("<", "\\u003c")
     patch_notes_script = f'<script type="application/json" id="explore-patch-notes">{notes}</script>'
 
 head = f"""<!doctype html>
