@@ -1116,7 +1116,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
   move you.
 - **Handbrake button** (touch screens only): above the Look stick while you drive a car or bus. Hold it for the same slide as
   Space. Boost moves up a row to make room.
-- **Loading screen**: after 5 seconds its small line changes to "Good things take time".
+- **Loading screen**: its small line changes every 5 seconds ("The loading messages", below).
 - **Quicker opening**: when the page opens straight into a town, three.js, the model script and the model's first data files
   (`pre:` in `TOWNS`) are asked for at once with preload hints, instead of one after the other. Files a model reads as data
   (`height.png`, and everything in Logan, which loads from a worker) are hinted as `fetch`; pictures as `image`. The loading
@@ -6120,7 +6120,7 @@ It's the watcher in `townModelOpen`. What loads, when, and every input are as th
 
 Ash: "make more lines about loading, almost there etc", then the same day "the loading messages feel jittery and change too fast". `EX_LINES`, `EX_NEARLY` and `exLines` in `app.html`.
 
-- **A new line every 5 s** (`EX_SAY`, was 2.8 s), fading out and in over 0.7 s each (`EX_FADE`, was 0.25 to 0.3). So "Good things take time" is second, at the 5 s Ash asked for on 15 November.
+- **A new line every 5 s** (`EX_SAY`, was 2.8 s), fading out and in over 0.7 s each (`EX_FADE`, was 0.25 to 0.3). "Good things take time" is fourth, 15 s in, in all three towns (Ash, 29 December 2026: "It should show as like maybe the 4th or 5th msg or so"). It was second, at the 5 s Ash asked for on 15 November.
 - **"Nearly there" waits its turn.** It used to replace the line you were reading part way through, with no fade: the jump. Now that line has its time out and fades, and the new ones start after it. On a
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
