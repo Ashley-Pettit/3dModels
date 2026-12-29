@@ -7432,6 +7432,7 @@ const handle = async (m, post) => {
   const bsDate = ms => new Intl.DateTimeFormat("en-AU", { timeZone: BS.D.tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
   function bsRiseSet(key) { const m0 = bsMidnight(key); let rise = null, set = null, prev = bsSun(m0).alt; for (let i = 5; i <= 1440; i += 5) { const a = bsSun(m0 + i * 60000).alt; if (prev < -0.833 * bsRad && a >= -0.833 * bsRad) rise = m0 + i * 60000; if (prev >= -0.833 * bsRad && a < -0.833 * bsRad) set = m0 + i * 60000; prev = a; } return { rise, set }; }
   const bsClamp = (x, a, b) => x < a ? a : x > b ? b : x, bsLerp = (a, b, t) => a + (b - a) * t;
+  const almostDown = (heli, up, v, lift) => heli ? up < 6 && Math.abs(v) < 12.5 : up < 4 && v < Math.max(20, lift * 1.5);  // (near enough landed to get out: up in metres, v and the speed it takes off at in metres a second)
   // two fingers up or down to tilt Free view on a phone: off from (Ash, 6 December 2026: "very cool but
   // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
   // 22 December 2026: "Add back free tilt as default")
@@ -21202,7 +21203,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21608,7 +21609,7 @@ const handle = async (m, post) => {
         if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T), share: townShareUrl } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
-        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
+        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
@@ -82906,6 +82907,10 @@ float anNoise(vec2 p) {
       F.pos.set(G.x, ground(G.x, G.z) + F.eye, G.z); F.yaw = G.h; F.pitch = -0.1; return !!C.getIn({ own: G, gold: false, distance: 0 }); };
     C.getIn = (w, x, z) => { if (veh || !T.walk) return false; if (!w && x != null) { const q = parked(x, z, 2.5); if (!q) return false; w = { ...q, distance: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) }; }
       if (!w) return false; want = { distance: 0, ...w }; try { return C.enter(); } finally { want = null; } };
+    // Get out when you've almost landed (Ash, 29 December 2026: "If i press get out when in plane or helicopter say land first, be forgiving allowing the player to get out when almost landed"). Within a few metres of the ground and not going
+    // fast, it's set down where it is and you're out: the helicopter from 6 m up at under 45 km/h, the plane from 4 m up at up to about its landing speed, or still rolling along after it. Never over a roof or a building, where there's nowhere to stand
+    const nearlyDown = () => { const P = veh === "plane" ? plane : null; if (!P) return false; if (P.air ? !almostDown(P.heli, P.y - ground(P.x, P.z), P.v, LIFT) || roofAt(P.x, P.z) != null || solid(P.x, P.z) : P.heli || Math.abs(P.v) >= LIFT) return false;
+      if (P.air || Math.abs(P.v) > 6) snd.thud(0.35); P.air = false; P.v = P.vy = P.turn = 0; P.flip = null; P.roll = 0; return true; };
     C.enter = () => { if (F.numbTil > performance.now()) return true;  // (caught in Escape Artist: no getting in or out for two seconds)
       if (!veh && dizzyTil > rexMs()) { rexSay("💫 TOO DIZZY…", 1200); return true; } if (!veh && rexGhost) { rexSay("👻 GHOSTS CAN'T DRIVE", 1600); return true; }  // (the T-rex fight: no toasts in it, Ash, 27 November 2026)
       if (!veh && F.drunk) { toast("You've had a few at the Willow. No driving till the doctor at the Moorooka Medical Hub (by Woolworths) has checked you.", 3800); return true; }  // (Ash, 16 November 2026: "you can get drunk")
@@ -82916,7 +82921,8 @@ float anNoise(vec2 p) {
         if (door) leave(true, door); else toast(car.boat && (car.moto || car.U?.wet) ? `You can't get ${car.moto || car.U.on ? "off out here" : "out on the water"}. Take it back to the shore first.` : `Both sides are blocked. Move the ${car.moto ? "motorbike" : "car"} and try again.`, 2600);
         return true;
       }
-      if (veh) { if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it is on the ground." : F.simple ? "Land first: hold the right button until it's on the ground." : "Land first: hold the up arrow (or C) until it is on the ground."), true;
+      if (veh) { nearlyDown();  // (almost landed: it's put down for you, and you're out)
+      if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it's nearly on the ground." : F.simple ? "Land first: hold the right button until it's nearly on the ground." : "Land first: hold the up arrow (or C) until it's nearly on the ground."), true;
       if (veh === "plane" && (plane.air || plane.v > 6)) return toast(touch ? "Land and stop first: hold Slower and it comes down as it slows, then hold Slower on the ground to stop." : F.simple ? "Land and stop first: hold the right button." : "Land and stop first: S slows the plane, and it comes down as it slows (or hold the up arrow)."), true; return leave(true), true; }
       if (!T.walk || T.tween) return false;
       let c = want || reach();
