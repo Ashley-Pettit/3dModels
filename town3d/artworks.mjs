@@ -6,12 +6,12 @@
 // One whose maker isn't known isn't in the list. Add one with the page its maker's name came from.
 export const NEAR = 4;     // how close you have to be (m, from you to the artwork)
 export const LEAVE = 7;    // and how far off its card goes away
-export const REST = 15000; // how long after you shut one before a click opens another (ms)
+export const UNDER = .12, OVER = .06; // how far below and above one a click still counts as on it (m). It was 25 cm each way: the ground in front opened it, and so did the picture on the block behind
 const side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
 // a side of one: from a to b, left to right as you face it, and how high it goes from the ground
 // the four blocks by the Rotary clock, the nearest the clock first (TOWN_BLOCKS in app.html), a picture on each side, square to A'Beckett Street: e looks down it to Reilly Street, w up it
 const BLOCKS = [[-179.190, -359.291], [-178.499, -360.019], [-177.808, -360.747], [-177.117, -361.475]];
-const UP = 1.686, block = (k, e) => { const s = e ? 1 : -1, n = [Math.sin(UP) * s, -Math.cos(UP) * s], [x, z] = BLOCKS[k], c = [x + n[0] * .16, z + n[1] * .16], d = .46; return [side([c[0] - n[1] * d, c[1] + n[0] * d], [c[0] + n[1] * d, c[1] - n[0] * d], 0, 1.1)]; };
+const UP = 1.686, block = (k, e) => { const s = e ? 1 : -1, n = [Math.sin(UP) * s, -Math.cos(UP) * s], [x, z] = BLOCKS[k], c = [x + n[0] * .16, z + n[1] * .16], d = .46; return [side([c[0] - n[1] * d, c[1] + n[0] * d], [c[0] + n[1] * d, c[1] - n[0] * d], 0, 1)]; };
 const MURALS = "https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals", WALLS = "https://www.weekendnotes.com/places-to-see-murals-inverloch/", CLOCK = "One of eight glass tile murals by the Rotary clock, made from local artists' paintings in 2002 and 2003.";
 const tile = (k, e, title, by, about) => ({ title, by, about: `${about} ${CLOCK}`, from: MURALS, sides: block(k, e) });
 
@@ -55,7 +55,7 @@ export const hit = (list, floor, you, eye, [dx, dy, dz]) => { let best = null;
     const into = dx * s.n[0] + dz * s.n[1]; if (into > -.03) continue;  // (from its front only)
     const t = ((s.a[0] - eye.x) * s.n[0] + (s.a[1] - eye.z) * s.n[1]) / into; if (!(t > 0) || best && t >= best.t) continue;
     const x = eye.x + dx * t, z = eye.z + dz * t, u = (x - s.a[0]) * s.X[0] + (z - s.a[1]) * s.X[1], h = eye.y + dy * t - floor((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2);
-    if (u > -.08 && u < s.l + .08 && h > s.lo - .25 && h < s.hi + .25) best = { t, art }; }
+    if (u > -.08 && u < s.l + .08 && h > s.lo - UNDER && h < s.hi + OVER) best = { t, art }; }
   return best?.art || null; };
 
 const CSS = `
@@ -77,20 +77,19 @@ export function install(T, m, place, { root, canvas, fly }) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const style = el("style", "", CSS), card = el("div", "bs-art"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, far = art => { const F = fly(); return F ? away(art, F.pos.x, F.pos.z) : Infinity; };
-  // Shut one and none opens for 15 s, so the clicks that walk you past don't bring it straight back (Ash, 29 December 2026: "left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on
-  // cooldown for 15 seconds"). Not when it shuts by itself, as you walk off (away)
-  let rest = 0; const resting = () => performance.now() < rest;
-  A.close = away => { if (card.hidden) return false; card.hidden = true; A.art = null; if (away !== true) rest = performance.now() + REST; return true; };
+  // (Shut one and none used to open for 15 s, so the clicks that walk you past didn't bring it back. It stopped you opening the next picture as well. Ash, 29 December 2026, of the clock's: "it only works some of the time, i think
+  // its cooldown related. remove if it is". What a click counts as being on is no bigger than what's painted now (UNDER, OVER), so one on the ground in front walks you)
+  A.close = () => { if (card.hidden) return false; card.hidden = true; A.art = null; return true; };
   A.open = art => { A.art = art; T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
     who.append(el("span", "tag", "Artwork"), el("h2", "", art.title), el("p", "by", `By ${art.by}`)); hd.append(who, x); card.setAttribute("aria-label", `${art.title}, by ${art.by}`);
     card.replaceChildren(hd, el("p", "in", art.about), el("p", "ck", "What you see here is our own simple version, not a copy. Go and see the real one.")); card.hidden = false; };
   // a click or a short tap at a spot on the screen: true if it was on an artwork you're within NEAR of
-  A.tapAt = (sx, sy) => { const F = fly(); if (A.dead || !F || !foot() || held() || !m.getCamera || !list.some(art => far(art) <= NEAR)) { A.close(true); return false; }
+  A.tapAt = (sx, sy) => { const F = fly(); if (A.dead || !F || !foot() || held() || !m.getCamera || !list.some(art => far(art) <= NEAR)) { A.close(); return false; }
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
-    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = resting() ? null : hit(list, floor, F.pos, c, d.map(v => v / l));
+    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = hit(list, floor, F.pos, c, d.map(v => v / l));
     if (!art || art === A.art) { A.close(); return false; } A.open(art); return true; };  // (a click on the one that's open shuts it, and walks you there)
-  A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && !resting() && list.some(art => far(art) <= NEAR) && ![null, A.art].includes(hit(list, floor, F.pos, eye, way)); };  // (is there one under the pointer? Only looked at)
-  let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; if (!foot() || far(A.art) > LEAVE) A.close(true); };
+  A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && list.some(art => far(art) <= NEAR) && ![null, A.art].includes(hit(list, floor, F.pos, eye, way)); };  // (is there one under the pointer? Only looked at)
+  let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; if (!foot() || far(A.art) > LEAVE) A.close(); };
   A.dispose = () => { A.dead = true; card.remove(); style.remove(); };
   return A;
 }
