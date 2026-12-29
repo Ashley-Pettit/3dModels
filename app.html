@@ -27533,6 +27533,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Invites say Prime", "Tap Join a friend and invite someone: the message and its preview say Inverloch Prime now, not Inverloch in 3D", -183.6, -352.4, -0.47, 0.03],
     ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
@@ -28523,6 +28524,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Invites say Prime", "Tap Join a friend and invite someone: the message and its preview say Moorooka Prime now, not Moorooka in 3D", -212, -445, 3.02, 0.02],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -256, -992.9, -1.265, 0.02],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -455.2, -1537.6, 2.052, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -466.4, -1537.8, -2.68, -0.05],
@@ -66560,6 +66562,7 @@ float anNoise(vec2 p) {
     // with you as a passenger, or stood beside you on foot. Their answer comes back ("yes", "no", "late" after 30 s, "came" by the link) as
     // a toast. The link (?join=your id&from=your name) brings someone who isn't in town yet straight to you once they're in and can see you
     const TOWN_NAME = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[place] || "town";
+    const PRIME = place === "moo" || place === "inv" ? `${TOWN_NAME} Prime` : "";  // what their invites call the town (Ash, 29 December 2026). Logan's say 3D still: "leave as is"
     const SEAT = { car: "in a car", gold: "in the golden car", hotrod: "in the hotrod", ses: "in the SES vehicle", van: "in the wildlife van", fire: "in the fire truck", moto: "on a motorbike", bus: "on the bus", plane: "flying a plane", goldplane: "flying the golden plane", heli: "flying a helicopter", goldheli: "flying the golden helicopter", ...unitEach(T, K => K.seat) };
     let sendInvite = null, inv = null, invT = 0, invN = -1, invArrive = null, invLookAt = 0; const invSent = new Map(), invHeard = new Map();
     const invBtn = el("button", "bs-fly-x bs-invite-btn"), invNum = el("span", "bs-invite-n"), invPick = el("div", "bs-invite-pick"), invCard = el("div", "bs-invite-card");
@@ -66581,11 +66584,11 @@ float anNoise(vec2 p) {
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
     const invLink = async () => { invClose();
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
-      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
-      if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${PRIME || `${TOWN_NAME} in 3D`} with them. Open this and you'll go straight to where they are.`;
+      if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${PRIME || `${TOWN_NAME} 3D`}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
-    const invSpot = async () => { invClose(); const url = townShareUrl("view", { at: townSpotNow(T, F) }), text = `Have a look at this spot in ${TOWN_NAME} in 3D:`; if (!url) return toast("Links to a spot can't be made from this copy of the app.", 2800, true);
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+    const invSpot = async () => { invClose(); const url = townShareUrl("view", { at: townSpotNow(T, F) }), text = `Have a look at this spot in ${PRIME || `${TOWN_NAME} in 3D`}:`; if (!url) return toast("Links to a spot can't be made from this copy of the app.", 2800, true);
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: PRIME || `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(url); toast("Link to this spot copied.", 2400, true); } catch { toast(`The link to this spot: ${url}`, 8000, true); } };
     // straight to someone: beside them, or in with them as a passenger if they're in something
     const invGo = q => { invClose(); if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3200, true); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
