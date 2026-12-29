@@ -1,7 +1,9 @@
 name: Logan LiDAR Viewer PC app
 
 # Builds the Windows PC app (desktop/logan-lidar/) from the viewer (logan-lidar/) and puts it on the "logan-lidar-latest" release:
-# Logan-LiDAR-Viewer-Setup.exe for people to download, and latest.yml, which installed apps check to update themselves.
+# Logan-LiDAR-Viewer-Setup.exe for people to download, and latest.yml, which installed apps check to update themselves. Then it goes on
+# https://prime3d.au/logan-lidar/app/ too, where people and their apps get it from since 29 December 2026: a private repository's releases are only for
+# people who are let in to it. (The release is still the keepsake, and how an app from before then hears of the first version that looks there.)
 # Runs when the viewer, the PC app or their tools change on main, or by hand. Each build is version 1.0.<run number>.
 #
 # The PC app carries its own ready-made squares: levels 12 to 15 over the whole city (tools/logan/lidar_bake.py). They're baked
@@ -14,6 +16,7 @@ on:
       - "desktop/logan-lidar/**"
       - "tools/logan/lidar_viewer.py"
       - "tools/logan/lidar_bake.py"
+      - "tools/logan/app_to_prime.sh"
       - ".github/workflows/logan-lidar-desktop.yml"
   workflow_dispatch:
 
@@ -83,3 +86,23 @@ jobs:
           gh release upload logan-lidar-latest Logan-LiDAR-Viewer-Setup.exe Logan-LiDAR-Viewer-Setup.exe.blockmap latest.yml --clobber
           gh release edit logan-lidar-latest --title "Logan LiDAR Viewer (PC app) $V" --notes "$NOTES"
           echo "Published $V ($C)"
+
+  prime:
+    needs: build
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/logan }
+      - name: Get what was just built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download logan-lidar-latest --repo "$GITHUB_REPOSITORY" --dir out --pattern "Logan-LiDAR-Viewer-Setup.exe*" --pattern latest.yml && ls -la out && cat out/latest.yml
+      - name: Put it on https://prime3d.au/logan-lidar/app/
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER_PRIME }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME_PRIME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD_PRIME }}
+        run: tools/logan/app_to_prime.sh out

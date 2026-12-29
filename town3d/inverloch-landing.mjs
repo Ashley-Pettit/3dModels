@@ -1,12 +1,12 @@
-// A helicopter over the Recreation Reserve's oval: the footy stops, everyone runs to the boundary, somebody in hi-vis runs out to bring you down in the middle, and the ambulance drives on ready for the patient
-// and takes them away (inverloch-ambulance.mjs). Ash, 29 December 2026: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then
+// A helicopter over the Recreation Reserve's oval: the footy stops, everyone runs to the boundary, somebody in hi-vis runs out to bring you down in the middle, and the ambulance drives on with the patient,
+// who's carried into the helicopter (inverloch-ambulance.mjs). Ash, 29 December 2026: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then
 // "at the oval when the footy players get off the field, put an ambulence there ready to take the patient. No H in the middle".
 //
 // The signals are near enough the ones ground crews use, as you see them from the front: both arms beckoning for come on, an arm out to the side you should go to with the other swinging over, both arms beating down for
 // come down, and a wave once you're on the grass. Who does it in Inverloch is a guess: this is nobody in particular, with no service's name or badge.
 //
 // Small shapes in the townspeople's own material, made by inverloch-players.mjs with its own: no pictures, no new shader, nothing fetched, no listeners.
-import * as amb from "./inverloch-ambulance.mjs?v=4";
+import * as amb from "./inverloch-ambulance.mjs?v=5";
 export const SIZE = [amb.WIDE, amb.LONG], PAD = [0, 0], OVER = 18, HIGH = 110, STAND = 16, GONE = 6;   // where you're brought down, in the oval's own metres (along it, across it); how far outside the line, and how high up, still counts; how far past the middle they stand; how long after you've gone it goes on (s)
 
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, UP = [0, 1, 0];
@@ -48,7 +48,7 @@ export const landShapes = (shape, ball8) => ({
   crewHat: () => shape(8).tube([[1.655, .15, .175, .02], [1.67, .15, .175, .02]], () => WHITE).tube([[1.66, .118, .128, -.005], [1.75, .1, .11, -.005], [1.79, .001, .001, 0]], () => WHITE).tube([[1.44, .125, .06], [1.62, .124, .05]], a => Math.abs(Math.abs(a) - 90) < 32 ? 0x2a2d31 : SKIN),   // (a hard hat, and ear muffs)
   ...amb.vanShapes(shape, ball8) });
 // how many of each there are, and which of them are the ambulance itself (always there) rather than the people
-export const COUNT = { crewBody: 1, crewArm: 2, crewHat: 1, medBody: 2, medArm: 4, medHat: 2, head: 3, crewLeg: 6, bed: 1, patient: 1 }, VAN = { vanBody: 1, vanDoorL: 1, vanDoorR: 1, vanLamp: 4 }, LAMPS = [0x1f4dff, 0x1f4dff, 0x1f4dff, 0xff2418];
+export const COUNT = { crewBody: 1, crewArm: 2, crewHat: 1, medBody: 2, medArm: 4, medHat: 2, head: 3, crewLeg: 6, bed: 1, patient: 1 }, VAN = { vanBody: 1, vanDoorL: 1, vanDoorR: 1, vanLamp: 6, vanCrew: 2 }, LAMPS = [0x1f4dff, 0x1f4dff, 0x1f4dff, 0xff2418, 0x1f4dff, 0xff2418];
 
 // ---- where every piece goes, written straight into the copies' numbers. `out` and `turn` are the oval's (its metres to the town's), `floor` how high the grass is
 const NONE = (M, i) => M.fill(0, i * 16, i * 16 + 15);
@@ -56,12 +56,14 @@ function stand(M, n, p, arms, [body, bi, arm, hat, hi], out, turn, floor, lift =
   put(M[body], bi, L, T, Z, o, s); put(M.head, n, L, T, Z, o, s); put(M[hat], hi, L, T, Z, o, s);
   for (const [j, e] of [[0, -1], [1, 1]]) { const a = e * Math.sin(p.st) * Math.min(.85, p.sp * .16), down = unit(add(T.map(v => -v * Math.cos(a)), Z, Math.sin(a))), up = down.map(v => -v); put(M.crewLeg, n * 2 + j, L, up, cross(L, up), add(add(o, T, .875 * s), L, .092 * e * s), s);
     const [l, u, f] = arms[j], d = unit([0, 1, 2].map(k => L[k] * l + T[k] * u + Z[k] * f)), Y = d.map(v => -v), side = unit(cross(Y, Math.abs(d[0] * F[0] + d[2] * F[2]) > .9 ? UP : F)); put(M[arm], bi * 2 + j, side, Y, cross(side, Y), add(add(o, T, 1.375 * s), L, .222 * e * s), s); } }
-// (their hands: on the rails in front of them, or behind if they're the one in front, or out over it as they lift the patient across)
-const HOLD = [unit([-.02, -.72, .62]), unit([.02, -.72, .62])], LEAD = [unit([-.06, -.86, -.5]), unit([.06, -.86, -.5])], hands = m => m.reach ? [-1, 1].map(e => unit([e * .1, -.75 + .45 * m.reach, .75])) : m.lead ? LEAD : HOLD;
+// (their hands: on the rails in front of them, or behind if they're the one in front, or wherever `carry` has them)
+const HOLD = [unit([-.02, -.72, .62]), unit([.02, -.72, .62])], LEAD = [unit([-.06, -.86, -.5]), unit([.06, -.86, -.5])], hands = m => m.arms || (m.lead ? LEAD : HOLD);
 export function draw(S, M, out, turn, floor) { if (S.man) stand(M, 0, S.man, S.man.arms, ["crewBody", 0, "crewArm", "crewHat", 0], out, turn, floor); else { for (const k of ["crewBody", "crewHat", "head"]) NONE(M[k], 0); for (const j of [0, 1]) { NONE(M.crewArm, j); NONE(M.crewLeg, j); } }
   const bed = S.van.bed; S.van.meds.forEach((m, i) => { if (bed) { stand(M, 1 + i, m, hands(m), ["medBody", i, "medArm", "medHat", i], out, turn, floor, bed.up); return; } for (const k of ["medBody", "medHat"]) NONE(M[k], i); NONE(M.head, 1 + i); for (const j of [0, 1]) { NONE(M.medArm, i * 2 + j); NONE(M.crewLeg, 2 + i * 2 + j); } });
-  if (!bed?.full) NONE(M.patient, 0); if (!bed) NONE(M.bed, 0); else { const [x, z] = out(bed.a, bed.b), h = turn(Math.sin(bed.h), Math.cos(bed.h)), F = [Math.sin(h), 0, Math.cos(h)], at = [x, floor(x, z) + .02 + bed.up, z]; put(M.bed, 0, cross(UP, F), UP, F, at); if (bed.full) put(M.patient, 0, cross(UP, F), UP, F, at); } }
+  const lay = (k, p) => { if (!p) return NONE(M[k], 0); const [x, z] = out(p.a, p.b), h = turn(Math.sin(p.h), Math.cos(p.h)), F = [Math.sin(h), 0, Math.cos(h)]; put(M[k], 0, cross(UP, F), UP, F, [x, floor(x, z) + .02 + p.up, z]); }; lay("bed", bed); lay("patient", bed && (S.van.patient || bed.full && bed)); }
 export function park(V, M, out, turn, floor) { if (V.phase === "gone") { for (const k in VAN) for (let i = 0; i < VAN[k]; i++) NONE(M[k], i); return; } const [x, z] = out(V.a, V.b), h = turn(Math.sin(V.h), Math.cos(V.h)), F = [Math.sin(h), 0, Math.cos(h)], a = floor(x + F[0] * 1.9, z + F[2] * 1.9), b = floor(x - F[0] * 1.8, z - F[2] * 1.8), X = cross(UP, F), Z = unit([F[0] * 3.7, a - b, F[2] * 3.7]), T = cross(Z, X), at = (u, v, w) => add(add(add([x, (a + b) / 2 + .01, z], X, u), T, v), Z, w); put(M.vanBody, 0, X, T, Z, at(0, 0, 0));
   const o = V.doors * 1.83; [1, -1].forEach(e => { const d = add(X.map(v => -v * e * Math.cos(o)), Z, -Math.sin(o)); put(M[e > 0 ? "vanDoorL" : "vanDoorR"], 0, d, T, cross(d, T), at(e * .85, 0, -2.99)); });
-  // (one side and then the other while it's out; and just the lenses when it isn't)
-  const on = V.phase !== "away", k = Math.floor(V.t * 5) % 2; [[-.56, 2.55, .66], [.56, 2.55, .66], [-.56, 2.55, -2.67], [.56, 2.55, -2.67]].forEach((q, i) => { const lit = on && (i % 2 === k); put(M.vanLamp, i, X, T.map(v => v * (lit ? 1.25 : .55)), Z, at(...q), 1); }); }
+  // (whoever's in the front: they're the two who bring the stretcher, so the cab's empty while that's out)
+  for (const i of [0, 1]) if (V.bed) NONE(M.vanCrew, i); else put(M.vanCrew, i, X, T, Z, at(i ? .42 : -.42, 0, 0));
+  // (one side and then the other while it's out; and just the lenses when it isn't. The last two are small ones, in the bull bar)
+  const on = V.phase !== "away", k = Math.floor(V.t * 5) % 2; [[-.62, 2.575, .67], [.62, 2.575, .67], [-.56, 2.55, -2.67], [.56, 2.55, -2.67], [-.67, .65, 3.118], [.67, .65, 3.118]].forEach((q, i) => { const lit = on && (i % 2 === k), w = i > 3 ? .45 : 1; put(M.vanLamp, i, X.map(v => v * w), T.map(v => v * (lit ? 1.25 : .55) * w), Z.map(v => v * (i > 3 ? lit ? .3 : .16 : 1)), at(...q), 1); }); }

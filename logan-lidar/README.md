@@ -36,7 +36,7 @@ There are two builds of it:
 
 | | Phone (the website) | PC (the .exe) |
 | --- | --- | --- |
-| Where | <https://ashley-pettit.github.io/3dModels/logan-lidar/> (install it from the browser) | [Logan-LiDAR-Viewer-Setup.exe](https://github.com/Ashley-Pettit/3dModels/releases/download/logan-lidar-latest/Logan-LiDAR-Viewer-Setup.exe) |
+| Where | <https://prime3d.au/logan-lidar/> (install it from the browser) | [Logan-LiDAR-Viewer-Setup.exe](https://prime3d.au/logan-lidar/app/Logan-LiDAR-Viewer-Setup.exe) |
 | Made from | this folder, by `build.py` (`tools/logan/lidar_viewer.py`) | this folder plus `desktop/logan-lidar/`, by `.github/workflows/logan-lidar-desktop.yml` |
 | Size | about 38 kB of code to start | about 200 MB: Electron plus the city's squares (about 110 MB) |
 | Ready-made squares | levels 12 to 14 (about 770, the city at 17 to 68 m, about 28 MB) | levels 12 to 15 (about 2,900, the city at 4 to 68 m), offline |

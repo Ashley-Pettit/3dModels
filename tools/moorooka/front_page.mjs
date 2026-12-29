@@ -162,13 +162,13 @@ ${areas}
 <dt>How do I get around?</dt><dd>On a phone, the left stick walks and the right one looks around. On a computer, use the W, A, S and D keys and drag to look, or just click where you want to go.</dd>
 <dt>Can other people see me?</dt><dd>If somebody else is in there, they'll see your character and the name you typed in. Make one up. It doesn't need your real name.</dd>
 <dt>Something's wrong, or missing</dt><dd>Press the green sign beside the vet and choose Tell the team, or put it on <a href="https://github.com/Ashley-Pettit/3dModels/issues" rel="noopener">the project's page</a>.</dd>
-<dt>Whose is it?</dt><dd>It's made by a Moorooka local, and the code is there for anyone to use or add to. It isn't Brisbane City Council's, and it isn't a map to dig, build or plan for floods with.</dd>
+<dt>Whose is it?</dt><dd>It's made by a Moorooka local. It isn't Brisbane City Council's, and it isn't a map to dig, build or plan for floods with.</dd>
 </dl></div></section>
 <section class="wash"><div class="in"><h2>Tell a neighbour</h2>
 <p>Got a shop, a noticeboard or a front fence? The poster has a code on it that people can scan with their phone.</p>
 <div class="tell"><button class="btn" id="share" type="button">Share it</button><a class="btn two" href="moorooka-prime-poster.pdf">Print the poster (A4)</a></div></div></section>
 </main>
-<footer><div class="in"><p><a href="../hey-moorooka/">Hey Moorooka</a> has what's on, local jobs and who does what round here. <a href="https://inverloch.prime3d.au/">Inverloch Prime</a> is a beach town in Victoria, done the same way. The code is <a href="https://github.com/Ashley-Pettit/3dModels" rel="noopener">on GitHub</a>.</p>
+<footer><div class="in"><p><a href="../hey-moorooka/">Hey Moorooka</a> has what's on, local jobs and who does what round here. <a href="https://inverloch.prime3d.au/">Inverloch Prime</a> is a beach town in Victoria, done the same way.</p>
 <p class="small">Maps: buildings, streets, railway, terrain and imagery \u00a9 State of Queensland, CC BY 4.0. Parks \u00a9 Brisbane City Council, CC BY 4.0. Some newer houses from Microsoft's Global ML Building Footprints, ODbL. Footpaths partly \u00a9 OpenStreetMap contributors, ODbL. <span id="v" hidden></span></p></div></footer>
 <script>
 (function () {

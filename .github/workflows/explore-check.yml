@@ -1,16 +1,23 @@
 name: Explore PR check
 
+# Every pull request while the repository is public, when it costs nothing. Once it's private this stops by itself for pull requests, as it would be most
+# of the bill: whoever merges runs the same thing in their thread and puts the result on the pull request (node tools/check.mjs --record; CLAUDE.md,
+# "Merging"). Then this is the backstop, once a night, on what's on main (29 December 2026).
 on:
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "17 17 * * *"  # 3:17 am in Brisbane
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   check:
+    if: github.event_name != 'pull_request' || !github.event.repository.private
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - name: Run Explore fixtures
-        run: node --test tools/test-inverloch-*.cjs tools/test-inverloch-*.mjs
+        run: node --test tools/test-*.cjs tools/test-*.mjs
       - name: Build Pages
         run: python3 build.py _site
       - name: Verify published routes and revision

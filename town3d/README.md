@@ -1116,7 +1116,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
   move you.
 - **Handbrake button** (touch screens only): above the Look stick while you drive a car or bus. Hold it for the same slide as
   Space. Boost moves up a row to make room.
-- **Loading screen**: after 5 seconds its small line changes to "Good things take time".
+- **Loading screen**: its small line changes every 5 seconds ("The loading messages", below).
 - **Quicker opening**: when the page opens straight into a town, three.js, the model script and the model's first data files
   (`pre:` in `TOWNS`) are asked for at once with preload hints, instead of one after the other. Files a model reads as data
   (`height.png`, and everything in Logan, which loads from a worker) are hinted as `fetch`; pictures as `image`. The loading
@@ -5821,6 +5821,21 @@ page, script and style it publishes (`tools/notes/strip.mjs`). The files here ke
 - **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
   by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
 - **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
+
+### Straight to prime3d.au (29 December 2026)
+
+Once the repository is private, GitHub charges for its machines and takes the github.io copy of the towns down. Step 5 of getting ready for that (Ash: "Prepare,
+then go private"):
+
+- **One short job.** `publish.yml` builds the site and copies what changed to prime3d.au, on GitHub's cheapest machine (`ubuntu-slim`: one processor, and a job
+  can't go past 15 minutes). It took two jobs on a bigger one before, with the pages kept on GitHub in between. The steps are in `.github/actions/to-prime`. If the
+  copy doesn't finish there, because the host didn't answer or there's too much to send, the bigger machine takes over (`again`).
+- **The copy on GitHub Pages has its own workflow,** `pages.yml`. It runs while the repository is public and skips itself once it isn't.
+- **Every page's own address, and the picture its link shows, are on prime3d.au now** (`site_url` in `build.py`). Moorooka's and Logan's plain pages, their T-rex pages,
+  AR, Hey Moorooka and the LiDAR viewer still said github.io. So did the iPhone app's Privacy and Help links, Mumma T-rex's victory picture and a few links in the game.
+- **Old links are sent on** by a small public repository, Ashley-Pettit/Ashley-Pettit.github.io, which GitHub gives every address here that has no pages of its own.
+  `tools/forward/make.py` writes it from a built site: a tiny page for each address people have been given, with its title and picture, and a `404.html` for the rest.
+  It only answers for `/3dModels/` once this repository's own pages are gone.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
@@ -6120,7 +6135,7 @@ It's the watcher in `townModelOpen`. What loads, when, and every input are as th
 
 Ash: "make more lines about loading, almost there etc", then the same day "the loading messages feel jittery and change too fast". `EX_LINES`, `EX_NEARLY` and `exLines` in `app.html`.
 
-- **A new line every 5 s** (`EX_SAY`, was 2.8 s), fading out and in over 0.7 s each (`EX_FADE`, was 0.25 to 0.3). So "Good things take time" is second, at the 5 s Ash asked for on 15 November.
+- **A new line every 5 s** (`EX_SAY`, was 2.8 s), fading out and in over 0.7 s each (`EX_FADE`, was 0.25 to 0.3). "Good things take time" is fourth, 15 s in, in all three towns (Ash, 29 December 2026: "It should show as like maybe the 4th or 5th msg or so"). It was second, at the 5 s Ash asked for on 15 November.
 - **"Nearly there" waits its turn.** It used to replace the line you were reading part way through, with no fade: the jump. Now that line has its time out and fades, and the new ones start after it. On a
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
@@ -7384,7 +7399,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 4 m (`NEAR`) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you're 7 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 6 m (`NEAR`; 4 until 29 December 2026) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you are 9 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -10259,7 +10274,7 @@ filling the screen there was nowhere to click, and nothing said that holding the
 - **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
 - **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
 - They need `pointer-events: auto`: what they sit in lets presses through to the town.
-- **They're curved,** ↶ on the left and ↷ on the right (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"). Drawn as shapes, not typed: the characters look different from one computer's font to the next. The right one is the left one's mirror.
+- **Each arrow is drawn as what a click does,** seen from above: it sets off straight ahead and bends round to point 45 degrees away, which is `EDGE_CLICK`. The test measures the bend, so change the two together. They were < and >, then half circles, ↶ and ↷ (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"), which looked like a U-turn ("This arrow isn't quite right. try to draw an arrow that correct indicates the turn amount"). The left one is the right one's mirror.
 - `tools/test-inverloch-turn-arrows.mjs`.
 
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
@@ -10573,17 +10588,21 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
 - **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel outside the fence by the light tower (below). It drives round behind the goals and in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
-  (nearly 3 seconds), run back, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
-  ambulance and drive away. Keep it fairly low res".) It's back where it waits once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
+- **The ambulance** waits on the gravel outside the fence by the light tower (below). It drives round behind the goals and in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out with the patient on it. Once you're down they run it over to the near side of the helicopter, carry the patient
+  across and in at the door (`carry`, about 6 seconds with getting back to the stretcher), run back with it empty, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
+  ambulance and drive away. Keep it fairly low res". It was built that way round, the patient coming out of the helicopter, until his dad, Rod, said that evening: "Patient goes out of the ambulance & into the chopper, not the other way".) Take off while they're lifting and the patient's brought back to the stretcher. It's back where it waits once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
   You can't walk or drive through it once it's stopped.
-- **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
-- **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. Now it reads AMBULANCE from in front, and every word on it has a gap between its letters and cut corners on B, C, U and D.
+- **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. Its front is off a photo of Ash's (below). About 2,400 triangles, the two in the cab included.
+- **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. It read AMBULANCE from in front for a few hours, and is proper mirror writing since that evening (next). Every word on it has a gap between its letters and cut corners on B, C, U and D.
+- **The front, and more detail** (Ash, that evening, with a photo of one of Victoria's from in front: "Add a bit more detail to the ambulance in inverloch, correct the letters on the front so they read backwards"). The word on the bonnet is mirror writing: the letters and their order both back to front, so a driver ahead reads it the right way round in
+  their mirror. **Don't turn it round again.** EMERGENCY over the windscreen, and the words on the sides and the back, read as they are. The windscreen's open, with a cab behind it: dash, seats, the wheel on the right, and the two paramedics (`vanCrew`), who aren't there while they're out with the stretcher (`V.bed`). Their vests are bright yellow
+  now, in the cab and out of it, as in the photo. Also new: a bull bar and a bumper that goes round the corners, a grille with two rows of lights, headlights round the corners, vents and wipers, a clear light bar, a fin and a whip aerial, mirrors on arms with glass in the back, gaps round the doors, handles, spokes, amber and white lamps at the back, and
+  two small red and blue lights in the bumper that flash with the rest. The windscreen's a bit further back and shorter than it was, to make room for the band over it. **Left off:** the maker's star, the service's name and the number: both plates are blank. **Guesses:** the handles, and the extra lamps and plate at the back, which the photo doesn't show.
 - **Where it waits** (Ash, later that day, with a picture of the oval and the ambulance drawn on it in red, for when a big match is on): on the gravel at the west end, side on to the fence, between the nets behind the goals and the light tower by the timekeepers' building. The view in his picture
   was worked out from the tower, the nets' poles and the building in it (to half a pixel), and the outline laid on the ground: its middle comes out within a metre of `IN[0]`. The town has the one match, on whenever you're near enough to see it, so the ambulance is always there. It used to wait round the far side by the sheds.
   It's further to come, so it's there about 30 seconds after you turn up, where it was 17. Flown off without landing, it comes back past where it waits, turns round on the open gravel past the building and pulls in facing the goals again. **A guess:** which way it faces.
 - **Guesses:** who does it in Inverloch, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
-- **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- **Light:** 235 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
 
 ### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
@@ -10734,14 +10753,14 @@ click in Sky view got you into nothing (22 November 2026).
 
 - **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
   button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
-- **Within 5 m** is across the ground from the view to the car's sides, with the view 10 m up or less: Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+- **Within 9 m** (5 until that evening, below) is across the ground from the view to the car's sides, with the view 14 m up or less (it was 10): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
   is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
 - **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
-  those that aren't cars it's as near as on foot (11 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
+  those that aren't cars it's 4 m more than on foot (15 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
 - **Not through a building:** the click's line stops at the first solid one. A verandah isn't solid, so a car under one can still come up.
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
-**Guesses:** the 10 m, and counting from where you left yourself.
+**Guesses:** how high the view can be, and counting from where you left yourself.
 
 ## Inverloch: the stray strip on Venus Street (29 December 2026)
 
@@ -10804,3 +10823,27 @@ boxes and the menu along the bottom): "remove these things, just delete".
   the rest of the news app's code is still in the file.
 - **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
 - `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
+
+## Inverloch: the Church of the Ascension, The Crescent (29 December 2026)
+
+Rod, 28 December 2026, with twenty photos: "Church of the Ascension, 4-6 The Crescent". The town had seven made-up houses and sheds on its land. It's `inverloch-ascension.mjs` now (`ascension` in Rod's list, last, so nothing before it grows
+differently). None of the photos is in the repo.
+
+- **Lined up:** three photos together (1, 6 and 10), nearly all of it within 4 px in 1600, on a building set out from the state's aerial. `at(a, b)` is metres across the church, towards the car park, and along it from the street end. The gravel, the
+  grass, the logs, the sign and the fences are off the aerial, which has tall things leaning about 0.3 m east for each metre up.
+- **The church:** pale brick, a render gable over the street with a three-light window, a cream iron roof that turns grey for the last 8 m, small pointed windows, the cupola, the porch (raked brick feet, glass, olive doors, the cross), the flat
+  brick wing, and the clipped hedge.
+- **Outside:** the gravel loop with grass in the middle and log rails round it, the red sign, two tables on bark, a lattice screen by the wing, paling fences, nine gums and five smaller trees, and ten parked cars.
+- **What went:** the seven buildings, four sets of bins along the north side of The Crescent (`HOMES` in `inverloch-bin-streets.mjs`, 4,368 homes to 4,364), and two concrete drives. Those are painted in the ground's pictures, so grass is laid over them.
+- **What stops you:** the walls, the lattice and the trunks. The logs, the tables' bark and the bushes don't.
+
+**Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
+notices in the porch, number plates, and the tents and trailers people had there that day.
+
+## Further off, and how high you are (29 December 2026)
+
+- Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` is 6 m (it was 4), for every credited mural, mosaic, sculpture and painted box in both towns, and the card stays until you're 9 m off.
+- Ash: "increase click distance on fly to get into vehicles by 4m". From Sky view: 9 m from a car's sides (`SKY_NEAR`), and `SKY_MORE` is the 4 m on top of on foot's for a plane, a helicopter or a bus. The view can be 14 m up (`SKY_LOW`):
+  that it's 4 m more as well is our guess. On foot nothing's changed.
+- Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
+  straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
