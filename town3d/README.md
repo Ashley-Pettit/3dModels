@@ -6708,7 +6708,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
 - **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a fifth of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
   used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
-- **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
+- **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in lettering of our own, there are no brands' badges, no number plates and nobody who was walking past.
 - **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
   the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
   Its name runs round two bends of one wall. The first go had a step in the wall that split it INVERLO / CH PRIMARY, and the second was three pictures, each in its own shade of steel off the photo, with the C and the Y folded round the
@@ -6806,6 +6806,18 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   That one gets 128 rows taller when it has to (640 now with 582 used, and the test allows 640).
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
+
+## Inverloch: Inlet Fish & Chips, gone over (29 December 2026)
+
+Ash: "inlet fish and chips could be a touch better". Held up against Google Street View (October 2025) and a photo on the shop's Localista page, what let it down was its lettering, which was plain type, and flat grey glass with blocks of colour for notices.
+
+- **The name** is a brush script going uphill, as theirs is: strokes of our own (`BRUSH` in `inverloch-inlet.mjs`, not a font and not traced), laid as flat shapes 2.5 to 5 cm off the sign, so it's sharp however near you stand and takes no room in the shared picture. The tower, the side
+  wall and the red wall have the same letters, painted (`pen`).
+- **Through the glass:** one room painted across all the windows (`peep`), so the menu boards, the counter and the fridge run on from pane to pane. The doors have the stiles where they were, handles, and the notices as notices. **By eye:** what's on the boards, and the right-hand end of the room.
+- **The umbrellas** stand folded between the tables, as in Street View. They lay on the ground in Rod's photos of 24 December. Plain yellow and navy: theirs have a brand on them. You walk through them.
+- **The council's bins:** punched panels, a label each, and lids like half barrels.
+- **Also:** three units on the roof, and brick with a black board over it where there was a metre and a half of bare wall between the red wall and Inverloch Palace.
+- **What it costs:** about 2,400 triangles, and 128 more rows of the second shared picture (3,456 now): 1 MB on a computer, less on a phone. No listener, timer or fetch.
 
 ## Moorooka: Woolworths' front, up close (24 December 2026)
 
