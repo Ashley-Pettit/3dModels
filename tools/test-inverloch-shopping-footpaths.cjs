@@ -89,7 +89,7 @@ test('the existing civic slab and the new shop path meet without a step by the t
 
 test('deck, High Street and medical centre entries meet paths, with the side streets left open', () => {
   for (const [x,z] of [[-32,-391],[-26.6,-398.2],[-22,-438],[-19.9,-454],[-256,-349],[-268.5,-345],
-    [-26.35,-585],[-27.5,-593.5],[-12,-632.5],[7,-630],[.55,-697],[21.5,-697],[41.75,-804.5]]) {
+    [-26.35,-585],[-27.5,-593.5],[-11.6,-627.4],[7,-630],[-26.2,-620],[3.6,-624.7],[11.4,-614],[8.7,-600.5],[-3.4,-590.2],[-30,-605.3],[.55,-697],[21.5,-697],[41.75,-804.5]]) {
     assert.ok(height(x,z)>.06, `missing landing at ${x}, ${z}`);
   }
   for (const [x,z] of [[-34,-353],[-21,-448],[-275,-349],[-26,-588],[-38,-614],[14,-607],
@@ -129,7 +129,7 @@ test('road sampling tolerates missing and clipped edges without invalid vertices
     const d = Math.abs(x-Math.round(x));
     return d<.05 ? groundAt(x,z)+.3 : null;
   }).parts]) {
-    assert.ok(m[0].positions.length/9 < 4500);
+    assert.ok(m[0].positions.length/9 < 5200, `${m[0].positions.length/9} triangles`);  // (4,500 until 29 December 2026: the white dots at the BP roundabout's six crossings are 400 of them)
     assert.equal(m[0].colors.length,m[0].positions.length);
     for (const p of m) assert.ok(p.positions.every(Number.isFinite));
   }
