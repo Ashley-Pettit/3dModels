@@ -10290,3 +10290,17 @@ Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next
 - **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
 - **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
 - `node --test tools/test-inverloch-ayr-creek.mjs`.
+
+## The drone: Follow, Circle and Home (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "add to drone some drone like features like auto track a person or car".
+
+- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
+- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
+- **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
+- **Circle** is the same button again: round and round them at the same distance, still moving with them. Once more lets go.
+- **Home** (H): up to 14 m, across, and down beside its remote, by itself. Touch the stick to take over. In Moorooka that's the front path of number 6, not the rug inside.
+- **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
+- **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
+- `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, on a slow machine: followed and circled someone walking, followed a car at 29 km/h, and flew home, at 760x520 and at phone size. Not tried in Moorooka's build.

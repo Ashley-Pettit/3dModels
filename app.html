@@ -27498,6 +27498,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press again to circle them, and again to let go. Home (H) flies it back to its remote and lands it. The remote's on the lawn out the front of The Hub", -187.65, -368.65, 0.44, -0.42],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -187.65, -368.65, 0.44, -0.42],
     ["The bins stand where you'd put them out", "They're out all Tuesday and Wednesday (any other day, put ?bins=out on the end of the address). They'd been put at random: some stood on driveways or in each other. Now each home up close has its own, on the grass by its own driveway with a gap between them. The colours and days were right already", -340, -250, 1.45, -0.06],
     ["The bush track goes on to the bridge", "From Rod's 39 photos. Over the brick crossing on Surrey Place, between the back fences, past the black shed and into the bush, to the arched timber bridge over Ayr Creek. Walk over it: the tracks go on to Diane Place, down the creek and up through the reserve", -1376.2, -499.6, -1.98, -0.05],
@@ -28453,6 +28454,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press again to circle them, and again to let go. Home (H) flies it back to its remote and lands it. The remote's on the front path of 6 Beaudesert Road", -256, -992.9, -1.265, 0.02],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -256, -992.9, -1.265, 0.02],
     ["The Prime signs open from Sky view", "Press Sky view here and tap any of the Moorooka Prime signs: it opens, as it does on foot", -221.5, -455.5, 1.754, 0.02],
     ["The drone: take a photo", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -256, -992.9, -1.265, 0.02],
@@ -70527,7 +70529,7 @@ float anNoise(vec2 p) {
         // their arms and legs, swinging as they go (arms and all were put where the feet are, so they had none. Ash, 23 December 2026: "can you add arms and legs to the people. some missing legs")
         const a = Math.sin(st) * 0.36; for (let k = 1; k < w.n; k++) { const sd = k % 2 ? -1 : 1, lg = k > 2; LIMB.makeRotationX(lg ? -sd * a : sd * a).setPosition(sd * (lg ? 0.13 : 0.31), lg ? 0.86 : 1.42, 0); w.h.setMatrix(k, W2.multiplyMatrices(M, LIMB).elements.slice()); } w.on = true; } };
     // (each one who's near enough to be drawn, where they are this moment, for the drone to follow: { x, y, z, h, now }, the same one each time)
-    P.near = () => { const now = performance.now(), L = []; for (const w of walkers) if (w.on && w.at && now - w.at.now < 500) L.push(w.at); for (const w of P.folk || []) if (w && w.y != null && now - w.now < 500) L.push(w); return L; };
+    P.near = () => { const now = performance.now(), L = []; for (const w of walkers) if (w.on && w.at && now - w.at.now < 1200) L.push(w.at); for (const w of P.folk || []) if (w && w.y != null && now - w.now < 1200) L.push(w); return L; };
     P.list = () => walkers.map(w => { if (w.c && w.c.s >= 0 && w.net) { const r = w.net.where(w.c.walk, w.c.s); return { x: r[0], z: r[1], on: w.on }; } return { ...place(w), on: w.on }; });
     P.dispose = () => { dead = true; if (P.folk) globalThis.anPeople = null; for (const w of walkers) try { w.h.remove(); } catch {} };
     return P;
@@ -74521,22 +74523,25 @@ float anNoise(vec2 p) {
   // k is who it's on: { mode: "follow", "circle" or "home", ang: the side of them it's on, dist, up, idle: seconds since you last pushed }
   const DRONE_TRACK = { reach: 100, top: 24,  // (24 m/s, 86 km/h: a car in town gets away from it at the 35 km/h you fly it at)
     // of those in front and near enough, the one nearest the middle of the picture. L: [{ x, y, z, still }], eye: { x, y, z, yaw, pitch }
-    pick(L, eye) { const cp = Math.cos(eye.pitch), fx = -Math.sin(eye.yaw) * cp, fy = Math.sin(eye.pitch), fz = -Math.cos(eye.yaw) * cp; let best = null, least = Infinity;
+    // clear(q): nothing stands between
+    pick(L, eye, clear = () => true) { const cp = Math.cos(eye.pitch), fx = -Math.sin(eye.yaw) * cp, fy = Math.sin(eye.pitch), fz = -Math.cos(eye.yaw) * cp; const seen = [];
       for (const q of L) { const dx = q.x - eye.x, dy = q.y + 1 - eye.y, dz = q.z - eye.z, d = Math.hypot(dx, dy, dz); if (d < 1 || d > DRONE_TRACK.reach) continue;
-        const a = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy + dz * fz) / d))); if (a > 0.7) continue; const s = a + d * 0.003 + (q.still ? 0.12 : 0); if (s < least) { least = s; best = q; } } return best; },
+        const a = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy + dz * fz) / d))); if (a > 0.7) continue; const s = a + d * 0.006 + (q.still ? 0.25 : 0); seen.push([s, q]); } for (const [, q] of seen.sort((a, b) => a[0] - b[0]).slice(0, 12)) if (clear(q)) return q; return null; },
     // off it goes from where it is, as near and as high as it already is, within reason
-    start(q, D) { const dx = D.x - q.x, dz = D.z - q.z, [a, b, u] = q.car ? [7, 20, 3] : [3.5, 14, 1.8]; return { mode: "follow", ang: Math.atan2(dx, dz), dist: Math.min(b, Math.max(a, Math.hypot(dx, dz))), up: Math.min(16, Math.max(u, D.y - q.y)), idle: 9, vx: 0, vz: 0, lost: 0 }; },
+    start(q, D) { const dx = D.x - q.x, dz = D.z - q.z, [a, b, u] = q.car ? [7, 15, 3] : [3.5, 12, 1.8]; return { mode: "follow", ang: Math.atan2(dx, dz), dist: Math.min(b, Math.max(a, Math.hypot(dx, dz))), up: Math.min(16, Math.max(u, D.y - q.y)), idle: 9, vx: 0, vz: 0, lost: 0, sq: 0 }; },
+    // where it'd be with a wall in the way of the view, sq from 0 to 1: closer in and higher, till it looks right down on them
+    spot(k, q, sq = k.sq) { const d = k.dist * (1 - 0.72 * sq); return { x: q.x + Math.sin(k.ang) * d, y: q.y + k.up + 6 * sq, z: q.z + Math.cos(k.ang) * d }; },
     // where it wants to be and how fast to get there. q: { x, y, z, h, v, vx, vz, car } now; put: your sticks, { x: round them, y: nearer, up }. Gives { vx, vz, vy, h }
     step(k, q, D, put, dt) { const near = q.car ? 5 : 2.5; if (put.x || put.y || put.up) k.idle = 0; else k.idle += dt;
       const go = Math.min(1.1, 9 / k.dist); if (k.mode === "circle") k.ang += (0.45 + put.x * 0.9) * go * dt; else k.ang += put.x * 1.6 * go * dt;
       k.dist = Math.min(45, Math.max(near, k.dist - put.y * Math.max(4, k.dist * 0.7) * dt)); k.up = Math.min(60, Math.max(0.8, k.up + put.up * 4 * dt));
       // (following: round behind them as they go, unless you've just put it somewhere else)
       if (k.mode === "follow" && q.v > 0.5 && k.idle > 3) { const to = Math.atan2(Math.sin(q.h + Math.PI - k.ang), Math.cos(q.h + Math.PI - k.ang)); k.ang += Math.max(-0.7, Math.min(0.7, to)) * Math.min(1, dt * 1.1); }
-      let vx = q.vx + (q.x + Math.sin(k.ang) * k.dist - D.x) * 1.7, vz = q.vz + (q.z + Math.cos(k.ang) * k.dist - D.z) * 1.7; const l = Math.hypot(vx, vz); if (l > DRONE_TRACK.top) { vx *= DRONE_TRACK.top / l; vz *= DRONE_TRACK.top / l; }
-      return { vx, vz, vy: Math.max(-5, Math.min(6, (q.y + k.up - D.y) * 1.6)), h: Math.atan2(q.x - D.x, q.z - D.z) }; },
+      const at = DRONE_TRACK.spot(k, q); let vx = q.vx + (at.x - D.x) * 1.7, vz = q.vz + (at.z - D.z) * 1.7; const l = Math.hypot(vx, vz); if (l > DRONE_TRACK.top) { vx *= DRONE_TRACK.top / l; vz *= DRONE_TRACK.top / l; }
+      return { vx, vz, vy: Math.max(-5, Math.min(6, (at.y - D.y) * 1.6)), h: Math.atan2(q.x - D.x, q.z - D.z) }; },
     // home: up over whatever's about, across, and down. at: { x, y, z }, low: how far up it is where it is now
     home(k, at, D, low) { const dx = at.x - D.x, dz = at.z - D.z, d = Math.hypot(dx, dz); if (d < 0.5) k.over = true; if (!k.over && low < 13.5 && d > 8 && !k.off) return { vx: 0, vz: 0, vy: Math.min(6, 1 + (14 - low) * 1.2), h: d > 1 ? Math.atan2(dx, dz) : D.h }; k.off = true;
-      const v = Math.min(14, d * 1.2), f = d > 0.05 ? v / d : 0; return { vx: dx * f, vz: dz * f, vy: d < 1.2 ? -Math.min(4, 0.6 + low * 0.7) : Math.max(-2, Math.min(4, (12 - low) * 0.5)), h: d > 3 ? Math.atan2(dx, dz) : D.h, down: d < 1.2 && low < 0.06 }; } };
+      const v = Math.min(14, d > 0.4 ? Math.max(0.8, d * 1.2) : d * 1.2), f = d > 0.05 ? v / d : 0; return { vx: dx * f, vz: dz * f, vy: d < 1.2 ? -Math.min(4, 0.6 + low * 0.7) : Math.max(-2, Math.min(4, (12 - low) * 0.5)), h: d > 3 ? Math.atan2(dx, dz) : D.h, down: d < 1.2 && low < 0.06 }; } };
   function townDroneParts(mesh, lin, trim) { const b = mesh(), r = mesh(), d = mesh(), C = 0.44, TOP = lin("#e6e9ec"), SIDE = lin("#b4bbc2"), DARK = lin("#24272c"), MID = lin("#3b4047"), CAP = lin("#8d969f"), LENS = lin("#0c1626"), RIM = lin("#69727d"), TRIM = lin(trim);
     // (an upright drum, open underneath)
     const drum = (x, z, y0, y1, r0, r1, n, col, top = col) => { for (let i = 0; i < n; i++) { const p = (k, q, y) => [x + Math.sin(k / n * Math.PI * 2) * q, y, z + Math.cos(k / n * Math.PI * 2) * q]; b.quad(p(i, r0, y0), p(i + 1, r0, y0), p(i + 1, r1, y1), p(i, r1, y1), col); b.tri([x, y1, z], p(i, r1, y1), p(i + 1, r1, y1), top); } };
@@ -83317,9 +83322,11 @@ float anNoise(vec2 p) {
       for (const id of T.peers?.ids?.() || []) add(() => T.peers?.poseOf?.(id) || null, T.peers?.nameOf?.(id) || exSay("A player", "A visitor"), false, false);
       return L; };
     const trkEnd = why => { if (!trk) return true; trk = null; dr.vy = 0; dr.v = bsClamp(dr.v, -4, 12); trkShow(); if (why) toast(why, 1800); return true; };
+    // can they be seen from there? (roofs, walls, trees and cars in between, but for the last metre and a half: their own car, or the verandah post beside them)
+    const trkSee = (e, q) => { const x = q.x - e.x, y = q.y + 1.3 - e.y, z = q.z - e.z, l = Math.hypot(x, y, z), n = Math.min(40, Math.ceil(l / 1.3)); for (let i = 1; i < n; i++) { const f = i / n; if (l * (1 - f) < (q.car ? 3 : 1.5)) break; if (dsurf(e.x + x * f, e.z + z * f, 1e4) > e.y + y * f) return false; } return true; };
     const trkNext = () => { if (veh !== "drone") return; if (trk?.mode === "follow") { trk.mode = "circle"; trkShow(); return void toast(`Circling ${trk.name}.`, 1600); } if (trk?.mode === "circle") return void trkEnd("You've got it.");
       if (R6()?.floorAt(dr.x, dr.z, dr.y) != null) return void toast("Fly it outside first.", 2000);
-      const q = DRONE_TRACK.pick(trkAbout(), { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }); if (!q) return void toast("Nobody to follow there. Point it at a person or a car, within about 100 m.", 2800);
+      const q = DRONE_TRACK.pick(trkAbout(), { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, q => trkSee(dr.y > dsurf(dr.x, dr.z, dr.y) + 0.4 ? dr : F.pos, q)); if (!q) return void toast("Nobody to follow there. Point it at a person or a car, within about 100 m.", 2800);
       trk = { ...DRONE_TRACK.start(q, dr), q: { ...q, v: 0, vx: 0, vz: 0 }, name: q.name }; dr.flip = null; dr.r = 0; off = [0, 0]; camSet = 0; trkShow(); toast(touch ? `Following ${q.name}. The stick goes round, nearer and further. Press Circle to go round and round.` : `Following ${q.name}. A and D go round, W and S nearer and further. V again to circle.`, 3600); };
     const trkHome = () => { if (veh !== "drone") return; if (trk?.mode === "home") return void trkEnd("You've got it."); const R = droneSpot(); if (!R) return; if (R6()?.floorAt(dr.x, dr.z, dr.y) != null) return void toast("Fly it outside first.", 2000);
       const x = R.x + Math.cos(R.h) * 1.4, z = R.z - Math.sin(R.h) * 1.4; trk = { mode: "home", at: { x, z }, vx: 0, vz: 0 }; dr.flip = null; dr.r = 0; off = [0, 0]; camSet = 0; trkShow(); toast("Flying home to its remote, and landing there.", 2400); };
@@ -83330,7 +83337,9 @@ float anNoise(vec2 p) {
       else { const p = q.at(), far = p && Math.hypot(p.x - q.x, p.z - q.z) > 40 && k.seen;  // (gone, or whisked off somewhere else)
         if (!p || far) { if ((k.lost += dt) > 1 || far) { trkEnd(`Lost ${k.name}. Point it at somebody else.`); return "0 km/h"; } }
         else { k.lost = 0; if (dt > 0 && k.seen) { const e = Math.min(1, dt * 4); q.vx += ((p.x - q.x) / dt - q.vx) * e; q.vz += ((p.z - q.z) / dt - q.vz) * e; } k.seen = true; q.x = p.x; q.z = p.z; q.y = Number.isFinite(p.y) ? p.y : ground(p.x, p.z); q.v = Math.hypot(q.vx, q.vz); if (q.v > 0.3) q.h = Math.atan2(q.vx, q.vz); }
-        to = DRONE_TRACK.step(k, q, D, put, dt); }
+        // (a wall between them: in closer and higher, by as little as it takes. Looked at six times a second)
+        if ((k.look = (k.look || 0) - dt) <= 0) { k.look = 0.16; k.want = 0.3; for (const sq of [0, 0.25, 0.5, 0.75, 1]) { const at = DRONE_TRACK.spot(k, q, sq); if (dsurf(at.x, at.z, 1e4) < at.y && trkSee(at, q)) { k.want = sq; break; } } }
+        k.sq += bsClamp(k.want - k.sq, -0.3 * dt, 0.9 * dt); to = DRONE_TRACK.step(k, q, D, put, dt); }
       const e = Math.min(1, dt * 3.2); k.vx += (to.vx - k.vx) * e; k.vz += (to.vz - k.vz) * e;
       // over what's in the way, not into it: the highest thing in the next second and a half of where it's going, and 1.5 m more
       let top = -Infinity; if (Math.hypot(k.vx, k.vz) > 0.8) for (const s of [0.25, 0.6, 1, 1.5]) top = Math.max(top, dsurf(D.x + k.vx * s, D.z + k.vz * s, 1e4)); const lift = top + 1.5 - D.y;
