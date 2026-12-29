@@ -3,7 +3,8 @@
 // (Ash, 25 December 2026: "Add subtle noises around Inverloch relevant to surroundings, like netball, footy, stake park. Keep it lightweight and not loud.")
 //
 // As with the beach (inverloch-beach-sound.mjs), it's all made as it plays, out of the two seconds of hiss the game already has: no files, nothing to download or decode. The games are heard as
-// they're played: a thump is a kick you can see, the whistle goes when the centre has the ball back, and the wheels are as loud as the kid is quick. Nobody talks or shouts.
+// they're played: a thump is a kick you can see, the whistle goes when the centre has the ball back, and the wheels are as loud as the kid is quick. Nobody talks or shouts here (the umpire's yells, if you walk onto the oval, are
+// recordings the page plays: inverloch-umpire.mjs. Only their whistle's from here).
 //
 // Light: two loops of hiss while you're near something that needs them, and a few short notes at a time that let themselves go, all through sixteen outputs made once and used over and over. With
 // nothing to hear, the lot is off the air. Quiet: the loudest, a kick from ten metres off, is well under your own car's engine.
@@ -15,7 +16,7 @@ export const GREENS = [[193, -165.7], [232.7, -177.4]], MASTS = [89.1, -162.1], 
 export const LEVEL = 2.2;
 // how much of a sound is left this far off: all of it beside you, half at `near`, nothing at `far`
 export const left = (d, near, far) => (1 - smooth(far * .55, far, d)) / (1 + d / near);
-export const REACH = { footy: [16, 170], netball: [9, 85], skate: [6, 46], fire: [3.5, 26], bowls: [10, 75], masts: [10, 80], cups: [5, 30], birds: [11, 60] };
+export const REACH = { footy: [16, 170], umpire: [45, 260], netball: [9, 85], skate: [6, 46], fire: [3.5, 26], bowls: [10, 75], masts: [10, 80], cups: [5, 30], birds: [11, 60] };
 
 // the sounds, on a running audio context (or an offline one, to listen to them apart from the game). `more`: another town's own (moorooka-town-sound.mjs), made out of the same few things
 export const makeTown = ({ a, out, hiss }, rnd = Math.random, more = null) => {
@@ -77,6 +78,8 @@ export function townSounds(T, m, { fly, minutes = () => 720 }) {
     if (G?.group?.visible) {
       // the footy: kicks, marks, the ball coming down with nobody under it, a whistle after a goal, and the murmur of whoever's watching
       { const g = G.footy, b = g.ball, w = from(...G.oval.out(b.a, b.b), "footy"); Object.assign(now, { fair: b.time > 0, fby: b.by, fgoals: g.goals }); if (was && w.k > .01) { if (now.fair && !was.fair) say("kick", .27, w); else if (b.by && !was.fby && was.fair) say("mark", .42, w); else if (!now.fair && was.fair && !b.by) say("bounce", .24, w); if (g.goals > was.fgoals) { say("whistle", .045, w); say("clap", .22, from(...G.oval.out(0, 0), "footy"), 16); } }
+        // (you've walked onto the ground: a long one from the umpire, wherever they are on it)
+        const u = G.umpire; if (u) { now.blows = u.blows; if (was && u.blows > (was.blows ?? u.blows)) say("whistle", .09, from(...G.oval.out(u.a, u.b), "umpire"), .75); }
         const mid = G.oval.out(0, 0), edge = from(mid[0], mid[1], "footy"); edge.k = left(Math.max(0, edge.d - 70), 26, 110) * K; bed.crowd = { loud: .045 * edge.k, pan: edge.pan }; }
       // the netball: hands on the ball, the bounce after a goal, a few claps for it, and the centre's whistle to start again
       { const g = G.netball, b = g.ball, w = from(...G.court.out(b.a, b.b), "netball"), low = b.y < .13; Object.assign(now, { nair: b.time > 0, nby: b.by, ngoals: g.goals, nlow: low, back: was ? was.back : false }); if (was) { if (g.goals > was.ngoals) { now.back = true; if (w.k > .01) say("clap", .2, w); } if (w.k > .01) { if (b.by && !was.nby) { if (now.back) say("whistle", .036, w); else say("pat", .4, w); } else if (now.nair && !was.nair) say("pat", .2, w); if (low && !was.nlow && !b.by) say("bounce", .24, w); } if (b.by && !was.nby) now.back = false; } }

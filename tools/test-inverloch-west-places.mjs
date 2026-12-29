@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import * as look from "../town3d/inverloch-lookout.mjs";
+import * as look from "../town3d/inverloch-lookout.mjs?v=3";
+import * as eagles from "../town3d/inverloch-eagles.mjs?v=1";
 import * as racv from "../town3d/inverloch-racv.mjs";
 import * as camp from "../town3d/inverloch-caravan-park.mjs";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
@@ -15,9 +16,9 @@ const convex = r => { let sign = 0; return r.every((a, i) => { const b = r[(i + 
 const metres = ([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5];
 
 test("the lookout: the walkway meets the path at one end and the deck at the other, and nothing is planted on them", () => {
-  const end = look.PATHS[look.PATHS.length - 1].at(-1), first = look.WALK[0], last = look.WALK.at(-1); assert.ok(Math.hypot(end[0] - first[0], end[1] - first[1]) < .01); assert.ok(Math.min(...look.DECK.map(p => Math.hypot(p[0] - last[0], p[1] - last[1]))) < 1.5);
+  const end = eagles.PATH.at(-1), first = look.WALK[0], last = look.WALK.at(-1); assert.ok(Math.hypot(end[0] - first[0], end[1] - first[1]) < .01); assert.ok(Math.min(...look.DECK.map(p => Math.hypot(p[0] - last[0], p[1] - last[1]))) < 1.5);
   const wide = Math.max(...look.DECK.map(p => Math.hypot(p[0] - mid(look.DECK)[0], p[1] - mid(look.DECK)[1]))); assert.ok(wide > 5 && wide < 9, wide);
-  const lot = LOTS.find(l => l.name === "Eagles Nest"); assert.ok(lot && !inside(lot.ring, ...look.PLAZA.at) && !inside(lot.ring, ...look.SECOND)); for (const p of look.PATHS.flat()) assert.ok(!inside(lot.ring, ...p), `a path on the asphalt at ${p}`);
+  assert.ok(!LOTS.some(l => l.name === "Eagles Nest"), "its car park is inverloch-eagles.mjs's"); for (const p of [...eagles.PATH, ...eagles.SIDE]) assert.ok(!inside(eagles.ASPHALT, ...p), `a path on the asphalt at ${p}`);
 });
 test("the RACV: no two of its buildings overlap, and none stands on a lane or in a car park", () => {
   const all = [racv.HIGH, racv.LOW, ...racv.PLACES.map(p => p.ring)], lots = LOTS.filter(l => l.name.startsWith("RACV")); assert.equal(lots.length, 2); assert.equal(racv.PLACES.length, 42);
