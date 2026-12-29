@@ -1,7 +1,7 @@
 # Logan LiDAR Viewer: the PC app
 
 The Windows app of the [Logan LiDAR Viewer](../../logan-lidar/README.md). Download:
-[Logan-LiDAR-Viewer-Setup.exe](https://github.com/Ashley-Pettit/3dModels/releases/download/logan-lidar-latest/Logan-LiDAR-Viewer-Setup.exe).
+[Logan-LiDAR-Viewer-Setup.exe](https://prime3d.au/logan-lidar/app/Logan-LiDAR-Viewer-Setup.exe).
 
 - **Installs for one person, no admin needed** (a per-user installer), with a Start menu and desktop shortcut. Windows may say it
   doesn't know the publisher, as the app isn't code-signed: choose More info, then Run anyway. A council PC may block unsigned
@@ -11,8 +11,8 @@ The Windows app of the [Logan LiDAR Viewer](../../logan-lidar/README.md). Downlo
   to 9,000 pieces on the PC, and draws sharper photos further out.
 - **Explore Logan's layers inside it** (satellite, heat, moisture, ground change and the floods, about 43 MB), so they work
   offline too.
-- **Updates itself.** A few seconds after it opens, then every three hours (or Help > Check for updates), it checks the
-  [logan-lidar-latest release](https://github.com/Ashley-Pettit/3dModels/releases/tag/logan-lidar-latest). A newer version
+- **Updates itself.** A few seconds after it opens, then every three hours (or Help > Check for updates), it checks
+  <https://prime3d.au/logan-lidar/app/latest.yml> (the logan-lidar-latest release on GitHub until 29 December 2026). A newer version
   downloads in the background and the viewer offers "Restart to update"; otherwise it goes in the next time the app is closed.
 
 ## How it's built
@@ -25,7 +25,7 @@ hand from the Actions tab):
 2. Copies the viewer in with `tools/logan/lidar_viewer.py --desktop --base desktop/logan-lidar/pack` (into `web/`).
 3. Builds the installer with electron-builder as version `1.0.<run number>`.
 4. Uploads `Logan-LiDAR-Viewer-Setup.exe`, its `.blockmap` and `latest.yml` to the `logan-lidar-latest` release, replacing the
-   last ones. Installed apps read `latest.yml` to see there's an update.
+   last ones, then puts all three on prime3d.au (`tools/logan/app_to_prime.sh`). Installed apps read `latest.yml` to see there's an update.
 
 | File | What it is |
 | --- | --- |
