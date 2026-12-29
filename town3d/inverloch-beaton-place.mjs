@@ -9,7 +9,7 @@
 import { clear, line } from "./inverloch-kit.mjs?v=13";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 import { at, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=1";
-import { at as shed, SHED, STORE, COOL, KERBED } from "./inverloch-beckett-back.mjs?v=5";
+import { at as shed, SHED, STORE, COOL, KERBED } from "./inverloch-beckett-back.mjs?v=6";
 
 // u metres east and v north, in the measure of Williams Street's homes (inverloch-home-parts.mjs). The two units' walls, the brick one's, and the land each stands on
 export const UNITS = [[-148, -134.65, -261.1, -253.2], [-164.2, -150.85, -261.3, -253.4]], BRICK = [-123.3, -115.1, -265.8, -255.2];

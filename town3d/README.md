@@ -3514,7 +3514,7 @@ yellow path only show the path to the next checkpoint."
   - On a phone: a tap on the view walks you to the spot. The stick walks you, and a drag anywhere else looks round (there's no Look stick since 29 December 2026, but for Sky view's own).
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
     intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
-    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
+    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot, but for a finger's tap on a phone held upright: since that evening that's half as far again, 7 degrees at the edge of the screen and 9 at most (`GO_OVER`; Ash: "Add back a slight over pivot only to mobile on portrait mode"). Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
     past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
     11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
@@ -9505,6 +9505,8 @@ butcher, the painted walls round the pub's garden, the palings, and the tree in 
 - **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
   the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
   the shed with strappy grasses round its foot.
+- **The maroon rail** runs straight along the paling fence, level and 10 cm off it, in front of the gallery's board, with a post at each end (`RAIL`: from and to along the first side of `PALING`, and how far off it). It went askew from the pier to
+  a post out on the pavers until 29 December 2026 (Ash: "this pink fence should be straight and against the wood"). The two posts on their own in the way in (`POSTS`) are from Rod's photo and haven't moved. It doesn't stop you, as no rail does.
 - **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
   here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
 - **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
@@ -9945,6 +9947,8 @@ Ash, with five pictures from his computer: "dude stuck in footpath here", "anoth
   T-rex shaking the view) still do as they're told.
 - **30% fewer in Inverloch** (`invFewer`): three in ten are left out by where they stand, the same ones for everybody, from the streets, the parks and the beach alike: 273 down to 187. Nobody's walked who isn't there. The ones who walk near you are 7 on a computer (10 before) and 4 on a phone (6). Moorooka and Logan are as they were.
 - **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
+- **The flags too (29 December 2026).** Ash, with a picture of the war memorial: "flags have stopped moving". What the town borrows from the old weather scene (`bsGuests` in `app.html`: The Hub's flags, and the wombats, the joey, the magpie and the couple on
+  Norman Road) still stood still for that setting, and in his picture The Hub's two are at the angle they only have then. Now it moves for everyone. The memorial's own two were part of its stonework and had never moved, so they're made with The Hub's now (`TOWN_MEMORIAL_POLES`, in `bsBuild`) and swing in the same wind.
 - `node --test tools/test-inverloch-town-moves.mjs`
 
 ## Escape Artist: restart, join late, who's been asked, and planes (28 December 2026, night)
@@ -10242,9 +10246,11 @@ Good to know:
 
   | | Stick or a tap | Keys | Shift |
   |---|---|---|---|
-  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
-  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | A house | 3.0 (was 3.6) | 2.4 (2.8) | 5.2 (6.1) |
+  | The Hub, the arcades | 5.5 (11) | 3.9 (5.5) | 8.5 (12) |
   | Outside, as it was | 11 | 5.5 | 12 |
+
+  They were 2.4 and 3.1 with the stick for that afternoon (0.22 and 0.28). Then Ash, that evening: "Inside a building is now a bit too slow. Somewhere in between", so each is in the middle of its own two, as many times the slow one as the old one is of it (0.27 and 0.5).
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
@@ -10268,6 +10274,10 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
 - **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
 - **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **In Sky view too**, since later that day: the box by itself. Ash, up there, pressed Enter and it said "Chat opens when another player is here" beside the note saying "Rod is here, in Sky view": "bug, a player is
+  here". It opened on foot and in anything you drive, fly or ride, but never for whoever was in Sky view themselves. What's said was always sent to everyone and shown to everyone, whichever view they're in, and still is. How far off someone is, for reading it out, goes by where
+  each of you left your player, not by the camera.
+- **The note was wrong as well.** Invite had no yellow number in his picture, so Rod had gone: the frame stops short when nobody's here, and the note was looked at after that, so it stayed up once the last of them had left. Now it's looked at first.
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
@@ -10576,11 +10586,17 @@ Ash: "the wood teepees on inverloch beach arent quite right, look up what they l
 
 - **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
   [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
-- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
-- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
-  limbs trailing off across the sand, and bits lying about.
-- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
-- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+
+Later that day, Ash: "the stick things on inverloch beach still aren't quite right. They should be taller (Higher) and able to be sort of walked inside. People use them to avoid the sun". Only the small cones had let you in, and most were about 2.5 m high.
+
+- **Every one's a hut now.** Limbs lean in all round and cross 4.3 to 4.9 m up (it was 2.2 to 3.4), with the tips up to 7 m. The way in is 1.9 m wide at your feet and closes over your head at 2.4 m, on the side facing the water, so the sun's behind it. Inside there's room to stand and walk about. Another photo looked at for the
+  shape: [Pexels 18572936](https://www.pexels.com/photo/stack-of-branches-on-sandy-beach-18572936/), one at Inverloch, about two thirds as high as it's wide. None shows the inside of one, so that's a guess.
+- **Three kinds** (`INV_TEEPEES`): a steep **cone**, a wider, more tangled **heap**, and a **ridge**, 9 to 10 m long with a limb along the top. All of crooked tea-tree limbs, silvery outside and dark inside (`dim`), with some laid round the sides, forked ones out of the top, and more trailing off across the sand.
+- **Nothing's ever in your way:** `clear` says where you'd walk and how high, and `limb` won't draw one that goes through it. It's tried again somewhere else.
+- **Its wall stops you**, as one shape with the way in open (`wall`). It was posts, and small posts haven't stopped anybody since 28 December, so you walked through the sticks. (`fence: false`, because the list of low things has the Angling Club's.)
+- **Shade:** they throw real shadows where there are any, and there's a dappled patch on the sand under each as well, for a phone on Low, which has none.
+- **Where they stand** hasn't changed, and is made up. The 16th is the one by the Angling Club, from Rod's photos: it's drawn with these now, taller than in his photo, so you can get into it too.
+- **What it costs:** about 100,000 triangles on a computer and 30,000 on a phone for all 16, where it was 58,000 and 16,000: about 1% more than a phone was drawing there. Two shapes and one small picture, all behind the loading screen: no listener, timer or fetch. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-teepees.mjs`.
 
 ## Private mode (29 December 2026)
@@ -10649,6 +10665,14 @@ click in Sky view got you into nothing (22 November 2026).
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
 **Guesses:** the 10 m, and counting from where you left yourself.
+
+## Inverloch: the stray strip on Venus Street (29 December 2026)
+
+Ash, with a picture of the footpath by the Abbott Street corner and a ring round a strip of concrete lying across it: "fix". It was 12.8 by 2.9 m in the ground pictures (`0_-5` in `inverloch-surface`), left from
+an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
+in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
+
+**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
 
 ## Inverloch: a day at the surf beach (29 December 2026)
 
