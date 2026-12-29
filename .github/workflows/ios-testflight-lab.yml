@@ -19,7 +19,9 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          MSG: ${{ github.event.head_commit.message }}
         run: |
           KEY="$RUNNER_TEMP/k.p8"; trap 'rm -f "$KEY"' EXIT
           python3 app-ios/apple_key.py > "$KEY"
+          case "$MSG" in *"[resend]"*) python3 app-ios/lab/resend_invite.py "$KEY"; sleep 20;; esac
           python3 app-ios/lab/testflight_state.py "$KEY"

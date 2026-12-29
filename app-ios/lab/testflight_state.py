@@ -33,4 +33,4 @@ for x in g.get("data", []):
     c = get("betaGroups/%s/builds?limit=5" % x["id"]); show("builds in the group", c.get("data", []), ["version", "expired", "processingState"])
 u = get("users?limit=20"); print("== people on the account")
 for x in u.get("data", []): print("  ", {k: x["attributes"].get(k) for k in ("roles", "allAppsVisible", "provisioningAllowed")})
-m = get("apps/%s/metrics/betaTesterUsages?period=P7D" % APP); print("== use in 7 days", json.dumps([[p.get("values") for p in d.get("dataPoints", [])] for d in m.get("data", [])])[:400])
+m = get("apps/%s/metrics/betaTesterUsages?period=P7D&groupBy=betaTesters" % APP); print("== use in 7 days", json.dumps([[p.get("values") for p in d.get("dataPoints", [])] for d in m.get("data", [])])[:400])
