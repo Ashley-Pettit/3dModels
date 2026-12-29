@@ -21199,7 +21199,7 @@ const handle = async (m, post) => {
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
     const playing = inv ? import(new URL("inverloch-players.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
-    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
+    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21267,7 +21267,7 @@ const handle = async (m, post) => {
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
     const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
-    const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
+    const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
@@ -21288,15 +21288,15 @@ const handle = async (m, post) => {
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
     const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
-    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
+    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
-    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
+    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
-    const williams = inv ? import(new URL("inverloch-williams.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
     const working = inv ? import(new URL("inverloch-estate.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
@@ -21307,7 +21307,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=16", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=143", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=144", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21315,7 +21315,7 @@ const handle = async (m, post) => {
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
     const chatting = inv ? import(new URL("inverloch-linda.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the guide behind the counter in The Hub's visitor centre, talked to the same way (Ash, 29 December 2026: "a person i can talk to about inverloch, she should offer to take me to their website outside of the game")
-    const guiding = inv ? import(new URL("inverloch-visitor-guide.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the visitor centre's guide could not be loaded", error); return null; }) : null;
+    const guiding = inv ? import(new URL("inverloch-visitor-guide.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the visitor centre's guide could not be loaded", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
     // Moorooka's are an ibis and a brush turkey, and those, koalas and echidnas about (Ash, 27 December 2026). They use Inverloch's file as well
     const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
@@ -21345,7 +21345,7 @@ const handle = async (m, post) => {
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     // The Hub's finer things, drawn only when you're near it or inside (Ash, 29 December 2026: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if
     // im close or inside"). Not on the phones with the least memory, which stay on Low: The Hub's as it was there
-    const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
+    const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, nearing, guiding, insiding, packing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, nearAsset, guideAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
@@ -27722,7 +27722,6 @@ const handle = async (m, post) => {
     ["Escape Artist: Unstick only when you're stuck", "It came up every time you backed up from a standstill. Wedged in, it's there in a second and does itself a second later. If you could drive out, it waits 4 seconds and leaves it to you", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: Autodrive by itself", "Drive through its box and off you go, with nothing to press. It stops 35 m short of them now, not 20", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: bots stick to their dice", "One throw each time you come at one, and it covers everything: the roll, the swerve, a decoy and a magnet. On a no it holds its line. Dodge a police bot and it goes on past you now, and your own car rolls over again when you dodge", -221.2, -649.4, -0.13, -0.05],
-    ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop, like the jetty's", -44.6, -308.7, -1.706, -0.08],
     ["The race: somebody to race", "On your own you've three bots to race now (pick 0 to 5 as you start), close to you however you drive, and your power-ups work on them. Ash is right here: say Let's race", -1581.9, 390.8, -0.47, 0.02],
     ["The race: no turning back", "Miss a gate and it's 3 seconds on your time, and on you go. Get stuck and you're back on the course in a couple of seconds. Clip a parked car and you barely slow down. The results come up after the banner, and Race again puts you straight back on the grid", -1581.9, 390.8, -0.47, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -35.2, -499.2, 1.25, -0.05],
@@ -27769,7 +27768,6 @@ const handle = async (m, post) => {
     ["The motel's back wing", "The Motel on A'Beckett goes round the corner at the end of its drive now, as in Rod's photos over the back fence: cream blocks, one tiled roof with blue gutters, two more rooms on a verandah, the blue gate, and the gas cylinders behind. It was lawn", -296.2, -427.5, -0.027, 0.02],
     ["Across the road from Mitre 10", "From Rod's photos: the street lights, the young trees, two old gums, the picnic tables and the bus shelter on the grass, and over the highway the green sign with the big gums behind it. It was a row of round made-up trees", -1098.5, -999.3, 0.03, 0.04],
     ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree's the real one now, out the front of The Hub", 27, -204, -1.816, 0.08],
-    ["The vacant land's fence stops you", "16 The Esplanade, across from The Inlet: the black pickets out the front and the mesh round the back were only drawn, and you drove or walked straight through them", -40, -190, -0.11, -0.08],
     ["The Esplanade's line round the bend", "From Rod's photos: one white line with no gaps, round past The Ripple and the yacht club, where it was dashes", 70, -209, -1.78, -0.12],
     ["Bayview Avenue's bike lanes", "Between Reilly Street and the BP, from Rod's photos: a white line in from each kerb, and dashes across the BP's drive", -70, -627.2, 1.641, -0.1],
     ["The road by the caravan park", "From Rod's photos: there's nothing painted down the middle past the Angling Club, and the cabins are cream with white roofs. They were khaki, and the road had dashes all the way", 1066.9, -297, 1.169, -0.03],
@@ -36855,7 +36853,7 @@ const handle = async (m, post) => {
     for (const v of [-1, 1]) { const e = v * (half + .05), w = .045;
       for (let k = 0; k <= posts; k++) { const s = sAt(k); block(s - w, s + w, e - w, e + w, ground(s) - .15, level(s) + .94, DARK);
         if (k < posts) { const q = sAt(k + 1), h0 = level(s), h1 = level(q); block(s, q, e - .035, e + .035, h0 + .942, h0 + .99, WOOD[0], h1 + .942, h1 + .99); for (const h of [.26, .6]) block(s + w, q - w, e - .02, e + .02, h0 + h, h0 + h + .1, WOOD[1], h1 + h, h1 + h + .1); } }
-      const [x, z] = at((r0 + r1) / 2, e), [ax, az] = at(0, 0), [bx, bz] = at(1, 0); grid.worldBox(x, z, Math.atan2(bx - ax, bz - az), .09, r1 - r0); }
+      const [x, z] = at((r0 + r1) / 2, e), [ax, az] = at(0, 0), [bx, bz] = at(1, 0); grid.worldBox(x, z, Math.atan2(bx - ax, bz - az), .09, r1 - r0).fence = true; }
     m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .92 }]);
     // your feet are on the boards
     const [ox, oz] = at(0, 0), [ex, ez] = at(1, 0), ux = ex - ox, uz = ez - oz;
@@ -38962,7 +38960,7 @@ const handle = async (m, post) => {
     m.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
       color: [1, 1, 1], roughness: 0.93, matrix: new THREE.Matrix4().elements }]);
     const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    for (const rail of rails) grid.worldBox(...rail);
+    for (const rail of rails) grid.worldBox(...rail).fence = true;
     (T.pads ??= []).push(...pads);
   }
   // Fit the same placement plane as the original pad before grading the exposed lawn.
@@ -44867,7 +44865,7 @@ const handle = async (m, post) => {
     }
     const [gateA,gateB]=front.gate;
     panel(front.gate,base+.025,base+1.55,timber);
-    grid.polygon([gateA,gateB,[gateB[0],gateB[1]-.07],[gateA[0],gateA[1]-.07]].map(world));
+    grid.polygon([gateA,gateB,[gateB[0],gateB[1]-.07],[gateA[0],gateA[1]-.07]].map(world)).fence = true;
 
     const shedBase=ground(parts.shed[0]);
     ring(parts.shed,(a,b)=>edge(a,b,ground(a)-.055,ground(b)-.055,shedBase+2.16,shedBase+2.16,steel));
@@ -46226,14 +46224,15 @@ const handle = async (m, post) => {
       return found;
     }
     // Whether something small stands by itself: it and all it joins on to are still that small. A panel, a rail or a board (up to 25 cm thick) joins on to whatever's too near it
-    // to get between, 40 cm, so a fence with gaps at its posts is one fence. Anything else joins on only to what it touches, so a bin by a wall is still a bin
+    // to get between, 40 cm, so a fence with gaps at its posts is one fence. Anything else joins on only to what it touches, so a bin by a wall is still a bin. What you go through already (a fence, a garden bed)
+    // doesn't count: a brick pier or a short end piece used to stop you by itself, with the fence it's on letting you through either side (Ash, 30 December 2026: "Some fences around town still have collision")
     function alone(B) {
       const group = [B];
       let edges = B.edges;
       for (const A of group) {
         const [wide,long] = size(A);
         for (const C of beside(A, wide <= .25 && long > .6 ? .4 : .02)) {
-          if (group.includes(C)) continue;
+          if (group.includes(C) || through(C)) continue;
           if (C.firm || C.edges.length !== 4) return false;
           edges = edges.concat(C.edges);
           const [w,l] = boxed(edges);
@@ -46254,14 +46253,15 @@ const handle = async (m, post) => {
       return false;
     };
     const inList = B => (!B.post && size(B)[0] <= .32 && near(listed,B)) || near(lows,B);
+    const through = B => B.fence ?? (listed ? B.fence = inList(B) : false);
     const placed = list => { const M = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!M.has(k)) M.set(k,[]); M.get(k).push([list[i],list[i+1]]); } return M; };
-    const fences = (list, low = [], big = []) => { listed = placed(list); lows = placed(low); bigs = placed(big); };
+    const fences = (list, low = [], big = []) => { made++; listed = placed(list); lows = placed(low); bigs = placed(big); };
     const asFence = fn => { const was = fencing; fencing = true; try { return fn(); } finally { fencing = was; } };
     // (worked out the first time you get to it, once everything's there, and again only if something has come or gone since)
     const loose = B => {
       if (B.car) return false;
       if (B.tree) return !(B.tall ?? (bigs && (B.tall = near(bigs,B))));
-      if (B.fence ?? (listed && (B.fence = inList(B)))) return true;
+      if (through(B)) return true;
       if (B.firm) return false;
       if (B.post) return B.small;
       if (B.edges.length !== 4 || size(B)[0] > WIDE || size(B)[1] > LONG) return false;
@@ -51539,19 +51539,19 @@ const handle = async (m, post) => {
           for (let j = 0, n = Math.floor(w / .14); j < n; j++) { const sj = s + (w - (n - 1) * .14) / 2 + j * .14; piece(sj, line(sj), FL + .57, .11, 1.14, .04, j % 3 ? 0x7d5e42 : 0x6c5139, turn(sj)); }
           for (const y of [.3, 1.0]) piece(mid, o - .035, FL + y, L, .07, .05, 0x5e4632, ry);
         }
-        { const [x, z] = hotel.point(mid, o); collision.box(x, z, hy + ry, L, .6); }
+        { const [x, z] = hotel.point(mid, o); collision.box(x, z, hy + ry, L, .6).fence = true; }
         s += w;
       }
       // its ends: grasses in a planter at the west end; at the east end a glass screen on steel posts, a planter, and an olive in a white box
       { const o0 = PATH + .15, o1 = line(g0) + .1, mid = (o0 + o1) / 2, [x, z] = hotel.point(g0 + .05, mid);
-        hotel.solid(g0 + .05, mid, FL + .33, .5, .66, o1 - o0, 0x6c5139); collision.box(x, z, hy, .5, o1 - o0);
+        hotel.solid(g0 + .05, mid, FL + .33, .5, .66, o1 - o0, 0x6c5139); collision.box(x, z, hy, .5, o1 - o0).fence = true;
         for (let j = 0; j < 9; j++) { const [gx, gz] = hotel.point(g0 + .05 + (j % 3 - 1) * .13, o0 + .16 + (j / 8) * (o1 - o0 - .32)); add(bits, new THREE.ConeGeometry(.1, .62 + .16 * rnd(j + 40), 5), [0xb9a56a, 0x9aa25c, 0xc4b27a][j % 3], gx, FL + .95, gz, j, (rnd(j + 3) - .5) * .5, (rnd(j + 9) - .5) * .5); } }
       { const glass = mesh({ roughness: .12, opacity: .32 }), o0 = PATH + .15, o1 = 4.0, o2 = line(g1) + .27, [x, z] = hotel.point(g1, (o0 + o1) / 2);
         add(glass, box(.02, .96, o1 - o0 - .08), 0xcfe3e6, x, FL + .58, z, hy); hotel.solid(g1, (o0 + o1) / 2, FL + 1.1, .05, .04, o1 - o0, STEEL);
         for (const o of [o0, o1]) hotel.solid(g1, o, FL + .56, .05, 1.12, .05, STEEL);
         hotel.solid(g1, (o1 + o2) / 2 + .03, FL + .43, .55, .86, o2 - o1 - .06, TIMBER); hotel.solid(g1, (o1 + o2) / 2 + .03, FL + .865, .41, .03, o2 - o1 - .26, 0x3a3128);
         for (let j = 0; j < 2; j++) { const [px, pz] = hotel.point(g1, o1 + .45 + j * .6); add(bits, new THREE.IcosahedronGeometry(.27, 0), j ? 0x8f9461 : 0x5f7a3f, px, FL + 1.0, pz, j, 0, 0, 1, .7, 1); }
-        { const [cx, cz] = hotel.point(g1, (o0 + o2) / 2); collision.box(cx, cz, hy, .5, o2 - o0); }
+        { const [cx, cz] = hotel.point(g1, (o0 + o2) / 2); collision.box(cx, cz, hy, .5, o2 - o0).fence = true; }
         const [wx, wz] = hotel.point(g1 + .8, o2 - 1.45); add(bits, box(.95, .86, .95), 0xe9e7e0, wx, .63, wz, hy); collision.box(wx, wz, hy, .95, .95);
         add(bits, rod(.035, .9, 5), 0x6b5a48, wx, FL + 1.15, wz); add(bits, new THREE.IcosahedronGeometry(.52, 0), 0x7f8f6a, wx, FL + 1.85, wz, .6, 0, 0, 1, 1.15, 1); }
       // bench tables square to the wall (a timber top and two benches on a steel frame), a black umbrella furled through each

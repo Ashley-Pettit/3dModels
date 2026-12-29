@@ -20,7 +20,7 @@ export const SCREEN = { t0: 0, t1: 3.66, h0: 2.1, h1: 3.95 }, HOARD = { t0: -.25
 const thin = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * w / 2, y = (b[0] - a[0]) / l * w / 2; return [[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]]; };
 // (his photos have one more, from the new shed's back corner to the street fence. It shut off the whole back of the sheds, so it's left out: Ash, 23 December 2026)
 export const LOGS = [[[39.6, 3.45], [39.1, 5.6]], [[39.08, 5.72], [39.2, 8.6]]];
-export const SOLID = [box4(OLD.u0, OLD.u1, OLD.v0, OLD.v1), box4(NEW.u0, NEW.u1, NEW.v0, NEW.v1), thin(on(HOARD.t0), on(HOARD.t1), .3), thin([BOARD.u0, BOARD.v], [BOARD.u1, BOARD.v], .2), thin([FENCE.u0, FENCE.v], [FENCE.u1, FENCE.v], .12), ...LOGS.map(([a, b]) => thin(a, b, .34))];
+export const SOLID = [box4(OLD.u0, OLD.u1, OLD.v0, OLD.v1), box4(NEW.u0, NEW.u1, NEW.v0, NEW.v1), thin(on(HOARD.t0), on(HOARD.t1), .3), thin([BOARD.u0, BOARD.v], [BOARD.u1, BOARD.v], .2), Object.assign(thin([FENCE.u0, FENCE.v], [FENCE.u1, FENCE.v], .12), { fence: true }), ...LOGS.map(([a, b]) => Object.assign(thin(a, b, .34), { fence: true }))];
 // the ground: gravel in front and at both ends, reaching the track round the oval, and mulch behind, up to the fence
 export const GRAVEL = [[[-14, -7], [3.3, -10.5], [3.3, .5], [-14, .5]], [[3.3, -10.5], [11, -16.3], [22.6, -16.3], [22.6, .5], [3.3, .5]], [[22.6, -16.3], [44, -16.3], [44, .5], [22.6, .5]], [[33.6, .5], [34.05, .5], [34.05, 8.5], [33.6, 8.5]], [[34.05, .5], [44, .5], [44, 13.2], [34.05, 13.2]], [[-14, .5], [.3, .5], [.3, 6.3], [-3.7, 7.1], [-14, 7.1]], [[-14, 7.1], [-3.8, 7.1], [-3.8, 13.2], [-14, 13.2]]];
 export const MULCH = [[[-3.9, 7], [.2, 6.1], [.2, 13.2], [-3.9, 13.2]], [[.2, 6.7], [22.5, 6.7], [22.5, 13.2], [.2, 13.2]], [[22.5, 8.4], [34, 8.4], [34, 13.2], [22.5, 13.2]]];
@@ -106,7 +106,7 @@ export function installLionsDen(THREE, T, m, { grid, gravel, mulch } = {}) {
   const stones = sheet(GRAVEL), bark = sheet(MULCH, .02);
   const topAt = (x, z) => { const [u, v] = uv(x, z); if (u < -14 || u > 44 || v < -16.3 || v > 13.2) return null; if (SLABS.some(R => inside(R, u, v))) return base; return ALL.some(R => inside(R, u, v)) ? lift(u, v) : null; };
   (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const t = topAt(x, z); return t == null ? g : Math.max(g, t); } });
-  for (const R of SOLID) grid?.polygon(R.map(p => at(...p)));
+  for (const R of SOLID) grid?.polygon(Object.assign(R.map(p => at(...p)), { fence: R.fence }));
 
   // ---- the pictures, all drawn here: iron, mesh and the signs
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };

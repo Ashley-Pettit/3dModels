@@ -9,8 +9,8 @@
 // Light on a phone: ten pieces, about 6,000 triangles there and 9,500 on a computer, and one small picture, all sent to the graphics chip behind the loading screen. She's only drawn while you're near, and nothing listens,
 // fetches or changes the page as you play but her name.
 import { shape, kit, BODY, GONE } from "./inverloch-wildlife.mjs?v=7";
-import { at, uv, floorLevel } from "./inverloch-hub.mjs?v=6";
-import { VC } from "./inverloch-hub-inside.mjs?v=6";
+import { at, uv, floorLevel } from "./inverloch-hub.mjs?v=7";
+import { VC } from "./inverloch-hub-inside.mjs?v=7";
 const { clamp, mix, ease, add, cross, dot, unit, mix3, wrap, rgb, turn, out, way, put, joint, limb } = kit, TAU = Math.PI * 2;
 
 // where she stands (The Hub's own metres: u east, v south), which way she faces, and where you stand to talk to her, across the counter

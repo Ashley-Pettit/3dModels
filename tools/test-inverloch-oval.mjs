@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as S from "../town3d/inverloch-oval.mjs?v=2";
 import { OVAL, WATCH, footy, oval } from "../town3d/inverloch-players.mjs";
-import { DRIVE, DRIVE_EAST } from "../town3d/inverloch-carnival.mjs?v=6";
+import { DRIVE, DRIVE_EAST } from "../town3d/inverloch-carnival.mjs?v=7";
 import { RING, TOWERS } from "../town3d/inverloch-reserve-way-in.mjs?v=4";
 import * as club from "../town3d/inverloch-club-rooms.mjs";
 import { mem, search } from "../town3d/escape-bot.mjs";
