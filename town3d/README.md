@@ -7702,7 +7702,7 @@ Ash, with a picture of the empty counter under "Customer & Visitor Services": "I
 - **Light:** ten pieces and one small picture, about 9,500 triangles on a computer and 6,000 on a phone, sent behind the loading screen. She's 1.9 times brighter than she'd be in the street (`LIGHT`), as the town has no lights indoors and her face came out nearly black.
 - **Guessed:** everything about how she looks. Rod's photos of the counter had nobody at it to copy, and we wouldn't have.
 
-She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre's website, outside the game?" Checked 29 December 2026:
+She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre's website, outside the model?" Checked 29 December 2026:
 
 | What you can ask | What she says | Where it's from |
 |---|---|---|
