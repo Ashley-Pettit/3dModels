@@ -1180,7 +1180,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
 - **Make it an app** in Settings: steps for iPhone (Safari: Share, Add to Home Screen), Android (Chrome: menu, Add to Home
   screen or Install app) or desktop, with a button to the 3D model's own page when you are not on it, or an Install button
   where Chrome offers one (`beforeinstallprompt`, caught on the explore pages only). Each `/<suburb>/explore/` page now has its
-  own `manifest.webmanifest` ("<Suburb> 3D", 192 and 512 px icons made from `local/<slug>/explore-icon.png`) and home-screen
+  own `manifest.webmanifest` ("<Suburb> 3D", or "Inverloch Prime" since 29 December 2026, `on_phone` in `build.py`; an icon that's already on a phone keeps the name it was added with; 192 and 512 px icons made from `local/<slug>/explore-icon.png`) and home-screen
   title, so the app opens straight into the 3D model.
 - **Golden car settings** (Settings > Admin > Cars and planes, for Ash): its own handbrake spin (usually 240 degrees a second,
   a normal car 155), handbrake drag (5 km/h a second), boost length (5 s) and boost refill (5 s, a normal car 10).
@@ -10402,3 +10402,27 @@ red cordyline.
 - **Where they stand, and their roofs:** the state's aerial photo. **The front two:** Google Street View of October 2025, measured and drawn by hand. **Guesses, ours:** the walls and windows of the four at the back, and the gardens behind.
 - **Cost:** about 13,600 triangles on a computer and 8,900 on a phone.
 - `node --test tools/test-inverloch-reilly-units.mjs`. **Not tried on an iPhone.**
+
+### The oval clears for a helicopter, and the ambulance comes on (29 December 2026)
+
+Ash: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then "at the oval when the footy players get off the field, put an ambulence there ready to take the patient. No H in the middle".
+`town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, drawn by `inverloch-players.mjs`.
+
+- **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
+- **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
+- **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
+- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll an empty stretcher out. Once you're down they wheel it to the near side of the helicopter. When you go,
+  it's all packed up before it drives off. It waits for a helicopter or a player in its way. It's lit red and blue by turns while it's out, with no siren. You can't walk or drive through it once it's stopped.
+- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The ambulance has the helicopter's red and white slashes and blue line, with no service's name, badge or number, and the people are nobody in particular. The netball plays on.
+- **Light:** 137 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- `node --test tools/test-inverloch-players.mjs`.
+
+### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
+
+In every town, in `app.html`.
+
+- **Get out.** Ash: "If i press get out when in plane or helicopter say land first, be forgiving allowing the player to get out when almost landed". `almostDown`: the helicopter from under 6 m up at under 45 km/h, the plane from under 4 m at up to one and a half times its take-off speed,
+  or still rolling. It's set down where it is and you're out of it. Not over a roof or a building.
+- **Go to.** Ash: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". Jump put the car on the nearest road, which for Inverloch's plane is 247 m away. Now `besideIt` puts it side on by the plane's or helicopter's left door, 7.5 m from its middle: past the
+  wing, on dry ground, with nothing in the way, and never in front where it takes off. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
+- `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
