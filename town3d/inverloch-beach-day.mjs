@@ -223,6 +223,9 @@ export const LOTS = [
 // whether a spot is in among one of the lots, by `room` metres more: nobody from the model stands or walks there (globalThis.anNoPeople, anOwnBeach.near)
 export const near = (x, z, room = .6) => LOTS.some(l => Math.hypot(x - l.x, z - l.z) < l.r + room) || Math.hypot(x - BUGGY[0], z - BUGGY[1]) < 2.4 + room || FLAGS.some(([a, b]) => Math.hypot(x - a, z - b) < 1 + room);
 export const on = (x, z) => x > -2600 && x < -2280 && z > 1090 && z < 1300;                    // this beach: the model's own umbrellas go, and whoever walks along it has bare legs
+// The model's own people on this beach, in their town clothes: one in five of them stays, picked by where they stand, the same ones for everybody (Ash, 29 December 2026: "decrease the amount of standard people drawn at the
+// beach by 80%, keep the ones that are beach specific"). 22 were left after the ones thinned out all over town (invFewer in app.html), now 4, along the whole beach. Everybody in LOTS stays. The model never makes the others
+export const fewer = (x, z) => { if (!on(x, z)) return false; const n = Math.sin(Math.fround(x) * 28.81 + Math.fround(z) * 19.76) * 43758.5453; return n - Math.floor(n) < .8; };
 
 const own = (list, T) => new T(list);
 export function build(ground, small = false) {
