@@ -13531,6 +13531,17 @@ const handle = async (m, post) => {
 
   // The 3D site builds only what the town being opened needs (bsBuild), so opening another town afterwards loads its own page: this is which one it was.
   function bsLite() { if (NO_NEWS && BS.B && BS.exploreOnly && !BS.liteFor) BS.liteFor = BS.exploreOnly; }
+  // The town centre Inverloch's was copied from (bsBuild's) goes once the town's open: 17 MB of shapes and 22 MB of painted signs on a phone, kept since the weather screen that drew it went blank (Ash, 29 December
+  // 2026, of the memory check: "Clear the old weather town centre"). What's left is where everything stands and how it turns, as the town's clock, flags, wombats and the rest still follow it (bsGuests). It goes
+  // behind the loading screen, with every picture it shares with the town on the graphics chip first (T.pair.sentAll). Opened again in the same page, Inverloch needs it back: bsAgain builds it, behind the next one.
+  // Only on a site with no weather screen, and only where this is the one town for the visit: a second one would be made from the same pictures
+  function bsSpent(T) { const W = BS.W; if (!NO_NEWS || W.spent || T.cfg?.place !== "inv" || !T.on || !W.invTG || !T.pair?.sentAll) return; const seen = new Set(), pics = new Set(), none = new Map(); let shapes = 0, painted = 0;
+    const look = t => { const c = t?.isTexture ? t.image : t; if (c instanceof HTMLCanvasElement) pics.add(c); }, empty = a => { const K = a.array.constructor; if (!none.has(K)) none.set(K, new K(0)); shapes += a.array.byteLength; a.array = none.get(K); };
+    W.inv.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture) look(m[k]); const g = o.geometry; if (!g?.attributes || seen.has(g)) return; seen.add(g); if (!g.boundingSphere) g.computeBoundingSphere(); for (const k in g.attributes) empty(g.attributes[k]); if (g.index) empty(g.index); });
+    look(W.invArt); look(W.invAustr); if (!T.pair.sentAll(pics)) { console.warn("Inverloch: the old town centre's pictures stay"); pics.clear(); } for (const c of pics) { painted += c.width * c.height * 4; c.anGone = `${c.width} x ${c.height}`; c.width = c.height = 0; }
+    W.spent = { shapes, painted }; }
+  // (the page keeps its camera and the rest: only the town centre is new)
+  function bsAgain() { const B = BS.B, W = BS.W; if (!W.spent) return; B.scene.remove(W.inv); W.spent = null; bsBuild(B.THREE); BS.B = B; B.scene.add(W.inv); }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
   // ---- The whole-town models (Admin > 3D scenes > Inverloch 3D model, Moorooka 3D model, Logan 3D model) ----
@@ -13855,7 +13866,7 @@ const handle = async (m, post) => {
         else { BS.wxWait = null; exLoadDone(); toast("The 3D model couldn't load. Check your connection and try again."); } };
       BS.wxWait(); return; }
     openWeather(); if ($("weather").hidden) return;
-    BS.invBeach = false; BS.mooAlt = false; BS.exploreOnly = cfg.place; if (BS.B) { bsPlace(); bsLite(); }  // Inverloch's town, not its beach; Moorooka's streets, not its bowls club
+    BS.invBeach = false; BS.mooAlt = false; BS.exploreOnly = cfg.place; if (BS.B) { if (cfg.place === "inv") bsAgain(); bsPlace(); bsLite(); }  // Inverloch's town, not its beach; Moorooka's streets, not its bowls club
     const T = BS.town = { on: false, model: null, dead: false, keep: !!viaExplore, cfg, which: TOWNS[which] ? which : "inv" };
     exCrumb("open");
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
@@ -13892,7 +13903,7 @@ const handle = async (m, post) => {
         else { if (prev) { ft.push(t - prev); if (ft.length > FRAMES) ft.shift(); } prev = t; }
         raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < FRAMES) return false; const s = [...ft].sort((a, b) => a - b), med = s[FRAMES / 2]; return med < 70 && s[FRAMES - 1] < Math.max(60, med * 2); };
-      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
+      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; if (exLoad) try { bsSpent(T); } catch (e) { console.warn("Inverloch: the old town centre stays", e); } exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
         // (no toast about the last visit closing by itself any more, Ash, 20 December 2026: "The crash note shows all the time, remove it".
         // The note itself still goes quietly to ntfy, CRASH_NTFY)
       };
@@ -14239,6 +14250,9 @@ const handle = async (m, post) => {
       if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
       try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
+    // every picture the town has from one of these canvases is put on the graphics chip, and only its size kept, so the canvases can be emptied (bsSpent). False: this isn't the one town of the visit, so another may want them
+    const sentAll = pics => { const { scene, renderer } = cur?.insides?.() || {}; if (!single() || log.length || !scene || !renderer?.initTexture) return false; const all = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture && pics.has(m[k].source?.data)) all.add(m[k]); });
+      for (const t of all) { const c = t.source.data; renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; t.anSent = true; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); } return true; };
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
     const driven = cfg.place === "inv" ? new Map() : null;
     let replaying = null;
@@ -14643,7 +14657,7 @@ const handle = async (m, post) => {
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, join, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
+    T.pair = { sentAll, initialPreset, join, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
