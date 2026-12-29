@@ -21066,7 +21066,7 @@ const handle = async (m, post) => {
     const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Ayr Creek bridge asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
-    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs?v=3", new URL(cfg.assets, document.baseURI)))
+    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs?v=4", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
