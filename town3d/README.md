@@ -6410,6 +6410,22 @@ Ash: "On sky view I want to be able to click businesses for hours and bookings".
 
 Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: the footy's umpire, who yells if you walk on (29 December 2026)
+
+Ash: "if I walk onto the footy oval and its not in the heli scene have an umpire come over and yell at me". There was no umpire at the footy, so there's one now: `town3d/inverloch-umpire.mjs`, put in and drawn by `inverloch-players.mjs` (`T.players.umpire`).
+
+- **When nobody's on:** they trail the ball by 15 m or so, pull up when they've caught up with it, and keep out of the players' way.
+- **You walk on** (1.2 m over the line, for half a second): the whistle goes, they run over at up to 13.5 m/s, start on you from 20 m and pull up 3.4 m in front of you. Turn your back and they come round. One hand points at the nearest way off, the other's jabbing at you. A yell every
+  5 seconds or so, then every 9 once you've heard the lot. Walk off and it's "And STAY off!"; come back and it's "YOU again?".
+- **When they leave you be:** the helicopter scene (`T.players.landing.busy`: from the oval being cleared to the ambulance gone), when they stand off with the players, in a gap between two of them and never across the gate; in a vehicle or Sky view (`anOnFoot`); and in the middle of Escape
+  Artist, a race or the T-rex fight (`T.players.game`).
+- **The yells** (`LINES`): seven recordings in `voice/umpire`, made with ElevenLabs (the voice "Brucey - Classic Aussie Bloke", at about the loudness of the police radio's), 90 KB, fetched as the town opens and played by `T.snd.line`. Turn Town sounds off, or the game's sound, and there's only the bubble.
+  To change what one says, change the recording and its words and length in `LINES` together. The whistle is the town sounds' own (`inverloch-town-sound.mjs`, when `blows` goes up).
+- **The look:** a plain orange top, black shorts and a whistle on a cord. No club, league or badge, and nobody's likeness. Four draws and under 1,500 triangles in the townspeople's own material. The mouth is a piece of its own, opened as loud as they are.
+- Each player's umpire is their own, like the match: nobody else sees you told off. They aren't solid: walk at them and they step round you.
+
+Tests: `tools/test-inverloch-umpire.mjs`. Looked at in a browser at desktop and phone sizes, on Low. Not tried on a phone, and nobody's listened to the yells in the game yet.
+
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
@@ -6422,7 +6438,7 @@ Ash, with a picture of a netball game and one of a footy game: "Add these unifor
 Keep it low memory", then "They don't need to play properly".
 
 - `town3d/inverloch-players.mjs` (`T.players`): eighteen a side on the Recreation Reserve's oval, seven a side on the court nearest the pavilion. They run, kick, mark, pass, defend and shoot, in a
-  loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
+  loose way with no score or rules to speak of (there's an umpire since 29 December: the notes on them are next). Each player's game is their own: it isn't sent to anybody else in town.
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line (further where the fence is, since 27 December) and 3 beside the court, facing the game (`WATCH`).
@@ -10289,6 +10305,17 @@ Ash: "try to fix windows(pc OS) makes a sound error when i use take photo. It pr
 - **Two in the same second** get `-2`, not one over the other. If the folder's gone, the photo's back on the card, not lost.
 - **Full screen:** Chrome drops out of it to ask for a folder. The next click or key in the town goes back (`F.fullAgain`).
 - Phones, tablets, Firefox and Safari save as they did. `node --test tools/test-inverloch-drone.mjs`.
+
+### Photo saved, and where (all three towns, on a computer, 29 December 2026)
+
+Ash: "needs a confirmation once photo is taken, saved to X with an easy way for person to get to that spot. Also I'm still getting some windows error noises when first setting the download folder".
+
+- **Nobody saw "Photo saved to…".** It was a toast, and Explore keeps toasts back unless they're on its list (`TOAST_KEEP`). The tests didn't notice, as theirs showed everything. The photo's toasts are all forced now, and the test checks each against the real list.
+- **The card** (`picDone`): the photo, "Photo saved to" and the folder, **Show folder** and **Change folder**. It goes after 9 seconds, not while the mouse is on it, and stays a bit longer if you've just freed the mouse to click it. Click the picture to see it big and copy it (`bigShow`).
+- **Show folder** (`picSee`): a page can't open a Windows folder, so it opens the browser's own Open box in it, with the photos there and the path along the top. Pick one and it comes up big in the game.
+- **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
+  says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
+- `node --test tools/test-inverloch-drone.mjs`.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
