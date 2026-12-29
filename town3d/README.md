@@ -10927,6 +10927,15 @@ Ash: "in the helicopter I want a way to be able to turn the blades off". Every h
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 
+## Explore: the stick's new look (all three towns, 29 December 2026)
+
+Ash: "can you style the joystick a bit nicer". It was a flat grey disc with a flat white one on it.
+
+- **A clear dish,** darker towards its edge, with a crisp white rim, so the town shows through the middle. Four small arrows, and a rounded thumb piece with a ring on it. The word over it is a little bigger, with a shadow that reads on sand and on a dark road.
+- **Nothing about how it works changed:** same size, place and thumb piece, and the same clear edge round it for a thumb that lands a little off.
+- **No blur behind it now,** which a phone had to work out again every frame.
+- Sky view's Look stick has the same look.
+
 ## Explore: the buttons for your right thumb, on a phone (all three towns, 29 December 2026)
 
 Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", then "Like boost and handbrake etc…". They were all stacked over where the Look stick was: the lowest 192 px up on a phone held upright, and 146 px in from the edge on its side, with nothing under them or beside them.
