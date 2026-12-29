@@ -10014,6 +10014,20 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
 
+## Inverloch: the islands into the roundabout by the BP (29 December 2026)
+
+Ash, with a picture from above of the roundabout at Williams Street and Bayview Avenue: "Fix the blocks that lead into this roundabout". The model's own splitter islands are set in 45 cm from the lanes, with nothing under them, so each stood in a green triangle. The
+eastern one was too small for it to draw, so there was only the triangle. And its old wedge still showed on top of the island in front of the BP, which `inverloch-bp-corner.mjs` was meant to have cut out.
+
+- **`inverloch-bayview-ring.mjs`** (`bayviewRing`, on Rod's list) has the other three islands, the asphalt between the lanes under all four (`GAPS`, in the streets' own colour, as at Ullathornes Road) and the paint round the three.
+- **Where things are** is off the state's aerial photo (Vicmap), laid over the model's own asphalt: the two agree to about a quarter of a metre. Each island's in two parts with a way through between them. How they're made is the BP's, which is off Rod's photos.
+  **A guess:** that each has the BP's two signs on its pole. The aerial shows a pole's shadow at each, not what's on it.
+- **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
+- **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
+- **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
+- **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
+- `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
