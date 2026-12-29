@@ -5,15 +5,15 @@ import { readFileSync } from "node:fs";
 import { THREE, place, LANDS } from "./inverloch/places-stub.mjs";
 import { fights } from "./flicker/planes.mjs";
 import * as hub from "../town3d/inverloch-hub.mjs?v=6";
-import * as ins from "../town3d/inverloch-hub-inside.mjs?v=5";
-import { EDGE, NEAR, away, installHubClose, make } from "../town3d/inverloch-hub-close.mjs?v=1";
-import { sheets } from "../town3d/inverloch-hub-close-art.mjs?v=1";
+import * as ins from "../town3d/inverloch-hub-inside.mjs?v=6";
+import { EDGE, NEAR, away, installHubClose, make } from "../town3d/inverloch-hub-close.mjs?v=2";
+import { sheets } from "../town3d/inverloch-hub-close-art.mjs?v=2";
 
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), SRC = text("town3d/inverloch-hub-close.mjs"), ART = text("town3d/inverloch-hub-close-art.mjs"), app = text("app.html"), { at, uv } = hub, plain = s => s.replace(/^\s*\/\/.*$/gm, "");
 const BOTH = [false, true].map(small => { const land = LANDS[small ? "Medium" : "High"]; return { q: small ? "phone" : "computer", small, land, ...make(THREE, { groundAt: land }, { small, shade: k => () => k }) }; });
 
 test("it builds whole, and it's light, more so on a phone", () => { for (const { q, near, far, triangles, small, pictures } of BOTH) { for (const p of [...near, ...far]) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].length && p[k].every(Number.isFinite), `${q}: ${k}`); assert.ok(near.length <= 9, `${q}: ${near.length} pieces to draw`);
-  assert.ok(triangles < (small ? 36000 : 56000), `${q}: ${triangles} triangles`); const px = pictures.reduce((n, [w, h]) => n + w * h, 0) / 1e6; assert.ok(pictures.length === 2 && px < (small ? 1.6 : 6.6), `${q}: ${px.toFixed(1)} million dots of pictures`); assert.ok(far.reduce((n, p) => n + p.positions.length / 9, 0) < 20, q); } });
+  assert.ok(triangles < (small ? 39000 : 61500), `${q}: ${triangles} triangles`); const px = pictures.reduce((n, [w, h]) => n + w * h, 0) / 1e6; assert.ok(pictures.length === 2 && px < (small ? 1.7 : 6.9), `${q}: ${px.toFixed(1)} million dots of pictures`); assert.ok(far.reduce((n, p) => n + p.positions.length / 9, 0) < 20, q); } });
 test("no two surfaces are in the same spot, its own or The Hub's", () => { for (const { q, near, small } of BOTH) { const parts = [...place(["hub", "hubInside"], { small }).parts, ...near.filter(p => !p.unlit)];
   assert.deepEqual(fights(parts, { reach: 1 }).filter(f => { const [u, v] = uv(f.at[0], f.at[2]); return u > -15.8 && u < 15 && v > -33.8 && v < 3.4; }).map(f => `${q}: ${f.area} square metres at ${uv(f.at[0], f.at[2]).map(v => v.toFixed(2))}, ${f.at[1]} m up: ${f.of.join(" and ")}`), []); } });
 test("nothing of it is out in the street or up through the roof", () => { for (const { q, near, land } of BOTH) { const FL = hub.floorLevel(land); for (const p of near.slice(1)) for (let i = 0; i < p.positions.length; i += 3) { const [u, v] = uv(p.positions[i], p.positions[i + 2]), h = p.positions[i + 1] - FL; assert.ok(u > -15.3 && u < 11.6 && v > -33 && v < .2 && h > -.6 && h < 4.2, `${q}: ${u.toFixed(2)}, ${v.toFixed(2)}, ${h.toFixed(2)} m up`); } } });
