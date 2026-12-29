@@ -12,7 +12,7 @@ async function openAuto({live, slow = false, preset = 'auto', staging, addGuests
   const T = {on: true}, spinner = {hidden: true}, box = {children: []};
   const models = [], changes = [];
   T.fitMuseumFrontage = native => { native.museumFittedBeforeSwap = native !== T.pair.cur; };
-  const environment = {
+  const environment = { exLoad: null,
     BS: {town: T}, navigator: {deviceMemory: 8}, matchMedia: () => ({matches: !staging}),
     invGraphics: {preset, frameTarget: 60}, invGraphicsPresets: ['auto', 'low', 'medium', 'high'],
     localStorage: {getItem: () => null, setItem: (_, text) => { saved = JSON.parse(text); }},
