@@ -2048,9 +2048,6 @@ body.bsdrone .bs-fly-x.bs-coo { min-width: 84px; }
 .bs-fly-x.bs-dhome { bottom: calc(478px + env(safe-area-inset-bottom)); }
 .bs-fly-x.bs-dfollow[hidden], .bs-fly-x.bs-dhome[hidden] { display: none; }
 .bs-fly-x.bs-dfollow.on, .bs-fly-x.bs-dhome.on { background: #ffd257; }
-/* flying the drone with the mouse: inside this, it goes straight ahead and level (flyAt's flat middle) */
-.bs-flyring { position: absolute; left: 46%; top: 36%; width: 8%; height: 18%; box-sizing: border-box; z-index: 0; pointer-events: none; opacity: 0; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0, 0, 0, 0.28); transition: opacity 0.18s; }
-.bs-flyring.on { opacity: 0.8; }
 @media (orientation: landscape) { .bs-dronecam { inset: 20% 26% 26%; } }
 .bs-dronecam.snap { animation: bsSnap .4s ease-out; } @keyframes bsSnap { from { background-color: rgba(255, 255, 255, 0.85); } }
 body.bsdrone .bs-fly-x.bs-grip { min-width: 104px; }
@@ -12727,12 +12724,11 @@ const handle = async (m, post) => {
     const mdAxis = (v, half) => { const a = bsClamp(v / half, -1, 1); return Math.abs(a) < 0.08 ? 0 : a; };
     // Flying with the mouse, one way for the plane, the helicopter and the drone (Ash, 29 December 2026: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane").
     // Hold the left button and it takes off and goes where you point. Let go and it hovers (the plane flies on, straight and level). The right button turns it on the spot as you drag (the plane: it comes down and lands). The wheel is up, and down to
-    // land (the plane: faster and slower). The middle of the view is straight ahead and level (ringed in the drone only: Ash, 29 December 2026, "white ring not necessary in plane or helicopter"). F.flyHand says which button it is, for the flying itself (townCar)
+    // land (the plane: faster and slower). The middle of the view is straight ahead and level. (There was a white ring round it. Ash, 29 December 2026: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). F.flyHand says which button it is, for the flying itself (townCar)
     const flyAt = (x, y, w, h) => { const ax = (v, flat, full) => { const a = Math.abs(v); return a <= flat ? 0 : Math.sign(v) * Math.min(1, (a - flat) / (full - flat)); }; return [ax(x / w - 0.5, 0.04, 0.32), ax(0.45 - y / h, 0.09, 0.36)]; };
     const flies = k => k === "plane" || k === "heli" || k === "drone";
-    let flyRing = null; const ringOn = on => { if (on && !flyRing) { flyRing = $("bsFly").querySelector(".bs-flyring") || document.createElement("div"); flyRing.className = "bs-flyring"; flyRing.setAttribute("aria-hidden", "true"); if (!flyRing.parentElement) { $("bsFly").append(flyRing); void flyRing.offsetWidth; } } flyRing?.classList.toggle("on", on); };
-    const flyStop = () => { F.flyHand = null; F.vert = 0; ringOn(false); };
-    const flySteer = D => { if (!F.drive) return flyStop(); const [x, y] = flyAt(D.x ?? D.sx, D.y ?? D.sy, innerWidth, innerHeight), land = D.b === 2, wings = D.car === "plane"; F.flyHand = land ? "land" : "go"; ringOn(!land && D.car === "drone");
+    const flyStop = () => { F.flyHand = null; F.vert = 0; };
+    const flySteer = D => { if (!F.drive) return flyStop(); const [x, y] = flyAt(D.x ?? D.sx, D.y ?? D.sy, innerWidth, innerHeight), land = D.b === 2, wings = D.car === "plane"; F.flyHand = land ? "land" : "go";
       F.stick.x = x; F.stick.y = wings ? (land ? -1 : 1) : land ? 0 : 1 - 0.6 * x * x; F.vert = !land ? y : wings ? Math.min(0, y) : -1; };  // (the helicopter and the drone ease off for a tight turn)
     const mdAim = x => { F.stick.x = mdAxis(x - innerWidth / 2, innerWidth * 0.25); };
     const mdGo = D => { D.on = true; F.mdOn = true; canvas.style.cursor = "crosshair"; if (D.car === "possum" && D.b === 2) F.boost = true; mdSteer(D); };
@@ -27537,7 +27533,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
-    ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
+    ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
+    ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
     ["The drone's remote, at Pensioners Point", "On the picnic table by the bins, with the drone on the grass past it. Pick up the remote and fly out over the inlet. It was out the front of The Hub", -320.51, 119.34, -2.042, -0.42],
     ["Another drone, at Eagles Nest", "On the lookout's deck, right by where Eagles Nest puts you down. It has a drone of its own. Pick up the remote and fly out over the rock stack", -5172.05, 3691.87, -2.797, -0.42],
@@ -28375,7 +28372,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
-    ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same.", 5851.8, -12979.6, 1.768, -0.03],
+    ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane's the same", 5851.8, -12979.6, 1.768, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", 5847.4, -12979.4, 1.89, -0.05],
     ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", 5847.4, -12979.4, 1.89, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", 5847.4, -12979.4, 1.89, -0.05],
@@ -28518,7 +28515,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -455.2, -1537.6, 2.052, -0.03],
+    ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -256, -992.9, -1.265, 0.02],
+    ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -455.2, -1537.6, 2.052, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -466.4, -1537.8, -2.68, -0.05],
     ["A drone each", "The remote's on the front path of 6 Beaudesert Road. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -256, -992.9, -1.265, 0.02],
     ["Names and the logo on drone photos", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q) with another player in view. Their name's over them on the photo, as it is on your screen, and the Moorooka Prime logo's at the top right. The ones at the sides of the screen aren't on it", -256, -992.9, -1.265, 0.02],
@@ -81882,14 +81880,14 @@ float anNoise(vec2 p) {
         Dr.y = Math.min(Dr.y + Dr.vy * dt, ground(Dr.x, Dr.z) + 120); const top = R6()?.ceilAt(Dr.x, Dr.z, Dr.y); if (top != null && Dr.y > top - 0.3) { Dr.y = top - 0.3; Dr.vy = Math.min(0, Dr.vy); }
         const s0 = dsurf(Dr.x, Dr.z, Dr.y); if (Dr.y < s0) { Dr.y = s0; Dr.vy = Math.max(0, Dr.vy); }
         // the 360 (Q, or the button): a roll right round. With its camera on they take a photo (Ash, 29 December 2026: "Remove 360 in camera mode")
-        if (nestAsk && eye) { nestAsk = false; snapPic(); }
+        if (nestAsk && Dr.cam) { nestAsk = false; snapPic(); }
         if (nestAsk) { nestAsk = false; if (!Dr.flip && Dr.y > s0 + 1) { Dr.flip = 0; snd.whoosh(); } else if (!Dr.flip) toast("Up in the air first, then the 360.", 1800); }
         if (Dr.flip != null) { Dr.flip += dt / 0.8; Dr.r = Math.PI * 2 * Math.min(1, Dr.flip); if (Dr.flip >= 1) { Dr.flip = null; Dr.r = 0; } } else Dr.r += (bank - Dr.r) * Math.min(1, dt * 5);
         // (nose down the faster it goes. The rotors take half a second to come up to speed and a second to stop. It hangs dead still: it drifted and rocked for a day, which was some of the smoother feel)
         const up0 = Dr.y - s0, off0 = up0 > 0.05, busy = off0 || Math.abs(Dr.v) > 0.1 || Math.abs(Dr.yr) > 0.1 || vin > 0; Dr.p += (bsClamp(Dr.v / 25, -0.2, 0.35) - Dr.p) * Math.min(1, dt * 5);
         Dr.rev += bsClamp((busy ? 1 : 0) - Dr.rev, -dt, dt * 2); Dr.spin += dt * 30;
-        snd.set(eye ? 0 : Dr.rev, Math.min(1, 0.3 + Math.abs(push) / 14 + Math.max(0, Dr.vy) / 8 + Math.abs(Dr.v) / 40), eye ? 0 : Math.abs(Dr.v), boost && (Math.abs(want) > 1 || vin > 0), 0); showDrone(); picShow();  // (no buzz through the camera)
-        if ((gripLook -= dt) <= 0) { gripLook = 0.25; const tx = eye ? "Take photo" : "360"; if (gripBtn.hidden) gripBtn.hidden = false; if (gripBtn.textContent !== tx) gripBtn.textContent = tx; gripBtn.classList.remove("on"); }
+        snd.set(Dr.cam ? 0 : Dr.rev, Math.min(1, 0.3 + Math.abs(push) / 14 + Math.max(0, Dr.vy) / 8 + Math.abs(Dr.v) / 40), Dr.cam ? 0 : Math.abs(Dr.v), boost && (Math.abs(want) > 1 || vin > 0), 0); showDrone(); picShow();  // (no buzz through the camera. Only through the camera: it went quiet while the left mouse button flew it too, as `eye` is on for both. Ash, 29 December 2026, "drone seems to lose sound occasionally")
+        if ((gripLook -= dt) <= 0) { gripLook = 0.25; const tx = Dr.cam ? "Take photo" : "360"; if (gripBtn.hidden) gripBtn.hidden = false; if (gripBtn.textContent !== tx) gripBtn.textContent = tx; gripBtn.classList.remove("on"); }
         const home = R6()?.floorAt(Dr.x, Dr.z, Dr.y) != null; hint(home && R6().ceilAt(Dr.x, Dr.z, Dr.y) != null ? (touch ? "Push the left stick forward: out the front door" : "W: out the front door") : "");
         const up = home ? Dr.y - s0 : Dr.y - ground(Dr.x, Dr.z); Dr.air = home || up > 0.3;
         o = Dr; D = home ? 2.4 : 3.6 + Math.min(4, Math.abs(Dr.v) / 5); text = Math.round(Math.abs(Dr.v) * 3.6) + " km/h" + (up > 1.5 ? " \u00b7 " + Math.round(up) + " m up" : "");
