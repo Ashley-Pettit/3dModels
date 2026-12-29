@@ -68,5 +68,5 @@ test("nine made-up houses and the trees at the front go, the brick one stays, an
 
 test("the page leaves this ring's islands to it, and asks for the right versions", () => {
   assert.ok(list.ownIslands(...U.MID) && !list.ownIslands(-723.3, -1108.5)); assert.match(app, /for \(const own of \[crossAsset, rodAsset\]\) if \(own\?\.ownIslands\)/); assert.match(app, /invRings\(m\)\.filter\(\(\[x, z\]\) => !rodAsset\?\.ownIslands\?\.\(x, z\)\)/);
-  assert.match(text("town3d/inverloch-rods-list.mjs"), /inverloch-ullathornes\.mjs\?v=3"/);
+  assert.match(text("town3d/inverloch-rods-list.mjs"), /inverloch-ullathornes\.mjs\?v=4"/);
 });
