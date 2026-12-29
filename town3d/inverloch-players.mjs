@@ -115,7 +115,8 @@ function put(M, i, h, f, sx, sy, sz, x, y, z) { const o = i * 16, c = Math.cos(h
 
 // (from how far the games are played and drawn, and the letters. 180 m, not 260, and counting how high you are: Ash, 25 December 2026, "so they stop running at the shops". All of A'Beckett Street is past it)
 // The kids at the skate park and the scouts are in the same group and have ranges of their own, so the group is still there to 260
-export const NEAR = 180, AROUND = 260, READ = 60;
+// (on foot 135 m, a quarter less: Ash, 29 December 2026, "On foot render the netball and footy players distance decreased". Driving, flying and Sky view as they were: globalThis.anOnFoot, app.html)
+export const NEAR = 180, ON_FOOT = 135, AROUND = 260, READ = 60;
 const HAIR = [0x2b1d14, 0x5a3a22, 0xc79a55, 0x171313, 0x8a5a30, 0xe0bf80, 0x3d2718], TINT = [0xffffff, 0xf3e2d4, 0xffffff, 0xd9b797, 0xf7ece4, 0xa9805f];
 
 export function installPlayers(T, m) {
@@ -166,7 +167,7 @@ export function installPlayers(T, m) {
     watching: 0, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
     frame() { const scene = m.insides?.()?.scene; if (!scene) return; if (scene !== room || !group?.parent) { if (!build(scene)) return; room = scene; }
       const now = performance.now(), dt = (now - last) / 1000; if (dt < 1 / 31) return; last = now; const c = m.getCamera?.(); if (!c) return; const step = Math.min(dt, .1); if (green) { const d = Math.hypot(c.x - bowls.MIDDLE[0], c.z - bowls.MIDDLE[1]); green.visible = d < bowls.NEAR; if (green.visible) bowl(step, d < bowls.CLOSE); }
-      const up = c.y - 18, off = Math.min(Math.hypot(c.x + 240, up, c.z + 530), Math.hypot(c.x - OVAL.x, up, c.z - OVAL.z)), about = off < AROUND, near = off < NEAR; if (about !== group.visible) group.visible = about; if (near !== on) { on = near; for (const q of K.play) q.visible = near; } if (!about) return;
+      const up = c.y - 18, off = Math.min(Math.hypot(c.x + 240, up, c.z + 530), Math.hypot(c.x - OVAL.x, up, c.z - OVAL.z)), about = off < AROUND, near = off < (globalThis.anOnFoot?.() ? ON_FOOT : NEAR); if (about !== group.visible) group.visible = about; if (near !== on) { on = near; for (const q of K.play) q.visible = near; } if (!about) return;
       if (near) { F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } if (K.board && Math.hypot(c.x - MID[0], c.z - MID[1]) < KID_NEAR) roll(step); if (scouts?.near(c)) scouts.draw(c, step); } };
   return P; }
 const WHITE1 = 0xffffff;

@@ -21073,7 +21073,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -27360,6 +27360,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Footy and netball, less far on foot", "On foot, the players are drawn and play within 135 m of the reserve now, not 180, so there's less to do away from it. From here they're on: walk back towards the shops and they stop after about 35 m. In a car or from the air it's 180 m, as it was", -188.5, -442.6, 0.929, -0.05],
     ["Escape Artist: you pick how long", "On the card you start it from: 3, 5, 10 or 15 minutes. Everyone who's said yes sees it, and it's kept for next time. Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: the zone closes in", "For the last two minutes (less in a short game) an orange wall closes in on the middle of town. The escape artist has to stay inside it: outside it's a point off every 2 seconds, and an arrow points the way back. You can go straight through it. If you're the police and a long way off, Autodrive turns up as it starts", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: awards", "Four of them, as the winners fly in and on the results: longest run, most dodges, cheekiest gloater and quickest catch", -221.2, -649.4, -0.13, -0.05],
