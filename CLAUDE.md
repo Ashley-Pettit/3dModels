@@ -148,9 +148,9 @@ for all occurrences of this and try not to do in future". This section is Claude
 
 ## Fences don't stop anybody
 
-You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a tree, thick bush, and a rail with a drop behind it (a deck, a jetty, a lookout) do stop you.
+You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a big tree, thick bush, and a rail with a drop of 75 cm or more behind it (a high deck, a jetty, a lookout, the beach stairs) do stop you.
 
-Where this comes from: on 29 December 2026 Ash said "Remove collision from fences". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
+Where this comes from: on 29 December 2026 Ash said "Remove collision from fences", and on 30 December "Some fences around town still have collision, plz remove, footy oval gates - remove collision". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
 
 ## Inverloch's 3D model: build it from the full source only
 
@@ -464,6 +464,7 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **29 December 2026: the view doesn't hop, by itself** (all three towns: `bsGlide`, `bsFeet` and `bsSettle` in `app.html`). Only where the view and your own figure are drawn: the half metre you're helped along a fence glides, zoomed out goes by your eyes' smoothed height, and a car's view goes back behind it gently. What moves you, what stops you, and
   the sticks' code are untouched, and no listener, timer, fetch or page change is new. **Not confirmed on his iPhone yet.** It can't let go of a stick, but if walking feels loose or behind your thumb, take out `bsGlide` first.
 - **29 December 2026: fences don't stop you, by itself** (Inverloch and Moorooka: `fence`, `fences` and `asFence` in `src/explore/collision.mjs`). It touches what stops you, and nothing else: no listener, timer or page change. Each town fetches its list of fences as it opens, behind the loading screen. **Not confirmed on his iPhone yet.**
+  The ones that were missed went the same way on 30 December: 87 more pieces in Inverloch and 15 posts in Moorooka, by the same code. Nothing else about walking changed.
 - **29 December 2026: no Look stick on a phone, by itself.** Ash: "On mobile remove the look joystick. Make the whole screen have what is on the right 50% (controls look)". The Look stick isn't shown on foot, driving or flying (Sky view keeps its own, as a drag
   there moves the map), and a finger anywhere on the view looks round: one on the left half used to move you. The Move stick's code, how it keeps a thumb and every listener are untouched, and nothing's fetched, timed or redrawn. A thumb that lands beside the Move stick, not on it, looks round
   now where it used to walk you, so **"it isn't walking" may only be that**: no drop in the stick log. **Not confirmed on his iPhone yet: if a stick drops, take this out first.**

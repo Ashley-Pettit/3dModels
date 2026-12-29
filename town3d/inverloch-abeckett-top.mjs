@@ -38,7 +38,7 @@ export const SOLID = [
   [.7, 7, 6.8, 19.96], [11.1, 16, 6.8, 19.96], [7, 11.1, 17.6, 19.96], STATION.office, STATION.blade, STATION.wing,
   INN.main, INN.wing, EXCHANGE.main, EXCHANGE.rear, MOTEL.main, MOTEL.gable, MOTEL.shed, MOTEL.mid, MOTEL.long, MOTEL.back, CLUB.front, CLUB.rear, SALT.main, SALT.bay, SALT.ext, SALT.cabin,
   [50.8, 51.6, 71.9, 74.9],  // (the motel's gas cylinders)
-].map(ring).concat([FENCES.gate, ...FENCES.lot30, FENCES.motel, FENCES.club, ...FENCES.salt, FENCES.side].map(([a, b]) => thin(a, b)));
+].map(ring).concat([FENCES.gate, ...FENCES.lot30, FENCES.motel, FENCES.club, ...FENCES.salt, FENCES.side].map(([a, b]) => Object.assign(thin(a, b), { fence: true })));
 export const POSTS = [[-19.5, 6.1], [-19.5, 12.9], [66.4, 5.9], [73.6, 5.9], [66.4, 13.6], [73.6, 13.6], [23.4, 2], [23.9, 2], [73.4, -.2], [75.4, -.2], [100.2, -.6], [103, -.6]];
 
 // each driveway's way over the footpath and the verge: [u0, u1], and which side of the street
@@ -300,7 +300,7 @@ export function installABeckettTop(THREE, T, m, { grid, shade } = {}) {
   // ---- you and the cars stand on all of it, and none of the walls let you through
   const topAt = (x, z) => { const [u, v] = uv(x, z); if (u < -47 || u > 125 || v < -37 || v > 72) return null; let y = null; for (const t of tops) if (u >= t.u0 && u <= t.u1 && v >= t.v0 && v <= t.v1) { const h = t.f(u, v); if (y == null || h > y) y = h; } return y; };
   (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const t = topAt(x, z); return t == null ? g : Math.max(g, t); } });
-  for (const R of SOLID) grid?.polygon(R.map(p => at(...p))); for (const p of POSTS) grid?.post(...at(...p), .16, (x, z) => [x, z]);
+  for (const R of SOLID) grid?.polygon(Object.assign(R.map(p => at(...p)), { fence: R.fence })); for (const p of POSTS) grid?.post(...at(...p), .16, (x, z) => [x, z]);
 
   const matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], made = (k, more) => ({ positions: new Float32Array(k.P), colors: new Float32Array(k.C), ...(k.U.length ? { uvs: new Float32Array(k.U) } : {}), roughness: .86, doubleSide: true, matrix, ...more });
   const parts = [made(solid), made(glass, { roughness: .16, metalness: .3 }), made(brick, { map: bricks() }), made(board, { map: boards() }), made(tile, { map: tiles() }), made(rib, { map: ribs(), roughness: .7 }), made(marks, { onGround: true }), made(signs, { map: sheet, roughness: .7 }),
