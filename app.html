@@ -23739,19 +23739,19 @@ const handle = async (m, post) => {
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); };
           // and in Jump to's place, top right; Jump to is gone (Ash, 10 December 2026: "Let's remove jump to and instead put gps there").
-          // What only Jump to had (the race, the boss fight, the clock, unsticking, other players) is at the top of the GPS's list
+          // What only Jump to had (the race, the boss fight, the clock, unsticking, other players) is in the GPS's list, under the well known places (it was at the top till 29 December 2026: suggestions, in townGps)
           gb.classList.add("bs-fly-jump"); jump.after(gb); jump.hidden = true; openList(false);
           { const fly = $("bsFly"), ro = new ResizeObserver(() => { if (gb.offsetWidth) fly.style.setProperty("--bs-jumpw", gb.offsetWidth + "px"); }); ro.observe(gb); const was = T.unbar; T.unbar = () => { ro.disconnect(); was?.(); }; }
-          T.gps.extras = () => { const out = [], it = (text, sub, act) => ({ text, sub, act });
-            if (T.race) out.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
-            if (T.tag) out.push(it("Escape Artist", T.tag.sub(), () => T.tag?.open()));
-            if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) out.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
+          T.gps.extras = () => { const games = [], out = [], it = (text, sub, act) => ({ text, sub, act });
+            if (T.race) games.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
+            if (T.tag) games.push(it("Escape Artist", T.tag.sub(), () => T.tag?.open()));
+            if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) games.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
             if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
             // Inverloch's golden plane and helicopter once you've unlocked them: the way to each (they're somewhere different each visit)
             for (const heli of [false, true]) { const P = T.cfg?.place === "inv" && townPerks().goldPlane && (T.car?.planes || []).find(P => P.gold && !!P.heli === heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0, name = heli ? "The golden helicopter" : "The golden plane";
               if (P && d > 12) out.push(it(name, `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, name))); }
             if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
-            const res = out.length ? [{ head: "Go" }, ...out] : [];
+            const res = [...(games.length ? [{ head: exSay("Games", "Things to do") }, ...games] : []), ...(out.length ? [{ head: "Go" }, ...out] : [])];
             const who = (T.peers?.list?.() || []).map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
             if (who.length) res.push({ head: exSay("Players in town", "People in town") }, ...who.map(q => it(q.name, (q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`), () => toPlayer(q.id))));
             return res; }; } }
@@ -27417,6 +27417,7 @@ const handle = async (m, post) => {
     ["The drone: a better one, and its own camera", "On the lawn out the front of The Hub. Pick up the remote. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with a drag and forward is the way you're looking: it used to fly in circles", -187.65, -368.65, 0.44, -0.42],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 39.2, 19.9, -1.72, 0.0],
     ["The plane's a scenic flights one", "At the old airfield. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 661, -2698, -0.905, -0.03],
+    ["Go to, in a new order", "Open Go to: the nearest plane, helicopter and the kangaroo come first, then the popular places. The games are further down", -72, -330, 0.0, -0.75],
     ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", -44.6, -308.7, -1.706, -0.08],
     ["The helicopter's a surf rescue one", "On the grass behind The Hub, by the footy oval. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -253, -480.6, 2.138, -0.03],
     ["Footy and netball, less far on foot", "On foot, the players are drawn and play within 135 m of the reserve now, not 180, so there's less to do away from it. From here they're on: walk back towards the shops and they stop after about 35 m. In a car or from the air it's 180 m, as it was", -188.5, -442.6, 0.929, -0.05],
@@ -28219,6 +28220,7 @@ const handle = async (m, post) => {
     ["The plane's a scenic flights one", "On the big lawn in Civic Centre Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 5740.9, -12989.9, 1.672, -0.03],
     ["The helicopter's a surf rescue one", "In Civic Centre Park, by the police station. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", 5851.8, -12979.6, 1.768, -0.03],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", 5754.2, -13194.7, 0.292, -0.05],
+    ["Go to, in a new order", "Open Go to: the nearest plane and helicopter come first, then the places on the map. The race and the rest are further down", 5754.2, -13194.7, 0.292, -0.05],
     ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", 5754.5, -13207.2, 0.477, 0.02],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", 5754.2, -13194.7, 0.292, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
@@ -28351,6 +28353,7 @@ const handle = async (m, post) => {
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", -168.7, -278.9, 0.265, -0.05],
     ["The plane's a scenic flights one", "In Alexander Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", -246.9, 456.8, 2.237, -0.03],
     ["The helicopter's a surf rescue one", "On the field off School Road. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -455.2, -1537.6, 2.052, -0.03],
+    ["Go to, in a new order", "Open Go to: the nearest plane and helicopter come first, then the popular places. The games are further down", -256, -992.9, -1.265, 0.02],
     ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", -51.1, -59.2, -0.188, -0.05],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -168.7, -278.9, 0.265, -0.05],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -168.7, -278.9, 0.265, -0.05],
@@ -69986,28 +69989,32 @@ float anNoise(vec2 p) {
     // Typed and listed names are matched without their accents and apostrophes, so "botanicafe" finds Botanicafé and "peggs" finds Pegg's (each worked out once)
     const plainNames = new Map(), plain = t => { t = String(t || ""); let k = plainNames.get(t); if (k === undefined) plainNames.set(t, k = t.normalize("NFD").replace(/[\u0300-\u036f'\u2019`]/g, "").toLowerCase()); return k; };
     // Where you could go, before you type (Ash, 23 November 2026: "On gps if I click it use a big model to show me suggested places I can
-    // travel to"): the box opens big with home (Ash), places to eat, shops, the map's own places and people to see, nearest first
+    // travel to"): the box opens big with places to go. The nearest plane, helicopter and kangaroo first (Moorooka and Logan have no kangaroo), then the well known places, and the games after those and what's on
+    // (Ash, 29 December 2026: "Move the fun features down in go to, start with the plane, helicopter, kangaroo then well known places"). Then places to eat, shops and the rest, nearest first
     const suggestions = () => { const [hx, hz] = here(), far = (x, z) => Math.hypot(x - hx, z - hz), dist = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
       const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look, beast: p.beast });
       const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(row);
       const out = [], group = (head, list) => { if (list.length) out.push({ head }, ...list); }, seen = new Set(), once = p => { const k = p.text.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; };
-      try { out.push(...(G.extras?.() || [])); } catch {}  // what was in Jump to, first (set by the town)
+      let gamed = false; const games = () => { if (gamed) return; gamed = true; try { out.push(...(G.extras?.() || [])); } catch {} };  // (the games, who's in town and the rest of what was in Jump to: set by the town)
+      const rides = rideSpots().map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d); group("Try these first", ["plane", "heli", "roo"].map(k => rides.find(p => p.kind === k)).filter(p => p && once(p)).map(row));
       // (more of each, and two more groups: what you can ride or fly, where it waits, and Inverloch's town centre shops. Ash, 25 November
       // 2026: "Add more suggested places to the gps")
       if (cfg.place === "moo") {
-        if (isAsh()) { seen.add("6 beaudesert road"); group("Home", [{ text: "6 Beaudesert Road", sub: dist(far(-262.4, -991.1)), x: -262.4, z: -991.1, label: "6 Beaudesert Road, Moorooka" }]); }
+        if (isAsh()) seen.add("6 beaudesert road");
         // (what's in Moorooka's own list is under what it is, not among the shops too: the post office, the schools and so on)
-        try { group("What's on", (T.whatson?.places() || []).slice(0, 6).map(row)); } catch {}
         const all = ownPlaces().filter(p => !p.story), M = T.gpsMore, mine = new Set(all.flatMap(p => [p.text.toLowerCase(), ...(p.is || [])])), mp = mooPlaces().filter(p => !mine.has(p.name.toLowerCase()));
         group("Popular places", all.filter(p => !p.group && once(p)).map(row));
+        try { group("What's on", (T.whatson?.places() || []).slice(0, 6).map(row)); } catch {}
+        games(); if (isAsh()) group("Home", [{ text: "6 Beaudesert Road", sub: dist(far(-262.4, -991.1)), x: -262.4, z: -991.1, label: "6 Beaudesert Road, Moorooka" }]);
         group("Places to eat", near(mp.filter(p => p.food).map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name })).filter(once), 10));
         group("Shops", near(mp.filter(p => !p.food).map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name })).filter(once), 10));
         try { group("Places with a story", near((T.lands?.places?.() || []).map(p => ({ ...p, sub: p.k })), 6)); } catch {}  // (the landmarks you can read about, nearest first; type history for more)
         // (each nearest first; bus stops, toilets, taps and the smaller parks come up when you type)
         for (const g of M?.GROUPS || []) group(g, near(all.filter(p => p.group === g && !p.quiet && once(p)), all.length)); for (const n of mine) seen.add(n); }
-      // (what's on, soonest first, before anywhere to eat or see: Ash, 26 December 2026. The rest of them come up when you type)
-      if (cfg.place === "inv") try { group("What's on", (T.whatson?.places() || []).slice(0, 6).map(row)); } catch {}
       if (cfg.place === "inv") try { const all = invPlaces(), M = T.gpsMore; group("Popular places", near(all.filter(p => !p.group).filter(once), all.length));
+        // (what's on, soonest first. It was ahead of the popular places from 26 to 29 December 2026. The rest of them come up when you type)
+        try { group("What's on", (T.whatson?.places() || []).slice(0, 6).map(row)); } catch {}
+        games();
         // (then the rest by what they are, each nearest first; the many small ones, such as toilets and car parks, come up when you type)
         for (const g of M?.GROUPS || []) group(g, near(all.filter(p => p.group === g && !p.quiet && once(p)), all.length));
         for (const p of all) for (const n of p.is || []) seen.add(n); for (const n of M?.SAME || []) seen.add(n); } catch {}
@@ -70015,8 +70022,10 @@ float anNoise(vec2 p) {
           const n = q[4].trim(), t = n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s&-])[a-z]/g, c => c.toUpperCase()) : n; return { text: t, sub: "In the town centre", x, z, label: `${t}, Inverloch` }; });
         const shops = mooPlaces().map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: `${p.name}, ${p.addr}` }));  // (who's there now, with what each one is)
         group("In the town centre", near((shops.length ? shops : named).filter(once), 12)); } catch {}
-      group("Things to ride", near(rideSpots().filter(once), 10));
-      group(cfg.place === "moo" ? "On the map" : "Places on this map", near(G.places.filter(p => p.walk && p.name && !/: the /.test(p.name)).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "", x: p.walk.x, z: p.walk.z, look: p.look })).filter(once), cfg.place === "moo" ? 12 : 20));
+      const onMap = () => group(cfg.place === "moo" ? "On the map" : "Places on this map", near(G.places.filter(p => p.walk && p.name && !/: the /.test(p.name)).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "", x: p.walk.x, z: p.walk.z, look: p.look })).filter(once), cfg.place === "moo" ? 12 : 20));
+      if (cfg.place === "logan") onMap();  // (Logan's well known places are these)
+      games(); group("Things to ride", rides.filter(once).slice(0, 10).map(row));
+      if (cfg.place !== "logan") onMap();
       // the people last (Ash, 23 November 2026: "Move the people down in priority for things on the gps")
       if (cfg.place === "moo") group("People to see", near(MOO_LOCALS.filter(q => q.draw !== false && q.name && q.x != null).map(q => ({ text: q.name, x: q.x, z: q.z })).filter(once), 10));
       return out; };
@@ -70026,8 +70035,9 @@ float anNoise(vec2 p) {
       for (const q of [...(R.planes || []), ...(R.cars || []), ...(R.more?.planes || []), ...(R.more?.cars || []), R.possum, R.pigeon, ...(R.animals || []), R.drone]) { if (!q || q.gold || q.park || !q.name || (q.moto && !T.motoKit) || (q.unit && !T.unitKit)) continue;
         const nw = now?.get(q), x = nw ? nw.x : Array.isArray(q.at) ? q.at[0] : q.x, z = nw ? nw.z : Array.isArray(q.at) ? q.at[1] : q.z; if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
-        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
-        out.push({ text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
+        const kind = q.k === "roo" ? "roo" : R.planes?.includes(q) || R.more?.planes?.includes(q) ? (q.heli ? "heli" : "plane") : "";
+        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
+        out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
     const local = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
