@@ -27536,6 +27536,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -253, -480.6, 2.138, -0.03],
     ["The golden plane's always at the old airfield", "Across the strip from the scenic flights plane, pointing the same way. It was on a lawn somewhere in town, a different one each visit, unless Skip gave it to you. It's still hidden till you've done the golden possum mission or Skip's rings, or you jump to it from Settings, Admin", 655, -2713.5, -1.138, -0.03],
     ["The drone's Follow: pick who", "Fly the drone and press Follow (V on a computer). White corners go round everybody it could follow: click or tap the one you want, and it's off. Press Follow again to cancel. It used to take whoever was nearest the middle", -320.51, 119.34, -2.042, -0.42],
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -320.51, 119.34, -2.042, -0.42],
@@ -28390,6 +28391,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", 5851.8, -12979.6, 1.768, -0.03],
     ["The golden plane has a place of its own", "On the big lawn in Civic Centre Park, beside the other plane and pointing the same way, with room to take off. It was somewhere different each visit", 5736.2, -13011.5, -2.21, -0.05],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane's the same", 5851.8, -12979.6, 1.768, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", 5847.4, -12979.4, 1.89, -0.05],
@@ -28534,6 +28536,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -455.2, -1537.6, 2.052, -0.03],
     ["The drone's Follow: pick who", "Fly the drone and press Follow (V on a computer). White corners go round everybody it could follow: click or tap the one you want, and it's off. Press Follow again to cancel. It used to take whoever was nearest the middle", -256, -992.9, -1.265, 0.02],
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -256, -992.9, -1.265, 0.02],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -256, -992.9, -1.265, 0.02],
@@ -79339,7 +79342,7 @@ float anNoise(vec2 p) {
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
-    const KEYS_FLY = k => [[["Hold left"], "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "plane" ? "Come down and land" : "Drag to pivot"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, or down to land"],
+    const KEYS_FLY = k => [[["Hold left"], k === "heli" ? "Fly where you point, down to land" : "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "plane" ? "Come down and land" : "Drag to pivot"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, or down to land"],
       [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
     // Free view with WASD, the keys first (Ash, 22 December 2026: "make sure it changes based on simple or wasd"). The mouse does the same in
     // both styles, but R only resets the view in Simple: with WASD it goes back to where the town opened (F.hot.r). Ctrl and drag turns and
@@ -82052,9 +82055,13 @@ float anNoise(vec2 p) {
         if (F.turnBy) { if (P.heli && P.air) { P.h = wrap(P.h + F.turnBy); camYaw += F.turnBy; P.ap = null; P.byMouse = true; } else off[0] = wrap(off[0] + F.turnBy); F.turnBy = 0; }
         const hand = F.flyHand || null, keyed = F.dragLooks?.(); if (hand) P.byMouse = true; else if (keyed || P.ap) P.byMouse = false;
         const easy = !!P.byMouse && !hand && P.air && !P.ap; let cruise = false;
+        // aimed down, the left button brings the helicopter right down and lands it, slowing as it nears the ground, and it stays there while you hold it (Ash, 29 December 2026: "allow left click to land the helicopter if i aim down". It
+        // levelled off 5 m up). mayLand: once it's flying and you've aimed level, or let go, so a press low on the screen still lifts it off. sat: it's landed on this press
+        const low = !!hand && F.vert < -0.1; if (P.heli) { if (!low) { P.sat = false; if (P.air) P.mayLand = true; } else if (P.mayLand && !P.air) P.sat = true; if (!hand && !P.air) P.mayLand = false; }
         if (hand || easy) { const under = roofAt(P.x, P.z) ?? ground(P.x, P.z), high = P.y - under;
-          if (hand === "go" && !P.air) P.toff = "up"; else if (P.toff === "up" && (hand !== "go" || high > (P.heli ? 18 : 25) || F.vert < -0.1)) P.toff = null;
-          if (P.heli) { if (hand) { climb = Math.max(climb, P.toff ? 0.8 : -1, bsClamp((5 - high) / 4, -1, 1)); if (P.toff && high < 10) thr *= 0.3; } }
+          if (hand === "go" && !P.air && !(P.heli && P.sat)) P.toff = "up"; else if (P.toff === "up" && (hand !== "go" || high > (P.heli ? 18 : 25) || F.vert < -0.1)) P.toff = null;
+          if (P.heli) { if (low && P.mayLand && !P.toff) { climb = P.sat ? 0 : Math.max(climb, -Math.max(0.12, high / 9)); thr *= P.sat ? 0 : bsClamp((high - 1) / 10, 0, 1); if (P.sat) str = 0; }
+            else if (hand) { climb = Math.max(climb, P.toff ? 0.8 : -1, bsClamp((5 - high) / 4, -1, 1)); if (P.toff && high < 10) thr *= 0.3; } }
           else if (hand === "land") { if (P.air) P.toff = "down"; else if (P.toff === "down" && P.v < 0.3) thr = 0; }  // (down, and stopped: it doesn't back up till you press again)
           else if (P.air || P.v > LIFT) climb = Math.max(climb, P.toff === "up" ? 0.6 : -1, bsClamp((6 - high - Math.min(0, P.v * Math.sin(P.p)) * 1.2) / 6, -1, 0.8));
           cruise = easy && !P.heli && Math.abs(thr) < 0.05; }
@@ -82066,7 +82073,7 @@ float anNoise(vec2 p) {
           // 10% faster"). (Boost, against Mumma, and its Gold rush: flat out at 1.9 times)
           const HK = (P.gold ? (1 + 2 * R.gold / 100) * 1.1 : 1) * (C.hcK || 1), boostOn = P.air && P.boostTil > performance.now();
           // (holding back as it boosts: flat out backwards. Ash, 29 November 2026: "When holding backwards in the heli and I press boost, boost backwards")
-          P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * (jet ? 75 : 50) * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? (jet ? 1.6 : P.byMouse && !thr ? 1.8 : 0.9) : 4));  // (jet: Escape Artist's Boost, half as fast again, as a plane's)
+          P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * (jet ? 75 : 50) * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? (jet ? 1.6 : P.byMouse && !thr ? 1.8 : low && P.mayLand ? 2.2 : 0.9) : 4));  // (jet: Escape Artist's Boost, half as fast again, as a plane's)
           // the 180 (X, or the button), as the spud car's: it whips round on the spot, leaning into it, and goes back the way it came just as fast
           { const xk = has("KeyX"), ask = (xk && !C.xWas) || F.flip, can = canSpin(), wait = Math.max(0, ROD_FLIP_CD - (performance.now() - (P.flipAt || -1e9))); C.xWas = xk; F.flip = false;
             if (flipBtn.hidden === can && !F.joys?.some(j => j.held())) { flipBtn.hidden = !can; if (keysKind === "heli") showKeys("heli"); }
@@ -83197,7 +83204,7 @@ float anNoise(vec2 p) {
         return true;
       }
       if (veh) { nearlyDown();  // (almost landed: it's put down for you, and you're out)
-      if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it's nearly on the ground." : F.simple ? "Land first: scroll down until it's nearly on the ground." : "Land first: hold the up arrow (or C) until it's nearly on the ground."), true;
+      if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it's nearly on the ground." : F.simple ? "Land first: hold left and point down, or scroll down, until it's nearly on the ground." : "Land first: hold the up arrow (or C) until it's nearly on the ground."), true;
       if (veh === "plane" && (plane.air || plane.v > 6)) return toast(touch ? "Land and stop first: hold Slower and it comes down as it slows, then hold Slower on the ground to stop." : F.simple ? "Land and stop first: hold the right button." : "Land and stop first: S slows the plane, and it comes down as it slows (or hold the up arrow)."), true; return leave(true), true; }
       if (!T.walk || T.tween) return false;
       let c = want || reach();
