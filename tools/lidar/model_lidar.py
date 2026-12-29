@@ -1524,6 +1524,43 @@ def apply_fewer(b):
     return b.replace(folk, "if(globalThis.anNoPeople){const no=globalThis.anNoPeople;let k=0;for(let i=0;i<l.length/3;i++)if(!no(Math.fround(l[i*3]),Math.fround(l[i*3+2]))){l[k*3]=l[i*3],l[k*3+1]=l[i*3+1],l[k*3+2]=l[i*3+2],h[k]=h[i],u[k]=u[i],k++}l.length=k*3,h.length=u.length=k;k=0;for(let i=0;i<c.length/3;i++)if(!no(Math.fround(c[i*3]),Math.fround(c[i*3+2]))){for(let j=0;j<3;j++)c[k*3+j]=c[i*3+j];k++}c.length=k*3}" + folk)
 
 
+GROUND_PACK_MARK = "/*anGroundPack1*/"
+
+
+def apply_ground_pack(b):
+    """Inverloch's: its ground pictures, packed for the graphics chip (Ash, 29 December 2026, of the memory check: "Compress the ground pictures"). The whole-town picture, the
+    coast's two and the town centre's close-up are asked of the app's `anGroundPack` first (town3d/ground-pack.mjs), which gives back a texture that's a quarter of the size, or
+    nothing if this chip can't read one, and then they load as they always have. A packed one brings its own smaller copies: the chip can't make them."""
+    if GROUND_PACK_MARK in b:
+        return b
+    v = r"([\w$]+)"
+    def swap(b, look, put, what):
+        n = len(re.findall(look, b))
+        if n != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, n))
+        return re.sub(look, put, b, count=1)
+    # (what's lawn, what's paved and what's sand goes by the picture an eighth of the size, and a shade either way moves their edges: a packed one brings that along as it is. The
+    # ground's drawing already reads 16 pictures, as many as an iPhone's chip will, so it comes in where a map layer would (`uOver`), whenever there's no layer on)
+    lod = "tone = textureLod(map, vMapUv, 3.0).rgb; wide = textureLod(map, vMapUv, 4.0).rgb;"
+    if b.count(lod) != 1 or b.count("anT||o.color.set(0x7c8c52);") != 1 or b.count("uniform float uOverShade;\n") != 1:
+        raise SystemExit("Can't find where the ground's colour is read.")
+    b = b.replace(lod, "tone = anTone(3.0).rgb; wide = anTone(4.0).rgb;").replace("anT||o.color.set(0x7c8c52);", "anT||o.color.set(0x7c8c52);anT&&anT.anTone&&(o.defines.AN_TONE=1);")
+    b = b.replace("uniform float uOverShade;\n", "uniform float uOverShade;\n#ifdef AN_TONE\n#define anTone(l) (uOverOn > 0.0 ? textureLod(map, vMapUv, l) : textureLod(uOver, vMapUv, (l) - 3.0))\n#else\n#define anTone(l) textureLod(map, vMapUv, l)\n#endif\n")
+    b = swap(b, r"l\.uniforms\.uOver=" + v + r"\.map,", r"l.uniforms.uOver=anT&&anT.anTone?{get value(){return!anC&&\1.on.value>0?\1.map.value:anT.anTone},set value(q){}}:\1.map,", "the ground's map layers")
+    # (the class a texture is, and the two places a ground picture is loaded)
+    b = swap(b, r"let c;try\{c=await " + v + r"\(this\.opts\.assets,", GROUND_PACK_MARK + r"globalThis.anGroundPack?.use(t.getContext());let c;try{c=await \1(this.opts.assets,", "where the model's data is asked for")
+    tex = re.search(r"const a=new " + v + r"\(o\);a\.flipY=!\(\"close\"in o\),a\.colorSpace=" + v + r",a\.anisotropy=this\.anisotropy,", b)
+    if not tex:
+        raise SystemExit("Can't find where a close-up ground picture is made.")
+    T = tex.group(1)
+    b = swap(b, r"\(q,k\)=>new " + v + r"\(\)\.loadAsync\(q\)\.catch\(", lambda m: "(q,k)=>Promise.resolve(globalThis.anGroundPack?.picture(new URL(q,document.baseURI).href,%s)).then(anT=>anT||new %s().loadAsync(q)).catch(" % (T, m.group(1)), "where the ground picture is loaded")
+    b = swap(b, r"q\.anisotropy=8,q\.generateMipmaps=!0,", "q.anisotropy=8,q.generateMipmaps=!q.isCompressedTexture,", "how the ground picture is drawn from afar")
+    b = swap(b, r"this\.worker\.run\(\{kind:\"detail\",url:e\},\(\)=>" + v + r"\(e,r\),r\)\.then\(o=>\{",
+             lambda m: "Promise.resolve(globalThis.anGroundPack?.picture(e,%s,r)).then(anT=>anT||this.worker.run({kind:\"detail\",url:e},()=>%s(e,r),r)).then(o=>{" % (T, m.group(1)), "where a close-up ground picture is loaded")
+    return swap(b, r"const a=new " + v + r"\(o\);a\.flipY=!\(\"close\"in o\),a\.colorSpace=" + v + r",a\.anisotropy=this\.anisotropy,a\.generateMipmaps=!0,a\.minFilter=" + v + r",a\.needsUpdate=!0,a\.onUpdate=\(\)=>" + v + r"\(o\),",
+                r'const a=o.isTexture?o:new \1(o);a.anisotropy=this.anisotropy,o.isTexture||(a.flipY=!("close"in o),a.colorSpace=\2,a.generateMipmaps=!0,a.minFilter=\3,a.needsUpdate=!0,a.onUpdate=()=>\4(o)),', "how a close-up ground picture is made")
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1559,7 +1596,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))))))
+            out = apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
