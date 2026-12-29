@@ -22832,20 +22832,20 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invFloridaAvenue61To63(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue39(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount21(T, m, BS.B.THREE);
-        const toPlayer = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q) return toast("They've just left.", 2200);
-          T.tween = null;
-          // in a car, the bus, a plane or a helicopter: in with them, as a passenger (Ash, 27 November 2026)
-          if (T.car?.rideWith?.(id)) return;
-          if (q.high) { if (T.walk) setMode(false); const x = q.x + Math.sin(q.h) * 30, z = q.z + Math.cos(q.h) * 30;  // up in the air: fly in beside them, looking at them
-            F.pos.set(x, Math.max(q.y, ground(x, z) + 20), z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.1; return toast(`You're with ${q.name}. They're flying.`, 2200); }
-          if (!T.walk) setMode(true); const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6;
-          if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
-          F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; toast(q.free ? `${q.name} is in Sky view. This is where they went up from.` : `You're with ${q.name}.`, q.free ? 3200 : 2000); };
-        // an invite to join a player, taken (townPeers: Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in
-        // as passenger"): out of whatever you're in and back to Explore, then to them as Players in town does. "ride" when you're in their
-        // car, bus, plane, helicopter or the like with them as a passenger, "with" when you're stood beside them, false when you couldn't go
-        T.joinPlayer = id => { if (T.race?.locked?.() || T.tag?.active?.() || !(T.peers?.list?.() || []).some(v => v.id === id)) return false;
-          T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); toPlayer(id); return T.car?.riding?.() ? "ride" : "with"; };
+        // to a player: Go to's list, Go to them and Join (townPeers' invGo), an invite you've said yes to and an invite's link all come here (Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in as passenger").
+        // And with what you're in (Ash, 29 December 2026: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they are in a vehicle. if they are ride with them as the passenger"). It says how you got there: "ride", in with
+        // them as a passenger (or with whoever's driving them, when they're a passenger themselves); "mine", they were in with you already (or holding on, as the possum); in what you were in, "by" beside them, "car" on the nearest road, "air" flying towards them or "spot"
+        // in front of them; "with", on foot. False when you couldn't go
+        T.joinPlayer = id => { if (T.race?.locked?.() || T.tag?.active?.()) return false; const L = T.peers?.list?.() || [], by = L.some(v => v.id === id) ? id : T.peers?.driverOf?.(id), q = L.find(v => v.id === by);
+          if ([...(T.peers?.riders?.() || []), ...(T.peers?.possums?.() || [])].some(r => r.id === id)) return "mine"; if (!q) return false;
+          if (!T.walk && F.home?.veh && T.car?.held?.()) toMode(true, true);  // (from Sky view with something parked under you: back in it first, so it comes along)
+          T.tween = F.goTo = null; if (T.car?.seatIn?.(q) && T.car.rideWith(q.id)) return "ride";
+          // on foot: 6 m in front of them, looking at them, or behind if there's something in the way
+          const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6; if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
+          const how = T.car?.bringTo?.(q, x, z); if (how) return how;
+          T.car?.out?.();
+          if (q.high) { if (T.walk) setMode(false); x = q.x + sx * 30; z = q.z + sz * 30; F.pos.set(x, Math.max(q.y, ground(x, z) + 20), z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.1; return "with"; }  // up in the air: fly in beside them, looking at them
+          if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; return "with"; };
         const openList = on => { if (on) players(); list.hidden = !on; jump.setAttribute("aria-expanded", String(on)); if (on) { T.svc?.close(); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); list.querySelector("button")?.focus({ preventScroll: true }); } };
         jump.hidden = !places.length; jump.textContent = "Jump to…"; jump.setAttribute("aria-haspopup", "menu"); openList(false);
         if (inv && m.addParts) invDianePlace2(T, m, BS.B.THREE);
@@ -22989,7 +22989,7 @@ const handle = async (m, post) => {
           const nw = e.target.closest("[data-town-new]"); if (nw) { const q = (TOWN_NEW[cfg.place] || [])[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
             F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } return; }
           const gd = e.target.closest("[data-town-gold]"); if (gd) { openList(false); toGold(+gd.dataset.townGold); jump.focus({ preventScroll: true }); return; }
-          const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); toPlayer(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
+          const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); T.peers?.goTo?.(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
           // a place puts you in Explore there, on your feet, from Free view too (Ash, 25 November 2026: "If I use jump to, automatically
           // switch to explore at that location"); only somewhere seen from the air (the inlet, the strait, Logan's whole city, a pinned
           // lot) still shows from above
@@ -23945,8 +23945,8 @@ const handle = async (m, post) => {
               if (P && d > 12) out.push(it(name, `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, name))); }
             if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
             const res = out.length ? [{ head: "Go" }, ...out] : [];
-            const who = (T.peers?.list?.() || []).map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
-            if (who.length) res.push({ head: exSay("Players in town", "People in town") }, ...who.map(q => it(q.name, (q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`), () => toPlayer(q.id))));
+            const who = [...(T.peers?.list?.() || []), ...(T.peers?.aboard?.() || [])].map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
+            if (who.length) res.push({ head: exSay("Players in town", "People in town") }, ...who.map(q => it(q.name, (q.by ? `Riding with ${q.by}, ` : q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`), () => T.peers?.goTo?.(q.id))));
             return res; }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
@@ -27614,6 +27614,7 @@ const handle = async (m, post) => {
     ["Indoors, a bit quicker", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You still slow down as you go in, but not as much: The Hub and the arcades are half your pace outside, and the houses are about halfway between how they were and how slow they went today", -198.88, -389.85, -0.148, -0.02],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", -159.3, -346.5, 3.02, 0.05],
     ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
+    ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", 39.2, 19.9, -1.72, 0.0],
     ["The flags are moving again", "The two at the war memorial and the two out the front of The Hub swing in the same wind now. The memorial's had never moved, and The Hub's stood still on a computer or phone that's set to show less motion", -172.7, -362.8, 0.814, 0.22],
     ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
     ["The pink rail behind the arcade", "At the car park end of the arcade at 7 A'Beckett Street. It runs straight along the wooden fence now, level and hard up against it, with a post at each end. It used to stick out across the bricks at an angle", -174.64, -302.88, -1.795, -0.18],
@@ -28490,6 +28491,7 @@ const handle = async (m, post) => {
     ["Get in a car from Sky view", "One's parked just here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 5816.9, -13318.1, 1.951, -0.5],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
+    ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", 5754.2, -13194.7, 0.292, -0.05],
     ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
     ["Chat from Sky view", "Have someone in town with you and press Sky view. Chat opens up there now (Enter on a computer), the box by itself with no emotes: it used to say nobody was here. And when they've gone, the note under Settings, 'Rod is here, in Sky view', goes too: it stayed up", 5754.2, -13194.7, 0.292, -0.05],
     ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Prototype information moved along to make room. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
@@ -28642,6 +28644,7 @@ const handle = async (m, post) => {
     ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 390.5, 44.5, -2.486, -0.12],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -168.7, -278.9, 0.265, -0.05],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -256, -992.9, -1.265, 0.02],
+    ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", -168.7, -278.9, 0.265, -0.05],
     ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
     ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Moorooka Prime logo at the top right, and the name over any other player who's in it. A yellow Click to read sign isn't on it", -221.5, -455.5, 1.754, 0.02],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
@@ -66150,6 +66153,10 @@ float anNoise(vec2 p) {
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
       // 2026: "I couldn't get into his car", "When grippy was on on the possum, it wouldn't stick to his car". kind: the whole of it)
       return { id, bot: !!q.bot, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, full: !!(q.b.fx & 16), high: q.b.k === "none", free: !!q.b.free, x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
+    // whoever's driving a passenger (you, or somebody in the list above), or null when they aren't one, or their copy of the app is too old to say. It's followed on for a moment while two of them swap seats
+    P.driverOf = id => { for (let k = 0, b = peers.get(id)?.b; k < 4 && b?.k === "none" && b.by; k++) { id = b.by; if (id === P.myId()) return id; b = peers.get(id)?.b; if (b && b.k !== "none") return id; } return null; };
+    // the passengers, who aren't in that list as they've no place of their own: where their driver is, and by, the driver's name. Not yours
+    P.aboard = () => { const L = P.list(); return [...peers].flatMap(([id, q]) => { const d = L.find(v => v.id === P.driverOf(id)); return d && d.id !== id ? [{ id, name: q.name || exSay("A player", "A visitor"), by: d.name, x: d.x, z: d.z }] : []; }); };
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
@@ -66263,7 +66270,8 @@ float anNoise(vec2 p) {
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
-      { const w = a[9]; if (s.k === "drone" && !s.free && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) }; }  // (at the remote. Older copies of the app take no notice of it, and send none)
+      { const w = a[9]; if (s.k === "drone" && !s.free && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) };
+        if (s.k === "none" && typeof w === "string") s.by = w.replace(/[^a-z0-9]/gi, "").slice(0, 16); }  // (by: whose passenger they are. man: at the remote. Older copies of the app take no notice of it, and send none)
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
@@ -66763,8 +66771,15 @@ float anNoise(vec2 p) {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: PRIME || `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(url); toast("Link to this spot copied.", 2400, true); } catch { toast(`The link to this spot: ${url}`, 8000, true); } };
     // straight to someone: beside them, or in with them as a passenger if they're in something
+    // (how: T.joinPlayer's answer. id: theirs, for how far off the road is and who's driving)
+    const invSaid = (how, name, id) => { if (!how) return `Couldn't find ${name} just now. They may have left.`; if (how === "mine") return `${name} is already with you.`;
+      if (how === "ride") { const by = T.car?.rideId?.(); return by && by !== id ? `You're riding with ${name}. ${P.nameOf(by) || "Somebody else"} is driving.` : `You're riding with ${name}.`; }
+      if (how === "air") return `${name} is just ahead.`;
+      const q = P.list().find(v => v.id === id), me = invWhere(); if (how === "car") return `You're on the nearest road to ${name}${q ? `, ${invAway(Math.hypot(q.x - me.x, q.z - me.z))}` : ""}.`;
+      return q?.free ? `${name} is in Sky view. This is where they went up from.` : `You're with ${name}.`; };
+    P.goTo = id => { const q = peers.get(id); if (q) invGo({ id, name: q.name || exSay("A player", "A visitor") }); else toast("They've just left.", 2200); };
     const invGo = q => { invClose(); if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3200, true); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
-      const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
+      toast(invSaid(T.joinPlayer?.(q.id), q.name, q.id), 2800, true); };
     // a tap or a click on someone (their name, their arrow at the edge, or them): join them, or ask them to come to you. Ash, 22 December
     // 2026: "If I tab or click on a player icon show, join or come to me". The view asks as a short tap ends (pointerup): the names
     // themselves still take no touches, so one can never come up under a thumb and take it, and it's never asked with a thumb on a stick
@@ -66779,7 +66794,7 @@ float anNoise(vec2 p) {
       if (!best) return false; if (!look) invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
-      const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
+      const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : peers.get(P.driverOf(id))?.shown) : q.shown;
         return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
       head.append(el("h3", "", "Join a friend"), x);
@@ -66804,7 +66819,7 @@ float anNoise(vec2 p) {
     const invHide = () => { invCard.hidden = true; clearTimeout(invT); inv = null; };
     const invShow = I => { inv = I; const L = P.list(), q = L.find(v => v.id === I.id && !v.high), d = !q && I.via ? L.find(v => v.id === I.via) : null;
       const h = el("p"), b = el("b", "", I.name); h.append(exSay("🙋 ", ""), b, " has invited you to join them");
-      const sub = el("p", "bs-invite-sub", d && SEAT[d.k] ? "They're riding with someone. You'll get in with them as a passenger." : q && SEAT[q.k] ? `They're ${SEAT[q.k]}. You'll get in with them as a passenger.` : "You'll go straight to where they are.");
+      const sub = el("p", "bs-invite-sub", d && SEAT[d.k] ? "They're riding with someone. You'll get in with them as a passenger." : q && SEAT[q.k] && T.car?.seatIn?.(q) ? `They're ${SEAT[q.k]}. You'll get in with them as a passenger.` : "You'll go straight to where they are.");
       const yes = el("button", "ok", `Join ${I.name}`), no = el("button", "", "Not now"); yes.type = no.type = "button";
       yes.onclick = () => { yes.blur(); invAccept(); }; no.onclick = () => { no.blur(); const I2 = inv; invHide(); if (I2) try { sendInvite?.(["no"], I2.id); } catch {} };
       invCard.setAttribute("aria-label", `Invite from ${I.name}`); invCard.replaceChildren(h, sub, yes, no); invCard.hidden = false; clearTimeout(invT);
@@ -66813,11 +66828,11 @@ float anNoise(vec2 p) {
     const invAccept = () => { const I = inv; if (!I) return;
       if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card, then press Join.", 3200, true);
       if (T.race?.locked?.()) return toast("You're racing: leave the race with × on the race card, then press Join.", 3200, true);
-      const L = P.list(), to = L.some(v => v.id === I.id) ? I.id : I.via && L.some(v => v.id === I.via) ? I.via : null;
+      const L = P.list(), to = L.some(v => v.id === I.id) || P.driverOf(I.id) ? I.id : I.via && L.some(v => v.id === I.via) ? I.via : null;
       invHide(); try { sendInvite?.(["yes"], I.id); } catch {}
       const how = to ? T.joinPlayer?.(to) : null;
       if (!how && I.x != null) { T.standAt?.(I.x + 2, I.z + 2, Math.atan2(2, 2), -0.1); toast(`You're where ${I.name} was.`, 2600, true); return; }
-      toast(how === "ride" ? `You're riding with ${I.name}.` : how ? `You're with ${I.name}.` : `Couldn't find ${I.name} just now. They may have left.`, 2800, true); };
+      toast(invSaid(how, I.name, I.id), 2800, true); };
     const invited = (raw, id) => { if (!Array.isArray(raw)) return; const kind = raw[0], now = performance.now();
       const k2 = id + "|" + kind; if (now - (invHeard.get(k2) || -1e9) < 3000) return; invHeard.set(k2, now);  // (once, though it comes through both message brokers)
       // (by name: someone just arrived by your link may not have said theirs yet, so a moment for it)
@@ -66832,7 +66847,7 @@ float anNoise(vec2 p) {
       if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
       const L = P.list(), hit = L.find(v => v.id === A.id) || (A.name ? L.find(v => v.name.toLowerCase() === A.name.toLowerCase()) : null);
       if (hit && now - A.from > 1500) { invArrive = null; const how = T.joinPlayer?.(hit.id); if (how) try { sendInvite?.(["came"], hit.id); } catch {}
-        return toast(how === "ride" ? `You're riding with ${hit.name}.` : how ? `You're with ${hit.name}.` : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
+        return toast(how ? invSaid(how, hit.name, hit.id) : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
       if (now - A.from > 45000) { invArrive = null; toast(`Couldn't find ${A.name || "them"} in ${TOWN_NAME}. They may have left Explore.`, 5000, true); } };
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
     // nothing is fetched or connected until the model has had a moment to itself
@@ -66911,7 +66926,8 @@ float anNoise(vec2 p) {
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
       if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = (a[7] || 0) | (!T.walk && (!T.car?.in || T.car.held?.()) && a[4] !== "none" ? 32 : 0); /* (32: in Free view. Older copies of the app take no notice of it. Up from a car or the like too, since 29 December 2026: they'd sat in it with their name over it, and no note) */ a[8] = Math.round(now) % 1e7;
         { const w = T.car?.droneMan?.(); if (w) a[9] = [Math.round(w.x * 100) / 100, Math.round(w.z * 100) / 100, Math.round(w.h * 100) / 100, look()]; }  // (flying the drone: you, at the remote)
-        const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
+        { const by = a[4] === "none" && T.car?.rideId?.(); if (by) a[9] = by; }  // (somebody's passenger: whose, so that Go to finds you)
+        const moved = !lastSent || a[4] !== lastSent[4] || (typeof a[9] === "string" && a[9] !== lastSent[9]) || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
         // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
         stillN = moved ? 0 : stillN + 1;
         if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
@@ -83238,6 +83254,7 @@ float anNoise(vec2 p) {
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
     // stood beside it, then in as a passenger, up in the air too
+    C.seatIn = q => !!RIDE_REACH[q.k] && q.k !== "possum" && !(q.k === "hotrod" && q.full && !(veh === "ride" && ride?.id === q.id));  // (whether there's a seat for you in what they're in: not on a motorbike, and a spud car's turret takes one)
     C.rideWith = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q || !RIDE_REACH[q.k] || q.k === "possum") return false;
       if (veh === "ride" && ride?.id === id) return true;
       try { T.standAt?.(q.x + Math.cos(q.h || 0) * 3, q.z - Math.sin(q.h || 0) * 3, q.h || 0, -0.1); want = { ride: q, distance: 0 }; C.enter(); } catch (e) { console.warn("Couldn't get in with them", e); } finally { want = null; }
@@ -83702,7 +83719,7 @@ float anNoise(vec2 p) {
     // the car you're in right beside something you could get into (Ash, 29 December 2026: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". The nearest road to Inverloch's plane is 247 m off, so that's
     // where the car went). Side on, along its left first, where the way in is, so your door's towards it: clear of a plane's wings, and never in front of it, where it takes off. On dry ground with nothing in the way; false if there's no room
     const besideIt = q => { const SH = car.bus ? BUS : car.ses || car.fire ? TRUCK : car.moto ? MOTO : car.pts || CAR, s = Math.sin(q.h), c = Math.cos(q.h), gap = (q.wing ? 7.5 : q.close ? 3.4 : 4) + (car.bus ? 0.5 : 0);
-      const at = (side, along) => { const x = q.x + c * side + s * along, z = q.z - s * side + c * along; if (!inside(x, z) || !fits(SH, x, z, q.h) || ground(x, z) - ground.bed(x, z) > 0.2) return false;
+      const at = (side, along) => { const x = q.x + c * side + s * along, z = q.z - s * side + c * along; if (!inside(x, z) || q.not?.(x, z) || !fits(SH, x, z, q.h) || ground(x, z) - ground.bed(x, z) > 0.2) return false;
         if (place === "inv" && (!SH.every(([a, b]) => dryInside(x + s * a - c * b, z + c * a + s * b)) || !vacant(x, z, q.h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))) return false;
         car.x = x; car.z = z; car.h = car.dir = q.h; car.v = 0; car.steer = 0; if (place === "inv") { car.teamTil = 0; sit(0); } unReset(); snd.whoosh?.(); return true; };
       for (const d of [gap, gap + 2, gap + 5, gap + 9]) for (const along of [0, -4, 3, -8]) for (const side of [1, -1]) if (at(side * d, along)) return true;
@@ -83725,6 +83742,11 @@ float anNoise(vec2 p) {
       if (veh === "pigeon") { Object.assign(pg, { x: px, z: pz, p: 0, r: 0, v: 0, vy: 0 }); pg.y = ground(px, pz) + (pg.air ? 6 : 0); showPigeon(); return "spot"; }
       if (veh === "animal" && an.k !== "dolphin") { Object.assign(an, { x: px, z: pz, v: 0, vy: 0 }); an.settle(worldOf(an)); return "spot"; }
       return false; };
+    // Go to a player (q, from the players' list), in what you're in: a car and the like right beside them, side on, with no wall between you, not in a building you can walk into and not on top of anybody else. No room there, or they're
+    // indoors: the nearest road. The rest is takeTo's, answers and all (px, pz: in front of them, for the possum and the like)
+    C.bringTo = (q, px, pz) => { const room = (x, z) => !!(T.indoors?.where?.(x, z) || T.openHouse?.holds?.(x, z)), wall = B => !B.thing && !B.post && !B.tree && !B.car, others = (T.peers?.list?.() || []).filter(v => v.id !== q.id && !v.high);
+      const not = (x, z) => room(x, z) || others.some(v => Math.hypot(v.x - x, v.z - z) < (RIDE_REACH[v.k] || 4) * 0.6) || !!T.invStatic?.trace?.(q.x, q.z, x, z, wall);
+      return C.takeTo(q.x, q.z, px, pz, room(q.x, q.z) ? null : { x: q.x, z: q.z, h: q.h || 0, close: true, not }); };
     unBtn.onclick = e => { e.stopPropagation(); unBtn.blur(); recover(); };
     // on a phone it goes on the finger touching it, not on the click after (Ash, 23 November 2026: "With unstuck some users on phone are
     // struggling to press it"): a phone sends no click while another finger is down, and the other thumb is usually on the stick. Boost
