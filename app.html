@@ -2798,10 +2798,8 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 #bsLidBtn.spin.busy::before { content: ""; display: block; flex: none; width: 17px; height: 17px; box-sizing: border-box; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: bsLidSpin .8s linear infinite; }
 @keyframes bsLidSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #bsLidBtn.spin.busy::before { animation-duration: 2.4s; } }
-/* Logan's Satellite button (townServices): gold until it's first opened, so it's found (Ash, 7 December 2026: "make these features more prominent") */
-.bs-fly .bs-slides > #bsEoBtn { position: relative; inset: auto; }  /* (relative only to carry the New tag: the row's buttons are absolute elsewhere) */
-#bsEoBtn.bs-eo-new { box-shadow: 0 0 0 2px #ffd36b; }
-#bsEoBtn.bs-eo-new::before { content: "New"; position: absolute; top: -9px; right: -6px; padding: 1px 5px; border-radius: 6px; background: #ffd36b; color: #1b1830; font: 800 9px/1.3 var(--ui); }
+/* (Layers. It had a gold ring and a New tag till it was first pressed, for Logan's satellite, from 7 December 2026. Ash, 30 December: "layers is always showing as new, stop that") */
+.bs-fly .bs-slides > #bsEoBtn { position: relative; inset: auto; }
 @media (max-width: 430px) { #bsEoBtn span, #bsLidBtn span { display: none; } #bsEoBtn, #bsLidBtn { padding-left: 10px; padding-right: 10px; } }  /* (a phone's top row: the dish alone) */
 .bs-svc-card { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; box-sizing: border-box; width: min(430px, calc(100% - 32px)); padding: 6px 10px; border-radius: 10px;
   pointer-events: none; background: rgba(16, 18, 34, 0.86); color: #fff; font: 500 0.72rem/1.35 var(--ui); }
@@ -3253,17 +3251,25 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   body.bsplane { --row: 150px !important; } body.bsplane:has(:is(.bs-boost, .bs-hboost):not([hidden])) { --row: 236px !important; } body.bsplane:has(.bs-spud:not([hidden])) { --row: 322px !important; }
   body.bsplane #bsFly :is(.bs-boost, .bs-hboost, .bs-spud) { --up: 150px; } body.bsplane:has(.bs-spud:not([hidden])) #bsFly .bs-hboost { --up: 236px; } body:has(.bs-roll:not([hidden])) #bsFly .bs-flip.spin { --n: 1; }
   /* Chat and Get out are round as well (Ash, 29 December 2026: "the new mobile btns for inverloch are nice, consider similar for chat and get out"), a size down, as you tap them and hold the others. In whatever you're in, Get out's
-     level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place, and Get in is still a long one: it says what you're getting in */
+     level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place */
   #bsFly .bs-chat, body:is(.bsdrive, .bsplane) #bsFly .bs-car { box-sizing: border-box; width: 64px; min-width: 0; height: 64px; padding: 0 3px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5);
     font: 800 0.78rem/1.12 var(--ui); white-space: normal; text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28); }
   body:is(.bsdrive, .bsplane) #bsFly .bs-car { left: var(--mid); bottom: var(--tb); } body:is(.bswalk, .bsdrive, .bsplane) #bsFly .bs-chat { left: var(--mid); bottom: calc(var(--tb) + 72px); }
   body:is(.bsdrive, .bsplane) #bsFly .bs-car.remote { font-size: 0.68rem; }  /* (Put the remote down, on three lines) */
+  /* Get in, on foot (Ash, 30 December 2026: "also polish get in the car btn"): it says what you're getting in, so it's a long one, over Chat, as high as the rest of them and with the same rim. A long name takes two lines, and it's kept
+     narrow beside the Kit. Be the possum's the same, over it, and Unstick over that */
+  body.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car, #bsFly .bs-possum-in { box-sizing: border-box; width: max-content; max-width: 160px; height: auto; min-height: 44px; padding: 0 16px; border: 2px solid rgba(255, 255, 255, 0.5); font: 800 0.84rem/1.12 var(--ui); white-space: normal; text-wrap: balance;
+    overflow-wrap: anywhere; text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28); left: var(--mid); bottom: calc(var(--tb) + 144px); animation: bsGetIn 0.16s ease-out; }
+  body.bstag.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car { bottom: calc(var(--tb) + 140px); }  /* (Escape Artist's Look back is right over it) */
+  body:has(.bs-kitb:not([hidden])) #bsFly :is(.bs-car, .bs-possum-in) { max-width: 104px; padding: 0 10px; } body:is(.bsdrive, .bsplane):has(.bs-kitb:not([hidden])) #bsFly .bs-car { padding: 0 3px; }
+  #bsFly .bs-possum-in { bottom: calc(var(--tb) + 196px); } body .bs-fly-x.bs-unstick.walk { bottom: calc(var(--tb) + 196px); }
   body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { left: var(--mid); bottom: calc(var(--tb) + 144px); transform: translateX(-50%); } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(240px + env(safe-area-inset-bottom)); } body.bsdrive .bs-swap-pick { bottom: calc(212px + env(safe-area-inset-bottom)); max-height: 34vh; }
   .bs-kit { right: calc(var(--tr) + 106px); }
   body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 106px; }  /* (Escape Artist has its own there: town3d/escape-artist.mjs) */
   #bsFly .bs-edit { --up: 138px; } body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 190px; }
   #bsFly .bs-race-item { right: calc(var(--tr) + var(--in, 0px)); bottom: calc(var(--tb) + 172px); } #bsFly .bs-race-pick { right: calc(var(--tr) + 82px + var(--in, 0px)); bottom: calc(var(--tb) + 172px); } body:has(#bsFly .bs-flip:not([hidden])) #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 106px; }
 }
+@keyframes bsGetIn { from { opacity: 0; scale: 0.92; } } @media (prefers-reduced-motion: reduce) { #bsFly :is(.bs-car, .bs-possum-in) { animation: none !important; } }
 /* held upright: the middle buttons go between the stick and the corner, not up against the stick, and on foot the Ladder and the Kit are in the column, over Sprint */
 @media (pointer: coarse) and (orientation: portrait) {
   body:is(.bswalk, .bsdrive) { --mid: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(18px, env(safe-area-inset-right)) - 76px) / 2); }
@@ -3284,7 +3290,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   /* Chat and Get out side by side, not up over what you're driving, and clear of the drone's column and Escape Artist's. On foot, Get in is where Get out will be */
   body { --pair: min(50%, 100% - var(--tr) - 360px); }
   body:is(.bswalk, .bsdrive, .bsplane) #bsFly .bs-chat { left: calc(var(--pair) - 36px); bottom: var(--tb); } body:is(.bsdrive, .bsplane) #bsFly .bs-car { left: calc(var(--pair) + 36px); }
-  body.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car { left: calc(var(--pair) + 4px); bottom: calc(var(--tb) + 13px); transform: none; }
+  body.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car, #bsFly .bs-possum-in { left: calc(var(--pair) + 4px) !important; bottom: calc(var(--tb) + 10px) !important; transform: none; max-width: 230px !important; } #bsFly .bs-possum-in { bottom: calc(var(--tb) + 62px) !important; }
+  body.bstown #bsFly .bs-ladderb:not(.veh) { inset: auto calc(var(--tr) + 86px) var(--tb) auto !important; transform: none !important; } body.bstown #bsFly .bs-kitb.ses { margin-bottom: 52px; } body:has(.bs-ladderb:not(.veh):not([hidden])) #bsFly :is(.bs-car, .bs-possum-in) { max-width: 170px !important; }  /* (the Ladder and the Kit beside Sprint: they were in the middle, where Chat is) */
   body.bsracing.bsdrive #bsFly .bs-chat { left: calc(var(--pair) - 80px); }  /* (a race's picker comes up beside it) */
   body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
   #bsFly .bs-edit, body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 86px; } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
@@ -70133,8 +70140,7 @@ float anNoise(vec2 p) {
     const saleUi = () => { const on = String(!!sale.on()); if (btn.getAttribute("aria-pressed") !== on) btn.setAttribute("aria-pressed", on); }; let saleT = 0;
     btn.onclick = sale ? () => { if (!list.hidden) open(false); if (sale.on() && T.walk) sale.toggle(); sale.toggle(); saleUi(); } : () => press(btn);
     if (eoBtn) { eoBtn.hidden = false; eoBtn.setAttribute("aria-pressed", "false");
-      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen && !!cfg.eo);  // (New: the satellite part)
-      eoBtn.onclick = () => { eoBtn.classList.remove("bs-eo-new"); try { localStorage.setItem("an-eo-seen", "1"); } catch {} press(eoBtn); }; }
+      eoBtn.onclick = () => press(eoBtn); }
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (sale) { const now = performance.now(); if (now - saleT > 400) { saleT = now; saleUi(); } }  // (an agent's card can change what's pinned)
       if (!lib) return; try { lib.frame(); tags.update(); if (hereBtn) { const now = performance.now(); if (now - hereT > 300) { hereT = now; hereUi(); } } }
@@ -83638,7 +83644,8 @@ float anNoise(vec2 p) {
       // go: the phone cancelled the touch (0 other fingers down) ... Just before: #bsCarBtn hidden; #bsCarBtn shown". It catches up as
       // soon as the thumbs are off, a third of a second at most)
       if (F.joys?.some(j => j.held())) return;
-      if (btn.hidden !== !near) btn.hidden = !near; if (near && btn.textContent !== say) btn.textContent = say;
+      const word = touch ? say.replace(/^(Get (?:in|on)) the /, "$1 ") : say;  // (Get in car, on a phone: Ash, 30 December 2026, "you can drop 'the' if needed")
+      if (btn.hidden !== !near) btn.hidden = !near; if (near && btn.textContent !== word) btn.textContent = word;
       // (and Be the possum above it while your possum is holding on to a car within 6 m: Get in gets you into the car, this into the possum.
       // Ash, 13 December 2026: "Once the possum has gripped onto a car I can't get back into it as always tries to get in the car")
       // Not when the button below it says Be the possum already (no car in reach, or a plane is: the possum is what you'd get into), or
