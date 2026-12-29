@@ -8824,6 +8824,23 @@ Beaudesert Road) and its 2026 aerial photograph.
 
 **Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
 
+## Inverloch: The Hub up close (29 December 2026)
+
+Ash: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if im close or inside".
+
+- **What it is:** a second layer over The Hub's rooms (`town3d/inverloch-hub-close.mjs`, its pictures in `inverloch-hub-close-art.mjs`). The rooms and the outside (`inverloch-hub-inside.mjs`, `inverloch-hub.mjs`) are what they were, and are what you see from further off.
+- **When it's drawn:** within 14 m of the building's walls (`NEAR`) or inside, and till you're 18 m off again, so it doesn't flick on and off at the edge. Not from a plane or Sky view.
+- **What's in it, from Rod's 102 photos of 26 December:** every sign and picture two and a half to three times as sharp, inside and out; polished concrete, carpet, jarrah boards and ribbed mats; posters, booklets in clear pockets and shirts on hangers; the jungle's cut-out
+  dinosaurs and ferns; soft toys, the glass case of fossils, the whale's cupboard; desks with screens and maps; frames that stand off the wall and hang on wires from a rail; the globe lamps, the big silver lamps, pipes and purlins in the dark roof; the wreck's timber, its shelves of finds; chairs really stacked,
+  round tables folded on their trolley; the lady in the purple skirt; the deck's rug and pots; door handles, power points, air conditioners. And shade under what stands about, and light in at the glass.
+- **How it keeps to the rooms:** it runs the rooms' own `build` again with `close` in the kit, which is told where each door, window, picture, lamp, bin and chair goes (`told`, in `tools`). Move a door in `inverloch-hub-inside.mjs` and its handle moves too. Everything lies at least 1 cm off what's under it.
+- **Swapped, not added:** the stacked chairs by the foyer's glass. From further off they're three flat pictures (`stacks`), as before; up close those go and real ones come.
+- **What stops you hasn't changed.** What's new stands where something stood, or by a wall. The two office chairs behind the counter you walk through.
+- **What it costs:** about 54,000 triangles on a computer and 34,000 on a phone, in 9 pieces, and two pictures (2048 x 2176 and 2048 x 896; 1228 x 845 and 1228 x 384 on a phone), with three small tiles for the floors. Nothing at all from further off. It's all made and sent to the graphics chip behind the loading screen: at
+  phone size, walking up and in sent no picture and no shape. The iPhones with the least memory (`anPhone.level` "low") don't load it.
+- **Not here,** as in the rooms: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
+- `node --test tools/test-inverloch-hub-close.mjs`.
+
 ## Moorooka: the three Moorooka Prime signs (27 December 2026)
 
 Inverloch has had three signs since 26 December: what fun things there are to do, learn about the place, and twenty places with a story. Moorooka has them now, on the grass beside the vet in Durack Street, a few steps from where you start.
@@ -10726,20 +10743,3 @@ boxes and the menu along the bottom): "remove these things, just delete".
   the rest of the news app's code is still in the file.
 - **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
 - `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
-
-## Inverloch: The Hub up close (29 December 2026)
-
-Ash: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if im close or inside".
-
-- **What it is:** a second layer over The Hub's rooms (`town3d/inverloch-hub-close.mjs`, its pictures in `inverloch-hub-close-art.mjs`). The rooms and the outside (`inverloch-hub-inside.mjs`, `inverloch-hub.mjs`) are what they were, and are what you see from further off.
-- **When it's drawn:** within 14 m of the building's walls (`NEAR`) or inside, and till you're 18 m off again, so it doesn't flick on and off at the edge. Not from a plane or Sky view.
-- **What's in it, from Rod's 102 photos of 26 December:** every sign and picture two and a half to three times as sharp, inside and out; polished concrete, carpet, jarrah boards and ribbed mats; posters, booklets in clear pockets and shirts on hangers; the jungle's cut-out
-  dinosaurs and ferns; soft toys, the glass case of fossils, the whale's cupboard; desks with screens and maps; frames that stand off the wall and hang on wires from a rail; the globe lamps, the big silver lamps, pipes and purlins in the dark roof; the wreck's timber, its shelves of finds; chairs really stacked,
-  round tables folded on their trolley; the lady in the purple skirt; the deck's rug and pots; door handles, power points, air conditioners. And shade under what stands about, and light in at the glass.
-- **How it keeps to the rooms:** it runs the rooms' own `build` again with `close` in the kit, which is told where each door, window, picture, lamp, bin and chair goes (`told`, in `tools`). Move a door in `inverloch-hub-inside.mjs` and its handle moves too. Everything lies at least 1 cm off what's under it.
-- **Swapped, not added:** the stacked chairs by the foyer's glass. From further off they're three flat pictures (`stacks`), as before; up close those go and real ones come.
-- **What stops you hasn't changed.** What's new stands where something stood, or by a wall. The two office chairs behind the counter you walk through.
-- **What it costs:** about 54,000 triangles on a computer and 34,000 on a phone, in 9 pieces, and two pictures (2048 x 2176 and 2048 x 896; 1228 x 845 and 1228 x 384 on a phone), with three small tiles for the floors. Nothing at all from further off. It's all made and sent to the graphics chip behind the loading screen: at
-  phone size, walking up and in sent no picture and no shape. The iPhones with the least memory (`anPhone.level` "low") don't load it.
-- **Not here,** as in the rooms: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
-- `node --test tools/test-inverloch-hub-close.mjs`.
