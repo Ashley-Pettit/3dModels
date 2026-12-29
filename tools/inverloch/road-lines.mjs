@@ -55,6 +55,8 @@ const HUB = [-723.3, -1108.5], APPROACH = JSON.parse(readFileSync(new URL("appro
 const LINED = new Set(["Inverloch-Kongwak Road"]);  // a country road that isn't the highway, with edge lines all the way, 0.5 m in: they stopped dead 110 m from the roundabout
 // The one by the farm has holding lines and centre lines of its own (invRoundabout259 in app.html), these far out along each way in: [x, z] of where they end
 const FARM = [259, -1330.5], FARM_ENDS = [[163.6, -1315.7], [386.2, -1315], [226.8, -1279.8], [341.1, -1449.2]];
+// (and the brick crossing for the bush track on Surrey Place, right across the street: town3d/inverloch-ayr-creek.mjs)
+const onBricks = (x, z) => Math.hypot(x + 1561.55, z + 513.25) < 3.4;
 const atFarm = (x, z) => FARM_ENDS.some(([a, b]) => { const dx = a - FARM[0], dz = b - FARM[1], L = Math.hypot(dx, dz), t = ((x - FARM[0]) * dx + (z - FARM[1]) * dz) / L; return t > 0 && t < L + 2 && Math.abs((x - FARM[0]) * dz - (z - FARM[1]) * dx) / L < 9; });
 const HIGHWAY = 41;  // metres from Powlett Street's roundabout: past that the highway's lanes have the lines invBassHighway paints
 // Centre dashes the model should lay by its own rule that don't come out, [x, z] of the middle of each: found by comparing its rule with the paint in the running
@@ -228,7 +230,7 @@ export function plan(roads, names) {
   // Ash, 23 December 2026, with a picture of the end of the street)
   out.dashes.push([-99.66, -341.26, -97.14, -340.92, .32]); note(-98.4, -341.1, "A'Beckett Street", "dash", 3);
 
-  for (const r of R) for (const s of broken(r)) { const q = spot(r, s), e = spot(r, s + 3); if (atFarm(q.x, q.z) || atFarm(e.x, e.z)) out.skip.push([q.x, q.z]); }
+  for (const r of R) for (const s of broken(r)) { const q = spot(r, s), e = spot(r, s + 3); if (atFarm(q.x, q.z) || atFarm(e.x, e.z) || [0, 1, 2, 3].some(k => { const c = spot(r, s + k); return onBricks(c.x, c.z); })) out.skip.push([q.x, q.z]); }
 
   // ---- painted medians
   const touches = (o, r) => { for (let k = 0; k < o.p.length; k += 2) for (let q = 0; q + 3 < r.p.length; q += 2) if (segDist(o.p[k], o.p[k + 1], { ax: r.p[q], az: r.p[q + 1], bx: r.p[q + 2], bz: r.p[q + 3] }) < .75) return true; return false; };
