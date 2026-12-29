@@ -1,0 +1,191 @@
+2026-12-29 14:48:00.732 App[14325:46764] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Data/Application/7B210722-A885-4F89-8368-A3C887A4BF36/Library/Cookies/io.github.ashleypettit.inverloch3d.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  [log] - LAB 0.0s page capacitor://localhost Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 402x874 dpr 3
+⚡️  [warn] - Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+⚡️  [warn] - THREE.WARNING: Multiple instances of Three.js being imported.
+⚡️  WebView loaded
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [log] - LAB 56.6s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-xmas/all
+⚡️  [log] - LAB 57.7s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch/all
+⚡️  [log] - LAB 57.8s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 57.8s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 57.8s fetch 200 https://explore-posts.ashley-98e.workers.dev/awesome-news-town-plans-r8k3/json?poll=1&since=3h
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/oi.mp3
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/game-on.mp3
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/fence.mp3
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/fifty.mp3
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/again.mp3
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/you-again.mp3
+⚡️  [log] - LAB 58.1s fetch 0 town3d/voice/umpire/stay-off.mp3
+⚡️  [log] - LAB 79.1s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-xmas/all
+⚡️  [log] - LAB 79.6s TOWN UP, loading screen gone
+⚡️  [log] - LAB 83.6s STEP name Tom and Start
+⚡️  [log] - LAB 85.2s socket to wss://public.cloud.shiftr.io/
+⚡️  [log] - LAB 85.2s socket to wss://broker.emqx.io:8084/mqtt
+⚡️  [log] - LAB 86.0s socket open wss://broker.emqx.io:8084/mqtt
+⚡️  [log] - LAB 86.0s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 86.2s socket open wss://public.cloud.shiftr.io/
+⚡️  [log] - LAB 86.7s RESULT name Tom and Start {"pressed":"Start","saved":"Tom","cardGone":true}
+⚡️  [log] - LAB 87.7s SMOOTH from the loading screen going {"secs":10,"fps":29.3,"longest":1990,"over100":5,"over250":4}
+⚡️  [log] - LAB 87.7s STEP skip the tips
+⚡️  [log] - LAB 90.2s RESULT skip the tips done
+⚡️  [log] - LAB 98.2s SMOOTH first stretch of play {"secs":20.5,"fps":36.8,"longest":1990,"over100":6,"over250":4}
+⚡️  [log] - LAB 98.2s RESULT graphics {"now":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so the town doesn't run out of memory.","phone":{"kind":"newer","pics":0.75,"least":80},"saved":{"an3d-inv-graphics":"{\"gv\":2,\"preset\":\"auto\",\"frameTarget\":60}"}}
+⚡️  [log] - LAB 98.2s STEP the clock on A'Beckett Street
+⚡️  [log] - LAB 98.9s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 108.2s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-xmas/all
+⚡️  [log] - LAB 110.2s RESULT the clock on A'Beckett Street done
+⚡️  [log] - LAB 110.2s STEP hold the Move stick 10 s
+⚡️  [log] - LAB 120.3s SMOOTH walking with the stick held {"secs":10.1,"fps":48.3,"longest":538,"over100":2,"over250":1}
+⚡️  [log] - LAB 120.8s RESULT hold the Move stick 10 s {"walk":true,"metres":84,"stoppedAfter":true,"drops":0}
+⚡️  [log] - LAB 120.8s STEP get in a car and drive
+⚡️  [log] - LAB 121.2s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 129.2s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 138.5s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-xmas/all
+⚡️  [log] - LAB 141.5s SMOOTH driving {"secs":14,"fps":42.1,"longest":751,"over100":2,"over250":1}
+⚡️  [log] - LAB 144.0s RESULT get in a car and drive {"button":["Get in the car"],"in":true,"metres":103.8,"outAgain":true}
+⚡️  [log] - LAB 144.0s STEP the green sign
+⚡️  [log] - LAB 151.4s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 159.2s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 160.1s RESULT the green sign done
+⚡️  [log] - LAB 160.1s STEP what's switched off in the app
+⚡️  [log] - LAB 160.1s RESULT what's switched off in the app {"app":"ios","build":"1.0 (lab)","commit":"668790e","chatButton":false,"notes":0,"noticeButtons":[],"others":0}
+⚡️  [log] - LAB 160.1s STEP surf beach
+⚡️  [log] - LAB 172.1s RESULT surf beach done
+⚡️  [log] - LAB 172.1s DONE
+⚡️  [log] - LAB 177.1s alive 1 frames in 5 s 287 hidden false
+⚡️  [log] - LAB 182.1s alive 2 frames in 5 s 192 hidden false
+⚡️  [log] - LAB 186.6s WOULD BEACON https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-usage-v6q3p
+⚡️  [log] - LAB 186.7s visibility hidden
+⚡️  [log] - LAB 187.1s alive 3 frames in 5 s 122 hidden true
+⚡️  [log] - LAB 192.8s alive 4 frames in 5 s 0 hidden true
+⚡️  [log] - LAB 198.8s alive 5 frames in 5 s 0 hidden true
+⚡️  [log] - LAB 201.8s visibility showing
+⚡️  [log] - LAB 203.8s alive 6 frames in 5 s 40 hidden false
+⚡️  [log] - LAB 208.8s alive 7 frames in 5 s 269 hidden false
+⚡️  [log] - LAB 213.8s alive 8 frames in 5 s 282 hidden false
+⚡️  [log] - LAB 218.9s alive 9 frames in 5 s 281 hidden false
+io.github.ashleypettit.inverloch3d: 14325
