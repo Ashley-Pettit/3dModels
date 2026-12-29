@@ -21202,7 +21202,7 @@ const handle = async (m, post) => {
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
     const playing = inv ? import(new URL("inverloch-players.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
-    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
+    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21624,10 +21624,10 @@ const handle = async (m, post) => {
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = (s, ms) => { if (!T.car?.tagOn) toast(s, ms, true); }; T.players.ask = (s, ms) => { if (!T.car?.tagOn) toast(s, ms, true); };  /* (Escape Artist has no Engine stop button) */ T.players.tell = d => T.peers?.oval?.(d); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // (the umpire: where you're standing and looking, and whether you're in the middle of a game of your own, when they leave you be)
         if (inv && m.insides && !T.lifeOff) playing.then(() => { if (BS.town === T && T.players) Object.assign(T.players, { fly: () => BS.fly, game: () => !!(T.tag?.active?.() || T.race?.active?.() || T.car?.rexInfo?.()?.live) }); });
-        // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
+        // the carnival, its button, and how it stays as Ash leaves it. It's only made once you're near, and let go of once you've left. (wait: never under a thumb, or in the middle of a race, a game of Escape Artist or the T-rex)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
-            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size), pose: () => { const f = F(), H = !T.walk && !f?.drive && f?.home; return H ? { x: H.x, z: H.z, ...(H.veh ? { radius: 3 } : {}) } : f?.pos && { x: f.pos.x, z: f.pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) }; } });  // (in Sky view, where you left yourself, not the camera)
+            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size || T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live), pose: () => { const f = F(), H = !T.walk && !f?.drive && f?.home; return H ? { x: H.x, z: H.z, ...(H.veh ? { radius: 3 } : {}) } : f?.pos && { x: f.pos.x, z: f.pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) }; } });  // (in Sky view, where you left yourself, not the camera)
           T.carnivalDay = invCarnivalDay(T); T.carnivalBtn = invCarnivalButton(T, m); T.carnivalDay.early();
         } catch (error) { console.warn("Inverloch: the carnival could not be added", error); } });
         if (inv && m.addParts) { T.xmas = invXmas(T, m, cfg); T.xmasDay = invXmasDay(T); T.xmasDay.early(); }  // (the Christmas tree: only there while Ash has it always up)

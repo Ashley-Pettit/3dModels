@@ -9296,9 +9296,15 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 - **The big yellow buttons stay.** Anybody who packs one away does it on their own screen, and it's back the next time they open the town.
 - **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
 - **If the Worker doesn't answer, they're up.**
-- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk.
+- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk. (Market day only: the carnival's next.)
 - **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
-- **What it costs,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
+- **The carnival waits till you're near, since later that morning.** Ash: "Carnival only draw/move if close. Delay load on game start", "Release mem if I move away", then "Maybe just release the animations? Your call". (`CLOSE` in `inverloch-carnival-rides.mjs`.)
+  - As the town opens it's only noted that it's on. It's made once you're within 165 m on foot or in a car, or 420 m from the air (so a click on Recreation Reserve in Sky view still flies you over a carnival), and never in the first 4 seconds after the loading screen. The town starts you 184 m off.
+  - Past that and 15 m more it's out of sight, all but what's painted on the ground. The big wheel used to show from 620 m. The rides turn within 250 m.
+  - After 10 seconds out there the rides are let go of, and made again when you're back. What stands still is kept, hidden: on a phone it's 2 MB (half of it a picture) to the rides' 0.7, but making it again took three times as long, and it'd send the graphics chip a picture each time you walked up.
+  - Never under a thumb, nor in a race, a game of Escape Artist or the T-rex. So **walk up without ever lifting your thumb and it isn't there till you do.**
+  - Measured at phone size on Low, on a slow machine: nothing of it at the start; 31, 140 and 23 ms over three frames the first time you're near; 16 ms for the rides when you come back.
+- **What it cost before that,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
   computer on High: 69,000 more at the gate (2.73 to 2.80 million) and 41 more draws. How long it took to open and to draw a frame, and its memory, moved less than two openings of the same thing do, so there's no number for those.
 - **Not tried on an iPhone.** `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs tools/test-inverloch-glade-lazy.mjs`
 
