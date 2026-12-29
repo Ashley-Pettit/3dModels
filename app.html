@@ -14133,7 +14133,11 @@ const handle = async (m, post) => {
     const nameOf = q => q === "high" && twoHighs && lock === "high" ? HIGHS[+light()] : NAMES[q];
     const choices = [["auto", "Auto"], ...LV.flatMap(q => q === "high" && twoHighs ? [["high-standard", HIGHS[1]], ...(touch ? [] : [["high", HIGHS[0]]])] : [[q, NAMES[q]]])];
     const manual = !!lock;
-    const known = LV.includes(seen.aq) ? clamp(seen.aq) : null;
+    // An iPhone that's plenty for Inverloch (the 15 Pro and everything since) is never kept on Low from one visit to the next. Ash, 30 December 2026: "My phone just opened up auto to low graphics, it shouldn't do that, it's a decent
+    // phone". It runs High there. But iOS holds a page to 30 frames a second in Low Power Mode, or once the phone's warm, and this asked for 55 before it would leave Low, so one opening like that put it on Low, and it was
+    // remembered. So Low isn't remembered on one (each visit has another go), and what's asked of an iPhone is what a held one can do: `enough` and `keeps`, in upgrade. One with 4 GB stays on Low (phone.level)
+    const decent = !!graphics && phone.kind === "newer", held = !!graphics && !!phone.kind;
+    const known = LV.includes(seen.aq) && !(decent && seen.aq === "low") ? clamp(seen.aq) : null;
     // the level it opens on: the fixed one, or what Auto settled on here before, or this device's most. Light first and then that one (as
     // before), unless it's Low, or it loaded in under 5 s last time, or it's Logan on a phone, which opens on Low the first time and on Auto's
     // level after that, with never a second model built beside it (Ash, 11 December 2026: "Crashed Logan")
@@ -14474,9 +14478,11 @@ const handle = async (m, post) => {
         await waitForControls();
         if (dead || BS.town !== T) return;
       }
-      const f = await fps(2000);
+      // (28 on an iPhone in Inverloch, as Moorooka's turnUp asks: it can be held to 30. A second look if the first was slow, as the town's only just come on)
+      const enough = held ? 28 : graphics ? 55 : 45, keeps = held ? 27 : graphics ? 40 : 30;
+      let f = await fps(2000); if (held && f < enough && currentTown() && !lock) { sharpening = false; await new Promise(ok => setTimeout(ok, 2000)); f = await fps(2000); }  // (the loading screen doesn't wait for the second)
       // (too slow even on Low: Auto keeps it Low, and next time opens straight on it)
-      if (!currentTown() || (f < (graphics ? 55 : 45) && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
+      if (!currentTown() || (f < enough && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
       if (needsHostGate) {
         await waitForControls(); // A control may have been pressed during the frame-rate sample.
         if (dead || BS.town !== T) return;
@@ -14491,7 +14497,7 @@ const handle = async (m, post) => {
       await new Promise(ok => setTimeout(ok, graphics ? 1500 : 5000));
       if (dead || BS.town !== T) return;
       const g = await fps(graphics ? 2500 : 3000);
-      if (currentTown() && g && g < (graphics ? 40 : 30) && !window.__anForceUp && !lock) {
+      if (currentTown() && g && g < keeps && !window.__anForceUp && !lock) {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });

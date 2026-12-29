@@ -534,6 +534,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   nothing **on purpose**, till you press Engine start or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
 - **29 December 2026: a tap on a place's name in Sky view flies you there** (all three towns: `flyToName` and `skyPlaceView` in `app.html`). It's in the tap Sky view already had for businesses, when the finger lifts, never with a thumb on a stick. The sticks' code isn't touched, and no
   listener, timer, fetch or page change is new. In play it's one glide of 1 to 3 seconds, as going up to Sky view is, and a push on a stick, Up or Down ends it. **Not confirmed on his iPhone yet: if a stick drops only in Sky view just after a tap on a name, take the `flyToName(e)` call out of `gest.pointerup` first.**
+- **30 December 2026: an iPhone held to 30 frames a second goes up to Medium in Inverloch** (`held`, `enough` and `keeps` in `townModelPair`). Ash: "My phone just opened up auto to low graphics, it shouldn't do that, it's a decent phone". It's the
+  same step up, in place and never under a held thumb, that a quick phone has always had, but now a phone in Low Power Mode gets it too, and it can come about 5 s into a game if the first look was slow. No listener, timer, fetch or page change. **Not
+  confirmed on his iPhone yet: if a stick drops in Inverloch in Low Power Mode and not out of it, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
