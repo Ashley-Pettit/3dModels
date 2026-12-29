@@ -483,6 +483,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   screen. The town centre's close-up can still arrive as you walk in, as it always has, a quarter of the size and with nothing for the chip to work out. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take the `packing` line out of `townModelOpen` in `app.html` first** (the pictures then load as they did).
 - **29 December 2026: another player in Sky view isn't left standing in the town** (all three towns, `upTop` in `townPeers`). The sticks' code isn't touched, and no listener, timer, fetch or page change is new. In play, their figure goes as they go up and is made again as they come down, thumbs down or not, as it already was when they got in or out of a
   car. **Not confirmed on his iPhone yet: if a stick drops only as somebody comes back from Sky view, take the `gone(q.b) ? "none"` out of `P.frame` first.**
+- **29 December 2026: artworks from Sky view** (Inverloch and Moorooka, `A.skyTap` in `town3d/artworks.mjs`). It's in the tap Sky view already had, when the finger lifts: no listener, timer, fetch or page change is new, and its card doesn't open or shut under a thumb on a stick. **Not confirmed on his iPhone yet: if a stick
+  drops only in Sky view with an artist's card up, take the `if (art(0))` line out of `open` in `app.html` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
