@@ -28,13 +28,15 @@ test("its camera: one button and one key, let go of when you put the remote down
   assert.match(app, /if \(veh === "drone"\) \{ droneCam\(!dr\.cam\); return true; \}/); assert.match(app, /was === "drone"\) \{ const D = dr; droneCam\(false\);/); assert.match(app, /cooBtn\.textContent = veh === "drone" \? "Camera"/);
   const css = cut(".bs-dronecam {", "}\n.bs-dronecam.on"); assert.ok(css.includes("pointer-events: none") && css.includes("opacity: 0")); assert.match(app, /\.bs-dronecam\.on \{ opacity: 1; \}/); });
 
-// how fast it turns, from the page's own lines, at 60 frames a second
-const turner = new Function("mag", "ang", "swing", "eye", "n", `const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)), dt = 1 / 60, Dr = { h: 0, yr: 0 }; let peak = 0, past = 0, there = null;
-  for (let i = 0; i < n; i++) { const turn = wrap(ang - Dr.h), was = Dr.h; ${cut("const by = mag > 0.15 ?", " let want = 0, bank = 0;")} peak = Math.max(peak, Math.abs(Dr.h - was) / dt); past = Math.max(past, Dr.h - ang); if (there == null && Math.abs(wrap(ang - Dr.h)) < .05) there = i / 60; } return { peak: peak * 180 / Math.PI, past: past * 180 / Math.PI, there };`);
-test("with the camera off it steers gently: about half what it was, easing into a turn and out of it; through the camera it's as it was", () => {
-  const stick = turner(1, Math.PI / 2, 0, false, 400), keys = turner(0, 0, 1, false, 200), eye = turner(0, 0, 1, true, 200);
-  assert.ok(stick.peak < 95, `${stick.peak} degrees a second on the stick (it was 172)`); assert.ok(stick.past < 1, "it doesn't swing past where you point it"); assert.ok(stick.there < 1.6); assert.ok(turner(1, Math.PI / 2, 0, false, 6).peak < 60, "it winds up to it");
-  assert.ok(keys.peak > 65 && keys.peak < 75, `${keys.peak} on the keys (109)`); assert.ok(Math.abs(eye.peak - 109) < 1.5, `${eye.peak} through the camera`); });
+// how it turns, from the page's own lines, at 60 frames a second. `off`: the frame you let go
+const turner = new Function("mag", "ang", "swing", "eye", "cam", "n", "off", `const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)), dt = 1 / 60, Dr = { h: 0, yr: 0, cam }; let peak = 0, past = 0, there = null, first = null, after = 0;
+  for (let i = 0; i < n; i++) { if (i === off) mag = swing = 0; const turn = wrap((mag ? ang : Dr.h) - Dr.h), was = Dr.h; ${cut("const by = mag > 0.15 ?", " let want = 0, bank = 0;")} const v = Math.abs(Dr.h - was) / dt * 180 / Math.PI; first ??= v; if (i >= off) after = Math.max(after, v); peak = Math.max(peak, v); past = Math.max(past, Dr.h - ang); if (there == null && Math.abs(wrap(ang - Dr.h)) < .05) there = i / 60; } return { peak, first, after, past: past * 180 / Math.PI, there };`);
+test("it answers straight away: full speed from the first frame and stopped when you let go. Slower than the 172 degrees a second that was too much. Through the camera it still eases", () => {
+  const stick = turner(1, Math.PI / 2, 0, false, false, 400, 20), keys = turner(0, 0, 1, false, false, 200, 100), mouse = turner(0, 0, 1, true, false, 200, 100), cam = turner(0, 0, 1, true, true, 200, 100);
+  for (const [k, q, v] of [["stick", stick, 120], ["keys", keys, 92], ["mouse", mouse, 109]]) { assert.ok(Math.abs(q.peak - v) < 1.5, `${k}: ${q.peak} degrees a second`); assert.ok(Math.abs(q.first - q.peak) < .01, `${k}: ${q.first} in its first frame`); assert.equal(q.after, 0, `${k}: still turning after you let go`); }
+  const round = turner(1, Math.PI / 2, 0, false, false, 400, 1e9); assert.ok(round.past < .01, "it doesn't swing past where you point it"); assert.ok(round.there < .8, `${round.there} s to come round`); assert.ok(cam.first < 20 && cam.after > 50 && Math.abs(cam.peak - 109) < 1.5, "the camera's picture doesn't jerk"); });
+
+test("it hangs still in the air", () => { assert.doesNotMatch(cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'), /Math\.sin\(Dr\.t|Dr\.bob/); });
 
 test("Take photo: only through the camera, where the 360 only is without it, with nothing of the page in it and no buzz", () => {
   const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'), pic = cut("    const picIOS = ", "    C.coo = () =>");
