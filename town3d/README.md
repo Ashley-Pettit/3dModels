@@ -5541,6 +5541,15 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - **They're never made** (`apply_fewer` in `tools/lidar/model_lidar.py`). People who'd been left out were still made, a thousandth of the size, and moved with the rest. Cars drop out before the lists you walk into, get into and hide.
 - **It saves little memory**, about 190 KB on a phone at Medium: they all share the same few shapes. What it saves is drawing: 3 to 4% fewer triangles there.
 
+### And again (30 December 2026)
+
+- Ash: "To save on memory remove about 30% of parked cars", then "Remove 20% of standard people that have no specific function".
+- **Parked cars:** 1,306 showing, now 917 (`invFewerCars`, 0.25 to 0.475). The cars that were already out stay out, and it's the same ones for everybody.
+- **People:** the model's own, who only stand or walk about: 112, now 90 (`invFewer`, 0.51 to 0.605), and 2 walk near you on a phone, 4 on a computer (3 and 5). The surf beach keeps its four (`beach`): it had been thinned out by 80% the night before. Anybody with something to do or say is made
+  somewhere else (the visitor guide, the umpire, the players, the paramedics, the scouts, Linda), so none of them went. The few who watch the footy are the model's own, sent there, so they count.
+- **It saves about 1 MB** on a phone at Medium, of some 600 the town holds in a test browser (0.16 MB of it on the graphics chip): every car and person shares the same few shapes, so one less is only its place and colour. About 19,000 fewer triangles by FoodWorks.
+- To check numbers like these, count `m.parkedCarBlockers()` and `life.walkers.n`. Six of the people are moved to the footy after they're picked, so work out who goes from where they were first put, not where they stand.
+
 ## Inverloch: what's on the town centre's flat roofs (29 December 2026)
 
 - Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
