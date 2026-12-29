@@ -7340,6 +7340,9 @@ const handle = async (m, post) => {
   // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
   // 22 December 2026: "Add back free tilt as default")
   const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") !== "0"; } catch { return true; } };
+  // how far two fingers on the view turn and tilt it, of what they did (Ash, 30 December 2026: "Pivot with two fingers on mobile is a bit sensitive. Dial it down by 20%"). Both fingers on the view: one swiping while
+  // a thumb's on the Move stick is as it was, and so is a pinch to zoom
+  const TWO_FINGERS = 0.8;
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const bsMix = (a, b, t) => [bsLerp(a[0], b[0], t), bsLerp(a[1], b[1], t), bsLerp(a[2], b[2], t)];
@@ -12426,7 +12429,7 @@ const handle = async (m, post) => {
         if (sheet && fitted) { fitted = false; sheet.style.transform = ""; sheet.style.transformOrigin = ""; } } };
       ["touchstart", "touchend", "touchcancel"].forEach(k => document.addEventListener(k, fingers, { passive: true })); vv.addEventListener("resize", vr, { passive: true }); vv.addEventListener("scroll", refit, { passive: true }); refit(); }
     clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 6000);
-    const look = (dx, dy, k) => { F.yaw -= dx * k; F.pitch = bsClamp(F.pitch - dy * k, -1.45, 1.45); };
+    const look = (dx, dy, k) => { if (F.touches.size > 1) k *= TWO_FINGERS; F.yaw -= dx * k; F.pitch = bsClamp(F.pitch - dy * k, -1.45, 1.45); };  // (touches: the fingers on the view. The stick's thumb isn't one)
     // A mouse that has the view can say it's gone half a window sideways when it's hardly moved, and often back again straight after: Chrome on Windows puts the pointer back in the middle as it nears the edge, and a move already on
     // its way is measured from there. The view swung round and back, and behind a car it stayed where it was flung, as if you'd put it there (Ash, 28 December 2026: "there are issues with the camera viewport jumping around"). takeMouse,
     // below, asks for it in the way that doesn't do that. In a browser that only has the other, one that comes out of nowhere isn't counted. A real flick builds up, or carries on the same way
@@ -22398,9 +22401,9 @@ const handle = async (m, post) => {
               else if (mouse && (e.buttons & 1) && e.altKey) { F.yaw -= dx * 0.004; F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4); }  // (and its look round from where you are: Alt and drag, as Ctrl pivots here)
               else if (mouse && (e.buttons & 2)) zoomAt(p.sx, p.sy, Math.exp(-dy * 0.006)); else pan(dx, dy); }  // (a right drag zooms towards where it started, down to come in, as Google Earth's style does: Ash, 21 December 2026, "right click isn't zooming in and out on free view")
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-              if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
-              if (!T.admin?.tool && earthOn()) orbit(0, -dy * 0.004);  // (Google Earth: two fingers up or down tilt, round the middle of the view)
-              else if (!T.admin?.tool && bsTilt2()) F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
+              if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da)) * TWO_FINGERS); } pinch = { d, ang };
+              if (!T.admin?.tool && earthOn()) orbit(0, -dy * 0.004 * TWO_FINGERS);  // (Google Earth: two fingers up or down tilt, round the middle of the view)
+              else if (!T.admin?.tool && bsTilt2()) F.pitch = bsClamp(F.pitch - dy * 0.004 * TWO_FINGERS, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e) || p?.again) return;
@@ -28307,7 +28310,6 @@ const handle = async (m, post) => {
     ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
     ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
-    ["Sky view: two fingers tilt", "On a phone, in Sky view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", -159.3, -346.5, 3.02, .05],
     ["Riding with someone: a smooth ride", "Get in with someone else and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", -159.3, -346.5, 3.02, .05],
@@ -28603,7 +28605,6 @@ const handle = async (m, post) => {
     ["Tap a person: Join, or Come to me", "Tap or click someone else, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other people don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
-    ["Sky view: two fingers tilt", "On a phone, in Sky view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
     ["Riding with someone: a smooth ride", "Get in with someone else and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
@@ -28951,7 +28952,6 @@ const handle = async (m, post) => {
     ["Tap a person: Join, or Come to me", "Tap or click someone else, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other people don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
-    ["Sky view: two fingers tilt", "On a phone, in Sky view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
     ["Riding with someone: a smooth ride", "Get in with someone else and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
