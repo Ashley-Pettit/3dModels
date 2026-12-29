@@ -18,4 +18,4 @@ test("players' legs swing too, and a pair of legs is one shape held once", () =>
     // the model hands each mesh over: the second of a pair drops its own copy and draws the first's
     for (const k of [1, 3]) { let gone = 0; const mesh = n => ({ geometry: { n, dispose() { gone++; } }, material: { n, dispose() { gone++; } } }), a = mesh(1), b = mesh(2); P[k].onMesh(a); P[k + 1].onMesh(b); assert.equal(b.geometry, a.geometry); assert.equal(b.material, a.material); assert.equal(gone, 2); }
     let bytes = 0; for (const p of [P[3]]) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) bytes += v.byteLength; assert.ok(bytes < 6000, `${who}: a pair of legs is ${bytes} bytes`); }
-  assert.equal(app.split("townStride(").length, 4, "made once, used for you and for your friends"); });
+  assert.equal(app.split("townStride(").length, 5, "made once, used for you, for your friends and for whoever's holding a drone's remote"); });

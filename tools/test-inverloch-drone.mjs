@@ -92,10 +92,22 @@ test("you stay at the remote with it in your hands, for everyone to see, and tha
 
 test("on a photo: the names over the players, not the ones pinned to the sides, and the town's Prime logo top right", () => {
   const drawn = [], g = new Proxy({ measureText: s => ({ width: s.length * 8 }), fillText: (s, x, y) => drawn.push([s, x, y]), drawImage: (i, x, y, w) => drawn.push(["icon", x, y, w]) }, { get: (o, k) => k in o ? o[k] : () => {}, set: () => true });
-  const dress = new Function("T", "g", "W", "H", `const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)), REX_TOWN = { name: "Inverloch" }, picIcon = { complete: true, naturalWidth: 180 }; ${cut("    const picDress = (g, W, H) =>", "    const snapPic = () =>")} picDress(g, W, H);`);
+  const dress = new Function("T", "g", "W", "H", "cam", `const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)), picName = "Inverloch Prime", document = { body: { classList: { contains: k => k === "bscam" && !!cam } } }, picIcon = { complete: true, naturalWidth: 180 }; ${cut("    const picDress = (g, W, H) =>", "    const snapPic = () =>")} picDress(g, W, H);`);
   dress({ peers: { tags: () => ({ w: 500, list: [{ x: 250, y: 200, name: "Ben" }, { x: 2, y: 90, name: "Rod's drone" }] }) } }, g, 1000, 600); const by = n => drawn.find(d => d[0] === n);
   assert.ok(by("Ben")[1] > 440 && by("Ben")[1] < 520 && by("Ben")[2] < 400, "twice the size, as the picture is"); assert.ok(by("Rod's drone")[1] > 0, "all of it's on the picture"); const [, x, y] = by("Inverloch Prime"), icon = by("icon"); assert.ok(x > 600 && y < 80 && icon[1] < x && icon[1] + icon[3] < x && icon[2] < 40);
-  const tags = cut("    P.tags = () =>", "    P.dispose = "); assert.ok(!tags.includes("edge")); drawn.length = 0; dress({}, g, 390, 844); assert.deepEqual(drawn.map(d => d[0]).sort(), ["Inverloch Prime", "icon"], "nobody else in town"); });
+  const tags = cut("    P.tags = () =>", "    P.dispose = "); assert.ok(!tags.includes("edge")); drawn.length = 0; dress({}, g, 390, 844); assert.deepEqual(drawn.map(d => d[0]).sort(), ["Inverloch Prime", "icon"], "nobody else in town");
+  drawn.length = 0; dress({ peers: { tags: () => ({ w: 500, list: [{ x: 250, y: 200, name: "Ben" }] }) } }, g, 1000, 600, true); assert.ok(!by("Ben") && by("Inverloch Prime"), "Camera mode hides the names, so they're not on its photo either"); });
+
+test("Take photo on a computer: the drone's own photo, on foot, in anything and from Sky view", () => {
+  const C = {}, went = [], boss = { on: "" }; C.bossKind = () => boss.on; new Function("C", "picLogo", "snapPic", `${cut("    C.photoKey = () =>", "    if (matchMedia(")}`)(C, () => went.push("logo"), () => went.push("snap"));
+  assert.equal(C.photo(true), true); assert.deepEqual(went, ["logo", "snap"], "no matter what you're in"); boss.on = "car"; assert.equal(C.photo(true), false, "Z fires in the boss fight"); assert.equal(went.length, 2); assert.equal(C.photo(), true, "the button still takes one");
+  assert.match(app, /<div class="bs-deskbtns"><button class="bs-lockbtn" id="bsPicBtn" type="button" data-key="Z">Take photo<\/button><button class="bs-lockbtn" id="bsFullBtn"/); assert.match(app, /\.bs-deskbtns \{ display: none;/);  // (a computer's: never on a phone)
+  const key = app.indexOf('if (e.code === "KeyZ" && !e.ctrlKey'); assert.ok(key > 0 && key < app.indexOf("F.keys.add(e.code); if (/^(Space|Arrow)/")); assert.match(app, /picName = place === "logan" \? "Explore Logan" : `\$\{REX_TOWN\.name\} Prime`/); });
+
+test("the yellow Click to read sign's off the photo, and back after, whatever happens", () => {
+  const lands = readFileSync(new URL("../town3d/inverloch-landmarks.mjs", import.meta.url), "utf8"), snap = cut("    const snapPic = () =>", "    // Take photo anywhere"); assert.match(lands, /if \(P\.hush\) \{ if \(on\) \{ on = false; part\.setMatrix\(PILL_IS, GONE\.slice\(\)\); \} return; \}/);
+  assert.ok(snap.indexOf("shy(true)") < snap.indexOf("const look")); assert.match(snap, /const over = why => \{ picBusy = false; shy\(false\);/); assert.ok(snap.indexOf("if (lands && !clear)") < snap.lastIndexOf("shy(false)") && snap.lastIndexOf("shy(false)") < snap.indexOf("c.toBlob"), "back as soon as the picture's been read");
+  const v = [...new Set([app, readFileSync(new URL("../town3d/moorooka-landmarks.mjs", import.meta.url), "utf8")].flatMap(s => [...s.matchAll(/inverloch-landmarks\.mjs\?v=(\d+)/g)].map(m => m[1])))]; assert.equal(v.length, 1, "Moorooka's asks for the same copy"); });
 
 // ---- "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest" (Ash, 29 December 2026)
 import { TABLES } from "../town3d/inverloch-pensioners.mjs";
