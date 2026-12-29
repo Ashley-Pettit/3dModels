@@ -20,7 +20,7 @@ test("a quarter turn of the blur puts each disc where the next was: every rotor 
   for (const s of ["Math.floor(dr.spin) % 4 * Math.PI / 2", "Math.floor(now / 34) % 4 * Math.PI / 2"]) assert.ok(app.includes(s), s); assert.match(app, /hideAll\(droneMesh, 3\)/); });
 
 test("flying it: 35 km/h, half as fast again and more on Boost, off what it hits gently, and never in circles", () => {
-  const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'); assert.ok(fly.includes("(35 / 3.6) * (boost ? 1.6 : 1)")); assert.ok(fly.includes("-0.35 * Dr.v")); assert.ok(fly.includes("snd.set(eye ? 0 : Dr.rev"));
+  const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'); assert.ok(fly.includes("(35 / 3.6) * (boost ? 1.6 : 1)")); assert.ok(fly.includes("-0.35 * Dr.v")); assert.ok(fly.includes("snd.set(Dr.cam ? 0 : Dr.rev"));
   // (once you've turned the view, it holds still while a stick's flying, so where you push is a place and not something that turns with you)
   assert.match(app, /if \(veh === "drone" && !dr\.cam && !F\.flyHand && camSet >= 0\.15 && Math\.hypot\(F\.stick\.x, F\.stick\.y\) > 0\.15\) off\[0\] = wrap\(off\[0\] - wrap\(camYaw - yaw0\)\);/); });
 
@@ -40,7 +40,7 @@ test("it hangs still in the air", () => { assert.doesNotMatch(cut('      } else 
 
 test("Take photo: only through the camera, where the 360 only is without it, with nothing of the page in it and no buzz", () => {
   const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'), pic = cut("    const picIOS = ", "    C.coo = () =>");
-  assert.ok(fly.indexOf("if (nestAsk && eye) { nestAsk = false; snapPic(); }") > 0 && fly.indexOf("if (nestAsk && eye)") < fly.indexOf("Dr.flip = 0;")); assert.ok(fly.includes('eye ? "Take photo" : "360"')); assert.ok(fly.includes("snd.set(eye ? 0 : Dr.rev,") && fly.includes("eye ? 0 : Math.abs(Dr.v), boost"));
+  assert.ok(fly.indexOf("if (nestAsk && Dr.cam) { nestAsk = false; snapPic(); }") > 0 && fly.indexOf("if (nestAsk && Dr.cam)") < fly.indexOf("Dr.flip = 0;")); assert.ok(fly.includes('eye ? "Take photo" : "360"')); assert.ok(fly.includes("snd.set(Dr.cam ? 0 : Dr.rev,") && fly.includes("eye ? 0 : Math.abs(Dr.v), boost"));
   assert.ok(app.includes("if (on) { dr.flip = null; dr.r = 0; }"), "a 360 stops when the camera comes on"); assert.match(app, /KEYS\.dronecam = .*"Take a photo"/);
   // off the town's own canvas, in the frame it's drawn; saved by the browser, or an iPhone's share sheet with the pictures and nothing else (with words or a link in it there's no Save Image)
   assert.ok(pic.includes('$("bsTown")?.querySelectorAll("canvas")') && pic.includes("setTimeout(() => requestAnimationFrame(")); assert.ok(pic.includes("navigator.share({ files })") && pic.includes("a.download = q.name")); assert.doesNotMatch(pic, /addEventListener|fetch\(|setInterval|snd\./);
