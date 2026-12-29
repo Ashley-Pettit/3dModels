@@ -428,6 +428,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   fades in; a sound of two notes; and which way a push on Move flies you once you've turned the view (`off[0]`, after `camYaw` in `steer`). **Not confirmed on his iPhone yet: if a stick drops only in the drone, take out `snd.start("drone")` first, then the button.**
 - **29 December 2026: Chat and Emote are one button** (all three towns, `townTalk`). It changes less under a held thumb than the two did: they came and went as other people did, and this one waits until no thumb is on a stick. One listener, on the emotes, and it's passive. No timer, fetch or page
   layout change while you play. **Not confirmed on his iPhone yet.**
+- **29 December 2026: Tap to read signs from Sky view** (Inverloch and Moorooka, `P.skyTap` in `town3d/inverloch-landmarks.mjs`). It's in the tap Sky view already had for businesses, when the finger lifts: no listener, timer or fetch. In play, the one
+  yellow sign that already moved about on foot moves in Sky view too. Nothing opens or shuts under a thumb on a stick. **Not confirmed on his iPhone yet: if a stick drops in Sky view and not on foot, take the `fromSky(F)` line out of `P.frame` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
