@@ -48,7 +48,7 @@ export const landShapes = (shape, ball8) => ({
   crewHat: () => shape(8).tube([[1.655, .15, .175, .02], [1.67, .15, .175, .02]], () => WHITE).tube([[1.66, .118, .128, -.005], [1.75, .1, .11, -.005], [1.79, .001, .001, 0]], () => WHITE).tube([[1.44, .125, .06], [1.62, .124, .05]], a => Math.abs(Math.abs(a) - 90) < 32 ? 0x2a2d31 : SKIN),   // (a hard hat, and ear muffs)
   ...amb.vanShapes(shape, ball8) });
 // how many of each there are, and which of them are the ambulance itself (always there) rather than the people
-export const COUNT = { crewBody: 1, crewArm: 2, crewHat: 1, medBody: 2, medArm: 4, medHat: 2, head: 3, crewLeg: 6, bed: 1, patient: 1 }, VAN = { vanBody: 1, vanDoorL: 1, vanDoorR: 1, vanLamp: 4 }, LAMPS = [0x1f4dff, 0x1f4dff, 0x1f4dff, 0xff2418];
+export const COUNT = { crewBody: 1, crewArm: 2, crewHat: 1, medBody: 2, medArm: 4, medHat: 2, head: 3, crewLeg: 6, bed: 1, patient: 1 }, VAN = { vanBody: 1, vanDoorL: 1, vanDoorR: 1, vanLamp: 6, vanCrew: 2 }, LAMPS = [0x1f4dff, 0x1f4dff, 0x1f4dff, 0xff2418, 0x1f4dff, 0xff2418];
 
 // ---- where every piece goes, written straight into the copies' numbers. `out` and `turn` are the oval's (its metres to the town's), `floor` how high the grass is
 const NONE = (M, i) => M.fill(0, i * 16, i * 16 + 15);
@@ -63,5 +63,7 @@ export function draw(S, M, out, turn, floor) { if (S.man) stand(M, 0, S.man, S.m
   const lay = (k, p) => { if (!p) return NONE(M[k], 0); const [x, z] = out(p.a, p.b), h = turn(Math.sin(p.h), Math.cos(p.h)), F = [Math.sin(h), 0, Math.cos(h)]; put(M[k], 0, cross(UP, F), UP, F, [x, floor(x, z) + .02 + p.up, z]); }; lay("bed", bed); lay("patient", bed && (S.van.patient || bed.full && bed)); }
 export function park(V, M, out, turn, floor) { if (V.phase === "gone") { for (const k in VAN) for (let i = 0; i < VAN[k]; i++) NONE(M[k], i); return; } const [x, z] = out(V.a, V.b), h = turn(Math.sin(V.h), Math.cos(V.h)), F = [Math.sin(h), 0, Math.cos(h)], a = floor(x + F[0] * 1.9, z + F[2] * 1.9), b = floor(x - F[0] * 1.8, z - F[2] * 1.8), X = cross(UP, F), Z = unit([F[0] * 3.7, a - b, F[2] * 3.7]), T = cross(Z, X), at = (u, v, w) => add(add(add([x, (a + b) / 2 + .01, z], X, u), T, v), Z, w); put(M.vanBody, 0, X, T, Z, at(0, 0, 0));
   const o = V.doors * 1.83; [1, -1].forEach(e => { const d = add(X.map(v => -v * e * Math.cos(o)), Z, -Math.sin(o)); put(M[e > 0 ? "vanDoorL" : "vanDoorR"], 0, d, T, cross(d, T), at(e * .85, 0, -2.99)); });
-  // (one side and then the other while it's out; and just the lenses when it isn't)
-  const on = V.phase !== "away", k = Math.floor(V.t * 5) % 2; [[-.56, 2.55, .66], [.56, 2.55, .66], [-.56, 2.55, -2.67], [.56, 2.55, -2.67]].forEach((q, i) => { const lit = on && (i % 2 === k); put(M.vanLamp, i, X, T.map(v => v * (lit ? 1.25 : .55)), Z, at(...q), 1); }); }
+  // (whoever's in the front: they're the two who bring the stretcher, so the cab's empty while that's out)
+  for (const i of [0, 1]) if (V.bed) NONE(M.vanCrew, i); else put(M.vanCrew, i, X, T, Z, at(i ? .42 : -.42, 0, 0));
+  // (one side and then the other while it's out; and just the lenses when it isn't. The last two are small ones, in the bull bar)
+  const on = V.phase !== "away", k = Math.floor(V.t * 5) % 2; [[-.62, 2.575, .67], [.62, 2.575, .67], [-.56, 2.55, -2.67], [.56, 2.55, -2.67], [-.67, .65, 3.118], [.67, .65, 3.118]].forEach((q, i) => { const lit = on && (i % 2 === k), w = i > 3 ? .45 : 1; put(M.vanLamp, i, X.map(v => v * w), T.map(v => v * (lit ? 1.25 : .55) * w), Z.map(v => v * (i > 3 ? lit ? .3 : .16 : 1)), at(...q), 1); }); }
