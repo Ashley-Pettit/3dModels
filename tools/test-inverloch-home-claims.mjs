@@ -1,10 +1,7 @@
-// "Claim this as my house", in Layers (town3d/home-claims.mjs, tools/board/homes.py): node --test tools/test-inverloch-home-claims.mjs
+// "Claim this as my house", in Layers (town3d/home-claims.mjs. How they are kept: test-inverloch-kept-posts.mjs): node --test tools/test-inverloch-home-claims.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import * as H from "../town3d/home-claims.mjs";
 import { fights } from "./flicker/planes.mjs";
 
@@ -41,12 +38,6 @@ test("asking for a house to be updated writes an email to Ash, and sends nothing
   assert.equal(H.missing({ name: "", like: "Cream brick", sure: true })[0], "name"); assert.equal(H.missing({ name: "Sam", like: "x", sure: true })[0], "like"); assert.equal(H.missing({ name: "Sam", like: "Cream brick", sure: false })[0], "sure"); assert.equal(H.missing({ name: "Sam", like: "Cream brick", sure: true }), null);
   const m = H.email({ name: "sam smith", like: "Cream brick & a green roof", town: "Inverloch", link: "https://inverloch.prime3d.au/inverloch/explore/?at=1,2,3,0" }), u = new URL(m.href); assert.equal(u.protocol, "mailto:"); assert.match(u.pathname, /^Ashley@digital380\.com\.au$/); assert.equal(u.searchParams.get("subject"), "House update: Sam's house, Inverloch");
   for (const want of ["Cream brick & a green roof", "?at=1,2,3,0", H.OK]) assert.ok(u.searchParams.get("body").includes(want), want); assert.ok(!m.body.includes("Smith"), "the first name only"); });
-
-test("the hourly job keeps the same claims the app shows (tools/board/homes.py)", () => {
-  const dir = mkdtempSync(join(tmpdir(), "homes-")), kept = join(dir, "homes.json"), live = join(dir, "live"), run = lines => { writeFileSync(live, lines.map(l => JSON.stringify(l)).join("\n")); execFileSync("python3", [new URL("./board/homes.py", import.meta.url).pathname, kept, live]); return JSON.parse(readFileSync(kept, "utf8")); };
-  const one = [claim("aaaa1", "Sam", 1.234, 2), claim("aaaa2", "Sam Smith", 50, 50), claim("aaaa3", "Zo\u00eb", 80, 2, "moo"), claim("aaaa4", "Shithead", 200, 2), post("aaaa5", 3, { k: "n", n: "A", t: "a note" })]; let d = run(one); assert.deepEqual(d.h.map(c => [c.id, c.g, c.n, c.x]), [["aaaa1", "inv", "Sam", 1.23], ["aaaa3", "moo", "Zo\u00eb", 80]]);
-  d = run([]); assert.equal(d.h.length, 2, "they stay when the Worker's day is up"); d = run([post("eeee1", 200, { k: "hx", h: "aaaa1" })]); assert.deepEqual(d.h.map(c => c.id), ["aaaa3"], "and a name that's taken off leaves the file"); assert.deepEqual(d.x, ["aaaa1"]); assert.ok(!JSON.stringify(d).includes("Sam")); d = run([one[0]]); assert.deepEqual(d.h.map(c => c.id), ["aaaa3"], "for good");
-  assert.deepEqual(H.settle([...d.h.map(c => ({ k: "h", ...c })), ...d.x.map(h => ({ k: "hx", h, id: h, time: 1 }))], "moo").map(c => c.n), ["Zo\u00eb"]); const yml = text(".github/workflows/board.yml"); assert.match(yml, /homes\.py/); assert.match(yml, /git add board\/inv\.json board\/homes\.json/); });
 
 test("it's in Layers in Inverloch and Moorooka, not in Logan or the iPhone app, and never touches the sticks", () => {
   for (const want of [/more: \[T\.whatson\?\.layer, sale \? null : T\.sales\?\.layer, T\.claims\?\.layer\]/, /const claiming = \(inv \|\| cfg\.place === "moo"\) && !window\.EXPLORE_APP \? import/, /T\.claims\?\.frame\(\)/, /T\.claims\?\.dispose\(\)/, /BS\.town\.claims\?\.tapAt\(x, y\)/, /T\.claims\?\.tap\(cam, way, stop\)/, /dry: navigator\.webdriver === true/, /const MENUS = "[^"]*\.bs-home/]) assert.ok(want.test(app), String(want));
