@@ -25,12 +25,12 @@ export const cars = [car(-551.6, -388.4, .1, 0xb8bcbe), car(-548.4, -388.6, .2, 
 
 const LAND = [[-590, -378], [-566.5, -349.5], [-583, -346.5], [-583.5, -338], [-566, -331.5], [-535, -352], [-526.5, -358], [-521.6, -358.4], [-521, -386.6], [-545, -393.4], [-563, -400]];
 export const gone = (x, z) => inside(LAND, x, z) || Math.hypot(x + 576, z + 342.5) < 4, noPeople = (x, z) => [rect(-4.6, 4.6, 0, 30.4), rect(3.8, 11.9, 7.4, 30)].some(r => inside(r, x, z));
-export const clearings = [clear([[-589, -379], [-567, -349.5], [-552, -341.5], [-524, -359.5], [-521.5, -386.5], [-545, -393.3], [-563, -400]], [-555, -368]), clear([[-584.5, -360], [-568, -348], [-566.5, -335], [-584.5, -336]], [-575, -347])].flat();
+export const clearings = [clear([[-589, -379], [-567, -349.5], [-552, -341.5], [-524, -359.5], [-521.5, -386.5], [-545, -394.4], [-563, -400]], [-555, -368]), clear([[-584.5, -360], [-568, -348], [-566.5, -335], [-584.5, -336]], [-575, -347])].flat();
 
 export const art = {
-  // the sign: white on red over red on white. The people's names and numbers under it aren't here
+  // the sign, on the second picture (the first is full): white on red over red on white. The people's names and numbers under it aren't here
   board: [2.05, 1.5, 100, (g, w, h, { box, text }) => { box("#eceae4", 0, 0, w, h); box("#9c1f2b", 0, 0, w, h * .5); const f = { face: "Georgia, 'Times New Roman', serif" }; text("The Church of the Ascension", w / 2, h * .1, h * .095, w * .84, "#f4efe6", { weight: 700, ...f }); text("Inverloch", w / 2, h * .195, h * .085, w * .4, "#f4efe6", { weight: 700, ...f }); g.fillStyle = "#e9d9c4"; g.fillRect(w * .1, h * .19, w * .2, 1.5); g.fillRect(w * .7, h * .19, w * .2, 1.5); text("Anglican Church", w / 2, h * .34, h * .2, w * .92, "#fbf8f2", { weight: 700, face: "'Brush Script MT', 'Segoe Script', Georgia, cursive" }); text("Parish of Wonthaggi & Inverloch", w * .62, h * .455, h * .06, w * .62, "#f4efe6", { weight: 700, ...f });
-    g.fillStyle = "#9c1f2b"; g.beginPath(); g.roundRect?.(w * .08, h * .54, w * .8, h * .2, h * .04); g.fill(); text("Sunday 9:00 a.m. Eucharist & Sunday School", w * .47, h * .6, h * .07, w * .74, "#f4efe6"); text("Tuesday 10:00 a.m. Eucharist", w * .38, h * .685, h * .07, w * .54, "#f4efe6"); }] };
+    g.fillStyle = "#9c1f2b"; g.beginPath(); g.roundRect?.(w * .08, h * .54, w * .8, h * .2, h * .04); g.fill(); text("Sunday 9:00 a.m. Eucharist & Sunday School", w * .47, h * .6, h * .07, w * .74, "#f4efe6"); text("Tuesday 10:00 a.m. Eucharist", w * .38, h * .685, h * .07, w * .54, "#f4efe6"); }, false, 1] };
 
 export function build(K) {
   const { rgb, ground, small, solid } = K, G = scrub(K, { seed: 61 }), W = gums(K, G, HUES), BRICK = 0xaaa394, RENDER = 0xa79e8d, WHITE = 0xd9d8d0, CREAM = 0xc2b28c, GREY = 0x9b9693, OLIVE = 0xa59b6c, TRIM = 0xc9c4b2, SILL = 0xbdb299, POST = 0x5a5148;
