@@ -113,6 +113,27 @@ def check_version_numbers(site):
     print("Version numbers: every file a town fetches has one")
 
 
+def check_first_paint(site):
+    """The first thing you see, whichever link you came by, is the town's picture: never the old news page, nor a shared link's white card (Ash, 29 December 2026; tools/pages/first_paint.py)."""
+    towns = {"inverloch": "Inverloch", "moorooka": "Moorooka", "logan": "Logan"}
+    pages = ["", *towns, *(f"{t}/{r}" for t in towns for r in ("explore", "rex", "view", "join") if (site / t / r / "index.html").is_file()), "clock", "moorooka-square"]
+    for route in pages:
+        head, body = (site / route / "index.html").read_text(encoding="utf-8").split("</head>", 1)
+        town = next((t for t in towns if route.startswith(t + "/") or route == t), "")
+        app = "an-build" in head
+        if app and ('id="exBoot"' not in head or 'id="home"' in body or 'id="dock"' in body):
+            raise SystemExit(f"/{route}/ shows something else before the town")
+        if not app and ("data-first" not in head or "externalhit" not in head):
+            raise SystemExit(f"/{route}/ shows its card on the way to the town")
+        if town != "logan" and ("url(\"data:image/webp;base64," not in head or "@keyframes exboot" not in head):
+            raise SystemExit(f"/{route}/ doesn't have the town's picture in it")
+        base = "" if app else "../" * (route.count("/") + 1)
+        for asked in set(re.findall(r'(?:href="|url\(")([^"]*town3d/loading/[^"?]+)', head)):
+            if not asked.startswith(base) or not (site / asked[len(base):]).is_file():
+                raise SystemExit(f"/{route}/ asks for a picture that isn't there: {asked}")
+    print(f"First paint: the town's picture on {len(pages)} pages")
+
+
 def check_weather_scene_routes(site):
     # (every town's Explore page leaves them out since 13 December 2026, not only Inverloch's)
     direct = ("inverloch/explore", "moorooka/explore", "logan/explore", "beta/inverloch")
@@ -131,3 +152,4 @@ if __name__ == "__main__":
     check_moorooka_prime(site)
     check_inverloch_prime(site)
     check_version_numbers(site)
+    check_first_paint(site)
