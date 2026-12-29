@@ -1304,7 +1304,7 @@ silhouette, and tapered hands with counterweights. The two dated or historical r
 support these proportions. The dimensions are visual estimates. The scene uses authored meshes and
 dial artwork.
 
-Reference photos are [Inverloch by Dalysporter, 17 December 2013, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Inverloch_Victoria.jpg)
+(Since 29 December 2026 the clock goes by October 2025 pictures: see "the Rotary clock and its corner".) Reference photos are [Inverloch by Dalysporter, 17 December 2013, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Inverloch_Victoria.jpg)
 and [the Inverloch Rotary clocktower, supplied by Travel Victoria, capture date unknown](https://www.travelvictoria.com.au/images/inverloch/photos/inverloch-004.jpg),
 under [Travel Victoria's CC BY 4.0 photo terms](https://www.travelvictoria.com.au/about/photos/).
 
@@ -10221,6 +10221,20 @@ the street from the gaps in the islands, which were right.
   four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.
 - `node --test tools/test-inverloch-bayview-ring.mjs`: every gap has a path to the kerb in line with it on both sides, and clears the road by 3 cm or more.
 
+## Inverloch: the Rotary clock and its corner, checked against October 2025 (29 December 2026)
+
+Ash: "Look for any mistakes or polish around the rotary clock in Inverloch." Everything on the corner was measured again: the bearings to it in five of Google's street-level pictures of October 2025 cross within half a
+metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced, and none of the pictures is in here.
+
+- **The clock** (`TOWN_CLOCK`, `TOWN_CLOCK_SIZE`) was 4 m too far east (it went by Google Maps' pin), turned 13 degrees off the street (a sign the wrong way round), and a fifth too big. It's 1.7 m across the cogs, 4.7 m to the
+  middle of the dials and 6.4 m to the masthead. It had one gold cog and one navy one, of 26 teeth: it's two clocks back to back, each gold in front and navy behind, of 24. The numerals ran into each other; they're narrower.
+- **The four picture blocks** (`TOWN_BLOCKS`) ran north-west in one line. They step off to the north-east, each square to the street. `artworks.mjs` has the same spots, and its test checks they match.
+- **The corner:** the gardens along the kerb and the car park, the way out to the crossing, the grey panel, and the round corner into Reilly Street, which was a square notch of road. The 40 sign stood in the road; it's in the garden
+  and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
+- **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
+- **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
+- The link and loading pictures of the clock (`share_shot.cjs`, `town3d/loading`) were taken before this.
+
 ### Tap to read signs, from Sky view (29 December 2026)
 
 Ash, with a picture of the wreck of the Amazon's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial". On foot nothing's changed.
@@ -10269,7 +10283,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 |---|---|---|
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
-| Hold the right button | Slows down, lands and stops | Comes straight down and lands |
+| Hold the right button | Slows down, lands and stops | The helicopter comes straight down and lands. The drone pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot"); scroll it down |
 | Scroll | Faster, slower | Up, down |
 | Hold both and drag | Look around | The same |
 
@@ -10278,6 +10292,32 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
+
+## Go to: the games at the very bottom (29 December 2026)
+
+Ash: "Add back escape artist and similar to jump but down the bottom". That morning they'd gone from the top of Go to to the middle, under the popular places, where they were easy to scroll past.
+
+- **At the end of the list, in every town,** under Games ("Things to do" in the iPhone app): the race, Escape Artist (Inverloch only) and the T-rex. `T.gps.games`, called last in `suggestions`. The rest of what was with them (the clock, Unstick on foot, who's in town) is still under the popular places (`T.gps.extras`).
+- **The search finds them:** "escape", "race" or "rex" finds the one, "games" all of them, after any places that match. It only ever looked for places.
+- With Games off in Settings they're not in either, as before.
+- It's the order of a list as it opens: no listener, timer or fetch. `node --test tools/test-inverloch-moorooka-gps.mjs tools/test-inverloch-games-switch.mjs`.
+
+## The plane rings: only when you ask, and Skip at Inverloch's old airfield (29 December 2026)
+
+Ash: "don't autostart the plane rings quest. It should start if I speak with the air guy near the airfield (new dude). Look up inverloch for context".
+
+- **They never start by themselves,** in any town. In Moorooka one take-off in twenty had them, and every one if you'd asked the pilot in Alexander Park for that. Both are gone (`skyRings` in `townPerks` isn't read any more). Now you ask, each time: the pilot there, Skip in Inverloch.
+- **Skip** (`SKIP` in `app.html`, drawn by `townPlaneParts(…, "skip")`) runs the scenic flights: a pilot's shirt with gold bars, sunnies, a straw hat, a headset round his neck. He's made up. He stands on the grass of the old airfield, 11 m from the plane, clear of its wing and its way out, facing the
+  track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
+- **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
+  starts, and they come down.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
+  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
+- **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
+- **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-plane-rings.mjs`. Talked to him, got in and went through all ten in the built Inverloch, the plane put in front of each ring by a script. Nobody has flown the whole course by hand yet, so the time is worked out from the plane's speed.
 
 ## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
 
@@ -10290,6 +10330,16 @@ Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next
 - **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
 - **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
 - `node --test tools/test-inverloch-ayr-creek.mjs`.
+
+### Opens in full screen (29 December 2026)
+
+Ash: "default should be to open the app as full screen". On a computer, in every town. The welcome card always had it ticked, but nobody who's played before sees the card. A browser only allows full screen on a click or a key, so without the card your
+first one in the town does it (`firstFull` in `app.html`), as the button or key comes up, so what you clicked still happens.
+
+- Leave with the button or O, or untick it on the card, and it's kept in that browser (`an3d-full`) until you go full screen again. Esc isn't kept.
+- **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
+- Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
+- `node --test tools/test-inverloch-full-screen.mjs`.
 
 ## The drone: Follow, Circle and Home (Inverloch and Moorooka, 29 December 2026)
 

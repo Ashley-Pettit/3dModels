@@ -7,11 +7,11 @@
 export const NEAR = 4;     // how close you have to be (m, from you to the artwork)
 export const LEAVE = 7;    // and how far off its card goes away
 export const REST = 15000; // how long after you shut one before a click opens another (ms)
-const R = Math.SQRT1_2, side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
+const side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
 // a side of one: from a to b, left to right as you face it, and how high it goes from the ground
-// the four blocks by the Rotary clock, the nearest the clock first, a picture on each side: e looks at the A'Beckett and Reilly Streets corner, w at Sandy Mount Avenue
-const BLOCKS = [[-177.467, -360.104], [-178.289, -360.928], [-179.11, -361.751], [-179.931, -362.575]];
-const block = (k, e) => { const s = e ? -1 : 1, [x, z] = BLOCKS[k], c = [x - R * .25 * s, z + R * .25 * s], d = R * .48 * s; return [side([c[0] - d, c[1] - d], [c[0] + d, c[1] + d], 0, 1.15)]; };
+// the four blocks by the Rotary clock, the nearest the clock first (TOWN_BLOCKS in app.html), a picture on each side, square to A'Beckett Street: e looks down it to Reilly Street, w up it
+const BLOCKS = [[-179.190, -359.291], [-178.499, -360.019], [-177.808, -360.747], [-177.117, -361.475]];
+const UP = 1.686, block = (k, e) => { const s = e ? 1 : -1, n = [Math.sin(UP) * s, -Math.cos(UP) * s], [x, z] = BLOCKS[k], c = [x + n[0] * .16, z + n[1] * .16], d = .46; return [side([c[0] - n[1] * d, c[1] + n[0] * d], [c[0] + n[1] * d, c[1] - n[0] * d], 0, 1.1)]; };
 const MURALS = "https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals", WALLS = "https://www.weekendnotes.com/places-to-see-murals-inverloch/", CLOCK = "One of eight glass tile murals by the Rotary clock, made from local artists' paintings in 2002 and 2003.";
 const tile = (k, e, title, by, about) => ({ title, by, about: `${about} ${CLOCK}`, from: MURALS, sides: block(k, e) });
 
