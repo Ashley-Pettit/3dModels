@@ -45,7 +45,7 @@ test("a click on the ground in front of one isn't on it, nor one over a block's 
   const s = INVERLOCH[4].sides[0], mx = (s.a[0] + s.b[0]) / 2, mz = (s.a[1] + s.b[1]) / 2; assert.equal(hit([INVERLOCH[4]], flat, { x: mx + s.n[0] * 2, z: mz + s.n[1] * 2 }, { x: mx + s.n[0] * 2, y: 11.65, z: mz + s.n[1] * 2 }, [-s.n[0] * .98, -.18, -s.n[1] * .98]), null);
 });
 test("the Community House's mural is as long as its painted wall, and stops short of The Hub's front doors", () => { const s = INVERLOCH.find(q => /Community House/.test(q.title)).sides[0], [p, q] = [at(14.1, -15), at(14.1, -24.1)]; assert.ok(Math.hypot(s.a[0] - p[0], s.a[1] - p[1]) < .05 && Math.hypot(s.b[0] - q[0], s.b[1] - q[1]) < .05); });
-test("Settings, Time and graphics: every drop-down's the width of the panel, not of its longest choice", () => { assert.match(app, /\.bs-me-graphics select \{[^}]*width: 100%; min-width: 0;/); assert.match(app, /\.bs-me, \.bs-me-grpin, \.bs-me-sec \{ grid-template-columns: minmax\(0, 1fr\);/); });
+test("Settings, Graphics and sound: every drop-down's the width of the panel, not of its longest choice", () => { assert.match(app, /\.bs-me-graphics select \{[^}]*width: 100%; min-width: 0;/); assert.match(app, /\.bs-me, \.bs-me-grpin, \.bs-me-sec \{ grid-template-columns: minmax\(0, 1fr\);/); });
 test("Explore asks it on a click or a tap, and it listens for nothing itself", () => {
   const src = readFileSync(new URL("../town3d/artworks.mjs", import.meta.url), "utf8"); assert.equal((src.match(/addEventListener/g) || []).length, 1);
   assert.ok(app.includes("BS.town.art?.tapAt(x, y)") && app.includes("T.art = artsAsset.install(") && app.includes("T.art?.frame()") && app.includes("T.art?.dispose()") && app.includes("artworks.mjs?v="));

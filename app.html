@@ -2314,12 +2314,6 @@ body.bsfly { -webkit-user-select: none; user-select: none; }
 body.bsfly input, body.bsfly textarea, body.bsfly [contenteditable] { -webkit-user-select: text; user-select: text; }
 body.bsfly #bsFly, body.bsfly #bsTown, body.bsfly #bsTown * { touch-action: none; }
 body.bsfly input, body.bsfly textarea { -webkit-user-select: text !important; user-select: text !important; }  /* on foot, no Up and Down (Ash, 15 November 2026) */
-.bs-me input[type="range"] { height: 28px; padding: 0; background: none; accent-color: #ffd36b; }
-.bs-me-height { display: flex; align-items: center; gap: 10px; } .bs-me-height input { flex: 1; } .bs-me-height output { min-width: 3.2em; text-align: right; font-weight: 600; }
-.bs-me-time { display: flex; justify-content: space-between; align-items: baseline; }
-.bs-me-time output { font: 700 0.9rem var(--ui); }
-.bs-me ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: rgba(255, 255, 255, 0.86); font-size: 0.78rem; }
-.bs-me-go { display: block; min-height: 40px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 12px; background: #fff; color: #1b1830; font: 700 0.84rem/1.2 var(--ui); text-align: center; text-decoration: none; cursor: pointer; }
 body.bsme:not(.bsdrive) .bs-height { display: none; }
 /* (on a computer it's back in Sky view: Ash, 29 December 2026, "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". On foot it stays away) */
 @media not all and (pointer: coarse) { body.bstown.bsme:not(.bsdrive):not(.bswalk) .bs-height:not([hidden]) { display: block; } }
@@ -2342,92 +2336,122 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
   .bs-gps, .bs-race { left: 16px; right: 16px; width: auto; max-width: none; transform: none; }
   .bs-gps > div { flex: 1 1 auto; }
 }
-.bs-me { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(108px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 128px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
-  padding: 14px; border-radius: 18px; background: rgba(22, 24, 34, 0.94); color: #fff; font: 500 0.8rem/1.4 var(--ui); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 14px; }
-@media (min-width: 1000px) { .bs-me { top: calc(62px + env(safe-area-inset-top)); } }
-.bs-me[hidden] { display: none; }
-.bs-me-head { display: flex; align-items: center; justify-content: space-between; }
+/* Settings. Polished on 29 December 2026 (Ash: "polish settings"): every section is the same card, open or folded; a line icon, its name and a chevron on each; one look for switches, boxes and buttons; the name and the cross stay put as it scrolls; and nothing of
+   the town reads through it. Join a friend and Go to have the same colours, corners, rows and focus line, so change them together. One button in a section may be yellow (.bs-me-main): the thing to press there */
+.bs-me { --me-top: 108px; pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(var(--me-top) + env(safe-area-inset-top)); width: min(340px, calc(100% - 32px)); max-height: calc(100% - var(--me-top) - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding: 0 14px 14px; scroll-padding-top: 60px; border-radius: 18px; background: rgb(22, 24, 34); color: #fff; color-scheme: dark; font: 500 0.8rem/1.4 var(--ui);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; align-content: start; gap: 8px; }
+@media (min-width: 1000px), (orientation: landscape) and (max-height: 520px) { .bs-me { --me-top: 62px; } }  /* (the second row of buttons is only there on a phone held upright) */
+.bs-me[hidden], .bs-me [hidden] { display: none !important; }
+.bs-me:not([hidden]) ~ .bs-keys { visibility: hidden; }  /* (the controls card is in the same corner, and stuck out from under it) */
+.bs-me-head { position: sticky; top: 0; z-index: 2; margin: 0 -14px; padding: 11px 13px 8px; border: 1px solid rgba(255, 255, 255, 0.12); border-bottom: 0; border-radius: 18px 18px 0 0; background: rgb(22, 24, 34); display: flex; align-items: center; justify-content: space-between; }  /* (its own edge: it's over the panel's) */
 .bs-me-head h2 { margin: 0; font: 750 1rem/1.2 var(--ui); }
-.bs-me-x { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: inherit; font: 600 1.1rem/1 var(--ui); cursor: pointer; }
-.bs-me-sec { display: grid; gap: 8px; }
-/* Settings in folding groups (6 December 2026) */
-.bs-me-grp > summary { box-sizing: border-box; min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font: 750 0.88rem/1.2 var(--ui); cursor: pointer; list-style: none; }
-.bs-me-grp > summary::-webkit-details-marker { display: none; }
-.bs-me-grp > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: 0.8; }
-.bs-me-grp[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-.bs-me-grp > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.bs-me-grpin { display: grid; gap: 18px; padding: 12px 2px 4px; }
-.bs-me-flat { padding: 10px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
-.bs-me-flath { display: flex; align-items: center; gap: 10px; margin: 0; font: 750 0.88rem/1.2 var(--ui); }
-.bs-me-flat > .bs-me-grpin { padding: 10px 0 2px; }
-.bs-me-grp > summary { gap: 10px; } .bs-me-gi { display: grid; place-items: center; width: 22px; height: 22px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
+.bs-me-x { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: inherit; font: 600 1.1rem/1 var(--ui); cursor: pointer; }
+.bs-me-x::before { content: ""; position: absolute; inset: -6px; }  /* (44 px to press) */
+.bs-me-x:hover { background: rgba(255, 255, 255, 0.24); }
+/* a section: folded it's a row, open it's a card with what's in it inside */
+.bs-me-grp { border-radius: 12px; background: rgba(255, 255, 255, 0.12); }
+.bs-me-grp[open] { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.bs-me-grp > summary, .bs-me-grp.bs-me-link { box-sizing: border-box; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 12px; border-radius: 12px; color: #fff; font: 750 0.88rem/1.2 var(--ui); text-decoration: none; cursor: pointer; list-style: none; }
+.bs-me-grp:not([open]):hover { background: rgba(255, 255, 255, 0.18); } .bs-me-grp[open] > summary:hover { background: rgba(255, 255, 255, 0.06); }
+.bs-me summary::-webkit-details-marker { display: none; }
+.bs-me summary::after, .bs-me-newi > .bs-me-all::after { content: ""; flex: none; margin-left: auto; width: 8px; height: 8px; box-sizing: border-box; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: 0.75; }
+.bs-me details[open] > summary::after, .bs-me-newi > .bs-me-all[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+.bs-me-gi { display: grid; place-items: center; width: 20px; height: 20px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
+.bs-me-tag { padding: 3px 7px; border-radius: 999px; background: rgba(255, 211, 107, 0.16); color: #ffd36b; font: 700 0.68rem/1.2 var(--ui); white-space: nowrap; }
+.bs-me-link > .bs-me-gi:last-child { margin-left: auto; width: 16px; height: 16px; opacity: 0.75; } .bs-me-link > .bs-me-gi:last-child svg { width: 16px; height: 16px; }
+.bs-me-grpin { display: grid; gap: 16px; padding: 4px 12px 14px; }
+.bs-me-sec { display: grid; gap: 8px; } .bs-me-sec > * + .bs-me-lbl { margin-top: 8px; } .bs-me form { margin: 0; }
 /* (Ash, 29 December 2026, with a picture of these: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it: as wide as its longest choice, the first ran under the scrollbar, and pushed everything below it
    out to the right of the headings) */
 .bs-me, .bs-me-grpin, .bs-me-sec { grid-template-columns: minmax(0, 1fr); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
+.bs-me > * { min-width: 0; }
+.bs-me-grp:has(> .bs-me-grpin > .bs-me-sec[style*="none"]:only-child) { display: none; }  /* (Market day and carnival, with neither to switch: they're always up) */
+/* folded up inside a section: New to check's days, and each part of Just you */
+.bs-me-new > summary { box-sizing: border-box; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.09); color: #fff; font: 700 0.84rem/1.25 var(--ui); cursor: pointer; list-style: none; }
+.bs-me-new > summary:hover { background: rgba(255, 255, 255, 0.15); }
+.bs-me-new > summary small { margin-left: auto; font: 600 0.76rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.72); } .bs-me-new > summary small + *, .bs-me-new > summary:has(small)::after { margin-left: 0; }
+.bs-me-new[open] > summary { margin-bottom: 6px; }
+.bs-me-fold > .bs-me-sec { padding: 6px 2px 10px; }
+.bs-me-folds { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+/* words */
+.bs-me-lbl { font: 650 0.76rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.72); }
+.bs-name-tip { font-size: 1em; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+.bs-me p { margin: 0; color: rgba(255, 255, 255, 0.72); font-size: 0.76rem; }
+.bs-me-mem { margin: 0; font: 600 0.78rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.8); }
+.bs-me ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: rgba(255, 255, 255, 0.86); font-size: 0.78rem; }
+.bs-me .bs-me-for { margin: 2px 0 0; font: 700 0.8rem var(--ui); color: #ffd36b; }
+.bs-me .bs-me-ver { padding: 4px 2px 0; font: 600 0.72rem var(--ui); color: #8fb4ff; text-align: right; }
+.bs-me-priv a { color: #8fb4ff; text-decoration: underline; text-underline-offset: 2px; }
+/* boxes to type in, drop-downs and sliders */
+.bs-me input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 600 16px var(--ui); }
+.bs-me input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.bs-me input[type="range"] { height: 32px; margin: 0; padding: 0; border: 0; background: none; accent-color: #ffd36b; cursor: pointer; }
+.bs-me-time { display: flex; justify-content: space-between; align-items: baseline; }
+.bs-me-time output { font: 700 0.84rem var(--ui); }
+.bs-me-time + input[type="range"] { margin-top: -4px; }
 .bs-me-graphics { gap: 12px; }
-.bs-me-graphics label { display: grid; gap: 6px; font: 650 0.8rem/1.2 var(--ui); }
+.bs-me-graphics label { display: grid; gap: 6px; font: 650 0.84rem/1.2 var(--ui); }
 .bs-me-graphics select { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 0 36px 0 12px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; color: #fff; font: 600 0.84rem/1.2 var(--ui); text-overflow: ellipsis; cursor: pointer;
   background: rgba(255, 255, 255, 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px; }
 .bs-me-graphics select:hover { background-color: rgba(255, 255, 255, 0.16); }
-.bs-me-graphics select:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; border-radius: 12px; }
 .bs-me-graphics option { color: #fff; background: #1d2030; }
-.bs-me-graphics .bs-me-now { margin-top: -4px; font-weight: 600; }
-.bs-me .bs-me-go[hidden] { display: none; }
+.bs-me-graphics .bs-me-now { font-weight: 600; } .bs-me-graphics > p { margin-top: -6px; }
+.bs-me-num { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 650 0.84rem/1.2 var(--ui); }
+.bs-me .bs-me-num input { flex: none; width: 5.2em; height: 40px; padding: 0 10px; text-align: right; }
+.bs-me-key { display: flex; gap: 8px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; width: auto; }
+.bs-me-num small, .bs-me-show small, .bs-me-go small { display: block; margin-top: 2px; font: 500 0.76rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.72); }
+/* buttons: quiet ones, with their icon, and the yellow one */
+.bs-me-go, .bs-me-exit { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.84rem/1.2 var(--ui); text-align: center; text-decoration: none; cursor: pointer; }
+.bs-me-go:hover, .bs-me-exit:hover { background: rgba(255, 255, 255, 0.18); }
+.bs-me-go:disabled { opacity: 0.6; cursor: default; }
+.bs-me-go.bs-me-ic { justify-content: flex-start; text-align: left; }
+.bs-me-go.bs-me-main, .bs-me-mkapp .bs-me-go { background: #ffd166; color: #1b1830; } .bs-me-go.bs-me-main:hover, .bs-me-mkapp .bs-me-go:hover { background: #ffdc8a; }
+.bs-me-exit { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.bs-me-rows { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+/* one of a few */
+.bs-me-role { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
+.bs-me-role > :last-child:nth-child(odd) { grid-column: 1 / -1; }  /* (three of them: no empty corner) */
+.bs-me-role.bs-me-3 { grid-template-columns: repeat(3, 1fr); } .bs-me-role.bs-me-3 > * { grid-column: auto !important; }  /* (the controls style on a computer: WASD, Simple and Google Earth) */
+.bs-me-role button { min-height: 40px; padding: 4px; border: 0; border-radius: 9px; background: none; color: inherit; font: 650 0.8rem/1.15 var(--ui); cursor: pointer; }
+.bs-me-role button:hover { background: rgba(255, 255, 255, 0.1); }
+.bs-me-role button[aria-pressed="true"] { background: #fff; color: #1b1830; }
+.bs-me-tops { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.bs-me-tops button { aspect-ratio: 1; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.bs-me-tops button:hover { border-color: rgba(255, 255, 255, 0.5); }
+.bs-me-tops button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
+/* on or off: a switch at the right of its name, and the tick boxes (Private mode, Turn more slowly on foot) drawn as one too */
+.bs-me-show, .bs-me .bs-wel-tick { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.84rem/1.25 var(--ui); text-align: left; cursor: pointer; }
+.bs-me .bs-wel-tick { flex-direction: row-reverse; }
+.bs-me-life { display: grid; gap: 8px; }
+.bs-me-show i, .bs-me .bs-wel-tick input { -webkit-appearance: none; appearance: none; flex: none; position: relative; box-sizing: border-box; width: 44px; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 13px; background: rgba(255, 255, 255, 0.24); cursor: pointer; transition: background 0.15s; }
+.bs-me-show i::after, .bs-me .bs-wel-tick input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.bs-me-show[aria-checked="true"] i, .bs-me .bs-wel-tick input:checked { background: #3a9d5d; }
+.bs-me-show[aria-checked="true"] i::after, .bs-me .bs-wel-tick input:checked::after { transform: translateX(18px); }
+.bs-me .bs-priv { gap: 0; } .bs-me .bs-priv .bs-priv-note { margin: -4px 56px 0 0; font-size: 0.76rem; line-height: 1.35; color: rgba(255, 255, 255, 0.72); }
+@media (prefers-reduced-motion: reduce) { .bs-me-show i, .bs-me-show i::after, .bs-me .bs-wel-tick input, .bs-me .bs-wel-tick input::after { transition: none; } }
+/* New to check: each is a jump to where to see it, two lines of what it is, and a chevron for the rest */
+.bs-me-newi { display: flex; border-radius: 10px; background: rgba(255, 255, 255, 0.09); }
+.bs-me-new > .bs-me-newi { margin-bottom: 6px; }
+.bs-me-newi > button { border: 0; border-radius: 10px; background: none; color: #fff; cursor: pointer; } .bs-me-newi > button:hover { background: rgba(255, 255, 255, 0.08); }
+.bs-me-newi > .bs-me-to { flex: 1; min-width: 0; padding: 9px 12px 10px; text-align: left; font: 650 0.82rem/1.25 var(--ui); }
+.bs-me-newi > .bs-me-to:not(:last-child) { padding-right: 4px; }
+.bs-me-newi small { display: block; margin-top: 3px; font: 500 0.76rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.72); }
+.bs-me-newi:has(.bs-me-all[aria-expanded="false"]) small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bs-me-newi time { float: right; margin-left: 10px; font: 600 0.76rem/1.35 var(--ui); color: #ffd36b; }
+.bs-me-newi > .bs-me-all { flex: none; display: grid; place-items: center; width: 40px; padding: 0; } .bs-me-newi > .bs-me-all::after { margin: 0; }
 /* Make it an app: the steps, with the browser's own buttons drawn small beside their names. Turn your phone upright shows only on its side, and Leave full screen only in it */
-.bs-me-mkapp { gap: 10px; } .bs-me-mkapp ol { gap: 9px; font-size: 0.84rem; line-height: 1.45; } .bs-me-mkapp b { color: #fff; font-weight: 750; } .bs-me .bs-me-mkapp p { font-size: 0.78rem; line-height: 1.4; } .bs-me .bs-me-mkapp .bs-me-for { font-size: 0.8rem; }
+.bs-me-mkapp { gap: 10px; } .bs-me-mkapp ol { gap: 9px; font-size: 0.84rem; line-height: 1.45; } .bs-me-mkapp b { color: #fff; font-weight: 750; } .bs-me .bs-me-mkapp p { line-height: 1.4; }
 .bs-me-pic { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -3px 1px; vertical-align: middle; border-radius: 6px; background: rgba(255, 255, 255, 0.16); color: #fff; } .bs-me-pic svg { width: 15px; height: 15px; }
 @media (orientation: portrait) { .bs-me-up { display: none; } }
-.bs-me .bs-me-unfull { display: none; } :root:fullscreen .bs-me .bs-me-unfull { display: block; }
-.bs-me-mem { margin: 0; font: 600 0.78rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.8); }
+.bs-me .bs-me-unfull { display: none; } :root:fullscreen .bs-me .bs-me-unfull { display: flex; }
 /* Settings, Usage (Ash only): who visited and for how long */
 .bs-me-usebox { display: grid; gap: 6px; }
 .bs-me-uselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .bs-me-uselist li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font: 500 0.78rem/1.3 var(--ui); color: rgba(255, 255, 255, 0.85); }
 .bs-me-uselist b { display: block; font-weight: 700; color: #fff; }
-.bs-me-new summary { min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.84rem/1.2 var(--ui); cursor: pointer; }
-.bs-me-new summary small { margin-left: auto; font-weight: 600; opacity: 0.8; }
-.bs-me-new[open] summary { margin-bottom: 6px; }
-.bs-me-newi { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 650 0.8rem/1.25 var(--ui); cursor: pointer; }
-.bs-me-newi small { display: block; margin-top: 2px; font-weight: 500; opacity: 0.72; }
-.bs-me-newi time { float: right; margin-left: 10px; font-weight: 600; color: #ffc93c; }
-.bs-me-lbl { font: 650 0.74rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.7); }
-.bs-name-tip { font-size: 1em; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
-.bs-me input { width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
-.bs-me-tops { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-.bs-me-tops button { aspect-ratio: 1; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
-.bs-me-tops button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
-.bs-me-role { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
-.bs-me-role.bs-me-3 { grid-template-columns: repeat(3, 1fr); }  /* (the controls style on a computer: WASD, Simple and Google Earth) */
-.bs-me-role button { min-height: 38px; padding: 4px 6px; border: 0; border-radius: 9px; background: none; color: inherit; font: 650 0.78rem/1.15 var(--ui); cursor: pointer; }
-.bs-me-role button[aria-pressed="true"] { background: #fff; color: #1b1830; }
-.bs-me-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.84rem var(--ui); text-align: left; cursor: pointer; }
-.bs-me-life { display: grid; gap: 8px; }
-.bs-me-show i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.22); transition: background 0.15s; }
-.bs-me-show i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
-.bs-me-show[aria-checked="true"] i { background: #3a9d5d; }
-.bs-me-show[aria-checked="true"] i::after { transform: translateX(18px); }
-@media (prefers-reduced-motion: reduce) { .bs-me-show i, .bs-me-show i::after { transition: none; } }
-.bs-me-num { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 650 0.8rem/1.2 var(--ui); }
-.bs-me-num small { display: block; margin-top: 2px; font-weight: 500; font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); }
-.bs-me-show small { display: block; margin-top: 2px; font-weight: 500; font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); }
-.bs-me .bs-me-num input { flex: none; width: 5.2em; height: 36px; padding: 0 8px; text-align: right; }
-.bs-me-key { display: flex; gap: 6px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; padding: 0 14px; }
-.bs-me-towns a { color: #ffd36b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-/* the button to the town picker, with its little picture (Ash, 10 December 2026: "polish the buttons inside other towns with little icons for the towns") */
-.bs-me > * { min-width: 0; }
-.bs-me-towns a.bs-me-tb { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 700 0.86rem/1.2 var(--ui); text-decoration: none; }
-.bs-me-towns a.bs-me-tb:hover, .bs-me-towns a.bs-me-tb:focus-visible { background: rgba(255, 255, 255, 0.18); }
-.bs-me-towns a.bs-me-tb small { display: block; font: 500 0.7rem/1.3 var(--ui); opacity: 0.72; }
-.bs-me-towns .bs-me-ti { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; }
-.bs-me-towns .bs-me-ti svg { width: 20px; height: 20px; }
-.bs-me .bs-me-for { margin: 2px 0 0; font: 700 0.76rem var(--ui); color: #ffd166; }
-.bs-me .bs-me-ver { font: 600 0.7rem var(--ui); color: #8fb4ff; text-align: right; }
-.bs-me-h { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-weight: 650; }
-.bs-me-exit { width: 100%; min-height: 42px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 12px; background: none; color: #fff; font: 700 0.86rem var(--ui); cursor: pointer; }
-.bs-me-exit:hover { background: rgba(255, 255, 255, 0.1); }
-.bs-me p { margin: 0; color: rgba(255, 255, 255, 0.68); font-size: 0.72rem; }
-.bs-me :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
+#weather .bs-me :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }  /* (#weather: or the whole sheet's lilac one wins) */
+#weather .bs-me summary:focus-visible, #weather .bs-me-newi > button:focus-visible { outline-offset: -2px; }
 /* things to do to other players: the emotes, under Chat's box */
 .bs-emotes { pointer-events: auto; position: absolute; z-index: 5; left: 50%; top: calc(122px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(440px, calc(100% - 32px)); box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
 .bs-emotes.alone { top: calc(62px + env(safe-area-inset-top)); }  /* (the iPhone app: no box to type in) */
@@ -3186,10 +3210,6 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
 #townPick a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
 #townPick img { width: 64px; height: 64px; border-radius: 14px; flex: none; }
 #townPick b { display: block; font-size: 20px; } #townPick small { display: block; color: #b9cad6; font-size: 14px; margin-top: 2px; }
-.bs-me-priv { margin: 10px 0 4px; font-size: 13px; line-height: 1.45; opacity: .9; }
-.bs-me-priv summary { cursor: pointer; font-weight: 600; }
-.bs-me-priv p { margin: 6px 0 0; }
-.bs-me-priv a { color: #8fb4ff; text-decoration: underline; text-underline-offset: 2px; }
 /* Opened from a Facebook or Instagram post (Ash, 28 November 2026: "When I share on Facebook it does this. How can I stop it": a thumb
    on the Move stick, near the left edge, set off Facebook's swipe that closes its own browser, and the game slid off the screen).
    The Move stick sits further in there, and a bar offers to open the game in the phone's own browser, where nothing swipes it away */
@@ -14105,7 +14125,7 @@ const handle = async (m, post) => {
     //   model built beside the first waits for the next visit only in Logan on a phone, where two at once closed it; elsewhere it happens
     //   there and then, up or down. It never starts, or swaps in, while a stick or key is held. A town that closed by itself (the crash
     //   note) keeps its graphics as they were.
-    // Fixed (Settings > Time and graphics > Graphics) holds the level and the sharpness still. What Auto settled on is remembered per device
+    // Fixed (Settings > Graphics and sound) holds the level and the sharpness still. What Auto settled on is remembered per device
     // (aq), so the next visit opens straight on it.
     // (This replaces Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
@@ -27710,13 +27730,13 @@ const handle = async (m, post) => {
     ["Escape Artist: who's been asked", "The card that starts a game lists everyone else in town: asked and no answer yet, said no, has games switched off, or flying and driving and so asked once they let go. If somebody's hands are full, a line at the top tells them a game's waiting. During a game, whoever started it hears if someone says no", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: planes in the last minute", "The escape artist's plane is 15% slower than the police's, and slower still the longer they stay free, but never under half. Their roll is called Dodge now, and in the last minute it's back in 10 seconds, not 20. The helicopter you get for catching someone had no Boost button. It does now, and Shift: Boost is in the list of keys", -221.2, -649.4, -0.13, -0.05],
     ["Somebody else's van stays white", "Linda's wildlife van went black for everybody watching when whoever was driving it pressed Lights (1). Drive it with a friend looking on: it stays white with its logo, and its lights flash", -337.64, 124.08, -1.674, -.08],
-    ["Ian has the hi-vis vest", "It was on one of the volunteers at the barbecue. Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade): he's walking round the stalls in it, name badge and all", -9.3, -184.9, -0.07, -0.05],
+    ["Ian has the hi-vis vest", "It was on one of the volunteers at the barbecue. Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival): he's walking round the stalls in it, name badge and all", -9.3, -184.9, -0.07, -0.05],
     ["The view doesn't jump with the mouse", "On a computer, the view could swing right round by itself while you looked about, worst after walking with W, A, S, D or closing a card. It asked Windows for the mouse in the way that does that. It always asks the steady way now, and in a browser that can't, a jump out of nowhere isn't counted", -164.1, -357.8, -0.127, -0.05],
     ["Click a person and you just walk", "Clicking on somebody used to bring up Join them, or Come to me. Now that's only for their name, or their arrow at the edge of the screen", -164.1, -357.8, -0.127, -0.05],
     ["Linda stands up straight", "She walked with her knees bent and her head low, like a hunchback, with the crate in her hand. She takes shorter steps now, holds her head about 8 cm higher as she walks, and bends her knees to pick the crate up.", -344.2, 107.2, -2.455, -.05],
     ["Nobody's stuck in the footpath", "If your computer asks for less motion (on Windows, Animation effects switched off), the town used to take that as stop everybody: they stood frozen where they were first put, up to 36 cm down in the footpath, and two were inside parked cars. The man at this window was one. They all walk now, whatever it's set to, and the water, boats and gulls move too", -36.7, -459.1, 0.67, -0.1],
     ["Fewer people around town", "About 30% fewer, all over: on the footpaths, in the parks and on the beach. This is the main street", -164.1, -357.8, -0.127, -0.05],
-    ["Market day's stalls are back as they were", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). The fruit, coffee and bread stalls drawn from photos are gone, and the four that were on those sites before are back. The Lions' stall, its volunteers and Ian are as they were", -4.2, -185.2, -0.073, 0.02],
+    ["Market day's stalls are back as they were", "Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival). The fruit, coffee and bread stalls drawn from photos are gone, and the four that were on those sites before are back. The Lions' stall, its volunteers and Ian are as they were", -4.2, -185.2, -0.073, 0.02],
     ["Williams Street's front doors", "Press this one to claim the townhouse, from 2 m or closer. Most of the new front doors along here did nothing before. The gaps between The Reefs' garages, where you could see through to the grass, are closed up too", 6.815, -508.115, -0.035, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, 30% faster than the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: ten minutes", "Games go for ten minutes now, not five. Points count double from 7 to 9 minutes in, with a call on the radio, and everyone's still put in a plane with a minute to go. Nobody can fly higher than 200 m, bots are 5% slower, and whoever's in front goes a little slower, the further in front the more. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
@@ -27726,7 +27746,7 @@ const handle = async (m, post) => {
     ["Bins, tables and poles don't stop you", "Walk or drive straight through this picnic table, and the bins by it. Every small thing is the same now: bins, tables, seats, bollards, pots, signs and poles. The trees and bushes behind still stop you, and so do fences, walls and other cars", 57, -189.2, -2.214, -0.12],
     ["Claim a house by pressing its front door", "Ash's idea. Walk up to a house and press its front door from 2 m or closer: the card to claim it comes up, the one that's in Layers too, and your sign goes in beside the door. Press the door again later for your own card, or for whoever's claimed it. The houses built from photos often have no door drawn, so any wall of those does it", 42.4, -775.8, -1.616, -0.05],
     ["Alex Scott's roof sign stands on its verandah again", "The new shops had left the agency's verandah out, so its signs and red posts were hanging in the air. Its roof is back, iron like the shops beside it, from the pie shop's to Benny's and over the arcade's way in, with a lining over your head and the red boards closed at the ends. The sign's legs stand on it, each on a plate, and run up the back of the boards. The post by Benny's is a guess. On Ultra, the old verandahs' bare frames are gone from both sides of the street too: they hung in the air in front of the new shops", -179.35, -348.21, -2.5, 0.16],
-    ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
+    ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival). He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
     ["The V/Line bus, at the coach stop", "The bus is a V/Line coach now: white with purple ends, INVERLOCH in lights over the windscreen and the name in plain letters. It's parked at the stop on The Esplanade by the Environment Centre, its door where you'd wait. Get in and it drives as it did, and everyone else sees the same coach. The stop's yellow lines are on the road from end to end as well: their middles were under it", -20.91, -281.01, -2.878, -0.04],
     ["Claim this as my house", "Stand out the front of a house, open Layers and press Claim this as my house. Type a first name, and a little sign goes in there that everyone sees: \"Sam's house\". The same card has Why doesn't my house look like the real one?, and a way to ask for it to be updated, which writes you an email to send to Ash. Tap a sign to take the name off", -14, -531, 4.55, -0.05],
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -247.5, -437.2, 1.712, -0.06],
@@ -27856,7 +27876,7 @@ const handle = async (m, post) => {
     ["The reserve's brick toilets, from Rod's photos", "Behind the footy club rooms, where there was a plain box with an orange roof. Red-brown brick with a flat green roof, GENTS at one end and LADIES at the other behind black mesh gates, the drinking tap in its niche, and concrete paths from the gravel. The gates are shut in Rod's photos, so they're shut here", -331.5, -495, 2.732, 0.02],
     ["The hedge along Bolding Place", "Tea-tree and wattle all the way from the Men's Shed's yard past the toilets, with bigger trees at the far end. This was open lawn from the lane to the club rooms. The blue-green cabinet by it is the reserve's switchboard", -352.5, -486.5, -2.695, 0.08],
     ["The pole in the road at Mitre 10 is gone", "It was a bare one, just outside the kerb where you turn into Cashin Street. The power pole on the grass is still there.", -1124, -1000, -1.973, 0.12],
-    ["The carnival's off until you press its button", "Just inside the gate on Reilly Street, on your right: a stand like Market day's, in red and cream. Press the yellow button and the rides go up. Press it again and they're packed away. It's in Settings too, under Time and graphics. It stays how you leave it for everyone, as Market day does, and anyone else's press only changes their own screen", -154.3, -515.3, 1.21, -0.02],
+    ["The carnival's off until you press its button", "Just inside the gate on Reilly Street, on your right: a stand like Market day's, in red and cream. Press the yellow button and the rides go up. Press it again and they're packed away. It's in Settings too, under Market day and carnival. It stays how you leave it for everyone, as Market day does, and anyone else's press only changes their own screen", -154.3, -515.3, 1.21, -0.02],
     ["Inverloch Men's Shed, from Rod's photos", "There was only grass here. Now it's the long green shed, cut into the hill: the roller door, the dark windows, the Merv Riley Shed's door under its clear awning, solar panels on the roof, and a garden with stakes and big round bushes. A wall of old sleepers holds the lawn up beside the driveway", -381, -512, -2.921, -0.03],
     ["The Men's Shed's garage and the gravel car park", "Two dark roller doors back under a brown roof, with a lean-to down the side, and concrete out the front with two disabled bays. The gravel goes all the way out to Sandy Mount Avenue, where there was a thin tan track, and across to the footy club rooms", -359.5, -510, 2.684, 0.02],
     ["The Men's Shed's banner and covered walkway", "From the new footpath on Sandy Mount Avenue, by its seat. To walk through, go round to the lawn and down the three steps, past the benches and the tables", -408, -489.9, -1.259, 0.05],
@@ -27878,7 +27898,7 @@ const handle = async (m, post) => {
     ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
     ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -191.5, -352.5, -0.82, 0],
-    ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
+    ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
     ["The Lions' volunteers", "Eight of them, in the club's blue shirts, once the Market Day button's been pressed. Two are cooking, and one out the front waves when you walk up. They're nobody in particular: no names, and no real faces", -13.2, -187.8, -0.45, 0],
     ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
     ["The sandy track through the bush to the beach", "From the shelter, under the branches and out by the sand. The bush stopped 15 metres short of here before, and now it comes right up to the shelter. Where the track goes once it's in the trees is a guess", -102.6, -138, -2.47, 0],
@@ -27909,7 +27929,7 @@ const handle = async (m, post) => {
     ["The Ripple's corner, from Rod's photos", "The ketch is her real shape and size now: 17 metres along the rail, down in her bed of wood chips, with her planks, hatches, tiller, booms and rigging. Go in between the two white posts at the left-hand end and up the ramps to the deck beside her. The Rocket Shed, the Work Shed with the ship's wheel on it, the yacht club's old building, the history boards, the tussocks and the bush behind are all from his photos too", 118.5, -206.8, 3.102, 0.05],
     ["The Glade's bush and the tracks through it, from Rod's photos", "The lawn used to run all the way down to the sand. The bush is there now, up to eight metres high, with the two tracks through it to the beach: one starts here, beside the Soundshell, and the other's a tunnel of tea-tree by the big old tree at the lawn's west end. A sandy path along the top of the beach joins them, with a two-rail fence and a small timber lookout. The kangaroo has moved up on to the lawn", 29.4, -176.9, -2.373, 0.03],
     ["The Family Carnival, from Rod's photos", "Press the yellow button at the gate on Reilly Street, and it goes up on the Recreation Reserve with the rides going round: the big wheel, the teacups, Crazy Wave, The Kraken, the Sizzler, Go Gator and the dodgems, with the stalls and vans along the oval side. Then walk on in. They're to look at, not to ride", -154.3, -515.3, 1.21, -0.02],
-    ["Inverloch opens lighter on an iPhone", "Safari closes a page that takes too much memory. On an iPhone the signs are painted a little smaller now, and smaller again on an older one with less memory. Each one's picture is let go of once it's been sent to be drawn. Read the Lions Club noticeboard here: it should be as clear as ever. If you've fixed the graphics higher than Auto would go, Settings says so, under Time and graphics", -156.3, -370.1, -1.708, 0],
+    ["Inverloch opens lighter on an iPhone", "Safari closes a page that takes too much memory. On an iPhone the signs are painted a little smaller now, and smaller again on an older one with less memory. Each one's picture is let go of once it's been sent to be drawn. Read the Lions Club noticeboard here: it should be as clear as ever. If you've fixed the graphics higher than Auto would go, Settings says so, under Graphics and sound", -156.3, -370.1, -1.708, 0],
     ["Dirty Three Wines, from Rod's photos", "The winery in Cashin Street was a plain white shed. Now it has its black front and signs, the terrace with its sails and barrel tables, the garden behind the wire fence, and the yard with its barrels, crates and tubs. The gates are open, so walk in", -1142.85, -752.33, -2.381, 0],
     ["L.A. Auto's painted doors, from Rod's photos", "The workshop's doors have their outback painting now: a cream ute, a red sedan and a white beetle on red earth. To the right are the wire gate, the lane behind it, and Topwater Marine with its sign on the wall", -1130.4, -606.2, 0.07, 0.02],
     ["Inverloch Healthcare and its neighbours, from Rod's photos", "Reilly Street had four made-up buildings here. Now there's the tan brick healthcare house with its green roof, ramp and sign, the fenced empty block beside FoodWorks, the gravel car park with the rusty gates, and the brick units past it", -138.2, -509.1, -0.809, 0],
@@ -28007,7 +28027,7 @@ const handle = async (m, post) => {
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
     ["The RSL's flag and front walls", "From the street: the flag on its pole over the lawn, planters of marigolds, and dark panels between cream posts", -340.88, -466.96, 3.115, 0.06],
-    ["Opens with less memory", "For your iPhone, which has been closing Inverloch before it's up. In Settings, Time and graphics, pick Ultra standard, close the page and open Inverloch three or four times: it should get all the way in each time. Then walk with both thumbs for a minute. If a stick drops, say so: this comes out first", -60, -330, 1.571, -.04],
+    ["Opens with less memory", "For your iPhone, which has been closing Inverloch before it's up. In Settings, Graphics and sound, pick Ultra standard, close the page and open Inverloch three or four times: it should get all the way in each time. Then walk with both thumbs for a minute. If a stick drops, say so: this comes out first", -60, -330, 1.571, -.04],
     ["The RSL's car park", "It was a square of asphalt with kerbs all round. Now it has the way in and the way out with a garden between, angled bays by the hall, the shed, the lawn at the back and the big pine", -313.71, -455.07, 2.481, 0],
     ["Read about the Ripple, and six more landmarks", "A yellow Tap to read sign hangs by each one from 25 m off. Within 5 m, tap it, or the thing itself, for its real story and where that's from. Also the Rocket Shed, the war memorial, the Heritage Walk behind the Hub, Eagles Nest, the dinosaur dig and the wreck of the Amazon", 112, -193.5, -2.45, -.05],
     ["Want to join the yacht club?", "A sign on the drive in. Walk up and tap it for the club's own website", 119, -153.5, 0.785, -.05],
@@ -28035,7 +28055,7 @@ const handle = async (m, post) => {
     ["Andy tells you about his real workshop", "Out the front of L.A. Auto Service, 66 Dixon Street. He says who he is, with the workshop's number, then offers to upgrade your car", -1131.5, -599.4, 0.122, -0.03],
     ["The postie's letter card fits", "By the Post Office's door: the whole letter shows, with Send it under it. The × closes it", -1151, -607.5, 0.052, -0.08],
     ["No more Save antialiased photo button", "It's gone from Settings, under Ultra effects. Coastal mist is still there. You only see that part on Ultra", -1151, -607.5, 0.052, -0.08],
-    ["Quiet sounds round town", "Stand by the netball: hands on the ball, the bounce and the umpire's whistle. The footy, the skate park, the scouts' fire, the bowls, the yacht club and a few big trees have their own, only when you're near. Settings, Time and graphics, Town sounds turns them off", -202.77, -479.07, -1.229, -.06],
+    ["Quiet sounds round town", "Stand by the netball: hands on the ball, the bounce and the umpire's whistle. The footy, the skate park, the scouts' fire, the bowls, the yacht club and a few big trees have their own, only when you're near. Settings, Graphics and sound, Town sounds turns them off", -202.77, -479.07, -1.229, -.06],
     ["The example house isn't the real inside now", "1 Albatross Drive, inside: the rooms are moved round and it's a made-up house by the sea, with a sign on the wall that says so, for privacy. A living room with a stone fireplace, a study at the front, a surf room, and the main bedroom out by the patio", -2070.1, -528.3, 1.815, -0.03],
     ["Its living room", "Inside the same house: the fireplace, the wall of books behind you, and the island kitchen to the right", -2076.5, -529.2, 1.936, -0.05],
     ["For sale signs: see an example, or ask for high res", "Tap the sign, close by. Two new buttons: one takes you to the example house, the other asks for that house in high res. It asks if you're the owner or a licensed agent, then writes an email to you in their email app", 150.2, -583.7, 3.017, -0.04],
@@ -28280,7 +28300,7 @@ const handle = async (m, post) => {
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", -159.3, -346.5, 3.02, .05],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", -1890, -76.4, -1.7, -.12],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
-    ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
+    ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Graphics and sound, has a switch for it", -2424, 1128, 3.05, -.04],
     ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
     ["Less lag in the main street", "The phone draws about half as many pieces each frame here: 550 looking this way along A'Beckett Street, where it was 1,180. Nothing should look different. If anything's missing or flickers, say where. Inverloch opens quicker too", -70, -340, 1.45, -.06],
     ["Road lines: Nautilus Road at Bayview Avenue", "A give way line each side with unbroken centre line up to it, as in a photo from the air. 137 back street junctions had none. Which of them have one in real life is by rule, not surveyed", 645.5, -507, .27, -.15],
@@ -28445,7 +28465,7 @@ const handle = async (m, post) => {
     ["SES call-outs in Rescue 31", "Each minute in Rescue 31 (boat or truck) there's a one in five chance of a call-out: a swimmer, kayak, broken-down boat or kitesurfer on the water, back to the boat ramp after; a tree down, a roof off, sandbags or a car off the road on land, under Code 1. Against the clock: follow the orange beam, then stop beside it to do the job", 329.35, -144.08, -2.697, -0.08],
     ["The possum, on Norman Road", "Be the possum (it climbs the trees and the houses here). Run through the gold ring beside it for the golden possum mission: six rings over the roofs in a minute. Grip a car, then get in it: the possum gives you a big exhaust, 21% more speed and the pink Boost; the golden possum turbo rockets, 42% and C and V (Up and Down) to fly the car", -1589.0, 380.0, 0.785, -0.12],
     ["The pigeon at The Glade", "Be the pigeon, on the grass by the soundshell, and fly over Inverloch", 24.4, -208.7, 2.415, -0.25],
-    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
+    ["Graphics on Auto", "Settings > Graphics and sound: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -150.0, -470.0, 3.0, -0.1],
     ["Footpaths along A'Beckett Street", "A'Beckett and Reilly Streets have a footpath each side, their whole length, matching the town centre's: they used to stop dead at its edges against grass (west of Alma Street here)", -328.4, -369.8, -1.701, -0.12],
     ["Footpaths along Reilly Street", "Reilly Street's footpaths carry on from the town centre to Bayview Avenue", -150.0, -470.0, 3.0, -0.1],
@@ -28593,8 +28613,8 @@ const handle = async (m, post) => {
     ["No Drive me in Sky view", "The Drive me switch is gone from Sky view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Sky view: Google Maps controls", "On a computer, Sky view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Sky view", 390.5, 44.5, -2.486, -0.12],
     ["Sky view, then On foot, drops you where you're looking", "Go up to Sky view, move the map somewhere else, then press On foot: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 390.5, 44.5, -2.486, -0.12],
-    ["Check smoothness on a phone", "With Detail on Auto, close Settings and drive for 30 seconds. Stop and open Settings > Time and graphics to see recent movement, average fps and the longest gap between frames.", 6178.9, 10932.2, 2.880, 0.0],
-    ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
+    ["Check smoothness on a phone", "With Detail on Auto, close Settings and drive for 30 seconds. Stop and open Settings > Graphics to see recent movement, average fps and the longest gap between frames.", 6178.9, 10932.2, 2.880, 0.0],
+    ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", 5816.9, -13318.1, 1.951, -0.5],
     ["Construction worker and SES in first person", "As a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 6178.9, 10932.2, 2.880, 0.0],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Sky view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 6178.9, 10932.2, 2.880, 0.0],
@@ -28610,7 +28630,7 @@ const handle = async (m, post) => {
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of someone else on foot", 5851.4, -13206.3, -0.829, 0.02],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", 5851.4, -13206.3, -0.829, 0.02],
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
-    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
+    ["Graphics on Auto", "Settings > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
     ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
     ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
@@ -28727,7 +28747,7 @@ const handle = async (m, post) => {
     ["Moorooka opens sooner", "The loading screen used to stay up 5 to 15 seconds after the town was ready. Now it's 1.5 to 8, the same as Inverloch. Close Moorooka and open it again to see. If the first few seconds feel jerky, or the Move stick lets go, say so and this is the first thing to put back", 176.5, -168, 3.12, 0.05],
     ["No give way lines in the middle of a bend", "Where a street changed its name round a bend, both sides had a give way line painted across, though it's one road. All 25 are gone. This one is Lyon Street turning into Luxworth Street, behind the shops", -215.5, -291.5, -2.467, -0.22],
     ["Name tags are never cut in half", "A place's name used to be sliced through when it got near the buttons along the top, or the sticks on a phone, and half of it hung in the sky. Now it goes away whole, and comes back whole. Look slowly up and down here and watch the Moorooka Mosque tag over the road", 176.5, -168, 3.12, 0.05],
-    ["Moorooka has sounds", "Quiet ones, only when you're near. Here at Rocklea Station it's the trains: the rumble, the wheels over the joints and the doors. Rattle guns in the workshops, the button at a crossing, cups at the caf\u00e9s, a digger at the station works, lorikeets, magpies and crows, cicadas in Toohey Forest, and a curlew at night. Settings, Time and graphics, Town sounds turns them off", -1190.2, 1105, -2.13, 0],
+    ["Moorooka has sounds", "Quiet ones, only when you're near. Here at Rocklea Station it's the trains: the rumble, the wheels over the joints and the doors. Rattle guns in the workshops, the button at a crossing, cups at the caf\u00e9s, a digger at the station works, lorikeets, magpies and crows, cicadas in Toohey Forest, and a curlew at night. Settings, Graphics and sound, Town sounds turns them off", -1190.2, 1105, -2.13, 0],
     ["Be the bin chicken", "A white ibis by the bins at Luxworth Place. Walk up and press Be the ibis. Push the stick to walk or run, hold Flap to take off, let go to glide, and there's a Honk button. It's in Go to", -187.4, -290.4, -2.356, -0.3],
     ["Be the brush turkey", "By its mound in the community garden at Koala Park. It runs, it can flap up to a roof, and hold Dig and it rakes the dirt out behind it. It's in Go to", 244.4, -452.7, -0.748, -0.3],
     ["A koala up a gum", "In Toohey Forest, by the picnic ground: look up the trunk. This one's always there, and two more are up gums somewhere else each day, sometimes by Koala Road", 1479.4, 186.6, 2.96, 0.25],
@@ -28964,7 +28984,7 @@ const handle = async (m, post) => {
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
     ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 21% more speed and the pink Boost. The golden possum: turbo rockets, 42% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
     ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
-    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
+    ["Graphics on Auto", "Settings > Graphics and sound: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -142.6, 114.7, 1.398, -0.12],
     ["Yards that were asphalt", "65 yards, gardens and the rings the first ground plan painted round houses, halls and unit blocks are grass now, as the aerial photo has them; real drives, car parks and works yards stay paved", -1021.6, -1335.4, 0.612, -0.12],
     ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
@@ -66345,9 +66365,10 @@ float anNoise(vec2 p) {
     const tell = id => { try { sendName?.([window.EXPLORE_APP ? "" : playerName(), myColour()], id); } catch {} };  // (the iPhone app never sends your name)
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const meClose = () => { meBox.hidden = true; meBtn.setAttribute("aria-expanded", "false"); };
+    const noted = (name, what) => { const t = el("span", "", name); if (what) t.append(el("small", "", what)); return t; };  // (a switch's or a button's name, with what it does small under it)
     const graphicsSection = () => {
       const section = el("div", "bs-me-sec bs-me-graphics");
-      const restart = el("button", "bs-me-go", "Restart Inverloch with this preset");
+      const restart = el("button", "bs-me-go bs-me-main", "Restart Inverloch with this preset");
       restart.type = "button";
       const selected = T.pair.presets.includes(invGraphics.preset) ? invGraphics.preset : "auto";
       restart.hidden = selected === T.pair.initialPreset;
@@ -66365,11 +66386,11 @@ float anNoise(vec2 p) {
         });
         row.append(select); return row;
       };
-      section.append(el("span", "bs-me-lbl", "Graphics"),
+      section.append(
         choice("Detail preset", T.pair.presets.map(p => [p, T.pair.PRESET_NAMES[p]]), selected, value => {
           invGraphics.preset = value;
           restart.hidden = value === T.pair.initialPreset;
-        }), graphicsNowLine());
+        }), graphicsNowLine(), el("p", "", "A new preset takes effect when you reopen Inverloch."), restart);
       if (T.pair.cur.setFrameTarget) section.append(
         choice("Frame-rate target", [["30", "30 fps"], ["60", "60 fps"]], invGraphics.frameTarget, value => {
           invGraphics.frameTarget = Number(value); T.pair.setFrameTarget(invGraphics.frameTarget);
@@ -66387,7 +66408,6 @@ float anNoise(vec2 p) {
           }), fallback);
         showFallback();
       }
-      section.append(el("p", "", "A new detail preset takes effect when you reopen Inverloch."), restart);
       return section;
     };
     // what the graphics are on now, kept up to date while Settings is open (Ash, 12 December 2026: "I should be able to see in settings what my
@@ -66401,7 +66421,7 @@ float anNoise(vec2 p) {
     // Logan opens (two Logans at once is too much for a phone), with a button to reopen it now
     const graphicsLive = () => {
       const P = T.pair, section = el("div", "bs-me-sec bs-me-graphics"), name = exploreName(place);
-      const go = el("button", "bs-me-go", `Reopen ${name} now`); go.type = "button";
+      const go = el("button", "bs-me-go bs-me-main", `Reopen ${name} now`); go.type = "button";
       go.onclick = () => { meClose(); townModelOff(); BS.townRestart = "preset"; setTimeout(() => townModelOpen(true, place), 60); };
       const row = el("label", "", "Detail"), select = el("select");
       for (const [v, n] of P.choices) select.add(new Option(n, v));
@@ -66414,7 +66434,7 @@ float anNoise(vec2 p) {
         if (r === false) toast("Couldn't change the graphics just now. Try again in a moment.", 3000, true);
         now.textContent = P.graphicsNow(); go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality)); };
       row.append(select);
-      section.append(el("span", "bs-me-lbl", "Graphics"), row, now,
+      section.append(row, now,
         el("p", "", "Auto moves the detail and sharpness up and down to keep it smooth on this device. Pick Low, Medium or High to hold it there." + (P.choices.some(c => c[0] === "high-standard") ? " High standard is High with lighter shadows, which take less memory." : "")), go);
       go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality));
       return section;
@@ -66429,7 +66449,7 @@ float anNoise(vec2 p) {
       // (before the Glade's in, it says what Ash left it at for everyone: invMarketDay)
       const day = T.marketDay, isOn = () => !!(market() ? market().enabled : day?.on);
       const sync = () => { toggle.setAttribute("aria-checked", String(isOn())); section.style.display = day?.kept ? "none" : ""; };  // (always up: there's nothing to switch)
-      toggle.append(el("span", "", "Market day"), el("i"));
+      { const lab = el("span", "", "Market day"); lab.append(el("small", "", "The Lions' stalls at The Glade")); toggle.append(lab, el("i")); }
       if (!market()) day?.refresh().then(sync);
       toggle.onclick = async () => {
         const enabled = !isOn();
@@ -66441,16 +66461,16 @@ float anNoise(vec2 p) {
         sync();
       };
       sync();
-      section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Stalls on the Lions' own numbered sites, from their August 2026 map."));
+      section.append(toggle);
       return section;
     };
     // the Family Carnival, as its button has it (invCarnivalButton)
-    const carnivalSection = () => { if (T.carnivalDay?.kept) return null; const C = T.carnival, section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.append(el("span", "", "Carnival"), el("i"));
+    const carnivalSection = () => { if (T.carnivalDay?.kept) return null; const C = T.carnival, section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); { const lab = el("span", "", "Carnival"); lab.append(el("small", "", "The rides on the Recreation Reserve, off Reilly Street")); toggle.append(lab, el("i")); }
       const sync = () => toggle.setAttribute("aria-checked", String(C.enabled)); sync();
       toggle.onclick = () => { const on = !C.enabled; if (on && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to put the carnival up.", 3200, true);
         if (!C.setEnabled(on, F.pos)) return toast("Move clear of where the rides go and try again.", 3200, true);
         if (T.carnivalDay?.pressed(on)) toast(on ? "The carnival's up for everyone. It stays up until you turn it off." : "The carnival's packed away for everyone.", 3200, true); sync(); };
-      section.append(el("span", "bs-me-lbl", "The Recreation Reserve"), toggle, el("p", "", "The Family Carnival's rides and stalls, off Reilly Street. There's a yellow button for it at the gate.")); return section; };
+      section.append(toggle); return section; };
     // Games, on or off on this device, there and then (T.setGames). For everybody, so it's not folded away. (Logan's serious: nothing there says game)
     const gamesSection = () => { if (!T.setGames) return null; const section = el("div", "bs-me-sec"), sw = el("button", "bs-me-show"), lab = el("span", "", exSay("Show games", "Show extras")), sync = () => sw.setAttribute("aria-checked", String(!!T.gamesOn));
       sw.type = "button"; sw.setAttribute("role", "switch"); lab.append(el("small", "", `${place === "inv" ? "Escape Artist, the race" : "The race"}, the T-rex and the golden rides`)); sw.append(lab, el("i")); sync();
@@ -66459,22 +66479,25 @@ float anNoise(vec2 p) {
       section.append(sw); return section; };
     // what's always up, for everybody (invKept): Ash's, as his is the only name it's kept for
     const seasonSection = () => { const L = [["Market day", T.marketDay, "The stalls at The Glade", "The stalls are", true], ["Carnival", T.carnivalDay, "The rides on the reserve", "The carnival's", true], ["Christmas tree", T.xmasDay, "Out the front of The Hub", "The tree's"]].filter(q => q[1]); if (!L.length) return null;
-      const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Always up, for everyone"));
+      const section = el("div", "bs-me-sec");
       for (const [name, day, where, it, big] of L) { const sw = el("button", "bs-me-show"), lab = el("span", "", name), sync = () => sw.setAttribute("aria-checked", String(day.kept)); sw.type = "button"; sw.setAttribute("role", "switch"); lab.append(el("small", "", where)); sw.append(lab, el("i")); sync(); day.refresh().then(sync);
         sw.onclick = () => { const on = !day.kept; if (!day.keep(on)) return toast("Only Ash can change this.", 2600, true); sync(); toast(on ? `${it} up for everyone${big ? ", all the time, and the big button's gone" : ""}.` : `${it} packed away for everyone${big ? ", and the big button's back" : ""}.`, 3600, true); };
         section.append(sw); }
-      section.append(el("p", "", "On: it's there all the time, and its big on and off button goes. Off: it's packed away, and the button's back. The tree has no button: it goes up by itself on 1 December and comes down on 7 January, and this switch puts it up or packs it away any other time.")); return section; };
-    const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
-      for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, place === "moo" ? "Trains, workshops, crossings, cafés and the birds, quietly, when you're near them." : "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
-        toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle, el("p", "", text)); }
+      section.append(el("p", "", "On, it's there all the time and its big button goes. Off, it's packed away and the button's back. The tree has no button: it goes up by itself on 1 December and comes down on 7 January, and this switch does it any other time.")); return section; };
+    const soundSection = () => { const section = el("div", "bs-me-sec");
+      for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls, near the water"], ["Town sounds", T.heard, place === "moo" ? "Trains, workshops, crossings, cafés and the birds, quietly, when you're near them" : "The footy, the netball, the skate park and a few more, quietly, when you're near them"]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(noted(name, text), el("i"));
+        toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle); }
       return section; };
-    const meOpen = new Set(["you"]);
+    // each section has a small line icon (Ash, 6 December 2026: "add nice icons")
+    const GI = { games: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3.5 3.5 0 0 0 3.6 4M16 5.5h3.5a3.5 3.5 0 0 1-3.6 4M12 13v4M8 20.5h8M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>', spots: '<path d="M12 21.5s7-6.1 7-11.5a7 7 0 0 0-14 0c0 5.4 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>', new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>', events: '<path d="M5.5 4h13L21 10H3zM5 10v10h14V10M10 20v-5h4v5"/>', cam: '<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20A1.5 1.5 0 0 1 21.5 9v9.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13.2" r="3.6"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9M12 17v.01"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>', app: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5M10.5 18h3"/>' };
+    const pic = d => { const i = el("span", "bs-me-gi"); i.setAttribute("aria-hidden", "true"); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d || ""}</svg>`; return i; };
+    const meOpen = new Set(["you", "new", "ctl", "games"]);  // (open to start with)
     // Make it an app: the browser's own Install box, from Settings or the button top left. Chrome and Edge only hand it over (anInstall) while the town isn't an app, and again after you've said no
     const appHere = document.querySelector('meta[name="an-explore"]')?.content === place && !/\.github\.io$/.test(location.hostname);
     const appAsk = async () => { const ask = window.anInstall, full = !!document.fullscreenElement; window.anInstall = null; let took = false; if (!ask) return;
       try { if (full) await document.exitFullscreen().catch(() => {}); await ask.prompt(); took = (await ask.userChoice)?.outcome === "accepted"; } catch {}  // (its box comes up under the address bar)
       if (took) window.anInstalled = true; else if (full) BS.fly?.fullAgain?.(); if (!meBox.hidden) meDraw(); };
-    const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
+    const meDraw = () => { const wasAt = meBox.scrollTop; meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
       // your player: the name over you and the colour of your top
       const you = el("div", "bs-me-sec"), lab = nameLabel(el("label", "bs-me-lbl", "Name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
@@ -66483,7 +66506,7 @@ float anNoise(vec2 p) {
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
-      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row, privateTick(solo, on => { if (!P.setPrivate(on)) return false; toast(on ? "Private mode is on: other players can't see you." : "Private mode is off. Other players can see you now.", 3000, true); })[0]);
+      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row, privateTick(solo, on => { if (!P.setPrivate(on)) return false; toast(on ? "Private mode is on: other people can't see you." : "Private mode is off. Other people can see you now.", 3000, true); })[0]);
       if (place === "inv" && T.pair.lock === "ultra" && m.setCoastalMist) {
         const effects = el("div", "bs-me-sec"), mist = el("button", "bs-me-show");
         effects.append(el("span", "bs-me-lbl", "Ultra effects"));
@@ -66520,14 +66543,14 @@ float anNoise(vec2 p) {
           try { localStorage.setItem("an3d-inv-slow-look", slow.checked ? "1" : "0"); } catch {}
         };
         label.append(slow, "Turn more slowly on foot");
-        st.append(el("span", "bs-me-lbl", "Walking controls"), label);
+        st.append(label);
       }
       // your height (Ash, 29 November 2026: "Add a btn in settings where the person can choose their height from 1m - 2.4m. Default to 2.2")
       const ht = el("div", "bs-me-sec"), htIn = el("input"), htOut = el("output", "", townEyeHeight().toFixed(1) + " m"), htLbl = el("label", "bs-me-lbl", "Your height");
       htIn.type = "range"; htIn.min = "1"; htIn.max = "2.4"; htIn.step = "0.1"; htIn.value = String(townEyeHeight()); htIn.id = "bsMeHeight"; htLbl.htmlFor = "bsMeHeight"; htOut.htmlFor = "bsMeHeight";
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 1.9)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height-2", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
-      const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow);
-      const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
+      const htRow = el("div", "bs-me-time"); htRow.append(htLbl, htOut); ht.append(htRow, htIn);
+      const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", "Role");
       for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
@@ -66539,8 +66562,8 @@ float anNoise(vec2 p) {
       const asNote = townRole() === "worker" ? "Just you, for reviewing changes. You start in Sky view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? ""
         : isAsh() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model.";
-      as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl); if (asNote) as.append(el("p", "", asNote));
-      const t2 = el("button", "bs-me-show bs-me-tilt2"); t2.type = "button"; t2.setAttribute("role", "switch"); t2.setAttribute("aria-checked", String(bsTilt2())); t2.append(el("span", "", "Sky view: two fingers up or down tilt the view"), el("i"));
+      as.append(el("span", "bs-me-lbl", "Role"), rl); if (asNote) as.append(el("p", "", asNote));
+      const t2 = el("button", "bs-me-show bs-me-tilt2"); t2.type = "button"; t2.setAttribute("role", "switch"); t2.setAttribute("aria-checked", String(bsTilt2())); t2.append(noted("Two-finger tilt", "In Sky view, two fingers up or down tilt the view"), el("i"));
       t2.onclick = () => { try { localStorage.setItem("an3d-tilt2", bsTilt2() ? "0" : "1"); } catch {} meDraw(); meBox.querySelector(".bs-me-tilt2")?.focus(); };
       // the time of day (it was a button on the top bar)
       const tm = el("div", "bs-me-sec"), th = el("div", "bs-me-time"), tl = el("label", "bs-me-lbl", "Time of day"), tout = el("output", "", BS.exTimeSet ? $("bsFlyTimeOut")?.textContent || "" : "12:00 pm"), tr = el("input");
@@ -66569,14 +66592,13 @@ float anNoise(vec2 p) {
         else if (appHere && window.anInstall) { app.append(btn(`Install ${nm}`, appAsk)); after(); }
         else { if (!W.copy) unfull(); para("bs-me-for", W.who); steps(W.steps); if (W.copy) copy(); after(); } }
       // the controls tutorial, again
-      const cam = el("button", "bs-me-go", "\ud83d\udcf7 Camera mode (hides the buttons)"); cam.type = "button"; cam.onclick = () => { meClose(); exCam(true); };  // (a phone has no ? key)
-      const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
+      const act = (icon, name, what) => { const b = el("button", "bs-me-go bs-me-ic"); b.type = "button"; b.append(pic(GI[icon]), noted(name, what)); return b; };
+      const cam = act("cam", "Camera mode", "Hides the buttons"); cam.onclick = () => { meClose(); exCam(true); };  // (a phone has no ? key)
+      const tut = act("help", "Show the controls tutorial"), acts = el("div", "bs-me-rows"); acts.append(cam, tut); tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
       // the other towns: one button to the town picker on Ash's own site, which Rod keeps (Ash, 16 December 2026: "update the the switcher to
       // navigate to https://prime3d.au/"). It was a button for each town, swapped in place (15 November and 10 December 2026)
-      const towns = el("div", "bs-me-sec bs-me-towns"); /* (the group says "Other towns") */
-      { const a = el("a", "bs-me-tb"); a.href = "https://prime3d.au/"; const ic = el("span", "bs-me-ti"); ic.style.background = "#2f6fd1"; ic.setAttribute("aria-hidden", "true");
-        ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/></svg>`;
-        a.append(ic, el("span", "", "Choose a town")); towns.append(a); }
+      // (a row by itself now, with an arrow out, as it was the one thing in a section of its own)
+      const towns = el("a", "bs-me-grp bs-me-link bs-me-towns"); towns.href = "https://prime3d.au/"; towns.append(pic(GI.towns), el("span", "", "Other towns"), pic('<path d="M7 17 17 7M8.5 7H17v8.5"/>'));
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
@@ -66584,16 +66606,15 @@ float anNoise(vec2 p) {
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your player name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("div", "bs-me-sec bs-me-priv"); priv.innerHTML = `<span class="bs-me-lbl">Privacy</span><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends the name you typed, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
-      let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
+      let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.n = n;
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
         sug.append(b, el("p", "", n ? "Shows each one on the map where it is, then Approve puts it in everyone's app, or Deny drops it." : "None waiting from construction workers.")); }
       // Admin (Ash only; Ash, 23 November 2026: "Seperate the admin stuff out of jump and add to an admin spot in settings"): the golden
       // rides, then New to check folded up
       const adminSec = () => { const sec = el("div", "bs-me-sec bs-me-admin"), A = T.adminJumps(), btn = (q, cls) => { const b = el("button", cls, q.name); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); }; return b; };
-        sec.append(el("span", "bs-me-lbl", "Admin (just you)"));
         // how much memory the page is using (Ash, 23 November 2026: "Help me keep track of memory"): the JavaScript heap, where the browser
         // tells (Chrome and Edge; iPhone Safari doesn't), and the device's memory where it says. Graphics memory isn't reported by any browser
         { const pm = performance.memory, dm = navigator.deviceMemory, mb = n => Math.round(n / 1048576);
@@ -66612,12 +66633,15 @@ float anNoise(vec2 p) {
         // 2026, "check why these things haven't been going into" it)
         const clock = new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit" }), week = new Intl.DateTimeFormat("en-AU", { weekday: "long" }), date = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
         const day = at => { const ago = at ? Math.round((date(Date.now()) - date(at)) / 864e5) : 9; return ago < 1 ? "Today" : ago < 2 ? "Yesterday" : ago < 7 ? week.format(at) : "Before that"; };
-        const btn = q => { const b = el("button", "bs-me-newi"), on = day(q.at); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); };
+        // (two lines of what each is, and its chevron opens the rest: in full, the eight were three screens long on a phone, with Controls and all the other sections under them)
+        const btn = q => { const box = el("div", "bs-me-newi"), b = el("button", "bs-me-to"), on = day(q.at); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); };
           if (on === "Today" || on === "Yesterday") { const t = el("time", "", on === "Today" ? clock.format(q.at) : on); t.dateTime = new Date(q.at).toISOString(); b.append(t); }
-          b.append(q.name, el("small", "", q.what)); return b; };
+          b.append(q.name, el("small", "", q.what)); box.append(b);
+          if (q.what.length > 80) { const all = el("button", "bs-me-all"); all.type = "button"; all.setAttribute("aria-label", `Read all of ${q.name}`); all.setAttribute("aria-expanded", "false"); all.onclick = () => all.setAttribute("aria-expanded", String(all.getAttribute("aria-expanded") !== "true")); box.append(all); }
+          return box; };
         // Copy where I am (Ash, 21 December 2026: "would it save tokens if when i give you a screenshot I first press something that gives
         // data on location, model, etc"): the town, version, mode, place, height, heading and graphics, as text to paste with a screenshot
-        { const cp = el("button", "bs-me-go", "Copy where I am"); cp.type = "button"; cp.title = "Copies the town, version, place, height and which way you face, to paste with a screenshot";
+        { const cp = act("copy", "Copy where I am", "To paste with a screenshot"); cp.title = "Copies the town, version, place, height and which way you face, to paste with a screenshot";
           cp.onclick = () => { const F = BS.fly, P0 = F.pos, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
             const town = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "Explore", ver = document.querySelector('meta[name="an-commit"]')?.content || "?";
             const mode = T.car?.in ? "in a ride" : T.walk ? "On foot" : "Sky view", head = Math.round(((-F.yaw * 180 / Math.PI) % 360 + 360) % 360);
@@ -66628,7 +66652,7 @@ float anNoise(vec2 p) {
             const old = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0";
               document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); ok ? done() : toast(text, 9000, true); };
             meClose(); navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(done, old) : old(); };
-          sec.append(cp); }
+          sec.append(cp, el("p", "", `${touch ? "Tap" : "Click"} one to go and see it.`)); }
         for (const q of A.news.slice(0, 8)) sec.append(btn(q));
         const days = new Map(); for (const q of A.news.slice(8)) { const on = day(q.at); days.has(on) ? days.get(on).push(q) : days.set(on, [q]); }
         const seen = day(A.news[Math.min(8, A.news.length) - 1].at);
@@ -66636,7 +66660,7 @@ float anNoise(vec2 p) {
           d.ontoggle = () => { if (d.open && d.childElementCount < 2) d.append(...mine.map(btn)); }; sec.append(d); }
         return sec; };
       // Usage (Ash only; Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): read when Settings opens
-      const usageSec = () => { const sec = el("div", "bs-me-sec bs-me-usage"), body = el("div", "bs-me-usebox"); sec.append(el("span", "bs-me-lbl", "Usage (just you)"), body);
+      const usageSec = () => { const sec = el("div", "bs-me-sec bs-me-usage"), body = el("div", "bs-me-usebox"); sec.append(body);
         const load = usageAgain = () => { body.replaceChildren(el("p", "bs-me-mem", "Loading the visits…")); usageLoad().then(vs => {
           const day = new Date(); day.setHours(0, 0, 0, 0); const today = day.getTime() / 1000, week = Date.now() / 1000 - 7 * 86400, yday = today - 86400;
           const TOWN = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }, who = v => v.n || "Guest " + String(v.u || v.i).slice(0, 4), key = v => v.u || v.n || v.i;
@@ -66661,7 +66685,7 @@ float anNoise(vec2 p) {
             ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
             el("span", "bs-me-lbl", "Latest visits"),
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
-        }).catch(e => body.replaceChildren(el("p", "bs-me-mem", { none: "Save your map edits password below, under Password for removing posts and seeing visits, and they show here. They have people's names in them, so only you can see them.", wrong: "The password saved below isn't the map edits password, so the visits didn't load. Type it again there.", wait: "Too many wrong passwords. Try again in an hour." }[e?.why] || "Couldn't load the visits. Check your connection, then open Settings again."))); };
+        }).catch(e => body.replaceChildren(el("p", "bs-me-mem", { none: "Save your map edits password below, under Map edits password, and they show here. They have people's names in them, so only you can see them.", wrong: "The password saved below isn't the map edits password, so the visits didn't load. Type it again there.", wait: "Too many wrong passwords. Try again in an hour." }[e?.why] || "Couldn't load the visits. Check your connection, then open Settings again."))); };
         load(); return sec; };
       // Graphics: Auto or a level held (Moorooka and Logan; Inverloch's is graphicsSection), and what it's on now (townModelPair)
       const sg = place !== "inv" && T.pair?.setGraphics ? graphicsLive() : null;
@@ -66674,23 +66698,22 @@ float anNoise(vec2 p) {
         if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
-      const GI = { games: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3.5 3.5 0 0 0 3.6 4M16 5.5h3.5a3.5 3.5 0 0 1-3.6 4M12 13v4M8 20.5h8M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>', spots: '<path d="M12 21.5s7-6.1 7-11.5a7 7 0 0 0-14 0c0 5.4 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>', new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>', app: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5M10.5 18h3"/>' };
-      const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin");
-        const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; sm.append(ic, el("span", "", title));
-        d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
-      // (Other towns on their own; time of day, graphics and the Glade's market day together; the read-out with the other players; height
-      // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
-      // out of place")
-      // Controls first and open, not folded away (Ash, 10 December 2026: "Move controls out of a dropdown and put high in settings so easy to
-      // find. Height above the ground is an unnecessary dup of your height": that read-out is gone from You)
-      const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
-        const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
-        body.append(...kids); d.append(h, body); return d; };
+      // One kind of section for all of them, each with a chevron, so any can be folded away (they were two kinds: some folded, and some boxed that couldn't be). New to check, Controls and Games are open to start with, as they were
+      // (Ash, 10 December 2026: "Move controls out of a dropdown and put high in settings so easy to find"). kids can be a function, for a section that isn't filled in until it's opened. tag: a word beside the title
+      const grp = (id, title, kids, tag) => { const late = typeof kids === "function"; if (!late) { kids = kids.filter(Boolean); if (!kids.length) return null; }
+        const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin"), fill = () => { if (late && !body.childElementCount) body.append(...kids().filter(Boolean)); }; sm.append(pic(GI[id]), el("span", "", title)); if (tag) sm.append(el("small", "bs-me-tag", tag));
+        d.open = meOpen.has(id); if (d.open) fill(); d.ontoggle = () => { if (d.open) { meOpen.add(id); fill(); } else meOpen.delete(id); }; if (!late) { body.append(...kids); d.hidden = kids.every(k => k.hidden); } d.append(sm, body); return d; };
+      const flat = grp;
+      // Just you's parts, each folded up with its name (they were one after the other, 5,000 px of them, and each said "just you" again). n: how many are waiting in it
+      const fold = (id, title, sec, n) => { if (!sec) return null; const d = el("details", "bs-me-new bs-me-fold"), sm = el("summary", "", title); if (n) sm.append(el("small", "", String(n))); d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; d.append(sm, sec); return d; };
+      const justYou = () => { const box = el("div", "bs-me-folds"); box.append(...[fold("ash-sug", "Suggested map changes", sug, sug?.n), fold("ash-up", "Always up, for everyone", isAsh() && place === "inv" ? seasonSection() : null), fold("ash-rides", "Golden rides and memory", isAsh() && T.adminJumps ? adminSec() : null),
+        fold("ash-usage", "Usage", isAsh() ? usageSec() : null), ...(isAsh() ? exAshSecs(meDraw) : []).map(([id, title, sec]) => fold("ash-" + id, title, sec))].filter(Boolean)); return [box.childElementCount ? box : null, wv]; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
-      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), appAlone || window.EXPLORE_APP ? null : grp("app", "Make it an app", [app]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), grp("towns", "Other towns", [window.EXPLORE_APP ? null : towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
-        grp("ash", "Just you", [sug, isAsh() && place === "inv" ? seasonSection() : null, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
-        grp("about", "About", [appAlone && !window.EXPLORE_APP ? app : null, priv, help])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), appAlone || window.EXPLORE_APP ? null : grp("app", "Make it an app", [app]), isExploreTester() && T.adminJumps ? flat("new", "New to check", [newsSec()], "Just you") : null, flat("ctl", "Controls", [st.childElementCount ? st : null, touch ? t2 : null, acts]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), window.EXPLORE_APP ? null : towns,
+        grp("look", T.beach || T.heard ? "Graphics and sound" : "Graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life]),
+        grp("events", "Market day and carnival", [T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
+        isAsh() || wv ? grp("ash", "Just you", justYou) : null,
+        grp("about", "About", [appAlone && !window.EXPLORE_APP ? app : null, priv, help])].filter(Boolean), ver); meBox.scrollTop = wasAt; };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     // ---- Invite someone to join you (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me. If they accept
@@ -66818,7 +66841,7 @@ float anNoise(vec2 p) {
     if (appBtn) { appShow(); ["beforeinstallprompt", "appinstalled"].forEach(t => addEventListener(t, appShow));
       appBtn.onclick = async () => { appBtn.blur(); if (appAsking) return;
         if (window.anInstall) { appAsking = true; await appAsk(); setTimeout(() => { appAsking = false; if (!T.dead) appShow(); }, 1500); return; }  // (said no: the browser hands over another box in a moment)
-        meOpen.add("app"); if (meBox.hidden) meBtn.onclick(); else meDraw(); const d = meBox.querySelector(".bs-me-mkapp")?.closest("details"); if (d) meBox.scrollTop += d.getBoundingClientRect().top - meBox.getBoundingClientRect().top - 10; }; }
+        meOpen.add("app"); if (meBox.hidden) meBtn.onclick(); else meDraw(); const d = meBox.querySelector(".bs-me-mkapp")?.closest("details"); if (d) meBox.scrollTop += d.getBoundingClientRect().top - meBox.getBoundingClientRect().top - meBox.firstElementChild.offsetHeight - 4; }; }
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
     // nothing is fetched or connected until the model has had a moment to itself
     let joining = null;
@@ -85630,7 +85653,7 @@ float anNoise(vec2 p) {
     ["players", "Other people and the Settings gear"], ["me", "Construction worker view"], ["no6", "6 Beaudesert Road's street detail"], ["bal6", "Number 6's house and balcony concept"], ["home6", "Ash, Arlo and Pandy on Beaudesert Road"], ["qanty", "Inverloch's Qantassaurus"], ["streets", "Street names"], ["places", "Place names on the model"]];
   try { if (!localStorage.getItem("an3d-off-reset-1")) { localStorage.removeItem("an3d-off"); localStorage.setItem("an3d-off-reset-1", "1"); } } catch {}
   const exOff = () => { try { return new Set(JSON.parse(localStorage.getItem("an3d-off") || "[]")); } catch { return new Set(); } };
-  // Logan's cars, people, planes and helicopters, on or off on this device (Explore's Settings > Time and graphics)
+  // Logan's cars, people, planes and helicopters, on or off on this device (Explore's Settings > Graphics)
   const exLifeOff = () => { try { return localStorage.getItem("an3d-logan-life") === "off"; } catch { return false; } };
   // Games, on or off on this device (Explore's Settings > Games). They're on unless you've turned them off (Rod, 28 December 2026: "suggest a Games enable/disable in
   // settings that hides some of the more gamey features", and Ash: "yes both"). What goes is in T.setGames and townCar's C.games
@@ -85640,7 +85663,7 @@ float anNoise(vec2 p) {
   // On this device only; a model reads them when it opens.
   function exAshSecs(redraw) {
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const cars = el("div", "bs-me-sec"), r = rideSettings(); cars.append(el("span", "bs-me-lbl", "Cars, planes and the possum (just you)"));
+    const cars = el("div", "bs-me-sec"), r = rideSettings();
     for (const [k, [d, name, unit, lo, hi]] of Object.entries(RIDE_DEF)) { const row = el("label", "bs-me-num"), t = el("span", "", name), inp = el("input");
       t.append(el("small", "", `${unit.split(".")[0]}, usually ${d}`)); inp.type = "number"; inp.inputMode = "decimal"; inp.min = lo; inp.max = hi; inp.step = "any"; inp.value = r[k];
       // kept as you type (Ash, 15 November 2026: "if I reload the app they are lost": the change only came on leaving the box, and
@@ -85656,7 +85679,7 @@ float anNoise(vec2 p) {
     back.onclick = () => { try { localStorage.removeItem("an3d-rides"); } catch {} redraw(); toast("Cars and planes are back to their usual numbers.", 2200); };
     cars.append(back);
     // the boss fight's numbers (REX_DEF: Ash, 27 November 2026, "Give me an admin panel where I can modify all the boss fight settings")
-    const boss = el("div", "bs-me-sec"), rs = rexSettings(); boss.append(el("span", "bs-me-lbl", "Boss fight: the T-rex and Mumma (just you)"));
+    const boss = el("div", "bs-me-sec"), rs = rexSettings(), tools = el("div", "bs-me-sec");
     boss.append(el("p", "", "In a fight you start, your friends in it get these numbers too. Health and size count from the next dinosaur to come up, the wait from the next fight, the rest straight away."));
     const rexSave = o => { try { localStorage.setItem("an3d-rex", JSON.stringify(o)); } catch {} BS.town?.car?.rexReread?.(); }, rexGet = () => { try { return JSON.parse(localStorage.getItem("an3d-rex") || "{}") || {}; } catch { return {}; } };
     for (const [k, [d, name, unit, lo, hi]] of Object.entries(REX_DEF)) { const row = el("label", "bs-me-num"), t = el("span", "", name), inp = el("input");
@@ -85669,15 +85692,14 @@ float anNoise(vec2 p) {
     rback.onclick = () => { try { localStorage.removeItem("an3d-rex"); } catch {} BS.town?.car?.rexReread?.(); redraw(); toast("The boss fight is back to its usual numbers.", 2200); };
     boss.append(rback);
     // the test tools, off unless switched on here (Ash, 6 December 2026: "Remove the boss cheats, let me turn on or off in admin settings")
-    boss.append(el("span", "bs-me-lbl", "Boss fight test tools (just you)"));
-    for (const [k, name, how] of [["x3", "3× button", "a small 3× (test) button on the left in a fight: three times the damage and hits while it's on"], ["laser", "Laser button", "a small Laser (test) button bottom left in a fight"], ["heal", "Heal from the version badge", "tapping the version badge puts your health back to full in a fight"]]) {
+    for (const [k, name, how] of [["x3", "3× button", "A small 3× (test) button on the left in a fight: three times the damage and hits while it's on"], ["laser", "Laser button", "A small Laser (test) button bottom left in a fight"], ["heal", "Heal from the version badge", "Tapping the version badge puts your health back to full in a fight"]]) {
       const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(REX_TOOLS[k]));
       const lab = el("span", "", name); lab.append(el("small", "", how)); sw.append(lab, el("i"));
       sw.onclick = () => { REX_TOOLS[k] = !REX_TOOLS[k]; try { localStorage.setItem("an3d-rex-tools", JSON.stringify(REX_TOOLS)); } catch {} sw.setAttribute("aria-checked", String(REX_TOOLS[k]));
         toast(`${name}: ${REX_TOOLS[k] ? "on" : "off"}.`, 2000); };
-      boss.append(sw); }
-    const parts = el("div", "bs-me-sec"), off = exOff(); parts.append(el("span", "bs-me-lbl", "Explore parts (just you)"));
-    for (const [k, name] of EX_PARTS) { const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off.has(k))); sw.append(el("span", "", name), el("i"));
+      tools.append(sw); }
+    const parts = el("div", "bs-me-sec"), off = exOff();
+    for (const [k, name] of EX_PARTS) { const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off.has(k))); { const [nm, more] = name.split(" ("), lab = el("span", "", nm); if (more) lab.append(el("small", "", more[0].toUpperCase() + more.slice(1).replace(/\)$/, ""))); sw.append(lab, el("i")); }
       sw.onclick = () => { if (off.has(k)) off.delete(k); else off.add(k); try { localStorage.setItem("an3d-off", JSON.stringify([...off])); } catch {} redraw();
         toast(`${name}: ${off.has(k) ? "off" : "on"}. It applies the next time you open Explore.`, 2600); };
       parts.append(sw); }
@@ -85685,8 +85707,8 @@ float anNoise(vec2 p) {
     // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
     // use the map edits password below, through his Worker)
     // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
-    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Password for removing posts and seeing visits (just you)"));
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone, and Usage shows who's visited. (Map edits don't need it.)" : "Your map edits password. It's for taking down noticeboard notes and chat posts, and for seeing who's visited: map edits just save.");
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass();
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone, and Usage shows who's visited. (Map edits don't need it.)" : "It's for taking down noticeboard notes and chat posts, and for seeing who's visited. Map edits don't need it.");
     pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
     pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
       pb.disabled = true; pm.textContent = "Checking\u2026";
@@ -85695,8 +85717,8 @@ float anNoise(vec2 p) {
         else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
       catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
     ep.append(pf, pm);
-    for (const sec of [cars, boss, parts, ep]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
-    return [cars, boss, parts, ep]; }
+    for (const sec of [cars, boss, tools, parts, ep]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
+    return [["cars", "Cars, planes and the possum", cars], ["boss", "Boss fight: the T-rex and Mumma", boss], ["tools", "Boss fight test tools", tools], ["parts", "Parts of the town", parts], ["pass", "Map edits password", ep]]; }
   function previewGo() {
     const p = state.prevSel;
     BS.prev = { place: p.place === "bowls" ? "moo" : p.place === "invbeach" ? "inv" : p.place, sky: p.sky };
