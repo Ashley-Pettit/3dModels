@@ -10831,6 +10831,16 @@ differently). None of the photos is in the repo.
 **Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
 notices in the porch, number plates, and the tents and trailers people had there that day.
 
+## The helicopter's blades, off and on (29 December 2026)
+
+Ash: "in the helicopter I want a way to be able to turn the blades off". Every helicopter in all three towns has a **Blades off** button, and R does it on a computer.
+
+- **Off:** on the ground, on a roof, or as near to down as you can get out from (`almostDown`), when it settles by itself. They coast for about five and a half seconds (`townRotor`), and the sound goes with them. Any higher and it says to land first.
+- **Off, it stays put:** the stick, the 180 and Gold rush do nothing. **On again:** the button, or going up (Up, Space, the mouse, Autodrive), so nobody's stuck. Getting in always starts them, as it did.
+- **Other players** see them stop: 64 in the last number of where you are (`fxFlags`, `still`). Older copies of the app take no notice. Swapping seats hands them over as they are (`off` in `swapTo`).
+- The button's there the whole time you're in one, so it never comes or goes under a thumb. It isn't in the boss fight or Escape Artist, where R does nothing. R in a helicopter used to put you back where the town opened.
+- **Guesses:** all of the above but the button itself: only once you're down, how long they take, and that going up starts them.
+
 ## Further off, and how high you are (29 December 2026)
 
 - Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` is 6 m (it was 4), for every credited mural, mosaic, sculpture and painted box in both towns, and the card stays until you're 9 m off.
