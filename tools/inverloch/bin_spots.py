@@ -52,6 +52,16 @@ def paint(x, z):
     return int(blocks[k][i % I["res"], j % I["res"]])
 
 
+def painted(X, Z):
+    """the same, for a whole front at once"""
+    i, j, out = np.floor(Z / M).astype(int), np.floor(X / M).astype(int), np.zeros(X.shape, np.uint8)
+    for a, b in {*zip((i // I["res"]).ravel().tolist(), (j // I["res"]).ravel().tolist())}:
+        here = (i // I["res"] == a) & (j // I["res"] == b)
+        paint((b + .5) * I["block"], (a + .5) * I["block"])
+        out[here] = blocks[f"{a}_{b}"][i[here] % I["res"], j[here] % I["res"]]
+    return out
+
+
 def runs(row):
     """[(first, last)] of the Trues in a row"""
     d = np.flatnonzero(np.diff(np.r_[0, row.astype(int), 0]))
@@ -71,7 +81,7 @@ def main():
         w = np.array([-u[1], u[0]])
         g = np.array([int(k) for k in h["front"]]).reshape(DEEP, WIDE)
         at = lambda o, a, px=px, pz=pz, u=u, w=w: (px + u[0] * o + w[0] * a, pz + u[1] * o + w[1] * a)
-        k = np.array([[paint(*at(i * STEP, (j - WIDE / 2) * STEP)) for j in range(WIDE)] for i in range(DEEP)])
+        k = painted(*at(np.arange(DEEP)[:, None] * STEP, (np.arange(WIDE)[None] - WIDE / 2) * STEP))
         homes.append(dict(x=x, z=z, far=dist, u=u, w=w, g=g, k=k, at=at, p=np.array([px, pz])))
     H = np.array([[h["x"], h["z"]] for h in homes])
     done, out, none = [], [], []
@@ -99,6 +109,8 @@ def main():
             if best:
                 break
         opts = []
+        placed = [q for q in done if abs(q[0] - me[0]) + abs(q[1] - me[1]) < 120]                                       # (only what's near: there are thousands)
+        solid_ = solid[np.abs(solid - me).sum(1) < 120]
         for j in range(WIDE):
             c = (j - WIDE / 2) * STEP
             lo, hi = j - math.ceil((HALF + GAP) / STEP), j + math.ceil((HALF + GAP) / STEP)
@@ -111,9 +123,9 @@ def main():
                 continue
             o = first * STEP - STEP / 2 + GAP + BACK
             p = np.array(h["at"](o, c))
-            d = solid - p
+            d = solid_ - p
             along, out_ = np.abs(d @ h["w"]), np.abs(d @ h["u"])
-            if ((along < HALF + .5) & (out_ < BACK + .5)).any() or any(np.hypot(*(p - q)) < SETS for q in done):
+            if ((along < HALF + .5) & (out_ < BACK + .5)).any() or any(np.hypot(*(p - q)) < SETS for q in placed):
                 continue
             # beside the driveway, on the home's side of it; with no driveway, straight out from the front door's side of the home
             want = 0. if best is None else min((best[1] - GAP - .2 - HALF, best[2] + GAP + .2 + HALF), key=abs)
@@ -140,7 +152,7 @@ def main():
     if "--write" in sys.argv and streets:
         p = ROOT / "inverloch-bin-streets.mjs"
         s = p.read_text(encoding="utf8")
-        b = b"".join(struct.pack("<hhB", round(x * 10), round(z * 10), round(t / math.pi * 128) % 256) for x, z, t, *_ in sorted(out))
+        b = b"".join(struct.pack("<hhB", round(x * 5), round(z * 5), round(t / math.pi * 128) % 256) for x, z, t, *_ in sorted(out))
         s, n = re.subn(r'(export const HOMES = )"[^"]*";', lambda m: f'{m[1]}"{base64.b64encode(b).decode()}";', s)
         assert n == 1
         p.write_text(s, encoding="utf8")
