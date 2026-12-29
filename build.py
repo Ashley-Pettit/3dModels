@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.explore_collision import sync_preview
+from tools.pages import first_paint
 from tools.pages.own_town import own_town
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
@@ -84,10 +85,10 @@ def prime_head(head, slug, town, title, desc, url, picture, alt):
         assert old in head, f"the town page's head has no {old[:60]}"
         head = head.replace(old, new)
     return prime_site(head, town)
-def share_page(site, title, desc, page, image, image_here, alt, button, go, extra, icons="../explore/", fixed=False):
+def share_page(site, title, desc, page, image, image_here, alt, button, go, extra, icons="../explore/", fixed=False, first=""):
     """A small page a shared link opens: the words and picture a message shows, then straight on to `go` with the link's own ?query
     (or `extra` if it has none; `fixed`: always `go` and `extra`, whatever a site has added to the link). Whatever fetches it for a preview
-    stays on it (Messages calls itself facebookexternalhit)."""
+    stays on it (Messages calls itself facebookexternalhit). `first`: what anybody else sees on the way through (tools/pages/first_paint.py)."""
     q = lambda x: html.escape(x, quote=True)
     return f"""<!doctype html>
 <html lang="en-AU">
@@ -117,7 +118,7 @@ def share_page(site, title, desc, page, image, image_here, alt, button, go, extr
 main{{width:100%;max-width:560px;background:#fff;color:#1b1830;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
 img{{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#4a4560}}
 a{{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:14px;background:#ffd36b;color:#1b1830;font-weight:800;text-decoration:none}}a:focus-visible{{outline:3px solid #1b1830;outline-offset:3px}}</style>
-</head>
+{first}</head>
 <body>
 <main><img src="{q(image_here)}" alt="{q(alt)}"><div><h1>{q(title)}</h1><p>{q(desc)}</p><a id="go" href="{q(go + extra)}">{q(button)}</a></div></main>
 <script>
@@ -330,7 +331,8 @@ def stamped(hd, bd, folder):
 os.makedirs(site, exist_ok=True)
 index_body = body.replace(patch_notes_marker, patch_notes_script, 1)
 with open(os.path.join(site, "index.html"), "w", encoding="utf-8") as f:
-    f.write(stamped(head, index_body, site) + index_body.strip() + "\n</body>\n</html>\n")
+    fhead = head.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + first_paint.plain_page("", app), 1)  # (never the old news page, not even for a moment: Ash, 29 December 2026)
+    f.write(stamped(fhead, index_body, site) + index_body.strip() + "\n</body>\n</html>\n")
 
 # The beta: beta/app.html, at /beta/, sharing the same news, voice and icons (everything resolves from the main folder).
 beta_src = os.path.join(here, "beta", "app.html")
@@ -467,14 +469,16 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                      .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=4"'))
         prime = PRIME.get(slug)
         if prime and prime.get("every"): lhead = lhead.replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{prime["name"]}"')
+        # (what it shows before its script runs goes after <base>, which its addresses go by, and after the line that says how it's written, which a browser wants early. The town's Explore page, made from this head further down, has its own)
+        phead = lhead.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + first_paint.plain_page(slug, app), 1)
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-            f.write(stamped(prime_head(lhead, slug, prime, nm, b["tagline"], url, f"{url}share.png?v=2", f"{nm} app icon and name") if prime and prime.get("every") else lhead, lbody, out) + lbody.strip() + "\n</body>\n</html>\n")
+            f.write(stamped(prime_head(phead, slug, prime, nm, b["tagline"], url, f"{url}share.png?v=2", f"{nm} app icon and name") if prime and prime.get("every") else phead, lbody, out) + lbody.strip() + "\n</body>\n</html>\n")
         for fn in ("icon-180.png", "icon-192.png", "icon-512.png", "share.png"):
             shutil.copy(os.path.join(here, "local", slug, fn), out)
         with open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-            app = {"name": prime["name"], "short_name": prime["name"], "description": prime["desc"]} if prime and prime.get("every") else {"name": nm, "short_name": b["short"], "description": b["tagline"]}
-            json.dump({**app, "start_url": "./", "scope": "./", "id": "./",
-                       "display": "standalone", "background_color": "#f6f5fa", "theme_color": "#f6f5fa",
+            called = {"name": prime["name"], "short_name": prime["name"], "description": prime["desc"]} if prime and prime.get("every") else {"name": nm, "short_name": b["short"], "description": b["tagline"]}
+            json.dump({**called, "start_url": "./", "scope": "./", "id": "./",
+                       "display": "standalone", "background_color": "#12324d", "theme_color": "#f6f5fa",
                        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
         # Its 3D model's own share page (/<dir>/explore/): a link preview with a picture of the model and "3D model of <suburb>",
         # which opens Explore straight away. Link previews can't see "#explore" (and run the page's script), so the share button links here.
@@ -503,33 +507,9 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             assert "explore-share.jpg" in ehead and "an-explore" in ehead and '<base href="../../">' in ehead, "explore page head"
             # straight to the loading screen from the first paint, not the app's own page showing until the script puts the loading
             # screen up (Ash, 2 December 2026: "When the app first loads I see the news background, go straight to the spinner as it looks
-            # ugly"): the same blue, ring and words drawn by the page's style alone; the script's loading screen covers it the moment it
-            # runs, and takes this away when the town is up (exLoadDone)
-            boot = ('<style id="exBoot">html{background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d}'
-                    'body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
-                    'html::before{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-50px 0 0 -27px;border-radius:50%;'
-                    'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite!important}'
-                    f'html::after{{content:"Loading {sub} 3D model";position:fixed;left:0;right:0;top:50%;margin-top:22px;text-align:center;color:#fff;'
-                    'font:750 1.3rem/1.25 system-ui,-apple-system,sans-serif}@keyframes exboot{to{transform:rotate(360deg)}}</style>\n')
-            # Moorooka's and Inverloch's: the Prime name over the town's picture, laid out as .ex-load.pic has it (app.html: change one, change both). It
-            # goes after <base>, which its addresses go by. The picture's on a box the size of the screen, not on the page: an iPhone won't hold a
-            # page's own background still
-            pics = {w: re.search(rf"town3d/loading/{sub.lower()}-{w}\.webp\?v=[0-9a-f]{{8}}", lhead + lbody) for w in ("wide", "tall")}
-            if all(pics.values()):
-                wide, tall, up = pics["wide"][0], pics["tall"][0], "env(safe-area-inset-bottom)"
-                shade = "linear-gradient(180deg,rgba(11,29,46,0) 40%,rgba(11,29,46,.72) 68%,rgba(11,29,46,.94) 100%)"
-                boot = (f'<link rel="preload" as="image" href="{tall}" media="(max-aspect-ratio: 1/1)">\n<link rel="preload" as="image" href="{wide}" media="not all and (max-aspect-ratio: 1/1)">\n'
-                        '<style id="exBoot">html{background:#12324d}body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
-                        f'html::before{{content:"";position:fixed;z-index:1;left:50%;bottom:calc(180px + {up});width:40px;height:40px;margin-left:-20px;box-sizing:border-box;border-radius:50%;'
-                        'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite!important}'
-                        f'html::after{{content:"{sub} Prime";position:fixed;inset:0;display:grid;align-content:end;justify-items:center;padding:0 24px calc(126px + {up});box-sizing:border-box;'
-                        f'background:{shade},url("{wide}") center/cover no-repeat,#12324d;color:#fff;text-align:center;text-shadow:0 1px 10px rgba(6,18,30,.75);'
-                        'letter-spacing:-.02em;font:750 clamp(1.9rem,6vw,2.6rem)/44px system-ui,-apple-system,sans-serif}'
-                        f'@media (max-aspect-ratio:1/1){{html::after{{background-image:{shade},url("{tall}")}}}}@keyframes exboot{{to{{transform:rotate(360deg)}}}}</style>\n')
-                assert '<base href="../../">\n' in ehead, "the town page's base"
-                ehead = ehead.replace('<base href="../../">\n', '<base href="../../">\n' + boot, 1)
-            else:
-                ehead = ehead.replace("<head>\n", "<head>\n" + boot, 1)
+            # ugly"): the town's picture, its name and a ring, drawn by the page's style alone (tools/pages/first_paint.py)
+            assert 0 < ehead.find('<base href="../../">\n') < ehead.find('<meta charset="utf-8">\n'), "the town page's base"
+            ehead = ehead.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + first_paint.town_page(slug, app), 1)
             if slug == "inv":
                 write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
@@ -597,7 +577,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
 main{{width:100%;max-width:560px;background:#1a1826;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
 img{{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#b4afc6}}
 a{{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:14px;background:#f0c140;color:#0d2f30;font-weight:800;text-decoration:none}}a:focus-visible{{outline:2px solid #fff;outline-offset:3px}}</style>
-</head>
+{first_paint.hop_page(slug, app, "../../../")}</head>
 <body>
 <main><img src="../{q(c["image"])}?v={c.get("v", 1)}" alt="{q(c["alt"])}"><div><h1>{q(c["title"])}</h1><p>{q(c["desc"])}</p><a id="go" href="../?rex=1">Jump into the fight</a></div></main>
 <script>
@@ -626,7 +606,7 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                 for k in dict.fromkeys((name, kind)):
                     gd = os.path.join(out, k); os.makedirs(gd, exist_ok=True)
                     with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
-                        f.write(share_page(said, ct, cd, f"{pub}{name}/", pub + img[3:], img, alt, btn, "../explore/", extra))
+                        f.write(share_page(said, ct, cd, f"{pub}{name}/", pub + img[3:], img, alt, btn, "../explore/", extra, first=first_paint.hop_page(slug, app, "../../")))
             # A short address for each common place, at the top of the site (Ash, 23 December 2026: "Create a link to load at specific location
             # /view? https://inverloch.prime3d.au/lions-den. Add the common places"): local/<slug>/places.json says where to stand and which way
             # to look, and local/<slug>/places/<place>.jpg is its link preview, taken in Explore from that spot
@@ -639,12 +619,12 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                     pd = Path(site) / name; assert not pd.exists(), f"{name} is already a page"
                     pd.mkdir(); shutil.copy(photo, pd / "share.jpg")
                     (pd / "index.html").write_text(share_page(said, f"{pl['name']}, {sub}", pl["what"], f"{top}{key}/", f"{top}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
-                        f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True), encoding="utf-8")
+                        f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True, first=first_paint.hop_page(slug, app, "../")), encoding="utf-8")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
                 json.dump({"name": prime["name"] if prime else t, "short_name": on_phone, "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
-                           "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
+                           "display": "standalone", "background_color": "#12324d", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
             # its front page, for people who don't know what it is yet, and for Google, which only reads the first 2 MB of a page and so never got past the town's loading screen
             if prime and prime.get("front"):
