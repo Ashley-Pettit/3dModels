@@ -5513,6 +5513,14 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
 
+## Inverloch: what's on the town centre's flat roofs (29 December 2026)
+
+- Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
+  the sheeting's ribs across the short way, clear sheets, vents, a hatch, fans on its air conditioners, and solar panels on about one in three.
+- `roofDetail` in `app.html` (`globalThis.anRoofDetail`) draws it. Used by the model's own flat roofs within 420 m of the middle of town (`apply_roofs` in `tools/lidar/model_lidar.py`), the arcade's block, FoodWorks, and
+  Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
+- It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
+- `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -10055,6 +10063,20 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 - **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
 - Other players see the new one, with its blur. Beta has the old one.
 - `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
+## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
+
+People playing found "Mouse is a pointer" and "Mouse moves camera" confusing: the same mouse did two things. Ash took three of five suggestions ("Do simple all except 4", then "Actually don't do 2"): the pointer, dragging and the cursor.
+Not the view swinging round behind you as you walk, and not what a click does. In `app.html`:
+
+- **Moving the mouse only moves the pointer.** `F.simple` is Use mouse on a computer now (it was Google Earth style's), and the view never takes the mouse over with it: no lock on a click, a walking key, Start or a menu closing, no right click to swap, and no box saying which it's doing.
+  This undoes 3 December's "change it so the mouse does lock like the wasd mode does", for Use mouse only. **WASD is as it was.**
+- **Hold and drag to look round.** The view keeps still for the first 6 px, so a click doesn't nudge it. In a car, holding the button still drives and both buttons still look, except while it's driving itself or you've a driving key down (`F.dragLooks`): then a drag looks round, where it took the wheel off you.
+  A plane is aimed only while the button's held. It used to follow the mouse with nothing held.
+- **The cursor says which:** an open hand over the view, closed while you drag, a finger over something a click opens, gets into or walks up to (`F.on.hand`, `F.on.over`), and the crosshair in what the mouse drives. It's worked out 8 times a second at most, about 1 ms, and only when something has moved.
+- **`over` in the modules** (for sale signs, claimed houses, landmarks, Prime's signs, bins, artworks, Linda) is a click's own test without the doing: it opens, shuts and presses nothing. Something new to click needs one too, or the hand stays open over it.
+
+Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
+
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
@@ -10084,17 +10106,3 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
-
-## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
-
-People playing found "Mouse is a pointer" and "Mouse moves camera" confusing: the same mouse did two things. Ash took three of five suggestions ("Do simple all except 4", then "Actually don't do 2"): the pointer, dragging and the cursor.
-Not the view swinging round behind you as you walk, and not what a click does. In `app.html`:
-
-- **Moving the mouse only moves the pointer.** `F.simple` is Use mouse on a computer now (it was Google Earth style's), and the view never takes the mouse over with it: no lock on a click, a walking key, Start or a menu closing, no right click to swap, and no box saying which it's doing.
-  This undoes 3 December's "change it so the mouse does lock like the wasd mode does", for Use mouse only. **WASD is as it was.**
-- **Hold and drag to look round.** The view keeps still for the first 6 px, so a click doesn't nudge it. In a car, holding the button still drives and both buttons still look, except while it's driving itself or you've a driving key down (`F.dragLooks`): then a drag looks round, where it took the wheel off you.
-  A plane is aimed only while the button's held. It used to follow the mouse with nothing held.
-- **The cursor says which:** an open hand over the view, closed while you drag, a finger over something a click opens, gets into or walks up to (`F.on.hand`, `F.on.over`), and the crosshair in what the mouse drives. It's worked out 8 times a second at most, about 1 ms, and only when something has moved.
-- **`over` in the modules** (for sale signs, claimed houses, landmarks, Prime's signs, bins, artworks, Linda) is a click's own test without the doing: it opens, shuts and presses nothing. Something new to click needs one too, or the hand stays open over it.
-
-Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
