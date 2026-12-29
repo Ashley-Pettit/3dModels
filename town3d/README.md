@@ -7399,7 +7399,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 6 m (`NEAR`; 4 until 29 December 2026) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you are 9 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 8 m (`NEAR`; 4 until 29 December 2026, then 6 for an hour) on foot, or from Sky view (below, "Artworks from Sky view"). It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you are 11 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -8053,6 +8053,17 @@ Ash: "make escape artist last 10 mins, plane at 1 min left. Make the make alt in
 - **200 m** off the ground is as high as a plane or a helicopter goes in a game (`RULES.high`, `C.tagHigh`, and `lidAt` in `townCar`), a bot's too. The nose comes level over the last 30 m of it, and where the ground drops away under you, you come down after it at 40 m a second. Out of a game it's 1,500 m, as it was. The pigeon stopped at 150 already.
 - **Bots** are 5% slower again (`BOT.quick`).
 - An old copy of the page in the same game stops at five minutes, and needs a reload.
+
+### Look back (29 December 2026)
+
+Ash: "in escape artist i want a button that quickly shows me whats behind me, like press and hold something to check my mirror". `escape-mirror.mjs`: hold Look back, or F on a computer, and the view's the other way round until it's let go of.
+
+- **For everyone in the game**, from the countdown to the end, on foot and in anything. In a car it's from in front, looking back over the roof, as car games do it, so you can see how near they are. With no room in front (your nose to a wall) it's over the tail instead, and stays there till you let go.
+  On foot it's your own eyes turned round, or from in front of you if you're zoomed out.
+- **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
+  told, so you carry on the way you were going, and letting go puts it back in the one frame.
+- **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
+- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
 ### Its bots (27 December 2026)
 
@@ -10370,6 +10381,19 @@ the download finishes", "Make it 60m. Also if there are less than 3 players, alw
 - **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
 - `node --test tools/test-inverloch-chat-read-out.mjs`.
 
+### Chat waits for you while you're away (all three towns, 29 December 2026)
+
+Ash: "if someone msgs me whilst im not in the game, store the chats and play once im back". Chat only ever went from phone to phone, so if you weren't there it was gone. `townAway` and `awayCard` in `app.html`.
+
+- **Kept:** each line said in Chat goes to Ash's Worker as well (`tools/posts-worker`, topic `explore-3dmodels-said-m7c2r`): the town, the player name and the words. It keeps them a week. Not in private mode, nor from the iPhone app, which has no typed chat, nor from a scripted browser.
+- **Played:** when a town opens, or you come back to it from another window or app, what was said there since comes up on a card under "While you were away", with who and when, and is read out, oldest first. The newest eight. It goes by itself, or with its cross, which stops the reading as well.
+- **Ash gets all three towns',** with the town's name beside the time. Everybody else gets the one they're in.
+- **Not shown:** what you said yourself (goes by the player name), what you saw as it was said, and anything from before the first time you opened that town on this device. What was read out while the game was behind another window is shown when you're back, but not read twice.
+- **When:** only with no thumb on the glass, not on the start card, and not in Escape Artist or a race. If you go again before it's come up, it's there next time. If the Worker doesn't answer it's asked again a minute later.
+- **Anyone can read what's kept,** as anyone in town could when it was said: there's no password on it. Settings, Privacy says it's kept. Swear words come out as `***`, as on the noticeboard. To take a line out: `POST /hide/explore-3dmodels-said-m7c2r` with the map edits password and its id.
+- **You're "away" when the page is hidden or closed.** Leave the game showing on a computer and walk off, and it counts you as there.
+- `node --test tools/test-explore-chat-kept.mjs` (the app's code against the Worker's, on a real SQLite).
+
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
 Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
@@ -10749,6 +10773,15 @@ lot. None of the photos is in the repo.
 **Guesses.** Everything west of the block building's roof and the hall's west side; what's in the stores; how far the deck is off the ground (the town's ground is about 0.3 m higher there than real life, so it's lower than it looks in the photos); the second
 bench on the deck; the kerb by the hall, which the aerial has up to a metre nearer the wall than the photos do (the photos' was kept). **Left out:** the notices in the windows, the council's name on the bins, and the makers' names.
 
+### Artworks from Sky view (29 December 2026)
+
+Ash, with a picture of the four blocks by the Rotary clock from the air: "allow click from sky view". Clicking one there did nothing: the card only came up on foot.
+
+- **Click or tap** any artwork whose artist we credit, in Inverloch or Moorooka, from up to 150 m off (`SKY`, as for the landmarks), and its card opens where you are. A click on anything else puts it away, and so does flying half as far again, or landing. `A.skyTap` in `artworks.mjs`.
+- **Straight on one comes first**, before the Prime signs, the landmarks and the businesses, as on foot: so a mural on a shop's wall says who painted it, and the rest of the shop is still the shop. Within a fingertip of one (20 px, or 10 with a mouse, and 20 cm for a block's top) comes last, before only the kangaroo's 8 m.
+- **Only a side you can see:** not a wall's from behind it, nor through a building (`C.skySees` in `townCar`, by what a click on a car stops at).
+- No new listener, timer or fetch: it's in the tap Sky view already had, and nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
+
 ## Get in a car from Sky view (29 December 2026)
 
 Ash: "from sky view if im within 5 m of a car and I click then reclick it, get into the car ( or other vehicle) switching to on foot automatically,. Follows same logic as on foot. It highlights the car, the 2nd click gets in". Until then a
@@ -10756,7 +10789,7 @@ click in Sky view got you into nothing (22 November 2026).
 
 - **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
   button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
-- **Within 9 m** (5 until that evening, below) is across the ground from the view to the car's sides, with the view 14 m up or less (it was 10): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+- **Within 11 m** (5, then 9, that evening: below) is across the ground from the view to the car's sides, with the view 16 m up or less (10, then 14): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
   is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
 - **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
   those that aren't cars it's 4 m more than on foot (15 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
@@ -10855,9 +10888,9 @@ Ash: "in the helicopter I want a way to be able to turn the blades off". Every h
 
 ## Further off, and how high you are (29 December 2026)
 
-- Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` is 6 m (it was 4), for every credited mural, mosaic, sculpture and painted box in both towns, and the card stays until you're 9 m off.
+- Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` went from 4 m to 6, for every credited mural, mosaic, sculpture and painted box in both towns. An hour later, "add another 2m": it's 8 m, and the card stays until you're 11 m off.
 - Ash: "increase click distance on fly to get into vehicles by 4m". From Sky view: 9 m from a car's sides (`SKY_NEAR`), and `SKY_MORE` is the 4 m on top of on foot's for a plane, a helicopter or a bus. The view can be 14 m up (`SKY_LOW`):
-  that it's 4 m more as well is our guess. On foot nothing's changed.
+  that it's 4 m more as well is our guess. On foot nothing's changed. Later that night, "Also increase click for car by 2m on sky view": 11 m, and 16 m up. A plane, a helicopter and a bus are as they were across the ground.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 

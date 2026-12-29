@@ -29,12 +29,15 @@
 //   GET  /kept/homes   ->  {at, h: [claimed houses, till they're taken off], x: []}
 //   GET  /kept/usage   header X-Edits-Pass  ->  {at, v: [visits, 400 days, each once with its longest time]}
 //   GET  /kept/bring   ->  brought in what those files had, once
+//   GET  /kept/said?ago=3600  ->  {at, m: [{id, time, g: which town, n: who, t: what they said}]} what's been said in Chat, a week at most, the
+//                          newest 60, oldest first; ago: since this many seconds ago (Ash, 29 December 2026: "if someone msgs me whilst im not in
+//                          the game, store the chats and play once im back"). Everyone in town sees Chat as it's said, so this needs no password
 // Who's visited is only for Ash (his choice, 29 December 2026: "Prepare, then go private"): it has the names players typed. So that list, and
 // the last day's visits (/<the visits' topic>/json), need the map edits password. Sending a visit doesn't.
-// Table: kept(kind, id, time, n, j), kind being note, report, home or visit. n: a visit's length in seconds.
+// Table: kept(kind, id, time, n, j), kind being note, report, home, visit or said. n: a visit's length in seconds.
 // This file is the copy of record; README.md beside it says how to put it live.
 
-const BOARD = "explore-inverloch-board-v7k3q", USAGE = "explore-3dmodels-usage-v6q3p";
+const BOARD = "explore-inverloch-board-v7k3q", USAGE = "explore-3dmodels-usage-v6q3p", SAID = "explore-3dmodels-said-m7c2r";
 const TOPICS = new Set([
   BOARD,                               // Inverloch noticeboard (townBoard) and the houses people claim (town3d/home-claims.mjs)
   "awesome-news-moorooka-chat-q7m2",   // chat (tools/chat.py)
@@ -42,6 +45,7 @@ const TOPICS = new Set([
   "awesome-news-town-plans-r8k3",      // suggested map changes (tools/plans.py)
   "explore-3dmodels-crash-k8w3t",      // crash notes
   USAGE,                               // visits (townUsage in app.html)
+  SAID,                                // what's said in Explore's Chat, for whoever's away (townAway in app.html)
 ]);
 const KEEP = 24 * 3600, MAX = 4096, PER_MIN = 20;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Max-Age": "86400" };
@@ -103,12 +107,13 @@ async function hide(req, env, parts, now) {
     env.DB.prepare("INSERT OR IGNORE INTO hidden (topic, id, time) VALUES (?, ?, ?)").bind(topic, id, now),
     env.DB.prepare("DELETE FROM posts WHERE topic = ? AND id = ?").bind(topic, id),
     ...(topic === BOARD ? [env.DB.prepare("DELETE FROM kept WHERE kind IN ('note', 'home') AND id = ?").bind(id)] : []),
+    ...(topic === SAID ? [env.DB.prepare("DELETE FROM kept WHERE kind = 'said' AND id = ?").bind(id)] : []),
   ]);
   return json({ ok: true });
 }
 
 // ---- what's kept
-const DAY = 86400, LONG = { note: 30 * DAY, report: 30 * DAY, visit: 400 * DAY }, MOST = { note: 600, report: 3000, home: 2000, visit: 40000 };
+const DAY = 86400, LONG = { note: 30 * DAY, report: 30 * DAY, visit: 400 * DAY, said: 7 * DAY }, MOST = { note: 600, report: 3000, home: 2000, visit: 40000, said: 60 };
 const text = (v, n) => String(v ?? "").trim().slice(0, n), num = v => typeof v === "number" && Number.isFinite(v);
 const at2 = (v, k) => Math.round(v * 10 ** k) / 10 ** k;
 // a post, as what's kept of it: {kind, id, n, j}, {off: a claim's id} to take a name off a house, or null. Only these fields, each checked and
@@ -122,6 +127,7 @@ function filed(topic, id, time, msg) {
     if (b.k === "h") return ["inv", "moo"].includes(b.g) && typeof b.n === "string" && /^\p{L}[\p{L}\p{M}'-]{0,13}$/u.test(b.n) && num(b.x) && num(b.z) && num(b.y) && Math.max(Math.abs(b.x), Math.abs(b.z)) <= 9000
       ? { kind: "home", id, time, n: 0, j: { g: b.g, n: b.n, x: at2(b.x, 2), z: at2(b.z, 2), y: at2(b.y, 3) } } : null;
   }
+  if (topic === SAID && b.k === "c") return ["moo", "logan", "inv"].includes(b.g) && text(b.t, 120) && text(b.n, 16) ? { kind: "said", id, time, n: 0, j: { g: b.g, n: text(b.n, 16), t: text(b.t, 120) } } : null;
   if (topic === USAGE && b.k === "v") {
     const i = String(b.i ?? ""), u = String(b.u ?? ""), s = Math.trunc(Number(b.s)), d = Math.trunc(Number(b.d)), from = String(b.r ?? "").replace(/[^a-z]/g, "").slice(0, 12);
     if (!/^[a-z0-9]{6,12}$/.test(i) || (u && !/^[a-z0-9]{4,12}$/.test(u)) || !(s > time - 2 * DAY && s <= time + 60) || !(d > 0 && d <= DAY)) return null;
@@ -166,6 +172,7 @@ async function kept(req, env, what, now) {
     const m = notes.filter(q => !h.includes(q.id) && (by[q.id]?.length || 0) < 3).reverse().map(q => ({ id: q.id, time: q.time, k: "n", ...q.j }));
     out = { at: now, m, r: Object.fromEntries(m.filter(q => by[q.id]).map(q => [q.id, by[q.id].sort()])), h };
   }
+  if (what === "said") { const ago = Math.trunc(Number(new URL(req.url).searchParams.get("ago"))); out = { at: now, m: (await all("said")).filter(q => !(ago > 0) || q.time >= now - ago).reverse().map(q => ({ id: q.id, time: q.time, ...q.j })) }; }
   if (what === "homes") out = { at: now, h: (await all("home")).map(q => ({ id: q.id, time: q.time, ...q.j })), x: [] };
   // (put together as they're kept, not unpacked and packed again: 400 days of them is a lot for the 10 ms a Worker gets)
   if (what === "usage") { const { results } = await env.DB.prepare("SELECT id, time, n, j FROM kept WHERE kind = 'visit' AND time >= ? ORDER BY time DESC LIMIT ?").bind(now - LONG.visit, MOST.visit).all();
