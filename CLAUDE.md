@@ -115,6 +115,12 @@ request (`tools/test-inverloch-rods-list.mjs` has one).
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
+## Fences don't stop anybody
+
+You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a tree, thick bush, and a rail with a drop behind it (a deck, a jetty, a lookout) do stop you.
+
+Where this comes from: on 29 December 2026 Ash said "Remove collision from fences". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
+
 ## Inverloch's 3D model: build it from the full source only
 
 `town3d/inverloch-model.js` is built from ai-forge branch `claude/inverloch-combined` (`src/features/inverloch3d/`,
@@ -407,6 +413,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   listener, timer or fetch while you play. If a stick drops in Inverloch and not in Moorooka, this isn't the first to look at.
 - **29 December 2026: the view doesn't hop, by itself** (all three towns: `bsGlide`, `bsFeet` and `bsSettle` in `app.html`). Only where the view and your own figure are drawn: the half metre you're helped along a fence glides, zoomed out goes by your eyes' smoothed height, and a car's view goes back behind it gently. What moves you, what stops you, and
   the sticks' code are untouched, and no listener, timer, fetch or page change is new. **Not confirmed on his iPhone yet.** It can't let go of a stick, but if walking feels loose or behind your thumb, take out `bsGlide` first.
+- **29 December 2026: fences don't stop you, by itself** (Inverloch and Moorooka: `fence`, `fences` and `asFence` in `src/explore/collision.mjs`). It touches what stops you, and nothing else: no listener, timer or page change. Each town fetches its list of fences as it opens, behind the loading screen. **Not confirmed on his iPhone yet.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

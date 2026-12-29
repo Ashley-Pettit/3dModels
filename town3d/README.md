@@ -9945,3 +9945,15 @@ Ash, 28 December 2026: "there are issues with the camera viewport jumping around
 What moves you, what stops you, and how the sticks, the keys and the mouse work are as they were. Ordinary driving, flying and walking over kerbs close in were smooth already. A passenger's view wasn't touched: it has its own smoothing (`townGlide`). **Not tried on an iPhone, or on a PC with a real mouse.**
 
 - `node --test tools/test-inverloch-steady-view.mjs`
+
+## Explore: fences don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
+
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop on the other side: the
+  jetties, the lookout at Eagles Nest, verandahs, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
+- **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
+  `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
+- **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
+- `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**

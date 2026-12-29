@@ -4,7 +4,7 @@ function invCivicCollision(at, inPilot) {
   let hiddenCars = new Set();
   let wholeTown = false;
   const cells = new Map(), parked = new Map(), moved = new Map(), cell = v => Math.floor(v / 16), key = (a, b) => a * 65536 + b;
-  let stamp = 0, made = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let fencing = false, stamp = 0, made = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   const nearby = (x,z,r) => x+r >= minX && x-r <= maxX && z+r >= minZ && z-r <= maxZ
     && (cell(x-r) !== cell(x+r) || cell(z-r) !== cell(z+r) || cells.has(key(cell(x), cell(z))));
   const eachCell = (x0, z0, x1, z1, fn) => {
@@ -16,6 +16,7 @@ function invCivicCollision(at, inPilot) {
     const shape = { edges, x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), stamp: 0 };
     if (points.tree) shape.tree = true;
     if (points.thing) shape.thing = true;
+    if (points.fence || fencing) shape.fence = true;
     made++;
     minX = Math.min(minX,shape.x0); maxX = Math.max(maxX,shape.x1);
     minZ = Math.min(minZ,shape.z0); maxZ = Math.max(maxZ,shape.z1);
@@ -99,9 +100,22 @@ function invCivicCollision(at, inPilot) {
     }
     return true;
   }
+  // Fences don't stop anybody, on foot or driving (Ash, 29 December 2026: "Remove collision from fences"). One says so on its corners (`fence`), or is made inside asFence, as everything the kit's `fence` draws
+  // is. The older ones, each drawn by hand, are in a list of their middles (`fences`: [x, z, x, z ...] to 10 cm, town3d/inverloch-fences.mjs). A house's walls, bush, and a rail at a drop still stop you
+  let listed = null;
+  const inList = B => {
+    if (B.post || size(B)[0] > .32) return false;
+    const x = (B.x0+B.x1)/2, z = (B.z0+B.z1)/2, i = Math.round(x), j = Math.round(z);
+    for (let a = i-1; a <= i+1; a++) for (let b = j-1; b <= j+1; b++) for (const q of listed.get(key(a,b)) || []) if (Math.abs(q[0]-x) < .11 && Math.abs(q[1]-z) < .11) return true;
+    return false;
+  };
+  const fences = list => { listed = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!listed.has(k)) listed.set(k,[]); listed.get(k).push([list[i],list[i+1]]); } };
+  const asFence = fn => { const was = fencing; fencing = true; try { return fn(); } finally { fencing = was; } };
   // (worked out the first time you get to it, once everything's there, and again only if something has come or gone since)
   const loose = B => {
-    if (B.car || B.tree || B.firm) return false;
+    if (B.car || B.tree) return false;
+    if (B.fence ?? (listed && (B.fence = inList(B)))) return true;
+    if (B.firm) return false;
     if (B.post) return B.small;
     if (B.edges.length !== 4 || size(B)[0] > WIDE || size(B)[1] > LONG) return false;
     if (B.thing) return true;
@@ -382,7 +396,7 @@ function invCivicCollision(at, inPilot) {
   // A quality swap reconstructs the renderer (including the cars in their original bays).
   const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
   // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
-  return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, slide, canDrive, trace, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+  return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, fences, asFence, slide, canDrive, trace, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
 }
 
 // Native wall rings are already in model metres. Register individual masses so open
