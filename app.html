@@ -14141,6 +14141,13 @@ const handle = async (m, post) => {
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
     const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" }, PRESET_NAMES = { auto: "Auto", ...NAMES, "ultra-standard": "Ultra standard", ultra: "Ultra with high quality shadows" };
     if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
+    // Safari holds a page to 30 frames a second when it's shown inside another site (as Claude shows its copy of Inverloch) until you've touched it, and any page in Low Power Mode. The
+    // opening test below wants 55, so a quick iPhone looked slow, got Low, and opened on Low from then on (Ash, 30 December 2026: "It set the graphics to low. This is a bug. On high
+    // quality phone"). So there, 30 is all it could have shown: it's taken as keeping up, and Auto still brings the level down if it drops under 27 once you're playing.
+    // Which: an iPhone with 6 GB or more (window.anPhone), or any Safari inside another site. The rest are timed as they were. A Low kept from before this is forgotten once (hz)
+    const held30 = cfg.place === "inv" && (["newer", "middle"].includes(phone.kind) || (() => { try { const ua = navigator.userAgent; return window.top !== window && /AppleWebKit/.test(ua) && !/Chrom|Edg|Android/.test(ua); } catch { return false; } })());
+    const heldBack = f => held30 && f >= 28 && f < 33;
+    if (held30 && !seen.hz) save({ hz: 1, ...(seen.aq === "low" ? { aq: undefined } : {}) });
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
     // Inverloch sat on Low with no painted grass. A crash's hold ran 7 days, Auto's own slow ones 2, so any running past 2 days is a
@@ -14523,7 +14530,7 @@ const handle = async (m, post) => {
       }
       const f = await fps(2000);
       // (too slow even on Low: Auto keeps it Low, and next time opens straight on it)
-      if (!currentTown() || (f < (graphics ? 55 : 45) && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
+      if (!currentTown() || (f < (graphics ? 55 : 45) && !heldBack(f) && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
       if (needsHostGate) {
         await waitForControls(); // A control may have been pressed during the frame-rate sample.
         if (dead || BS.town !== T) return;
@@ -14538,7 +14545,7 @@ const handle = async (m, post) => {
       await new Promise(ok => setTimeout(ok, graphics ? 1500 : 5000));
       if (dead || BS.town !== T) return;
       const g = await fps(graphics ? 2500 : 3000);
-      if (currentTown() && g && g < (graphics ? 40 : 30) && !window.__anForceUp && !lock) {
+      if (currentTown() && g && g < (graphics ? 40 : 30) && !heldBack(g) && !window.__anForceUp && !lock) {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
@@ -27570,6 +27577,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Graphics on a quick iPhone, in Low Power Mode or inside Claude", "Turn on Low Power Mode, open Inverloch and look in Settings, Graphics: Auto has it on Medium. It went to Low and stayed there, as an iPhone holds a page to 30 frames a second then and it was taken for a slow phone", -35.2, -499.2, 1.25, -0.05],
     ["A shutter sound when you take a photo", "On a computer press Z, or fly the drone with its camera on and press Take photo, on a phone too. It clicks like a camera as the picture's taken. It's off when the town's sound is", -185.6, -348.4, -0.44, 0.03],
     ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", -159.3, -346.5, 3.02, 0.05],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the town and set off Windows' error sound", -185.6, -348.4, -0.44, 0.03],
