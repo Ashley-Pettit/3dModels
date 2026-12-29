@@ -11166,3 +11166,18 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
 - `node --test tools/test-inverloch-high-on-phones.mjs`
+
+## Each town its own app, its own version, and Go to without the finder (30 December 2026)
+
+Ash: "Fix the list known issues". These are the panels, phones and addresses out of it.
+
+- **Each town is an app of its own at prime3d.au.** What says which app a page is is `id` in its `manifest.webmanifest`. It was `./`, and that goes by the top of the site, not the page's folder, so all three towns were `https://prime3d.au/`: open a second one and the app you'd installed turned into it. Each has `/<town>/explore/` now (its plain page as
+  well: the same town). Logan's LiDAR and Hey Moorooka were in it too, and have theirs.
+- **At their own addresses Inverloch and Moorooka keep the id they had** (`own.webmanifest`, which `own_app` in `build.py` asks for there): they're the only app at that address, and a new id would have offered it again to everyone who has it. **Don't change either id again:** a changed one is a different app.
+- **Somebody who put a town on their computer from prime3d.au before today** still has it, and it still opens. The page may offer Make it an app again, as that's the new one.
+- **"The map just updated", when it hadn't.** inverloch.prime3d.au's front page is `/inverloch/explore/` shown at `/`, so `version.json` beside it was the town picker's, and never matched. Each page says where its own is now (the `an-version` meta, `stamped`), and `STALE_GUARD` and `checkBuild` ask for that. It's `../../inverloch/explore/version.json`: `../` stops at the top of a site,
+  so it's right from both addresses, and in the iPhone app, which had the same fault.
+- **Go to finds what's in the model as you type.** It waited for the address finder online for everything. Addresses join underneath when they come, or go first for a house number if they're there within a second. After 10 s it stops waiting. Enter on a house number waits for the address.
+- **A message keeps clear of an open panel:** at the bottom with Settings or Join a friend open on a phone, and beside Settings where there's room.
+- **Not in this repository:** www.inverloch.prime3d.au and www.moorooka.prime3d.au go to https://prime3d.au/, the town picker. The server sends anything with www there. It's put right in the server's own settings.
+- `python3 tools/check-explore-pages.py` checks the ids and where each page's `version.json` is; `node --test tools/test-inverloch-panels-on-a-phone.mjs` the rest.

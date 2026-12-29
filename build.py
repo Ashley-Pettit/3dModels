@@ -83,6 +83,18 @@ def prime_head(head, slug, town, title, desc, url, picture, alt):
         assert old in head, f"the town page's head has no {old[:60]}"
         head = head.replace(old, new)
     return prime_site(head, town)
+def write_manifest(folder, about, town, prime):
+    """What a phone or a computer needs to make a town's page an app. Its id is what says which app it is, and it's the town's own. It was "./", which means the top of the site, so at prime3d.au every town was
+    the one app: open a second one and the app you'd installed turned into it (30 December 2026). A town at its own address was the only one there, and keeps the id it's had (own.webmanifest), so an app that's
+    installed from there already stays the same app. own_app picks which."""
+    for name, app_id in (("manifest.webmanifest", f"/{town}/explore/"), *([("own.webmanifest", "./")] if prime else [])):
+        Path(folder, name).write_text(json.dumps({**about, "id": app_id}), encoding="utf-8")
+def own_app(head, prime):
+    """A page's head, asking for its town's other manifest when it's at the town's own address."""
+    link = re.search(r'<link rel="manifest" href="(\w+/(?:explore/)?)manifest\.webmanifest">', head); assert link, "the town page's manifest"
+    if not prime: return head
+    host = prime["home"].split("/")[2]
+    return head.replace(link[0], f'{link[0]}<script>if (location.hostname === "{host}") document.currentScript.previousElementSibling.href = "{link[1]}own.webmanifest";</script>', 1)
 def share_page(site, title, desc, page, image, image_here, alt, button, go, extra, icons="../explore/", fixed=False, first=""):
     """A small page a shared link opens: the words and picture a message shows, then straight on to `go` with the link's own ?query
     (or `extra` if it has none; `fixed`: always `go` and `extra`, whatever a site has added to the link). Whatever fetches it for a preview
@@ -269,7 +281,7 @@ def direct_explore_body(page_body):
 # version, so a slow-to-update server can't make it loop; and offline nothing comes back, so the saved copy still opens.
 STALE_GUARD = """<script id="anFresh">(function () { try {
   var L = location, was = L.search, q = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ""; }, mine = q("an-build"), at = +q("an-at"), key = "an.freshFor:" + L.pathname;
-  fetch(new URL("version.json", L.href).href + "?t=" + Date.now() + "&g=1", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+  fetch(new URL(q("an-version") || "version.json", L.href).href + "?t=" + Date.now() + "&g=1", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.build || v.build === mine || !(v.at > at)) return;
     if (document.readyState === "complete" && !document.querySelector("#exBoot, .ex-load")) return;
     if (sessionStorage.getItem(key) === v.build) return;
@@ -288,7 +300,10 @@ def stamped(hd, bd, folder):
         at = int(now.timestamp())  # (which of two builds is the later: STALE_GUARD)
         json.dump({"build": build, "at": at}, f)
     built = f"{now.day} {now:%b %H:%M}"
-    return hd.replace("<head>\n", f'<head>\n<meta name="an-build" content="{build}">\n<meta name="an-built" content="{built}">\n<meta name="an-commit" content="{revision[:7]}">\n<meta name="an-at" content="{at}">\n{STALE_GUARD}', 1)
+    # Where this page's own version.json is, from the page. A town at its own address is its /<town>/explore/ page shown at "/" (inverloch.prime3d.au), and the one beside that is the front page's: it never
+    # matched, so the town reloaded and said the map had just updated when it hadn't (30 December 2026). "../../" stops at the top of the site, so this finds the right one from either address
+    own = os.path.relpath(site, folder), os.path.relpath(folder, site); own = "version.json" if own[0] == "." else "/".join((*own, "version.json")).replace(os.sep, "/")
+    return hd.replace("<head>\n", f'<head>\n<meta name="an-build" content="{build}">\n<meta name="an-built" content="{built}">\n<meta name="an-commit" content="{revision[:7]}">\n<meta name="an-at" content="{at}">\n<meta name="an-version" content="{own}">\n{STALE_GUARD}', 1)
 
 
 os.makedirs(site, exist_ok=True)
@@ -429,7 +444,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                      .replace('href="manifest.webmanifest"', f'href="{d}/manifest.webmanifest"')
                      .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=4"')
                      .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=4"'))
-        prime = PRIME.get(slug)
+        prime = PRIME.get(slug); lhead = own_app(lhead, prime)
         if prime and prime.get("every"): lhead = lhead.replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{prime["name"]}"')
         # (what it shows before its script runs goes after <base>, which its addresses go by, and after the line that says how it's written, which a browser wants early. The town's Explore page, made from this head further down, has its own)
         phead = lhead.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + first_paint.plain_page(slug, app), 1)
@@ -437,11 +452,9 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             f.write(stamped(prime_head(phead, slug, prime, nm, b["tagline"], url, f"{url}share.png?v=2", f"{nm} app icon and name") if prime and prime.get("every") else phead, lbody, out) + lbody.strip() + "\n</body>\n</html>\n")
         for fn in ("icon-180.png", "icon-192.png", "icon-512.png", "share.png"):
             shutil.copy(os.path.join(here, "local", slug, fn), out)
-        with open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-            called = {"name": prime["name"], "short_name": prime["name"], "description": prime["desc"]} if prime and prime.get("every") else {"name": nm, "short_name": b["short"], "description": b["tagline"]}
-            json.dump({**called, "start_url": "./", "scope": "./", "id": "./",
-                       "display": "standalone", "background_color": "#12324d", "theme_color": "#f6f5fa",
-                       "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
+        called = {"name": prime["name"], "short_name": prime["name"], "description": prime["desc"]} if prime and prime.get("every") else {"name": nm, "short_name": b["short"], "description": b["tagline"]}
+        write_manifest(out, {**called, "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#12324d", "theme_color": "#f6f5fa",
+                             "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, d, prime)
         # Its 3D model's own share page (/<dir>/explore/): a link preview with a picture of the model and "3D model of <suburb>",
         # which opens Explore straight away. Link previews can't see "#explore" (and run the page's script), so the share button links here.
         sub = {"inv": "Inverloch", "moo": "Moorooka", "logan": "Logan"}.get(slug)
@@ -463,7 +476,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                           .replace(f"{nm} app icon and name", f"{t}, seen from the air")
                           .replace(f'href="{d}/icon-192.png?v=4"', f'href="{d}/explore/explore-icon.png?v=4"')
                           .replace(f'href="{d}/icon-180.png?v=4"', f'href="{d}/explore/explore-icon.png?v=4"')
-                          .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"')
+                          .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"').replace(f'href = "{d}/own.webmanifest"', f'href = "{d}/explore/own.webmanifest"')
                           .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{on_phone}"')
                           .replace("<head>\n", f'<head>\n<meta name="an-explore" content="{slug}">\n', 1))
             assert "explore-share.jpg" in ehead and "an-explore" in ehead and '<base href="../../">' in ehead, "explore page head"
@@ -584,10 +597,8 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                         f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True, first=first_paint.hop_page(slug, app, "../")), encoding="utf-8")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
-            with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-                json.dump({"name": prime["name"] if prime else t, "short_name": on_phone, "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
-                           "display": "standalone", "background_color": "#12324d", "theme_color": "#0e0d16",
-                           "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
+            write_manifest(ex, {"name": prime["name"] if prime else t, "short_name": on_phone, "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#12324d", "theme_color": "#0e0d16",
+                                "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, d, prime)
             # its front page, for people who don't know what it is yet, and for Google, which only reads the first 2 MB of a page and so never got past the town's loading screen
             if prime and prime.get("front"):
                 src, fp = Path(here) / "local" / slug / "front", Path(site) / prime["front"]; assert not fp.exists(), f"{prime['front']} is already a page"
