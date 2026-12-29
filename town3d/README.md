@@ -10311,7 +10311,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Scroll | Faster, slower | Up, or down to land |
 | Hold both and drag | Look around | The same |
 
-- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. Only the drone draws a ring round it (Ash, later that day: "white ring not necessary in plane or helicopter"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
 - **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
@@ -10339,6 +10339,7 @@ Ash: "don't autostart the plane rings quest. It should start if I speak with the
   29 December 2026: "keep the rings over more interesting things, no need to end back at skip".) Each ring says what the next one's over. 4:10 (4:40 on a phone), against about 2:50 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
 - **The prize** is your best time, kept on the device (`skyBest2`), and Skip tells you it. And if you go back to Skip, then or any other day, he gives you the golden plane (`C.skyPrize`, `skyGold`; Ash: "if i do go back to skip give me the golden plane. Same thing just make it golden, 20% faster, with a boost, 360"): talk to him, or
   pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane somewhere different each visit, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
+- **It's Skip's plane in gold** from nose to tail, name and all (`townPlaneParts("gold")`, Inverloch only). It was white with gold trim, as Moorooka's and Logan's still are.
 - **The golden plane's 360** (X, or the button Boost sits with; `canRoll`, Inverloch only, not in Escape Artist): a roll right round, every 3 seconds. Only how it's drawn rolls. The fifth faster and the boost it already had.
 - **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
 - **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
