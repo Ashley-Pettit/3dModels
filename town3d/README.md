@@ -10304,8 +10304,8 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 |---|---|---|
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
-| Hold the right button | Slows down, lands and stops | The helicopter comes straight down and lands. The drone pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot"); scroll it down |
-| Scroll | Faster, slower | Up, down |
+| Hold the right button | Slows down, lands and stops | Pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot") |
+| Scroll | Faster, slower | Up, or down to land |
 | Hold both and drag | Look around | The same |
 
 - **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
@@ -10437,7 +10437,7 @@ In every town, in `app.html`.
 - **Get out.** Ash: "If i press get out when in plane or helicopter say land first, be forgiving allowing the player to get out when almost landed". `almostDown`: the helicopter from under 6 m up at under 45 km/h, the plane from under 4 m at up to one and a half times its take-off speed,
   or still rolling. It's set down where it is and you're out of it. Not over a roof or a building.
 - **Go to.** Ash: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". Jump put the car on the nearest road, which for Inverloch's plane is 247 m away. Now `besideIt` puts it side on by the plane's or helicopter's left door, 7.5 m from its middle: past the
-  wing, on dry ground, with nothing in the way, and never in front where it takes off. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
+  wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
 
 ## Inverloch: the town's Christmas tree, outside The Hub, from Rod's photos (29 December 2026)
