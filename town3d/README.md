@@ -10591,3 +10591,25 @@ Rod's 25 photos of 28 December 2026, "Thirsty Camel, Espy hotel, car park and la
 - You can claim the units and the brick one. You can't walk into the store or the keg yard.
 - **Light:** about 11,700 triangles (8,100 on a phone), in the pieces the places on Rod's list are drawn in already, sent behind the loading screen. No picture, listener, timer or fetch of its own.
 - `node --test tools/test-inverloch-beaton-place.mjs tools/test-inverloch-beckett-back.mjs`. **Not tried on an iPhone.**
+
+## Inverloch: the rear of the RSL, 15 Bolding Place (29 December 2026)
+
+Rod, 28 December 2026, with eight photos: "Rear of the RSL, 15 Bolding Pl". The front was drawn on 25 December from twelve of his (`inverloch-rsl.mjs`, above); its back was a guess: a lean-to on bare lawn, and one roof over the
+lot. None of the photos is in the repo.
+
+- **Lined up:** five of the eight together, 1 to 8 px out in 1600, on the shed's corners, the windows and the tower the first twelve had placed; the two of the ramp by themselves, less closely. The camera says 13 mm and it's 25. The state's
+  aerial, with that measure's grid drawn over it, agrees on the yard and the roofs once you allow for tall things leaning in it (about 0.3 m east for each metre up).
+- **The yard** (`DECK`, and "the yard between the hall and the shed"): concrete with a drain along the shed, a table and two benches, a round silver table with black stools, a sleeper to sit on, and bamboo in a bed across the end. The deck
+  is a step up, with a rail on red posts, another table, and some blue timbers leaning in the corner.
+- **Behind the hall:** the iron stores along the front (`STORE`), the grey block building (`BLOCK`) whose roof goes up to the west, and the covered way between. The back of the hall is narrower than the front (`REAR`) with its own ridge and older iron;
+  a flat white roof fills in the west side.
+- **The shed** has its side door, light, gutters and downpipes, and a concrete slab in front of it, so the asphalt stops 1 m short.
+- **Round the side:** the ramp runs in line with the glass room, 0.8 m nearer the wall than it was, so there's a path between it and the outside rail. Steel rails, yellow strips, three blue signs, the clear sheets in the lean-to's roof, and the glass
+  room's own door. The third accessible bay, and the first two in the middle of their bays: a line ran across each.
+- **Next door:** the fire station's concrete building (`SHED` in `inverloch-cfa.mjs`) is a metre longer each way, pale, with its joints. The exchange's back half, over the lawn's fence, is pale grey, not brick (`inverloch-abeckett-top.mjs`). That fence
+  was 2 m too far back.
+- **What stops you** (Ash, 29 December 2026: "remove collison from these sorts of things on the ground"): the tables, the rail and the buildings do; the sleeper, the stools, the trough and the bed don't.
+
+**Guesses.** Everything west of the block building's roof and the hall's west side; what's in the stores; how far the deck is off the ground (the town's ground is about 0.3 m higher there than real life, so it's lower than it looks in the photos); the second
+bench on the deck; the kerb by the hall, which the aerial has up to a metre nearer the wall than the photos do (the photos' was kept). **Left out:** the notices in the windows, the council's name on the bins, and the makers' names.
+
