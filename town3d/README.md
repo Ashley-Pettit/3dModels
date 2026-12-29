@@ -10092,6 +10092,17 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 - **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
 - Other players see the new one, with its blur. Beta has the old one.
 - `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
+
+### The drone: Take photo, no 360 or buzz through its camera, and gentler steering (29 December 2026)
+
+Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
+
+- **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons, names, or frame (`snapPic`): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
+- **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
+- **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
+- **Steering with the camera off:** a push on the stick swung it round at 172 degrees a second from the first moment, and the keys at 109. Now it's 92 at most and 72, it winds up to a turn, and it eases off as it comes round. It leans less too. Through the camera it steers as it did.
+- Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
 ## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
 
 People playing found "Mouse is a pointer" and "Mouse moves camera" confusing: the same mouse did two things. Ash took three of five suggestions ("Do simple all except 4", then "Actually don't do 2"): the pointer, dragging and the cursor.
