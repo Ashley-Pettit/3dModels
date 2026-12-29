@@ -54,7 +54,7 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
                  "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
                  "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
                  "alt": "A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime."},
-         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 3, "every": True,
+         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 4, "every": True,
                  "title": "Inverloch Prime: Inverloch, Victoria, in 3D",
                  "desc": "Walk, drive and fly around Inverloch in 3D. Visit the Rotary clock and the surf beach, or meet the local dinosaur. Free, in your browser, nothing to install.",
                  "alt": "Inverloch Prime: the Rotary clock and the war memorial on A'Beckett Street, in 3D.",
@@ -111,8 +111,8 @@ def share_page(site, title, desc, page, image, image_here, alt, button, go, extr
 <meta name="twitter:description" content="{q(desc)}">
 <meta name="twitter:image" content="{q(image)}">
 <meta name="theme-color" content="#12324d">
-<link rel="icon" type="image/png" href="{q(icons)}explore-icon.png?v=3">
-<link rel="apple-touch-icon" href="{q(icons)}explore-icon.png?v=3">
+<link rel="icon" type="image/png" href="{q(icons)}explore-icon.png?v=4">
+<link rel="apple-touch-icon" href="{q(icons)}explore-icon.png?v=4">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{width:100%;max-width:560px;background:#fff;color:#1b1830;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
 img{{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#4a4560}}
@@ -462,8 +462,8 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                      .replace(f"{site_url}icons/share-card.png?v=3", f"{url}share.png?v=2")
                      .replace("Awesome News app icon and name", f"{nm} app icon and name")
                      .replace('href="manifest.webmanifest"', f'href="{d}/manifest.webmanifest"')
-                     .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=3"')
-                     .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=3"'))
+                     .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=4"')
+                     .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=4"'))
         prime = PRIME.get(slug)
         if prime and prime.get("every"): lhead = lhead.replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{prime["name"]}"')
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
@@ -494,8 +494,8 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                           .replace(f'content="{url}"', f'content="{eu}"').replace(f'href="{url}"', f'href="{eu}"')
                           .replace(f"{url}share.png?v=2", f"{eu}explore-share.jpg?v=2")
                           .replace(f"{nm} app icon and name", f"{t}, seen from the air")
-                          .replace(f'href="{d}/icon-192.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
-                          .replace(f'href="{d}/icon-180.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
+                          .replace(f'href="{d}/icon-192.png?v=4"', f'href="{d}/explore/explore-icon.png?v=4"')
+                          .replace(f'href="{d}/icon-180.png?v=4"', f'href="{d}/explore/explore-icon.png?v=4"')
                           .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"')
                           .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{on_phone}"')
                           .replace("<head>\n", f'<head>\n<meta name="an-explore" content="{slug}">\n', 1))
@@ -591,7 +591,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
 <meta name="twitter:description" content="{q(c["desc"])}">
 <meta name="twitter:image" content="{q(ci)}">
 <meta name="theme-color" content="#0e0d16">
-<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=3">
+<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=4">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#0e0d16;color:#f5f3fb;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{width:100%;max-width:560px;background:#1a1826;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
 img{{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#b4afc6}}
@@ -616,13 +616,16 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             seen = prime["alt"] if prime else f"{t}, seen from the air"
             for kind, ct, cd, extra, img, alt, btn in (
                     ("3d", f"{prime['name']}: walk around {sub} in 3D" if prime else f"Explore {sub} in 3D", prime["desc"] if prime else f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", xs, seen, f"Explore {sub}"),
-                    ("join", f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", xs, seen, "Join in"),
-                    ("view", f"Have a look at this spot in {sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", xs, seen, "Take me there"),
+                    ("join", f"Come and explore {prime['name']} with me" if prime else f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", xs, seen, "Join in"),
+                    ("view", f"Have a look at this spot in {prime['name'] if prime else sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", xs, seen, "Take me there"),
                     ("race", f"Race me around {sub}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", xs, seen, "To the start line"),
                     ("help", f"🦖 HELP! A T-rex is loose in {sub}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", "../rex/rex-share.jpg?v=1" if has_rex else xs, f"A T-rex loose in {sub}", "Jump into the fight")):
-                gd = os.path.join(out, kind); os.makedirs(gd, exist_ok=True)
-                with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
-                    f.write(share_page(said, ct, cd, f"{pub}{kind}/", pub + img[3:], img, alt, btn, "../explore/", extra))
+                # (Moorooka's and Inverloch's own link is /prime/; /3d/ is the same page, for links already sent: Ash, 29 December 2026)
+                name = "prime" if kind == "3d" and prime else kind
+                for k in dict.fromkeys((name, kind)):
+                    gd = os.path.join(out, k); os.makedirs(gd, exist_ok=True)
+                    with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
+                        f.write(share_page(said, ct, cd, f"{pub}{name}/", pub + img[3:], img, alt, btn, "../explore/", extra))
             # A short address for each common place, at the top of the site (Ash, 23 December 2026: "Create a link to load at specific location
             # /view? https://inverloch.prime3d.au/lions-den. Add the common places"): local/<slug>/places.json says where to stand and which way
             # to look, and local/<slug>/places/<place>.jpg is its link preview, taken in Explore from that spot
