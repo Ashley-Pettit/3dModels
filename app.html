@@ -27500,7 +27500,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The oval clears for a helicopter", "Get in this helicopter and fly it over the footy oval, next door. The game stops, all 36 run off to the boundary, somebody in hi-vis runs out with orange wands to wave you down in the middle, and the ambulance drives on through the gate, opens its back doors and rolls a stretcher out ready. Once you're down they bring it over to you. Fly off again, it all packs up and they play on", -258.4, -480.2, 2.64, -0.05],
-    ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
+    ["Go to takes your car right to the plane or the kangaroo", "Get in any car, press Go to, then Jump, and pick the plane, the helicopter or the kangaroo (or any animal you can be): you and the car are put down right beside it. On foot, you're by the plane's door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -258.4, -480.2, 2.64, -0.05],
     ["The units across from the scout hall", "On Reilly Street: six brick units under pale iron roofs, two at the front with gardens and four up the drive in pairs, their garages on to a court. They were five plain boxes. Walk up the drive between the letterboxes", -134.6, -573.6, -1.45, 0.02],
     ["A'Beckett Street's real homes", "From across the road: the charcoal house on the corner of Alma Street, the brick one with the verandah, the weatherboards with the stone tower, the house in the trees, the white one with the long deck, and the one with the gable and the palm. They were plain boxes", -329, -375.6, 3.0, 0.02],
@@ -70205,14 +70205,14 @@ float anNoise(vec2 p) {
         const nw = now?.get(q), x = nw ? nw.x : Array.isArray(q.at) ? q.at[0] : q.x, z = nw ? nw.z : Array.isArray(q.at) ? q.at[1] : q.z; if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
         const kind = q.k === "roo" ? "roo" : R.planes?.includes(q) || R.more?.planes?.includes(q) ? (q.heli ? "heli" : "plane") : "";
-        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q, near: q.stand }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
+        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q, near: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
         out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
     const local = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
       const [hx, hz] = here(), own = ownPlaces(), found = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8), mine = found.map(p => ({ text: p.text, sub: p.sub, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's and Moorooka's own list first, by name or by what it is: "toilets", "war", "dog")
       const same = new Set([...own.flatMap(p => p.is || []), ...(T.gpsMore?.SAME || [])]);
-      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast, near: p.ride }));
+      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast, near: p.ride || p.beast }));
       const pl = [...mine, ...spots.filter(p => !mine.some(o => o.text.toLowerCase() === p.text.toLowerCase()))];
       const seen = new Set([...pl.map(p => p.text.toLowerCase()), ...(cfg.place === "moo" ? found.flatMap(p => p.is || []) : [])]), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
       const named = mp.filter(p => plain(p.name).includes(w)), kind = w.length >= 3 ? mp.filter(p => !plain(p.name).includes(w) && plain(` ${p.what} ${p.also || ""}`).includes(cfg.place === "inv" ? " " + w : w)) : [];
@@ -70255,7 +70255,7 @@ float anNoise(vec2 p) {
       const ride = (qx, qz) => { const how = T.walk && !T.tween ? T.car?.takeTo?.(x, z, qx, qz, by) : false; if (how) toast(how === "by" ? `You're right beside ${the(label)}.` : how === "car" ? `You're at ${label}, on the nearest road.` : how === "air" ? `${label} is just ahead.` : `You're at ${label}.`, 2400); return !!how; };
       // (a plane or a helicopter, on foot: by its left door, off its nose and clear of the wing, looking at it. Straight to where it is stood you inside it)
       if (by?.wing) { const s = Math.sin(by.h), c = Math.cos(by.h), qx = by.x + c * 4.2 + s * 3.4, qz = by.z - s * 4.2 + c * 3.4; if (!inWay(qx, qz)) { x = by.x; z = by.z; look = [qx, qz, Math.atan2(qx - x, qz - z), -0.06]; } }
-      if (look && !inWay(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(by?.wing ? `You're right beside ${the(label)}.` : `You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
+      if (look && !inWay(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(by?.wing || by?.close ? `You're right beside ${the(label)}.` : `You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
       if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
       if (ride(px, pz)) return;
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
@@ -70378,7 +70378,7 @@ float anNoise(vec2 p) {
       const there = toDest < 15 || left < 12, to = String(R.dest.label).split(",")[0];  // (the address without its suburb, so it fits on a phone)
       if (there && !R.arr && !R.dest.ses) { R.arr = now; toast(`You've arrived: ${R.dest.label}.`, 3200); if (R.dest.auto) { T.car?.autoStop?.(); T.car?.faceTo?.(R.dest.x, R.dest.z); }
         // (the end of the road, and the plane's still a way off over the paddock: the car's put down beside it)
-        const by = toDest > 25 && R.dest.near && ride?.kind === "car" ? T.car.rideAt?.(R.dest.near) : null; if (by?.wing && T.car.takeTo?.(by.x, by.z, by.x, by.z, by) === "by") toast(`The road stops short, so you're right beside ${the(to)}.`, 3200); }
+        const by = toDest > 12 && R.dest.near && ride?.kind === "car" ? T.car.rideAt?.(R.dest.near) : null; if ((by?.wing && toDest > 25 || by?.close) && T.car.takeTo?.(by.x, by.z, by.x, by.z, by) === "by") toast(`The road stops short, so you're right beside ${the(to)}.`, 3200); }
       if (R.arr) { if (!there && toDest > 40) R.arr = 0;
         else { if (now - R.arr > 5000) { G.stop(); return; } cb.textContent = `You've arrived at ${to}`; cs.textContent = `This clears in ${Math.ceil((5000 - (now - R.arr)) / 1000)} s`; goShow(); return; } }
       if (R.dest.auto && now - R.t0 > 1500 && !T.car?.autoOn?.()) { R.dest.auto = false;  // you've taken the wheel (or got out): the line stays
@@ -83277,21 +83277,22 @@ float anNoise(vec2 p) {
       return false; };
     // the car you're in right beside something you could get into (Ash, 29 December 2026: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". The nearest road to Inverloch's plane is 247 m off, so that's
     // where the car went). Side on, along its left first, where the way in is, so your door's towards it: clear of a plane's wings, and never in front of it, where it takes off. On dry ground with nothing in the way; false if there's no room
-    const besideIt = q => { const SH = car.bus ? BUS : car.ses || car.fire ? TRUCK : car.moto ? MOTO : car.pts || CAR, s = Math.sin(q.h), c = Math.cos(q.h), gap = (q.wing ? 7.5 : 4) + (car.bus ? 0.5 : 0);
+    const besideIt = q => { const SH = car.bus ? BUS : car.ses || car.fire ? TRUCK : car.moto ? MOTO : car.pts || CAR, s = Math.sin(q.h), c = Math.cos(q.h), gap = (q.wing ? 7.5 : q.close ? 3.4 : 4) + (car.bus ? 0.5 : 0);
       const at = (side, along) => { const x = q.x + c * side + s * along, z = q.z - s * side + c * along; if (!inside(x, z) || !fits(SH, x, z, q.h) || ground(x, z) - ground.bed(x, z) > 0.2) return false;
         if (place === "inv" && (!SH.every(([a, b]) => dryInside(x + s * a - c * b, z + c * a + s * b)) || !vacant(x, z, q.h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))) return false;
         car.x = x; car.z = z; car.h = car.dir = q.h; car.v = 0; car.steer = 0; if (place === "inv") { car.teamTil = 0; sit(0); } unReset(); snd.whoosh?.(); return true; };
       for (const d of [gap, gap + 2, gap + 5, gap + 9]) for (const along of [0, -4, 3, -8]) for (const side of [1, -1]) if (at(side * d, along)) return true;
       return [gap + 5, gap + 9].some(d => at(0, -d)); };
-    // where something you could get into is now, and which way it's facing. (wing: a plane or a helicopter)
-    C.rideAt = q => { const P = planes.find(P => P.home === q), G = P ? null : owns.find(G => G.src === q), o = P || G || (q && Number.isFinite(q.x) ? q : null); return o && Number.isFinite(o.x) ? { x: o.x, z: o.z, h: o.h || 0, wing: !!P } : null; };
+    // where something you could get into is now, and which way it's facing. (wing: a plane or a helicopter. close: an animal you can be, wherever it's got to; the dolphin's is where you stand for it, on the shore)
+    C.rideAt = q => { const A = zoo.find(A => A.home === q); if (A) { const o = A.k === "dolphin" ? q.stand : A; return { x: o.x, z: o.z, h: A.h || 0, close: true }; }
+      const P = planes.find(P => P.home === q), G = P ? null : owns.find(G => G.src === q), o = P || G || (q && Number.isFinite(q.x) ? q : null); return o && Number.isFinite(o.x) ? { x: o.x, z: o.z, h: o.h || 0, wing: !!P } : null; };
     // Go to, on Jump, takes what you're in along (Ash, 24 December 2026: "If I use go to jump, take my vehicle with me"): a car, the bus, the truck and the like onto the
     // road nearest the place; a plane or a helicopter over it, still flying; the possum and the pigeon to the spot itself (px, pz). False where nothing can
     // come: on foot, riding in someone else's, the drone, or in the middle of a race or a fight. Then you go on foot, as ever
-    // (by: what C.rideAt said, going to something you could get into. A plane or a helicopter: always right beside it. The rest only if the road's more than 15 m off)
+    // (by: what C.rideAt said, going to something you could get into. A plane, a helicopter or an animal: always right beside it (Ash, of the plane, then "same for kangaroo plz", 29 December 2026). The rest only if the road's more than 15 m off)
     C.takeTo = (x, z, px, pz, by = null) => { if (!veh || veh === "ride" || veh === "drone" || T.race?.locked?.() || T.tag?.active?.() || rex?.live) return false;
       if (veh === "car" && car) { if (auto) autoEnd(); const was = [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY]; car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = 0;
-        if (by && (by.wing || !roadBy(by.x, by.z, 15)) && besideIt(by)) { C.camReset(); return "by"; }
+        if (by && (by.wing || by.close || !roadBy(by.x, by.z, 15)) && besideIt(by)) { C.camReset(); return "by"; }
         if (!toRoad(x, z, 8)) { [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY] = was; return false; } C.camReset(); return "car"; }
       if (veh === "plane" && plane) { const back = plane.heli ? 45 : 170, y = ground(x, z) + (plane.heli ? 35 : 70); if (auto) autoEnd();
         plane.x = bsClamp(x - Math.sin(plane.h) * back, F.lim[0] + 5, F.lim[1] - 5); plane.z = bsClamp(z - Math.cos(plane.h) * back, F.lim[2] + 5, F.lim[3] - 5); plane.y = Math.max(plane.air ? plane.y : 0, y, ground(plane.x, plane.z) + 35);
