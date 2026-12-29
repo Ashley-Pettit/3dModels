@@ -7395,9 +7395,9 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 
 - **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's beside the car park's one lane, by the
   sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot. (Since 27 December 2026 that's one of the lane's parking bays: `inverloch-pensioners.mjs`.)
-- **The van** is the one you drive (`townVanParts`), with its yellow lights always on. This one's only parked: the one at 11 Norman Road is still the one to drive. It's solid.
+- **The van** is the one you drive (`townVanParts`), with its yellow lights always on. It's the only one since 30 December 2026: there was another in the driveway of 11 Norman Road (Ash: "Remove wildlife van from 11 normal rd. Keep the other wildlife van").
 - **The logo belongs to Bunurong Wildlife Care** and isn't covered by this repository's licence. `bunurong-wildlife-care.webp` is the one on their website, packed without losing anything. Don't use it for
-  anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so the van at 11 Norman Road has it too, and so does one another player's driving.
+  anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so one another person's driving has it too.
 - **Linda** is 17 pieces, about 15,000 triangles, with one 1024 by 320 picture for her vest, her face and the logo (`paintArt`). No photo of anyone was used. A name tag shows within 60 m, as the other locals' do.
 - **What she does** is worked out from the clock (`routine`), so everyone sees her in the same spot: 9 s at the van, where she puts the crate down and waves, a walk to the beach, 12.6 s with the net,
   and a walk back, 80 s round. She looks at you if you're within 6 m and in front of her. To change it, change the `stage` lines: her steps are worked out again from them.
@@ -7411,7 +7411,7 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
-- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, after the one in Norman Road, and `install` is given no van, so
+- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, and `install` is given no van, so
   there's only the one there. `beacon` keeps its yellow lights flashing while it's parked where she left it; they're on as you get in, and off when you get out anywhere else. Move `VAN` and you have to move the ride too (a test says so).
 
 ## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
@@ -7758,6 +7758,8 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
     those with no grass free (149) or whose bins would be half on a step (36, `STEEP`). The file's fetched only on the two days the bins are out (37 KB, 26 zipped). A row is one shape copied, in squares of 160 m, one thing to draw for each square within 90 to 220 m by the graphics setting, and with shadows only within 45 m. All made behind the loading screen.
     A tap on one brings up the same card (`T.bins.more`). They don't stop you, as the others don't. **If a stick drops:** there's no listener, timer or fetch while you play. Take out the `T.binsFar.installStreets` line in `app.html`.
   - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
+- **11 Norman Road's** are `NORMAN` in `inverloch-bin-streets.mjs`, put in by hand on the grass beside its driveway, as the app lays that lot itself and the tool can't see it. Until 30 December 2026 (Ash: "Fix bins at 11 normal rd") the house drew two of its own: red
+  and yellow every day of the year, lids always shut, standing on the driveway.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
 ## Inverloch: animals to be, and animals about (26 December 2026)
