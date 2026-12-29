@@ -18,7 +18,7 @@ const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>
 // what schema.org calls it, for Google and the rest: the town's own page has the same (build.py)
 export const DATA = { "@context": "https://schema.org", "@graph": [
   { "@type": "WebSite", "@id": `${HOME}#site`, name: "Moorooka Prime", url: HOME, inLanguage: "en-AU" },
-  { "@type": ["WebApplication", "VideoGame"], "@id": `${HOME}#town`, name: "Moorooka Prime", url: HOME, description: ABOUT, image: `${HOME}moorooka/explore/explore-share.jpg`, inLanguage: "en-AU", applicationCategory: "GameApplication", operatingSystem: "Any", browserRequirements: "A browser with WebGL", gamePlatform: "Web browser", playMode: ["SinglePlayer", "MultiPlayer"], isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "AUD" },
+  { "@type": "WebApplication", "@id": `${HOME}#town`, name: "Moorooka Prime", url: HOME, description: ABOUT, image: `${HOME}moorooka/explore/explore-share.jpg`, inLanguage: "en-AU", applicationCategory: "TravelApplication", operatingSystem: "Any", browserRequirements: "A browser with WebGL", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "AUD" },
     about: { "@type": "Place", name: "Moorooka", address: { "@type": "PostalAddress", addressLocality: "Moorooka", addressRegion: "QLD", postalCode: "4105", addressCountry: "AU" }, geo: { "@type": "GeoCoordinates", latitude: -27.5346, longitude: 153.0258 }, sameAs: "https://en.wikipedia.org/wiki/Moorooka,_Queensland" } }] };
 
 // the places' words are written for somebody standing in front of them. These are the few that read oddly on a page

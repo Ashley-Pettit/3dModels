@@ -5,7 +5,7 @@
 // - The website is the only way she gives to get in touch, as for Linda: no phone numbers, emails, street addresses or opening hours, which go out of date. They're at the top of the page her button opens.
 // - She's not one of their staff, and it says so at the foot of the card. She says "the visitor centre", never "our" or "we".
 export const CHECKED = "29 December 2026", SITE = ["visitbasscoast.com.au", "https://www.visitbasscoast.com.au/inverloch-visitor-information-centre"];
-export const HELLO = "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre\u2019s website, outside the game?";
+export const HELLO = "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre\u2019s website, outside the model?";
 // q: what you ask (short, so two fit across a phone); a: what she says
 export const TOPICS = [
   { q: "What should I see?", a: "Eagles Nest, a big rock stack on the coast road to Cape Paterson. Then the shell museum at the Bunurong Environment Centre: it has more than 6,000 shells." },
@@ -29,7 +29,7 @@ let styled = false;
 // the chat, in the card's body: what she says, the button to the website, and what else you can ask. (said: tells her body what she's saying)
 export function chat(body, { el, said }) { if (!styled) { styled = true; document.head.append(el("style", "", CSS)); }
   const show = t => { const talk = el("div"), her = el("div", "her"), a = el("a", "site"), asks = el("div", "asks"), words = t ? t.a : HELLO; talk.setAttribute("aria-live", "polite"); if (t) talk.append(el("p", "you", t.q)); her.append(el("p", "", words)); talk.append(her);
-    a.append(el("span", "", "Take me to the website"), el("small", "", `Opens ${SITE[0]}, outside the game`)); a.href = SITE[1]; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur());
+    a.append(el("span", "", "Take me to the website"), el("small", "", `Opens ${SITE[0]}, outside the model`)); a.href = SITE[1]; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur());
     asks.append(...TOPICS.filter(q => q !== t).map(q => { const b = el("button", "ask", q.q); b.type = "button"; b.addEventListener("click", e => { e.stopPropagation(); show(q); }); return b; }));
-    body.replaceChildren(talk, a, el("h3", "", t ? "Ask something else" : "Ask the guide"), asks, el("p", "foot", `Made up for the game, not one of the centre\u2019s staff. Facts checked ${CHECKED}.`)); body.scrollTop = 0; said?.(words); };
+    body.replaceChildren(talk, a, el("h3", "", t ? "Ask something else" : "Ask the guide"), asks, el("p", "foot", `Made up for the model, not one of the centre\u2019s staff. Facts checked ${CHECKED}.`)); body.scrollTop = 0; said?.(words); };
   show(null); }
