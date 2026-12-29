@@ -10,8 +10,8 @@
 // corner's looked at six times a second. On a phone it only ever changes with no finger down (the stick rules in CLAUDE.md).
 import * as one from "./inverloch-open-house.mjs?v=5";
 import * as homes from "./inverloch-open-homes.mjs?v=2";
-import * as hub from "./inverloch-hub.mjs?v=5";
-import * as hubIn from "./inverloch-hub-inside.mjs?v=3";
+import * as hub from "./inverloch-hub.mjs?v=6";
+import * as hubIn from "./inverloch-hub-inside.mjs?v=4";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
 import * as scott from "./inverloch-scott-arcade.mjs?v=3";
 
