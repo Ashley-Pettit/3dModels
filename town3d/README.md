@@ -10169,6 +10169,15 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
 - Nothing's put down standing in any of them (`taken`), and going through one in Escape Artist makes its crunch.
 - `node --test tools/test-fences.mjs`.
 
+### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
+
+- **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
+  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
+- **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
+  the right of the headings. The scrollbar's thin, too.
+- `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
+
 ### Flying with just the mouse, one way for all three (29 December 2026)
 
 Ash: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane". On a computer with Use mouse, in every town. The way it works is ours:
