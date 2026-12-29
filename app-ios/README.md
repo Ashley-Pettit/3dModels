@@ -13,7 +13,7 @@ The app runs the same `app.html` as the website, with `window.EXPLORE_APP = "ios
 reject without filtering, reporting and blocking:
 
 - No free-text chat (preset emotes still work).
-- Other players show as "Player ABC", never the name they typed, in races and the T-rex fight too.
+- Other people show as "Visitor ABC", never the name they typed, in races and the T-rex fight too.
 - Inverloch's noticeboard stands there with its made-up notices, but nobody's notes: none are fetched, and it doesn't open.
 - No letters: they carry the name you typed and whatever you write to another player. The postie just says hello.
 - No "Tell the team" form on the green sign, which sends the same two things. Settings, About has **Help and contact** and the

@@ -60,14 +60,14 @@ test("you're put beside a thing, looking at it, and round the other side if ther
 test("fifty places: the start card's six first, each to read about, to go to and to copy a link to", () => {
   assert.equal(M.PLACES.length, 50); assert.equal(new Set(M.PLACES.map(p => p.id)).size, 50); M.GROUPS.forEach((n, g) => assert.ok(M.PLACES.filter(p => (p.g || 0) === g).length >= 5, n));
   const OURS = ["house-for-sale", "main-street", "the-arcade", "foodworks", "bakery", "police-station", "mitre-10"];  // (these only say what's in the town here, so there's no page to list)
-  assert.deepEqual(M.PLACES.slice(0, 6).map(p => p.start), spots.map(s => s[0])); assert.ok(M.PLACES.slice(6).every(p => !p.start && p.g > 0 && M.GROUPS[p.g])); assert.equal(whole[0].at, null);
-  for (const p of whole) { assert.ok(p.n && p.k && p.t.length && p.t.every(s => s.length > 10), p.id); for (const [n, u] of p.src) assert.ok(n && /^https:\/\//.test(u), u); assert.equal(!p.src.length, OURS.includes(p.id), p.id); if (p.id !== "town-centre") assert.ok(p.at?.length === 4 && p.at.every(Number.isFinite), p.id);
+  assert.deepEqual(M.PLACES.slice(0, 6).map(p => p.start), spots.map(s => s[0])); assert.ok(M.PLACES.slice(6).every(p => !p.start && p.g > 0 && M.GROUPS[p.g])); assert.deepEqual(whole[0].at, [-185.3, -353.8, -1.027, .16]); assert.equal(whole[0].tile.split("?")[0], "prime/town-centre.webp");  // (by the clock: the town's own start is these signs)
+  for (const p of whole) { assert.ok(p.n && p.k && p.t.length && p.t.every(s => s.length > 10), p.id); for (const [n, u] of p.src) assert.ok(n && /^https:\/\//.test(u), u); assert.equal(!p.src.length, OURS.includes(p.id), p.id); assert.ok(p.at?.length === 4 && p.at.every(Number.isFinite), p.id);
     const a = size(p.tile.split("?")[0]), b = size(`prime/${p.id}-l.webp`); assert.ok(a > 1000 && a < 16000, `${p.id} ${a}`); assert.ok(b > 4000 && b < 40000, `${p.id} ${b}`); }
   // (none of these is on the start card: "add more places just to this not the loading screen")
   assert.equal(spots.length, 6);
 });
 test("each has a web address of its own, whose page stands you where Go does", () => {
-  // (build.py makes the page from its line in local/inv/places.json: tools/test-inverloch-place-links.mjs. The town centre's is the town's own start, by the clock)
+  // (build.py makes the page from its line in local/inv/places.json: tools/test-inverloch-place-links.mjs. The town centre's is by the clock)
   const LINKS = JSON.parse(read("local/inv/places.json")).places, seen = new Set(); for (const p of whole) { const url = M.address(p, M.HERE), q = LINKS.find(q => url === `https://inverloch.prime3d.au/${q.slug}`), [x, z] = p.at || [-185.3, -353.8]; assert.ok(q, `${p.id}: ${url} has no line in local/inv/places.json`); assert.ok(!seen.has(url), url); seen.add(url); assert.ok(Math.hypot(x - q.at[0], z - q.at[1]) < 110, `${p.id} is ${Math.hypot(x - q.at[0], z - q.at[1]).toFixed()} m from its link`); }
   // a town that hasn't given a place one gets a link to the spot, and none at all if this copy of the app can't make them
   const share = (kind, q) => `https://x/${kind}/?at=${q.at}`, T = { home: "https://y/", LINKS: { a: "aa" } }; assert.equal(M.address({ id: "a", at: [1, 2, 3, 0] }, T, share), "https://y/aa"); assert.equal(M.address({ id: "b", at: [1, 2, 3, 0] }, T, share), "https://x/view/?at=1,2,3,0"); assert.equal(M.address({ id: "b", at: [1, 2, 3, 0] }, T, () => null), ""); assert.equal(M.address({ id: "b", at: null }, T, share), "");
