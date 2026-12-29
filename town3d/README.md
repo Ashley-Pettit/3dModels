@@ -10178,6 +10178,24 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
   the right of the headings. The scrollbar's thin, too.
 - `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
 
+### Flying with just the mouse, one way for all three (29 December 2026)
+
+Ash: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane". On a computer with Use mouse, in every town. The way it works is ours:
+
+| Do this | Plane | Helicopter, drone |
+|---|---|---|
+| Hold the left button | Takes off by itself, and flies where you point | The same |
+| Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
+| Hold the right button | Slows down, lands and stops | Comes straight down and lands |
+| Scroll | Faster, slower | Up, down |
+| Hold both and drag | Look around | The same |
+
+- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
+- The helicopter in the boss fight keeps its own way: the left button fires there.
+- `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
+
 ## Inverloch: the helicopter's the air ambulance, and the surf rescue one's saved (29 December 2026)
 
 Ash, with Ambulance Victoria's page about its helicopters: "Change helicopter, save that one I might put it back". `townAmbulanceParts` in `app.html`, for both of Inverloch's helicopters (behind The Hub and at Bunurong Field) and for other players'.
