@@ -1463,6 +1463,31 @@ def apply_trees_on_foot(b):
     return look.sub(lambda q: "%s%sglobalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>q*%s)):f.trees)," % (q.group(1), TREES_FOOT_MARK, TREES_FOOT), b, count=1)
 
 
+TREES_ONCE_MARK = "/*anTreesOnce1*/"
+
+
+def apply_trees_once(b):
+    """Inverloch's: where each tree stands is kept once for its three shapes (Ash, 29 December 2026, of the memory check: "Store each tree's position once"). A tree has a full shape, a
+    plainer one and a far one, each a list of copies, and each list had a place and a colour of its own for every tree: 76 bytes, three times over, in the page and again on the graphics
+    chip. Now the plainer two use the full one's. Only one of the three is ever drawn at a time, for a whole 650 m square. The fourth list, which draws four squares' far trees in one go, is still its own.
+    A roadside tree near you gives way to a finer one, by shrinking its copy in the full list to nothing: that's put back before the square changes shape, so the other two never see it. But anything
+    that reads or changes the lists itself (taking a tree out with the pencil: town3d/edit-things.mjs) asks for `settle` first, which puts them all back."""
+    if TREES_ONCE_MARK in b:
+        return b
+    swaps = [
+        ("const C=new je(T[w],l,L.length);return C.name=[\"tree-near\",\"tree-mid\",\"tree-far\"][E],C});", "const C=new je(T[w],l,E?0:L.length);return C.name=[\"tree-near\",\"tree-mid\",\"tree-far\"][E],C});"),
+        ("for(const G of S)G.setMatrixAt(T,p),G.setColorAt(T,x);", "S[0].setMatrixAt(T,p),S[0].setColorAt(T,x);"),
+        ("a.push(new uf(S.map(T=>[T]),r)),anFar.push(", TREES_ONCE_MARK + "for(const G of[S[1],S[2]])G.count=L.length,G.instanceMatrix=S[0].instanceMatrix,G.instanceColor=S[0].instanceColor;a.push(new uf(S.map(T=>[T]),r)),anFar.push("),
+        ("const anTree=new anTrees(r,anFar);return{group:r,count:y,", "const anTree=new anTrees(r,anFar);return{group:r,count:y,settle(){c&&(c.show([]),c.previous.set(1/0,1/0,1/0))},"),
+    ]
+    for a, _ in swaps:
+        if b.count(a) != 1:
+            raise SystemExit("Can't find where the trees are planted (%d matches of %s)." % (b.count(a), a[:60]))
+    for a, c in swaps:
+        b = b.replace(a, c)
+    return b
+
+
 ROOFS_MARK = "/*anRoofs1*/"
 
 
@@ -1534,7 +1559,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))
+            out = apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

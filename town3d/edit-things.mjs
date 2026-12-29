@@ -50,11 +50,11 @@ export function snapRow(n, x, z, row) { const w = thingOf(n)?.[3]; if (!w) retur
 export function onThing(q, x, z) { const w = thingOf(q[3])?.[3] || 0, dx = x - q[0], dz = z - q[1], a = dx * Math.cos(q[2]) - dz * Math.sin(q[2]), c = dx * Math.sin(q[2]) + dz * Math.cos(q[2]); return w ? Math.abs(a) < w / 2 && Math.abs(c) < .7 : Math.hypot(dx, dz) < 1.1; }
 
 // Inverloch's own things, as its model draws them (s: the model's stage, window.__inv): trees (three sets of copies, for near, middle and far), street lights
-// (copies) and power poles (one shape with the lines strung between them). Taken out by shrinking the copy to nothing, or folding up the pole's triangles and
+// (copies, their places kept once between them: `settle`, in the model, puts back any that's hidden just then for a finer one near you) and power poles (one shape with the lines strung between them). Taken out by shrinking the copy to nothing, or folding up the pole's triangles and
 // the lines that end at it; put back the same way
 export function invOwn(s, groundAt) {
   const trees = [], lights = [], poles = [], NIL = new Float32Array(16); NIL[15] = 1; let ready = false, P = null;
-  const find = () => { if (ready) return; ready = true;
+  const settle = () => s.trees?.settle?.(), find = () => { if (ready) return; ready = true; settle();
     const same = new Map(); s.trees?.group?.traverse(o => { if (!o.isInstancedMesh) return; const e = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const x = e[i * 16 + 12], y = e[i * 16 + 13], z = e[i * 16 + 14], k = Math.round(x * 20) + "," + Math.round(z * 20); let t = same.get(k); if (!t) { t = { x, y, z, on: [], h: 0, r: 0 }; same.set(k, t); trees.push(t); } t.on.push([o, i]);
       if (!t.h) { const g = o.geometry; g.boundingBox || g.computeBoundingBox(); const sy = Math.hypot(e[i * 16 + 4], e[i * 16 + 5], e[i * 16 + 6]), sx = Math.hypot(e[i * 16], e[i * 16 + 1], e[i * 16 + 2]); t.h = g.boundingBox.max.y * sy; t.r = Math.max(g.boundingBox.max.x, g.boundingBox.max.z) * sx; } } });
     // a street light is two copies with the same number: the post, and its lamp out at the end of the arm
@@ -69,7 +69,7 @@ export function invOwn(s, groundAt) {
   const near = (list, q, r) => { let b = null, d = r; for (const t of list) { const e = Math.hypot(t.x - q[0], t.z - q[1]); if (e < d) { d = e; b = t; } } return b; };
   return {
     get trees() { find(); return trees; }, get lights() { find(); return lights; }, get poles() { find(); return poles; },
-    setGone(g) { if (!ready && !g.trees.length && !g.lights.length && !g.poles.length) return; find();
+    setGone(g) { if (!ready && !g.trees.length && !g.lights.length && !g.poles.length) return; find(); settle();
       for (const [list, want] of [[trees, g.trees], [lights, g.lights]]) { const out = new Set(want.map(q => near(list, q, .6)).filter(Boolean)); for (const t of list) if (t.gone || out.has(t)) hide(t, out.has(t)); }
       const out = new Set(g.poles.map(q => near(poles, q, .8)).filter(Boolean)), k = [...out].map(t => t.at).sort().join(); if (k === poleKey || !P) return; poleKey = k;
       const p = P.geometry.attributes.position; poleWas ||= p.array.slice(); p.array.set(poleWas); const fold = (a, n) => { for (let i = a; i < a + n; i++) p.array.copyWithin(i * 3, a * 3, a * 3 + 3); };

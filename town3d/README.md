@@ -8526,6 +8526,8 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
   set up. `tools/test-inverloch-old-centre-goes.mjs`.
 - **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
   through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
+- **Where each tree stands is kept once** (`apply_trees_once` in `tools/lidar/model_lidar.py`). Each tree has a near, a middle and a far shape, and each kept its own list of the same places and colours. Now the three read one: 11 MB down to 5.5 on a phone and 18.3 to 9.1 on a
+  computer, in the page. The graphics chip saves next to nothing (0.3 MB after ten stops round town): it's only sent a shape's list once that shape's drawn, and rarely needs all three. Every tree's where it was. `s.trees.settle()` sends the list again after a tree's taken out (`edit-things.mjs`), or its other shapes would stay behind. `tools/test-inverloch-trees-once.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
