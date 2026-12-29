@@ -10311,7 +10311,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Scroll | Faster, slower | Up, down |
 | Hold both and drag | Look around | The same |
 
-- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. Only the drone draws a ring round it (Ash, later that day: "white ring not necessary in plane or helicopter"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
 - **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
