@@ -5812,6 +5812,18 @@ anywhere else, it stays, so the page can be heavier than it needs to be, but nev
 This changes how Explore loads, so it went live by itself. If the stick drops on Ash's iPhone, turn it off in `build.py` (use `lbody` in place of
 `own_town(...)`) to see whether it's this.
 
+### Our notes stay here (29 December 2026)
+
+The comments say who asked for what, in their words, and name the testers. Anyone can open a page's source, so making the repository private wouldn't
+have hidden them. Step 3 of getting ready for that (Ash: "Prepare, then go private"): the last thing `build.py` does is take the comments out of every
+page, script and style it publishes (`tools/notes/strip.mjs`). The files here keep them all, so write them as before.
+
+- **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
+  by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
+- **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
+- Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
+- `node --test tools/test-inverloch-no-notes.mjs`.
+
 ## Inverloch: the Glade's lawn without the made-up paths (23 December 2026)
 
 Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at the glade, most of these don't exist".
