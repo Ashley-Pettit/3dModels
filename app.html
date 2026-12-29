@@ -1535,9 +1535,9 @@ body.bsboss .bs-ridecard { display: none; }  /* (who's riding with you: it sat b
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.bstown .bs-fly-x.bs-dodge { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); } body.bstown .bs-fly-x.bs-dodge.bs-dodge-r { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); }  /* (one over the other: side by side, the right one met Chat) */ }
 .bs-boss { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(420px, calc(100% - 32px)); z-index: 3; pointer-events: none; color: #fff; font: 800 0.74rem var(--ui); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
 .bs-boss[hidden], .bs-boss-call[hidden] { display: none; }
-body.bsfly.bsboss .toast { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
+body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
 body.bsfly.bsboss .bs-gps { top: var(--bs-gps-t, calc(150px + env(safe-area-inset-top))); }  /* (and the GPS: the choppa's way. Both set to fit by townCar) */
-@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
+@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
 .bs-boss-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
 .bs-boss-name span { color: #ffd23a; margin-left: auto; }
 /* the boss fight, uncluttered (Ash, 27 November 2026: "Clean up the clutter. Hide the car upgrade during boss fight. Hide street signs gps,
@@ -2340,7 +2340,10 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-newi { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 650 0.8rem/1.25 var(--ui); cursor: pointer; }
 .bs-me-newi small { display: block; margin-top: 2px; font-weight: 500; opacity: 0.72; }
 .bs-me-patches summary { box-sizing: border-box; min-height: 44px; padding: 11px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font: 700 0.84rem/1.4 var(--ui); cursor: pointer; overflow-wrap: anywhere; }
-.bs-me .bs-me-patch-list { gap: 0; padding: 0; list-style: none; margin-top: 6px; }
+.bs-me .bs-me-patch-list { gap: 0; padding: 0; list-style: none; margin-top: 2px; }
+.bs-me-patch-day { margin: 14px 8px 0; font: 800 0.78rem/1.4 var(--ui); color: #ffc93c; }
+.bs-me-patches .bs-me-patch-more { margin-top: 10px; width: 100%; }
+.bs-me-patch-old { display: block; padding: 14px 8px 8px; font: 600 0.8rem/1.4 var(--ui); color: #b8d3ff; text-underline-offset: 2px; }
 .bs-me-patch-list li + li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .bs-me-patch-list summary { padding-inline: 8px; border-radius: 6px; background: none; font-weight: 600; }
 .bs-me-patch-detail { display: grid; gap: 8px; padding: 2px 10px 12px; overflow-wrap: anywhere; }
@@ -2790,6 +2793,15 @@ body.bsearth #bsLockBtn { display: none !important; }
 .bs-town-ask { pointer-events: auto; position: absolute; top: calc(112px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3; width: min(300px, calc(100% - 32px));
   padding: 12px 14px; border-radius: 14px; background: rgba(16, 18, 34, 0.92); color: #fff; text-align: center; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .bs-town-ask[hidden] { display: none; }
+/* The phone's charger is upsetting the sticks (chg, by the sticks' code). It's always laid out, over everything and touching nothing, and only its class changes: it goes by itself at the end of its own animation, so
+   nothing on the page is written while a thumb's on a stick. Only its cross can be pressed */
+.bs-chg { position: absolute; top: calc(112px + env(safe-area-inset-top)); left: 50%; z-index: 4; box-sizing: border-box; width: min(320px, calc(100% - 32px)); padding: 6px 4px 6px 14px; border-radius: 14px; display: flex; align-items: center; gap: 4px;
+  background: rgba(16, 18, 34, 0.94); color: #fff; pointer-events: none; visibility: hidden; opacity: 0; transform: translateX(-50%); }
+.bs-chg p { flex: 1; margin: 0; font: 600 0.86rem/1.4 var(--ui); }
+.bs-chg button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
+.bs-chg button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.bs-chg.on { animation: bsChg 9s linear both; }
+@keyframes bsChg { 0% { visibility: visible; opacity: 0; } 3%, 96% { visibility: visible; opacity: 1; } 100% { visibility: hidden; opacity: 0; } }
 /* Logan only: a standing note in the bottom right corner, small, under the Look stick (on a computer, under the sliders) */
 .bs-town-note { position: absolute; right: 12px; bottom: calc(5px + env(safe-area-inset-bottom)); margin: 0; padding: 1px 7px; border-radius: 999px; pointer-events: none;
   background: rgba(16, 18, 34, 0.62); color: rgba(255, 255, 255, 0.95); font: 600 0.62rem/1.35 var(--ui); white-space: nowrap; }
@@ -3361,6 +3373,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <p class="bs-proto-more">It may be incomplete, out of date or wrong, and comes as is, with no warranty. Do not use it for property, planning, engineering, navigation, flood or emergency decisions: check official sources. Never dig from it: lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry first.</p>
       <div class="bs-flood-warn-go"><button type="button" data-warn="yes">Close</button></div>
     </div></div>
+    <div class="bs-chg" id="bsChg" role="status"><p>Charging your phone while playing may cause joystick issues.</p><button type="button" aria-label="Dismiss">&times;</button></div>
     <div class="bs-town-ask" id="bsTownAsk" role="alertdialog" aria-labelledby="bsTownAskText" hidden><p id="bsTownAskText"></p><div><button type="button" data-ask="yes">Yes</button><button type="button" data-ask="no">No</button></div></div>
     <div class="bs-fly-time bs-town-tide bs-town-rise" id="bsTownRise" hidden><span>Water</span><input type="range" id="bsTownRiseIn" min="0" max="1" step="0.01" value="1" aria-label="Flood water level"><output id="bsTownRiseOut" for="bsTownRiseIn"></output></div>
     <button class="bs-fly-x bs-fly-jump" type="button" id="bsFlyJump" data-key="J" hidden>Jump to Norman Rd</button>
@@ -6793,6 +6806,11 @@ const handle = async (m, post) => {
   // Toast
   // ======================================================================
   let toastTimer, toastHeldTill = 0, toastWait = [];
+  // (how far down a note goes in Explore to be clear of what's across the top middle, or "" where it always goes. more: anything else to keep clear of)
+  const underTop = (more = "") => { let top = 0; const W = innerWidth, H = innerHeight;
+    for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card, .bs-potion-card" + more)) { if (e.hidden || e.closest("[hidden]")) continue;
+      const r = e.getBoundingClientRect(); if (!r.height || r.top < 70 || r.top > H * 0.45 || r.right < W * 0.3 || r.left > W * 0.7) continue; top = Math.max(top, r.bottom + 8); }
+    return top ? Math.min(top, H * 0.55) + "px" : ""; };
   // In Explore, only the notes that matter: another player arriving, something you tried that didn't work (and why), a race someone
   // started with you in it, what others say, saving and copying, and the start of a mini game. The rest stay quiet (Ash, 26 November
   // 2026: "The toasts are often annoying. Remove them unless you think they are critical. Keep the player is here"). force: always show
@@ -6806,10 +6824,7 @@ const handle = async (m, post) => {
     const t = $("toast");
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
-    if (document.body.classList.contains("bsfly")) { let top = 0; const W = innerWidth, H = innerHeight;
-      for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card, .bs-potion-card")) { if (e.hidden || e.closest("[hidden]")) continue;
-        const r = e.getBoundingClientRect(); if (!r.height || r.top < 70 || r.top > H * 0.45 || r.right < W * 0.3 || r.left > W * 0.7) continue; top = Math.max(top, r.bottom + 8); }
-      t.style.top = top ? Math.min(top, H * 0.55) + "px" : ""; } else t.style.top = "";
+    t.style.top = document.body.classList.contains("bsfly") ? underTop(Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") : "";
     t.textContent = msg; t.classList.toggle("p2", !!small);
     t.classList.add("show");
     clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
@@ -12352,6 +12367,23 @@ const handle = async (m, post) => {
       while (out.length > 1 && body().length > 3900) out.shift();
       try { fetch(CRASH_NTFY, { method: "POST", body: body(), keepalive: true }).then(r => { if (!r.ok) throw 0; }).catch(() => { BS.stickOut = [...out, ...(BS.stickOut || [])].slice(-20); }); } catch {} };
     F.stickSend = stickSend;
+    // Twice in 30 s that the phone takes a thumb away, and it's most likely on a noisy charger, so it says so (Ash, 29 December 2026: "if it drops twice for a player within 30 seconds show a note. Charging your phone while
+    // playing may cause joystick issues. Put the message on cooldown for 2 mins once shown. If dismissed cooldown 10 minutes"). For everybody, not only him.
+    // Both thumbs taken in the same moment are one drop. It comes up only with nothing on the glass (a drop has just let go of the stick, so that's nearly always straight away), and nothing here can touch a stick:
+    // it's only told after one has let go. The cooldown's kept on the phone, so a reload or another town doesn't start it again
+    const CHG_TWICE = 30000, CHG_SHOWN = 120000, CHG_SHUT = 600000, CHG_UP = 9000, CHG_CARD = ".bs-tag .bar", CHG = BS.chg ||= { last: 0, due: 0, till: 0, up: 0 }, chgEl = document.getElementById("bsChg"), chgX = chgEl?.querySelector("button");
+    const chgWait = ms => { CHG.till = Date.now() + ms; try { localStorage.setItem("an3d-chg", CHG.till); } catch {} };
+    const chgFree = t => { let till = CHG.till; try { till = Math.max(till, +localStorage.getItem("an3d-chg") || 0); } catch {} return t >= till || till - t > CHG_SHUT; };  // (more than ten minutes off: the phone's clock has been changed)
+    const chg = drop => { try { const t = Date.now();
+      if (drop && t - CHG.last > 300) { if (t - CHG.last <= CHG_TWICE && chgFree(t)) CHG.due = t; CHG.last = t; }
+      if (!CHG.due || !chgEl || F.joys?.some(j => j.held()) || F.touches?.size) return;
+      const fresh = t - CHG.due < CHG_TWICE; CHG.due = 0; if (!fresh || document.hidden) return;
+      chgEl.classList.remove("on"); chgEl.style.top = underTop(document.querySelector(".toast.show") ? ", .toast" : "");
+      { const b = document.querySelector(CHG_CARD)?.getBoundingClientRect(), r = chgEl.getBoundingClientRect(); if (b?.height && b.bottom + 8 > r.top && b.left < r.right && b.right > r.left) chgEl.style.top = Math.min(b.bottom + 8, innerHeight * 0.55) + "px"; }  // (Escape Artist's scores come down over where it goes, upright)
+      chgEl.classList.add("on"); CHG.up = t + CHG_UP; CHG.last = 0; chgWait(CHG_SHOWN); } catch {} };
+    chgEl?.classList.remove("on");  // (Explore opened again: it doesn't play its last one over)
+    if (chgX && !chgX.dataset.on) { chgX.dataset.on = "1"; const shut = () => { if (Date.now() >= CHG.up) return; CHG.up = 0; chgEl.classList.remove("on"); chgWait(CHG_SHUT); };
+      chgX.addEventListener("touchend", shut, { passive: true }); chgX.addEventListener("click", shut); }  // (touchend: a phone sends no click for a finger that comes down while a thumb's on a stick)
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
       const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0;
       const now = () => performance.now(), touching = () => id !== null && id !== "m";
@@ -12365,10 +12397,10 @@ const handle = async (m, post) => {
       const end = why => { found(); const was = id; id = null; far = 0; knob.style.transform = ""; v.x = 0; v.y = 0; if (was === null || was === "m" || !why) return;
         const closed = why === "Explore closed or restarted", lift = why === "lifted";
         back = closed ? null : { at: now(), lift, till: now() + (lift ? STICK_LIFT : STICK_AGAIN), held: now() - heldAt };
-        if (lift) { BS.stickLifts = (BS.stickLifts || 0) + 1; return; }
+        if (lift) { BS.stickLifts = (BS.stickLifts || 0) + 1; chg(false); return; }
         // (and, on Ash's phone, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
         // (held 0.3 s)" with nothing found on a desktop. BS.pageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
-        note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : ""); };
+        note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : ""); if (!closed) chg(true); };
       // the phone cancelled this thumb, or stopped listing it: hold on a moment for it to come back
       const lose = (why, sure) => { if (lost && sure) lost.why = why; if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
         const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0 };
@@ -21100,7 +21132,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=38", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=39", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21176,9 +21208,9 @@ const handle = async (m, post) => {
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=115", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=117", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = q.FENCES; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(q.FENCES); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21245,7 +21277,7 @@ const handle = async (m, post) => {
       if (houseAsset) clearLatLon.push(...houseAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); const bare = Object.values(rodAsset?.PLACES || {}).flatMap(p => p.noDash || []); globalThis.anNoDash = (x, z) => !!streetsAsset.noDash?.(x, z) || bare.some(f => f(x, z)); globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
+      for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z) || !!own.ownSplitters?.(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || invFewer(x, z); }  // (and three in ten of the rest, all over town)
@@ -23973,7 +24005,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=2",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=4",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=10",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=11",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=2",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27361,6 +27393,10 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Footy and netball, less far on foot", "On foot, the players are drawn and play within 135 m of the reserve now, not 180, so there's less to do away from it. From here they're on: walk back towards the shops and they stop after about 35 m. In a car or from the air it's 180 m, as it was", -188.5, -442.6, 0.929, -0.05],
+    ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -35.2, -499.2, 1.25, -0.05],
+    ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -35.2, -499.2, 1.25, -0.05],
+    ["Learn about Inverloch Prime: a tidier card", "Tap the middle sign. The video's up top now, with its picture and a play button, and Show me the buttons and Tell the team are short rows under it. On a computer they sit side by side", -97.6, -353.2, -0.074, 0.02],
+    ["The islands into the roundabout by the BP", "All four ways in have their real island now, off the state's aerial photo: a low kerb with gravel in it, a way through with white dots, give way and keep left on a pole, and the white lines round it. Two were a wedge in a triangle of grass, one was only the grass, and the BP's had an old grey wedge on top of it. The give way dashes slant across to the kerb, as they do there", -34.5, -609.2, -1.3, -0.14],
     ["Escape Artist: you pick how long", "On the card you start it from: 3, 5, 10 or 15 minutes. Everyone who's said yes sees it, and it's kept for next time. Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: the zone closes in", "For the last two minutes (less in a short game) an orange wall closes in on the middle of town. The escape artist has to stay inside it: outside it's a point off every 2 seconds, and an arrow points the way back. You can go straight through it. If you're the police and a long way off, Autodrive turns up as it starts", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: awards", "Four of them, as the winners fly in and on the results: longest run, most dodges, cheekiest gloater and quickest catch", -221.2, -649.4, -0.13, -0.05],
@@ -28151,6 +28187,8 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", 5754.2, -13194.7, 0.292, -0.05],
+    ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", 5754.2, -13194.7, 0.292, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
@@ -28276,6 +28314,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -168.7, -278.9, 0.265, -0.05],
+    ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -168.7, -278.9, 0.265, -0.05],
+    ["Learn about Moorooka Prime: a tidier card", "Tap the green sign. Show me the buttons and Tell the team are short rows now, with less to read", -221.5, -455.5, 1.754, 0.02],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -168.7, -278.9, 0.265, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -168.7, -278.9, 0.265, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop", -51.1, -59.2, -0.188, -0.05],
@@ -65743,10 +65784,20 @@ float anNoise(vec2 p) {
           section.append(el("p", "bs-me-patch-empty", "Patch notes are unavailable for this build."));
           return;
         }
-        const list = el("ol", "bs-me-patch-list");
-        list.setAttribute("role", "list");
-        const dates = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium" });
-        for (const commit of commits) {
+        commits.sort((a, b) => new Date(b.date) - new Date(a.date) || 0);
+        // By day, the newest first, 20 at a time. (There were 6, with no sign of when: Ash, 29 December 2026, "Can't see in change log")
+        const dates = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeStyle: "short" }), days = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long" });
+        const day = date => { const at = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), ago = Math.round((at(new Date()) - at(date)) / 864e5); return !Number.isFinite(ago) ? "" : ago === 0 ? "Today" : ago === 1 ? "Yesterday" : days.format(date); };
+        let list = null, heading = null, shown = 0;
+        const add = commit => {
+          const on = day(new Date(commit.date));
+          if (!list || on !== heading) {
+            heading = on;
+            if (on) more.before(el("h4", "bs-me-patch-day", on));
+            list = el("ol", "bs-me-patch-list");
+            list.setAttribute("role", "list");
+            more.before(list);
+          }
           const entry = el("li"), details = el("details"), content = el("div", "bs-me-patch-detail");
           details.append(el("summary", "", commit.subject), content);
           if (commit.body) content.append(el("p", "bs-me-patch-message", commit.body));
@@ -65766,8 +65817,24 @@ float anNoise(vec2 p) {
           content.append(meta);
           entry.append(details);
           list.append(entry);
-        }
-        section.append(list);
+          return entry;
+        };
+        const more = el("button", "bs-me-go bs-me-patch-more", ""), next = () => {
+          const first = commits.slice(shown, shown += 20).map(add)[0], left = commits.length - shown;
+          if (left > 0) more.textContent = `Show ${Math.min(20, left)} more`;
+          else {
+            const old = el("a", "bs-me-patch-old", "Older changes are on GitHub");
+            old.href = "https://github.com/Ashley-Pettit/3dModels/commits/main";
+            old.target = "_blank";
+            old.rel = "noopener";
+            more.replaceWith(old);
+          }
+          return first;
+        };
+        more.type = "button";
+        more.onclick = () => next()?.querySelector("summary").focus({ preventScroll: true });
+        section.append(more);
+        next();
       };
       // Let the browser handle disclosure keys without passing them into the game.
       section.onkeydown = e => {
