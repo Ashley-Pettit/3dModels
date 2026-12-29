@@ -3821,9 +3821,10 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // The lines are a strip, one under the other, behind a window one line high, and one animation does the lot: it fades the strip in and out and moves it along a line while it can't be seen. The browser
   // goes on drawing it while the page is too busy building the town to change the words, for seconds at a time, as it does the ring. Each line had an animation of its own till 30 December 2026, all in the
   // same spot, and nothing but their timing kept them apart: when the town started itself again as it loaded, two were up at once (Ash: "the loading messages appearing over the top of each other").
-  // `after`: the line you're reading has its time and fades, and the new lot carry on from it by the same clock (it used to be cut off part way through). Asked for a lot that's already up, it leaves it be
+  // `after`: the line you're reading has its time and fades, and the new lot carry on from it by the same clock (it used to be cut off part way through). Asked for a lot that's already up, it leaves it be.
+  // (the new lot three times over, about a minute, so the line it carried on from doesn't come round again)
   const EX_ROW = 44, exLines = (d, list, after) => { const sm = d.querySelector("small"), on = after && sm.exOn; if (on && on.list === list) return;
-    const now = performance.now(), t0 = on?.anim?.startTime, gone = t0 == null ? 0 : Math.max(0, now - t0), say = on ? [on.say[Math.floor(gone / EX_SAY) % on.say.length], ...list] : list, all = say.length * EX_SAY;
+    const now = performance.now(), t0 = on?.anim?.startTime, gone = t0 == null ? 0 : Math.max(0, now - t0), say = on ? [on.say[Math.floor(gone / EX_SAY) % on.say.length], ...list, ...list, ...list] : list, all = say.length * EX_SAY;
     const strip = document.createElement("span"), frames = say.flatMap((t, k) => { const a = k * EX_SAY, b = a + EX_SAY, transform = `translateY(${-k * EX_ROW}px)`;
       return [[a + (k ? 1 : 0), 0], [a + EX_FADE, 0.92], [b - EX_FADE, 0.92], [b, 0]].map(([at, opacity]) => ({ offset: at / all, opacity, transform })); });  // (a millisecond to move along, faded right out)
     for (const t of say) { const q = document.createElement("span"); q.textContent = t; strip.append(q); }

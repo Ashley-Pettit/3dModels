@@ -27,7 +27,7 @@ test('one at a time, five seconds each, then round again, in every town', () => 
 });
 test('"Nearly there" waits for the line you are reading, and follows straight on', () => {
   const W = screen(), L = W.EX_LINES.Inverloch; W.lines(L); assert.deepEqual(W.watch(12000), L.slice(0, 3)); const was = W.up(); W.lines(W.EX_NEARLY, true); assert.deepEqual(W.up().map(q => q[0]), was.map(q => q[0]), 'nothing jumps');
-  assert.ok(Math.abs(W.up()[0][1] - was[0][1]) < 1e-6); assert.deepEqual(W.watch(23000), [L[2], ...W.EX_NEARLY]);
+  assert.ok(Math.abs(W.up()[0][1] - was[0][1]) < 1e-6); assert.deepEqual(W.watch(43000), [L[2], ...W.EX_NEARLY, ...W.EX_NEARLY], 'and round again without it');
 });
 test('a town that starts itself again part way through "Nearly there", at any moment, never puts two up', () => {
   for (let gap = 200; gap < 30000; gap += 700) { const W = screen(); W.lines(W.EX_LINES.Inverloch); W.watch(8000); W.lines(W.EX_NEARLY, true); W.watch(gap); const was = W.up(); W.lines(W.EX_NEARLY, true); assert.deepEqual(W.up(), was, `gap ${gap}: it carries on`); W.watch(30000); }
