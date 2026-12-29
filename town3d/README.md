@@ -10107,3 +10107,33 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
+
+### The footpaths at the roundabout by the BP (29 December 2026)
+
+Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
+the street from the gaps in the islands, which were right.
+
+- **Where they are:** off the state's aerial photo (Vicmap, a pixel is 12 cm there), in `invCentreFootpaths` in `app.html`. Each comes to the kerb in line with an island's gap, with a pad of white dots, and the kerb drops
+  there by itself. The north-west and north-east corners' paths are new; on the BP's corner there's a way over that wasn't there, and one that wasn't real is gone.
+- **Not quite where it is:** the path past number 28's garden wall runs beside the kerb in the photo, about 2 m further out than here, where the wall was built to the old line. Only its ways over have moved.
+- **Signs:** the app's own give way signs on the other three corners are gone (`INV_OWN_SIGNS`). Each island has one, and two of these stood in the new paths.
+- **People** walk on them: "the roundabout by the BP" in `tools/walkers/own_paths.py`. They stop at the kerb, as they do everywhere: nobody walks over a street.
+- **The jagged edges** ("Render distance issue", the same day): the concrete in the gaps was 0.5 to 2 cm over the lanes beside it, and the streets are drawn a little nearer than they are, so from far up bits of road came through. All
+  four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.
+- `node --test tools/test-inverloch-bayview-ring.mjs`: every gap has a path to the kerb in line with it on both sides, and clears the road by 3 cm or more.
+
+### Tap to read signs, from Sky view (29 December 2026)
+
+Ash, with a picture of the wreck of the Amazon's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial". On foot nothing's changed.
+
+- **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
+  far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
+- **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
+- A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
+- No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**
+
+### The spud car's hiding (29 December 2026)
+
+Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod stood on the corner of A'Beckett Street, by the golden car. It's in the gap between the green food truck and the blue container now, up the drive beside
+The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
+all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
