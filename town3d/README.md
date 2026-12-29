@@ -5833,6 +5833,9 @@ then go private"):
 - **The copy on GitHub Pages has its own workflow,** `pages.yml`. It runs while the repository is public and skips itself once it isn't.
 - **Every page's own address, and the picture its link shows, are on prime3d.au now** (`site_url` in `build.py`). Moorooka's and Logan's plain pages, their T-rex pages,
   AR, Hey Moorooka and the LiDAR viewer still said github.io. So did the iPhone app's Privacy and Help links, Mumma T-rex's victory picture and a few links in the game.
+- **Old links are sent on** by a small public repository, Ashley-Pettit/Ashley-Pettit.github.io, which GitHub gives every address here that has no pages of its own.
+  `tools/forward/make.py` writes it from a built site: a tiny page for each address people have been given, with its title and picture, and a `404.html` for the rest.
+  It only answers for `/3dModels/` once this repository's own pages are gone.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
@@ -7396,7 +7399,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 4 m (`NEAR`) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you're 7 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 6 m (`NEAR`; 4 until 29 December 2026) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you are 9 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -10741,14 +10744,14 @@ click in Sky view got you into nothing (22 November 2026).
 
 - **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
   button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
-- **Within 5 m** is across the ground from the view to the car's sides, with the view 10 m up or less: Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+- **Within 9 m** (5 until that evening, below) is across the ground from the view to the car's sides, with the view 14 m up or less (it was 10): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
   is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
 - **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
-  those that aren't cars it's as near as on foot (11 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
+  those that aren't cars it's 4 m more than on foot (15 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
 - **Not through a building:** the click's line stops at the first solid one. A verandah isn't solid, so a car under one can still come up.
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
-**Guesses:** the 10 m, and counting from where you left yourself.
+**Guesses:** how high the view can be, and counting from where you left yourself.
 
 ## Inverloch: the stray strip on Venus Street (29 December 2026)
 
@@ -10811,3 +10814,27 @@ boxes and the menu along the bottom): "remove these things, just delete".
   the rest of the news app's code is still in the file.
 - **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
 - `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
+
+## Inverloch: the Church of the Ascension, The Crescent (29 December 2026)
+
+Rod, 28 December 2026, with twenty photos: "Church of the Ascension, 4-6 The Crescent". The town had seven made-up houses and sheds on its land. It's `inverloch-ascension.mjs` now (`ascension` in Rod's list, last, so nothing before it grows
+differently). None of the photos is in the repo.
+
+- **Lined up:** three photos together (1, 6 and 10), nearly all of it within 4 px in 1600, on a building set out from the state's aerial. `at(a, b)` is metres across the church, towards the car park, and along it from the street end. The gravel, the
+  grass, the logs, the sign and the fences are off the aerial, which has tall things leaning about 0.3 m east for each metre up.
+- **The church:** pale brick, a render gable over the street with a three-light window, a cream iron roof that turns grey for the last 8 m, small pointed windows, the cupola, the porch (raked brick feet, glass, olive doors, the cross), the flat
+  brick wing, and the clipped hedge.
+- **Outside:** the gravel loop with grass in the middle and log rails round it, the red sign, two tables on bark, a lattice screen by the wing, paling fences, nine gums and five smaller trees, and ten parked cars.
+- **What went:** the seven buildings, four sets of bins along the north side of The Crescent (`HOMES` in `inverloch-bin-streets.mjs`, 4,368 homes to 4,364), and two concrete drives. Those are painted in the ground's pictures, so grass is laid over them.
+- **What stops you:** the walls, the lattice and the trunks. The logs, the tables' bark and the bushes don't.
+
+**Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
+notices in the porch, number plates, and the tents and trailers people had there that day.
+
+## Further off, and how high you are (29 December 2026)
+
+- Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` is 6 m (it was 4), for every credited mural, mosaic, sculpture and painted box in both towns, and the card stays until you're 9 m off.
+- Ash: "increase click distance on fly to get into vehicles by 4m". From Sky view: 9 m from a car's sides (`SKY_NEAR`), and `SKY_MORE` is the 4 m on top of on foot's for a plane, a helicopter or a bus. The view can be 14 m up (`SKY_LOW`):
+  that it's 4 m more as well is our guess. On foot nothing's changed.
+- Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
+  straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
