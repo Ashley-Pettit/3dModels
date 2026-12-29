@@ -10,12 +10,35 @@ suggestions, crash notes and visit counts stopped quietly. Ash chose a Worker of
 - **Same shape as ntfy:** `POST /<topic>` with the message as the body; `GET /<topic>/json?poll=1&since=12h` (or `all`, or a
   unix time) gives one JSON line per message. So the app and `tools/*.py` only changed the address.
 - **Limits:** only the topics listed in `worker.js`; 4 KB a message; 20 posts a minute from one sender (a hash of the address,
-  never the address); posts kept 24 hours (the hourly jobs copy what's kept longer into their files, as before).
+  never the address); posts kept 24 hours (what's kept for longer is filed as it comes in: "What's kept", below).
 - **No live stream (`/sse`):** only the old news-app chat used it, and this site has no news.
 
 `worker.js` here is the copy of record. It was deployed by hand in the Cloudflare dashboard (Edit code, paste, Deploy)
 as one minified line; to change it, edit `worker.js`, minify it (`npx esbuild worker.js --minify --format=esm`), paste and
 deploy, then commit the change here.
+
+## What's kept (29 December 2026)
+
+Ash wants this repo private. The app read three files straight off GitHub, from the repo's `board` and `usage` branches, where two hourly jobs
+(`board.yml` and `usage.yml`) filed them. A private repo's files don't load for players, and its jobs cost build minutes. So the Worker files
+each post as it comes in, and the jobs are gone (Ash: "okay do that").
+
+- `GET /kept/board`: the noticeboard's notes, 30 days, the newest 600, without the ones with three reports or that Ash took down.
+- `GET /kept/homes`: the houses people have claimed, till the name's taken off. Then it's gone from here and from the last day's posts at once.
+- `GET /kept/usage`: the visits, 400 days, each once with its longest time. **Anyone with the address can read it**, as they could the file: it has
+  the names players typed, which town, and how long.
+- The shapes are the files' own, so the app only changed the addresses.
+- `GET /kept/bring` brought in what the files had, once. It's marked done in `settings` (`kept-brought`), so asking again does nothing.
+- To take one out by hand, delete its row in `kept` (D1 console).
+
+The table (make it before deploying, or every post to the board and every visit fails):
+
+```sql
+CREATE TABLE IF NOT EXISTS kept (kind TEXT NOT NULL, id TEXT NOT NULL, time INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, j TEXT NOT NULL, PRIMARY KEY (kind, id));
+CREATE INDEX IF NOT EXISTS kept_kind_time ON kept (kind, time);
+```
+
+`node --test tools/test-inverloch-kept-posts.mjs` runs the Worker on a real SQLite.
 
 ## Map edits (21 December 2026)
 
@@ -50,5 +73,5 @@ Ash asked for the noticeboard's Remove to use the Worker, not the GitHub key ("T
 cloudflare worker do that?" ... "Yes"), and for the GitHub key box to go from Settings. Remove (Ash only, on each Inverloch
 noticeboard note, two taps; and on the Moorooka Neighbours chat) sends the post's id to `POST /hide/<topic>` with the **map edits
 password**. The Worker takes the post out of the live list at once and keeps its id in the `hidden(topic, id, time)` table for good;
-`GET /hide/<topic>` lists them, and the app and `tools/board/board.py` (hourly) leave those out of what they've already filed.
+`GET /hide/<topic>` lists them, and the app leaves those out. Since 29 December 2026 it goes from what's kept as well.
 To put one back: delete its row in the `hidden` table (D1 console).
