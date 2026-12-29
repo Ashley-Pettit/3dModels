@@ -7644,6 +7644,10 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
   letterboxes, poles, trees, parked cars and next door's. 118 of the 120 homes drawn up close have one; two have no grass free. **It's a rule, not a survey:** nobody records which homes put bins out, or where.
   - `tools/inverloch/bin_fronts.cjs` reads the fronts off the running town (grass by its colour, from above) and `tools/inverloch/bin_spots.py --write` finds the spots. Run both after anything that moves homes, driveways, footpaths or kerbs.
   - The model takes the list from `globalThis.anBinSpots` (`apply_binspots` in `tools/lidar/model_lidar.py`, model `?v=70`). The letterboxes are still where the dice put them.
+  - **The rest of the streets** (29 December 2026, Ash: "only a few of the streets have the inverloch bins. Add to the other streets"): the model only stands bins, and letterboxes, out for the homes it draws up close, so about 4,500 others had none. 4,332 of them have a row now, in
+    `inverloch-bin-streets.mjs`, by the same rule: `tools/inverloch/bin_streets.cjs` reads the fronts from above, and `bin_spots.py --streets ... --write` finds the spots, round the ones above. Homes more than 45 m from a street, or within 20 m of a shop, have none, nor do
+    those with no grass free (149) or whose bins would be half on a step (36, `STEEP`). The file's fetched only on the two days the bins are out (37 KB, 26 zipped). A row is one shape copied, in squares of 160 m, one thing to draw for each square within 90 to 220 m by the graphics setting, and with shadows only within 45 m. All made behind the loading screen.
+    A tap on one brings up the same card (`T.bins.more`). They don't stop you, as the others don't. **If a stick drops:** there's no listener, timer or fetch while you play. Take out the `T.binsFar.installStreets` line in `app.html`.
   - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
@@ -10130,9 +10134,20 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
 - **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
-- **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
+- **"The noise"** could be the clutter on the screen or the drone's buzz, so both went. It was the clutter: Ash, that evening, "in camera mode keep drone sounds", so it buzzes through the camera too.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
+### Take photo on a computer, anywhere in town (29 December 2026)
+
+Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
+
+- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
+- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right, and straight to your downloads. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
+- **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
+- **In Camera mode** (?), which hides the names, they're not on the photo either.
+- **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
+- Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
@@ -10258,7 +10273,16 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
 - **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
-- The link and loading pictures of the clock (`share_shot.cjs`, `town3d/loading`) were taken before this.
+- The link's picture of the clock (`share_shot.cjs`) was taken before this. The loading pictures were taken again after it (below).
+
+### The loading pictures, taken again (29 December 2026)
+
+Ash: "retake the loading image now the area has been fixed up". `node tools/inverloch/share_shot.cjs <address> loading` takes both, on High, at eye height, drawn at twice the size and shrunk, lightened as before (a gamma of 0.83).
+
+- **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
+  pitch 0.02, 58 degrees; tall is from (-191.5, -352.5), yaw -0.87, pitch -0.05, 72 degrees, with the clock and the memorial both inside what a long narrow phone shows of it.
+- **Nobody walking past, no moving cars, and no Christmas tree** (it comes down on 7 January, and the picture's up all year).
+- What's saved in the Worker's map edits wasn't loaded (`EDITS_API` couldn't be reached from where it was taken), so anything taken out by the clock with the construction worker's Save would still be in it.
 
 ### Tap to read signs, from Sky view (29 December 2026)
 
@@ -10294,7 +10318,8 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
 ### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
 
 - **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
-  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  seconds". It was, for a few hours, after any one was shut. Then, with a picture of the clock's four: "it only works some of the time, i think its cooldown related. remove if it is or fix otherwise". It was, so it's gone. What stops a click
+  meant for walking now is the size of the click area: 12 cm below what's painted and 6 cm above (`UNDER`, `OVER`), where it was 25 cm each way, which took in the ground in front, and over a block's top the picture on the one behind. And that mural's click area was from
   before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
 - **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
   the right of the headings. The scrollbar's thin, too.
@@ -10376,9 +10401,9 @@ Ash: "add to drone some drone like features like auto track a person or car".
 - **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
   You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
-- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
+- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Stop following, and you've got it back.
 - **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
-- **Circle** is the same button again: round and round them at the same distance, still moving with them. Once more lets go.
+- **To end it:** while it's following, Follow is red and says **Stop following** (V). **Circle** (G) is a button of its own beside it: round and round them at the same distance, still moving with them, and again to go back to following. (Ash, that evening: "Make it more obvious how I can end follow". It was one button, Follow, then Circle, then Let go.) Circle only comes and goes with no thumb on a stick.
 - **Home** (H): up to 14 m, across, and down beside its remote, by itself. Touch the stick to take over. In Moorooka that's the front path of number 6, not the rug inside.
 - **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
 - **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
@@ -10437,6 +10462,7 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
   ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
   You can't walk or drive through it once it's stopped.
 - **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
+- **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. Now it reads AMBULANCE from in front, and every word on it has a gap between its letters and cut corners on B, C, U and D.
 - **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
 - **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
@@ -10496,3 +10522,32 @@ Ash: "move the golden plane when it spawns to somewhere that makes sense". It st
 - **Moorooka's** hasn't moved. It already had its own, on a sports ground.
 - It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
 - `node --test tools/test-inverloch-airfield.mjs`.
+
+## Inverloch: the driftwood teepees, as they really are (29 December 2026)
+
+Ash: "the wood teepees on inverloch beach arent quite right, look up what they look like". Ours were tidy steep cones of nearly straight poles, all much the same.
+
+- **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
+  [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
+- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
+- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
+  limbs trailing off across the sand, and bits lying about.
+- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
+- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+- `node --test tools/test-inverloch-teepees.mjs`.
+
+## Private mode (29 December 2026)
+
+Ash: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration purposes] (Words to that effect)". All three towns, the website and the iPhone app.
+
+- **Where:** a tick box on the start card (over Start) and in Settings under your top's colour, both from `privateTick`. Under it: "Other players can't see you, and you can't see them. Your data may still be seen for running the game."
+  It's kept on the device (`an3d-private`), for every town. The start card only shows once, so after that it's in Settings, and a short note says it's on as you come into a town.
+- **What it does:** you never join the town's room (`solo`, in `townPeers`), so nothing about you goes out, and nothing of anyone else's comes in: where you are, your name, chat, emotes, invites, races, Escape Artist, the T-rex fight. Ticked part way through, you leave the
+  room there and then: the others are told, so you go from their screens at once. Unticked, you join as when a town opens.
+- **It works both ways on purpose.** Seeing the others while they can't see you would be watching them without their knowing.
+- **Nobody sees you while the start card's up,** private or not: the room is joined once it's gone, so ticking the box there is in time.
+- **On your own:** Escape Artist and the race play against bots, as they do with nobody else in town. It can't be changed in the middle of either. Join a friend says you're in private mode, with a button to turn it off, and an invite link you open says so too.
+- **What still goes:** the visits log (player name, town, how long: `USAGE_NTFY`), crash and stick notes, and anything you put up for everyone yourself, such as claiming a house or a note on the noticeboard.
+- The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
+- **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
+- `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
