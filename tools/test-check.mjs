@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,8 +15,9 @@ test("the check in a thread runs every test there is, as GitHub's does", () => {
 test("it counts what node says, and names what failed", () => {
   const dir = mkdtempSync(join(tmpdir(), "check-test-")); try {
     writeFileSync(join(dir, "test-one.mjs"), 'import test from "node:test"; test("fine", () => {}); test("not this one", () => { throw new Error("no"); });');
-    let out; try { out = execFileSync(process.execPath, ["--test", "--test-reporter=tap", join(dir, "test-one.mjs")], { encoding: "utf8", env: { ...process.env, NODE_TEST_CONTEXT: "" } }); assert.fail("it should have failed"); } catch (e) { out = e.stdout; }
-    const n = tally(out); assert.equal(n.pass, 1); assert.equal(n.fail, 1); assert.ok(n.names.includes("not this one"), n.names.join()); } finally { rmSync(dir, { recursive: true, force: true }); }
+    const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;  // (or node won't run tests inside a test)
+    const { stdout, status } = spawnSync(process.execPath, ["--test", "--test-reporter=tap", join(dir, "test-one.mjs")], { encoding: "utf8", env }), n = tally(stdout); assert.equal(status, 1);
+    assert.equal(n.pass, 1); assert.equal(n.fail, 1); assert.ok(n.names.includes("not this one"), n.names.join()); } finally { rmSync(dir, { recursive: true, force: true }); }
   const n = tally("# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n"); assert.deepEqual([n.tests, n.pass, n.fail, n.names], [3, 3, 0, []]); });
 
 test("what goes on the pull request says what happened, and fits", () => {
