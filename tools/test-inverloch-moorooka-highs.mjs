@@ -15,7 +15,7 @@ test("the list: both Highs on a computer, only High standard on a phone, and Log
 
 test("a phone fixed on High has the lighter shadows, whatever it had saved; a computer has what was picked, and Auto's High is as it was", () => {
   assert.deepEqual([shadow("moo", true, "high"), shadow("moo", true, "high", true), shadow("moo", false, "high", true), shadow("moo", false, "high"), shadow("moo", false, null, true), shadow("logan", true, "high", true)], [1024, 1024, 1024, 0, 0, 0]);
-  assert.deepEqual([shadow("inv", false, "high"), shadow("inv", false, null), shadow("inv", true, "high")], [1024, 1024, 0], "Inverloch's High on a computer has Medium's shadows, Auto's too (28 December 2026); a phone's is as it was");
+  assert.deepEqual([shadow("inv", false, "high"), shadow("inv", false, null), shadow("inv", true, "high")], [1024, 1024, 1024], "Inverloch's High has Medium's shadows, Auto's too (28 December 2026), and a phone's since Auto goes to High there (30 December)");
   assert.deepEqual([town("moo", false, "high", true).nameOf("high"), town("moo", false, "high").nameOf("high"), town("moo", false).nameOf("high"), town("moo", false, "high", true).nameOf("medium")], ["High standard", "High with high quality shadows", "High", "Medium"]); });
 
 test("the model makes its shadows the size it's told, on High only, and draws them over Medium's shorter reach", () => { const M = read("town3d/moorooka/moorooka-model.js"), i = M.indexOf('n=e==="high"&&globalThis.anHighShadow'), line = M.slice(i, M.indexOf(";", i)); assert.ok(i > 0, "run python3 tools/town/shadows.py");

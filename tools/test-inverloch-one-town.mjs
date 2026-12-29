@@ -39,7 +39,7 @@ test("a phone is as it was: Low and Medium in the one town, and never High", asy
 
 test("the model has it: High in place, a step down on a computer that eases at once, and every level but Ultra keeps what plants its trees", () => {
   const model = read("town3d/inverloch-model-v78-13cee243.js"); assert.match(model, /wn\.highInPlace=!0/); assert.match(model, /this\.quality!=="ultra"&&\(this\.prepareTrees=/); assert.match(model, /t!=="low"&&t!=="medium"&&t!=="high"\?Promise\.resolve\(!1\)/); assert.match(model, /anDown=anL\.indexOf\(t\)<anL\.indexOf\(this\.quality\)&&!window\.matchMedia\("\(pointer: coarse\)"\)\.matches/);
-  assert.match(app, /inverloch-model-v78-13cee243\.js\?v=\d+/); assert.match(app, /globalThis\.anHighShadow = light\(\) \|\| graphics && !touch \? 1024 : 0;/); });
+  assert.match(app, /inverloch-model-v78-13cee243\.js\?v=\d+/); assert.match(app, /globalThis\.anHighShadow = light\(\) \|\| graphics \? 1024 : 0;/); });
 
 // ---- the crash note
 const crumbCode = app.slice(app.indexOf("  const CRASH_NTFY = "), app.indexOf('  const TOWN3D = "town3d/";'));
