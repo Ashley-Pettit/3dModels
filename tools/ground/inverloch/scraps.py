@@ -19,6 +19,10 @@ if there isn't one there, or if it runs into a street (29 December 2026, the str
 
 A list of them can be in a file, under `gone`: --at=@tools/ground/inverloch/stray-strips.json is the 132 others there were around town (same day). With --at it looks anywhere there's a
 picture, not just in AREA.
+
+A strip that does run into a street is given by its line, not by a spot on it: `--strips=@file` takes the concrete out of each [x, z, ux, uz, length, width] under `strips` in the file (the
+middle of its street end, which way it goes, metres), and out from under the street's edge. What crosses one on its way to somewhere else is cut too, so look for those first. (30 December
+2026, the 93 down the sides of corner blocks: --strips=@tools/ground/inverloch/corner-strips.json.)
 """
 import hashlib, json, os, re, sys
 from multiprocessing import Pool
@@ -89,12 +93,21 @@ def lying(mask, under, lo, spots):
     return gone
 
 
-def redo(name, shapes, tree, spots=None):
+def along(mask, lo, strips):
+    """the dots of the strips: what's in each one's outline, half a metre over all round (they're drawn a few centimetres out of square), and 1.2 m back under the street"""
+    gone = np.zeros_like(mask)
+    for x, z, ux, uz, long, wide in strips:
+        a, u = np.array([x, z]), np.array([ux, uz]); n = np.array([-uz, ux]) * (wide / 2 + .5); ends = [a - u * 1.2 - n, a - u * 1.2 + n, a + u * (long + .5) + n, a + u * (long + .5) - n]
+        cv2.fillPoly(me := np.zeros(mask.shape, np.uint8), [np.round((np.array(ends) - lo) / M).astype(np.int32)], 1); gone |= mask & (me > 0)
+    return gone
+
+
+def redo(name, shapes, tree, spots=None, strips=None):
     lo, img = old.block(name); K, D, _ = sd.kinds(img)
     if not (img[..., 0] & 1).any(): return None
     under = old.outside(lo, shapes, tree) <= 0; K = np.where(D, K, 9); f = (img.astype(np.float32) - 128) / 80; was = K.copy(); told = []
     for kind in (sd.CONC, sd.ASPH) if spots is None else (sd.CONC,):
-        gone = scraps(K == kind, under) if spots is None else lying(K == kind, under, lo, spots)
+        gone = scraps(K == kind, under) if spots is None else lying(K == kind, under, lo, spots) if strips is None else along(K == kind, lo, strips)
         lab, list_ = pieces(gone)
         for i, _, _ in list_:                       # (a bit of concrete across an asphalt yard is asphalt; anything else is lawn)
             me = lab == i; ring = K[(cv2.dilate(me.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~me]; into = sd.ASPH if kind == sd.CONC and (ring == sd.ASPH).mean() > .5 else sd.LAWN
@@ -119,10 +132,12 @@ def keep(path, img): sd.Image.fromarray(img).save(path, lossless=True, quality=1
 
 if __name__ == '__main__':
     spots = [tuple(p) for a in sys.argv if a.startswith('--at=') for p in (json.loads(Path(a[6:]).read_text())['gone'] if a[5] == '@' else [map(float, a[5:].split(','))])] or None
+    strips = [tuple(p) for a in sys.argv if a.startswith('--strips=@') for p in json.loads(Path(a[10:]).read_text())['strips']] or None
+    if strips: spots = [(p[0] + p[2] * t, p[1] + p[3] * t) for p in strips for t in np.arange(0, p[4], 30)]        # (the blocks to look in)
     shapes = hard(spots is None); tree = shapely.STRtree(shapes); new, told, todo = {}, [], []
     for name in sorted(sd.have):
         r, c = map(int, name.split('_')); near = lambda x, z: c * sd.BS - 40 < x < (c + 1) * sd.BS + 40 and r * sd.BS - 40 < z < (r + 1) * sd.BS + 40
-        if any(near(x, z) for x, z in spots) if spots else box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): todo.append((name, shapes, tree, spots))
+        if any(near(x, z) for x, z in spots) if spots else box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): todo.append((name, shapes, tree, spots, strips))
     with Pool(min(4, os.cpu_count())) as pool:
         for (name, *_), got in zip(todo, pool.starmap(redo, todo, 4)):
             if got: new[name] = got[0]; told += got[1]
