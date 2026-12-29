@@ -11,3 +11,8 @@ test("the plane stands on the worn line where the hangar's track meets it, point
 test("it's fenced all round but for the track, and nothing stands on the strip", () => { const { laid, walls, posts, wires } = build(); assert.equal(walls.length, 5); assert.ok(posts.length > 100 && wires.length > 200); for (const [x, z] of posts) assert.ok(Math.min(Math.abs(x - W), Math.abs(x - E), Math.abs(z - N), Math.abs(z - S)) < .01, `a post at ${x}, ${z}`);
   assert.ok(!posts.some(([x, z]) => z > S - 1 && x > A.TRACK[0] - 1 && x < A.TRACK[1] + 1), "a post in the way out"); assert.ok(laid.every(([, r]) => r.every(([x, z]) => x > W && x < E && z > N && z <= A.HANGAR))); });
 test("nobody made up stands on it", () => { assert.ok(A.noPeople(...A.PLANE)); assert.ok(!A.noPeople(17.5, -1332)); });
+// Ash, 29 December 2026: "move the golden plane when it spawns to somewhere that makes sense"
+test("the golden plane's on the strip every visit, where Skip hands it over, with a run of its own beside the other plane's", () => { const [, x, z, h] = inv.match(/goldPlane: \{ x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), at: "at the old airfield" \}/).map(Number), WING = 5.6;
+  const G = new Function(app.slice(app.indexOf("  const INV_SKY = {"), app.indexOf("  const SKIP = {")) + "return INV_SKY.gold;")(); assert.deepEqual([x, z], [G.x[0], G.z]); assert.ok(Math.abs(h - G.h) < .001);
+  assert.ok(Math.sin(h) < -.999 && x - W > 800, "due west, with 800 m or more to go"); assert.ok(z - WING > N + 5, "clear of the fence"); assert.ok(A.PLANE[1] - z > WING * 2 + 4, "the two could go at once");
+  assert.match(app, /kept = RIDES\.goldPlane, spot = kept \? \[kept\.x, kept\.z\]/); assert.match(app, /h: kept \? kept\.h : Math\.random/); });
