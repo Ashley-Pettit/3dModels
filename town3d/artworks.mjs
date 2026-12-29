@@ -1,11 +1,12 @@
 // Who made the artworks round Inverloch and Moorooka (Ash, 25 December 2026, about the pictures by the Rotary clock: "If clicked within 2m please show the
 // artists name", then "If any artwork around moorooka is clicked plz credit the artist, like on the local coffee shops businesses mural").
-// Click or tap one from within 6 m (2 at first; 4 after Ash, 26 December 2026: "Increase click distance on artworks by approx x2"; 6 after "increase click distance for the artists paintings by 2m", 29 December) and a card says what it's called and who made it. Nothing is drawn here: it's only where each one is, and the card.
+// Click or tap one from within 8 m (2 at first; 4 after Ash, 26 December 2026: "Increase click distance on artworks by approx x2"; 6 after "increase click distance for the artists paintings by 2m", 29 December, and 8 that night: "add another 2m") and a card says what it's called and who made it. From Sky view too (Ash, that night, with a picture of the clock's blocks from the air: "allow click from sky view"). Nothing is drawn here: it's only where each one is, and the card.
 // What's on the walls in Explore is a simple drawing of our own of the same subject, never a copy: under Australian copyright law a painting, a mural or a mosaic
 // can't be reproduced without its artist's permission just because it's in public (section 65 covers sculpture and craft). The card says so.
 // One whose maker isn't known isn't in the list. Add one with the page its maker's name came from.
-export const NEAR = 6;     // how close you have to be (m, from you to the artwork)
-export const LEAVE = 9;    // and how far off its card goes away
+export const NEAR = 8;     // how close you have to be (m, from you to the artwork)
+export const LEAVE = 11;   // and how far off its card goes away
+export const SKY = 150;    // in Sky view, how far off you can tap one (m), as for the landmarks and the Prime signs
 export const UNDER = .12, OVER = .06; // how far below and above one a click still counts as on it (m). It was 25 cm each way: the ground in front opened it, and so did the picture on the block behind
 const side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
 // a side of one: from a to b, left to right as you face it, and how high it goes from the ground
@@ -49,14 +50,24 @@ export const sided = art => ({ ...art, sides: art.sides.map(s => side(...s)) });
 // how far someone standing at x, z is from a side of one, along the ground
 export const off = (s, x, z) => { const t = Math.max(0, Math.min(s.l, (x - s.a[0]) * s.X[0] + (z - s.a[1]) * s.X[1])); return Math.hypot(x - s.a[0] - s.X[0] * t, z - s.a[1] - s.X[1] * t); };
 export const away = (art, x, z) => Math.min(...art.sides.map(s => off(s, x, z)));
-// which one a line from the eye lands on, of those within NEAR of where you stand. way: a unit vector. floor: the ground's height at a spot
-export const hit = (list, floor, you, eye, [dx, dy, dz]) => { let best = null;
-  for (const art of list) for (const s of art.sides) { if (off(s, you.x, you.z) > NEAR) continue;
+// the nearest one a line from the eye lands on, of the sides that are `near` enough, and how far along the line it is. way: a unit vector. floor: the ground's height at a spot
+const on = (list, floor, eye, [dx, dy, dz], near) => { let best = null;
+  for (const art of list) for (const s of art.sides) { if (!near(s)) continue;
     const into = dx * s.n[0] + dz * s.n[1]; if (into > -.03) continue;  // (from its front only)
     const t = ((s.a[0] - eye.x) * s.n[0] + (s.a[1] - eye.z) * s.n[1]) / into; if (!(t > 0) || best && t >= best.t) continue;
     const x = eye.x + dx * t, z = eye.z + dz * t, u = (x - s.a[0]) * s.X[0] + (z - s.a[1]) * s.X[1], h = eye.y + dy * t - floor((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2);
     if (u > -.08 && u < s.l + .08 && h > s.lo - UNDER && h < s.hi + OVER) best = { t, art }; }
-  return best?.art || null; };
+  return best; };
+// which one that is on foot, of those within NEAR of where you stand
+export const hit = (list, floor, you, eye, way) => on(list, floor, eye, way, s => off(s, you.x, you.z) <= NEAR)?.art || null;
+// and in Sky view, from up to SKY off. pad: how wide a fingertip is, a metre off. 0 and it has to land on one; more, and it's the nearest whose front you can see, within a fingertip and 20 cm (a block's top) of the line
+export const skyHit = (list, floor, eye, way, pad = 0) => { const near = s => off(s, eye.x, eye.z) < SKY; if (!pad) { const q = on(list, floor, eye, way, near); return q && q.t < SKY ? q : null; }
+  let best = null, least = Infinity; const [dx, dy, dz] = way;
+  for (const art of list) for (const s of art.sides) { if (!near(s) || (eye.x - s.a[0]) * s.n[0] + (eye.z - s.a[1]) * s.n[1] < -.2) continue; const g = floor((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2); let t = 0, d = Infinity;
+    // (from the spot on it nearest the line to the spot on the line nearest that, and back: a dozen goes and they've met, or are as near as they get)
+    for (let i = 0; i < 12; i++) { const u = Math.max(0, Math.min(s.l, (eye.x + dx * t - s.a[0]) * s.X[0] + (eye.z + dz * t - s.a[1]) * s.X[1])), x = s.a[0] + s.X[0] * u - eye.x, y = Math.max(g + s.lo, Math.min(g + s.hi, eye.y + dy * t)) - eye.y, z = s.a[1] + s.X[1] * u - eye.z; t = Math.max(0, x * dx + y * dy + z * dz); d = Math.hypot(x - dx * t, y - dy * t, z - dz * t); }
+    if (t > 0 && t < SKY && d < .2 + pad * t && d < least) { least = d; best = { t, art }; } }
+  return best; };
 
 const CSS = `
 .bs-art { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.35 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
@@ -73,14 +84,14 @@ const CSS = `
 
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly). It listens for nothing itself: Explore's own click and tap ask tapAt
 export function install(T, m, place, { root, canvas, fly }) {
-  const list = [...LISTS[place] || [], ...(T.pieces || []).flatMap(p => p.art || []).map(sided)], A = { list, art: null, dead: false }, floor = (x, z) => m.groundAt(x, z);
+  const list = [...LISTS[place] || [], ...(T.pieces || []).flatMap(p => p.art || []).map(sided)], A = { list, art: null, sky: null, dead: false }, floor = (x, z) => m.groundAt(x, z);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const style = el("style", "", CSS), card = el("div", "bs-art"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, far = art => { const F = fly(); return F ? away(art, F.pos.x, F.pos.z) : Infinity; };
   // (Shut one and none used to open for 15 s, so the clicks that walk you past didn't bring it back. It stopped you opening the next picture as well. Ash, 29 December 2026, of the clock's: "it only works some of the time, i think
   // its cooldown related. remove if it is". What a click counts as being on is no bigger than what's painted now (UNDER, OVER), so one on the ground in front walks you)
-  A.close = () => { if (card.hidden) return false; card.hidden = true; A.art = null; return true; };
-  A.open = art => { A.art = art; T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
+  A.close = () => { if (card.hidden) return false; card.hidden = true; A.art = A.sky = null; return true; };
+  A.open = art => { A.art = art; A.sky = null; T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
     who.append(el("span", "tag", "Artwork"), el("h2", "", art.title), el("p", "by", `By ${art.by}`)); hd.append(who, x); card.setAttribute("aria-label", `${art.title}, by ${art.by}`);
     card.replaceChildren(hd, el("p", "in", art.about), el("p", "ck", "What you see here is our own simple version, not a copy. Go and see the real one.")); card.hidden = false; };
   // a click or a short tap at a spot on the screen: true if it was on an artwork you're within NEAR of
@@ -89,7 +100,11 @@ export function install(T, m, place, { root, canvas, fly }) {
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = hit(list, floor, F.pos, c, d.map(v => v / l));
     if (!art || art === A.art) { A.close(); return false; } A.open(art); return true; };  // (a click on the one that's open shuts it, and walks you there)
   A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && list.some(art => far(art) <= NEAR) && ![null, A.art].includes(hit(list, floor, F.pos, eye, way)); };  // (is there one under the pointer? Only looked at)
-  let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; if (!foot() || far(A.art) > LEAVE) A.close(); };
+  // a click or tap in Sky view (eye and way: the line it makes; pad: as in skyHit; clear(d): is there no building in the way for the first d metres?). It opens where you are, and shuts once the view's gone half as far again, or you've landed
+  A.skyTap = (eye, way, pad = 0, clear = () => true) => { if (A.dead || T.walk || held()) return false; const q = skyHit(list, floor, eye, way, pad); if (!q || !clear(q.t - 1.2)) { A.close(); return false; }
+    A.open(q.art); A.sky = { x: eye.x, y: eye.y, z: eye.z, far: Math.max(12, q.t * .5) }; return true; };
+  let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; const S = A.sky, p = fly()?.pos;
+    if (S ? T.walk || T.car?.in || !p || Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z) > S.far : !foot() || far(A.art) > LEAVE) A.close(); };
   A.dispose = () => { A.dead = true; card.remove(); style.remove(); };
   return A;
 }

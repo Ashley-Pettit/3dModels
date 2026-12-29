@@ -6,8 +6,8 @@
 // come down, and a wave once you're on the grass. Who does it in Inverloch is a guess: this is nobody in particular, with no service's name or badge.
 //
 // Small shapes in the townspeople's own material, made by inverloch-players.mjs with its own: no pictures, no new shader, nothing fetched, no listeners.
-import * as amb from "./inverloch-ambulance.mjs?v=5";
-export const SIZE = [amb.WIDE, amb.LONG], PAD = [0, 0], OVER = 18, HIGH = 110, STAND = 16, GONE = 6;   // where you're brought down, in the oval's own metres (along it, across it); how far outside the line, and how high up, still counts; how far past the middle they stand; how long after you've gone it goes on (s)
+import * as amb from "./inverloch-ambulance.mjs?v=6";
+export const SIZE = [amb.WIDE, amb.LONG], PAD = [0, 0], OVER = 18, HIGH = 110, STAND = 16, GONE = 6, RISE = 10;   // where you're brought down, in the oval's own metres (along it, across it); how far outside the line, and how high up, still counts; how far past the middle they stand; how long after you've gone it goes on (s); and how high up you are, once you've landed and taken off again, when they're all called straight back
 
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, UP = [0, 1, 0];
 const put = (M, i, x, y, z, p, s = 1) => { const o = i * 16; for (let k = 0; k < 3; k++) { M[o + k] = x[k] * s; M[o + 4 + k] = y[k] * s; M[o + 8 + k] = z[k] * s; M[o + 12 + k] = p[k]; } M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1; };
@@ -23,14 +23,18 @@ export function arm(what, e, t) { const w = .5 + .5 * Math.sin(t * 5.2); if (wha
 // who's flying over it, and what everybody does about it. `see` is told where every helicopter is, 30 times a second, in the oval's own metres: { a, b, up, down, h }, and `free(a, b)`: none of the players is in the ambulance's way there, and `unseen(a, b)`: nobody would see it turn up there
 const AWAY = Math.atan2(amb.IN.at(-1)[0], amb.IN.at(-1)[1]);   // (which way the ambulance is from the middle: whoever brings you in keeps out from between it and you)
 export function crew(half) { const van = amb.crew(), S = { on: false, t: 0, gone: 0, man: null, what: "come", times: 0, van, heli: null, get busy() { return S.on || !!S.man || van.busy; },
-    // (the players keep off till the ambulance has gone back out through the gate)
-    get clear() { return S.on || van.busy && van.phase !== "in" && Math.hypot(van.a / half.a, van.b / half.b) < 1.03; } };
+    // (`about`: the ambulance, and the stretcher with the two who push it, while they're on the oval. Called back, the players go round them: [along, across, heading, half its length, half its width]. And there's no bounce till it's driving off)
+    get about() { if (!van.busy || Math.hypot(van.a / half.a, van.b / half.b) > 1.03) return null; const L = [[van.a, van.b, van.h, amb.LONG / 2, amb.WIDE / 2]], b = van.bed; if (b) L.push([b.a, b.b, b.h, 1.6, .5]); return L; }, get hold() { return !!S.about && van.phase !== "out" && van.phase !== "back"; } };
   const over = h => h.up < HIGH && Math.hypot(h.a / (half.a + OVER), h.b / (half.b + OVER)) < 1;
-  S.reset = () => { S.on = false; S.man = S.heli = null; S.gone = 0; van.reset(); };
-  S.see = (list, dt, free, unseen) => { let h = null, far = 1e9; for (const q of list) if (over(q)) { const d = Math.hypot(q.a - PAD[0], q.b - PAD[1]) + q.up * .2; if (d < far) { far = d; h = q; } }
+  S.reset = () => { S.on = S.down = false; S.man = S.heli = null; S.gone = S.left = 0; van.reset(); };
+  // (once you've been down and you're up past RISE you've left, wherever you go from there: Ash, 29 December 2026, "as i take off, let the footy restart a bit faster". Come well back down, or go right away and come back, and they clear it for you again.
+  // `down`: one's been down since they cleared it. `left`: how high it's been since it left, or 0)
+  S.reset(); S.see = (list, dt, free, unseen) => { const up = list.filter(over); if (up.some(q => q.down)) S.down = true; if (!up.length) S.left = 0; else if (S.left) { const back = Math.min(40, S.left * .6); S.left = up.some(q => q.up < back) ? 0 : Math.max(S.left, ...up.map(q => q.up)); }
+    else if (S.on && S.down && up.every(q => q.up > RISE)) { S.left = Math.max(...up.map(q => q.up)); S.on = S.down = false; S.heli = null; }
+    let h = null, far = 1e9; if (!S.left) for (const q of up) { const d = Math.hypot(q.a - PAD[0], q.b - PAD[1]) + q.up * .2; if (d < far) { far = d; h = q; } }
     if (h) { S.gone = 0; S.heli = h; if (!S.on) { S.on = true; S.times++; let to = Math.hypot(h.a, h.b) > 4 ? Math.atan2(-h.a, -h.b) : AWAY + Math.PI; const off = wrap(to - AWAY); if (Math.abs(off) < .9) to = AWAY + (off < 0 ? -.9 : .9); const w = [Math.sin(to), Math.cos(to)]; S.at = [PAD[0] + w[0] * STAND, PAD[1] + w[1] * STAND]; const edge = 1.03 / Math.hypot(w[0] / half.a, w[1] / half.b); S.from = [w[0] * edge, w[1] * edge];
         S.man ??= { a: S.from[0], b: S.from[1], h: to + Math.PI, st: 0, sp: 0, arms: [[-.2, -1, 0], [.2, -1, 0]] }; } }
-    else if (S.on && (S.gone += dt) > GONE) { S.on = false; S.heli = null; }
+    else if (S.on && (S.gone += dt) > GONE) { S.on = S.down = false; S.heli = null; }
     const low = S.heli && S.heli.up < 9 ? S.heli : null; if (S.on || van.phase !== "away") van.step(S.on, S.heli, dt, (a, b) => !(low && Math.hypot(low.a - a, low.b - b) < 11) && (!free || free(a, b)), unseen);
     // (they run in from the boundary to where they'll stand, across the middle from the way you came in, turn with you, and run off again once you've gone)
     const p = S.man; if (p) { S.t += dt; const q = S.heli, to = S.on ? S.at : S.from, da = to[0] - p.a, db = to[1] - p.b, d = Math.hypot(da, db), v = d < .3 ? 0 : Math.min(7.6, d * 2); p.sp += (v - p.sp) * Math.min(1, dt * 6); if (d > .05) { p.a += da / d * p.sp * dt; p.b += db / d * p.sp * dt; } p.st += p.sp > .3 ? (2.2 + 1.6 * p.sp) * dt : 0; if (!S.on && d < .5) S.man = null;
