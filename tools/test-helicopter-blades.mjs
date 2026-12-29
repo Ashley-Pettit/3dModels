@@ -13,8 +13,8 @@ test("switched off, they slow for a few seconds and stop dead. Switched on, they
 
 // the button, as it's written, with a helicopter of ours
 const part = () => { const a = app.indexOf('    const bladeBtn = document.createElement("button");'), b = app.indexOf('    const flipBtn = $("bsFlipBtn")', a); assert.ok(a > 0 && b > a); return app.slice(a, b); };
-const cockpit = (P, { veh = "plane", held = null, rexRole = "", tagOn = false } = {}) => { const said = [], on = {}, btn = { dataset: {}, classList: { toggle: (k, v) => { btn[k] = v; } }, setAttribute() {}, addEventListener: (k, f, o) => { on[k] = [f, o]; } }, C = { tagOn };
-  const almost = line("  const almostDown = "); Function("P", "C", "said", "btn", "veh", "held", "rexRole", `const plane = P, LIFT = 20, BS_PASSIVE = true, document = { createElement: () => btn }, $ = () => null, toast = (...a) => said.push(a);\n${almost}\n${part()}\nbladeSay();`)(P, C, said, btn, veh, held, rexRole);
+const cockpit = (P, { veh = "plane", held = null, rexRole = "", tagOn = false, near = false } = {}) => { const said = [], on = {}, btn = { dataset: {}, classList: { toggle: (k, v) => { btn[k] = v; } }, setAttribute() {}, addEventListener: (k, f, o) => { on[k] = [f, o]; } }, C = { tagOn };
+  const almost = line("  const almostDown = "); Function("P", "C", "said", "btn", "veh", "held", "rexRole", "near", `const plane = P, T = { players: { near: () => near } }, LIFT = 20, BS_PASSIVE = true, document = { createElement: () => btn }, $ = () => null, toast = (...a) => said.push(a);\n${almost}\n${part()}\nbladeSay();`)(P, C, said, btn, veh, held, rexRole, near);
   return { C, said, btn, on, press: () => on.pointerdown[0]({ preventDefault() {}, stopPropagation() {} }) }; };
 
 test("down, the button stops them and says how to start them, and stops an Autodrive that was about to lift off", () => {
@@ -24,6 +24,10 @@ test("down, the button stops them and says how to start them, and stops an Autod
 test("up in the air they stay on, and it says why. Nearly down, or sitting on a roof, is near enough", () => {
   const up = { heli: true, air: true, high: 40, v: 0 }, K = cockpit(up); K.press(); assert.ok(!up.off); assert.match(K.said[0][0], /^Land first/); assert.equal(K.said[0][2], true, "forced, or it never shows in Explore");
   for (const [high, v, off] of [[0, 0, true], [4, 3, true], [4, 30, false], [undefined, 0, false]]) { const P = { heli: true, air: true, high, v }; cockpit(P).press(); assert.equal(!!P.off, off, `${high} m up at ${v} m/s`); } });
+
+test("with one of the paramedics near it on the footy oval they won't start, and it says why, however you try (Ash, 29 December 2026: \"If they are near the helicopter state turning on the blades would be unsafe\")", () => {
+  const P = { heli: true, off: true, air: false, v: 0, x: 0, z: 0 }, K = cockpit(P, { near: true }); K.press(); assert.equal(P.off, true); assert.match(K.said[0][0], /unsafe/); assert.equal(K.said[0][2], true, "forced, or it never shows"); K.press(); assert.equal(K.said.length, 2, "each time you press it"); K.C.bladeKey(false); assert.equal(P.off, true); assert.equal(K.said.length, 3);
+  const on = { heli: true, off: false, air: false, v: 0 }; cockpit(on, { near: true }).press(); assert.equal(on.off, true, "off is always fine"); const game = { heli: true, off: true, air: false, v: 0 }; cockpit(game, { near: true, tagOn: true }).press(); assert.equal(game.off, false, "not in Escape Artist"); assert.match(app, /if \(unsafe\(\)\) plane\.off = plane\.hush = true;/); });
 
 test("R does it on a computer, and in a helicopter nothing else: not held down, not in the boss fight or Escape Artist, which have no button for it", () => {
   const P = { heli: true, off: false, air: false, v: 0 }; assert.equal(cockpit(P).C.bladeKey(false), true); assert.equal(P.off, true); assert.equal(cockpit(P).C.bladeKey(true), true); assert.equal(P.off, true);
