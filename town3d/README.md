@@ -10154,6 +10154,18 @@ Not the view swinging round behind you as you walk, and not what a click does. I
 
 Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
 
+## Explore: arrows to turn, at the sides of the screen (all three towns, on a computer, 29 December 2026)
+
+Ash, on foot with Use mouse, hard up against a wall: "with the mouse only i have no way to turn. To fix this if i move my cursor hard right I want to see a right arrow button to pivot me right. same for left". With a wall
+filling the screen there was nowhere to click, and nothing said that holding the left button and dragging looks round. The rest is ours:
+
+- **`F.on.edge`** shows `#bsTurnL` or `#bsTurnR` while the mouse is over the view and within 110 to 180 px of that side, at any height. It's looked at with the pointer, eight times a second. Only with Use mouse, on foot: not in Sky
+  view, a car, a plane or a map tool, nor while you're dragging. A press right out at the edge of the screen counts.
+- **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
+- **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
+- They need `pointer-events: auto`: what they sit in lets presses through to the town.
+- `tools/test-inverloch-turn-arrows.mjs`.
+
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
