@@ -1,0 +1,5 @@
+{
+  "inv": ["Loading messages, one at a time", "Reload the page and watch the messages under the name: there's only ever one up. If the town had to start itself again while it was loading, two could come up over the top of each other. Each one still has about 5 seconds, and fades out before the next fades in", -184.5, -350.2, -0.46, 0.04],
+  "logan": ["Loading messages, one at a time", "Reload the page and watch the messages under the name: there's only ever one up. If the town had to start itself again while it was loading, two could come up over the top of each other. Each one still has about 5 seconds, and fades out before the next fades in", 5754.2, -13194.7, 0.292, -0.05],
+  "moo": ["Loading messages, one at a time", "Reload the page and watch the messages under the name: there's only ever one up. If the town had to start itself again while it was loading, two could come up over the top of each other. Each one still has about 5 seconds, and fades out before the next fades in", -212.6, -465.1, 2.03, 0.04]
+}

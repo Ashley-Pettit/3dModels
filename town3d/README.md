@@ -6148,7 +6148,11 @@ Ash: "make more lines about loading, almost there etc", then the same day "the l
 - **"Nearly there" waits its turn.** It used to replace the line you were reading part way through, with no fade: the jump. Now that line has its time out and fades, and the new ones start after it. On a
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
-- The fades are the browser's own (`q.animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
+- The fades are the browser's own (`animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
+- **One at a time, whatever happens** (Ash, 30 December 2026: "There is an issue with the loading messages appearing over the top of each other"). Every line had an animation of its own, all in the same spot, and only their timing kept them
+  apart. When the town started itself again while it loaded (the phone or the computer took back the graphics), "Nearly there" was asked for a second time, the line that was up was worked out wrong, and two were up at once for 5 seconds. Now they're a strip
+  behind a window one line high, and one animation fades it and moves it along (`EX_ROW`), so there's never a second to be up. Asked for the lines that are up already, it leaves them be. It also ended a gap of up to a few seconds with nothing up, when the page was busy
+  just as "Nearly there" was due. `tools/test-loading-messages.mjs`.
 
 ### When the loading screen lifts (23 December 2026)
 
