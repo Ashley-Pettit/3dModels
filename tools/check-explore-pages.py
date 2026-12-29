@@ -87,7 +87,7 @@ INVERLOCH = "https://inverloch.prime3d.au/"
 def check_inverloch_prime(site):
     """Every page of Inverloch's that Google or a shared link looks at goes by Inverloch Prime and its own address, with a picture that's there (27 December 2026: they said Coastline News, on github.io)."""
     places = json.loads((Path(__file__).resolve().parent.parent / "local" / "inv" / "places.json").read_text(encoding="utf-8"))["places"]
-    pages = {"inverloch": "", "inverloch/explore": "", **{f"inverloch/{kind}": f"inverloch/{kind}/" for kind in ("rex", "3d", "join", "view", "race", "help")}, **{p["slug"]: f"{p['slug']}/" for p in places}}
+    pages = {"inverloch": "", "inverloch/explore": "", **{f"inverloch/{kind}": f"inverloch/{kind}/" for kind in ("rex", "prime", "join", "view", "race", "help")}, "inverloch/3d": "inverloch/prime/", **{p["slug"]: f"{p['slug']}/" for p in places}}
     for route, address in pages.items():
         head = (site / route / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         said, home = dict(re.findall(r'<meta property="og:(site_name|url|image)" content="([^"]*)"', head)), re.findall(r'<link rel="canonical" href="([^"]*)"', head)
