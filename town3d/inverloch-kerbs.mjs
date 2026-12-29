@@ -7,6 +7,7 @@
 //
 //   drive   a painted driveway: the kerb drops to 1 cm, and the ground still comes up to it
 //   ramp    a footpath: flush, with a ramp of concrete down to the path
+//   flat    a driveway somebody's built that the kerb's to go right across, flush, however wide it is (the BP's)
 //   apron   a driveway someone has built in front of a house, or paving with a kerb of its own. Not in the plan: found by `seen`, which looks at every
 //           piece as it's added to the town. Up to 9 m of it, the kerb goes flush and the grass stops; more than that, the kerb stops as well
 //   walk    a footpath running right along behind the kerb: concrete from one to the other, and no grass (The Esplanade, along The Glade)
@@ -26,7 +27,7 @@ const key = (i, j) => (i + 4096) * 16384 + j + 4096;
 export function unpack(plan) {
   const line = p => { const out = new Float64Array(p.length); let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; out[i] = x / 100; out[i + 1] = z / 100; } return out; };
   const runs = plan.runs.map(r => { const p = line(r.p), n = p.length / 2, far = new Float64Array(n); for (let i = 1; i < n; i++) far[i] = far[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]);
-    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), walk: (r.walk || []).map(m), cover: [], tar: [], mine: [] }; });
+    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), flat: m(r.flat), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), walk: (r.walk || []).map(m), cover: [], tar: [], mine: [] }; });
   const corners = plan.corners.map(([p, marks, tris]) => { const q = line(p), n = marks.length; let x = 0, z = 0, k = 0; for (let i = 0; i < n; i++) if (marks[i] === "-") { x += q[i * 2]; z += q[i * 2 + 1]; k++; } return { p: q, marks, tris, x: x / (k || 1), z: z / (k || 1), taken: false }; });
   const under = (plan.under || []).map(([h, p, tris]) => ({ h: h / 100, p: line(p), tris }));
   return { runs, corners, under };
@@ -113,7 +114,7 @@ export function makeKerbs(plan, { road, ground }) {
     const tiles = new Map(), stats = { metres: 0, aprons: 0, own: 0, moved: 0, left: 0 };
     const tile = (x, z) => { const i = Math.floor(x / TILE), j = Math.floor(z / TILE), k = key(i, j); let t = tiles.get(k); if (!t) tiles.set(k, t = { x: (i + .5) * TILE, z: (j + .5) * TILE, kerb: { pos: [], col: [], idx: [] }, bank: { pos: [], idx: [] } }); return t; };
     for (const r of runs) {
-      const N = r.far.length, cover = joinSpans(r.cover).filter(([a, b]) => b - a > 1), own = [...cover.filter(([a, b]) => b - a > OWN), ...joinSpans(r.mine)], apron = [...cover, ...joinSpans(r.tar).filter(([a, b]) => b - a > 1)].filter(([a, b]) => b - a <= OWN).map(([a, b]) => [a - .08, b + .08]); stats.aprons += apron.length; stats.own += own.length;
+      const N = r.far.length, cover = joinSpans(r.cover).filter(([a, b]) => b - a > 1), asked = ([a, b]) => r.flat.some(([c, d]) => a < d && b > c), own = [...cover.filter(q => q[1] - q[0] > OWN && !asked(q)), ...joinSpans(r.mine)], apron = [...[...cover, ...joinSpans(r.tar).filter(([a, b]) => b - a > 1)].filter(([a, b]) => b - a <= OWN), ...r.flat].map(([a, b]) => [a - .08, b + .08]); stats.aprons += apron.length; stats.own += own.length;
       const cut = [...r.ramp.map(([a, b]) => [a - .1, b + .1]), ...apron], drop = [...cut.map(c => [...c, 0]), ...r.drive.map(c => [...c, .14])];
       const ownAt = nearby(own, 0), cutAt = nearby(cut, FEATHER), dropAt = nearby(drop, EASE), wide = g => [g[0][0], g[g.length - 1][0], g], grassAt = nearby(r.grass.map(wide), .3), walkAt = nearby(r.walk.map(wide), 0);
       const way = i => { const L = r.far[i] - r.far[i - 1] || 1; return [(r.p[i * 2] - r.p[i * 2 - 2]) / L, (r.p[i * 2 + 1] - r.p[i * 2 - 1]) / L]; };

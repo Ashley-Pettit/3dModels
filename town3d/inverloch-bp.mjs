@@ -6,6 +6,7 @@
 // Sizes were worked out from the eight photos lined up with each other (to about 2 px in 1600; the underside comes out at 4.05 m, and the sign on it says 4.1). The two streets' kerbs are where
 // the model has them, up to 4 m further out than they are, so the ways in are longer than in life. The shop's back isn't in the photos: it's plain.
 import { line, four, inside, clear } from "./inverloch-kit.mjs?v=13";
+import { DRIVE } from "./inverloch-bp-corner.mjs?v=6";
 
 // u: metres north along the front of the big canopy, from its south end; v: metres back from its front (west)
 const O = [-48.5, -587.4], A = [.1414, -.98995], B = [-.98995, -.1414];
@@ -21,7 +22,7 @@ const SOUTH = [[-27.2, -585.1], [-28.1, -585.5], [-29.4, -585.6], [-30.3, -585],
 const BED = [[-28.3, -592.3], [-29.4, -592.7], [-30.7, -593.8], [-31.8, -595.2], [-33.9, -597.4], [-35.5, -599.9], [-37, -602.2], [-37.3, -603.7], [-38.8, -604.4], [-41.6, -604.6], [-43, -605.9], [-44.4, -607.4]];
 export const GARDEN = [...BED, [-40.55, -606.75], [-36.55, -606], [-34, -603.15], [-32.2, -600.85], [-30.8, -598.8], [-29.5, -596.6], [-28.45, -594.6], [-27.4, -592.65]];
 // the streets' edges at the two ways in, north to south and west to east
-const EAST = [[-17.35, -591.05], [-17.1, -589], [-16.95, -586], [-17.05, -585], [-17.05, -581.1]], NORTH = [[-61, -611.93], [-59, -611.77], [-56.4, -611.55], [-49, -610.97], [-45.75, -610.7]];
+const EAST = [...DRIVE].reverse(), NORTH = [[-61, -611.93], [-59, -611.77], [-56.4, -611.55], [-49, -610.97], [-45.75, -610.7]];
 const box4 = ({ u0, u1, v0, v1 }) => P([u0, v0], [u1, v0], [u1, v1], [u0, v1]);
 export const HOUSE = box4(SHOP), ICE = P([10.47, 14.33], [12.75, 14.33], [12.75, 15.42], [10.47, 15.42]), STORE = P([-2.35, 17.5], [.5, 17.5], [.5, 22.6], [-2.35, 22.6]);
 const OLD = [[-53.48, -598.98], [-65.18, -596.97]];  // (the middles of the town's own outlines, 4 and 5 in town.json: the canopies and the shop)
@@ -144,10 +145,10 @@ export function build(K, T, m) {
   const FORE = [[-20.25, -591.1], [-21.6, -591.3], [-26.7, -592.2], ...BED, [-45.7, -608.8], [-49, -609.1], [-58, -609.8], [-61, -610.05], ...P([21.1, 22.6], [-4.1, 22.6], [-4.1, 10], [-3.3, 6.4]), ...SOUTH.slice(0, -1).reverse(), [-25.4, -585.4], [-20.7, -581.2]];
   K.lay("lawn", P([-3.2, -21], [-3.2, 2], [-4.3, 10], [-8.6, 8], [-8.6, -21.5])); K.lay("lawn", [[-37.9, -606.9], [-41, -607.8], [-45.4, -608.95], [-45.5, -610.3], [-42, -609.85], [-39.6, -609.4]]); K.lay("concrete", FORE);
   K.lay("bed", [[-27.2, -585.1], ...SOUTH.slice(1), ...P([-3, 6.4], [-3, 2], [-3, -21]), [-27.35, -581.6]]); K.lay("bed", GARDEN);
-  const slope = (pts, wide, h) => { const out = pts.map((p, i) => { const a = i ? line(pts[i - 1], p).n : null, b = pts[i + 1] ? line(p, pts[i + 1]).n : null, n = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b, l = n[0] ** 2 + n[1] ** 2; return d => [p[0] + n[0] / l * d, p[1] + n[1] / l * d]; });
-    for (let i = 0; i + 1 < pts.length; i++) { const [p, q] = [out[i], out[i + 1]], Q = line(pts[i], pts[i + 1]); K.bank("concrete", p(-.06), q(-.06), 0, h, [q(wide), p(wide)]); K.floor([p(-.06), q(-.06), q(wide), p(wide)], (x, z) => ground(x, z) + .035 + h * Math.max(0, Math.min(1, 1 - (Q.from(x, z)[1] + .06) / (wide + .06)))); } }; slope(EAST, 3.2, .25); slope(NORTH, 2.1, .25);
-  // (the town's kerb goes flat across a way in by itself, but it had left a gap where each of the old lanes met the street)
-  for (const [pale, dark] of [[[[-17.08, -586.4], [-17.07, -581.6], [-17.62, -580.85]], [[-16.82, -586.4], [-16.81, -581.6], [-17.36, -580.85]]], [[[-57.7, -611.33], [-52.3, -611.38]], [[-57.7, -611.6], [-52.3, -611.65]]]]) { K.mark(pale, .16, 0xccc9bc, .31); K.mark(dark, .36, 0xa2a28e, .29); }
+  const slope = (pts, wide, h, from = -.06) => { const out = pts.map((p, i) => { const a = i ? line(pts[i - 1], p).n : null, b = pts[i + 1] ? line(p, pts[i + 1]).n : null, n = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b, l = n[0] ** 2 + n[1] ** 2; return d => [p[0] + n[0] / l * d, p[1] + n[1] / l * d]; });
+    for (let i = 0; i + 1 < pts.length; i++) { const [p, q] = [out[i], out[i + 1]], Q = line(pts[i], pts[i + 1]); K.bank("concrete", p(from), q(from), 0, h, [q(wide), p(wide)]); K.floor([p(from), q(from), q(wide), p(wide)], (x, z) => ground(x, z) + .035 + h * Math.max(0, Math.min(1, 1 - (Q.from(x, z)[1] - from) / (wide - from)))); } }; slope(EAST, 2.85, .265, .13); slope(NORTH, 2.1, .25);
+  // (the town's kerb goes flat across a way in by itself, and that's what's along Williams Street: its back is over the top of the slope. It had left a gap where the old lane met Bayview Avenue)
+  K.mark([[-57.7, -611.33], [-52.3, -611.38]], .16, 0xccc9bc, .31); K.mark([[-57.7, -611.6], [-52.3, -611.65]], .36, 0xa2a28e, .29);
   // joints, covers and the grate; the yellow bays along the south side and by the shop, and what's painted in them
   const joint = (...q) => K.mark(P(...q), .022, 0x55544f, .014); joint([-.6, 0], [21.1, 0]); joint([-1, 7.5], [21.1, 7.5]); joint([-1.5, 8.52], [15.1, 8.52]); joint([15.2, 7.5], [15.2, 15.3]); joint([21.1, -1], [21.1, 20]); joint([15.2, 11], [21.1, 11]); joint([6.9, 8.52], [6.9, 13.6]); joint([6.9, 0], [6.9, -14.6]); joint([13.3, 0], [13.3, -6.5]); joint([-.9, -7.5], [12.4, -7.5]); joint([.4, -14.8], [7.4, -14.8]);
   const cover = (u, v, r, hex = 0x62666a) => K.mark(Array.from({ length: 10 }, (_, i) => at(u + Math.cos(i * .628) * r, v + Math.sin(i * .628) * r)), 0, hex, .016); [[13.98, -4.45, .5], [15.1, -3, .16], [12.97, -6.3, .17], [12.4, -5.9, .14], [16.06, 8.07, .17, 0x4b4e50], [16.4, 12.3, .22, 0x5b6064], [18.6, 13.1, .2, 0x666b6f], [17.4, 12.9, .2, 0x666b6f], [3.2, -4.6, .3], [2.2, -9.2, .14], [5.6, -2.4, .15]].forEach(q => cover(...q)); K.mark(P([13.2, -3.7], [13.75, -3.8], [14.2, -1.75], [13.65, -1.65]), 0, 0x767c82, .016); K.mark(P([13.7, 9.4], [14.1, 9.4], [14.1, 10.3], [13.7, 10.3]), 0, 0x35373a, .016); for (let i = 0; i < 6; i++) K.mark(P([13.74, 9.46 + i * .15], [14.06, 9.46 + i * .15]), .06, 0x6b6c6a, .032);

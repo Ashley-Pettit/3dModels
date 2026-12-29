@@ -4,8 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-bp-corner.mjs?v=5";
+import * as S from "../town3d/inverloch-bp-corner.mjs?v=6";
 import { fights } from "./flicker/planes.mjs";
+import { unpack } from "../town3d/inverloch-kerbs.mjs";
+import { GAPS } from "../town3d/inverloch-bayview-ring.mjs?v=5";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), xz = r => r.map(([x, z]) => [x, z]), loop = r => [...r, r[0]];
 const BOTH = [false, true].map(small => ({ small, ...place(["bpCorner"], { small, lend: ["reserveWayIn"] }) }));
 const roads = town.roads.map(r => ({ kind: r[0], half: r[3] / 20, line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(r => r.kind <= 4 && r.line.some(([x, z]) => Math.hypot(x + 11, z + 592) < 60));
@@ -26,6 +28,18 @@ test("the poles and signs on the BP's side are well clear of anything driving pa
 test("the dashes past the BP's drive are the town painter's, and clear of the island, whose own lines are the ring's (inverloch-bayview-ring.mjs)", () => {
   const mine = S.strokes(); assert.equal(mine.length, 5); assert.match(text("tools/inverloch/road-lines.mjs"), /bpCorner/);
   for (const [a, b, c, d] of mine) for (const part of [S.NORTH, S.SOUTH]) for (const t of [.1, .5, .9]) assert.ok(toLine(loop(xz(part)), a + (c - a) * t, b + (d - b) * t) > 2, `one's by the island at ${say([a, b])}`); });
+
+// Ash, 29 December 2026: "The kerb is broken at the south end of the BP's driveway". The street's edge, the kerb, the asphalt and the drive each had a line of their own
+test("past the BP the kerb is one line, the asphalt comes right out to it, and the drive starts at it", () => {
+  const own = JSON.parse(text("tools/inverloch/edges.json")).find(e => /EDGE/.test(e.why)); assert.deepEqual(own.line, S.EDGE, "edges.json has the same points: change both, then run kerb_edges.py"); assert.deepEqual(own.flat.map(i => S.EDGE[i]), [S.DRIVE[0], S.DRIVE.at(-1)]);
+  const { runs } = unpack(JSON.parse(text("town3d/inverloch-kerbs-plan.json"))), runOf = p => runs.find(r => r.far.some((_, i) => Math.hypot(r.p[i * 2] - p[0], r.p[i * 2 + 1] - p[1]) < .011)), r = runOf(S.EDGE[0]); assert.ok(r, "a kerb starts along it"); for (const p of S.EDGE) assert.equal(runOf(p), r, `the kerb's not at ${say(p)}`);
+  const far = p => r.far[r.far.findIndex((_, i) => Math.hypot(r.p[i * 2] - p[0], r.p[i * 2 + 1] - p[1]) < .011)]; assert.equal(r.flat.length, 1); assert.ok(Math.abs(r.flat[0][0] - far(S.DRIVE[0])) < .02 && Math.abs(r.flat[0][1] - far(S.DRIVE.at(-1))) < .02, "flush along the whole of the drive");
+  // no bend in it sharper than 13 degrees
+  for (let i = 1; i + 1 < S.EDGE.length; i++) { const [a, b, c] = S.EDGE.slice(i - 1, i + 2), t = Math.atan2(b[0] - a[0], a[1] - b[1]) - Math.atan2(c[0] - b[0], b[1] - c[1]); assert.ok(Math.abs(t) < .23, `${(t * 57.3).toFixed(0)} degrees at ${say(b)}`); }
+  for (let i = 1; i < S.EDGE.length; i++) for (const t of [.2, .5, .8]) { const [a, b] = S.EDGE.slice(i - 1, i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = [a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / l * .05, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / l * .05]; assert.ok(GAPS.some(([, R]) => inside(R, ...p)), `no asphalt by the kerb at ${say(p)}`); } });
+
+test("the dashes past it are 40 cm to a metre off the kerb, as in the aerial (south of -577 the town's street is wider)", () => {
+  for (const [a, b, c, d, w] of S.strokes()) for (const [x, z] of [[a, b], [c, d]]) if (z < -577) { const o = toLine(S.EDGE, x, z) - w / 2; assert.ok(o > .4 && o < 1.3, `${o.toFixed(2)} m at ${say([x, z])}`); } });
 
 test("number 23 stands where the shop was, clear of the street, the BP's fence and the house behind", () => {
   const own = town.b || town.buildings, near = (own || []).length; assert.ok(near > 100, "the town's houses"); assert.ok(S.gone(-46, -573.02)); assert.ok(!S.gone(-46, -585) && !S.gone(-60, -573));
