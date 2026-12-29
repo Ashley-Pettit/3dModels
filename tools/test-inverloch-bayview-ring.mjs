@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, along, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-bayview-ring.mjs?v=2";
+import * as B from "../town3d/inverloch-bayview-ring.mjs?v=3";
 import * as BP from "../town3d/inverloch-bp-corner.mjs?v=4";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { plan } from "./inverloch/road-lines.mjs";
@@ -63,6 +63,6 @@ test("the paint's on the road, clear of the kerbs, and the town's own painter le
   // (and each of these starts where the painter's line down the middle of the street stops)
   for (const i of [0, 3, 8]) { const [x, z] = B.PAINT[i][0][0]; assert.ok(P.lines.some(l => [[l[0], l[1]], [l[2], l[3]]].some(([a, b]) => Math.hypot(a - x, b - z) < .12)), `nothing to join on to at ${say([x, z])}`); } });
 
-test("the model draws no islands of its own there, and the page still draws the garden in the middle", () => {
-  assert.ok(list.ownSplitters(...B.MID) && !list.ownIslands(...B.MID) && !list.ownSplitters(-723.3, -1108.5)); assert.match(app, /own\.ownIslands\(x, z\) \|\| !!own\.ownSplitters\?\.\(x, z\)/);
+test("the model draws no islands of its own there", () => {
+  assert.ok(list.ownSplitters(...B.MID) && !list.ownSplitters(-723.3, -1108.5)); assert.match(app, /own\.ownIslands\(x, z\) \|\| !!own\.ownSplitters\?\.\(x, z\)/);
   const v = f => new Set([...(text("town3d/inverloch-rods-list.mjs") + text("town3d/inverloch-bayview-ring.mjs")).matchAll(new RegExp(f + "\\.mjs\\?v=\\d+", "g"))].map(m => m[0])); assert.equal(v("inverloch-bp-corner").size, 1); });

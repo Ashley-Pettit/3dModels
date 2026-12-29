@@ -17,7 +17,7 @@ assert.equal(display.depth(0, 0, 0, 2.1, .8), 0);
 
 // A narrow trunk between all five original car probes. A fast step crosses two grid cells.
 const fixtures = makeIndex();
-fixtures.plant(-16,.8,.17);
+fixtures.plant(-16,.8,.17,undefined,true);  // (a big tree)
 assert.ok(fixtures.depth(-16,0,0,2.1,.8) > 0);
 assert.equal(fixtures.canDrive(-19,0,0,-13,0,0,2.1,.8),false);
 assert.equal(fixtures.canDrive(-19,0,0,-19,5,0,2.1,.8),true);
@@ -29,9 +29,9 @@ const alone = add => { const grid = makeIndex(); add(grid); const on = stops(gri
 for (const r of [.03,.08,.11,.16,.17,.36,.75]) assert.equal(alone(g => g.post(0,0,r)), false, `a post ${r} m in radius`);
 for (const [what,w,l] of [['a bin',.6,.7],['a seat',.56,1.5],['a picnic table',1.7,1.8],['the biggest one',2,2.3],['a square pole',.12,.12],['a sign on two legs',.1,2.2],['a pair of bins',.7,1.5]]) for (const h of [0,.4])
   assert.equal(alone(g => g.box(0,0,h,w,l)), false, what);
-// Trees and bushes do, however thin, and so do a tank, a shed, a wall, a parked car, and anywhere the town's own model built.
-for (const r of [.08,.2,.6,1.4]) assert.equal(alone(g => g.plant(0,0,r)), true, `a trunk ${r} m in radius`);
-assert.equal(alone(g => g.polygon(Object.assign([[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]], { tree: true }))), true, 'a trunk with four corners');
+// Big trees do, and so do a tank, a shed, a wall, a parked car, and anywhere the town's own model built. (Every tree and bush did until 29 December 2026.)
+for (const r of [.08,.2,.6,1.4]) { assert.equal(alone(g => g.plant(0,0,r,undefined,true)), true, `a big tree's trunk ${r} m in radius`); assert.equal(alone(g => g.plant(0,0,r)), false, `a small tree or a bush ${r} m in radius (Ash, 29 December 2026: "remove collison from small trees and bushes")`); }
+assert.equal(alone(g => g.polygon(Object.assign([[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]], { tree: true, tall: true }))), true, 'a big trunk with four corners');
 for (const [what,add] of [['a tank',g => g.post(0,0,1.05)],['a shed',g => g.box(0,0,0,2.4,3)],['a wall',g => g.box(0,0,0,.2,6)],['a car',g => g.addCars([{x:0,z:0,heading:0}])],['a letterbox of a house',g => g.addTown({polygons:[[-.5,-.5,.5,-.5,.5,.5,-.5,.5]],circles:[]},[])]])
   assert.equal(alone(add), true, what);
 // A piece of a fence is part of the fence: panels end to end, panels with a gap where their post stands, and the short piece at the end. A bin by it isn't, nor a table that nothing touches.
@@ -47,7 +47,7 @@ for (const thing of [false,true]) { const g = makeIndex(), W = 3; g.box(0,-4.5,0
 
 // Both endpoint rectangles clear the trunk, but the nose sweeps it during a turn.
 const turn = makeIndex();
-turn.plant(1.42,1.42,.17);
+turn.plant(1.42,1.42,.17,undefined,true);
 assert.equal(turn.depth(0,0,0,2.1,.8),0);
 assert.equal(turn.depth(0,0,Math.PI/2,2.1,.8),0);
 assert.equal(turn.canDrive(0,0,0,0,0,Math.PI/2,2.1,.8),false);
@@ -167,7 +167,7 @@ assert.equal(differentModel.obstacle(...uteId,uteHeading,0,.35).edges.length,4);
 const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-2\.1475), bus: true, name: "The V\/Line bus"/);
 assert.ok(bay);
 const [busX,busZ,busH]=bay.slice(1).map(Number), busStop=makeIndex();
-busStop.plant(-22.104,-267.532,.3);
+busStop.plant(-22.104,-267.532,.3,undefined,true);
 assert.ok(busStop.depth(-21.5,-268,busH,5.55,1.27)>0);
 assert.equal(busStop.depth(busX,busZ,busH,5.55,1.27),0);
 for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
@@ -175,7 +175,7 @@ for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
 
 // While a game of Escape Artist's on (ease), a car goes through a fence as well, but not a wall, a parked car, a tree, or a thin wall of somewhere it's told about. On foot a fence stops you as ever.
 const paddock = makeIndex(), world = (x,z) => [x,z]; paddock.worldBox(0,10,0,12,.1); paddock.worldBox(30,10,0,1.6,.6); paddock.worldBox(60,10,0,8,6); paddock.worldBox(90,10,0,5,.16);
-paddock.plant(120,10,.17,world); paddock.post(150,10,.4,world); paddock.worldBox(180,10,0,2.4,2.9);
+paddock.plant(120,10,.17,world,true); paddock.post(150,10,.4,world); paddock.worldBox(180,10,0,2.4,2.9);
 const across = x => paddock.canDrive(x,4,0,x,16,0,2.25,.95), spots = [0,30,60,90,120,150,180];
 assert.deepEqual(spots.map(across), [false,true,false,false,false,true,false]); assert.equal(paddock.brushes(0,10,0,2.25,.95),false);
 paddock.ease([[90,10,3]]);
