@@ -4,7 +4,7 @@
   shows all of Logan offline; close up it streams Queensland's 1 m LiDAR as the website does, keeps far more of it on the PC, and
   draws sharper photos further out.
 
-  It updates itself: a few seconds after opening, and every three hours, it asks the "logan-lidar-latest" release on GitHub
+  It updates itself: a few seconds after opening, and every three hours, it asks https://prime3d.au/logan-lidar/app/
   whether there's a newer version; if so it downloads it in the background and the viewer offers "Restart to update" (or it goes
   in when the app is next closed). Built and published by .github/workflows/logan-lidar-desktop.yml.
 */
@@ -74,14 +74,14 @@ function menu()
     { label: "View", submenu: [{ role: "reload" }, { role: "togglefullscreen" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "toggleDevTools" }] },
     { label: "Help", submenu: [
       { label: "Check for updates", click: () => checkForUpdates(true) },
-      { label: "Open the website version", click: () => shell.openExternal("https://ashley-pettit.github.io/3dModels/logan-lidar/") },
+      { label: "Open the website version", click: () => shell.openExternal("https://prime3d.au/logan-lidar/") },
       { label: `Version ${app.getVersion()}`, enabled: false }
     ] }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-// ---- updates (electron-updater, from the fixed "logan-lidar-latest" release: package.json "publish")
+// ---- updates (electron-updater, from https://prime3d.au/logan-lidar/app/: package.json "publish")
 let updater = null;
 function send(state, info)
 {

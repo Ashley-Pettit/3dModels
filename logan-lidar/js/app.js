@@ -964,7 +964,7 @@ function here()
 }
 function link()
 {
-  const h = here(), base = desk ? "https://ashley-pettit.github.io/3dModels/logan-lidar/" : location.href.split(/[?#]/)[0];
+  const h = here(), base = desk ? "https://prime3d.au/logan-lidar/" : location.href.split(/[?#]/)[0];
   const u = new URL(base);
   u.search = new URLSearchParams({ ...h, ...(settings.survey ? { survey: settings.survey } : {}), ...(settings.colour ? { colour: settings.colour } : {}), ...(settings.exag !== 2 ? { exag: settings.exag } : {}) }).toString();
   return u.href;
@@ -991,7 +991,7 @@ $("toExplore").addEventListener("click", (e) =>
   }
   catch (err) { /* opens at the start instead */ }
 }, PASSIVE);
-if (desk) $("toExplore").href = "https://ashley-pettit.github.io/3dModels/logan/explore/";
+if (desk) $("toExplore").href = "https://prime3d.au/logan/explore/";
 
 // install (Android and computers offer it; on an iPhone it's Safari's Share, then Add to Home Screen)
 let installEvt = null;

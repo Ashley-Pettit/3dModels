@@ -167,10 +167,11 @@ export function makeKerbs(plan, { road, ground }) {
       // the ramps down to the paths: from the road's edge to a metre and a bit out, where the path itself carries on
       // (they run the way the path runs, and end square across it: they were square to the kerb, so where a path meets a corner at an angle its ramp stuck out
       // either side of it. Ash, 23 December 2026: "Looks blocky")
+      // (and at the back of the kerb they're a centimetre over it. They were level with it, so where a street bends or dips a sliver of the kerb came through: Mariner Place, 29 December 2026)
       for (const [a, b, dx, dz] of r.ramp) { const m = (a + b) / 2; if ([...own, ...apron].some(q => m > q[0] && m < q[1])) continue;
         const at = []; for (let s = a, n = Math.max(2, Math.ceil((b - a) / .5)), k = 0; k <= n; k++, s = a + (b - a) * k / n) { let i = 1; while (i < N - 1 && r.far[i] < s) i++; at.push(station(s, i, 0)); } if (at.some(q => !q)) continue;
         const mid = at[at.length >> 1], [wx, wz] = dx || dz ? [dx, dz] : [mid.nx, mid.nz], go = q => Math.max(.4, wx * q.nx + wz * q.nz), end = Math.max(...at.map(q => q.x * wx + q.z * wz + BACK / go(q))) + BANK, fx = mid.x + wx * (end - mid.x * wx - mid.z * wz), fz = mid.z + wz * (end - mid.x * wx - mid.z * wz), f = road(fx, fz); if (f != null && f > mid.y - .05 && f - ground(fx, fz) > ASPHALT) continue;
-        const e = at.map(q => { const k = BACK / go(q), l = end - q.x * wx - q.z * wz, X = q.x + wx * l, Z = q.z + wz * l; return [[q.x - q.nx * .02, q.y + .012, q.z - q.nz * .02], [q.x + wx * k, q.y + .014, q.z + wz * k], [X, ground(X, Z) + .122, Z]]; });
+        const e = at.map(q => { const k = BACK / go(q), l = end - q.x * wx - q.z * wz, X = q.x + wx * l, Z = q.z + wz * l; return [[q.x - q.nx * .02, q.y + .012, q.z - q.nz * .02], [q.x + wx * k, q.y + .024, q.z + wz * k], [X, ground(X, Z) + .122, Z]]; });
         const t = tile(e[0][0][0], e[0][0][2]).kerb, o = t.pos.length / 3; for (const q of e) for (const v of q) { t.pos.push(...v); t.col.push(...PATH); } for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) { const u = o + k * 3 + j; t.idx.push(u, u + 4, u + 1, u, u + 3, u + 4); } }
     }
     return { tiles: [...tiles.values()], stats };

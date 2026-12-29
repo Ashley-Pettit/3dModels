@@ -3,7 +3,9 @@
 This repo (Ashley-Pettit/3dModels) is a copy of Awesome News made on 16 November 2026, to become the home of Explore (the 3D
 models of Moorooka, Logan and Inverloch). Ash's plan: copy it here, test it here, point the news app's links here, redirect the old
 Explore links here, then take Explore out of Awesome News. Until that's done, Awesome News is still where people play, so a fix
-made here must also go to Awesome News (or wait until the move is finished). The site is https://ashley-pettit.github.io/3dModels/.
+made here must also go to Awesome News (or wait until the move is finished). The site is https://prime3d.au/ (Inverloch's own address is
+https://inverloch.prime3d.au/, Moorooka's https://moorooka.prime3d.au/), published by `.github/workflows/publish.yml`. **Give Ash those links, and put them in
+anything new:** https://ashley-pettit.github.io/3dModels/ still has the same pages (`pages.yml`), but it goes when this repository is made private.
 It has no news (Ash, 16 November 2026: "The new sites don't need news"): town pages open straight into Explore, the home page is a
 picker of the three towns, and the publish workflow runs no news jobs.
 
@@ -21,7 +23,7 @@ version number a link they can tap:
   beside its title, so they can check their phone has that version.
 - **Pull requests:** linked, for example [#9](https://github.com/Ashley-Pettit/awesome-news/pull/9).
 - **After a publish:** say which version is now live, with that link, and link the page to open
-  (for example <https://ashley-pettit.github.io/awesome-news/logan/#explore>).
+  (for example <https://prime3d.au/logan/explore/>).
 
 Never write a bare commit id or pull request number.
 
@@ -62,12 +64,19 @@ comes in by pull request.
 Any agent can merge. When you merge others' pull requests too, take ready ones oldest first. Skip drafts and any PR with an explicit hold in its description, reviews or comments.
 Resume when the PR is ready and the person responsible for the hold records its clearance on the PR.
 This applies to Inverloch contributions from Bangerz too. Record device acceptance separately from browser checks.
-Wait for the Explore PR check to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
+**Run the check yourself first:** `node tools/check.mjs --record`, once your pull request is open. It brings in the latest `main`, runs every test, builds the
+site and checks its pages (about 5 minutes in a cloud thread), and puts "Explore check (in a thread)" on the pull request as a comment. For somebody else's pull request,
+fetch its branch and add `--at <its newest commit>`. After a failure it lists the tests to run again: fix those, push, then run it once more.
+Wait for that, and for the Explore PR check on GitHub, to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
 to date, sort out the clashes (keeping both sides' work), then build it (`python3 build.py`), check the scripts
 still parse and try the changed pages at phone and desktop sizes before merging. A clean pull request needs no
 testing (Ash, 12 November 2026: "no need to test merge unless fixing conflict"). Then wait for the publish and tell
 Ash what went live with the linked pull request, the linked commit and the page to open. If a pull request plainly
 breaks something, don't merge it: say what's wrong on the pull request and tell Ash.
+
+Both checks run for a week from 29 December 2026, to see that they agree. **If they ever don't, say so on the pull request and tell Ash.** Once the repository is
+private, GitHub's stops running for pull requests (it would be most of the bill) and does the whole lot once a night on `main` instead, so then yours is the only
+one there is: never merge without it. This is step 4 of Ash's plan to go private (Ash, 29 December 2026: "Prepare, then go private").
 
 Where this comes from: on 12 November 2026 Ash said "There are issues with multiple agents pushing. What I'll do is
 you just send PRs and another agent will push in", and made the Awesome News chat the only one that merged. On 3
@@ -347,7 +356,7 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **A crash note isn't always a crash** (27 December 2026). Ash's iPhone sent four for Moorooka between 6 pm and 2:43 am, all `s: "open"`, 4.2 to 4.3 s in, with nothing drawn yet. His next visit was 8 to 17 minutes after each, and three
   times he was playing Inverloch in between. A page the phone closes is opened again within seconds (the ones at 11:08 am the same day, from another iPhone, were). It looks like he'd put the app away while the town was still being built, when the page is too busy to
   note it. Moorooka fixed on High was weighed on a simulated iPhone to be sure: 830 to 905 MB at most, and it never closed. So read `gap` in the note first (seconds from the end to the next visit): under about 20 is a crash, minutes probably isn't.
-- **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://ashley-pettit.github.io/3dModels/stick-check/> is Explore's
+- **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://prime3d.au/stick-check/> is Explore's
   two sticks with no game behind them (`tools/sticks/check/page.html`). When a stick is dropping, ask Ash to hold both there for a minute, in the browser or the Home Screen app, whichever is dropping.
   Its four goes, 12 seconds each: just the sticks; with a page to go back to, as Explore has; the sticks 70 px higher and 14 px further in; the page claiming the touch. The result is in the stick log
   with `"p": "check"`, `goes` being `[seconds, drops, flickers, lifts]` for each. Drops there mean the phone or iOS, not Explore, and which go has fewest says what would help. In each drop's line `xy` is
@@ -433,6 +442,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   apart, and one that came back down off the stick looked round. So the Move stick has a clear edge that counts as it, 72 px over the top and 44 to 52 round the rest (`.bs-joy[data-joy="move"]::before`): CSS only, no listener or stick code. If a tap or a drag near the stick walks him when he didn't mean it, make that smaller.
   Then "I think sometimes my pivot isnt being detected aswell": a tap held over 0.35 s, or that slipped over 10 px, did nothing. Now one that hardly moves can take 0.45 s, and a quick one (0.2 s) can slip 16 px (`tapped`, in the view's pointerup), and a tap on the open sky turns you that way. Still never with a thumb on a stick.
   **Neither is confirmed on his iPhone yet.** If the view walks him off when he only meant to look, `tapped` is the one to tighten.
+- **29 December 2026: the buttons for your right thumb are in the corner, by itself** (all three towns, phones only). Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", "Like boost and handbrake etc…". Styles only: the block at the end of `app.html`'s styles, and Escape Artist's own. The sticks' code and styles
+  aren't touched, and no listener, timer, fetch or page change is new: the same buttons come and go when they did, in other places. Boost, the Handbrake, and Up and Down when you fly are low in the right corner now, so **the heel of a right hand is nearer the bar at the bottom of the phone**, and a hand on that bar can take a thumb off a stick
+  (27 December, above). **Not confirmed on his iPhone yet: if a stick drops only while a thumb's on one of those, raise `--tb` first.**
 - **29 December 2026: a note about charging, by itself** (all three towns: `chg` by the sticks' code in `app.html`, `#bsChg`, `.bs-chg`). Asked if the game could stop the charger dropping the sticks (it can't), Ash said: "if it drops twice for a player within 30 seconds show a note. Charging your phone while playing may cause joystick
   issues. Put the message on cooldown for 2 mins once shown. If dismissed cooldown 10 minutes". A drop is the phone taking a thumb for good (both at once is one), never a lift or one given back. It goes by itself after 9 s, and the cooldown's kept on the phone (`an3d-chg`).
   - *What holds the stick isn't touched:* `chg` is only told once a stick has let go, inside a `try`. The note's always laid out, and comes up only with nothing on the glass. It fades by its own CSS animation, so nothing's written under a thumb. Its one touch listener, on its cross, is passive. No timer or fetch.
@@ -451,6 +463,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   and Leave, for Tide, Layers and For sale), only with no finger down; the way round The Hub or an arcade is worked out once, as you first go in, then too; and a tap on a doorway walks you through it. **Not confirmed on his iPhone yet: if a stick drops only in one of those, or just after going in or out, take out `T.indoors?.frame()` first.**
 - **29 December 2026: a slower walk indoors, by itself** (Inverloch only, in the three houses, The Hub and both arcades: `F.inPace` in `bsFlyTick`, `PACE` in `town3d/inverloch-indoors.mjs`). How far a push on Move takes you in there is all that's different about it: the sticks' code isn't touched, and no listener, timer, fetch or page change
   is new. So **slow going indoors isn't a dropped stick**. Also new in The Hub and the arcades: how near a wall you can get, and a wider view on a phone held upright, by the houses' own code. **Not confirmed on his iPhone yet: if a stick drops only in there, take out the `bsHall(T)` in `bsBlock` first.**
+- **29 December 2026: The Hub up close, by itself** (Inverloch only: `town3d/inverloch-hub-close.mjs`, `T.hubClose`). The sticks' code isn't touched, and there's no listener, timer, fetch or page change. It's 9 pieces, made and sent to the graphics chip behind the loading screen, and moved into
+  place within 14 m of The Hub and away again past 18. At phone size, walking up and in sent the chip no picture and no shape. But it's about 34,000 more triangles and 8 MB more of pictures on a phone, as Inverloch opens. The iPhones that stay on Low don't load it. **Not confirmed on his iPhone yet: if a stick
+  drops only at The Hub, or Inverloch starts closing as it opens, take the `installHubClose` line out of `app.html` first (and `close: !!nearAsset` with it, or the stacked chairs go).**
 - **29 December 2026: the oval clears for a helicopter, and an ambulance comes on** (Inverloch only: `town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, called from `inverloch-players.mjs`). No listener, timer, fetch or page change. In play it's a few small shapes, all but the ambulance only drawn while a helicopter's over the oval, and one message once a minute at most.
   The same day, Get out works when you've almost landed and Go to puts your car beside the plane: only as you press them. **Not confirmed on his iPhone yet.**
 - **29 December 2026: nothing built is drawn past 1 km on foot, by itself** (Inverloch only: `farThings` in `town3d/join-parts.mjs`, `T.far`). Less is drawn. No listener, timer, fetch or page change, and nothing's sent to the graphics chip as a piece comes back: on a phone it all went there behind the loading screen. It's worked out three times a second, in under a
@@ -465,6 +480,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   sent to the graphics chip or drawn again. No listener, timer, fetch or page change. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take the `Gone` registry out of `joinParts` first.**
 - **29 December 2026: where Inverloch's trees stand is kept once, by itself** (Inverloch only: `apply_trees_once`, in the model). It's memory on a phone, as 14 December's were: about 5.5 MB. It's all done behind the loading screen, and nothing's loaded or let go of once you're playing: no listener, timer, fetch or page change. **Not confirmed on his iPhone
   yet: if a stick drops in Inverloch and not in Moorooka, and this went in last, take it out first** (put the model back a version).
+- **29 December 2026: people, towels, umbrellas and moving flags on the surf beach** (Inverloch only: `town3d/inverloch-beach-day.mjs`, in `T.surfBeach`). The sticks' code isn't touched, and there's no listener, timer, fetch, picture or page change. It's all built behind the loading screen: four pieces, three or four
+  draws, 27,000 triangles on a phone, only drawn within 170 m (umbrellas 420 m). New in play: within 70 m of the patrol's two flags their cloth is moved 30 times a second at most (0.05 ms, 5 KB sent), and stands still from further off. **Not confirmed on his iPhone yet: if a stick drops only on the surf beach, take out the `wave(cloth, tops, now / 1000)` line in `frame` first.**
 - **29 December 2026: Inverloch's ground pictures packed for the graphics chip, by itself** (Inverloch only: `town3d/ground-pack.mjs`). It's memory on a phone, as 14 December's were, but less of it: 35 MB. No listener, timer under a thumb or page change. The big three are packed on a thread of their own and sent behind the loading
   screen. The town centre's close-up can still arrive as you walk in, as it always has, a quarter of the size and with nothing for the chip to work out. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take the `packing` line out of `townModelOpen` in `app.html` first** (the pictures then load as they did).
 - **29 December 2026: another player in Sky view isn't left standing in the town** (all three towns, `upTop` in `townPeers`). The sticks' code isn't touched, and no listener, timer, fetch or page change is new. In play, their figure goes as they go up and is made again as they come down, thumbs down or not, as it already was when they got in or out of a

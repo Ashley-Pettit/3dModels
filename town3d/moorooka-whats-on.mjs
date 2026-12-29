@@ -5,7 +5,7 @@
 // After changing that list, or a place below, run
 //   node tools/moorooka/whats_on.mjs --write
 // which puts the ones at a place on the map in here, and raises this file's ?v= in app.html. tools/test-inverloch-moorooka-whats-on.mjs fails until you do.
-import { installWhatsOn as install } from "./inverloch-whats-on.mjs?v=8";
+import { installWhatsOn as install } from "./inverloch-whats-on.mjs?v=9";
 
 export const PLACES = {  // x and z are where its calendar stands, in the town's metres; look is where Go to's Jump puts you, and which way you face. where: what Hey Moorooka's list calls it
   centre: { n: "Moorooka Community Centre", a: "40 Gainsborough Street", x: -484.5, z: 86.3, look: [-491, 84.3, -1.98], where: "Moorooka Community Centre" },
@@ -30,6 +30,6 @@ export const CHECKED = "23 December 2026", EVENTS = [
   {"at":"centre","n":"Beginner line dancing","also":"class every week music dance","on":[["2027-02-01 2027-02-08 2027-02-15 2027-02-22 2027-03-01 2027-03-08 2027-03-15","11:00-12:00"]],"say":"No partner needed, and a good way to meet people. Free, for seniors. You have to book first.","u":"https://www.brisbane.qld.gov.au/events/beginner-line-dancing/","ids":{"2027-02-01":"202339602","2027-02-08":"202339603","2027-02-15":"202339604","2027-02-22":"202339605","2027-03-01":"202339606","2027-03-08":"202339607","2027-03-15":"202339608"}},
 ];
 // ---- end
-export const MOOROOKA = { apart: true, labels: true, tz: "Australia/Brisbane", places: PLACES, events: EVENTS, post: "Moorooka QLD 4105", all: ["More in Hey Moorooka", "https://ashley-pettit.github.io/3dModels/hey-moorooka/#todo"],
+export const MOOROOKA = { apart: true, labels: true, tz: "Australia/Brisbane", places: PLACES, events: EVENTS, post: "Moorooka QLD 4105", all: ["More in Hey Moorooka", "https://moorooka.prime3d.au/hey-moorooka/#todo"],
   from: `From Brisbane City Council and the organisers, checked ${CHECKED}.`, what: `classes, family days, films in the park. Tap one for dates and times. Checked ${CHECKED}.` };
 export const installWhatsOn = (T, m, o) => install(T, m, { ...o, town: MOOROOKA });

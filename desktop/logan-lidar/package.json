@@ -39,6 +39,6 @@
       "shortcutName": "Logan LiDAR Viewer",
       "deleteAppDataOnUninstall": false
     },
-    "publish": [{ "provider": "generic", "url": "https://github.com/Ashley-Pettit/3dModels/releases/download/logan-lidar-latest/" }]
+    "publish": [{ "provider": "generic", "url": "https://prime3d.au/logan-lidar/app/" }]
   }
 }

@@ -42,15 +42,13 @@ app = numbered(app)
 m = re.search(r"<title>(.*?)</title>", app)
 title = m.group(1) if m else "Awesome News"
 # Public address, used for the link preview when someone shares the site.
-repo = os.environ.get("GITHUB_REPOSITORY", "Ashley-Pettit/awesome-news")
-owner, name = repo.split("/", 1)
-site_url = os.environ.get("SITE_URL", f"https://{owner.lower()}.github.io/{name}/")
+site_url = os.environ.get("SITE_URL", "https://prime3d.au/")  # (was this repository's github.io address until 29 December 2026: that goes when it's private)
 desc = "News that's all about you and what you're interested in. Customise your news feed, full articles, TV and listen modes. Optionally decrease negative news."
 # A town people know by a name and an address of its own (Ash, 27 December 2026: "Help more people find moorooka prime"). Google and link previews had Moorooka's as "3D model of Moorooka" on
 # github.io, so nobody looking for Moorooka Prime could find it, whichever address they'd been given. What's in here goes in its page's head (prime_head), on its shared links and its short links.
 # front: its front page, which people and Google can both read (tools/moorooka/front_page.mjs makes it). share: its link preview's ?v=, up one with each new picture, or Facebook and Messages keep the old one
 # place: where it is, for Google (schema.org), for a town with no front page to take that from. every: its plain page (/inverloch/) and its T-rex invite (/inverloch/rex/) go by them too. (Moorooka's
-# still say Moorooka News, on github.io.) Inverloch's went in later the same day, when Ash asked how people could find it as well: it said Coastline News, and its home was github.io
+# still say Moorooka News, on prime3d.au.) Inverloch's went in later the same day, when Ash asked how people could find it as well: it said Coastline News, and its home was github.io
 PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/", "front": "moorooka-prime", "share": 3,
                  "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
                  "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
@@ -686,4 +684,8 @@ Path(site, "robots.txt").write_text("User-agent: *\nAllow: /\n\n" + "".join(f'Si
 Path(site, "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc></url>\n" for u in finds) + "</urlset>\n", encoding="utf-8")
 Path(site, f"{INDEXNOW}.txt").write_text(INDEXNOW, encoding="utf-8")
 open(os.path.join(site, ".nojekyll"), "w").close()
+# Last: our notes to ourselves come out of what's published (who asked for what, and in what words). Anyone can read a page's source, whether the repo is
+# public or not. The files here keep them (tools/notes/strip.mjs). BUILD_NOTES=1 leaves them in, for a quicker try
+if os.environ.get("BUILD_NOTES") != "1":
+    subprocess.run(["node", os.path.join(here, "tools", "notes", "strip.mjs"), site], check=True)
 print(f"Built {site}/index.html")

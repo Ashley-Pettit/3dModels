@@ -53,3 +53,4 @@ jobs:
           git commit -m "Kept 3D view (${{ inputs.scene }}) from the app"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
           gh workflow run publish.yml --ref main
+          gh workflow run pages.yml --ref main || true  # (the copy on GitHub Pages, while there is one)

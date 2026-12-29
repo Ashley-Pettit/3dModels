@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
-import { plants, build, top, X1, WAY, PIECES } from "../town3d/inverloch-surf-beach.mjs?v=2";
+import { plants, build, top, X1, WAY, PIECES } from "../town3d/inverloch-surf-beach.mjs?v=3";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url)), sha = b => createHash("sha256").update(b).digest("hex").slice(0, 8), app = read("app.html").toString();
 
