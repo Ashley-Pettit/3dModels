@@ -11,7 +11,7 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
 // ---- the rides (townCar's C.games)
 {
   const src = cut("    const shelf = []; C.inGame = ", "    C.planes = planes; C.owns = owns; C.gold = gold;");
-  const make = new Function("S", `let { owns, planes, veh, car, plane, mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex } = S, gamesOff = false; const C = S.C, showOwn = S.showOwn, showPlane = S.showPlane, leave = () => { S.left = veh; veh = null; }, rexOfferHide = () => S.out.push("card"), lobLeave = () => { S.out.push("lobby"); lobMine = null; }, rexEnd = () => { S.out.push("fight"); rex = null; rexRole = ""; rexArmed = 0; rexGhost = false; };
+  const make = new Function("S", `let { owns, planes, veh, car, plane, mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex } = S, gamesOff = false, skyEnd = () => { S.out.push("rings"); sky = null; }; const C = S.C, showOwn = S.showOwn, showPlane = S.showPlane, leave = () => { S.left = veh; veh = null; }, rexOfferHide = () => S.out.push("card"), lobLeave = () => { S.out.push("lobby"); lobMine = null; }, rexEnd = () => { S.out.push("fight"); rex = null; rexRole = ""; rexArmed = 0; rexGhost = false; };
     ${src} C.off = () => gamesOff; C.now = q => { ({ mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex, veh, car, plane } = { ...{ mission: null, sky: null, rexRole: "", rexArmed: 0, rexGhost: false, lobMine: null, epi: null, rex: null, veh: null, car: null, plane: null }, ...q }); }; return C;`);
   const van = { n: "van" }, rod = { n: "hotrod", hotrod: true }, gold = { n: "gold car", gold: true }, bike = { n: "bike", moto: "s" }, heli = { n: "heli", heli: true }, gPlane = { n: "gold plane", gold: true, locked: true }, gHeli = { n: "gold heli", gold: true, heli: true, takenBy: "them" };
   const owns = [gold, rod, van, bike], planes = [heli, gPlane, gHeli], drawn = [], S = { C: {}, out: [], owns, planes, showOwn: q => drawn.push(["car", q.n, !!q.shut]), showPlane: q => drawn.push(["plane", q.n, !!q.shut]) }, C = make(S);
@@ -19,6 +19,8 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
   for (const q of [{ mission: {} }, { sky: {} }, { epi: {} }]) { C.now(q); assert.equal(C.inGame(), true, `your own, with an end to get to: ${Object.keys(q)[0]}`); }
   // the T-rex: out of it, wherever it's up to (anyone's fight puts you in it where you stand). A card asking you in goes too
   for (const [q, out] of [[{ rexRole: "guest", rex: { live: true } }, ["card", "fight"]], [{ rexRole: "host", rex: { live: true } }, ["card", "fight"]], [{ rexArmed: 5 }, ["card", "fight"]], [{ lobMine: {} }, ["card", "lobby"]], [{}, ["card"]]]) { C.now(q); S.out = []; assert.equal(C.inGame(), false); C.games(false); assert.deepEqual(S.out, out); S.out = []; C.games(true); assert.deepEqual(S.out, []); }
+  // (the plane rings, up and waiting for you to take off: they come down)
+  C.now({ sky: { wait: 5 } }); S.out = []; assert.equal(C.inGame(), false); C.games(false); assert.deepEqual(S.out, ["rings", "card"]); C.games(true);
   drawn.length = 0;
   C.now({}); C.games(false); assert.equal(C.off(), true);
   // out of the lists everything goes by (what's near, what you can press, what's solid), the same lists, and drawn as put away
@@ -34,7 +36,7 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
   // put away, a ride's out of sight and not in the way
   assert.match(app, /const showPlane = P => \{ if \(P\.takenBy \|\| P\.locked \|\| P\.shut\) return hideAll\(/); assert.match(app, /T\.invStatic\?\.own\(G, [^;]*\|\| !!G\.shut\);[^\n]*if \(G\.takenBy \|\| G\.shut\) return hideAll\(/);
   // nor does a friend's T-rex come through, a fight start, or the possum's, the pool's or the sky's rings
-  for (const s of ["const rexArm = () => { if (!REX_TOWN || gamesOff || ", "const startMission = () => { if (gamesOff) return;", "if (pos.gold || mission || gamesOff) {", "|| gamesOff || P.heli || ("]) assert.equal(app.split(s).length, 2, s);
+  for (const s of ["const rexArm = () => { if (!REX_TOWN || gamesOff || ", "const startMission = () => { if (gamesOff) return;", "if (pos.gold || mission || gamesOff) {", "C.skyGo = q => { if (gamesOff) return "]) assert.equal(app.split(s).length, 2, s);
   // (and whoever has a lobby open is told, once, so their card doesn't say you've been asked)
   { const line = cut("      if (gamesOff) { if (k === \"lob\"", "\n"), told = [], got = new Function("S", `let { gamesOff, lobFid, lobK } = S; const { lobTold, lobNo, lobIn, rexSend } = S; return (k, fid, id) => { ${line}\n return "on it goes"; };`), S = { gamesOff: true, lobFid: "", lobK: "", lobTold: new Set(), lobNo: new Set(), lobIn: new Map(), rexSend: (d, to) => told.push([...d, to]) }, off = got(S);
     for (const k of ["lob", "lob", "s", "end"]) assert.equal(off(k, "f1", "ash"), undefined); off("lob", "f2", "rod"); assert.deepEqual(told, [["lobno", "f1", "ash"], ["lobno", "f2", "rod"]]);

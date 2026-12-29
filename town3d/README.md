@@ -10302,6 +10302,23 @@ Ash: "Add back escape artist and similar to jump but down the bottom". That morn
 - With Games off in Settings they're not in either, as before.
 - It's the order of a list as it opens: no listener, timer or fetch. `node --test tools/test-inverloch-moorooka-gps.mjs tools/test-inverloch-games-switch.mjs`.
 
+## The plane rings: only when you ask, and Skip at Inverloch's old airfield (29 December 2026)
+
+Ash: "don't autostart the plane rings quest. It should start if I speak with the air guy near the airfield (new dude). Look up inverloch for context".
+
+- **They never start by themselves,** in any town. In Moorooka one take-off in twenty had them, and every one if you'd asked the pilot in Alexander Park for that. Both are gone (`skyRings` in `townPerks` isn't read any more). Now you ask, each time: the pilot there, Skip in Inverloch.
+- **Skip** (`SKIP` in `app.html`, drawn by `townPlaneParts(…, "skip")`) runs the scenic flights: a pilot's shirt with gold bars, sunnies, a straw hat, a headset round his neck. He's made up. He stands on the grass of the old airfield, 11 m from the plane, clear of its wing and its way out, facing the
+  track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
+- **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
+  starts, and they come down.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
+  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
+- **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
+- **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-plane-rings.mjs`. Talked to him, got in and went through all ten in the built Inverloch, the plane put in front of each ring by a script. Nobody has flown the whole course by hand yet, so the time is worked out from the plane's speed.
+
 ## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
 
 Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next day: "Check for new things from Dad"). It carries on from part 1, above. `town3d/inverloch-ayr-creek.mjs`. No picture of his is in here.
