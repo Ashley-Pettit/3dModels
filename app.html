@@ -13155,7 +13155,7 @@ const handle = async (m, post) => {
     // "On pc make the game feel more natural when walking"); on a phone, the stick, as before
     const kb = F.walk && !pin && !F.stick.x && !F.stick.y && (F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
-    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false) || (F.touches.size > 0 && [...F.touches.values()].some(t => t.look));  // (a finger dragging the view has it, as the Look stick did: walking to where you tapped, too)
+    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false) || (F.touches?.size > 0 && [...F.touches.values()].some(t => t.look));  // (a finger dragging the view has it, as the Look stick did: walking to where you tapped, too)
     const yawWas = F.yaw; let go = null; if (F.goTo?.via) { if (F.drag || looking) F.goTo.keep = true; if (!F.walk || kb || moving) F.goTo = null; else { F.faceTo = null; go = bsGoVia(F, F.goTo, lk); } }  // (round the walls of 1 Albatross Drive)
     else if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       // round to face it first, then off (goFace, above). It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
