@@ -1372,9 +1372,6 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 /* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
 .bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
 .bs-fly-x.bs-swap[hidden] { display: none; }
-/* (in a plane or a helicopter on a phone, Faster and Slower, or Up and Down, are where it goes: beside Chat instead. Ash, 22 December 2026) */
-@media (pointer: coarse) and (orientation: portrait) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 36px); bottom: calc(222px + env(safe-area-inset-bottom)); transform: none; } body.bsplane .bs-swap-pick { bottom: calc(270px + env(safe-area-inset-bottom)); max-height: 34vh; } }
-@media (pointer: coarse) and (orientation: landscape) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 50px); bottom: calc(166px + env(safe-area-inset-bottom)); transform: none; } }  /* (on its side: beside Get out) */
 /* who takes the wheel, with more than one passenger: a short list above Swap seats (Ash, 10 December 2026) */
 .bs-swap-pick { pointer-events: auto; position: absolute; left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; gap: 6px; min-width: 190px; max-width: min(320px, 86vw); max-height: 46vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #fff; color: #1b1830; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .bs-swap-pick[hidden] { display: none; }
@@ -1391,10 +1388,6 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 .bs-fly-x.bs-tk.bs-tk360 { bottom: calc(316px + env(safe-area-inset-bottom)); }  /* (the 360: over Boost them on a phone, on its right in the row on a computer. It kept the phone's height there and sat over the car: Ash, 23 December 2026, "Fix 360 position") */
 body.bspowers.bspossum .bs-fly-x.bs-boost, body.bspowers.bspossum .bs-fly-x.bs-hand { display: none !important; }  /* (a possum holding on is carried: Jump and Boost make way) */
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-tk.bs-tk360 { left: calc(50% + 202px); transform: none; bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  body.bstown .bs-fly-x.bs-tk { right: calc(max(18px, env(safe-area-inset-right)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-tk.bs-tk360 { bottom: calc(134px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-pw { right: calc(max(18px, env(safe-area-inset-right)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); } }
 /* Arlo, come! / Arlo, home: by Arlo at 6 Beaudesert Road, and while he's with you (Ash, 16 November 2026) */
 /* (in the row of buttons at the top right, styled as the others there: Ash, 16 November 2026, "move go home arlo to sit nicely nxt to
    other btns") */
@@ -1408,10 +1401,10 @@ body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { left: auto !important; right: 
 body.bspow .bs-ud::before { content: ""; position: absolute; left: -13px; top: 4px; bottom: 4px; width: 6px; border-radius: 3px; pointer-events: none;
   background: linear-gradient(to top, #ffd166 calc(var(--pow, 1) * 100%), rgba(255, 255, 255, 0.28) calc(var(--pow, 1) * 100%)); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-inset-bottom)); }
-/* Boost: held down while you drive or fly (Shift on a keyboard). Over the right stick on a phone, by Get out on a desktop */
+/* Boost: held down while you drive or fly (Shift on a keyboard). In the bottom right corner on a phone (the block at the end of these styles), by Get out on a desktop */
 .bs-fly-x.bs-boost { top: auto; left: auto; right: 34px; bottom: calc(192px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #ffd166 var(--charge, 100%), #8d8676 var(--charge, 100%)); color: #1b1830; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bs-fly-x.bs-boost[hidden] { display: none; }
-/* touch only: the handbrake sits above the Look stick while you drive a car, and Boost moves up to make room */
+/* touch only: the handbrake, in the bottom right corner while you drive a car, with Boost over it (the block at the end of these styles) */
 .bs-fly-x.bs-hand { top: auto; left: auto; right: 34px; bottom: calc(192px + env(safe-area-inset-bottom)); z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bs-fly-x.bs-hand[hidden] { display: none; }
 /* the golden car's 180: over Boost on a phone, beside it on a desktop (X) */
@@ -1431,13 +1424,6 @@ body.bsboss .bs-fly-x.bs-flip.spin { bottom: calc(378px + env(safe-area-inset-bo
 body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(166px + env(safe-area-inset-bottom)); }
 @media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-ladderb { bottom: calc(20px + env(safe-area-inset-bottom)) !important; } }  /* (a computer: bottom middle, where nothing else sits) */
 .bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
-@media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
-@media (pointer: coarse) and (orientation: portrait) and (min-height: 640px) { body.bstown .bs-fly-x.bs-ladderb.veh { right: max(34px, env(safe-area-inset-right)) !important; bottom: calc(430px + env(safe-area-inset-bottom)) !important; } }  /* (the right-hand column, above Code 1: Ash, 13 December 2026, "Move the ladder btn onto right side on mobile". A short phone keeps it where it was) */
-/* on foot on a phone held upright: Ladder on the right, on top of Sprint and Jump, the same size and shape, with a little ladder
-   (Ash, 6 December 2026: "Move ladder btn styled nicely for mobile, right side of") */
-@media (pointer: coarse) and (orientation: portrait) {
-  body.bstown .bs-fly-x.bs-ladderb:not(.veh), body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { left: auto; transform: none; right: 34px; bottom: calc(316px + env(safe-area-inset-bottom)); min-width: 84px; }
-}
 body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }  /* (not in Free view: Ash's screenshot, 6 December 2026) */
 .bs-fly-x.bs-ladderb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .bs-fly-x.bs-ladderb.bs-kitb { background: #ff7a12; }
@@ -1479,18 +1465,6 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-fly-x.bs-flip.bs-seslt.bs-vanlt[aria-pressed="true"] { background: #f2a900; color: #1b1830; box-shadow: 0 0 14px #ffc21a; }
 .bs-fly-x.bs-flip.bs-sesrd { right: auto; left: max(34px, env(safe-area-inset-left)); background: #3a3f3a; color: #fff; }  /* (the SES radio: Ash, 13 December 2026) */
 .bs-fly-x.bs-flip.bs-sesrd[aria-pressed="true"] { background: #1f8a4c; box-shadow: 0 0 12px #3fd27d; }
-/* Rescue 31 on a phone held upright: all its buttons in one column up the right, a little closer together (Ash, 13 December 2026: "Move
-   radio on ses onto the right side on phones" and "A tiny bit less vert padding between btns here"; two by two for a while, then "I
-   changed my mind. Keep the buttons all on the right"): Handbrake, Boost, Lights, Code 1, the Ladder (on land), the Radio, 48 px apart, clear of the job card */
-@media (pointer: coarse) and (orientation: portrait) {
-  body.bsdrive:has(.bs-sessn:not([hidden])) .bs-fly-x.bs-boost, body.bsdrive:has(.bs-vanlt:not([hidden])) .bs-fly-x.bs-boost { bottom: calc(240px + env(safe-area-inset-bottom)); }  /* (and the wildlife van's: its Lights sat on Boost, Ash, 14 December 2026: "Btns overlapping") */
-  .bs-fly-x.bs-flip.bs-seslt, .bs-fly-x.bs-flip.bs-sessn, .bs-fly-x.bs-flip.bs-sesrd { min-width: 96px; box-sizing: border-box; justify-content: center; right: max(34px, env(safe-area-inset-right)); left: auto; }
-  .bs-fly-x.bs-flip.bs-seslt { bottom: calc(288px + env(safe-area-inset-bottom)); }
-  .bs-fly-x.bs-flip.bs-sessn { bottom: calc(336px + env(safe-area-inset-bottom)); }
-  .bs-fly-x.bs-flip.bs-sesrd { bottom: calc(384px + env(safe-area-inset-bottom)); }
-  body:has(.bs-ladderb.veh:not([hidden])) .bs-fly-x.bs-flip.bs-sesrd { bottom: calc(432px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; min-width: 96px; box-sizing: border-box; right: max(34px, env(safe-area-inset-right)) !important; bottom: calc(384px + env(safe-area-inset-bottom)) !important; }
-}
 /* a car's hit on Mumma once it's time for the choppa: a 0 that floats up off her */
 .bs-zero { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; font: 900 2.1rem var(--ui); color: #fff; -webkit-text-stroke: 2px #b3261e; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); animation: bsZero 0.9s ease-out forwards; }
 @keyframes bsZero { from { translate: 0 -6px; opacity: 1; scale: 1.3; } to { translate: 0 -70px; opacity: 0; scale: 1; } }
@@ -1659,8 +1633,6 @@ body.bsdizzy #bsTown canvas { animation: bsDizzy 0.8s ease-in-out infinite; }
 .bs-fly-x.bs-edit[aria-pressed="true"]::after { content: "ON"; background: #3fb950; color: #fff; }
 .bs-fly-x.bs-edit[hidden], body.bsdrive .bs-fly-x.bs-edit, body.flypeek .bs-fly-x.bs-edit { display: none; }
 body.bsadmin .bs-fly-x.bs-edit { display: none; }  /* (the tools have their own close button. It showed through under them on a phone: Ash, 23 December 2026) */
-/* the pencil over the Kit where a town has both (Inverloch, Logan: the Kit sits where the pencil does on a phone) */
-body.bskitpen .bs-fly-x.bs-edit { bottom: calc(378px + env(safe-area-inset-bottom)); }
 .bs-fly-x.bs-edit[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-fly-x.bs-hand.on { background: #fff; color: #1b1830; }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-boost { bottom: calc(254px + env(safe-area-inset-bottom)); }  /* a little apart, to hit easily (Ash, 15 November 2026) */
@@ -1728,14 +1700,6 @@ body:is(.bsboss, .bsracing, .bsdrive, .bscam) .bs-peer.bs-freenote { display: no
 .bs-fly-x.bs-chat { position: absolute; left: 50%; right: auto; top: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
 .bs-fly-x.bs-chat[hidden] { display: none; }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(116px + env(safe-area-inset-bottom)); }  /* in a car: above Get out */
-/* in the plane, the helicopter and the drone on a phone, where Up and Down stand in the middle at the bottom: above Get out on a phone
-   held upright, beside Up and Down (to their left) on its side (Ash, 26 November 2026: "Btns overlap", Chat between Up and Down) */
-@media (pointer: coarse) {
-  body.bsplane .bs-fly-x.bs-chat, body.bsheli .bs-fly-x.bs-chat, body.bsdrone .bs-fly-x.bs-chat { bottom: calc(222px + env(safe-area-inset-bottom)) !important; }
-}
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  body.bsplane .bs-fly-x.bs-chat, body.bsheli .bs-fly-x.bs-chat, body.bsdrone .bs-fly-x.bs-chat { left: calc(50% - 84px) !important; bottom: calc(22px + env(safe-area-inset-bottom)) !important; }
-}
 .bs-chatbar { pointer-events: auto; position: absolute; z-index: 5; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(440px, calc(100% - 32px)); display: flex; gap: 6px; padding: 6px; box-sizing: border-box; border-radius: 16px; background: rgba(22, 24, 34, 0.9); }
 .bs-chatbar[hidden] { display: none; }
 /* GPS: the address box, and while it shows the way a blue card under the top buttons with the next turn, how far, and an arrow */
@@ -2897,31 +2861,10 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 .bs-joy span { position: absolute; left: 0; right: 0; top: -22px; text-align: center; font: 700 0.7rem var(--ui); color: var(--bs-ink); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .bs-fly-tip { top: calc(64px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100% - 200px); }
 @media (max-width: 360px) { .bs-joy { width: 112px; height: 112px; } }
-/* A phone on its side (Ash, 16 November 2026: "When I rotate my phone move the top right icons and consider best placement of boost and
-   handbrake. Should be easy for my right hand to press so still right side of screen"): the row of buttons (Arlo, street names, Flood)
-   goes up beside Jump to, out of the way; Boost and the Handbrake (the possum's Jump and Boost, and Grip) stand in a column just left of
-   the Look stick, at the height of your right thumb, Handbrake lowest */
+/* A phone on its side: the row of buttons (Arlo, street names, Flood) goes up beside Jump to, out of the way (Ash, 16 November 2026: "When I rotate my phone move the top right icons") */
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   body.bstown .bs-slides { top: calc(14px + env(safe-area-inset-top)) !important; right: calc(max(16px, env(safe-area-inset-right)) + 120px) !important; }
-  body.bstown .bs-fly-x.bs-hand { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(26px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-boost { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-grip { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-coo { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-dfollow { right: calc(max(18px, env(safe-area-inset-right)) + 262px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; } body.bstown .bs-fly-x.bs-dhome { right: calc(max(18px, env(safe-area-inset-right)) + 262px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the drone's Follow and Home, beside Camera and Take photo) */
-  body.bstown .bs-fly-x.bs-dcircle { right: calc(max(18px, env(safe-area-inset-right)) + 262px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } body.bstown .bs-fly-x.bs-dfollow.stop { white-space: normal; max-width: 104px; height: 46px; line-height: 1.1; padding: 0 10px; } body.bsplane .bs-fly-x.bs-car.remote { left: auto; right: calc(max(18px, env(safe-area-inset-right)) + 376px); transform: none; white-space: normal; width: 112px; height: 46px; line-height: 1.1; padding: 0 10px; }  /* (Circle over it, while it's following. Put the remote down's left of them, not under Stop following. Stop following's on two lines, or it's off the side of a phone held upright) */
-  body.bstown .bs-fly-x.bs-spud { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's Spuds, above Boost) */
-  body.bstown .bs-fly-x.bs-flip.rod { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's 180, above Spuds) */
-  body.bstown .bs-fly-x.bs-flip.spin { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; } body.bstown.bsboss .bs-fly-x.bs-flip.spin { bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (and the helicopter's, above Rockets) */
-  body.bstown .bs-fly-x.bs-flip.bs-seslt { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the SES Lights, above Boost) */
-  /* (Rescue 31 two by two, as upright: Code 1 beside Lights, the Radio beside the Ladder above them, clear of the row at the top) */
-  body.bstown .bs-fly-x.bs-flip.bs-sessn { right: calc(max(18px, env(safe-area-inset-right)) + 238px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-flip.bs-sesrd { left: auto !important; right: calc(max(18px, env(safe-area-inset-right)) + 238px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-flip.bs-seslt, body.bstown .bs-fly-x.bs-flip.bs-sessn, body.bstown .bs-fly-x.bs-flip.bs-sesrd, body.bstown .bs-fly-x.bs-ladderb.veh { min-width: 84px; box-sizing: border-box; justify-content: center; }
-  body.bstown .bs-fly-x.bs-ladderb.veh { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
-  body.bstown .bs-fly-x.bs-roll { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the helicopter's Roll and Boost, under Rockets) */
-  body.bstown .bs-fly-x.bs-hboost { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
-  body.bstown.bspossum:has(#bsHandBtn[hidden]) .bs-fly-x.bs-boost { bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the plain possum: down one each) */
-  body.bstown.bspossum:has(#bsHandBtn[hidden]) .bs-fly-x.bs-grip { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+  body.bstown .bs-fly-x.bs-dfollow.stop { white-space: normal; max-width: 104px; height: 46px; line-height: 1.1; padding: 0 10px; }  /* (Stop following's on two lines) */
   /* (Explore and Free view move left, beside Settings and Share, so the GPS row up the right doesn't sit on Free view; and on foot the
      middle column comes down to the bottom edge, Chat lowest, then Get in the car: Ash, 25 November 2026, "Polish the rotated phone
      look so that items don't overlap. Move emote down on horizontal view". Emote was between them until it went in under Chat) */
@@ -3197,6 +3140,60 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
 .iab-bar a { flex: none; padding: 9px 12px; border-radius: 999px; background: #ffd166; color: #1b1830; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .iab-bar button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font: 700 1rem var(--ui); cursor: pointer; }
 .iab-bar a:focus-visible, .iab-bar button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+/* ---- The buttons for your right thumb, on a phone (Ash, 29 December 2026: "Now that we've removed the right joystick. Reconsider mobile layout of btns", "Like boost and handbrake etc…") ----
+   They were stacked over where the Look stick was, the lowest 192 px up; on a phone on its side they stood 146 px in, left of it. Now the ones you hold are big and round in that corner, and the rest are in a column over
+   them (beside them on its side). Every one is placed by two numbers: --up from the bottom of the corner, and --in from its right. `--row`: where the column starts, over however many big ones are up */
+@media (pointer: coarse) {
+  body { --tr: max(18px, env(safe-area-inset-right)); --tb: calc(22px + env(safe-area-inset-bottom)); --row: 172px; --col: 0px; --mid: 50%; }
+  #bsFly :is(.bs-hand, .bs-boost, .bs-sprint, .bs-tk, .bs-pw, .bs-flip, .bs-grip, .bs-coo, .bs-dfollow, .bs-dhome, .bs-dcircle, .bs-ladderb.veh, .bs-edit) { inset: auto calc(var(--tr) + var(--in, 0px)) calc(var(--tb) + var(--up, 0px)) auto !important; transform: none !important; margin: 0; }
+  /* the big ones */
+  #bsFly :is(.bs-hand, .bs-boost, .bs-sprint, .bs-tk:not(.bs-tk360), .bs-pw, .bs-spud, .bs-hboost) { box-sizing: border-box; width: 76px; min-width: 0; height: 76px; padding: 0 3px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5);
+    font: 800 0.78rem/1.12 var(--ui); white-space: normal; text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28); }
+  #bsFly button.bs-fly-x.bs-hand { font-size: 0.68rem; letter-spacing: -0.01em; }
+  #bsFly :is(.bs-boost, .bs-pw) { --up: 86px; }
+  body:not(.bsplane):has(#bsHandBtn[hidden]) #bsFly .bs-boost { --up: 0px; }
+  #bsFly .bs-spud { --up: 172px; }
+  /* the column: how far up it starts */
+  body:has(#bsHandBtn[hidden]):not(.bspowers) { --row: 86px; }
+  body:not(.bsplane):has(.bs-spud:not([hidden])) { --row: 258px; }
+  #bsFly :is(.bs-flip:not(.bs-spud, .bs-hboost), .bs-grip, .bs-coo, .bs-dfollow, .bs-dhome, .bs-dcircle, .bs-tk360, .bs-ladderb) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 88px; height: 44px; padding: 0 14px; --up: calc(var(--row) + var(--n, 0) * 52px); --in: var(--col); }
+  #bsFly :is(.bs-flip, .bs-grip, .bs-coo, .bs-dfollow, .bs-dhome, .bs-dcircle, .bs-tk360, .bs-ladderb)[hidden] { display: none; }
+  #bsFly :is(.bs-coo, .bs-sessn) { --n: 1; } #bsFly :is(.bs-dfollow, .bs-sesrd, .bs-ladderb) { --n: 2; } #bsFly .bs-dhome { --n: 3; } #bsFly .bs-dcircle { --n: 4; } body:has(.bs-ladderb.veh:not([hidden])) #bsFly .bs-sesrd { --n: 3; }
+  /* flying: Up and Down (Faster and Slower) are in the corner, as in Sky view, with Boost over them and the column over that. In the fight it's Rockets, Boost, then Roll and the 180 */
+  body.bstown.bsplane .bs-ud { left: auto; right: var(--tr); bottom: var(--tb); transform: none; } body.bstown.bsplane .bs-udb { width: 76px; height: 66px; }
+  body.bsplane { --row: 150px !important; } body.bsplane:has(:is(.bs-boost, .bs-hboost):not([hidden])) { --row: 236px !important; } body.bsplane:has(.bs-spud:not([hidden])) { --row: 322px !important; }
+  body.bsplane #bsFly :is(.bs-boost, .bs-hboost, .bs-spud) { --up: 150px; } body.bsplane:has(.bs-spud:not([hidden])) #bsFly .bs-hboost { --up: 236px; } body:has(.bs-roll:not([hidden])) #bsFly .bs-flip.spin { --n: 1; }
+  /* so what's in the middle is where it is in a car: Get out, Chat over it, Swap seats over that */
+  body.bsplane .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-inset-bottom)); } body.bsplane .bs-fly-x.bs-chat { left: var(--mid) !important; bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
+  body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { left: var(--mid); bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(240px + env(safe-area-inset-bottom)); } body.bsdrive .bs-swap-pick { bottom: calc(212px + env(safe-area-inset-bottom)); max-height: 34vh; }
+  body.bsplane .bs-fly-x.bs-car.remote { white-space: normal; width: 112px; height: 46px; line-height: 1.1; padding: 0 10px; }
+  .bs-kit { right: calc(var(--tr) + 106px); }
+  body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 106px; }  /* (Escape Artist has its own there: town3d/escape-artist.mjs) */
+  #bsFly .bs-edit { --up: 138px; } body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 190px; }
+  #bsFly .bs-race-item { right: calc(var(--tr) + var(--in, 0px)); bottom: calc(var(--tb) + 172px); } #bsFly .bs-race-pick { right: calc(var(--tr) + 82px + var(--in, 0px)); bottom: calc(var(--tb) + 172px); } body:has(#bsFly .bs-flip:not([hidden])) #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 106px; }
+}
+/* held upright: the middle buttons go between the stick and the corner, not up against the stick, and on foot the Ladder and the Kit are in the column, over Sprint */
+@media (pointer: coarse) and (orientation: portrait) {
+  body.bsdrive { --mid: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(18px, env(safe-area-inset-right)) - 76px) / 2); }
+  body.bsdrive .bs-fly-x:is(.bs-car, .bs-chat, .bs-plant) { left: var(--mid) !important; }
+  body.bstown #bsFly .bs-ladderb:not(.veh) { inset: auto var(--tr) calc(var(--tb) + 86px) auto !important; transform: none !important; } body.bstown #bsFly .bs-kitb.ses { margin-bottom: 52px; }
+}
+/* a short phone, or one with its browser's bars showing: the drone's Home and Circle beside the column, not up under Go to */
+@media (pointer: coarse) and (orientation: portrait) and (max-height: 640px) { body.bsdrone #bsFly :is(.bs-dhome, .bs-dcircle) { --in: 106px; } body.bsdrone #bsFly .bs-dhome { --n: 0; } body.bsdrone #bsFly .bs-dcircle { --n: 1; } }
+/* on its side: two big ones up the edge, the column beside them */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body { --row: 0px !important; --col: 86px; }
+  #bsFly .bs-spud { --up: 0px; --in: 86px; } body:not(.bsplane):has(.bs-spud:not([hidden])) { --row: 86px !important; }
+  body.bsplane #bsFly :is(.bs-boost, .bs-hboost, .bs-spud) { --up: 0px; --in: 86px; } body.bsplane:has(.bs-spud:not([hidden])) #bsFly .bs-hboost { --up: 86px; }
+  body.bsplane:has(:is(.bs-boost, .bs-hboost):not([hidden])) { --row: 86px !important; } body.bsplane:has(.bs-spud:not([hidden])) { --row: 0px !important; --col: 172px; }
+  body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 196px; }
+  body.bsdrone #bsFly :is(.bs-dfollow, .bs-dhome, .bs-dcircle) { --in: 196px; --up: calc(var(--n) * 52px); } #bsFly .bs-dhome { --n: 0; } #bsFly .bs-dfollow { --n: 1; } #bsFly .bs-dcircle { --n: 2; }
+  body.bsplane .bs-fly-x.bs-car.remote { left: auto; right: calc(var(--tr) + 316px); transform: none; }
+  body.bsplane .bs-fly-x.bs-chat { bottom: calc(10px + env(safe-area-inset-bottom)) !important; } body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
+  #bsFly .bs-edit, body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 86px; } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
+  body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { right: calc(var(--tr) + 86px) !important; }  /* (the golden possum's Up and Down, beside Boost) */
+  #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 86px; bottom: var(--tb); } body:has(#bsFly .bs-flip:not([hidden])) #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 190px; } #bsFly .bs-race-pick { max-height: calc(100% - 80px); overflow: auto; box-sizing: border-box; }
+}
 </style>
 
 <!-- The old news page (its title, Listen, Search, the stories and the menu along the bottom) was here until 29 December 2026. Nothing on this site opened it, but it was still drawn first, every time a
@@ -21160,7 +21157,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=98bbc17b", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27363,6 +27360,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", -159.3, -346.5, 3.02, 0.05],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
     ["Tap an artwork from further back", "6 m now, where it was 4, for every mural, mosaic and sculpture whose artist we credit. You're about 5.3 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -173.76, -358.67, 1.456, -0.14],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", -159.3, -346.5, 3.02, 0.05],
@@ -28254,6 +28252,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 5816.9, -13318.1, 1.951, -0.5],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 5816.9, -13318.1, 1.951, -0.5],
     ["Get in a car from Sky view", "One's parked just here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", 5816.9, -13318.1, 1.951, -0.5],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 5816.9, -13318.1, 1.951, -0.5],
@@ -28412,6 +28411,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 390.5, 44.5, -2.486, -0.12],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 390.5, 44.5, -2.486, -0.12],
     ["Tap an artwork from further back", "6 m now, where it was 4, for every painted box whose artist we credit. You're about 5.4 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -162.1, -281.05, 2.143, -0.14],
     ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", 390.5, 44.5, -2.486, -0.12],
