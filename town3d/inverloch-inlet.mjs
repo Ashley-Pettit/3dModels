@@ -7,7 +7,7 @@
 //
 // Gone over again on 29 December 2026 (Ash: "inlet fish and chips could be a touch better"), against Google Street View of October 2025 and a photo on the shop's Localista page: its name in a
 // brush script, going uphill; what you see through the glass; the umbrellas standing folded by the tables (they lay on the ground in Rod's photos); the council's bins as they are; and the units on its roof.
-import { line, four, inside, clear, smooth } from "./inverloch-kit.mjs?v=13";
+import { line, four, inside, clear, smooth } from "./inverloch-kit.mjs?v=14";
 
 export const FRONT = [[-90.3, -357.2], [-79.25, -355.5]], SIDE = [[-89.5, -362.6], [-90.3, -357.2]], BRICK = [[-87.3, -374.8], [-89.5, -362.6]], BACK = [[-73.4, -372.6], [-87.3, -374.8]], RED = [[-79.25, -355.5], [-79.7, -352.2]], PAPER = [[-105.62, -354.64], [-102.56, -373.36]];  // (PAPER: Paperplay's own side, from the face of its shopfront to its back corner, as INV_TOWN.b has it)
 const Q = line(...FRONT);

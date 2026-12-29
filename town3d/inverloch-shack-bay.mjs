@@ -6,8 +6,8 @@
 // high again as it is), and the last 4 m, which the real ones don't have: the sand starts that much further out here.
 //
 // The steps, the floor you stand on and the rails that stop you are inverloch-beach-stairs.mjs's.
-import { clear, line, four } from "./inverloch-kit.mjs?v=13";
-import { build as beachStairs } from "./inverloch-beach-stairs.mjs?v=2";
+import { clear, line, four } from "./inverloch-kit.mjs?v=14";
+import { build as beachStairs } from "./inverloch-beach-stairs.mjs?v=3";
 
 export const LINE = [[-6320.2, 3924.9], [-6314.6, 3922.6], [-6299.5, 3926.4], [-6289.9, 3935.1], [-6274.3, 3923.8], [-6270.6, 3921.1]], FLAT = [];
 const TOP = line(LINE[0], LINE[1]), [TOP_L, TOP_R] = [TOP.at(0, -1.07), TOP.at(0, 1.07)];

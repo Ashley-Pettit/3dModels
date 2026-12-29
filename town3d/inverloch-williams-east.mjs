@@ -6,9 +6,9 @@
 //
 // Where they stand is Vicmap Property's blocks (State of Victoria, CC BY 4.0) and the state's aerial photo of 2025; what's on the fronts is from Google Street View of October 2025, looked at and drawn by hand:
 // no picture is in here. Guesses: their backs, how high 28's floors are over each other (within about 20 cm), and just where the gums stand. Left out: who lives there, number plates, and the cars in the street.
-import { clear, four, line } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=2";
+import { clear, four, line } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
 
 // 24's walls: its front, back, south and north, and the wing behind; its floor. 28's: the same, where the tall part meets the low one, and its garage's floor
 export const H24 = { u0: 5.1, u1: 12.8, v0: 34.9, v1: 48.3, wing: [12.8, 18.0, 42.3, 48.3], y: 24.72, step: 38.83 }, H28 = { u0: 5, u1: 12.8, v0: 76.1, v1: 91.3, mid: 82.7, y: 25.62 };
