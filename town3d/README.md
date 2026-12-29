@@ -11036,12 +11036,25 @@ now (`eagles` in Rod's list, last, and a piece of its own like the church: in `A
 - **The car park:** one way round the scrub in the middle, 29 bays in four rows, the lane in with cars parked along it, the grass with the timber-edged pit in it, the timber rails and posts, the arrows, and the shared zone and Eagles Nest signs.
   `inverloch-lots.mjs` doesn't have one there any more.
 - **The big lookout** (`inverloch-lookout.mjs`) is where it really is, 6 to 10 m south and west of where it was, and its walkway is straight. The wood's a darker brown, as in the photos. The drone, the drone table and the trail bike moved with it.
-- **The small lookout** over the west beach, with its rail, and **the top of the stairs** where the aerial has it, with the two grey rails and the blue board. The brown EAGLES NEST board that was there was made up, so it's gone.
-- **The bush** is crowns and flat cut-outs, thick from the path and light to draw: about 32,000 triangles for all of it, 22,000 on a phone.
+- **The small lookout** over the west beach, with its rail. **The stairs to the beach** have their own part below. The brown EAGLES NEST board that was there was made up, so it's gone.
+- **The bush** is crowns and flat cut-outs, thick from the path and light to draw: about 32,000 triangles for all of it, 22,000 on a phone (38,000 and 28,000 with the stairs, since 30 December).
 - **What stops you:** the shelter's legs, the seats, the thick bush, and the small lookout's rail, which has the drop behind it. The timber rails and posts don't.
 
 **Guesses.** How high the bush is and which bushes stand where, the small lookout's shape and spot (2 m or so), which bays have a car in them, and the lettering too small to read. **Left out:** the Bunurong artists' work and the stories on the
 signs, the pictures etched in the concrete, number plates, and the people there that day.
+
+### Eagles Nest: the stairs to the beach (30 December 2026)
+
+Ash, of the top of them: "fix"; and of the flight to the sand: "add collision so i can climb up or down it properly". At the top one fence ran across the way in and stood in front of the board, neither met its handrail, and the first board hung over
+a strip of grass. All the way down they were loose boards at whatever slope the ground was, up to 74 cm apart, with nothing to stand on: you walked down the cliff underneath. They're `inverloch-beach-stairs.mjs` now (`eagles` builds them), out of `inverloch-coast.mjs`.
+
+- **Where they go** is off the state's aerial: `LINE`, 106 m from the end of the gravel to the sand, with a landing part way down the first flight, one at the foot of it and one at the last bend. The last leg ran 11 m further out over the beach.
+- **The steps:** `stairs(ground)` works them out, and is only sums, so a test can walk it. Each is 18.5 cm, never under the ground and never climbing on the way down: a flight where the hill's steep, a few long boards where it isn't. 201 on a computer, 199 on a phone.
+- **What you stand on:** `T.deckAt`, flat on each step and eased from one to the next. **What stops you:** both rails, top to bottom, with the drop behind them. The two grey fences on the lawn don't, like every fence.
+- **The top:** the gravel's built up to the first step (the ground falls 32 cm from one side of it to the other), each grey fence starts at the stairs' own corner post, and the board carries the right-hand one on, with nothing in front of it.
+- **Tests:** `tools/test-inverloch-beach-stairs.mjs` walks them on the ground that's really there: `WEST` in `tools/inverloch/land.mjs`, as `town3d/wider/` has it. `LANDS` is the town's own ground and is wrong this far west.
+
+**Guesses.** How high each step is, where the long boards are, how far the legs reach (the hill's drawn half as high again as it is) and the low bush beside the top. The timber's one colour because the aerial has it so.
 
 ## The helicopter's blades, off and on (29 December 2026)
 
