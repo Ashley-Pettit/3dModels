@@ -5489,6 +5489,30 @@ the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was ther
   shadow up. No listeners, and nothing happens mid-game.
 - **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
 
+## Inverloch: the ground far off is lighter at High (29 December 2026)
+
+Ash: "Try 3 and 7", 7 being "Simplify the ground on PC at High", the last of the lag check from 24 December.
+
+- **At High and Ultra** the ground is a point every 10 m over the whole 10 km by 6. Now each of its 32 whole squares (1,280 m across) has a lighter copy, drawn from 620 m off (back to the full one at 550): 1.05 million triangles down to 324,000 between them
+  (`apply_far_ground` in `tools/lidar/model_lidar.py`, model `?v=66`). A point is left out where the ground's within 15 cm of straight without it, and lit nearly the same. The edges keep every point, so there are no gaps, and the inside
+  sits 25 cm lower so it doesn't come up through a road.
+- **Eight views, both ways on one page:** 190,000 to 480,000 fewer triangles a frame, 6 to 13% of all that's drawn, and at most 0.13% of the dots any different. The walks, landings and `groundAt` don't use it.
+- **Medium and Low aren't touched:** they have a point every 20 m, and it's what Auto gives a phone. The town's own squares, with finer ground let into them, aren't either.
+- It takes about 0.07 s, once, as the town's built. Nothing's made in the middle of a game.
+- **The ground's picture (73 MB at High) stays:** the only way to make it lighter there is to make it blurrier.
+
+Test: `tools/test-inverloch-far-ground.mjs`.
+
+## Inverloch: the netball courts in a tenth of the triangles (29 December 2026)
+
+Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the lag check on 24 December: the police station's forecourt and the netball courts.
+
+- **The courts** (`inverloch-rec-netball.mjs?v=4`): 14,683 triangles down to 1,344. They're level now and were cut every 65 cm all the same. A side is halved only where the ground's more than 1 mm off it, and the pieces either side always agree, so there
+  are no gaps whatever the ground does. The lines, colours and goals are as they were. `tools/flicker/check.js` round them: nothing flickers.
+- **The forecourt** needed nothing: `inverloch-police.mjs` had already taken its place.
+
+Test: `tools/test-inverloch-netball-surface.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
@@ -9962,3 +9986,15 @@ Ash, 28 December 2026: "there are issues with the camera viewport jumping around
 What moves you, what stops you, and how the sticks, the keys and the mouse work are as they were. Ordinary driving, flying and walking over kerbs close in were smooth already. A passenger's view wasn't touched: it has its own smoothing (`townGlide`). **Not tried on an iPhone, or on a PC with a real mouse.**
 
 - `node --test tools/test-inverloch-steady-view.mjs`
+
+## Explore: fences don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
+
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop on the other side: the
+  jetties, the lookout at Eagles Nest, verandahs, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
+- **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
+  `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
+- **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
+- `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
