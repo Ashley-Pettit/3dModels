@@ -686,4 +686,8 @@ Path(site, "robots.txt").write_text("User-agent: *\nAllow: /\n\n" + "".join(f'Si
 Path(site, "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc></url>\n" for u in finds) + "</urlset>\n", encoding="utf-8")
 Path(site, f"{INDEXNOW}.txt").write_text(INDEXNOW, encoding="utf-8")
 open(os.path.join(site, ".nojekyll"), "w").close()
+# Last: our notes to ourselves come out of what's published (who asked for what, and in what words). Anyone can read a page's source, whether the repo is
+# public or not. The files here keep them (tools/notes/strip.mjs). BUILD_NOTES=1 leaves them in, for a quicker try
+if os.environ.get("BUILD_NOTES") != "1":
+    subprocess.run(["node", os.path.join(here, "tools", "notes", "strip.mjs"), site], check=True)
 print(f"Built {site}/index.html")

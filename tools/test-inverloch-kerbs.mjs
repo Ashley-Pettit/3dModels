@@ -46,6 +46,14 @@ test("a kerb is 8 cm up, drops at a painted driveway, and is flush where a path 
   assert.ok(k.top(5, -.8) < .3 && k.top(5, -.8) > .1, "the grass slopes down behind it"); assert.equal(k.top(5, -1.5), null); assert.equal(k.top(31, -.8), null, "and doesn't cover the path");
 });
 
+test("a ramp is as wide as its path, no more: at the playground's path off Mariner Place's bend, and the kerb carries on both sides of it", () => {
+  const [ax, az, bx, bz] = town.roads.find(r => r[0] === 7 && Math.hypot(r[5][0] + 20902, r[5][1] - 3079) < 5)[5].map(v => v / 10), L = Math.hypot(bx - ax, bz - az), off = (x, z) => ((x - ax) * (bz - az) - (z - az) * (bx - ax)) / L; let found = 0;
+  for (const r of plan.runs) { const p = [], far = [0]; let x = 0, z = 0; for (let i = 0; i < r.p.length; i += 2) { x += r.p[i]; z += r.p[i + 1]; p.push([x / 100, z / 100]); if (i) far.push(far.at(-1) + Math.hypot(r.p[i], r.p[i + 1]) / 100); }
+    const at = s => { let i = 1; while (i < far.length - 1 && far[i] < s) i++; const t = (s - far[i - 1]) / (far[i] - far[i - 1]); return [0, 1].map(k => p[i - 1][k] + (p[i][k] - p[i - 1][k]) * t); };
+    for (const [a, b] of r.ramp || []) { const m = at((a + b) / 200); if (Math.hypot(m[0] + 2088.8, m[1] - 311.2) > 3) continue; found++; assert.ok(a > 1000 && b / 100 < far.at(-1) - 10, "there's kerb each side"); for (const s of [a, b]) assert.ok(Math.abs(Math.abs(off(...at(s / 100))) - 1.4) < .04, `${off(...at(s / 100))} m from the middle`); } }
+  assert.equal(found, 1);
+});
+
 test("a path's ramp runs the way the path does, and ends square across it", () => {
   const ends = ramp => { const k = makeKerbs(street({ ramp: [ramp] }), { road: tar, ground: flat }), out = k.build(), P = out.tiles[0].kerb.pos, C = out.tiles[0].kerb.col, v = []; for (let i = 0; i < P.length; i += 3) if (Math.abs(C[i] - .517) < 1e-6) v.push([P[i], P[i + 2]]); return v.filter((_, i) => i % 3 === 2); };
   const straight = ends([3000, 3200, 0, -100]); assert.ok(straight.length > 3); for (const [x, z] of straight) { assert.ok(x > 29.9 && x < 32.1); assert.ok(Math.abs(z - straight[0][1]) < 1e-6); }
