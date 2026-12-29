@@ -3511,7 +3511,7 @@ yellow path only show the path to the next checkpoint."
   much same controls"):
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
-  - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
+  - On a phone: a tap on the view walks you to the spot. The stick walks you, and a drag anywhere else looks round (there's no Look stick since 29 December 2026, but for Sky view's own).
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
     intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
     `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
@@ -5521,6 +5521,7 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
   Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
 - It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
 - `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -10117,3 +10118,27 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
+
+### The footpaths at the roundabout by the BP (29 December 2026)
+
+Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
+the street from the gaps in the islands, which were right.
+
+- **Where they are:** off the state's aerial photo (Vicmap, a pixel is 12 cm there), in `invCentreFootpaths` in `app.html`. Each comes to the kerb in line with an island's gap, with a pad of white dots, and the kerb drops
+  there by itself. The north-west and north-east corners' paths are new; on the BP's corner there's a way over that wasn't there, and one that wasn't real is gone.
+- **Not quite where it is:** the path past number 28's garden wall runs beside the kerb in the photo, about 2 m further out than here, where the wall was built to the old line. Only its ways over have moved.
+- **Signs:** the app's own give way signs on the other three corners are gone (`INV_OWN_SIGNS`). Each island has one, and two of these stood in the new paths.
+- **People** walk on them: "the roundabout by the BP" in `tools/walkers/own_paths.py`. They stop at the kerb, as they do everywhere: nobody walks over a street.
+- **The jagged edges** ("Render distance issue", the same day): the concrete in the gaps was 0.5 to 2 cm over the lanes beside it, and the streets are drawn a little nearer than they are, so from far up bits of road came through. All
+  four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.
+- `node --test tools/test-inverloch-bayview-ring.mjs`: every gap has a path to the kerb in line with it on both sides, and clears the road by 3 cm or more.
+
+### Tap to read signs, from Sky view (29 December 2026)
+
+Ash, with a picture of the wreck of the Amazon's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial". On foot nothing's changed.
+
+- **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
+  far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
+- **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
+- A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
+- No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**

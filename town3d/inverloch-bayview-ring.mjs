@@ -5,7 +5,7 @@
 // Where they are, their shape, the ways through them and the lines are off the state's aerial photo (Vicmap), to about a quarter of a metre. How they're made is the BP's, which is the same in Rod's photos: a low
 // concrete kerb with gravel in it. That each has a give way and a keep left sign on one pole is a guess from that one too: the aerial shows a pole's shadow at each.
 import { line, inside, paint } from "./inverloch-kit.mjs?v=13";
-import { isle, pole, GAP } from "./inverloch-bp-corner.mjs?v=3";
+import { isle, pole, GAP, NORTH, SOUTH, CROSS } from "./inverloch-bp-corner.mjs?v=4";
 
 export const MID = [-7.86, -607.93];
 // (the model draws none of its own on this ring. The middle's inverloch-bayview-middle.mjs's)
@@ -32,6 +32,7 @@ export const GAPS = [
 export const PAINT = [
   [[-51.99, -616.83], [-47.6, -616.75], [-42.3, -616.3], [-36, -615.5], [-28.85, -614.55]], [[-47.6, -616.75], [-42.3, -615.75], [-36, -613.8], [-29.1, -611.45]], [[-26.25, -614.38], [-20.4, -614.17], [-22.1, -608.8], [-26.85, -610.6]],
   [[.71, -644.77], [.5, -643.7], [-.8, -640.3], [-3.6, -632.1], [-5.45, -626.6]], [[.5, -643.7], [.05, -641.3], [-1.35, -632], [-1.98, -626]], [[-2.02, -624.4], [-2.04, -621.2]], [[-6.13, -624.75], [-6.9, -622.67], [-1.55, -621.02]],
+  [[-9.45, -591.3], [-8.72, -593.52]],  // (beside the BP's island, where the rest of its lines are the town's own)
   [[23.95, -606.51], [21, -606.95], [16, -607.95], [11.65, -608.68]], [[21, -606.95], [16, -607.35], [11.35, -607.2]], [[9.2, -609.2], [6.5, -609.35], [6.2, -606], [9.05, -606.78]],
 ].map(pts => [pts, .15]);
 // the give way bars, 0.6 m long, from the island over to the kerb: the middle of the first and of the last, and how many
@@ -52,5 +53,7 @@ export function build(K, T, m) {
     for (let k = 0; k < n; k++) for (const f of [[at(k, w / 2), at(k + 1, -w / 2), at(k + 1, w / 2)], [at(k, w / 2), at(k, -w / 2), at(k + 1, -w / 2)]]) { const [a, b, c] = f, up = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]) < 0; P.push(...(up ? f : [a, c, b]).flat()); C.push(...t, ...t, ...t); } } };
   for (const [pts, w] of PAINT) lay(pts, w); for (const [a, b, n] of BARS) { const Q = line(a, b); for (let i = 0; i < n; i++) { const u = Q.L * i / (n - 1); lay([Q.at(u - .3), Q.at(u + .3)], .3); } }
   m?.addParts?.([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: ID, onGround: true, doubleSide: true, styled: true, roughness: .8, onMesh: pull(-2, -4) }]);
-  for (const { pole: [at, n], ...q } of Object.values(ISLANDS)) { isle(K, q); pole(K, at, n, q.up); }
+  // the islands, the BP's as well. Their concrete is one piece, drawn a touch nearer than the streets are
+  const S = { P: [], C: [] }; for (const { pole: p, ...q } of [...Object.values(ISLANDS), { parts: [NORTH, SOUTH], cross: CROSS, pads: [[-11.92, -590.81, 0, .56, 1.22], [-10.77, -590.81, 0, .56, 1.22]] }]) { isle(K, q, S, over); if (p) pole(K, ...p, q.up); }
+  m?.addParts?.([{ positions: new Float32Array(S.P), colors: new Float32Array(S.C), matrix: ID, doubleSide: true, styled: true, roughness: .9, onMesh: d => { Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); } }]);
 }
