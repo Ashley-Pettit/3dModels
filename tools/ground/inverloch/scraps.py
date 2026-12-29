@@ -11,6 +11,11 @@ dark tails and dashes of asphalt from the corners of car parks. And between two 
 Only the edges next to what goes are touched. Run it again and it finds next to nothing. Then run tools/inverloch/kerbs.py.
 
     python3 tools/ground/inverloch/scraps.py [--write] [--list]
+
+A whole strip of an old drive is square-cornered, so the rules above keep it. `--at` takes out just the piece of concrete at each spot, however big, and touches nothing else. It stops
+if there isn't one there, or if it runs into a street (29 December 2026, the strip across the footpath on Venus Street by Abbott Street: --at=-966.5,45.7):
+
+    python3 tools/ground/inverloch/scraps.py --at=x,z [--at=x,z ...] [--write]
 """
 import hashlib, json, os, re, sys
 from pathlib import Path
@@ -32,10 +37,10 @@ AREA = box(-2660, -1340, 1430, 1140)                # the town
 dist = lambda m: cv2.distanceTransform(1 - m.astype(np.uint8), cv2.DIST_L2, 5) * M      # how far each dot is from the nearest one in it
 
 
-def hard():
-    """the streets, lanes and paths, which lie over the pictures"""
+def hard(paths=True):
+    """the streets, lanes and paths, which lie over the pictures (or not the footpaths)"""
     roads = [r for r in sd.T['roads'] if len(r[5]) >= 4]; each, ring, _, _ = asphalt.streets(roads)
-    return [(each[id(r)] if id(r) in each else asphalt.ribbon(r)).buffer(.5) for r in roads if not r[2] & 1] + [g.buffer(.5) for g in ring]
+    return [(each[id(r)] if id(r) in each else asphalt.ribbon(r)).buffer(.5) for r in roads if not r[2] & 1 and (paths or r[0] <= 5)] + [g.buffer(.5) for g in ring]
 
 
 def pieces(mask):
@@ -70,18 +75,28 @@ def swap(f, K, gone, kind, into):
     rest = (K != kind) & (K != into) | left; room = dist(rest) if rest.any() else np.full(K.shape, 9., np.float32); f[..., t][near] = np.maximum(f[..., t], np.minimum(room, np.maximum(-f[..., other], -.0)))[near]
 
 
-def redo(name, shapes, tree):
+def lying(mask, under, lo, spots):
+    """the dots of the pieces that lie at these spots"""
+    lab, _ = pieces(mask); gone = np.zeros_like(mask)
+    for x, z in spots:
+        j, i = int((x - lo[0]) / M), int((z - lo[1]) / M)
+        if not (0 <= i < N and 0 <= j < N): continue
+        me = lab == lab[i, j]; assert lab[i, j], f'no concrete at {x}, {z}'; assert not (me & under).any(), f'what lies at {x}, {z} runs into a street: look at it first'; gone |= me
+    return gone
+
+
+def redo(name, shapes, tree, spots=None):
     lo, img = old.block(name); K, D, _ = sd.kinds(img)
     if not (img[..., 0] & 1).any(): return None
     under = old.outside(lo, shapes, tree) <= 0; K = np.where(D, K, 9); f = (img.astype(np.float32) - 128) / 80; was = K.copy(); told = []
-    for kind in (sd.CONC, sd.ASPH):
-        gone = scraps(K == kind, under)
+    for kind in (sd.CONC, sd.ASPH) if spots is None else (sd.CONC,):
+        gone = scraps(K == kind, under) if spots is None else lying(K == kind, under, lo, spots)
         lab, list_ = pieces(gone)
         for i, _, _ in list_:                       # (a bit of concrete across an asphalt yard is asphalt; anything else is lawn)
             me = lab == i; ring = K[(cv2.dilate(me.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~me]; into = sd.ASPH if kind == sd.CONC and (ring == sd.ASPH).mean() > .5 else sd.LAWN
             swap(f, K, me, kind, into); K[me] = into
     # the pockets of grass, then
-    lab, list_ = pieces(K == sd.LAWN)
+    lab, list_ = pieces(K == sd.LAWN) if spots is None else (None, [])
     for i, area, st in list_:
         x, y, w, h, _ = st
         if area > POCKET or x == 0 or y == 0 or x + w >= N or y + h >= N: continue
@@ -96,11 +111,13 @@ def redo(name, shapes, tree):
 
 
 if __name__ == '__main__':
-    shapes = hard(); tree = shapely.STRtree(shapes); new, told = {}, []
+    spots = [tuple(map(float, a[5:].split(','))) for a in sys.argv if a.startswith('--at=')] or None
+    shapes = hard(spots is None); tree = shapely.STRtree(shapes); new, told = {}, []
     for name in sorted(sd.have):
         r, c = map(int, name.split('_'))
         if not box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): continue
-        got = redo(name, shapes, tree)
+        if spots and not any(c * sd.BS - 40 < x < (c + 1) * sd.BS + 40 and r * sd.BS - 40 < z < (r + 1) * sd.BS + 40 for x, z in spots): continue
+        got = redo(name, shapes, tree, spots)
         if got: new[name] = got[0]; told += got[1]
     print(len(new), 'blocks,', len(told), 'scraps,', round(sum(t[0] for t in told)), 'm2')
     if '--list' in sys.argv: print(json.dumps(sorted(told, reverse=True)))

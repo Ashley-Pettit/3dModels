@@ -10591,3 +10591,11 @@ Rod's 25 photos of 28 December 2026, "Thirsty Camel, Espy hotel, car park and la
 - You can claim the units and the brick one. You can't walk into the store or the keg yard.
 - **Light:** about 11,700 triangles (8,100 on a phone), in the pieces the places on Rod's list are drawn in already, sent behind the loading screen. No picture, listener, timer or fetch of its own.
 - `node --test tools/test-inverloch-beaton-place.mjs tools/test-inverloch-beckett-back.mjs`. **Not tried on an iPhone.**
+
+## Inverloch: the stray strip on Venus Street (29 December 2026)
+
+Ash, with a picture of the footpath by the Abbott Street corner and a ring round a strip of concrete lying across it: "fix". It was 12.8 by 2.9 m in the ground pictures (`0_-5` in `inverloch-surface`), left from
+an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
+in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
+
+**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
