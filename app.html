@@ -65226,9 +65226,10 @@ float anNoise(vec2 p) {
     // that, or they'd have slid there over the whole wait
     hear(G, s, now) { G.real = true; const L = G.L ||= [], z = L[L.length - 1], d = z && s.ts != null && z.k === s.k ? ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, gap = G.gap || 0.1;
       if (d > 0.3 && Math.hypot(s.x - z.x, s.z - z.z) < 4) L.push({ ...z, T: z.T + d - gap, ts: (s.ts - gap * 1000 + 1e7) % 1e7 }); else if (d > 0.03 && d <= 0.3) G.gap = d > gap ? d : gap + (d - gap) * 0.05;
-      townGlide.add(G, s, now); },
-    real(G, now) { if (!G.L?.length) return null; const want = Math.min(0.6, (G.gap || 0.1) + (G.late || 0) + 0.01), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
-      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.1 * dt, Math.min(0.3 * dt, want - G.back));
+      townGlide.add(G, s, now); const q = L[L.length - 1]; if (q) q.o = now - q.T - G.lag; },  // (o: how much later than the quickest it came)
+    real(G, now) { if (!G.L?.length) return null; let late = 0; for (const q of G.L) if (q.o > late) late = q.o;  // (of the last couple of seconds' words: after a stall it's soon back, where G.late takes a minute)
+      const want = (G.gap || 0.1) + Math.min(0.3, late) + 0.01, dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
+      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.15 * dt, Math.min(0.3 * dt, want - G.back));
       G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 8); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; },
     // where to draw it now
     at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
