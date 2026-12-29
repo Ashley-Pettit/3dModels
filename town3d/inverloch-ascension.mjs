@@ -4,9 +4,9 @@
 // Measured: three of the photos lined up together (2 px out in 1600, a few points 5 to 10), on a building set out from the state's aerial (Vicmap, State of Victoria, CC BY 4.0). The gravel, the grass and the fences are off the aerial.
 // Guesses: the church's far end and the low part beside it, its west side past the fourth window, how high the trees are and which way they lean, and which cars are parked.
 // Left out: the rector's name and number and the web address on the sign, the notices in the porch, what's on the cars, and the tents and trailers people had there that day.
-import { clear, inside, line } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { gums } from "./inverloch-home-parts.mjs?v=2";
+import { clear, inside, line } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { gums } from "./inverloch-home-parts.mjs?v=3";
 
 // a: metres across the church, towards its car park; b: along it, from the point of its roof at the street end. h, in build: over the ground at that end's far corner
 export const at = (a, b) => [-562.5 + .836 * a - .548 * b, -356.6 - .548 * a - .836 * b], P = (...q) => q.map(p => at(...p)), rect = (a0, a1, b0, b1) => P([a0, b0], [a1, b0], [a1, b1], [a0, b1]);

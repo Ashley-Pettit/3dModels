@@ -5,7 +5,7 @@
 // it really is round the north and west, and along the south, where the real one is inside the town's line, it's 1.5 m outside it. The timekeepers' building is 2.2 m further back for the same reason.
 // Guesses: how high things are (off the photos, against the doors), what's behind the timekeepers' building, and the boards along the east, which no photo shows close up.
 // Left out: whose boards they are (each has its trade instead), a small white roof by the south fence which none of the photos show, and the little gate by the stairs.
-import { clear, four, inside, line } from "./inverloch-kit.mjs?v=13";
+import { clear, four, inside, line } from "./inverloch-kit.mjs?v=14";
 
 // ---- the fence, from the club rooms' east end round the way the clock doesn't go, in runs from post to post: with boards on it, or wire. It's open for 45 m in front of the club rooms and at the gate
 export const RUNS = [

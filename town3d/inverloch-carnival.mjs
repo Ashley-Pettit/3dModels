@@ -13,7 +13,7 @@
 //
 // Rod, 27 December, with four more photos: "Some minor signage improvements". The printed banners along the temporary fence, down the drive and behind the netball courts (BANNERS), and the drive itself:
 // it's dark gravel from the oval's edge to the pavilion, and was a narrow tan track. The operator's logo in the yellow oval is left off: ours says Inverloch.
-import { clear, four, inside, line } from "./inverloch-kit.mjs?v=13";
+import { clear, four, inside, line } from "./inverloch-kit.mjs?v=14";
 
 // ---- where things are. Each has a measure of its own: u along it, v across it to the right (so out towards you, where it has a front), from a corner or its middle, turned this many degrees from
 // east towards south

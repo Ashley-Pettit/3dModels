@@ -8,7 +8,7 @@
 //
 // Guesses: what's down the yard past the gate, the far side of the building, the sheds behind Gas & Hire, and what's on the shelves.
 // Not here: number plates, phone numbers, web addresses, prices, cameras, people, and the makers' names and badges on the signs. The posters are made up.
-import { line, four } from "./inverloch-kit.mjs?v=13";
+import { line, four } from "./inverloch-kit.mjs?v=14";
 
 const O = [-1114.9, -999.6], C = .99138, S = .13105, EAST = [C, S], SOUTH = [-S, C];
 export const at = (u, v) => [O[0] + C * u - S * v, O[1] + S * u + C * v], uv = (x, z) => { const a = x - O[0], b = z - O[1]; return [a * C + b * S, b * C - a * S]; };

@@ -8,8 +8,8 @@
 // The real corner opens out wider than the town's, with a concrete island in it. That isn't here, as the town's cars would drive through it, and the kerb follows the town's road.
 // Guesses: which tree stands where behind the front of the bush, and the tables and the seat in the shelter (seen only from above, and side on).
 // Left out: the winery's name on the brown sign, and the other signs along the highway.
-import { inside, line, clear } from "./inverloch-kit.mjs?v=13";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
+import { inside, line, clear } from "./inverloch-kit.mjs?v=14";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=3";
 
 // ---- the edge of the town's roads round the grass, walked with the grass on your right: from the parking bays round the corner and up Cashin Street, then along the service road back to the bays from the east
 export const CORNER = [[-1097.6, -1006.55], [-1100.3, -1005.93], [-1102.95, -1005.35], [-1104.41, -1005.35], [-1105.83, -1005.67], [-1107.15, -1006.3], [-1108.29, -1007.21], [-1109.2, -1008.35], [-1109.83, -1009.66], [-1110.16, -1011.09], [-1110.17, -1012.38], [-1110.01, -1013.86], [-1109.29, -1020.1], [-1108.45, -1027.5], [-1107.75, -1033.7]];

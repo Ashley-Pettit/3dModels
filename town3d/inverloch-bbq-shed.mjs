@@ -3,10 +3,10 @@
 //
 // From 24 of the photos he took that morning (none of them is in here). Where each was taken from was solved with the shed's own shape, so sizes are good to about 5 cm, and what stands round it to
 // about 30. The state's aerial photo says where the lot sits, to about half a metre. Guesses: which plants, and how many; the back of the bins; what's between the shed and the car park.
-import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { trees } from "./inverloch-trees.mjs?v=2";
-import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=2";
+import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { trees } from "./inverloch-trees.mjs?v=3";
+import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=3";
 
 // ---- the shed's own measure: u metres along it from its middle to the north-east, v metres across it to the south-east (the open side, towards the playground)
 const C = [-114.26, -216.27], U = [.8341, -.5515], V = [.5515, .8341];

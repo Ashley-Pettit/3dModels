@@ -9,8 +9,8 @@
 // Left out: everybody in the photos, their cars' number plates, and the small print on the signs.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
-import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=2";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=14";
+import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=3";
 
 // the shared path, down the middle (town.json's), from the fitness stop to the big cypress
 export const PATH = [[-206.5, -65.6], [-220.9, -52.7], [-237.8, -41.7], [-244.1, -35.3], [-259.8, -12.2], [-273.4, 11.3], [-275.7, 28.9], [-288.4, 55.9], [-299.3, 80.7], [-305.3, 92.3]];

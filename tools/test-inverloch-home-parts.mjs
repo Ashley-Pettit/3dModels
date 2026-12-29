@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { place } from "./inverloch/places-stub.mjs";
-import { homeParts } from "../town3d/inverloch-home-parts.mjs?v=2";
+import { homeParts } from "../town3d/inverloch-home-parts.mjs?v=3";
 import { fights } from "./flicker/planes.mjs";
 
 // Ash, 29 December 2026: "A window flickers on the brick house at the south-east corner" (28 Williams Street). The back of its sill was a millimetre off the bricks. A box that starts right on the wall is made with no back to it
