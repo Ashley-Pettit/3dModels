@@ -13564,7 +13564,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=68", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=69", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21299,7 +21299,8 @@ const handle = async (m, post) => {
       for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z) || !!own.ownSplitters?.(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
-      if (inv) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || invFewer(x, z); }  // (and three in ten of the rest, all over town)
+      if (inv) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || invFewer(x, z); }  // (and about half of the rest, all over town: three in ten since 28 December, and three in ten of who was left since the 29th. Ash: "another 30% less people walking around me in inverloch plz, save on memory")
+      globalThis.anFewerCars = inv ? invFewerCars : null;
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -27413,6 +27414,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Fewer people, fewer parked cars", "Three in ten of the people about town are gone, and a quarter of the parked cars. This is the FoodWorks car park: there are spare bays now", -105, -405, 0.0, -0.05],
     ["Nothing small stops you now", "Walk or drive straight through the garden bed and flagpoles here, and through logs, low walls, garden beds, hedges, bushes and small trees all over town. Buildings, parked cars, big trees and rails at a drop still stop you", -178.5, -350.5, -2.42, -0.05],
     ["The middle of the BP's roundabout", "Where Williams Street meets Bayview Avenue. As it is in the aerial photo now: gold gravel, a cross of bluestone with white-capped timber posts down it, and low shrubs, some of them silver. The tree and the made-up garden are gone.", -17.4, -600.6, -0.9159, -0.16],
     ["The spud car's hiding", "It was out on the corner of A'Beckett Street. Now it's in the gap between the green food truck and the blue container, up the drive beside The Hub. The T-rex fight still starts from it, and Go to still takes you there", -247.5, -437.2, 1.712, -0.06],
@@ -70312,11 +70314,14 @@ float anNoise(vec2 p) {
   // Three in ten of Inverloch's own people are left out, the same ones for everybody, picked by where they stand so they go evenly from the streets, the parks and the beach (Ash, 28 December 2026: "decrease the
   // amount of people around town by about 30%"). The ones who walk near you, below, are down to match: 7 on a computer, 4 on a phone
   // (fround: the model asks with the numbers it worked out, and again as they walk with the ones it kept, which are shorter)
-  const invFewer = (x, z) => { const n = Math.sin(Math.fround(x) * 12.9898 + Math.fround(z) * 78.233) * 43758.5453; return n - Math.floor(n) < 0.3; };
+  const invFewer = (x, z) => { const n = Math.sin(Math.fround(x) * 12.9898 + Math.fround(z) * 78.233) * 43758.5453; return n - Math.floor(n) < 0.51; };
+  // and a quarter of Inverloch's parked cars, the same way (Ash, 29 December 2026: "remove about 25% of parked cars aswell"). The model never makes them (apply_fewer in tools/lidar/model_lidar.py), so they take no
+  // memory, nothing's drawn, and there's nothing there to walk into. Cars that Ash or the pencil put somewhere stay
+  const invFewerCars = (x, z) => { const n = Math.sin(Math.fround(x) * 37.719 + Math.fround(z) * 9.151) * 24634.6345; return n - Math.floor(n) < 0.25; };
   function townWalkers(T, m, cfg) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), LIMB = new THREE.Matrix4(), W2 = new THREE.Matrix4();
-    const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, few = matchMedia("(pointer: coarse)").matches, K = cfg.place === "inv" ? few ? 4 : 7 : few ? 6 : 10;
+    const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, few = matchMedia("(pointer: coarse)").matches, K = cfg.place === "inv" ? few ? 3 : 5 : few ? 6 : 10;
     // (where they walk: round Moorooka's shops; since 12 December 2026 Inverloch's town centre and Logan Central, round the council and
     // along Wembley Road too. Ash: walkers in Inverloch and Logan)
     const ZS = { moo: [[-180, -400, 380], [-700, -450, 330], [-470, -760, 220]], logan: [[5850, -13330, 450]] };
