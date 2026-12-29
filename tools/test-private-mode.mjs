@@ -23,7 +23,7 @@ test("in private mode the room is never joined, and nobody is joined while the s
 });
 
 test("it's on the start card and in Settings, and says your data may still be seen", () => {
-  const tick = cut("  function privateTick(", "  // A scripted browser"); assert.match(tick, /Private mode/); assert.match(tick, /Your data may still be seen for running the game\./); assert.match(tick, /aria-describedby/);
+  const tick = cut("  function privateTick(", "  // A scripted browser"); assert.match(tick, /Private mode/); assert.match(tick, /Your data may still be seen for running the app\./); assert.match(tick, /aria-describedby/);
   assert.ok(cut("          const [privB, privC] = ", "BS.mapStyle").includes("card.append(privB)")); assert.ok(cut("      you.append(lab, inp,", "\n").includes("privateTick(solo"));
   for (const k of ["INV_NEW", "LOGAN_NEW", "MOO_NEW"]) assert.ok(cut(`  const ${k} = [`, "\n  ];").includes('["Private mode"'), k);
 });

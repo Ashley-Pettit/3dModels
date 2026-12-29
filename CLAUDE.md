@@ -119,6 +119,17 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 at the top of one list, they clashed, so they went a few lines down, nothing sorted them and only five showed: the newest could be 27th. The same day he had Patch notes taken out of Settings, "to avoid confusion", so New to check is the only list of what's changed. Don't
 bring Patch notes back. This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
+## A model, not a game
+
+The towns are models people look round together, a community tool. Anything a person can read or hear in one says **people, someone else or a visitor**, never player, and **the town or the model**, never the game: buttons, cards, toasts, New to check, link
+previews, what Google's told, and the iPhone app's pages. Don't say "play" for being in a town ("Role", not "Play as"). Names in the code, saved settings and notes like this one can stay as they are.
+
+- The dino, Escape Artist and the race are games, so in those, and in the Games switch and list that hold them, game and player are fine. So is a real one, like the footy on the oval.
+- `tools/test-inverloch-model-words.mjs` stops the usual ones. In Logan even the Games switch says Extras (`exSay`).
+
+Where this comes from: on 29 December 2026 Ash said "try to remove references to game and player. Use terminology for a model or community tool. Except for the game parts like the dino, the escape artist and race". It was asked in Inverloch's project; that it goes for
+Moorooka too, and the words chosen, are Claude's reading (Logan has had them since 1 December 2026: "Logan is meant to be serious (other than the dino)"). If Ash words it differently, his wording wins.
+
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
@@ -330,7 +341,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   off. No listener, timing or layout change. **Not confirmed on his iPhone yet: if the stick drops walking away from the board, take this out first.**
 - **25 December 2026: "Inverloch joystick bug near footy oval and scout campfire"** (live then: `7fc3f01`). Looked at in Chrome and Safari's engine at phone size, walking through both with
   the stick held: it never let go, so the cause isn't known. What only those two places share is that morning's players and scouts (#1526, #1619) and their sounds (#1628), all light (about 0.5 ms and
-  0.1 ms a frame). Settings, Time and graphics, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up
+  0.1 ms a frame). Settings, Graphics and sound, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up
   one (`selectCabin`) builds a shader under a held thumb, but the main street does it ten times in 40 m and the oval not once.
 - **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
   [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
@@ -415,7 +426,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   his iPhone yet: if a stick drops on Reilly Street and not elsewhere in Inverloch, take out the `T.carnivalDay = ` line in `app.html` first.**
 - **27 December 2026: Moorooka's animals and its sounds, each by itself.** The animals ([#1739](https://github.com/Ashley-Pettit/3dModels/pull/1739), `T.herd` and `T.car.zoo`, as Inverloch has had since the 26th) are bent and moved a few times a second near you. The sounds (`T.heard`) are worked out 20 times a
   second, and the game's sound now starts on your first tap on foot there, never under a thumb, by the code Inverloch has used for weeks. No listener, fetch or page change in either. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch,** have him turn off Town sounds
-  (Settings, Time and graphics) and then the animals (Settings, Explore's parts) before taking any code out.
+  (Settings, Graphics and sound) and then the animals (Settings, Explore's parts) before taking any code out.
 - **27 December 2026: Moorooka's loading screen goes sooner** ([#1746](https://github.com/Ashley-Pettit/3dModels/pull/1746), Ash: "Yes"): 1.5 to 8 s after the town's ready, not 5 to 15, as Inverloch's has been since 24 December (`QUICK` in
   `townModelOpen`). Same work in the same order, and no listener, timer or fetch, but a phone that needs more than 8 s has the rest come in while you play. **Not confirmed on his iPhone yet: if a stick drops in Moorooka in the first half minute and
   not in Inverloch, read the stick log, then take this out first.**

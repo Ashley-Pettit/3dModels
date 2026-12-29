@@ -5,18 +5,18 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, `"${from.trim().slice(0, 50)}" isn't where it was in app.html`); return app.slice(a, b); };
-const fight = win => new Function("window", "P", cut("    const NAMED = { s: 1", "    let sendRex = null;") + "\nreturn nameless;")(win, { nameOf: id => id === "b" ? "Player 7L5" : null });
+const fight = win => new Function("window", "P", cut("    const NAMED = { s: 1", "    let sendRex = null;") + "\nreturn nameless;")(win, { nameOf: id => id === "b" ? "Visitor 7L5" : null });
 
 test("the T-rex fight's words leave the app without the typed name", () => {
   const out = fight({ EXPLORE_APP: "ios" }), s = ["s", "f1", "Tom", 1, 2, 3];
   assert.deepEqual(out(s), ["s", "f1", "", 1, 2, 3]); assert.equal(s[2], "Tom", "the fight's own copy is left alone");
-  assert.deepEqual(out(["join", "f1", "Tom", 9]), ["join", "f1", "", 9]); assert.deepEqual(out(["lob", "f1", "Tom", -1, ["Tom", "Player 7L5"]]), ["lob", "f1", "", -1, ["Host", "Player 7L5"]]);
+  assert.deepEqual(out(["join", "f1", "Tom", 9]), ["join", "f1", "", 9]); assert.deepEqual(out(["lob", "f1", "Tom", -1, ["Tom", "Visitor 7L5"]]), ["lob", "f1", "", -1, ["Host", "Visitor 7L5"]]);
   assert.deepEqual(out(["out", "f1", 12]), ["out", "f1", 12], "words with no name go as they are");
 });
 
 test("and come in without anyone else's", () => {
-  const got = fight({ EXPLORE_APP: "ios" }); assert.deepEqual(got(["s", "f1", "Rod", 1, 2], "b"), ["s", "f1", "Player 7L5", 1, 2]);
-  assert.deepEqual(got(["lob", "f1", "Rod", 8, ["Rod", "Linda"]], "b"), ["lob", "f1", "Player 7L5", 8, ["Player 7L5", "Player"]]); assert.equal(got(["back", "f1", "Rod", 1], "zz")[2], "A player");
+  const got = fight({ EXPLORE_APP: "ios" }); assert.deepEqual(got(["s", "f1", "Rod", 1, 2], "b"), ["s", "f1", "Visitor 7L5", 1, 2]);
+  assert.deepEqual(got(["lob", "f1", "Rod", 8, ["Rod", "Linda"]], "b"), ["lob", "f1", "Visitor 7L5", 8, ["Visitor 7L5", "Visitor"]]); assert.equal(got(["back", "f1", "Rod", 1], "zz")[2], "A visitor");
 });
 
 test("the website is as it was", () => { const d = ["lob", "f1", "Tom", -1, ["Tom"]]; assert.equal(fight({})(d), d); assert.equal(fight({})(d, "b"), d); });
@@ -41,7 +41,7 @@ test("no letters and no Tell the team form in the app: both send the name you ty
 test("its Settings have the privacy page, a way to reach us, and nothing about sending your name", () => {
   const about = cut("      const APP_PAGES = ", "      // suggested map changes"), draw = win => new Function("window", "el", about + "\nreturn { priv, help };")(win, () => ({ innerHTML: "" })), app1 = draw({ EXPLORE_APP: "ios" }), web = draw({});
   for (const page of ["privacy", "support"]) { assert.ok((app1.priv.innerHTML + app1.help.innerHTML).includes(`https://prime3d.au/inverloch-3d/${page}/`), page); assert.ok(readFileSync(new URL(`../app-ios/pages/${page}/index.html`, import.meta.url), "utf8").includes("Inverloch Prime")); }
-  assert.ok(!/sends its player name/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends its player name/); assert.equal(web.help, null);
+  assert.ok(!/sends the name you typed/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends the name you typed/); assert.equal(web.help, null);
 });
 
 test("the noticeboard stands there in the app with nobody's notes: none fetched, no button, nothing to open", () => {

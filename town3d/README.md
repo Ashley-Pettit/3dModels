@@ -1654,6 +1654,9 @@ the red and golden cars and the helicopter behind 11 Norman Road were all where 
   - Since 29 December 2026 (Ash: "move make it an app higher in settings and fix instructions") it's under Your character, not last under About, and `appSteps` in `app.html` has the steps, checked that day against each browser's own help pages. **They move**: Safari's Share
     is behind three lines in iOS 27 and was behind ••• in iOS 26. At inverloch.prime3d.au the address has no `/explore/` in it, so it thought it was the wrong page: it sent you to another copy first and never showed Install. It goes by the page's `an-explore` now.
     Once it's an app it's back under About, as there's nothing to do.
+  - Since later that day (Ash: "on pc also add a button in the top left for this. Hide the btn if already is an app") a computer has a button for it as well, right of the camera (`#bsAppBtn`, `appShow` in `townPeers`). Chrome and Edge only offer their Install box (`beforeinstallprompt`)
+    while the town isn't installed, so it's there exactly while they do: that hides it in an ordinary tab too, and brings it back if the app's taken off. `navigator.getInstalledRelatedApps()` was tried and isn't used: at inverloch.prime3d.au/ the page is outside the app's own scope
+    (`/inverloch/explore/`), and there it says nothing's installed. Firefox and Safari don't say, so in a tab it stays and opens the steps. In the app's own window it's never there (`asApp`; Firefox's says `minimal-ui`, not `standalone`).
 - **More to build** (Ash: "Add more features to be able to add or remove etc to the construction worker"): Tree, Car and Light
   tools put in a tree, a parked car (facing the way you look) or a street light with a tap. Delete takes them out (yours go; a
   published one is taken back out). They live in `edits.json` beside what is taken out (`gone.addTree`, `addCar`, `addLight`,
@@ -4406,7 +4409,7 @@ override the auto", and "I should be able to see in settings what my graphics ar
   computer. `tools/town/sharpness.py` makes them go back up on a phone too, waiting longer before each raise after a drop, holds both still
   while `window.anResLock` is set, and hands Explore Moorooka's scene (`lgDebug`). Run it again after a rebuild of either model, and
   raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
-- Settings > Time and graphics > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
+- Settings > Graphics and sound: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
   up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
   Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
@@ -5016,7 +5019,7 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
   across to count, so creeks don't. Heard to 300 m for surf, 110 for the inlet, and 340 for gulls, which reaches the fish and chip shops. Past that it's taken off the air. Quieter in a car, a race or the boss fight, and
   it falls away as you fly up.
 - **Which water:** surf west of Point Norman and out at sea, small waves up the inlet, some of each between (`surfAt`). By eye off the map, not measured.
-- **The switch:** Settings, Time and graphics, Beach sound (`an3d-inv-beach`). It follows the game's volume as well.
+- **The switch:** Settings, Graphics and sound, Beach sound (`an3d-inv-beach`). It follows the game's volume as well.
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
@@ -5031,7 +5034,7 @@ Ash: "Add subtle noises around Inverloch relevant to surroundings, like netball,
   second. Nothing plays in the main street.
 - **Not loud:** `LEVEL` turns all of it up or down, and `REACH` says how far each gets (26 m for the fire, 170 for a kick). Out of a phone's speaker the loudest moment beside any of them is under the small waves on the
   inlet. Half that in a car, less again in a race or the boss fight, and it falls away as you fly up.
-- **The switch:** Settings, Time and graphics, Town sounds (`an3d-inv-sounds`).
+- **The switch:** Settings, Graphics and sound, Town sounds (`an3d-inv-sounds`).
 
 Tests: `tools/test-inverloch-town-sound.mjs`. To hear it apart from the game, give `makeTown` an `OfflineAudioContext`.
 
@@ -7699,7 +7702,7 @@ Ash, with a picture of the empty counter under "Customer & Visitor Services": "I
 - **Light:** ten pieces and one small picture, about 9,500 triangles on a computer and 6,000 on a phone, sent behind the loading screen. She's 1.9 times brighter than she'd be in the street (`LIGHT`), as the town has no lights indoors and her face came out nearly black.
 - **Guessed:** everything about how she looks. Rod's photos of the counter had nobody at it to copy, and we wouldn't have.
 
-She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre's website, outside the game?" Checked 29 December 2026:
+She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre's website, outside the model?" Checked 29 December 2026:
 
 | What you can ask | What she says | Where it's from |
 |---|---|---|
@@ -8832,7 +8835,7 @@ Ash: "Add anything missing to moorooka prime". Trains rolled through in silence 
 - **How loud:** each was rendered on its own and measured, near enough, beside Inverloch's, which Ash asked to be "not loud". They're level with its chirps and whistle or under them. Half that in a car, less again in a race, and it falls away as you fly up.
 - **Light:** no files, nothing decoded, no listener of its own. Made once, between thumbs, then a few short notes at a time, worked out 20 times a second.
 - **The sound starts with your first tap on foot now,** as it has in Inverloch (`townSound(...)` in `app.html`: never under a thumb). It used to wait till you got in something. **Not confirmed on Ash's iPhone yet.**
-- **The switch:** Settings, Time and graphics, Town sounds (`an3d-moo-sounds`).
+- **The switch:** Settings, Graphics and sound, Town sounds (`an3d-moo-sounds`).
 
 Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
 
@@ -9252,7 +9255,7 @@ the next section. The ticket booth and the hedge along the avenue come after tha
 Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
 
 - **The button** is on a stand like Market day's, in red and cream, just inside the gate on Reilly Street and on your right (`BUTTON` in `inverloch-carnival.mjs`). Press it and the carnival goes up, press it again and it's packed away, on any day of the
-  year. Settings has it too: Time and graphics, under Market day. Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
+  year. Settings has it too, under Market day and carnival. Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
 - **It stays how Ash leaves it, for everyone,** as Market day does, in a layer of its own on his Worker (`inverloch-carnival`). Anyone else's press changes only their own screen. If he's left it on, it goes up behind the loading screen.
 - **The two buttons are the same code now,** in `app.html`: `invStand` (the stand, the sign, the press) and `invKept` (how it stays). Another one needs what it switches, where it goes, its words and its colours. A click on the carnival's from further off
   counts within 40 m, not Market day's 160, as it's on a street people walk along.
@@ -10613,7 +10616,7 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
   seconds". It was, for a few hours, after any one was shut. Then, with a picture of the clock's four: "it only works some of the time, i think its cooldown related. remove if it is or fix otherwise". It was, so it's gone. What stops a click
   meant for walking now is the size of the click area: 12 cm below what's painted and 6 cm above (`UNDER`, `OVER`), where it was 25 cm each way, which took in the ground in front, and over a block's top the picture on the one behind. And that mural's click area was from
   before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
-- **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
+- **Settings, Graphics and sound.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
   the right of the headings. The scrollbar's thin, too.
 - `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
 
@@ -11118,3 +11121,15 @@ So a place whose spot on the map is the middle of its building (the RSL, the Bow
   in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
 - **Every shop** faces its own front when you land, 3.4 m out, in Moorooka too. Three shops there are on a lane narrower than that (Salina, Red Sea and Dinder Kitchen) and stood you in the wall across from them: you're closer in now.
 - **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.
+
+## Explore: Join a friend, tidied up (all three towns, 29 December 2026)
+
+Ash, with a picture of the panel: "polish this". It does what it did, laid out like Settings.
+
+- **One yellow button.** With nobody else in town it's Send an invite link, in private mode it's Turn off private mode, and with people about it's Go to them, beside each name. Every other button is grey. The two links were both white, side by side, and hard to tell apart.
+- **What a button does is under its name,** with a line icon on the left (`invRow`, `LINE_ICONS`). It was small and grey at the right.
+- **Share has its link on show,** with Copied beside it. It's still copied as the panel opens (Ash, 15 November 2026), and Copied copies it again. If the browser won't copy it, the whole address is there with Copy. Email, WhatsApp, Facebook and More are one size.
+- **On a phone on its side** the sharing goes on the right (`.two`), so all of it fits with nobody or one person in town. With more, it scrolls.
+- **The panel's solid.** The town's names showed through the words.
+- **The words** say people, not players (Ash, the same day: "try to remove references to game and player").
+- The yellow line round a button picked with the keyboard never showed: `#weather :focus-visible` won. The rule for these starts with `#weather` now.
