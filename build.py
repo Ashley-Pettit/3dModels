@@ -478,7 +478,14 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + library_preload(lbody).rstrip(), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
                 route_body = own_town(direct_explore_body(lbody), slug)[0]  # (only this town's code: tools/pages/own_town.py)
-                f.write(stamped(prime_head(ehead, slug, prime, t, dsc, eu, f"{eu}explore-share.jpg?v=2", f"{t}, seen from the air") if prime else ehead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
+                xhead = prime_head(ehead, slug, prime, t, dsc, eu, f"{eu}explore-share.jpg?v=2", f"{t}, seen from the air") if prime else ehead
+                f.write(stamped(xhead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
+            # The same page as a beta, /beta/inverloch-au/, with everyone's words through one relay in Australia and nobody drawn ahead of where they've been (Ash, 30 December 2026: "Do 1 and 3", about
+            # making multiplayer less behind). TOWN_AU in app.html goes by the an-relay line in its head, and tools/relay-worker is the relay. People here and on the live page don't see each other
+            if slug == "inv":
+                au = os.path.join(site, "beta", "inverloch-au"); os.makedirs(au, exist_ok=True)
+                with open(os.path.join(au, "index.html"), "w", encoding="utf-8") as f:
+                    f.write(stamped(xhead.replace("<head>\n", '<head>\n<meta name="an-relay" content="au">\n<meta name="robots" content="noindex">\n', 1), route_body, au) + route_body.strip() + "\n</body>\n</html>\n")
             # the T-rex fight invite (/<dir>/rex/), in Inverloch and Logan: the same app, opening Explore, with its own link preview, so a
             # "Seek help" link in WhatsApp or Messages shows "HELP! A T-rex is loose in Inverloch" and its picture (Ash, 27 November 2026: "I
             # moreso meant the text and image when I invite a friend in WhatsApp or similar"). The link's ?rex=1&from=<name> puts them in the
