@@ -49,3 +49,11 @@ test("the noticeboard stands there in the app with nobody's notes: none fetched,
   assert.ok(stop > 0); assert.match(after.split("\n")[0], /return P; \}$/, "the app stops there"); assert.ok(!/fetch\(/.test(up), "nothing is fetched before it");
   for (const web of ['class="bd-add"', "bs-boardb", "fetch(B.file", 'JSON.stringify({ k: "r"']) assert.ok(after.includes(web) && !up.includes(web), `the website still has ${web}`);
 });
+
+test("the umpire, the radio and the T-rex are heard in the app: its own sounds come with no status, where a website says 200", async () => {
+  const line = cut("      voiceLoad(set, keys) {", "\n"), sound = new ArrayBuffer(8), gets = async (win, reply) => { const vbuf = {}; new Function("window", "fetch", "vbuf", "TOWN3D", `return { ${line} }.voiceLoad("umpire", ["oi"])`)(win, reply, vbuf, "town3d/"); return vbuf["umpire/oi"]; };
+  const from = (ok, status) => async () => ({ ok, status, arrayBuffer: async () => sound }), app1 = { EXPLORE_APP: "ios" };
+  assert.equal(await gets(app1, from(false, 0)), sound, "in the app"); assert.equal(await gets({}, from(true, 200)), sound, "on the website");
+  for (const win of [app1, {}]) { assert.equal(await gets(win, from(false, 404)), null, "one that isn't there"); assert.equal(await gets(win, async () => { throw new TypeError("Load failed"); }), null, "no internet"); }
+  assert.equal(await gets({}, from(false, 0)), null);
+});
