@@ -3,7 +3,7 @@
 import { placesKit } from "./inverloch-kit.mjs?v=13";
 import * as church from "./inverloch-church.mjs?v=13";
 import * as lane from "./inverloch-lane.mjs?v=15";
-import * as inlet from "./inverloch-inlet.mjs?v=14";
+import * as inlet from "./inverloch-inlet.mjs?v=15";
 import * as school from "./inverloch-school.mjs?v=17";
 import * as bp from "./inverloch-bp.mjs?v=13";
 import * as bowls from "./inverloch-bowls.mjs?v=12";

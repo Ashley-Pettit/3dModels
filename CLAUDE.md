@@ -5,7 +5,8 @@ models of Moorooka, Logan and Inverloch). Ash's plan: copy it here, test it here
 Explore links here, then take Explore out of Awesome News. Until that's done, Awesome News is still where people play, so a fix
 made here must also go to Awesome News (or wait until the move is finished). The site is https://prime3d.au/ (Inverloch's own address is
 https://inverloch.prime3d.au/, Moorooka's https://moorooka.prime3d.au/), published by `.github/workflows/publish.yml`. **Give Ash those links, and put them in
-anything new:** https://ashley-pettit.github.io/3dModels/ still has the same pages (`pages.yml`), but it goes when this repository is made private.
+anything new:** https://ashley-pettit.github.io/3dModels/ still has the same pages (`pages.yml`), but it goes when this repository is made private. Inverloch's
+pages there send you to https://inverloch.prime3d.au/ already, so test Inverloch at its own address.
 It has no news (Ash, 16 November 2026: "The new sites don't need news"): town pages open straight into Explore, the home page is a
 picker of the three towns, and the publish workflow runs no news jobs.
 

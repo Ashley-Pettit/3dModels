@@ -2,6 +2,7 @@ name: Publish to GitHub Pages
 
 # The same towns at https://ashley-pettit.github.io/3dModels/, the old address, for as long as this repository is public. Once it's private GitHub Pages
 # isn't free, so this skips itself, and old links are sent on to https://prime3d.au/ instead (Ash, 29 December 2026: "Prepare, then go private").
+# Inverloch's are sent on already.
 on:
   push:
     branches: [main]
@@ -36,6 +37,11 @@ jobs:
         env:
           # (see .github/actions/to-prime/action.yml)
           HEY_MOOROOKA_ENDPOINT: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
+
+      # Inverloch Prime has moved to https://inverloch.prime3d.au/: here, its pages send people there (Ash, 29 December 2026: "fix the old url for
+      # inverloch prime with a redirect"). Only in this copy: what goes to prime3d.au is built by publish.yml
+      - name: Send Inverloch's old links on
+        run: python3 tools/forward/make.py --here _site inverloch
 
       - uses: actions/configure-pages@v5
         with:

@@ -9,6 +9,14 @@ pages have, so it only starts answering for /3dModels/ once these are gone.
 
 Each page people can have a link to gets a tiny page of its own with the same title, words and picture, so an old link still looks right in a message. For
 everything else there's 404.html, which sends on any address at all. Nothing's kept: what follows the address (?at=, #...) goes with it.
+
+One town can go sooner, while this repository's own pages are still up. Inverloch has (Ash, 29 December 2026: "fix the old url for inverloch prime with a redirect"):
+
+    python3 tools/forward/make.py --here _site inverloch
+
+puts the same tiny pages over that town's in the copy that goes to github.io, and only there (.github/workflows/pages.yml). Each goes to the address the page
+gives as its own, so the town itself is https://inverloch.prime3d.au/. Its other files stay, for a page that's still open there. Never run it on what goes to
+prime3d.au: the town would send people round to itself.
 """
 import html, re, sys
 from pathlib import Path
@@ -26,8 +34,8 @@ def home(path, head=""):
     return (said and (said[1] or said[2])) or OWN.get(path.split("/")[0], SITE)
 
 
-def page(path, head):
-    to = f"{home(path, head)}/{path}"
+def page(path, head, to=None):
+    to = to or f"{home(path, head)}/{path}"
     keep = "\n".join(dict.fromkeys(HEAD.findall(head)))
     return (f'<!doctype html>\n<html lang="en-AU">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n{keep}\n'
             f'<script>location.replace("{to}" + location.search + location.hash);</script>\n<meta http-equiv="refresh" content="2;url={html.escape(to, quote=True)}">\n{STYLE}\n</head>\n'
@@ -69,6 +77,21 @@ def make(site, out):
     return made
 
 
+def here(site, town):
+    """One town's pages, sent on from where they are. (The beta's say prime3d.au, so they aren't touched.)"""
+    site, own, made = Path(site), re.escape(OWN[town]), []
+    for f in sorted(site.rglob("index.html")):
+        head = f.read_text(encoding="utf-8").split("</head>", 1)[0]
+        said = re.search(rf'<link rel="canonical" href="({own}/[^"]*)"', head) or re.search(rf'property="og:url" content="({own}/[^"]*)"', head)
+        if not said: continue
+        path = f.parent.relative_to(site).as_posix() + "/"
+        f.write_text(page(path, head, html.unescape(said[1])), encoding="utf-8"); made.append(path)
+    if f"{town}/explore/" not in made: sys.exit(f"{town}'s own page wasn't there to send on")  # (the one people have)
+    return len(made)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--here" and sys.argv[3] in OWN:
+        print(f"{here(sys.argv[2], sys.argv[3])} of {sys.argv[3]}'s pages go to {OWN[sys.argv[3]]}/"); sys.exit()
     if len(sys.argv) != 3: sys.exit(__doc__)
     print(f"{make(sys.argv[1], sys.argv[2])} pages, and 404.html for the rest")
