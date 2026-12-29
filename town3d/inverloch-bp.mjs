@@ -152,7 +152,7 @@ export function build(K, T, m) {
   // (and round each end of the one to Williams Street, down to the ground: it stood open there, a wedge 27 cm high with the grass seen under it. FANS: its top corner, then round by the back of the kerb, under the grass or the footpath, to its
   // bottom one. They start 4 cm in under its end, a centimetre lower. Drawn as a terrace is, in the same colour: the kit's concrete ground counts as street, and the kerb would go round the outside of it)
   for (const [a, ...R] of FANS) for (let i = 0; i + 1 < R.length; i++) { const [[x0, z0, u], [x1, z1, v], [x2, z2, w]] = [a, R[i], R[i + 1]], n = (x1 - x0) * (z2 - z0) - (x2 - x0) * (z1 - z0);
-    K.pave([[x0, z0], [x1, z1], [x2, z2]], (x, z) => ground(x, z) + .035 + u + ((x - x0) * ((v - u) * (z2 - z0) - (w - u) * (z1 - z0)) + (z - z0) * ((x1 - x0) * (w - u) - (x2 - x0) * (v - u))) / n, 0xc0c0b6); }
+    K.pave([[x0, z0], [x1, z1], [x2, z2]], (x, z) => ground(x, z) + .035 + u + ((x - x0) * ((v - u) * (z2 - z0) - (w - u) * (z1 - z0)) + (z - z0) * ((x1 - x0) * (w - u) - (x2 - x0) * (v - u))) / n, 0xc0c0b5); }
   // (the town's kerb goes flat across a way in by itself, and that's what's along Williams Street: its back is over the top of the slope. It had left a gap where the old lane met Bayview Avenue)
   K.mark([[-57.7, -611.33], [-52.3, -611.38]], .16, 0xccc9bc, .31); K.mark([[-57.7, -611.6], [-52.3, -611.65]], .36, 0xa2a28e, .29);
   // joints, covers and the grate; the yellow bays along the south side and by the shop, and what's painted in them
