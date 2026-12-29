@@ -4,6 +4,7 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 
 
 class Head(HTMLParser):
@@ -33,10 +34,15 @@ def check(site, revision):
         top = (route / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         if top.count('id="anFresh"') != 1 or not str(head.meta.get("an-at", "")).isdigit() or top.index('id="anFresh"') > 4000:
             raise SystemExit(f"Missing the stale page check at the top of {route}")
+        # (it asks for its own version.json, from here or from "/" at the town's own address, where the page is the same one. The front page's never matches it: "the map just updated", when it hadn't)
+        own = head.meta.get("an-version") or ""
+        for at in (f"https://x/{town}/explore/", "https://x/"):
+            if urljoin(at, own) != f"https://x/{town}/explore/version.json":
+                raise SystemExit(f"{route} asks {own} for its version, which isn't its own at {at}")
         # (each ask for version.json says &g=1, or sw.js takes the page for an old copy and loads it twice)
         for asked in (route, site / "beta" / town):
             page = (asked / "index.html").read_text(encoding="utf-8")
-            if len(re.findall(r'new URL\("version\.json"', page)) != page.count('&g=1"') + page.count("&g=1`"):
+            if len(re.findall(r'"version\.json", (?:L|location)\.href', page)) != page.count('&g=1"') + page.count("&g=1`"):
                 raise SystemExit(f"A version.json request without &g=1 in {asked} (sw.js, rescue)")
         print(f"{town}/explore verified at {revision[:7]}")
 
@@ -54,6 +60,26 @@ def check(site, revision):
             for asset, kind in ((script, "script"), (town_map, "fetch")):
                 if f'["{asset}", "{kind}"]' not in header or not (site / "town3d" / asset.split("?")[0]).is_file():
                     raise SystemExit(f"Missing {kind} preload or file for {asset} in {channel_route}")
+
+
+def check_app_ids(site):
+    """Each town, and anything else that can be an app, is an app of its own at prime3d.au: with one id between them, opening a second one turned the first into it (30 December 2026)."""
+    ids = {}
+    for f in sorted(site.rglob("manifest.webmanifest")):
+        where = f.relative_to(site).parent.as_posix()
+        if where != ".":  # (the front page's isn't linked from Rod's town picker, which is what's there)
+            ids.setdefault(urljoin("https://x/", json.loads(f.read_text(encoding="utf-8"))["id"]), []).append(where.removesuffix("/explore"))
+    for app_id, there in ids.items():
+        if app_id == "https://x/" or len({{"moorooka-ai": "hey-moorooka"}.get(w, w) for w in there}) != 1:
+            raise SystemExit(f"{' and '.join(there)} would be the one app, {app_id}")
+    # (at its own address a town keeps the id it's always had there, or everyone who has it as an app would be offered it again)
+    for town in ("inverloch", "moorooka"):
+        for page in (site / town, site / town / "explore"):
+            head = (page / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
+            way = page.relative_to(site).as_posix()
+            if json.loads((page / "own.webmanifest").read_text(encoding="utf-8"))["id"] != "./" or f'<link rel="manifest" href="{way}/manifest.webmanifest"><script>if (location.hostname === "{town}.prime3d.au") document.currentScript.previousElementSibling.href = "{way}/own.webmanifest";</script>' not in head:
+                raise SystemExit(f"{way} at its own address isn't the app it was")
+    print(f"{len(ids)} apps, each with an id of its own")
 
 
 def check_moorooka_prime(site):
@@ -153,3 +179,4 @@ if __name__ == "__main__":
     check_inverloch_prime(site)
     check_version_numbers(site)
     check_first_paint(site)
+    check_app_ids(site)

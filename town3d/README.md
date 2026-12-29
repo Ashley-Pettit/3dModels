@@ -5764,6 +5764,8 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
     high. The awning, bay and path to Reilly Street are level with the park, then fall to the street (`AWNING`, `SIDE`, `WAY`, `wayOut`), and you can walk it. The block wall has its ledge, blue kerb and square-post mesh fence (`BLOCK`, `TOPS`), and a timber edge holds the
     garden up west of the slab, with grass below it (`SLEEPERS`). `inverloch-skate-corner.mjs`, one of the places in `inverloch-rods-list.mjs`, draws the rest: the toilets' wall with its doors, gates and signs, the seat, the steel fence and the bushes
     behind it, the rules, the mesh behind the letters, the tussocks, brick edge, bin and concrete out to the footpath.
+  - *The invisible wall* (Ash, 30 December 2026, from the path behind the park, facing the paintings: "Invisible wall"). The 9 cm kerb between the garden and the raised slab, and the timber sleepers west of it, were in `SOLID` as walls. Neither's in it now, so you walk
+    and drive in from the path and back out: about 10 cm down at the slab, half a metre at the sleepers. `SOLID` is only for what looks as if it would stop you.
   - *The big letters* stand on the street side of the fence, 1.5 cm in front of its posts, so a post only shows between two of them (Ash, 25 December 2026: "Fix fence blocking skate park sign": they had been 22 cm further in, behind the posts). They're drawn by `app.html` for the weather view as well. In the town they stand on the park's own wall (`T.skateBase`), and what the weather view has round them (its wall, bed, bin and fence) is marked `weatherOnly` and left out.
   - *The kindergarten* next door was part of the hall's two-storey outline. It's a one-storey wing of its own in `INV_TOWN` now, as the photos show it.
   - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: the shape of the bushes, and the garden's edge to about 30 cm. (How the playground's fence goes on past these photos was a guess too, and so were a low wall and a shed behind the bay. Photos from inside the playground, 26 December 2026, showed otherwise: `inverloch-hub.mjs` has it now.) The rules are in fewer words of our own,
@@ -6047,7 +6049,7 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
   older model doesn't ask for any of it.
 - **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
-  others are by eye), the stairs at Eagles Nest and Shack Bay, a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
+  others are by eye), the stairs at Eagles Nest and Shack Bay (since moved: `inverloch-beach-stairs.mjs`), a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
 - **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
@@ -6148,7 +6150,11 @@ Ash: "make more lines about loading, almost there etc", then the same day "the l
 - **"Nearly there" waits its turn.** It used to replace the line you were reading part way through, with no fade: the jump. Now that line has its time out and fades, and the new ones start after it. On a
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
-- The fades are the browser's own (`q.animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
+- The fades are the browser's own (`animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
+- **One at a time, whatever happens** (Ash, 30 December 2026: "There is an issue with the loading messages appearing over the top of each other"). Every line had an animation of its own, all in the same spot, and only their timing kept them
+  apart. When the town started itself again while it loaded (the phone or the computer took back the graphics), "Nearly there" was asked for a second time, the line that was up was worked out wrong, and two were up at once for 5 seconds. Now they're a strip
+  behind a window one line high, and one animation fades it and moves it along (`EX_ROW`), so there's never a second to be up. Asked for the lines that are up already, it leaves them be. It also ended a gap of up to a few seconds with nothing up, when the page was busy
+  just as "Nearly there" was due. `tools/test-loading-messages.mjs`.
 
 ### When the loading screen lifts (23 December 2026)
 
@@ -7392,9 +7398,9 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 
 - **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's beside the car park's one lane, by the
   sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot. (Since 27 December 2026 that's one of the lane's parking bays: `inverloch-pensioners.mjs`.)
-- **The van** is the one you drive (`townVanParts`), with its yellow lights always on. This one's only parked: the one at 11 Norman Road is still the one to drive. It's solid.
+- **The van** is the one you drive (`townVanParts`), with its yellow lights always on. It's the only one since 30 December 2026: there was another in the driveway of 11 Norman Road (Ash: "Remove wildlife van from 11 normal rd. Keep the other wildlife van").
 - **The logo belongs to Bunurong Wildlife Care** and isn't covered by this repository's licence. `bunurong-wildlife-care.webp` is the one on their website, packed without losing anything. Don't use it for
-  anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so the van at 11 Norman Road has it too, and so does one another player's driving.
+  anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so one another person's driving has it too.
 - **Linda** is 17 pieces, about 15,000 triangles, with one 1024 by 320 picture for her vest, her face and the logo (`paintArt`). No photo of anyone was used. A name tag shows within 60 m, as the other locals' do.
 - **What she does** is worked out from the clock (`routine`), so everyone sees her in the same spot: 9 s at the van, where she puts the crate down and waves, a walk to the beach, 12.6 s with the net,
   and a walk back, 80 s round. She looks at you if you're within 6 m and in front of her. To change it, change the `stage` lines: her steps are worked out again from them.
@@ -7408,7 +7414,7 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
-- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, after the one in Norman Road, and `install` is given no van, so
+- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, and `install` is given no van, so
   there's only the one there. `beacon` keeps its yellow lights flashing while it's parked where she left it; they're on as you get in, and off when you get out anywhere else. Move `VAN` and you have to move the ride too (a test says so).
 
 ## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
@@ -7755,6 +7761,8 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
     those with no grass free (149) or whose bins would be half on a step (36, `STEEP`). The file's fetched only on the two days the bins are out (37 KB, 26 zipped). A row is one shape copied, in squares of 160 m, one thing to draw for each square within 90 to 220 m by the graphics setting, and with shadows only within 45 m. All made behind the loading screen.
     A tap on one brings up the same card (`T.bins.more`). They don't stop you, as the others don't. **If a stick drops:** there's no listener, timer or fetch while you play. Take out the `T.binsFar.installStreets` line in `app.html`.
   - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
+- **11 Norman Road's** are `NORMAN` in `inverloch-bin-streets.mjs`, put in by hand on the grass beside its driveway, as the app lays that lot itself and the tool can't see it. Until 30 December 2026 (Ash: "Fix bins at 11 normal rd") the house drew two of its own: red
+  and yellow every day of the year, lids always shut, standing on the driveway.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
 ## Inverloch: animals to be, and animals about (26 December 2026)
@@ -11078,6 +11086,25 @@ a strip of grass. All the way down they were loose boards at whatever slope the 
 
 **Guesses.** How high each step is, where the long boards are, how far the legs reach (the hill's drawn half as high again as it is) and the low bush beside the top. The timber's one colour because the aerial has it so.
 
+### Shack Bay: the stairs to the beach (30 December 2026)
+
+The next beach west had what Eagles Nest had: loose boards at whatever slope the ground was, nothing to stand on, no rails, and 25 m of it out over the sand. It was one of the potential issues on Ash's list ("Fix the list known issues"). `inverloch-shack-bay.mjs` gives `inverloch-beach-stairs.mjs` its own line (`build` takes `line` and
+`flat`), and the last of the old boards are out of `inverloch-coast.mjs`.
+
+- **Where they go** is off the state's aerial: 58 m from the end of the lane, down the spur, a sharp bend and out onto the sand. Gravel runs from the lane to the first step.
+- **Guesses:** the last 4 m (the aerial has the boards going under the sand), how high each step is, and the grey of the timber.
+- `tools/test-inverloch-shack-bay.mjs` walks them, on `WEST`'s ground.
+
+## Inverloch: the toilets on Surf Parade, and Meeting Place of Wise Men (30 December 2026)
+
+Two more from the same list: Go to took you to toilets that weren't drawn, and to a meeting place that was only bushes.
+
+- **The toilets** (`inverloch-bar-toilets.mjs`) are the small block by the bar beach car park: grey corrugated walls with a red-brown band of battens under the roof, one roof slope over a porch, two doors and a basin. The size and which way it faces are off the state's aerial, the rest off Street View (October 2025). The town's walking path ran
+  through where it stands, so that stretch is taken up and laid again round the front of it, as the real one goes.
+- **The seat** is in `inverloch-jetty-toilets.mjs` (`WISE`), with the bushes behind it: grey planks on two square posts, on bare ground beside the path, looking at the boat ramp's car park. Off Street View, December 2014, so it may have changed since. The tree and the two bushes that stood in it are moved.
+- **Guesses:** what's behind the doors (they're shut), the slab's colour, and the seat to within about half a metre.
+- Go to stands you in front of each one now. `tools/test-inverloch-bar-toilets.mjs`
+
 ## The helicopter's blades, off and on (29 December 2026)
 
 Ash: "in the helicopter I want a way to be able to turn the blades off", then "Blades On/Off update to be Engine Start/Stop". Every helicopter in all three towns has an **Engine stop** button (**Engine start** once it's off), and R does it on a computer. In the code it's still `bladeBtn` and `bladesOff`.
@@ -11185,3 +11212,49 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
 - `node --test tools/test-inverloch-high-on-phones.mjs`
+
+## Inverloch: the crash in Escape Artist, and what three.js did every frame (30 December 2026)
+
+Ash, with the crash file (`.dmp`) from Chrome on his PC: "Investigate this crash whilst playing escape artist", then "I care about making the game stable".
+
+- **Where it went.** Chrome's page process, on the main thread, in the middle of a frame: `render`, `renderObject`, `setProgram`, `getProgram`, then `getParameters`, the part of three.js that lists the 130 or so things a shader depends on. Read with Chrome's own symbols for that build (159.0.8154.113). It wasn't the
+  graphics driver or memory.
+- **Why, likely, not proven.** In V8's own code one register had the address next to the right one, and nothing in that code can put it there. His PC has an i7-14700F, one of the Intel chips with a known fault, on a BIOS from February 2025. So a game can't be sure of stopping it. What it can do is not spend its time there.
+- **What was ours.** `getParameters` is meant to run as something's first drawn. In Inverloch it ran on every frame, for good, and more so in a game of Escape Artist, which is all see-through lights, boxes and walls:
+
+  | Times a frame | Before | After |
+  |---|---|---|
+  | Low, on foot | 18 to 24 | 0 |
+  | Low, Escape Artist | 35 to 43 | 0, or once as something's first seen |
+  | High, on foot | 30 | 0 |
+  | High, Escape Artist | 44 to 46 | under 1 |
+
+- **Three things asked for it,** all put right in the model by `tools/town/steady_materials.py` (run it again after a rebuild): a see-through piece with both sides showing is drawn twice, and three.js changes its material over and back for that; one paint was shared by cars drawn by themselves, as one of many, and as one of
+  many with colours; and so was three.js's one shadow material.
+- **Looks the same.** The old way and the new were drawn in the same frozen frame and compared dot by dot, up close: the lights, boxes and panes, cars and shadows. No more than a dot or so was different. The one that is, a car's window from inside its own glass, was already drawn once before this.
+- **When you add something:** a see-through piece through `m.addParts` is looked after. In the model's own code, give it `forceSinglePass: true` if both sides show, and never share a material between a plain mesh and an instanced one, or between instanced ones with and without colours.
+- **To count it:** put a counter at the top of `getParameters` in the built model, stand still for ten seconds and divide by the frames. It should be 0.
+- **Not tried on a real PC or an iPhone,** only in Chrome without a graphics card. Moorooka's panes were done with its blocks; its cars and shadows, and Logan, haven't been counted.
+- `node --test tools/test-inverloch-steady-materials.mjs`
+
+## Each town its own app, its own version, and Go to without the finder (30 December 2026)
+
+Ash: "Fix the list known issues". These are the panels, phones and addresses out of it.
+
+- **Each town is an app of its own at prime3d.au.** What says which app a page is is `id` in its `manifest.webmanifest`. It was `./`, and that goes by the top of the site, not the page's folder, so all three towns were `https://prime3d.au/`: open a second one and the app you'd installed turned into it. Each has `/<town>/explore/` now (its plain page as
+  well: the same town). Logan's LiDAR and Hey Moorooka were in it too, and have theirs.
+- **At their own addresses Inverloch and Moorooka keep the id they had** (`own.webmanifest`, which `own_app` in `build.py` asks for there): they're the only app at that address, and a new id would have offered it again to everyone who has it. **Don't change either id again:** a changed one is a different app.
+- **Somebody who put a town on their computer from prime3d.au before today** still has it, and it still opens. The page may offer Make it an app again, as that's the new one.
+- **"The map just updated", when it hadn't.** inverloch.prime3d.au's front page is `/inverloch/explore/` shown at `/`, so `version.json` beside it was the town picker's, and never matched. Each page says where its own is now (the `an-version` meta, `stamped`), and `STALE_GUARD` and `checkBuild` ask for that. It's `../../inverloch/explore/version.json`: `../` stops at the top of a site,
+  so it's right from both addresses, and in the iPhone app, which had the same fault.
+- **Go to finds what's in the model as you type.** It waited for the address finder online for everything. Addresses join underneath when they come, or go first for a house number if they're there within a second. After 10 s it stops waiting. Enter on a house number waits for the address.
+- **A message keeps clear of an open panel:** at the bottom with Settings or Join a friend open on a phone, and beside Settings where there's room.
+- **www.inverloch.prime3d.au opens the town picker on purpose** (Ash, 30 December 2026: "this is intended functionality"). Rod's server sends it there, and www.moorooka.prime3d.au too. Don't fix it.
+- `python3 tools/check-explore-pages.py` checks the ids and where each page's `version.json` is; `node --test tools/test-inverloch-panels-on-a-phone.mjs` the rest.
+
+## Inverloch: 41 more cars off the corners (30 December 2026)
+
+Ash, with a picture of a red ute across the end of Alma Street at Scarborough Street: "Remove - incorrect car placement". The 127 taken out on 15 December were meant to leave none within 20 m of a corner. This one was left, so every parked car was checked again: 1,347 were still in, and 41 of them were on a street within 20 m of one. They're in `INV_CAR_TIDY`.
+
+- **What counts as a corner:** a street's end where three or more arms of the streets in `town.json` (kinds 0 to 3, so no drives or service lanes) leave at least 35 degrees apart. A road that only changes its name isn't one.
+- **To look again:** `tools/town/corner_cars.py` says how to read the parked cars out of the open town, and lists any that are too near.

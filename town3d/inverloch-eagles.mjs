@@ -13,7 +13,7 @@
 import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
 import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
 import { WALK, DECK } from "./inverloch-lookout.mjs?v=3";
-import { LINE as STAIR, build as beachStairs } from "./inverloch-beach-stairs.mjs?v=1";
+import { LINE as STAIR, build as beachStairs } from "./inverloch-beach-stairs.mjs?v=2";
 
 // ==== the car park: its edge, from the road round by the lane in, the dead end and the loop. The scrub in the middle of the loop, and the grass beside the lane
 export const ASPHALT = [[-5340.6, 3547.6], [-5336.3, 3551], [-5334.8, 3552.3], [-5330, 3557.1], [-5326.1, 3561], [-5322.9, 3565.2], [-5320, 3567.8], [-5315, 3573.2], [-5311.1, 3578.2], [-5307.2, 3583], [-5302.9, 3589.3], [-5299.2, 3594.1], [-5295.5, 3598.2],

@@ -265,9 +265,11 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load-go { margin-top: 4px; padding: 11px 26px; border: 0; border-radius: 999px; background: #ffd36b; color: #12324d; font: 700 1rem var(--ui); cursor: pointer; }  /* (Try again, when the town still isn't there) */
 .ex-load-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .ex-load.pic .ex-load-go { position: absolute; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); text-shadow: none; }
-/* the lines under the name, one on top of the other: exLines fades them in turn. In the device's own letters, as the name is: the site's come from the internet part way
-   through the loading, and the words jumped as they changed over (Ash, 24 December 2026: "the loading messages feel jittery and change too fast") */
-.ex-load small.lines { display: grid; justify-items: center; opacity: 1; font-family: system-ui, -apple-system, sans-serif; } .ex-load small.lines > span { grid-area: 1 / 1; opacity: 0; }
+/* the lines under the name: a strip of them, one under the other, behind a window one line high. exLines moves the strip along by a line while it's faded out, so two can never be over each other. In
+   the device's own letters, as the name is: the site's come from the internet part way through the loading, and the words jumped as they changed over (Ash, 24 December 2026: "the loading messages
+   feel jittery and change too fast"). The 12 px round each line is for its shadow, and the window's margins take it back off, so the line sits where it always has */
+.ex-load small.lines { height: 44px; margin: -12px; padding: 0 12px; overflow: hidden; opacity: 1; font-family: system-ui, -apple-system, sans-serif; font-size: min(0.9rem, 4.2vw); }  /* (4.2vw: a shade smaller on the narrowest phones, so the longest fits on its one line) */
+.ex-load small.lines > span { display: block; opacity: 0; } .ex-load small.lines > span > span { display: block; height: 44px; line-height: 20px; padding: 12px 0; box-sizing: border-box; white-space: nowrap; }
 .ex-load .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
 /* Food in the area (Moorooka): places to eat or drink, from OpenStreetMap */
@@ -1310,6 +1312,7 @@ body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(
   body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-hires { top: calc(150px + env(safe-area-inset-top)); }
 }
 /* and on a narrower computer window Explore and Free view move left, so the longer row (Arlo's, or the Qantassaurus's) doesn't sit on them */
+@media (min-width: 1000px) { body.bstown:has(.bs-slides > [id="bsLidBtn"]:not([hidden])) .bs-town-mode { left: min(50%, calc(100% - 522px)); } }  /* (Moorooka's row, with LiDAR in it. Sky view was over the names button) */
 @media (min-width: 1000px) { body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-town-mode { left: min(50%, calc(100% - 575px)); } }
 .bs-upchip[hidden], body.bsheld .bs-upchip { display: none; }
 #bsMeBtn.bsteal { animation: bsTealFlash 0.6s ease-in-out 4; }  /* getting into a car: Settings flashes teal four times */
@@ -3126,6 +3129,10 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 /* Explore fills the bottom of the screen with its sticks, sliders and buttons: there, a message shows under the top buttons instead */
 body.bsfly .toast { top: calc(env(safe-area-inset-top, 0px) + 112px); bottom: auto !important; transform: translate(-50%, -12px); }
 body.bsfly .toast.show { transform: translate(-50%, 0); }
+/* With Settings or Join a friend open, clear of the title and the x: at the bottom where the panel's most of the screen, and in what's left of the screen beside Settings where there's room (30 December 2026: on a phone they sat on Settings' title for a few seconds) */
+@media (max-width: 699px) { body.bsfly:has(.bs-me:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; } }
+@media (max-width: 699px), (max-height: 520px) { body.bsfly:has(.bs-invite-pick:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; } }
+@media (min-width: 700px) and (max-width: 1160px) { body.bsfly:has(.bs-me:not([hidden])) .toast { left: calc(50% + 178px); max-width: min(420px, calc(100vw - 396px)); } }
 /* a P2 Qantassaurus fact: a small strip, so it covers less of the game (Ash, 20 December 2026, TOWN_QANTY_FACT_P) */
 body.bsfly .toast.p2 { max-width: min(70vw, 340px); padding: 6px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 560; }
 body.bsfly .toast.p2.show { opacity: 0.94; }
@@ -3816,16 +3823,18 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     Logan: ["This takes a few seconds", "Laying out the streets", "Placing the buildings", "Good things take time", "Planting the trees", "Shaping the ground", "Still loading, not long now"] },
     EX_NEARLY = ["Nearly there: getting the streets ready", "Almost there", "Just the last bits to go", "Any second now"],
     EX_SLOW = ["This is taking longer than usual", "Still loading. A slow connection can do this"];  // (with a Try again button, once it's been 45 s)
-  // Each line is there from the start and fades in and out by itself, all of one length and set going together: the page is too busy building the town to change the words
-  // for seconds at a time, and the browser goes on drawing these without it, as it does the ring. `after`: the line you're reading is left to have its time and fade by itself,
-  // and the new lot start then (it used to be cut off part way through). Its turn doesn't come round again before the loading screen's gone
-  const exLines = (d, list, after) => { const sm = d.querySelector("small"), n = list.length, was = [...sm.children], t0 = was[0]?.exAnim?.startTime, gone = t0 == null ? 0 : performance.now() - t0;
-    const old = after ? was[Math.floor(gone / EX_SAY) % was.length] : null, lead = old ? EX_SAY - gone % EX_SAY : 0, all = lead + n * EX_SAY, at = t => t / all;
-    sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0];
-    was.forEach(q => q !== old && q.remove());
-    list.forEach((t, k) => { const q = document.createElement("span"), a = lead + k * EX_SAY, b = a + EX_SAY; q.textContent = t; sm.append(q); try {
-      q.exAnim = q.animate([...(a ? [{ opacity: 0, offset: 0 }] : []), { opacity: 0, offset: at(a) }, { opacity: 0.92, offset: at(a + EX_FADE) }, { opacity: 0.92, offset: at(b - EX_FADE) }, { opacity: 0, offset: at(b) }, ...(k < n - 1 ? [{ opacity: 0, offset: 1 }] : [])], { duration: all, iterations: Infinity });
-    } catch { if (!k) q.style.opacity = 0.92; } }); };
+  // The lines are a strip, one under the other, behind a window one line high, and one animation does the lot: it fades the strip in and out and moves it along a line while it can't be seen. The browser
+  // goes on drawing it while the page is too busy building the town to change the words, for seconds at a time, as it does the ring. Each line had an animation of its own till 30 December 2026, all in the
+  // same spot, and nothing but their timing kept them apart: when the town started itself again as it loaded, two were up at once (Ash: "the loading messages appearing over the top of each other").
+  // `after`: the line you're reading has its time and fades, and the new lot carry on from it by the same clock (it used to be cut off part way through). Asked for a lot that's already up, it leaves it be.
+  // (the new lot three times over, about a minute, so the line it carried on from doesn't come round again)
+  const EX_ROW = 44, exLines = (d, list, after) => { const sm = d.querySelector("small"), on = after && sm.exOn; if (on && on.list === list) return;
+    const now = performance.now(), t0 = on?.anim?.startTime, gone = t0 == null ? 0 : Math.max(0, now - t0), say = on ? [on.say[Math.floor(gone / EX_SAY) % on.say.length], ...list, ...list, ...list] : list, all = say.length * EX_SAY;
+    const strip = document.createElement("span"), frames = say.flatMap((t, k) => { const a = k * EX_SAY, b = a + EX_SAY, transform = `translateY(${-k * EX_ROW}px)`;
+      return [[a + (k ? 1 : 0), 0], [a + EX_FADE, 0.92], [b - EX_FADE, 0.92], [b, 0]].map(([at, opacity]) => ({ offset: at / all, opacity, transform })); });  // (a millisecond to move along, faded right out)
+    for (const t of say) { const q = document.createElement("span"); q.textContent = t; strip.append(q); }
+    sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0]; sm.replaceChildren(strip); sm.exOn = { list, say };
+    try { const anim = sm.exOn.anim = strip.animate(frames, { duration: all, iterations: Infinity }); if (on) anim.startTime = now - gone % EX_SAY; } catch { strip.style.opacity = 0.92; } };
   const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
     const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
     if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
@@ -9140,15 +9149,7 @@ const handle = async (m, post) => {
           put(nb, new THREE.BoxGeometry(0.5, 0.06, 0.05), 0x2d2f31, m(5, F0 + 0.45, 5.08));  // the garage door's handle
           put(nb, new THREE.BoxGeometry(5.6, 0.12, 0.1), 0xd8d2c2, m(5, F0 + 2.48, 5.06));  // its head
           [[-9.3, 5.2], [1.3, 5.2]].forEach(([x, z]) => brick(0.5, 0.9, 0.5, x, F0 + H1 + 0.45 + 0.15, z));  // brick piers under the balcony posts
-          // the bins out on the kerb for collection: red lid and yellow lid
-          W.invNormanBins = [[0xc8302c, 7.4], [0xe6c228, 8.3]].map(([colour, u]) => {
-            const v = 15, bin = bag();
-            put(bin, new THREE.BoxGeometry(.6, .95, .7), 0x2f6b3a, mtx(0, .475, 0, 0));
-            put(bin, new THREE.BoxGeometry(.64, .06, .76), colour, mtx(0, .975, 0, 0));
-            const mesh = done(bin, { side: THREE.DoubleSide });
-            mesh.applyMatrix4(m(u, G0 + .025, v));
-            return { mesh, u, v };
-          });
+          // (its bins are the town's own, out on bin night with everyone else's: NORMAN in inverloch-bin-streets.mjs)
           // kangaroo paws and a grass tree among the natives
           for (let i = 0; i < 6; i++) { const x = -8.5 + i * 0.5, z = 9.4; put(nt, new THREE.CylinderGeometry(0.02, 0.02, 1.1, 4), 0x5e7a3c, m(x, G0 + 0.75, z)); put(ntl, new THREE.ConeGeometry(0.08, 0.3, 5), i % 2 ? 0xd2452c : 0xe8a52a, m(x, G0 + 1.4, z, 0, 1, 1, 1, Math.PI)); }
           put(nt, new THREE.CylinderGeometry(0.22, 0.26, 1.1, 8), 0x2a2420, m(-6.2, G0 + 0.65, 7.2)); for (let i = 0; i < 14; i++) put(ntl, new THREE.ConeGeometry(0.03, 1.1, 3), 0x8a9a52, m(-6.2 + Math.sin(i) * 0.15, G0 + 1.6, 7.2 + Math.cos(i) * 0.15, i * 0.45, 1, 1, 1, 0.6));
@@ -9158,34 +9159,6 @@ const handle = async (m, post) => {
           // the driveway: exposed aggregate up to the garage, stamped red concrete out to the street
           skin.floor("aggregate", 5.2, G0+.09, 8.1, 6.6, 6.2);
           skin.floor("paving", 5.2, G0+.095, 13.3, 7.4, 4.3);
-          // the white wildlife-rescue van (a long-wheelbase HiAce), nose to the garage and its back to the street as in the photo
-          { const van = bag(), vanRoot = W.invNormanVan = new THREE.Group(); TG.add(vanRoot);
-            const vm = (lx, ly, lz, ry = 0) => m(6.4 + lx, ly, 8.6 + lz, ry);
-            const prof = new THREE.Shape([[2.45, 0.32], [2.5, 0.75], [2.38, 1.08], [2.05, 1.2], [1.55, 2.0], [1.3, 2.08], [-2.45, 2.08], [-2.5, 1.9], [-2.5, 0.32]].map(([x, y]) => new THREE.Vector2(x, y)));
-            const vg = new THREE.ExtrudeGeometry(prof, { depth: 1.88, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }); vg.translate(0, 0, -0.94); vg.rotateY(Math.PI / 2);  // nose to -z
-            put(van, vg, 0xf4f4f1, vm(0, G0, 0));
-            const dk = 0x232a31, gr = 0x3c4045;
-            // windscreen, front side windows, the long side windows, the back windows
-            { const an = Math.atan2(0.5, 0.8); put(van, new THREE.BoxGeometry(1.8, 0.92, 0.05), dk, vm(0, G0 + 1.62, -1.83).multiply(new THREE.Matrix4().makeRotationX(-an))); }
-            [-1, 1].forEach(sd => { put(van, new THREE.BoxGeometry(0.05, 0.62, 0.8), dk, vm(sd * 0.99, G0 + 1.68, -1.05)); put(van, new THREE.BoxGeometry(0.05, 0.55, 2.6), dk, vm(sd * 0.99, G0 + 1.7, 0.85));
-              put(van, new THREE.BoxGeometry(0.03, 1.35, 0.02), 0xcfcfcb, vm(sd * 1.0, G0 + 1.25, -0.6)); put(van, new THREE.BoxGeometry(0.03, 0.02, 1.0), 0xcfcfcb, vm(sd * 1.0, G0 + 0.85, -0.05));  // sliding door seams, handle line
-              put(van, new THREE.BoxGeometry(0.18, 0.24, 0.1), 0x1f2124, vm(sd * 1.08, G0 + 1.55, -1.45)); put(van, new THREE.BoxGeometry(0.06, 0.06, 0.18), 0x1f2124, vm(sd * 1.02, G0 + 1.5, -1.5));  // mirrors
-              put(van, new THREE.BoxGeometry(0.06, 0.12, 4.3), gr, vm(sd * 0.98, G0 + 0.42, 0)); });  // rubbing strips
-            [-0.48, 0.48].forEach(a => put(van, new THREE.BoxGeometry(0.78, 0.6, 0.05), dk, vm(a, G0 + 1.68, 2.53)));
-            put(van, new THREE.BoxGeometry(0.02, 1.55, 0.05), 0xcfcfcb, vm(0, G0 + 1.15, 2.54));  // the barn doors' join
-            put(van, new THREE.BoxGeometry(1.95, 0.24, 0.22), gr, vm(0, G0 + 0.42, 2.55)); put(van, new THREE.BoxGeometry(1.95, 0.24, 0.22), gr, vm(0, G0 + 0.45, -2.55));  // bumpers
-            [-0.82, 0.82].forEach(a => { put(nl, new THREE.BoxGeometry(0.2, 0.5, 0.06), 0xb81d22, vm(a, G0 + 1.05, 2.55)); put(nl, new THREE.BoxGeometry(0.38, 0.16, 0.06), 0xf2efe6, vm(a, G0 + 0.92, -2.54)); });  // tail lights, headlights
-            put(van, new THREE.BoxGeometry(1.1, 0.26, 0.05), 0x2b2e31, vm(0, G0 + 0.8, -2.53)); put(van, new THREE.BoxGeometry(0.5, 0.14, 0.03), 0xf2f2ee, vm(0, G0 + 0.75, 2.67));  // grille, number plate
-            [[-0.92, 1.55], [0.92, 1.55], [-0.92, -1.6], [0.92, -1.6]].forEach(([a, b]) => { put(van, new THREE.CylinderGeometry(0.37, 0.37, 0.24, 14).rotateZ(Math.PI / 2), 0x17181a, vm(a, G0 + 0.37, b));
-              put(van, new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10).rotateZ(Math.PI / 2), 0xa9adb1, vm(a, G0 + 0.37, b)); put(van, new THREE.CylinderGeometry(0.45, 0.45, 0.2, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI / 2), 0x2b2e31, vm(a * 1.02, G0 + 0.4, b)); });
-            [-0.7, 0.7].forEach(a => put(van, new THREE.BoxGeometry(0.06, 0.06, 3.8), 0x55595c, vm(a, G0 + 2.18, 0.2))); [-1.3, 0, 1.3].forEach(b => put(van, new THREE.BoxGeometry(1.5, 0.05, 0.06), 0x55595c, vm(0, G0 + 2.2, b)));  // roof racks
-            // "WILDLIFE" in green and yellow: on the back window (as in the photo) and down both sides
-            const wl = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d", window.anOnce); g.fillStyle = "#cfe63a"; g.fillRect(0, 0, 512, 96);
-              g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 512, 10); g.fillRect(0, 86, 512, 10); g.font = "900 64px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("WILDLIFE", 256, 50);
-              const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); })();
-            const decal = (w, h, x, y, z, ry) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wl); d.applyMatrix4(vm(x, y, z, ry)); vanRoot.add(d); };
-            decal(0.62, 0.13, 0.48, G0 + 1.48, 2.57, 0); decal(2.4, 0.42, 1.0, G0 + 1.1, 0.4, Math.PI / 2); decal(2.4, 0.42, -1.0, G0 + 1.1, 0.4, -Math.PI / 2);
-            vanRoot.add(done(van, { side: THREE.DoubleSide })); }
           // the garden: lawn at the street, a deep bed of natives (grey-green, white-flowering), pink daisies, a gum or two
           put(ng, new THREE.BoxGeometry(10.5, 0.04, 5), 0x6a9a4e, m(-4, G0 + 0.04, 12.8));
           put(nb, new THREE.BoxGeometry(10.5, 0.2, 5.4), 0x5a4030, m(-4, G0 + 0.1, 7.9));
@@ -13594,7 +13567,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=74", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21276,7 +21249,7 @@ const handle = async (m, post) => {
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
     const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=7", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 10 m (Ash, 25 December 2026; it was 2 m until the next day, 4 m until 29 December, then 6 and 8 that day), or in Sky view (A.skyTap)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=13", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21297,7 +21270,7 @@ const handle = async (m, post) => {
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
-    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
     const wading = inv ? import(new URL("inverloch-estuary.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
@@ -21307,7 +21280,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=20" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=21" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21319,7 +21292,7 @@ const handle = async (m, post) => {
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
-    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
+    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
@@ -21334,7 +21307,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=16", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=141", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=142", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21352,7 +21325,7 @@ const handle = async (m, post) => {
     // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
     const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
     const binning = inv ? import(new URL("inverloch-bins.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async q => { T.binsFar = null;  // (and the rest of the streets', on the two days they're out: Ash, 29 December 2026)
-        if ([0, 1, 2].some(q.out(new Date(), binShow))) try { T.binsFar = await import(new URL("inverloch-bin-streets.mjs?v=2", new URL(cfg.assets, document.baseURI))); } catch (error) { console.warn("Inverloch: the other streets' bins could not be loaded", error); } return q; }).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+        if ([0, 1, 2].some(q.out(new Date(), binShow))) try { T.binsFar = await import(new URL("inverloch-bin-streets.mjs?v=3", new URL(cfg.assets, document.baseURI))); } catch (error) { console.warn("Inverloch: the other streets' bins could not be loaded", error); } return q; }).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
@@ -28067,7 +28040,7 @@ const handle = async (m, post) => {
     ["Behind the Warrawee, off Rod's photos", "In off Bolding Place: the green shed with two roller doors (it was a house), the club's pale brick back rooms, two green tanks with posts round them, the hatched bay and the ramp to the side door", -271.22, -448.41, 2.754, 0.02],
     ["Mini golf and the kebab van", "20 A'Beckett: the orange Mini Golf sign over its yellow gate, the wire and the overgrown course behind it. Invy Kebab's van is end on to the street now, with the tent and the container beside it", -267.17, -371.20, -0.240, 0.05],
     ["Coffee at Bev's, down the back", "The green cabin with its counter and deck, timber tables on the gravel, the cream fence, the blue container behind, and further back a rusty trailer", -247.57, -424.48, 1.158, 0.02],
-    ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and it's the same as the one at 11 Norman Road. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
+    ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and drive it. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
     ["The RSL's flag and front walls", "From the street: the flag on its pole over the lawn, planters of marigolds, and dark panels between cream posts", -340.88, -466.96, 3.115, 0.06],
@@ -28110,7 +28083,7 @@ const handle = async (m, post) => {
     ["Who painted The Local's wave", "Walk right up to the black and white wall and tap it: Rohan Manhal. Serious Surf Stuff's lane, the Community House, the skate park and the bird seat at the environment centre do it too", -30.8, -344.1, 3.044, 0.1],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
     ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
-    ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate, and on the van at 11 Norman Road too. Its link to send: /pensioners-point", -344.2, 107.2, -2.455, -.05],
+    ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate. Its link to send: /pensioners-point", -344.2, 107.2, -2.455, -.05],
     ["Andy the mechanic, by the Post Office", "Out the front of L.A. Auto Service, 66 Dixon Street. Walk up to him, or pull up beside him in a car, and pick one of the five upgrades Moorooka's mechanic has: Turbo, Launch control, Bigger nitro tank, Quick refill or Sports tyres. One at a time, and you can swap whenever you like. Rescue 31 (on land) and the fire truck can pull up too", -1131.5, -599.4, 0.122, -0.03],
     ["For sale signs in the agents' colours", "Williams Street: a yellow Ray White sign beside a light blue @realty one. Red is Stockdale & Leggo, dark blue Barry Plant, black the smaller agencies and green a sale by the owner. Tap a sign and its card says who it's listed with. The pins match: press For sale, in the top row", -21, -508, -0.623, -0.03],
     ["Kids at the skate park", "One rolls the length of the park and back over the stepped box, with a hop off the end and a kick turn at each ramp. Watch for a minute", -191.5, -445.4, 1.14, -.06],
@@ -28166,7 +28139,6 @@ const handle = async (m, post) => {
     ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", 39.2, 19.9, -1.72, 0.0],
     ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
     ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
-    ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", -184.5, -350.2, -0.46, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
@@ -28461,11 +28433,10 @@ const handle = async (m, post) => {
     ["The Market day button made over", "No more striped awning or single post: a farmers' market sign on two timber posts, a cream board, a little green steel roof with bunting and festoon bulbs, on a paved pad, and the yellow button on its own painted steel lectern in front", 13.6, -213.4, -2.613, -0.2],
     ["Shopfronts past the town centre, rebuilt", "The 13 shops outside the main block now look like the town centre's: a rendered or brick face up to a capped parapet, a tiled riser, what's inside behind the glass (tables, shelves, racks, listings), a glazed door with its OPEN sign, a sloping lined verandah on steel posts, a blade sign under it, a footpath, and café tables out the front of the food shops", -79.71, -344.74, 0.81, 0.05],
     ["The Market day button's post out of the button", "The timber post came up through the middle of the yellow button. It now stands behind the console, which sits on a bracket off its front, and the sign went up a little and the striped awning a good bit more", 13.6, -213.4, -2.613, -0.2],
-    ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -1581, 408, 0.927, -0.1],
+    ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -337.64, 124.08, -1.674, -.08],
     ["Mookah", "Mookah's own website puts it at 11 A'Beckett, so it now has one of that row's two unnamed shops (which one is a best guess)", -226.82, -362.31, -2.479, 0.06],
     ["Inverloch Palace", "The grey wall between Inlet Fish & Chips and Stockdale & Leggo is 2 A'Beckett, where Inverloch Palace is listed, so it now has a shopfront with its name", -73.62, -340.22, -0.227, 0],
     ["Offices up A'Beckett", "Signs on posts out the front for Ian Symonds & Associates (23 A'Beckett) and the A'Beckett St Medical Centre (25). Their spots are estimates, about 22 m a lot on from 11 A'Beckett", -335.74, -364.57, 3.012, 0],
-    ["The wildlife van, to drive", "Bunurong Wildlife Care's van in the driveway of 11 Norman Road is yours to drive now: get in, back it out, and press Lights (1) for its flashing yellow lights, a bar on the roof and two at the back. Other people see them flash too", -1589.9, 392.3, 2.675, -0.08],
     ["A footpath along the Ramsey Boulevard shops", "From the hotel past Paradise Pizza, Inverloch Fish & Chips and MK Thai to Beach Box there was grass between the shops and the kerb. Now it is a concrete footpath with a kerb", -91.91, -292.79, 2.502, -0.15],
     ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Ray White and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
     ["The footpath by Barry Plant, smoothed", "Where the footpath in front of Barry Plant's row eases out into the street, its kerb is one straight line now, easing over 6 m (it stepped out a metre at a time)", -152.73, -336.71, -1.571, -0.1],
@@ -28583,7 +28554,6 @@ const handle = async (m, post) => {
     ["The postie's letter card fits", "Out the front of the council: the whole letter shows, with Send it under it. The × closes it", 5851.4, -13206.3, -0.829, 0.02],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", 5754.2, -13194.7, 0.292, -0.05],
     ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", 5754.2, -13194.7, 0.292, -0.05],
-    ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
@@ -28925,7 +28895,6 @@ const handle = async (m, post) => {
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", -168.7, -278.9, 0.265, -0.05],
     ["Beaudesert Road's lines", "The lines are where the aerial photo has them now, all the way from Ipswich Road to the overpass. Gone: the stray bits of give way line in the middle of the road and the fat dashes that sat crooked on the bends. New: stop lines and crossings at the lights, proper turn arrows, dashes across the gaps, give way lines at the side streets, and wide soft bars on the median where it had a zebra crossing look. You're by the lights at Durack Street", -200.2, -477.7, 2.963, -0.1],
     ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", -168.7, -278.9, 0.265, -0.05],
-    ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", -212.6, -465.1, 2.03, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
@@ -32957,6 +32926,14 @@ const handle = async (m, post) => {
     [-154.08,-186.3],  // (at the kerb where the bays beside Rainbow Park come out)
     // on the lawn by the Bunurong Environment Centre, beside Ramsey Boulevard (Ash, 19 December 2026: "Remove these 3-4 parked cars")
     [-86.75,-276.25],[-82.25,-281.75],[-77.75,-287.25],
+    // and 41 more (Ash, 30 December 2026, a red ute across the mouth of Alma Street at Scarborough Street: "Remove - incorrect car placement"): what was still on a street within 20 m of a corner, by where three or more
+    // arms of the streets in town.json meet (tools/town/corner_cars.py). One stood in the middle of the junction on Cuttriss Street
+    [879.16,-554.79],[1126.73,-588.88],[1189.25,-2325.9],[1745.87,-977.33],[49.15,-874.3],[1937.46,-772.67],[-2828.76,632.68],[-3452.49,-1385.61],
+    [-1593.48,106.84],[26.83,-799.84],[1647.49,-981.81],[-1514.83,-775.59],[-283.2,-247.15],[3936.88,-529.32],[2412.48,-766.87],[-1997.97,-28.26],
+    [1291.94,-501.9],[-628.43,-739.95],[1318.99,-460.27],[1267.76,-2315.27],[57.2,-952.15],[1300.76,-860.43],[1860.87,-890.49],[-123.6,-1057.34],
+    [-6.15,-1046.5],[1539.12,-563.24],[1691.91,-1112.29],[1517.16,-1171.26],[656.02,-528.62],[1467.09,-562.59],[974.65,-1150.1],[1358.16,-1106.98],
+    [-1.64,-1254.44],[-1658.16,496.51],[-147.77,-632.93],[-1937.06,-219.92],[-2741.18,-1685.56],[-1369.78,127.21],[107.63,-1105.47],[-271.75,-344],
+    [-432.82,-402.99],
   ];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
   // ---- the Glade's market day button (Ash, 3 December 2026: "In the glade I want a button that turns on market day. Like the balcony button"):
   // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
@@ -37915,28 +37892,21 @@ const handle = async (m, post) => {
       // Each native world owns these terrain-fitted vertices. Prepare them off screen on a swap.
       const fit = native => {
         const lawn = normanLawn(native, bounds, W.invNormanPaving);
-        for (const { mesh, u, v } of W.invNormanBins) normanGroundBin(native, lawn, mesh.geometry, u, v - zc, THREE);
         normanFoundations(native, lawn, houseParts, zc, THREE);
         return lawn;
       };
-      const L = fit(T.pair.cur), place = new THREE.Matrix4(), vanPlace = new THREE.Matrix4(), vanU = 6.4, vanV = 8.6 - zc;
+      const L = fit(T.pair.cur), place = new THREE.Matrix4();
       (T.pads ||= []).push(L);
       const align = () => {
         place.makeTranslation(x - hx, L.top - G0, z - hz).premultiply(L.lean);
-        vanPlace.copy(place);
-        const vanPlane = L.top + L.gu * vanU + L.gv * vanV;
-        vanPlace.elements[13] += L.surfaceAt(vanU, vanV, vanPlane) - vanPlane;
       };
       align();
       skip.add(W.invNormanGround);  // the full-town terrain and road supply these surfaces
       skip.add(W.invNormanPaving.mesh);
-      W.invNormanBins.forEach(({ mesh }) => skip.add(mesh));
-      W.invNormanVan.traverse(o => skip.add(o));
       const moveHouse = lot(W.invHouse, half, zBack, zFront, place, skip);
-      // (the wildlife van isn't drawn here any more: it's a ride, townVanParts, that stands where it was. Ash, 13 December 2026)
       if (m.buildingBlockers) {
         const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
-        // House, garage and rear wing use the same bearing as the lot. (The rescue van is a ride now, solid where it stands: invCivicCollision's own)
+        // House, garage and rear wing use the same bearing as the lot.
         for (const [u,v,w,l] of houseParts) {
           grid.worldBox(x + Math.cos(ry)*u + Math.sin(ry)*v, z - Math.sin(ry)*u + Math.cos(ry)*v, ry, w, l);
         }
@@ -39114,20 +39084,6 @@ const handle = async (m, post) => {
       return Math.max(fallback, y);
     };
     return { x, z, c, s, hw, hd, top, gu, gv, lean, surfaceAt };
-  }
-  function normanGroundBin(m, lawn, geometry, u, v, THREE) {
-    const { c, s, x, z, surfaceAt } = lawn;
-    const wx = x + c*u + s*v, wz = z - s*u + c*v;
-    const feet = [[-.3,-.35],[.3,-.35],[-.3,.35],[.3,.35]].map(([du,dv]) => {
-      const bed = m.groundAt(wx + c*du + s*dv, wz - s*du + c*dv);
-      return [du, dv, surfaceAt(u + du, v + dv, bed)];
-    });
-    const gu = (feet[1][2] + feet[3][2] - feet[0][2] - feet[2][2]) / 1.2;
-    const gv = (feet[2][2] + feet[3][2] - feet[0][2] - feet[1][2]) / 1.4;
-    const y = Math.max(...feet.map(([du,dv,gy]) => gy - gu*du - gv*dv)) + .004;
-    const matrix = new THREE.Matrix4().set(c,0,s,wx, gu,1,gv,y, -s,0,c,wz, 0,0,0,1);
-    const a = geometry.attributes;
-    m.addParts([{ positions: a.position.array, normals: a.normal.array, colors: a.color.array, roughness: .9, matrix: matrix.elements }]);
   }
   function normanFoundations(m, lawn, houseParts, zc, THREE) {
     const { c, s, x, z, top, gu, gv, surfaceAt } = lawn;
@@ -64433,12 +64389,11 @@ float anNoise(vec2 p) {
         // It was right on the corner of A'Beckett Street, by the golden car, until 29 December 2026 (Ash: "Move the spud car to be somewhere a bit hidden"). Now it's in the gap between the green food truck and the
         // blue container, 60 m up the drive beside The Hub, nose out: the truck hides it from the street and the container from the oval, so you see it only from the drive beside it
         { x: -257.8, z: -435.75, h: Math.PI / 2, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, tucked in between the green food truck and the blue container, up the drive beside The Hub. Get in if you dare" },
-        // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"):
-        // where the town model drew it, nose to the garage in the driveway of 11 Norman Road (townModelGuests no longer draws it there)
-        { x: -1594.05, z: 400.29, h: -0.4668, van: true, name: "The wildlife van", what: "Bunurong Wildlife Care's van, in the driveway of 11 Norman Road, nose to the garage: back it out. Lights (1) turns its flashing yellow lights on and off" },
+        // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"). There was one in the driveway of 11 Norman Road too, until
+        // 30 December 2026 (Ash: "Remove wildlife van from 11 normal rd. Keep the other wildlife van"), so Linda's is the only one:
         // Linda's own, beside her at Pensioners Point, the same in every way (Ash, 25 December 2026: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It was only for looking at.
-        // Where inverloch-wildlife.mjs has it (VAN). `beacon`: its yellow lights flash while it's parked there, as she left them. After the first in this list, as whatever wants "the" van takes that one
-        { x: -332.57, z: 124.61, h: -0.5495, van: true, beacon: true, name: "Linda's van", what: "Linda's wildlife van, in a parking bay at Pensioners Point with its yellow lights going. The same as the one in Norman Road: Lights (1) turns them off and on" },
+        // Where inverloch-wildlife.mjs has it (VAN). `beacon`: its yellow lights flash while it's parked there, as she left them.
+        { x: -332.57, z: 124.61, h: -0.5495, van: true, beacon: true, name: "Linda's van", what: "Linda's wildlife van, in a parking bay at Pensioners Point with its yellow lights going: Lights (1) turns them off and on" },
         // the brigade's pumper (Ash, 24 December 2026: "Make able to drive fire truck"): in the station's open bay, nose to the street, where inverloch-abeckett-top.mjs used to draw it
         // (its STATION.truck, by at()). `van` as well, since it goes about as the van does; its lights and siren are the SES truck's (sesSet)
         { x: -359.319, z: -400.056, h: -0.1323, van: true, fire: true, name: "The fire truck", what: "Inverloch brigade's pumper, in the open bay of the fire station, 28 A'Beckett Street. Drive it straight out. Code 1 (2) is siren and lights, Lights (1) is lights only" },
@@ -70582,7 +70537,8 @@ float anNoise(vec2 p) {
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
         const kind = q.k === "roo" ? "roo" : R.planes?.includes(q) || R.more?.planes?.includes(q) ? (q.heli ? "heli" : "plane") : "";
         if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q, near: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
-        out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
+        // (its place isn't said twice: "The plane in Alexander Park")
+        out.push({ kind, text, sub: where || (typeof q.at === "string" && !q.name.toLowerCase().includes(q.at.toLowerCase()) ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
     // (one go at exactly what was typed: the places, then the games and streets. local, below, has the say over what's shown)
@@ -70640,20 +70596,27 @@ float anNoise(vec2 p) {
       const road = tail.filter(p => !p.act && / (st|street|rd|road|ave?|avenue|bvd|blvd|boulevard|dr|drive|pde|parade|cres|crescent|cl|close|ct|court|tce|terrace|hwy|highway)$/.test(w) && plain(p.text).startsWith(w));  // (a street by its name: the street first)
       const rows = [...road, ...out, ...tail.filter(p => !road.includes(p))]; return rows.map(p => p.head || p.act || !Number.isFinite(p.x) ? p : { ...p, sub: [tell(far(p)), p.sub].filter(Boolean).join(" \u00b7 ") }); };
     const QLD = cfg.place !== "inv";
-    const suggest = async q => { ctl?.abort(); ctl = new AbortController(); const sig = ctl.signal, loc = local(q); let more = [];
+    // (what's on this map is up as you type, and addresses join it as the finder online gives them: the lot used to wait for the finder, which is slow on a poor connection and gives nothing with none. It has 10 s)
+    const suggest = async (q, loc = local(q)) => { ctl?.abort(); ctl = new AbortController(); asking = true; const sig = ctl.signal, t0 = performance.now(), ask = u => Promise.race([fetch(u, { signal: sig }).then(r => r.json()), new Promise((_, no) => setTimeout(no, 10000))]); let more = [], lost = false;
       try { const [lat, lon] = toLL(F.pos.x, F.pos.z);
         // only addresses inside this map (before the streets are ready, within 4 km of you): the finder's "near here" barely counts
         if (QLD) { const b = net ? net.bb : [F.pos.x - 4000, F.pos.z - 4000, F.pos.x + 4000, F.pos.z + 4000], [la0, lo0] = toLL(b[0], b[1]), [la1, lo1] = toLL(b[2], b[3]);
           const ext = JSON.stringify({ xmin: +Math.min(lo0, lo1).toFixed(5), ymin: +Math.min(la0, la1).toFixed(5), xmax: +Math.max(lo0, lo1).toFixed(5), ymax: +Math.max(la0, la1).toFixed(5), spatialReference: { wkid: 4326 } });
           const u = `https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Location/QldLocator/GeocodeServer/suggest?f=json&maxSuggestions=6&location=${lon.toFixed(5)},${lat.toFixed(5)}&searchExtent=${encodeURIComponent(ext)}&text=${encodeURIComponent(q)}`;
-          const j = await fetch(u, { signal: sig }).then(r => r.json()); more = (j.suggestions || []).filter(s => !s.isCollection).map(s => ({ text: s.text.replace(/, Queensland$/, ""), key: s.magicKey, full: s.text })); }
+          const j = await ask(u); more = (j.suggestions || []).filter(s => !s.isCollection).map(s => ({ text: s.text.replace(/, Queensland$/, ""), key: s.magicKey, full: s.text })); }
         else { const [la0, lo0] = toLL(net ? net.bb[0] : -2000, net ? net.bb[1] : -2000), [la1, lo1] = toLL(net ? net.bb[2] : 2000, net ? net.bb[3] : 2000);
           const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=au&bounded=1&viewbox=${Math.min(lo0, lo1)},${Math.max(la0, la1)},${Math.max(lo0, lo1)},${Math.min(la0, la1)}&q=${encodeURIComponent(q)}`;
-          const j = await fetch(u, { signal: sig }).then(r => r.json()); more = j.map(s => ({ text: s.display_name.split(", ").slice(0, 3).join(", "), lat: +s.lat, lon: +s.lon })); } }
-      catch (e) { if (sig.aborted) return; if (!loc.length) say("Couldn't look that up just now. Check you're online and try again."); }
-      if (sig.aborted || dead) return; show(/^\d/.test(q) ? [...more, ...loc] : [...loc, ...more]);  /* a house number: the addresses first */ if (loc.length || more.length) say(""); else say("Nothing found here by that name. Try the street number and name."); };
-    inp.addEventListener("input", () => { clearTimeout(sugT); const q = inp.value.trim(); if (!q) { show(suggestions()); say(""); return; } if (q.length < 3) { show(local(q)); say(""); return; } sugT = setTimeout(() => suggest(q), 300); });
-    inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") G.close(); else if (e.key === "Enter") { e.preventDefault(); const k = items.findIndex(s => !s.head); if (k >= 0) pick(k); else if (inp.value.trim().length >= 3) suggest(inp.value.trim()); } };
+          const j = await ask(u); more = j.map(s => ({ text: s.display_name.split(", ").slice(0, 3).join(", "), lat: +s.lat, lon: +s.lon })); } }
+      catch (e) { lost = true; }
+      if (sig.aborted || dead) return; asking = false;
+      // (a house number: the addresses first, unless you've had a second to go for what's there. Otherwise they go under it, and nothing moves)
+      if (more.length) { const top = /^\d/.test(q) && (!loc.length || performance.now() - t0 < 1000), at = ul.scrollTop; show(top ? [...more, ...loc] : [...loc, ...more]); if (!top) ul.scrollTop = at; }
+      say(loc.length || more.length ? "" : lost ? "Couldn't look that up just now. Check you're online and try again." : "Nothing found here by that name. Try the street number and name.");
+      if (entered) { entered = false; const k = items.findIndex(s => !s.head); if (k >= 0) pick(k); } };
+    let asking = false, entered = false;  // (waiting on the finder; and Enter pressed on a house number meanwhile, which waits for it too: what's on the map by then may only be its street)
+    inp.addEventListener("input", () => { clearTimeout(sugT); ctl?.abort(); asking = entered = false; const q = inp.value.trim(); if (!q) { show(suggestions()); say(""); return; } const loc = local(q); show(loc); if (q.length < 3) { say(""); return; }
+      say(loc.length ? "" : "Looking for an address\u2026"); asking = true; sugT = setTimeout(() => suggest(q, loc), 300); });
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") G.close(); else if (e.key === "Enter") { e.preventDefault(); const q = inp.value.trim(), k = items.findIndex(s => !s.head); if (asking && /^\d/.test(q)) { entered = true; say("Finding it\u2026"); } else if (k >= 0) pick(k); else if (q.length >= 3 && !asking) suggest(q); } };
     inp.onkeyup = e => e.stopPropagation();
     boxEl.querySelector(".x").onclick = () => G.close();
     ul.onclick = e => { const b = e.target.closest("button[data-i]"); if (b) pick(+b.dataset.i); };
@@ -70780,7 +70743,7 @@ float anNoise(vec2 p) {
     const vv = window.visualViewport, fit = () => { const h = vv.offsetTop + vv.height; if (h < innerHeight - 80) boxEl.style.setProperty("--gps-h", Math.round(h) + "px"); else boxEl.style.removeProperty("--gps-h"); }, fitOn = on => { for (const k of ["resize", "scroll"]) vv?.[on ? "addEventListener" : "removeEventListener"](k, fit, { passive: true }); };
     G.open = () => { if (dead) return; boxEl.hidden = false; if (vv) { fit(); fitOn(true); } inp.value = ""; show(suggestions()); budget = 24;
       say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); load().catch(() => {}); mark(); setTimeout(ready, 30); };
-    G.close = () => { boxEl.hidden = true; fitOn(false); ctl?.abort(); inp.blur(); };
+    G.close = () => { boxEl.hidden = true; fitOn(false); clearTimeout(sugT); ctl?.abort(); asking = entered = false; inp.blur(); };
     G.routePts = () => route && { pts: Array.from(route.pts), dest: route.dest };  // (for tests)
     G.swapped = () => { if (route && cfg.place !== "inv") draw(route.pts, route.dest); };
     G.netInfo = () => net && { nodes: net.X.length, pieces: net.SA.length, ms: net.ms };  // (for tests: how big, and how long it took to build)
@@ -83351,10 +83314,11 @@ float anNoise(vec2 p) {
     // a computer's click on car c: the second one on the same car gets you in, the first only picks it. Simple's click to walk asks this too
     // (clickGo), for a car it finds near enough to get into, c as C.getIn has it, or the model's own parked car at x, z
     // (a phone's taps too: Ash, 23 December 2026, "It's getting in cars with a single click in moorooka. That's not right". The ring, and a line to
-    // say so, but no Drive button there: it would come and go over the view with a thumb on a stick. Get in the car is there already)
+    // say so, but no Drive button there: it would come and go over the view with a thumb on a stick. Get in the car is there already. The line has to be forced: it isn't on TOAST_KEEP's
+    // list, so until 30 December 2026 all you got was the ring)
     C.clickCar = (c, x, z, touch = false) => { if (veh || !T.walk) return; if (!c) { const q = parked(x, z, 2.5); if (!q) return; c = q; }
       const was = pick.was && performance.now() - pick.wasAt < 250 ? pick.was : null; pick.was = null;
-      if (was && pickSame(was, c)) { pickOff(); C.enterCar(c); } else { pick.touch = touch; pickOn(c); if (touch) toast(c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 1800); } };
+      if (was && pickSame(was, c)) { pickOff(); C.enterCar(c); } else { pick.touch = touch; pickOn(c); if (touch) toast(c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 2600, true); } };
     const clickIn = { down: null };
     const clickDown = e => { if (e.target === pickBtn) { clickIn.down = null; return; } const touch = e.pointerType === "touch" || e.pointerType === "pen";
       clickIn.down = (touch || (e.pointerType === "mouse" && e.button === 0)) && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target))
@@ -83407,7 +83371,7 @@ float anNoise(vec2 p) {
       { const me = held && veh !== "drone" ? C.pose?.() : null; if (me && Number.isFinite(me.x) && onCar({ x: me.x, z: me.z, h: me.h ?? 0, bus: veh === "plane" || car?.bus }, R, 400, slack(Math.hypot(me.x - R.x, me.z - R.z)))) c = { id: "mine", mine: true, go: {}, x: me.x, z: me.z, heading: me.h ?? 0, ring: veh === "plane" ? [11, 8] : [5.6, 2.9], tall: 2.2, say: "get back in", near: 9 }; }
       if (!c || c.own?.away || c.own?.takenBy || !skyNear(c)) return false;
       if (was && performance.now() < til && pickSame(was, c)) { skyIn(c); return true; }
-      pick.touch = touch; pick.sky = true; const q = c; pickOn(q); if (!pick.c) return false; if (touch) toast(c.go ? `Tap it again to ${c.say}.` : c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 1800); return true; };
+      pick.touch = touch; pick.sky = true; const q = c; pickOn(q); if (!pick.c) return false; if (touch) toast(c.go ? `Tap it again to ${c.say}.` : c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 2600, true); return true; };
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
     // stood beside it, then in as a passenger, up in the air too
@@ -85843,7 +85807,7 @@ float anNoise(vec2 p) {
     // app is updating, can you show a player. Sorry the map just updated, one second whilst we reload. And spawn them back where they were")
     if (BS.fly && !townQuiet()) return;
     if (!newBuild) try {
-      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
+      const v = await (await fetch(new URL(document.querySelector('meta[name="an-version"]')?.content || "version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
     // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming
