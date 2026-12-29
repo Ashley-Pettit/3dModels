@@ -2040,6 +2040,9 @@ body.bsdrone .bs-fly-x.bs-coo { min-width: 84px; }
 .bs-dronecam { position: absolute; inset: 24% 13% 34%; z-index: 0; pointer-events: none; opacity: 0; --c: rgba(255, 255, 255, 0.86); filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55));
   background: linear-gradient(var(--c) 0 0) 0 0 / 26px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 26px, linear-gradient(var(--c) 0 0) 100% 0 / 26px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 26px, linear-gradient(var(--c) 0 0) 0 100% / 26px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 26px, linear-gradient(var(--c) 0 0) 100% 100% / 26px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 26px, radial-gradient(circle, var(--c) 0 2px, transparent 2.6px) 50% 50% / 8px 8px; background-repeat: no-repeat; }
 .bs-dronecam.on { opacity: 1; }
+/* flying with the mouse: inside this, it goes straight ahead and level (flyAt's flat middle) */
+.bs-flyring { position: absolute; left: 46%; top: 36%; width: 8%; height: 18%; box-sizing: border-box; z-index: 0; pointer-events: none; opacity: 0; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0, 0, 0, 0.28); transition: opacity 0.18s; }
+.bs-flyring.on { opacity: 0.8; }
 @media (orientation: landscape) { .bs-dronecam { inset: 20% 26% 26%; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-coo { right: auto; left: calc(50% - 8px); transform: translateX(-100%); bottom: calc(116px + env(safe-area-inset-bottom)); } }
 /* on a computer: Plant and Grippy side by side over Human (Grippy sat on top of Plant: Ash, 16 November 2026, "Grippy on is over the top
@@ -12627,7 +12630,7 @@ const handle = async (m, post) => {
         if (e.pointerType === "mouse") { const D = F.drag; F.mx = e.clientX; F.my = e.clientY;
           // (both buttons held: the view pivots round what you're in, as the mouse does with WASD, and the pedals let go. Ash, 3 December 2026,
           // "allow me to hold both mouse keys to pivot my camera just like on wasd")
-          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; } }
+          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; if (flies(D.car)) flyStop(); } }
             if (e.buttons & 3) look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); D.x = e.clientX; D.y = e.clientY; return; }
           if (D?.car) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mdGo(D); if (D.on) mdSteer(D); return; }  // (driving with the mouse: no looking round)
           if (D?.walk) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mwGo(D); if (D.on) mwSteer(D); return; }  // (and walking)
@@ -12642,7 +12645,7 @@ const handle = async (m, post) => {
         if (D?.fire) BS.town?.car?.rexFire?.(false);
         // (a quick right click, the mouse free, in the choppa against Mumma: a barrel roll to that side of the screen)
         if (D && !D.car && e.pointerType === "mouse" && D.b === 2 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 400) BS.town?.car?.rexRoll?.(e.clientX);
-        if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; F.vert = 0; } return; } }
+        if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; F.vert = 0; } if (flies(D.car)) flyStop(); return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick. The same for a what's on calendar, a for sale sign you're close to, an artwork: who made it, and last a house's front door: claim it)
@@ -12671,14 +12674,24 @@ const handle = async (m, post) => {
     // (and the plane and the possum too, with the Google Maps controls on a computer: Ash, 23 November 2026, "In Google maps style the mouse
     // should control the direction of the car rather than control the camera. Do the same as for car but also plane and possum so that
     // when on Google map controls I can move without the keyboard and only mouse". Where the mouse is across the screen from the middle
-    // steers (full lock a quarter of the way out, nothing within 5% of the middle); for the plane, above or below the middle climbs or
-    // dives, the left button is power and the right slows it. The possum runs while the left button is down, and the right button jumps)
+    // steers (full lock a quarter of the way out, nothing within 5% of the middle). The possum runs while the left button is down, and the
+    // right button jumps. What flies has its own way, flySteer, below)
     const mdAxis = (v, half) => { const a = bsClamp(v / half, -1, 1); return Math.abs(a) < 0.08 ? 0 : a; };
-    const mdAim = (x, y, k) => { F.stick.x = mdAxis(x - innerWidth / 2, innerWidth * 0.25); if (k === "plane") F.vert = -mdAxis(y - innerHeight * 0.45, innerHeight * 0.3); };
+    // Flying with the mouse, one way for the plane, the helicopter and the drone (Ash, 29 December 2026: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane").
+    // Hold the left button and it takes off and goes where you point. Let go and it hovers (the plane flies on, straight and level). Hold the right button and it comes down and lands. The wheel is up and down (the plane:
+    // faster and slower). The middle of the view, inside the ring, is straight ahead and level. F.flyHand says which button it is, for the flying itself (townCar)
+    const flyAt = (x, y, w, h) => { const ax = (v, flat, full) => { const a = Math.abs(v); return a <= flat ? 0 : Math.sign(v) * Math.min(1, (a - flat) / (full - flat)); }; return [ax(x / w - 0.5, 0.04, 0.32), ax(0.45 - y / h, 0.09, 0.36)]; };
+    const flies = k => k === "plane" || k === "heli" || k === "drone";
+    let flyRing = null; const ringOn = on => { if (on && !flyRing) { flyRing = $("bsFly").querySelector(".bs-flyring") || document.createElement("div"); flyRing.className = "bs-flyring"; flyRing.setAttribute("aria-hidden", "true"); if (!flyRing.parentElement) { $("bsFly").append(flyRing); void flyRing.offsetWidth; } } flyRing?.classList.toggle("on", on); };
+    const flyStop = () => { F.flyHand = null; F.vert = 0; ringOn(false); };
+    const flySteer = D => { if (!F.drive) return flyStop(); const [x, y] = flyAt(D.x ?? D.sx, D.y ?? D.sy, innerWidth, innerHeight), land = D.b === 2, wings = D.car === "plane"; F.flyHand = land ? "land" : "go"; ringOn(!land);
+      F.stick.x = x; F.stick.y = wings ? (land ? -1 : 1) : land ? 0 : 1 - 0.6 * x * x; F.vert = !land ? y : wings ? Math.min(0, y) : -1; };  // (the helicopter and the drone ease off for a tight turn)
+    const mdAim = x => { F.stick.x = mdAxis(x - innerWidth / 2, innerWidth * 0.25); };
     const mdGo = D => { D.on = true; F.mdOn = true; canvas.style.cursor = "crosshair"; if (D.car === "possum" && D.b === 2) F.boost = true; mdSteer(D); };
-    const mdSteer = D => { mdAim(D.x ?? D.sx, D.y ?? D.sy, D.car); F.stick.y = D.car === "possum" ? (D.b === 2 ? 0 : 1) : D.b === 2 ? -1 : 1; };
+    const mdSteer = D => { if (flies(D.car)) return flySteer(D); mdAim(D.x ?? D.sx); F.stick.y = D.car === "possum" ? (D.b === 2 ? 0 : 1) : D.b === 2 ? -1 : 1; };
     F.mouseRide = () => { if (!desk || document.pointerLockElement === canvas || !BS.town?.car?.in || !document.body.classList.contains("bsgmap") || !document.body.classList.contains("bsdrive") || /\bbs(ride|held)\b/.test(document.body.className) || BS.town?.admin?.tool) return null;
-      let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return null; return k === "animal" ? "possum" : k === "car" || k === "plane" || k === "possum" ? k : null; };  // (the animals go by the mouse as the possum does: the left button to go, the right one to jump)
+      let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return BS.town.car.bossKind?.() ? null : "heli";  // (in the boss fight the left button fires)
+      return k === "animal" ? "possum" : k === "car" || k === "plane" || k === "drone" || k === "possum" ? k : null; };  // (the animals go by the mouse as the possum does: the left button to go, the right one to jump)
     F.mouseCar = () => F.mouseRide() === "car";
     // while it drives itself (Autodrive), or with a driving key down, dragging looks round rather than driving
     F.dragLooks = () => !!BS.town?.car?.selfOn?.() || ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].some(c => F.held?.has(c));
@@ -12706,7 +12719,7 @@ const handle = async (m, post) => {
       const STEPS = desk ? [
         ["Look around", F.simple ? "Hold the left button down and drag." : "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
         ["Walk", F.simple ? "Click where you want to go. Or hold W: A S D step left, back and right." : "Hold W. A S D step left, back and right.", () => F.tutWalk > 8],
-        ["Scroll to move", "Scroll the wheel up to go forwards, down to go back. It works in cars and helicopters too.", () => F.wheelN - F.tutWheel0 >= 3],
+        ["Scroll to move", "Scroll the wheel up to go forwards, down to go back. It works in cars too.", () => F.wheelN - F.tutWheel0 >= 3],
         ["Jump", "Press Space.", () => (F.jumpH || 0) > 0.05],
         ["Sky view", "Press F to see the whole town from above. Press F again to come back to where you were.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and press E (E again to get out).", () => !!F.drive],
@@ -12792,7 +12805,8 @@ const handle = async (m, post) => {
       // Ctrl and the wheel zooms (F.zoom), a step for each notch (a trackpad's pinch, which comes as lots of small ones, adds up to a step)
       if (e.ctrlKey) { F.zoomAcc = (F.zoomAcc || 0) + e.deltaY * (e.deltaMode === 1 ? 33 : 1); if (Math.abs(F.zoomAcc) >= 60) { F.zoom(F.zoomAcc < 0 ? 1 : -1); F.zoomAcc = 0; } return; }
       F.wheelN++;
-      const code = e.deltaY < 0 ? "KeyW" : "KeyS", other = code === "KeyW" ? "KeyS" : "KeyW";
+      const rides = F.simple ? F.mouseRide?.() : null, lift = rides === "heli" || rides === "drone", [fw, bk] = lift ? ["Space", "KeyC"] : ["KeyW", "KeyS"];  // (Use mouse, in the helicopter or the drone: up and down)
+      const code = e.deltaY < 0 ? fw : bk, other = code === fw ? bk : fw;
       if (!F.held.has(other)) F.keys.delete(other); F.keys.add(code); clearTimeout(F.wheelT);
       // one notch is a little step, and the more you scroll the further and faster you go, up to running flat out (Ash, 3 December 2026:
       // "With the scroll wheel make it such a one click scroll steps just a little bit, and scrolling a lot moves full speed"). How much
@@ -12803,7 +12817,7 @@ const handle = async (m, post) => {
       if (code !== F.wheelDir) F.wheelAmt = 0; F.wheelDir = code;
       F.wheelAmt = (F.wheelAmt || 0) * Math.exp(-(now - (F.wheelAt || 0)) / 400) + d; F.wheelAt = now;
       const lots = F.wheelAmt > 330; F.wheelRun = lots;
-      F.wheelT = setTimeout(() => { if (!F.held.has(code)) F.keys.delete(code); F.wheelRun = false; }, lots ? 340 : F.wheelAmt > 170 ? 200 : 60); };
+      F.wheelT = setTimeout(() => { if (!F.held.has(code)) F.keys.delete(code); F.wheelRun = false; }, flies(rides) ? (lots ? 500 : 200) : lots ? 340 : F.wheelAmt > 170 ? 200 : 60); };
     // zooming (Ash, 3 December 2026: "If the user holds crnt and uses scroll wheel, zoom in or out", and "Allow the player to zoom in or
     // out with plus or minus on both explore or the other one"): Ctrl and the wheel, or + and -. In Free view the view comes in towards
     // the ground or goes out, as the wheel does there; on foot, zooming out takes the view back behind you, a step at a time, so you see
@@ -27430,6 +27444,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
+    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", -253, -480.6, 2.138, -0.03],
     ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
     ["Fewer people, fewer parked cars", "Three in ten of the people about town are gone, and a quarter of the parked cars. This is the FoodWorks car park: there are spare bays now", -105, -405, 0.0, -0.05],
     ["Nothing small stops you now", "Walk or drive straight through the garden bed and flagpoles here, and through logs, low walls, garden beds, hedges, bushes and small trees all over town. Buildings, parked cars, big trees and rails at a drop still stop you", -178.5, -350.5, -2.42, -0.05],
@@ -28241,6 +28256,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", 5754.2, -13194.7, 0.292, -0.05],
+    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the plane: they work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", 5851.8, -12979.6, 1.768, -0.03],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", 5754.2, -13194.7, 0.292, -0.05],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 5754.2, -13194.7, 0.292, -0.05],
     ["The plane's a scenic flights one", "On the big lawn in Civic Centre Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 5740.9, -12989.9, 1.672, -0.03],
@@ -28375,6 +28391,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -168.7, -278.9, 0.265, -0.05],
+    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", -455.2, -1537.6, 2.052, -0.03],
     ["Nothing small stops you now", "Walk or drive straight through low walls, garden beds, bushes and small trees all over town, like the edging in the skate park. Buildings, parked cars, big trees and rails at a drop still stop you", -318.1, -953.5, 0.0, -0.15],
     ["Tap to read signs, from Sky view", "Press Sky view here and tap the memorial, or the yellow sign over it: its story opens without you landing. Every other one does the same", -378.9, -933.2, -2.337, 0.02],
     ["The drone: a better one, and its own camera", "On the roof of 6 Beaudesert Road, with its remote on the front path. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with the right stick and forward is the way you're looking: it used to fly in circles", -256, -992.9, -1.265, 0.02],
@@ -78875,6 +78892,9 @@ float anNoise(vec2 p) {
       possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy: hold on, or let go"], [["E"], "Get out"]],
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
+    // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
+    const KEYS_FLY = k => [[["Hold left"], "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], "Come down and land"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, down"],
+      [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
     // Free view with WASD, the keys first (Ash, 22 December 2026: "make sure it changes based on simple or wasd"). The mouse does the same in
     // both styles, but R only resets the view in Simple: with WASD it goes back to where the town opened (F.hot.r). Ctrl and drag turns and
     // tilts here too, and is left out on purpose: with a hand on W, Ctrl + W closes the tab
@@ -78919,7 +78939,7 @@ float anNoise(vec2 p) {
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysShut); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
       const useMouse = document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (not gmDesk: this runs once before that's there, and it took the cars with it on a phone and with WASD)
-      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["Click"], T.shops ? "Walk there, or a shop for its details" : "Walk there"], [["Drag"], "Look around"], [["Scroll"], "Forwards and back"], [["W", "A", "S", "D"], "Walk"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : (KEYS_FEW[kind] || []).flatMap(r => r[0][0] !== "Mouse" || !useMouse ? [r] : kind === "plane" ? [[["Hold"], "Left button: power, and fly where you point"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["Drag"], "Look around"]])), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"], [["Hold"], "Left button: go where you point. Right: brake"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !((kind === "plane" || kind === "heli") && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["Click"], T.shops ? "Walk there, or a shop for its details" : "Walk there"], [["Drag"], "Look around"], [["Scroll"], "Forwards and back"], [["W", "A", "S", "D"], "Walk"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : useMouse && /^(plane|heli|drone)$/.test(kind) && !C.bossKind?.() ? KEYS_FLY(kind) : (KEYS_FEW[kind] || []).flatMap(r => r[0][0] !== "Mouse" || !useMouse ? [r] : [[["Drag"], "Look around"]])), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"], [["Hold"], "Left button: go where you point. Right: brake"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !((kind === "plane" || kind === "heli") && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
@@ -81064,6 +81084,7 @@ float anNoise(vec2 p) {
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome && !keep) { const G = car.own; car = null; ownHome(G); }
+      if (F.flyHand) { F.flyHand = null; F.vert = F.stick.x = F.stick.y = 0; }  // (out, with the mouse button still down)
       if (plane) plane.ap = null; veh = null; car = null; plane = null; if (bike) { motoOff(); motoPark(bike); } T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
       document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; dodgeL.hidden = dodgeR.hidden = true; gunView = false; rexLook = null; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
@@ -81443,7 +81464,9 @@ float anNoise(vec2 p) {
         for (const e of A.rides({ way: mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : null, push: mag, fast: has("ShiftLeft", "ShiftRight"), jump: has("Space") || !!F.boost, kick: low, dive: low }, worldOf(A), dt * (C.hcK || 1))) T.animalKit.heard(snd, A.k, e);
         const [y, back, up] = K.view(A), high = A.K.flies ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
         o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: !!A.K.flies && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
-      } else if (veh === "drone") { const Dr = dr, vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
+      } else if (veh === "drone") { const Dr = dr, hand = F.flyHand; let vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
+        // (the mouse: F.flyHand. Going, it lifts off by itself and stays 2 m up. Landing, it comes down quicker from high up, and gently at the end)
+        if (hand) { const low = Dr.y - dsurf(Dr.x, Dr.z, Dr.y); if (hand === "land") vin = -bsClamp(low / 4, 0.35, 2.5); else if (R6()?.floorAt(Dr.x, Dr.z, Dr.y) == null) vin = Math.max(vin, bsClamp((2.2 - low) / 1.2, -1, 1)); }
         // the stick (a phone): it flies the way you push it from where you're looking, 35 km/h, half as fast again on Boost; Up and Down
         // (Space and C) climb and drop. The keys (a computer), as the helicopter's (Ash, 24 November 2026: "Make the controls for the drone
         // better. Mobile they are fine"): W and S forward and back, A and D turn it on the spot (the arrows too). They flew it the way you
@@ -81451,7 +81474,7 @@ float anNoise(vec2 p) {
         // turned it about, then about again
         const kf = (has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0), kt = (has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0);
         // (through its camera the stick's like the keys: up and down go forward and back, and sideways turns it, or a push to the side would spin the view)
-        const eye = !!Dr.cam, dead = v => Math.abs(v) < 0.15 ? 0 : Math.sign(v) * (Math.abs(v) - 0.15) / 0.85, go = kf || (eye ? dead(F.stick.y) : 0), swing = kt || (eye ? dead(F.stick.x) * 0.8 : 0);
+        const eye = !!Dr.cam || !!hand, dead = v => Math.abs(v) < 0.15 ? 0 : Math.sign(v) * (Math.abs(v) - 0.15) / 0.85, go = kf || (hand ? F.stick.y : eye ? dead(F.stick.y) : 0), swing = kt || (hand ? F.stick.x : eye ? dead(F.stick.x) * 0.8 : 0);
         const mag = eye ? 0 : Math.min(1, Math.hypot(F.stick.x, F.stick.y)), goH = mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-F.stick.x, F.stick.y) : Dr.h, turn = wrap(goH - Dr.h), fastest = (35 / 3.6) * (boost ? 1.6 : 1);
         let want = 0, bank = 0; Dr.yr = (Dr.yr || 0) + ((mag > 0.15 ? 0 : swing) - (Dr.yr || 0)) * Math.min(1, dt * 6);
         if (mag > 0.15) { Dr.h += Math.sign(turn) * Math.min(Math.abs(turn), 3 * dt); want = fastest * mag * Math.max(0.2, Math.cos(turn)); bank = bsClamp(-turn * 0.5, -0.4, 0.4); }
@@ -81567,6 +81590,17 @@ float anNoise(vec2 p) {
         // How high you can go: 1,500 m over the ground under you, or 200 in Escape Artist (Ash, 28 December 2026: "Make the max alt in escape artist 200m"), where the nose comes level over the last 30 m of it. Where the ground drops away
         // under you up there, you come down after it at 40 m a second, not all at once
         const lidAt = P => { const lid = ground(P.x, P.z) + (C.tagHigh || 1500); return [lid, C.tagHigh ? bsClamp((lid - P.y) / 30, 0, 1) : 1]; };
+        // flown by the mouse (F.flyHand: "go" or "land"). Both lift off by themselves, and while you hold the left button neither flies into the ground. Let go and the helicopter pulls up and hovers, and the plane holds its speed,
+        // level, till you take a key to it (easy). The right button brings either down
+        const hand = F.flyHand || null, keyed = F.dragLooks?.(); if (hand) P.byMouse = true; else if (keyed || P.ap) P.byMouse = false;
+        const easy = !!P.byMouse && !hand && P.air && !P.ap; let cruise = false;
+        if (hand || easy) { const under = roofAt(P.x, P.z) ?? ground(P.x, P.z), high = P.y - under;
+          if (hand === "go" && !P.air) P.toff = "up"; else if (P.toff === "up" && (hand !== "go" || high > (P.heli ? 18 : 25) || F.vert < -0.1)) P.toff = null;
+          if (P.heli) { if (hand === "land") climb = -bsClamp(high / 14, 0.25, 2.5); else if (hand) { climb = Math.max(climb, P.toff ? 0.8 : -1, bsClamp((5 - high) / 4, -1, 1)); if (P.toff && high < 10) thr *= 0.3; } }
+          else if (hand === "land") { if (P.air) P.toff = "down"; else if (P.toff === "down" && P.v < 0.3) thr = 0; }  // (down, and stopped: it doesn't back up till you press again)
+          else if (P.air || P.v > LIFT) climb = Math.max(climb, P.toff === "up" ? 0.6 : -1, bsClamp((6 - high - Math.min(0, P.v * Math.sin(P.p)) * 1.2) / 6, -1, 0.8));
+          cruise = easy && !P.heli && Math.abs(thr) < 0.05; }
+        else P.toff = null;
         if (P.heli) {  // the helicopter: the rotor spins up, then it lifts straight off. W and S go forward and back, A and D turn it on the spot, and it sets down wherever it meets open ground
           P.spin += (1 - P.spin) * Math.min(1, dt * 0.9); const up = P.spin > 0.8, e = Math.min(1, dt * 3);
           // the golden helicopter: faster, forward and up, by twice the golden rides' setting (Settings > Admin; 20% makes it 40%, as it
@@ -81574,7 +81608,7 @@ float anNoise(vec2 p) {
           // 10% faster"). (Boost, against Mumma, and its Gold rush: flat out at 1.9 times)
           const HK = (P.gold ? (1 + 2 * R.gold / 100) * 1.1 : 1) * (C.hcK || 1), boostOn = P.air && P.boostTil > performance.now();
           // (holding back as it boosts: flat out backwards. Ash, 29 November 2026: "When holding backwards in the heli and I press boost, boost backwards")
-          P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * (jet ? 75 : 50) * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? (jet ? 1.6 : 0.9) : 4));  // (jet: Escape Artist's Boost, half as fast again, as a plane's)
+          P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * (jet ? 75 : 50) * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? (jet ? 1.6 : P.byMouse && !thr ? 1.8 : 0.9) : 4));  // (jet: Escape Artist's Boost, half as fast again, as a plane's)
           // the 180 (X, or the button), as the spud car's: it whips round on the spot, leaning into it, and goes back the way it came just as fast
           { const xk = has("KeyX"), ask = (xk && !C.xWas) || F.flip, can = canSpin(), wait = Math.max(0, ROD_FLIP_CD - (performance.now() - (P.flipAt || -1e9))); C.xWas = xk; F.flip = false;
             if (flipBtn.hidden === can && !F.joys?.some(j => j.held())) { flipBtn.hidden = !can; if (keysKind === "heli") showKeys("heli"); }
@@ -81599,10 +81633,11 @@ float anNoise(vec2 p) {
         } else {
         // on the ground S brakes and then backs it up, slowly, so a plane nosed into a wall can get out again (Ash, 14 November
         // 2026: "the plane needs reverse when on the ground. Sometimes ive been stuck before and unable to fly again")
-        if (thr > 0.05) P.v += (P.v < -0.2 ? 12 : (jet ? R.planeAccel * 3.8 : R.planeAccel) * K * (C.tagPull || 1) * Math.max(0, 1 - P.v / top)) * thr * dt;
+        if (cruise) P.v += bsClamp(Math.max(P.hold ?? P.v, LIFT * 1.25) - P.v, -3 * dt, 12 * dt);
+        else if (thr > 0.05) P.v += (P.v < -0.2 ? 12 : (jet ? R.planeAccel * 3.8 : R.planeAccel) * K * (C.tagPull || 1) * Math.max(0, 1 - P.v / top)) * thr * dt;
         else if (thr < -0.05) P.v += thr * (P.air ? 9 : P.v > 0.2 ? 16 : 3.5) * dt;
         else P.v -= P.air ? P.v * 0.02 * dt : Math.sign(P.v) * Math.min(Math.abs(P.v), 1.2 * dt);
-        if (P.v > top) P.v = Math.max(top, P.v - 25 * dt); P.v = Math.max(P.air ? 16 : -6, P.v);  // in the air it keeps some way on, and glides down
+        if (P.v > top) P.v = Math.max(top, P.v - 25 * dt); P.v = Math.max(P.air ? 16 : -6, P.v); if (!cruise) P.hold = P.v;  // in the air it keeps some way on, and glides down
         P.turn += (str - P.turn) * Math.min(1, dt * 5 * K); let thud = 0;
         if (!P.air) {  // on its wheels: it steers like a car, and leaves the ground at speed with the nose up (or, faster still, by itself)
           // Less sticky (Ash, 3 December 2026: "The plane needs better antistick"): stopped or slow it turns on the spot, as a plane taxiing
@@ -81636,7 +81671,7 @@ float anNoise(vec2 p) {
           P.x = bsClamp(P.x + Math.sin(P.h) * P.v * Math.cos(P.p) * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(P.h) * P.v * Math.cos(P.p) * dt, F.lim[2], F.lim[3]);
           // (off the power it comes down faster: up to 6 m a second more with the throttle right off. Ash, 25 November 2026, "At low throttle the
           // plane should fall faster")
-          const lowP = pTouch ? bsClamp(1 - (P.pow ?? 1), 0, 1) : thr > 0.05 ? 0 : 1;
+          const lowP = pTouch ? bsClamp(1 - (P.pow ?? 1), 0, 1) : thr > 0.05 || easy ? 0 : 1;
           const sink = P.v * Math.sin(P.p) - slow * 7 - lowP * 6; P.y = Math.min(P.y + sink * dt, Math.max(lid, P.y - 40 * dt));
           const rY = roofAt(P.x, P.z), roof = rY != null || solid(P.x, P.z), floor = rY != null ? rY + 0.4 : ground(P.x, P.z) + (roof ? (roofs ? 6.5 : 12) : 0);
           if (P.y <= floor) { if (roof && P.y < floor - 0.3 && P.v > 10) snd.thud(Math.min(1.4, 0.4 + P.v / 40)); P.y = floor; if (roof) P.p = Math.max(P.p, 0.08); else { P.air = false; thud = Math.max(2, -sink * 1.6); } }  // over a building it clears the roof; anywhere else that is a landing
@@ -81661,6 +81696,7 @@ float anNoise(vec2 p) {
       // (the possum always settles back behind, as before: Ash, 26 November 2026, "we also accidentally hit the possum. Undo that re camera
       // perspective for the possum")
       // (the drone on the sticks goes the way you push from where you're looking, so if you got in looking at its side or its face, the view goes round behind it straight away)
+      if (F.flyHand && (veh === "plane" || veh === "drone")) { const e = Math.min(1, dt * 2.5); off[0] -= wrap(off[0]) * e; off[1] -= off[1] * e; }  // (flown by the mouse: the view comes round behind, as it goes where you point in it)
       bsSettle(settle, off, dt, idle > (veh === "drone" ? 0.15 : 1.2) && o.v > (settle.k ? 0.3 : 1) && (camSet < 0.15 || veh === "possum" || (veh === "animal" && !an.K.free) || (veh === "ride" && ride?.k === "possum")) && !(veh === "animal" && an.K.free), !idle || gunLive() || !!rexLook);
       // the view: behind and above, swinging round after it; closer in where a building is behind, so it is not from inside one
       // (in the T-rex fight, in a car or the helicopter: swung round part of the way towards the dinosaur, so it's usually in the picture,
@@ -81672,7 +81708,7 @@ float anNoise(vec2 p) {
       const yaw0 = camYaw; camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
       // (and once you've turned the view yourself, it stays where you point it while a stick flies the drone, so forward is where you're looking. The view went round with the drone and the drone went after the view: looking
       // off to one side, a push forward flew it in circles)
-      if (veh === "drone" && !dr.cam && camSet >= 0.15 && Math.hypot(F.stick.x, F.stick.y) > 0.15) off[0] = wrap(off[0] - wrap(camYaw - yaw0));
+      if (veh === "drone" && !dr.cam && !F.flyHand && camSet >= 0.15 && Math.hypot(F.stick.x, F.stick.y) > 0.15) off[0] = wrap(off[0] - wrap(camYaw - yaw0));
       // (the kangaroo: the view stays the way you left it, whichever way it hops, so you see its side when it goes sideways and its face when it comes back. Leave the view alone and it
       // drifts round behind, slowly. A car's view swings round after it, and that's half of what makes a thing feel like a car: Ash, 26 December 2026, "make sure doesn't feel like a car")
       if (veh === "animal" && an.K.free) { off[0] = wrap(off[0] - wrap(camYaw - yaw0)); const to = wrap(o.h + Math.PI - camYaw - off[0]); if ((F.mdOn || idle > 1.5) && o.v > 3) { if (Math.abs(to) < 2.2) off[0] = wrap(off[0] + to * Math.min(1, dt * (F.mdOn ? 1.8 : 0.35))); off[1] -= off[1] * Math.min(1, dt * 0.6); } }
@@ -82685,8 +82721,8 @@ float anNoise(vec2 p) {
         if (door) leave(true, door); else toast(car.boat && (car.moto || car.U?.wet) ? `You can't get ${car.moto || car.U.on ? "off out here" : "out on the water"}. Take it back to the shore first.` : `Both sides are blocked. Move the ${car.moto ? "motorbike" : "car"} and try again.`, 2600);
         return true;
       }
-      if (veh) { if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it is on the ground." : "Land first: hold the up arrow (or C) until it is on the ground."), true;
-      if (veh === "plane" && (plane.air || plane.v > 6)) return toast(touch ? "Land and stop first: hold Slower and it comes down as it slows, then hold Slower on the ground to stop." : "Land and stop first: S slows the plane, and it comes down as it slows (or hold the up arrow)."), true; return leave(true), true; }
+      if (veh) { if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it is on the ground." : F.simple ? "Land first: hold the right button until it's on the ground." : "Land first: hold the up arrow (or C) until it is on the ground."), true;
+      if (veh === "plane" && (plane.air || plane.v > 6)) return toast(touch ? "Land and stop first: hold Slower and it comes down as it slows, then hold Slower on the ground to stop." : F.simple ? "Land and stop first: hold the right button." : "Land and stop first: S slows the plane, and it comes down as it slows (or hold the up arrow)."), true; return leave(true), true; }
       if (!T.walk || T.tween) return false;
       let c = want || reach();
       if (!want && shownRide && performance.now() - shownRide.t < 2000 && !c?.ride) { const q = (T.peers?.list?.() || []).find(v => v.id === shownRide.id);
