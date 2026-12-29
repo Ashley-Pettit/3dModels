@@ -1,0 +1,25 @@
+name: What Apple has for TestFlight (lab)
+
+# Reads only. Lab branch only: never merged.
+on:
+  push:
+    branches: ["claude/ios-archive-lab"]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/k.p8"; trap 'rm -f "$KEY"' EXIT
+          python3 app-ios/apple_key.py > "$KEY"
+          python3 app-ios/lab/testflight_state.py "$KEY"
