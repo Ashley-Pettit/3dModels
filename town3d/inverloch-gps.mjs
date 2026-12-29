@@ -8,7 +8,8 @@
 //   words  what else to find it by
 //   is     the same place under another name in the GPS's other lists, so it isn't shown twice
 //   quiet  found when you type, not listed before you do (bus stops, toilets, car parks: there are a lot of them)
-//   look   where Jump stands you, and which way you face [x, z, yaw]: the same spots as the links in local/inv/places.json
+//   look   where Jump stands you, and which way you face [x, z, yaw]: the same spots as the links in local/inv/places.json, where a place has one. A place without gets its spot worked out
+//          from the walls as they are when you go (T.frontOf in app.html), so give it one here only when that one isn't a good look at it. Check them all with tools/jump/check.js
 export const GROUPS = ["War and history", "Sport and play", "Boats, beaches and walks", "Parks and playgrounds", "Help and services", "Getting around", "Places to stay"];
 
 const WAR = GROUPS[0], SPORT = GROUPS[1], SEA = GROUPS[2], PARK = GROUPS[3], HELP = GROUPS[4], ROUND = GROUPS[5], STAY = GROUPS[6];
@@ -20,7 +21,7 @@ export const PLACES = [
   p(WAR, "The Rotary clock", "A'Beckett and Reilly Streets", -185, -354, "clock tower", { is: ["the clock"], look: [-189.3, -355, -1.211] }),
   p(WAR, "The Amazon shipwreck", "On the surf beach, where she was driven ashore in December 1863", -2894.5, 1281.2, "wreck of the amazon sunken ship boat barque 1863 history", { look: [-2894.5, 1281.2, 2.51] }),
   p(WAR, "The dinosaur dig", "Park at The Caves and take the stairs to the beach", -4331, 2660, "flat rocks dinosaur dreaming fossils bones footprint"),
-  p(WAR, "Meeting Place of Wise Men", "A seat by the boat ramp", 301, -150, "bench seat"),
+  p(WAR, "Meeting Place of Wise Men", "A seat by the boat ramp", 301, -150, "bench seat", { look: [303.6, -146, .744] }),
   p(WAR, "Inverloch Cemetery", "Off Wonthaggi Road", -978, -1137, "graves graveyard"),
 
   p(SPORT, "The netball courts", "The Recreation Reserve", -181, -480, "netball pavilion court ikfnc", { is: ["recreation reserve · netball courts"], look: [-177.8, -499.9, 1.987] }),
@@ -31,14 +32,14 @@ export const PLACES = [
   p(SPORT, "The tennis courts", "Inverloch Tennis Club, Thompson Reserve", 490, -1070, "tennis club", { is: ["tennis club & oval"] }),
   p(SPORT, "Thompson Reserve", "Cricket and soccer, off Cuttriss Street", 787, -1106, "oval soccer cricket pitch sports ground"),
   p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street: down the hill and round the banked turns", 924, -1178, "bmx bike jumps pump track"),
-  p(SPORT, "Broadbeach health club", "At Broadbeach", 1347, -479, "gym pool swimming fitness", { quiet: true }),
+  p(SPORT, "Broadbeach health club", "At Broadbeach", 1347, -479, "gym pool swimming fitness", { quiet: true, look: [1340, -465, -.464] }),
 
   p(SEA, "The yacht club", "South Gippsland Yacht Club, by its own ramp", 88, -131, "sailing boats south gippsland yacht club"),
   p(SEA, "The yacht club's boat ramp", "The second boat ramp, off The Esplanade", 71, -113, "slipway launch", { is: ["the yacht club's boat ramp"] }),
   p(SEA, "Inverloch Surf Life Saving Club", "Surf Parade", -2449.5, 1006.5, "surf club lifesavers", { is: ["surf beach & life saving club"], look: [-2449.5, 1006.5, -2.65] }),
   p(SEA, "Point Norman", "The beach where the inlet meets the sea", -1602, 1030, "headland beach", { is: ["point norman"] }),
   p(SEA, "Ayr Creek's lagoon", "Behind the sand bar, below Surf Parade", -1085, 600, "lagoon birds water swamp"),
-  p(SEA, "Eagles Nest lookout", "Above the rock stack", -5169, 3703, "viewpoint view stairs", { is: ["eagles nest"] }),
+  p(SEA, "Eagles Nest lookout", "Above the rock stack", -5172.7, 3698.8, "viewpoint view stairs", { is: ["eagles nest"], look: [-5172.7, 3698.8, -2.54] }),
   p(SEA, "Wreck Creek", "Behind the surf beach, named after the Amazon", -2866, 1146, "creek"),
   p(SEA, "Ayr Creek footbridge", "The inland bridge", -1137, 188, "bridge walk creek", { is: ["ayr creek inland footbridge"] }),
   p(SEA, "Screw Creek and Townsend Bluff", "The walk at the east end of town", 1960, -277, "nature reserve bluff circuit walking track lookout", { is: ["screw creek & townsend bluff"] }),
@@ -48,7 +49,7 @@ export const PLACES = [
 
   p(PARK, "Rainbow Park", "The playground, barbecues and picnic shelter", -101, -175, "playground bbq barbecue picnic wyeth mcnamara park kids swings slide", { is: ["rainbow park", "rainbow park · picnic shelter"], look: [-99, -209, 2.719] }),
   p(PARK, "Wallace Avenue Community Park", "A playground on Wallace Avenue", 249, -895, "wallace park playground kids swings slide"),
-  p(PARK, "Outrigger Reserve", "A playground off Outrigger Drive", -2082, 366, "playground kids swings slide", { is: ["outrigger reserve · public approach"] }),
+  p(PARK, "Outrigger Reserve", "A playground off Outrigger Drive", -2082, 366, "playground kids swings slide", { is: ["outrigger reserve · public approach"], look: [-2089, 377, -.675] }),
   p(PARK, "Evergreen Avenue Reserve", "Evergreen Avenue", -1400, 243, "playground kids swings slide"),
   p(PARK, "Newton Reserve", "A playground near Nation Court", -520, -1036, "playground kids swings slide"),
   p(PARK, "Rotary Centenary Park", "On the foreshore, Ramsey Boulevard", -652, 236, "picnic beach"),
@@ -59,19 +60,19 @@ export const PLACES = [
   p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { look: [-214, -645, 0.71] }),
   p(HELP, "The fire station", "Inverloch CFA, 28 A'Beckett Street", -359.5, -384, "cfa fire brigade truck 000", { look: [-360.5, -375.8, -.12] }),
   p(HELP, "Inverloch Primary School", "Bayview Avenue", -163, -678, "school", { is: ["primary school"] }),
-  p(HELP, "Inverloch Kindergarten", "2 Edgar Street", -235, -705, "kinder preschool school"),
+  p(HELP, "Inverloch Kindergarten", "2 Edgar Street", -235, -705, "kinder preschool school", { look: [-244.5, -713, -2.437] }),
   p(HELP, "Inverloch Childcare", "Williams Street", -45, -481, "child care daycare creche"),
   p(HELP, "The doctors, Reilly Street", "18 Reilly Street", -126, -517, "medical centre clinic gp doctor health"),
   p(HELP, "The community hall", "In The Hub: the doors are on Reilly Street", -177.5, -409.8, "public hall inverloch hall"),
   p(HELP, "Warrawee Club", "Over 50s club, 22 A'Beckett Street", -284, -386, "seniors senior citizens over 50s", { quiet: true }),
   p(HELP, "Inverloch Coast Care Community", "Aged care, 119 Cashin Street", -1144, -945, "opal nursing home aged care"),
   p(HELP, "Church of the Ascension", "Anglican, The Crescent", -587, -349, "church anglican"),
-  p(HELP, "The Uniting Church", "9 Williams Street", -64, -476, "church uniting"),
-  p(HELP, "The Catholic church", "Between Alma and Scarborough Streets", -318, -205, "church catholic"),
-  p(HELP, "Inverloch Transfer Station", "The tip, 61 Old Ford Road", 1838, -616, "tip rubbish dump recycling waste"),
-  p(HELP, "Cash machine, Bendigo Bank", "Williams Street", -25, -403, "atm cash money bank", { quiet: true }),
+  p(HELP, "The Uniting Church", "9 Williams Street", -64, -476, "church uniting", { look: [-33.5, -481, 1.926] }),
+  p(HELP, "The Catholic church", "Between Alma and Scarborough Streets", -318, -205, "church catholic", { look: [-294, -190, .733] }),
+  p(HELP, "Inverloch Transfer Station", "The tip, 61 Old Ford Road", 1838, -616, "tip rubbish dump recycling waste", { look: [1845, -600, .412] }),
+  p(HELP, "Cash machine, Bendigo Bank", "16C Williams Street", -15.1, -483.3, "atm cash money bank", { quiet: true, look: [-15.1, -483.3, -1.73] }),
   p(HELP, "Toilets at the Environment Centre", "Ramsey Boulevard", -84, -261, "toilet loo public toilets", { quiet: true }),
-  p(HELP, "Toilets at the skate park", "Reilly Street", -183.1, -435.9, "toilet loo public toilets", { quiet: true }),
+  p(HELP, "Toilets at the skate park", "Reilly Street", -183.1, -435.9, "toilet loo public toilets", { quiet: true, look: [-175.5, -432.3, 1.13] }),
   p(HELP, "Toilets at the boat ramp", "The Esplanade", 289, -168, "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at the Angling Club", "The Esplanade", 964, -284, "toilet loo public toilets", { quiet: true }),
   p(HELP, "The container deposit machine", "Outside the scout hall, Reilly Street", -147, -584, "return cans bottles 10c refund recycling recycle cds"),
@@ -81,7 +82,7 @@ export const PLACES = [
   p(ROUND, "Inverloch Airfield", "The grass airstrip north of town, by the hangar", 662, -2622, "airport runway plane airstrip"),
   p(ROUND, "Bunurong Field", "The grass airfield west of town, off the Bass Highway", -5295, -2046, "airport airfield runway plane helicopter airstrip"),
   p(ROUND, "The coach stop", "Ramsey Boulevard and The Esplanade", -15.4, -263.5, "bus stop v/line vline"),  // (where you wait: the V/Line bus stands at the kerb)
-  p(ROUND, "The BP", "Williams Street and Bayview Avenue, by the roundabout", -41, -594, "petrol station servo service station fuel unleaded diesel gas lpg autogas bottle swap ice bait garage"),
+  p(ROUND, "The BP", "Williams Street and Bayview Avenue, by the roundabout", -41, -594, "petrol station servo service station fuel unleaded diesel gas lpg autogas bottle swap ice bait garage", { look: [-41, -594, 1.5] }),
   p(ROUND, "Car charging, Ramsey Boulevard", "Beside the Environment Centre", -88, -257, "ev charger electric charging station chargefox"),
   p(ROUND, "Car charging, RACV resort", "In the resort's car park", -3840, 1330, "ev charger electric charging station chargefox", { quiet: true }),
   p(ROUND, "Surf beach car park", "Surf Parade", -2452, 1001, "parking", { is: ["surf beach car park"], quiet: true }),
@@ -110,9 +111,9 @@ export const PLACES = [
   p(STAY, "Inverloch Foreshore Caravan Park", "The Esplanade", 1402, -254, "caravan park camping foreshore holiday park", { is: ["foreshore holiday parks"] }),
   p(STAY, "Inverloch Surfside Holiday Retreat", "19-41 Goroke Street: the office", -2465.2, 688.4, "caravan park cabins western beach goroke"),
   p(STAY, "Sandcastle Cabin Park", "Cuttriss Street", 940, -514, "caravan park cabins"),
-  p(STAY, "Motel on A'Beckett", "24 A'Beckett Street", -312.6, -387.9, "motel hotel rooms accommodation"),
+  p(STAY, "Motel on A'Beckett", "24 A'Beckett Street", -312.6, -387.9, "motel hotel rooms accommodation", { look: [-303, -376.5, .355] }),
   p(STAY, "Inverloch Central Motor Inn", "32-34 A'Beckett Street", -398.5, -399.6, "motel hotel rooms accommodation"),
-  p(STAY, "Inverloch Motel", "Wonthaggi Road", -766, -1057, "motel hotel rooms"),
+  p(STAY, "Inverloch Motel", "Wonthaggi Road", -766, -1057, "motel hotel rooms", { look: [-775, -1082, -2.753] }),
   p(STAY, "Broadbeach", "The estate and retirement village, east side of town", 1513, -450, "broadbeach retirement village", { quiet: true }),
 ];
 
