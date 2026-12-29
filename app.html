@@ -27507,6 +27507,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["A shutter sound when you take a photo", "On a computer press Z, or fly the drone with its camera on and press Take photo, on a phone too. It clicks like a camera as the picture's taken. It's off when the game's sound is", -185.6, -348.4, -0.44, 0.03],
     ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", -159.3, -346.5, 3.02, 0.05],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", -185.6, -348.4, -0.44, 0.03],
     ["Get in any vehicle from Sky view, from 15 m", "There's a row of cars here. Go up to Sky view and zoom down till you're within 15 m of it across the ground, and 20 m up or less. Click it and the yellow ring goes round it; click again and you're in. It was 11 m for a car. Everything you can get in does the same: motorbikes, boats, the bus, planes and helicopters, all from their sides", -159.3, -346.5, 3.02, 0.05],
@@ -28423,6 +28424,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["A shutter sound when you take a photo", "On a computer press Z, or fly the drone with its camera on and press Take photo, on a phone too. It clicks like a camera as the picture's taken. It's off when the game's sound is", 5754.2, -13194.7, 0.292, -0.05],
     ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", 5816.9, -13318.1, 1.951, -0.5],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", 5754.2, -13194.7, 0.292, -0.05],
     ["Get in any vehicle from Sky view, from 15 m", "One's parked just here. Go up to Sky view and zoom down till you're within 15 m of it across the ground, and 20 m up or less. Click it and the yellow ring goes round it; click again and you're in. It was 11 m for a car. Everything you can get in does the same: motorbikes, boats, the bus, planes and helicopters, all from their sides", 5816.9, -13318.1, 1.951, -0.5],
@@ -28594,6 +28596,7 @@ const handle = async (m, post) => {
   // ones are in new-to-check/ (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A shutter sound when you take a photo", "On a computer press Z, or fly the drone with its camera on and press Take photo, on a phone too. It clicks like a camera as the picture's taken. It's off when the game's sound is", -221.5, -455.5, 1.754, 0.02],
     ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", 390.5, 44.5, -2.486, -0.12],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", -221.5, -455.5, 1.754, 0.02],
     ["Get in any vehicle from Sky view, from 15 m", "There are some parked near here. Go up to Sky view and zoom down till you're within 15 m of it across the ground, and 20 m up or less. Click it and the yellow ring goes round it; click again and you're in. It was 11 m for a car. Everything you can get in does the same: motorbikes, boats, the bus, planes and helicopters, all from their sides", 390.5, 44.5, -2.486, -0.12],
@@ -67322,6 +67325,9 @@ float anNoise(vec2 p) {
         f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.45); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
         n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.6); this.tone(500, 1400, 0.4, 0.05, "triangle"); },
       boing() { this.tone(180, 620, 0.35, 0.1, "sine"); },
+      // a camera's shutter as a photo's taken (Ash, 29 December 2026: "play a camera sound if picture is taken"): open, then shut a tenth of a second on. Four short ticks of noise and a soft knock under each, made as it plays, no recording
+      shutter() { const a = ctx(); if (!a) return; const t = a.currentTime; for (const [at, hz, loud, len] of [[0, 2400, 0.42, 0.03], [0.014, 5600, 0.28, 0.018], [0.105, 3300, 0.46, 0.028], [0.124, 1500, 0.25, 0.045]]) { const n = noise(), f = a.createBiquadFilter(), g = a.createGain(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = 0.8;
+        g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(loud, t + at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); n.connect(f); f.connect(g); g.connect(master); n.onended = () => g.disconnect(); n.start(t + at); n.stop(t + at + len + 0.01); } this.tone(190, 90, 0.05, 0.12, "triangle"); },
       // Rescue 31's radio (Ash, 13 December 2026: "If I turn on the radio add a bit of soft radio chatter. Don't use much memory for it"):
       // made as it plays, no recordings. A squelch, a second or two of muffled voice (a buzzing note through a narrow band, its level and
       // pitch stepping like syllables), and the squelch at the end. Soft: under the engine
@@ -83947,7 +83953,7 @@ float anNoise(vec2 p) {
         if (!c) return ++n < 40 ? look() : over(sad);
         if (lands && !clear) { clear = true; return look(); }  // (the next one's the first without the sign)
         shy(false);
-        const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
+        snd.shutter(); const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (picPick) return picPC({ blob, name }); if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2600, true); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
     // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the camera top left, or Z, on foot, in anything you drive or fly, and in Sky view. The same
     // photo as the drone's: the town with no buttons on it, the names over the players and the logo. In Camera mode (?), which hides the names, they're not on the photo either. (key: by Z, which fires in the boss fight, so it's the button there)
