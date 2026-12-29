@@ -7644,6 +7644,10 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
   letterboxes, poles, trees, parked cars and next door's. 118 of the 120 homes drawn up close have one; two have no grass free. **It's a rule, not a survey:** nobody records which homes put bins out, or where.
   - `tools/inverloch/bin_fronts.cjs` reads the fronts off the running town (grass by its colour, from above) and `tools/inverloch/bin_spots.py --write` finds the spots. Run both after anything that moves homes, driveways, footpaths or kerbs.
   - The model takes the list from `globalThis.anBinSpots` (`apply_binspots` in `tools/lidar/model_lidar.py`, model `?v=70`). The letterboxes are still where the dice put them.
+  - **The rest of the streets** (29 December 2026, Ash: "only a few of the streets have the inverloch bins. Add to the other streets"): the model only stands bins, and letterboxes, out for the homes it draws up close, so about 4,500 others had none. 4,332 of them have a row now, in
+    `inverloch-bin-streets.mjs`, by the same rule: `tools/inverloch/bin_streets.cjs` reads the fronts from above, and `bin_spots.py --streets ... --write` finds the spots, round the ones above. Homes more than 45 m from a street, or within 20 m of a shop, have none, nor do
+    those with no grass free (149) or whose bins would be half on a step (36, `STEEP`). The file's fetched only on the two days the bins are out (37 KB, 26 zipped). A row is one shape copied, in squares of 160 m, one thing to draw for each square within 90 to 220 m by the graphics setting, and with shadows only within 45 m. All made behind the loading screen.
+    A tap on one brings up the same card (`T.bins.more`). They don't stop you, as the others don't. **If a stick drops:** there's no listener, timer or fetch while you play. Take out the `T.binsFar.installStreets` line in `app.html`.
   - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
@@ -10130,6 +10134,17 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
 
+### Take photo on a computer, anywhere in town (29 December 2026)
+
+Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
+
+- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
+- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right, and straight to your downloads. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
+- **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
+- **In Camera mode** (?), which hides the names, they're not on the photo either.
+- **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
+- Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
+
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
 Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
@@ -10433,6 +10448,7 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
   ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
   You can't walk or drive through it once it's stopped.
 - **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
+- **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. Now it reads AMBULANCE from in front, and every word on it has a gap between its letters and cut corners on B, C, U and D.
 - **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
 - **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
@@ -10492,6 +10508,35 @@ Ash: "move the golden plane when it spawns to somewhere that makes sense". It st
 - **Moorooka's** hasn't moved. It already had its own, on a sports ground.
 - It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
 - `node --test tools/test-inverloch-airfield.mjs`.
+
+## Inverloch: the driftwood teepees, as they really are (29 December 2026)
+
+Ash: "the wood teepees on inverloch beach arent quite right, look up what they look like". Ours were tidy steep cones of nearly straight poles, all much the same.
+
+- **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
+  [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
+- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
+- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
+  limbs trailing off across the sand, and bits lying about.
+- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
+- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+- `node --test tools/test-inverloch-teepees.mjs`.
+
+## Private mode (29 December 2026)
+
+Ash: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration purposes] (Words to that effect)". All three towns, the website and the iPhone app.
+
+- **Where:** a tick box on the start card (over Start) and in Settings under your top's colour, both from `privateTick`. Under it: "Other players can't see you, and you can't see them. Your data may still be seen for running the game."
+  It's kept on the device (`an3d-private`), for every town. The start card only shows once, so after that it's in Settings, and a short note says it's on as you come into a town.
+- **What it does:** you never join the town's room (`solo`, in `townPeers`), so nothing about you goes out, and nothing of anyone else's comes in: where you are, your name, chat, emotes, invites, races, Escape Artist, the T-rex fight. Ticked part way through, you leave the
+  room there and then: the others are told, so you go from their screens at once. Unticked, you join as when a town opens.
+- **It works both ways on purpose.** Seeing the others while they can't see you would be watching them without their knowing.
+- **Nobody sees you while the start card's up,** private or not: the room is joined once it's gone, so ticking the box there is in time.
+- **On your own:** Escape Artist and the race play against bots, as they do with nobody else in town. It can't be changed in the middle of either. Join a friend says you're in private mode, with a button to turn it off, and an invite link you open says so too.
+- **What still goes:** the visits log (player name, town, how long: `USAGE_NTFY`), crash and stick notes, and anything you put up for everyone yourself, such as claiming a house or a note on the noticeboard.
+- The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
+- **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
+- `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
 
 ## Inverloch: Beaton Place, from Rod's photos (29 December 2026)
 

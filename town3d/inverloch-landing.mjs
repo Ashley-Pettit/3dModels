@@ -6,7 +6,7 @@
 // come down, and a wave once you're on the grass. Who does it in Inverloch is a guess: this is nobody in particular, with no service's name or badge.
 //
 // Small shapes in the townspeople's own material, made by inverloch-players.mjs with its own: no pictures, no new shader, nothing fetched, no listeners.
-import * as amb from "./inverloch-ambulance.mjs?v=2";
+import * as amb from "./inverloch-ambulance.mjs?v=3";
 export const SIZE = [amb.WIDE, amb.LONG], PAD = [0, 0], OVER = 18, HIGH = 110, STAND = 16, GONE = 6;   // where you're brought down, in the oval's own metres (along it, across it); how far outside the line, and how high up, still counts; how far past the middle they stand; how long after you've gone it goes on (s)
 
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, UP = [0, 1, 0];
