@@ -1,6 +1,7 @@
 // The end of Escape Artist: everyone who played flies in over town in a car, 35 m up, the winner first (Ash, 29 December 2026: "At the end display the winners as cars that fly in over Inverloch at 35m, starting with 1st
 // place - show player names, score, if not 0 show gloating points"). It's over wherever you finished, looking at the middle of town, so there's nothing new to load. Each phone puts on its own, from the points they all agree on.
-// Any tap, click or key ends it. It only starts with no finger down, and only ends once every finger's up, so nothing on the page changes under a thumb
+// Any tap, click or key ends it. It starts straight away, thumbs down or not (Ash, that morning: "Load the winners screen without such a long delay after the game ends"): it's laid over the top, and a stick with a thumb on it stays where it is, seen and all, till it's let go of. It only
+// ends once every finger's up. So nothing under a thumb changes
 export const SHOW = { high: 35, up: 0.9, in: 1.9, gaps: [1.5, 1.4, 0.7], hold: 3, most: 8 };  // (how high up, how long the view takes to get there, how long a car takes to fly in, how long after the last it sets off, how long they all stay, and how many there are)
 const PAINT = ["ffb703", "dfe6ee", "d9793a", "2f80ed", "27ae60", "e63972", "8e44ad", "16b8c4"], TOWN = [-160, -430], JETTY = [329, -144];
 
@@ -13,11 +14,11 @@ export const lasts = n => setsOff(n - 1) + SHOW.in + SHOW.hold;
 export const spots = (n, wide) => { const tall = wide < 1, out = []; for (let i = 0; i < n; i++) { if (i === 0) out.push([0, tall ? -0.42 : -0.52, tall ? 12 : 9.5]); else if (i < 3) out.push([(i === 1 ? -1 : 1) * (tall ? 0.5 : Math.min(0.56, 1.05 / wide)), tall ? -0.06 : -0.26, tall ? 15 : 12]);
     else { const per = tall ? 2 : 5, k = i - 3, row = Math.floor(k / per), inRow = Math.min(per, n - 3 - row * per), at = k % per - (inRow - 1) / 2; out.push([at * (tall ? 0.94 : Math.min(0.42, 0.85 / wide)), (tall ? 0.24 : 0.3) + row * (tall ? 0.25 : 0.34), (tall ? 21 : 18) + row * 4]); } } return out; };
 
-// X: { T, m, root, fly, now, numb, tune, el, desk }
+// X: { T, m, root, fly, now, numb, tune, el, desk, held }. held(): whether there's a finger down that was there before
 export function installWinners(X) {
   const { T, m, root, now, numb, tune, el } = X, S = {}; let on = null;
   const style = document.createElement("style"); style.textContent = `
-body.bswins .bs-fly > :not(.bs-wins), body.bswins .bs-peer, body.bswins .bs-peer-edge, body.bswins .bs-streets, body.bswins .bs-tags, body.bswins .inv-label { visibility: hidden !important; }
+body.bswins .bs-fly > :not(.bs-wins):not(.bs-joy), body.bswins:not(.bswinsheld) .bs-fly > .bs-joy, body.bswins .bs-peer, body.bswins .bs-peer-edge, body.bswins .bs-streets, body.bswins .bs-tags, body.bswins .inv-label { visibility: hidden !important; }
 .bs-wins { position: absolute; inset: 0; z-index: 40; overflow: hidden; touch-action: none; pointer-events: auto; cursor: pointer; color: #fff; font-family: var(--ui); user-select: none; -webkit-user-select: none; }
 .bs-wins h3 { position: absolute; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top)); margin: 0; padding: 0 16px; text-align: center; font: 800 clamp(1.5rem, 5vw, 2.6rem)/1.15 var(--ui); text-shadow: 0 2px 0 #1b1830, 0 3px 14px rgba(0, 0, 0, 0.55); }
 .bs-wins > small { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; font: 700 0.85rem/1.3 var(--ui); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
@@ -35,19 +36,20 @@ body.bswins .bs-fly > :not(.bs-wins), body.bswins .bs-peer, body.bswins .bs-peer
   const wide = () => Math.max(0.3, (root.clientWidth || innerWidth) / Math.max(1, root.clientHeight || innerHeight)), tan = () => Math.tan((m.fov?.() || 60) * Math.PI / 360);
   const spot = (c, A, sx, sy, d) => { const t = tan(), w = wide(); return [0, 1, 2].map(i => [c.x, c.y, c.z][i] + A.f[i] * d + A.r[i] * sx * d * t * w + A.u[i] * sy * d * t); };
   const seen = (c, A, p) => { const v = [p[0] - c.x, p[1] - c.y, p[2] - c.z], dot = a => v[0] * a[0] + v[1] * a[1] + v[2] * a[2], d = dot(A.f), t = tan(); return d < 1 ? null : [dot(A.r) / (d * t * wide()), dot(A.u) / (d * t), d]; };
-  const skip = e => { if (!on) return; if (e?.type === "keydown") { if (e.repeat || /^(Shift|Control|Alt|Meta)/.test(e.key)) return; } e?.stopPropagation?.(); if (now() - on.t0 < 700) return; if (downs) on.til = 0; else stop(); };  // (another finger still down: once it's up)
-  let downs = 0; const fingers = e => { downs = e.touches?.length || 0; };
+  const skip = e => { if (!on) return; if (e?.type === "keydown") { if (e.repeat || /^(Shift|Control|Alt|Meta)/.test(e.key)) return; } e?.stopPropagation?.(); if (now() - on.t0 < 700 || (e?.type === "click" && on.was && !on.fresh)) return; if (down()) on.til = 0; else stop(); };  // (another finger still down: once it's up. was, fresh: a thumb lifted off a stick isn't a tap)
+  let downs = 0; const down = () => downs > 0 || !!X.held?.(), fingers = e => { downs = e.touches?.length || 0; if (on && e.type === "touchstart") on.fresh = true; };
   const hear = yes => { const f = yes ? "addEventListener" : "removeEventListener"; window[f]("touchstart", fingers, { passive: true, capture: true }); for (const k of ["touchend", "touchcancel"]) window[f](k, fingers, { passive: true, capture: true }); window[f]("click", skip, true); window[f]("keydown", skip, true); };  // (only while it's on)
-  const stop = () => { const S0 = on; if (!S0) return; on = null; downs = 0; hear(false); for (const c of S0.cars) { T.peers?.put?.(c.key, c.name, null); c.tag.remove(); } wrap.remove(); style.remove(); document.body.classList.remove("bswins"); numb(0); S0.done?.(); };
+  const stop = () => { const S0 = on; if (!S0) return; on = null; downs = 0; hear(false); for (const c of S0.cars) { T.peers?.put?.(c.key, c.name, null); c.tag.remove(); } wrap.remove(); style.remove(); document.body.classList.remove("bswins", "bswinsheld"); numb(0); S0.done?.(); };
   // L: lineUp's. title: what it says at the top. done: what to do after. Returns false where it can't be shown
-  S.start = (L, title, done) => { const F = X.fly(); if (on || !L.length || !F || !m.setCamera || !T.peers?.put || T.tween) return false; const c0 = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, x = F.pos.x, z = F.pos.z, far = Math.hypot(TOWN[0] - x, TOWN[1] - z) > 260, to = far ? TOWN : JETTY;
+  S.can = L => { const F = X.fly(); return !(on || !L.length || !F || !m.setCamera || !T.peers?.put || T.tween); };
+  S.start = (L, title, done) => { if (!S.can(L)) return false; const F = X.fly(), c0 = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, x = F.pos.x, z = F.pos.z, far = Math.hypot(TOWN[0] - x, TOWN[1] - z) > 260, to = far ? TOWN : JETTY;
     const yaw = Math.atan2(x - to[0], z - to[1]), y = Math.max(m.groundAt(x, z) || 0, m.waterLevel?.() ?? -1e9) + SHOW.high + 3; head.textContent = title;
     const cars = L.map((p, i) => { const tag = el("div", `bs-win p${p.place}`), key = `*w${i}`; tag.append(el("b", "", `${p.place < 4 ? ["\ud83e\udd47", "\ud83e\udd48", "\ud83e\udd49"][p.place - 1] : nth(p.place)} ${p.name}`), el("span", "", `${p.pts} point${p.pts === 1 ? "" : "s"}`)); if (p.gloat) tag.append(el("small", "", `Gloating ${p.gloat > 0 ? "+" : "\u2212"}${Math.abs(p.gloat)}`)); wrap.append(tag);
       return { key, name: p.name, tag, at: setsOff(i), k: `car~${i % 3}${PAINT[p.place === 1 ? 0 : Math.max(1, i % PAINT.length)]}g`, side: i % 2 ? -1 : 1, was: null }; });
-    on = { t0: now(), c0, view: { x, y, z, yaw, pitch: -0.13 }, cars, done, til: lasts(L.length) }; document.head.append(style); root.append(wrap); document.body.classList.add("bswins"); hear(true); return true; };
+    const was = !!X.held?.(); on = { t0: now(), was, c0, view: { x, y, z, yaw, pitch: -0.13 }, cars, done, til: lasts(L.length) }; document.head.append(style); root.append(wrap); document.body.classList.add("bswins"); if (was) document.body.classList.add("bswinsheld"); hear(true); return true; };
   // each frame, last of all, so it has the say over the view
   S.frame = () => { if (!on) return false; const t = (now() - on.t0) / 1000, V = on.view, k = smooth(Math.min(1, t / SHOW.up)), A = axes(V.yaw, V.pitch), L = spots(on.cars.length, wide()); numb(now() + 400);
-    if (t > on.til && !downs) { stop(); return false; }
+    if (t > on.til && !down()) { stop(); return false; } if (on.was && !on.gone && !down()) { on.gone = true; document.body.classList.remove("bswinsheld"); }
     const sway = Math.sin(t * 0.5) * 0.02, C = { x: mix(on.c0.x, V.x, k), y: mix(on.c0.y, V.y, k), z: mix(on.c0.z, V.z, k), yaw: turn(on.c0.yaw, V.yaw + sway, k), pitch: mix(on.c0.pitch, V.pitch, k) }; m.setCamera(C.x, C.y, C.z, C.yaw, C.pitch); const B = axes(C.yaw, C.pitch), w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
     on.cars.forEach((c, i) => { const s = t - c.at; if (s < 0) return; if (!c.sung) { c.sung = true; try { T.snd?.whoosh?.(); } catch {} }
       // in from over town, off to its own side: wide and low, then up and round to face you, a quarter turned
