@@ -35,7 +35,7 @@ import * as kinder from "./inverloch-kinder.mjs?v=4";
 import * as toilets from "./inverloch-jetty-toilets.mjs?v=4";
 import * as jetty from "./inverloch-jetty.mjs?v=5";
 import * as coach from "./inverloch-coach-stop.mjs?v=2";
-import * as prime from "./inverloch-prime-signs.mjs?v=25";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
+import * as prime from "./inverloch-prime-signs.mjs?v=26";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
 import * as corner from "./inverloch-corner-store.mjs?v=3";
 import * as angling from "./inverloch-angling-club.mjs?v=4";
 import * as lucky from "./inverloch-lucky13.mjs?v=4";
@@ -92,9 +92,11 @@ import * as williamsWest from "./inverloch-williams-west.mjs?v=2";   // (17, 19,
 import * as fifteen from "./inverloch-fifteen.mjs?v=1";   // (15 Williams Street: the pink house behind that hedge, over the fence from the childcare centre)
 import * as bayviewRing from "./inverloch-bayview-ring.mjs?v=3";   // (the roundabout past it: the other three islands, the asphalt under all four and the lines round them)
 import * as bayviewMiddle from "./inverloch-bayview-middle.mjs?v=1";   // (and what's in the middle of it: gravel, a bluestone cross, posts and shrubs)
-import * as ayrCreek from "./inverloch-ayr-creek.mjs?v=1";   // (the rest of that bush track, from Surrey Place: the brick crossing, the back fences, the black shed, the bush, and the footbridge over Ayr Creek)
+import * as ayrCreek from "./inverloch-ayr-creek.mjs?v=2";   // (the rest of that bush track, from Surrey Place: the brick crossing, the back fences, the black shed, the bush, and the footbridge over Ayr Creek)
+import * as abeckettHomes from "./inverloch-abeckett-homes.mjs?v=1";   // (the six homes on the south side of A'Beckett Street, up from Alma Street, and the units behind two of them)
+import * as reillyUnits from "./inverloch-reilly-units.mjs?v=1";   // (the six brick units round a drive across Reilly Street from the scout hall)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges, mitreVerge, reefs, twentyTwo, williamsEast, williamsWest, fifteen, bayviewRing, bayviewMiddle, ayrCreek };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges, mitreVerge, reefs, twentyTwo, williamsEast, williamsWest, fifteen, bayviewRing, bayviewMiddle, ayrCreek, abeckettHomes, reillyUnits };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring; ownSplitters: only the ones in the streets coming in, not the middle), where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), ownSplitters = (x, z) => all.some(p => p.ownSplitters?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
