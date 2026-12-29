@@ -27,6 +27,9 @@ PLACES = [
     # Mariner Place, at the bend, where the drive that goes on as the playground's footpath starts (Ash, 29 December 2026, with a picture: "fix pavement/path/driveway"). A strip ran beside it
     # and stopped on the lawn, and the white house's crossed under it at a slant. The house's comes off the end of the drive now
     dict(block='1_-11', out=[(-2091, 325), (-2081.5, 335)], lay=[([(-2079.3, 346.0), (-2088.9, 345.65)], 2.8)]),
+    # two front paths that came out to a long strip down the side of the block (corner-strips.json): on to the street, now that it's gone (30 December 2026)
+    dict(block='-1_-5', out=[], lay=[([(-976.07, -169.46), (-977.45, -158.19)], 1.0)]),
+    dict(block='-5_1', out=[], lay=[([(352.92, -823.19), (364.25, -821.6)], 1.1)]),
 ]
 
 
