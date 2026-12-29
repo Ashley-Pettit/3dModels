@@ -7,8 +7,8 @@
 // Shop names are in plain lettering and the pictures on the boards are our own. Nobody who was there is in it, nor any number plates, cameras or locks.
 //
 // u: metres east and v: metres north, as in inverloch-cfa.mjs.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
-import { at } from "./inverloch-cfa.mjs?v=16";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
+import { at } from "./inverloch-cfa.mjs?v=17";
 import { topped } from "./inverloch-roof-tops.mjs?v=1";
 export { at };
 

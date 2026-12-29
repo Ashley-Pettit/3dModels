@@ -10,7 +10,7 @@
 //
 // u: metres across, east from the middle; w: metres in from the shopfronts on A'Beckett Street. Heights are over the paving, which climbs 80 cm to the car park.
 // Not here: phone numbers, web addresses, the agency's and the studio's own badges, and any house that's really for sale: the listings are made up.
-import { four, line } from "./inverloch-kit.mjs?v=13";
+import { four, line } from "./inverloch-kit.mjs?v=14";
 
 export const at = (u, w) => [-168.3455 + .990895 * u - .144188 * w, -337.2229 + .14461 * u + .993794 * w];
 export const LEN = 33.3, N = 8, BAY = LEN / N, HALF = 1.82, KERB = 36.55, WEST = -9.66;   // (HALF: from the middle to each building's wall. The pavers behind go from WEST to 1.93, out to KERB)

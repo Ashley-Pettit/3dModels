@@ -11,7 +11,7 @@
 // 40 cm along its front, and the shops beside it are drawn a bit short, so what's over the door is squeezed and what's between the windows is stretched. The door and the windows are the height they are.
 //
 // Guesses: the back of it all, the shops' roofs, and what's in the windows. Left out: what one window sells (it's for smokers: it only has the gold stroke), the phone numbers and the small notices.
-import { four, inside, clear, line } from "./inverloch-kit.mjs?v=13";
+import { four, inside, clear, line } from "./inverloch-kit.mjs?v=14";
 import { topped } from "./inverloch-roof-tops.mjs?v=1";
 
 // the house's own measure: a metres along it to the east from the shops' front wall, b metres out from its wall onto the lawn, to the south

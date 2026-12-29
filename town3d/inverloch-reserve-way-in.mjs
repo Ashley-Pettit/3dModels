@@ -6,9 +6,9 @@
 // photos. The town's roads aren't quite the real ones, so the corner's island is 2.7 m further north than in life, to sit in the middle of the town's two lanes.
 // Guesses: which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
 // Left out: the football club's eagle and its prices, a phone tower's makers, the numbers painted on the road, and the street lights and power poles the town already has.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
-import { scrub, beside } from "./inverloch-scrub.mjs?v=2";
-import { trees } from "./inverloch-trees.mjs?v=2";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
+import { scrub, beside } from "./inverloch-scrub.mjs?v=3";
+import { trees } from "./inverloch-trees.mjs?v=3";
 
 // ---- the footpath's middle: north from the drive, round the corner, and along Bayview Avenue to the bus shelter. The fence runs 1.2 m inside it as far as the Lions' Den's own
 export const PATH = [[-401.35, -538.3], [-399.8, -550], [-398.4, -560], [-397.1, -570], [-395.9, -580], [-393.45, -600], [-391, -620], [-389.7, -630], [-388.65, -640], [-388.25, -644.6], [-387.1, -647.9], [-381.3, -651.6], [-370, -650.5], [-360, -649.5], [-350, -648.25], [-340, -647], [-330, -645.7], [-320, -644.35], [-300, -641.6], [-280, -638.9], [-260, -636.3], [-246, -634.95], [-229, -633.35], [-214.9, -631.2]];
