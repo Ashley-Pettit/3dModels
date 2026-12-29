@@ -20,7 +20,7 @@ test("a quarter turn of the blur puts each disc where the next was: every rotor 
   for (const s of ["Math.floor(dr.spin) % 4 * Math.PI / 2", "Math.floor(now / 34) % 4 * Math.PI / 2"]) assert.ok(app.includes(s), s); assert.match(app, /hideAll\(droneMesh, 3\)/); });
 
 test("flying it: 35 km/h, half as fast again and more on Boost, off what it hits gently, and never in circles", () => {
-  const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'); assert.ok(fly.includes("(35 / 3.6) * (boost ? 1.6 : 1)")); assert.ok(fly.includes("-0.35 * Dr.v")); assert.ok(fly.includes("snd.set(Dr.rev"));
+  const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'); assert.ok(fly.includes("(35 / 3.6) * (boost ? 1.6 : 1)")); assert.ok(fly.includes("-0.35 * Dr.v")); assert.ok(fly.includes("snd.set(eye ? 0 : Dr.rev"));
   // (once you've turned the view, it holds still while a stick's flying, so where you push is a place and not something that turns with you)
   assert.match(app, /if \(veh === "drone" && !dr\.cam && camSet >= 0\.15 && Math\.hypot\(F\.stick\.x, F\.stick\.y\) > 0\.15\) off\[0\] = wrap\(off\[0\] - wrap\(camYaw - yaw0\)\);/); });
 
