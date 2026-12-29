@@ -10744,7 +10744,22 @@ Ash, with a picture of the footpath by the Abbott Street corner and a ring round
 an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
 in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
 
-**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
+## Inverloch: the rest of the loose strips (29 December 2026)
+
+Ash, told there were about 150 more like it: "try to fix About 150 similar loose concrete strips are around town. About a dozen lie on footpaths, such as at Diane Place and Cashin Street. Some small ones
+may be meant as patios." There were 157 pieces of concrete that met no house, street or paving. `tools/ground/inverloch/stray-strips.json` lists them all, by what became of them:
+
+- **132 are gone** (5,052 m2, lawn now): strips along verges and lawns, bits on or against a footpath, dashes of old footpath 1.2 m wide, and slivers. `scraps.py --at=@tools/ground/inverloch/stray-strips.json`.
+- **7 stay, as they're real footpaths:** along a street, or under one of the town's own paths.
+- **18 stay, as they could be patios or a shed's floor:** square-cornered, 30 m2 at most, no more than about three times as long as they're wide, and beside or behind a building, away from the street. That's a rule and
+  not a survey.
+- **22 houses got a driveway.** A house with no concrete within 6 m of it was given one on 26 December, and at these the loose strip had counted. Same tool, same 3 m wide, straight to the street, and this time clear of the
+  bins, parked cars, letterboxes and poles as well as the trees (`house_yards.py --homes=@... --clear=...`). They're made up, as those were. Three more have no short, clear way to the street and have none.
+- **The kerbs** (`tools/inverloch/kerbs.py`) drop at the new driveways, and no longer where a strip had come near the street. Only the runs that changed were taken: a different version of the maths libraries moves the
+  drops on one long run by 25 cm, for nothing.
+
+Checked in the running game from above, before and after, at 10 of the places and at every new driveway. Two of those led to houses that are only in `town.json` (the game has something else there), so they came out again.
+**A house in `town.json` isn't always standing:** ask the running game (`T.invStatic.obstacle` at its middle) before giving it anything.
 
 ## Another player in Sky view isn't left standing (29 December 2026)
 
