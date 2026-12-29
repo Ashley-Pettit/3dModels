@@ -62,13 +62,13 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
 # the key IndexNow knows the site by (indexnow.org: how Bing, DuckDuckGo and the rest are told a page is new). It's meant to be public: having it on the site is what shows the site's ours
 INDEXNOW = "4324d7704e4815a26e62177ce304a310"
 def prime_said(slug, town, picture):
-    """What the town is, for Google (schema.org): what its front page says, or the same said here for a town without one."""
+    """What the town is, for Google (schema.org): what its front page says, or the same said here for a town without one. A model to look round, not a game (Ash, 29 December 2026), so it isn't a VideoGame."""
     if town.get("front"): return re.search(r'<script type="application/ld\+json">.*?</script>', (Path(here) / "local" / slug / "front" / "page.html").read_text(encoding="utf-8"), re.S)[0]
     goes_by = {"name": town["name"], "url": town["home"]}
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f'{town["home"]}#site', **goes_by, "inLanguage": "en-AU"},
-        {"@type": ["WebApplication", "VideoGame"], "@id": f'{town["home"]}#town', **goes_by, "description": town["desc"], "image": picture, "inLanguage": "en-AU", "applicationCategory": "GameApplication", "operatingSystem": "Any",
-         "browserRequirements": "A browser with WebGL", "gamePlatform": "Web browser", "playMode": ["SinglePlayer", "MultiPlayer"], "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "AUD"},
+        {"@type": "WebApplication", "@id": f'{town["home"]}#town', **goes_by, "description": town["desc"], "image": picture, "inLanguage": "en-AU", "applicationCategory": "TravelApplication", "operatingSystem": "Any",
+         "browserRequirements": "A browser with WebGL", "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "AUD"},
          "about": town["place"]}]}, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
 def prime_site(head, town):
     """The name a page's site goes by, in place of the news app's."""
