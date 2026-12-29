@@ -5821,6 +5821,18 @@ page, script and style it publishes (`tools/notes/strip.mjs`). The files here ke
 - **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
   by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
 - **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
+
+### Straight to prime3d.au (29 December 2026)
+
+Once the repository is private, GitHub charges for its machines and takes the github.io copy of the towns down. Step 5 of getting ready for that (Ash: "Prepare,
+then go private"):
+
+- **One short job.** `publish.yml` builds the site and copies what changed to prime3d.au, on GitHub's cheapest machine (`ubuntu-slim`: one processor, and a job
+  can't go past 15 minutes). It took two jobs on a bigger one before, with the pages kept on GitHub in between. The steps are in `.github/actions/to-prime`. If the
+  copy doesn't finish there, because the host didn't answer or there's too much to send, the bigger machine takes over (`again`).
+- **The copy on GitHub Pages has its own workflow,** `pages.yml`. It runs while the repository is public and skips itself once it isn't.
+- **Every page's own address, and the picture its link shows, are on prime3d.au now** (`site_url` in `build.py`). Moorooka's and Logan's plain pages, their T-rex pages,
+  AR, Hey Moorooka and the LiDAR viewer still said github.io. So did the iPhone app's Privacy and Help links, Mumma T-rex's victory picture and a few links in the game.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
