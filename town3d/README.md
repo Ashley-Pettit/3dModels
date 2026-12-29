@@ -1180,7 +1180,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
 - **Make it an app** in Settings: steps for iPhone (Safari: Share, Add to Home Screen), Android (Chrome: menu, Add to Home
   screen or Install app) or desktop, with a button to the 3D model's own page when you are not on it, or an Install button
   where Chrome offers one (`beforeinstallprompt`, caught on the explore pages only). Each `/<suburb>/explore/` page now has its
-  own `manifest.webmanifest` ("<Suburb> 3D", 192 and 512 px icons made from `local/<slug>/explore-icon.png`) and home-screen
+  own `manifest.webmanifest` ("<Suburb> 3D", or "Inverloch Prime" since 29 December 2026, `on_phone` in `build.py`; an icon that's already on a phone keeps the name it was added with; 192 and 512 px icons made from `local/<slug>/explore-icon.png`) and home-screen
   title, so the app opens straight into the 3D model.
 - **Golden car settings** (Settings > Admin > Cars and planes, for Ash): its own handbrake spin (usually 240 degrees a second,
   a normal car 155), handbrake drag (5 km/h a second), boost length (5 s) and boost refill (5 s, a normal car 10).
