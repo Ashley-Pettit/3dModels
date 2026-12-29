@@ -11085,6 +11085,18 @@ Two more from the same list: Go to took you to toilets that weren't drawn, and t
 - **Guesses:** what's behind the doors (they're shut), the slab's colour, and the seat to within about half a metre.
 - Go to stands you in front of each one now. `tools/test-inverloch-bar-toilets.mjs`
 
+## Inverloch: flags that move (30 December 2026)
+
+From Ash's list of known issues: the flags at the police station, the RSL, The Ripple, the Esplanade Hotel and the surf club stood still, while The Hub's, the war memorial's and the surf beach's moved.
+
+- **`inverloch-flags.mjs`** hangs all ten. Each place still puts up its own pole and says where its flag goes (`T.flags`: the pole, how high, the size, which way it streams), and `installFlags` hangs them once they're all up. **A new one?** Push it from its place the same way, with one of the pictures in `ART`.
+- **Three ways to move** (`how`): `fly`, streaming from its pole; `hang`, limp, as The Ripple's is in Rod's photos; and `feather`, a tall one on a bending pole, as the surf club's are.
+- They stream the way they did before, off the photos, so they don't all point one way.
+- **What it costs:** two draws and about 1,200 triangles (900 on a phone), and one 512 x 176 picture. Five pictures came out of the shared sign pictures. Only a flag within 90 m of you is moved, and the rest wait as they were.
+- The carnival's flags (`inverloch-carnival.mjs`) and the bunting still stand still.
+- **Guess:** how strong the breeze is.
+- `node --test tools/test-inverloch-flags.mjs`
+
 ## The helicopter's blades, off and on (29 December 2026)
 
 Ash: "in the helicopter I want a way to be able to turn the blades off", then "Blades On/Off update to be Engine Start/Stop". Every helicopter in all three towns has an **Engine stop** button (**Engine start** once it's off), and R does it on a computer. In the code it's still `bladeBtn` and `bladesOff`.
