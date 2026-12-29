@@ -10699,3 +10699,15 @@ Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a sp
 - **Go to** still has them, marked "In Sky view", and takes you to where they went up from. It says so, as there's nobody there to see.
 - **Coming down,** they're put straight where they land. What's sent while your view's still on its way there is where it's going (`mine`): it was the spot under the view, so they slid across the ground to get there.
 - `node --test tools/test-inverloch-sky-view-players.mjs`, and two players in the built Inverloch through a stand-in for the message brokers: on foot, in a car and on a motorbike, up and down again, and one joining with the other already up. **Not tried on an iPhone.**
+
+## Go to finds what you mean (29 December 2026)
+
+Ash, with a picture of "pizza" finding Teepees and the fried chicken shop: "this search is a bit dumb", then "plane, helicopter if entered, the first result should be the vehicle itself". It looked for the very letters typed, in one order, and what
+came first was what came first in the list. The chicken shop still had "pizza" behind it from when it was Paradise Pizza. All three towns, in `townGps` in `app.html`: `exact` is the old search, `local` is what's shown.
+
+- **Something to get in or on comes first:** the nearest one (`RIDE`, `rideable`), by its kind from four letters in, or by its name ("police car").
+- **What a place is** counts for more than the words behind it, then the nearest. More than one word can be in any order, and can take in the address ("cafe williams street").
+- **The talk's left out** ("pizza near me": `TALK`), a slip's put right when nothing fits as typed (`mend`), and a few words that aren't on anyone's sign have others (`SAY`: loo, servo, atm). **Add to `SAY` when somebody types a word and gets nothing.**
+- **Food** (`EATS`) is everywhere that feeds you, nearest first; dinner's only the ones for that. A dish with little to show (`DISH`) has other places to eat under it, with a heading of its own.
+- Each result says how far it is. An address that starts with a number is looked up as typed.
+- `node --test tools/test-inverloch-search.mjs`. To see what a few words find: `SHOW="pizza,loo,plane" node --test tools/test-inverloch-search.mjs`.
