@@ -13761,7 +13761,7 @@ const handle = async (m, post) => {
         else { if (prev) { ft.push(t - prev); if (ft.length > FRAMES) ft.shift(); } prev = t; }
         raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < FRAMES) return false; const s = [...ft].sort((a, b) => a - b), med = s[FRAMES / 2]; return med < 70 && s[FRAMES - 1] < Math.max(60, med * 2); };
-      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; if (exLoad) try { bsSpent(T); } catch (e) { console.warn("Inverloch: the old town centre stays", e); } exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
+      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; if (exLoad) try { bsSpent(T); } catch (e) { console.warn("Inverloch: the old town centre stays", e); } T.ready?.show(); exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
         // (no toast about the last visit closing by itself any more, Ash, 20 December 2026: "The crash note shows all the time, remove it".
         // The note itself still goes quietly to ntfy, CRASH_NTFY)
       };
@@ -14023,6 +14023,7 @@ const handle = async (m, post) => {
         await first; if (!gone()) await programs(Math.max(300, stop - performance.now())); })().catch(() => {}).finally(() => { going = null; free?.(); if (jobs.length && !R.clock) later(); });
       R.first = going; };
     R.busy = () => !!going || making > 0;
+    R.show = () => free?.();  // (the loading screen's going, at its limit perhaps, with the sharper look's programs still being made: the town's drawn from now on, ready or not)
     return R;
   }
   const townSoon = (T, ms, fn) => T.ready ? T.ready.soon(ms, fn) : setTimeout(fn, ms);

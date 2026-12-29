@@ -44,7 +44,7 @@ test('a town that closed for good, or never came back, still lets it go', () => 
 });
 test('it waits for what the town still has to do, but never past its own limit', () => {
   for (const [until, least, most] of [[3000, 3000, 9000], [Infinity, 8000, 9000]]) {
-    const W = world(), T = town(); W.open(T); W.run(1000); const on = W.now(); T.on = true; T.ready = { busy: () => W.now() - on < until };
-    W.run(least - 200); assert.equal(W.lifted, 0); assert.equal(W.stage.style.visibility === 'visible', false, 'and nothing is drawn round you till then'); W.run(most - least + 200); assert.equal(W.lifted, 1);
+    const W = world(), T = town(); W.open(T); W.run(1000); const on = W.now(); T.on = true; T.ready = { busy: () => W.now() - on < until, show() { assert.equal(W.lifted, 0); W.shown = true; } };
+    W.run(least - 200); assert.equal(W.lifted, 0); assert.equal(W.stage.style.visibility === 'visible', false, 'and nothing is drawn round you till then'); W.run(most - least + 200); assert.equal(W.lifted, 1); assert.ok(W.shown, 'and the town is let go as it lifts');
   }
 });
