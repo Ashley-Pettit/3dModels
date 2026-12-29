@@ -9794,22 +9794,19 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 - No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
 - `tools/test-inverloch-games-switch.mjs`.
 
-## Inverloch: always up, for everyone, and a Christmas tree (28 December 2026)
+## Inverloch: always up, for everyone (28 December 2026)
 
 Rod: "Suggest some features such as Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear." Ash: "yes both".
 
-- **Settings, Just you, Always up, for everyone:** three switches, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
+- **Settings, Just you, Always up, for everyone:** a switch each for the market and the carnival, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
   of it, its round button, its posts and the pad you stand on (`P.away` in `invStand`). So are the players' own switches for it in Settings, and the words on the carnival's calendar and its page on the Prime sign that say to press
   the button. Off, it's packed away and the stand's back.
 - **How it's kept:** in the same layers as a press (`invKept`: `inverloch-market`, `inverloch-carnival`), as a 2 where a press is a 1. A page from before this reads a 2 as on, so it shows it, with its button. The Worker didn't change.
 - **As with a press,** it goes up behind the loading screen if the answer's in time. After that it's asked for every 30 s within 400 m, and nothing goes up, comes down or goes under a thumb on a stick, or in a race, a T-rex fight or
   Escape Artist. The stand waits till what it switches is up, so if you're standing where a stall goes there's still a button.
-- **The Christmas tree** (`inverloch-xmas-tree.mjs`) is on the flat of the lawn at The Glade, clear of every stall: there's 1.7 m or more to walk round its fence on market day. It has no button: it's there while that switch is on
-  and not otherwise (`inverloch-xmas`), and nothing of it's fetched or made till then. 8.5 m to the top of its star, about 4,900 triangles (3,300 on a phone) in five draws, and one small picture for its sign. Its two strings of lights
-  take turns, about once a second, within 160 m. You can't walk through the fence, and it won't go up on top of you.
-- **It's made up.** Inverloch's carols are sung at The Glade each December, but there's no photo of a tree to go by.
+- **The Christmas tree** was a third switch, for a made-up one on The Glade's lawn. It's the real one since the 29th, outside The Hub, and comes and goes with the time of year: see "the town's Christmas tree", at the end.
 - `post` in `src/explore/collision.mjs` hands back what it put up now, so the stand's can be switched off (`hidden`).
-- Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
+- Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
   switch these off before taking any code out.**
 
@@ -10370,3 +10367,16 @@ red cordyline.
 - **Where they stand, and their roofs:** the state's aerial photo. **The front two:** Google Street View of October 2025, measured and drawn by hand. **Guesses, ours:** the walls and windows of the four at the back, and the gardens behind.
 - **Cost:** about 13,600 triangles on a computer and 8,900 on a phone.
 - `node --test tools/test-inverloch-reilly-units.mjs`. **Not tried on an iPhone.**
+
+## Inverloch: the town's Christmas tree, outside The Hub, from Rod's photos (29 December 2026)
+
+Rod's four photos of 28 December 2026, and "Create model of the Christmas tree that can be enabled/disabled by admin or time of year". `town3d/inverloch-xmas-tree.mjs`. No picture of his is in here.
+
+- **What it is:** six metres of green tinsel boughs, tall and slim, in a red tub, with red and gold baubles that get smaller towards the top, inside a 2.4 m square of white picket fence.
+- **Where it is:** on the lawn at 16 A'Beckett Street, between the war memorial's bricks and the yellow Visitor Information sign, worked out from three of the photos against the clock, the bin, the memorial and the sign, to a metre or so. The fence is square with the street.
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock. The dates are a guess: it was up on 28 December. Ash can change it for everyone in Settings, Just you: **At Christmas**, **Always** or **Never** (`S.choose` in `invKept`: kept as 0, 2 or 3). The Worker didn't change.
+- **It took over from the one at The Glade,** which was made up, with a star, lights and presents. The photos show none of those, so this has none.
+- **The drone and its remote** on that lawn moved 3.4 m along, towards the sign, as you stood for it where the tree is.
+- You can walk through the fence, as you can every fence, but not the tree. It won't go up on top of you.
+- **Light:** about 7,500 triangles (3,700 on a phone) in two draws, with no pictures. Nothing of it's fetched when it isn't up. When it is, it's fetched and made behind the loading screen.
+- `node --test tools/test-inverloch-xmas-tree.mjs tools/test-inverloch-always-up.mjs`.

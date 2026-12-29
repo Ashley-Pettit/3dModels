@@ -34,9 +34,9 @@ export function shapes({ small = false, ground = () => 0 } = {}) {
   // the tub, with a lip round the top, and the dark inside of the tree, so you don't see through
   B.drum(-.12, .56, .74, .78, small ? 14 : 20, lin(0xb01c22), lin(0x231a14)); B.drum(.49, .545, .8, .8, small ? 14 : 20, lin(0xc4262b)); S.drum(.5, HIGH - .25, WIDE * .8, .03, 12, lin(0x0f2a18));
   // the boughs: line on line of short tinsel sprigs, each hanging out and down to a point, no two quite the same
-  const GREEN = [0x1d4d2e, 0x245a36, 0x173f26, 0x2a6640].map(lin), rows = small ? 20 : LINES, gap = (HIGH - HEM - .12) / rows;
-  for (let k = 0; k < rows; k++) { const y0 = HEM + .1 + k * gap, r = reach(y0), n = Math.max(5, Math.round(r * (small ? 17 : 21)));
-    for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5 + (rnd() - .5) * .5) / n * TAU, R = r * (.92 + .16 * rnd()), y = y0 + (rnd() - .5) * .1, da = TAU / n * .72, col = pick(GREEN), tip = col.map(v => v * 1.4), dark = col.map(v => v * .72), l = gap * 1.5;
+  const GREEN = [0x173d25, 0x1c482b, 0x12331e, 0x215233].map(lin), rows = small ? 20 : LINES, gap = (HIGH - HEM - .12) / rows;
+  for (let k = 0; k < rows; k++) { const y0 = HEM + .1 + k * gap, r = reach(y0), n = Math.max(5, Math.round(r * (small ? 19 : 25)));
+    for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5 + (rnd() - .5) * .5) / n * TAU, R = r * (.92 + .16 * rnd()), y = y0 + (rnd() - .5) * .1, da = TAU / n * .6, col = pick(GREEN), tip = col.map(v => v * 1.25), dark = col.map(v => v * .8), l = gap * 1.5;
       const inn = on(a, R * .55, Math.min(HIGH - .06, y + l * .9)), left = on(a - da, R * .8, y + l * .25), right = on(a + da, R * .8, y + l * .25), back = on(a, R * .9, y + l * .42), end = on(a, R + .05, y - l * .45); S.tri(inn, left, back, dark); S.tri(inn, back, right, col); S.tri(left, end, back, col); S.tri(back, end, right, tip); } }
   for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; S.tri(on(a, .07, HIGH - .34), on(a + TAU / 5, .07, HIGH - .34), [0, HIGH, 0], pick(GREEN)); }
   // the baubles: red and gold, as big as a head at the bottom and as small as an egg at the top, spread the way seeds are on a cone so there's no pattern to them
