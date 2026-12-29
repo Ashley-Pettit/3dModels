@@ -21239,7 +21239,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=13", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
     const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=121", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
-    if (inv) import(new URL("inverloch-fences.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = q.FENCES; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(q.FENCES); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
+    if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=6", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -23508,7 +23508,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
         // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
         // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
-        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P).firm = true; } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.strip?.walls?.(W); for (const q of T.pieces || []) try { q.walls?.(W); } catch (e) { console.warn("Town model: a piece's walls couldn't be made", e); } T.carWalls = T.footWalls = W; import(new URL("moorooka-fences.mjs?v=1", new URL(TOWN3D, document.baseURI))).then(q => W.fences(q.FENCES)).catch(() => {}); } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P).firm = true; } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.strip?.walls?.(W); for (const q of T.pieces || []) try { q.walls?.(W); } catch (e) { console.warn("Town model: a piece's walls couldn't be made", e); } T.carWalls = T.footWalls = W; import(new URL("moorooka-fences.mjs?v=2", new URL(TOWN3D, document.baseURI))).then(q => W.fences(q.FENCES, q.LOW, q.BIG)).catch(() => {}); } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -27422,6 +27422,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
+    ["Nothing small stops you now", "Walk or drive straight through the garden bed and flagpoles here, and through logs, low walls, garden beds, hedges, bushes and small trees all over town. Buildings, parked cars, big trees and rails at a drop still stop you", -178.5, -350.5, -2.42, -0.05],
     ["The middle of the BP's roundabout", "Where Williams Street meets Bayview Avenue. As it is in the aerial photo now: gold gravel, a cross of bluestone with white-capped timber posts down it, and low shrubs, some of them silver. The tree and the made-up garden are gone.", -17.4, -600.6, -0.9159, -0.16],
     ["The spud car's hiding", "It was out on the corner of A'Beckett Street. Now it's in the gap between the green food truck and the blue container, up the drive beside The Hub. The T-rex fight still starts from it, and Go to still takes you there", -247.5, -437.2, 1.712, -0.06],
     ["Tap to read signs, from Sky view", "Press Sky view here and tap the war memorial, or the yellow sign over it: its story opens without you landing. The wreck of the Amazon's board, the Want to join boards, the Ripple and every other one do the same", -179.5, -352, 0.003, 0.02],
@@ -28362,6 +28363,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Nothing small stops you now", "Walk or drive straight through low walls, garden beds, bushes and small trees all over town, like the edging in the skate park. Buildings, parked cars, big trees and rails at a drop still stop you", -318.1, -953.5, 0.0, -0.15],
     ["Tap to read signs, from Sky view", "Press Sky view here and tap the memorial, or the yellow sign over it: its story opens without you landing. Every other one does the same", -378.9, -933.2, -2.337, 0.02],
     ["The drone: a better one, and its own camera", "On the roof of 6 Beaudesert Road, with its remote on the front path. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with the right stick and forward is the way you're looking: it used to fly in circles", -256, -992.9, -1.265, 0.02],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -168.7, -278.9, 0.265, -0.05],
@@ -37452,7 +37454,7 @@ const handle = async (m, post) => {
           || !!globalThis.anHub?.drops(...m.fromLatLon(...townLL(x, z)), flat, top);  /* (and the old Hub with its made-up playground: inverloch-hub.mjs has the real one) */ } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
       if (block) T.block = { parts: block.parts, corners: block.corners, ms: Math.round(performance.now() - t0) }; }
     if (block) { const [cx, cz] = block.at(D.c[0], D.c[1]);
-      const collision = T.invStatic = invCivicCollision(block.at, block.inPilot); if (T.fenceList) collision.fences(T.fenceList);
+      const collision = T.invStatic = invCivicCollision(block.at, block.inPilot); if (T.fenceList) collision.fences(...T.fenceList);
       // (block.stands, not townInBlock: eight old verandah posts and a lamp outside the Espy and Barry Plant's, whose own fronts have others, weren't drawn but
       // still stopped you. Ash, 24 December 2026: "There is always a clear place for pedestrians to walk")
       for (const [x,z,r] of W.invCivicPosts || []) if (block.stands(x,z) && !globalThis.anSouth?.front(...block.at(x,z)) && Math.hypot(x-D.c[0],z-D.c[1]) >= 9.5 && Math.hypot(x-TOWN_OLD_MEMORIAL[0],z-TOWN_OLD_MEMORIAL[1]) >= 7) collision.post(x,z,r);
@@ -45811,6 +45813,7 @@ const handle = async (m, post) => {
       const edges = [], xs = points.map(p => p[0]), zs = points.map(p => p[1]);
       const shape = { edges, x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), stamp: 0 };
       if (points.tree) shape.tree = true;
+      if (points.tall) shape.tall = true;
       if (points.thing) shape.thing = true;
       if (points.fence || fencing) shape.fence = true;
       made++;
@@ -45837,7 +45840,7 @@ const handle = async (m, post) => {
     // Small things don't stop you, on foot or driving: bins, poles, tables, seats, bollards, signs, pots (Ash, 28 December 2026: "Remove collision from all small objects like
     // bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs"). It goes by size, so a new one
     // needs nothing said: a post up to 80 cm in radius, or four corners up to 2.05 by 2.65 m (the biggest picnic table) that stand by themselves. Four that join on to more are a
-    // piece of a fence or a wall, and stop you (unless their corners say `thing`: a table or a bin hard up against a wall). So do a car, somewhere the town's own model built (`firm`), and a tree or a bush, however thin: ask for `plant`, or put `tree` on its corners
+    // piece of a fence or a wall, and stop you (unless their corners say `thing`: a table or a bin hard up against a wall). So do a car, somewhere the town's own model built (`firm`), and a big tree: ask for `plant`, or put `tree` on its corners, and say it's tall
     const THIN = .165, SMALL = .8, WIDE = 2.05, LONG = 2.65;
     const ring = (x,z,r,transform) => polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
     function post(x,z,r,transform = at) {
@@ -45846,9 +45849,11 @@ const handle = async (m, post) => {
       B.post = true; B.small = r <= SMALL;
       return B;
     }
-    function plant(x,z,r,transform = at) {
+    // (tall: a tree over 8 m or so, which stops you. Small trees and bushes don't: see `loose`)
+    function plant(x,z,r,transform = at,tall = false) {
       const B = ring(x,z,r,transform);
       B.post = B.tree = true;
+      if (tall) B.tall = true;
       return B;
     }
     // The narrowest box round some edges: how wide, how long
@@ -45898,18 +45903,22 @@ const handle = async (m, post) => {
     }
     // Fences don't stop anybody, on foot or driving (Ash, 29 December 2026: "Remove collision from fences"). One says so on its corners (`fence`), or is made inside asFence, as everything the kit's `fence` draws
     // is. The older ones, each drawn by hand, are in a list of their middles (`fences`: [x, z, x, z ...] to 10 cm, town3d/inverloch-fences.mjs). A house's walls, bush, and a rail at a drop still stop you
-    let listed = null;
-    const inList = B => {
-      if (B.post || size(B)[0] > .32) return false;
+    // Nor do low things on the ground, garden beds or the edge of the bush (`low`: a log, a planter, a tussock bed with flagpoles in it), nor a small tree or a bush (Ash, 29 December 2026: "remove collison from
+    // flagpoles", "from these sorts of things on the ground", "from small trees and bushes"). A tree over 8 m or so does (`big`). All three lists are of middles, in the same file
+    let listed = null, lows = null, bigs = null;
+    const near = (list,B) => {
       const x = (B.x0+B.x1)/2, z = (B.z0+B.z1)/2, i = Math.round(x), j = Math.round(z);
-      for (let a = i-1; a <= i+1; a++) for (let b = j-1; b <= j+1; b++) for (const q of listed.get(key(a,b)) || []) if (Math.abs(q[0]-x) < .11 && Math.abs(q[1]-z) < .11) return true;
+      for (let a = i-1; a <= i+1; a++) for (let b = j-1; b <= j+1; b++) for (const q of list.get(key(a,b)) || []) if (Math.abs(q[0]-x) < .11 && Math.abs(q[1]-z) < .11) return true;
       return false;
     };
-    const fences = list => { listed = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!listed.has(k)) listed.set(k,[]); listed.get(k).push([list[i],list[i+1]]); } };
+    const inList = B => (!B.post && size(B)[0] <= .32 && near(listed,B)) || near(lows,B);
+    const placed = list => { const M = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!M.has(k)) M.set(k,[]); M.get(k).push([list[i],list[i+1]]); } return M; };
+    const fences = (list, low = [], big = []) => { listed = placed(list); lows = placed(low); bigs = placed(big); };
     const asFence = fn => { const was = fencing; fencing = true; try { return fn(); } finally { fencing = was; } };
     // (worked out the first time you get to it, once everything's there, and again only if something has come or gone since)
     const loose = B => {
-      if (B.car || B.tree) return false;
+      if (B.car) return false;
+      if (B.tree) return !(B.tall ?? (bigs && (B.tall = near(bigs,B))));
       if (B.fence ?? (listed && (B.fence = inList(B)))) return true;
       if (B.firm) return false;
       if (B.post) return B.small;
