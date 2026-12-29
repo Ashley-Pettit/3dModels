@@ -9208,7 +9208,7 @@ Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a
 - **Five parts:** the body with its seats and panel, the rotor (about the mast, 2.45 m up, as it was), the blur, the glass (see-through, as the cars') and the tail rotor (`TOWN_HELI_TAIL`), which turns two and a half times as fast as the rotor. Once
   they're up to speed the blur stands in for both, and the hub stays put. Other players' have no blur: their blades are seen going round.
 - **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
-- **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
+- **Made up**, after no make or model. EXPLORE is along the golden one's tail (the other's been a surf rescue one since 29 December 2026, below). There's no registration or owner's name on it.
 - 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
 
 ## Inverloch: the fence round the footy oval, the nets behind its goals and the timekeepers' building (27 December 2026)
@@ -10041,3 +10041,13 @@ Ash, with a picture of what the middle sign opens: "Polish this". It was three w
 - **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
 - Moorooka has no video, so its card is just the two rows.
 - What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
+
+## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
+
+Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
+
+- **The colours** are off photos of the real ones: a white nose (`NOSE`), a red cabin and engine (`BODY`), and a yellow belly, tail and slash behind the windscreen (`COL`), with a white line where the red and the yellow meet. The tail rotor has red and white bands.
+- **The words** are RESCUE across the doors and SURF RESCUE along the tail, in the same dots as EXPLORE was. The real ones carry the service's badge and their sponsor's name. Those are theirs, so they're left off, and there's still no registration on it.
+- **New on it:** a winch over the back door on the right with its hook hanging, and a searchlight under the nose on the left.
+- 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
+- `node --test tools/test-inverloch-helicopter.mjs`
