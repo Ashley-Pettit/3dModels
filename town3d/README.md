@@ -8096,6 +8096,21 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
 - **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
+### A rear-view mirror, on a computer (29 December 2026)
+
+Ash: "on escape artist, on desktop, render a rear view mirror view, Basically a circle that always shows whats happening behind me. Not too big", then "make sure the memory is free'd and that it is only loaded if escape artist is started". `escape-rear.mjs`: a
+circle a fifth of the screen high (200 px at most) beside the scores, from the countdown to the end, looking back from over your tail, or over your shoulder on foot. Left and right are swapped, as in a real one. Look back (above) is still there.
+
+- **Fetched as a game starts** (`rearShow` in `escape-artist.mjs`), never with the town, and never on a phone. As the game ends `dispose()` lets go of all it made: a picture 256 dots across (about 0.3 MB), a program, the ring on the page and its two hooks.
+- **It's the town drawn a second time.** The town's own renderer draws it into a corner of the screen just before the main view goes over the top (`scene.onBeforeRender`), it's copied off, and the circle's put on last (`scene.onAfterRender`). Drawn into a picture
+  of its own, every material would need its shader made again, a stall in the middle of a game.
+- **Kept light:** 30 a second at most, 16 once the game's under about 48 frames a second and 5 under 20 (`REAR.gap`, `REAR.slow`); 260 m on the ground, further from the air (`sees`); and it doesn't draw the shadows again, it uses the main view's.
+- **What it costs,** measured in Chrome drawing on the processor, not on a graphics card, so go by the shares and not the times. One picture is about a third of the main view's triangles at High (1.0 of 3.7 million) and 174 of its 760 to 818 draws, and took 11 to 14% as long. It's in every second
+  frame at 60 a second, so about 6 to 7% more to draw overall. At Low it's more of a share, as there's less in the main view: 19 to 20% a picture, on the ground and at 80 m up. A shorter view saves little: 150 m has 831,000 triangles where 260 m has 932,000. **Not timed on a real PC yet: if a game
+  drops frames there and the rest of the town doesn't, raise `REAR.gap` first.**
+- **Checked for leaks** over three games in a row: each one's picture and program were gone within a second and a half of leaving, with the page's memory the same (54 MB) after each.
+- If anything about it fails, it goes, and the game carries on. Test: `tools/test-inverloch-escape-rear.mjs`.
+
 ### Its bots (27 December 2026)
 
 Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a bot, on the game's card, puts one in (up to three), so there's a game with nobody else about. `escape-bot.mjs` is how it gets about, and the rest is in `escape-artist.mjs`.
