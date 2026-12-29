@@ -21352,7 +21352,7 @@ const handle = async (m, post) => {
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
     const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -27591,6 +27591,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Indoors, a bit quicker", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You still slow down as you go in, but not as much: The Hub and the arcades are half your pace outside, and the houses are about halfway between how they were and how slow they went today", -198.88, -389.85, -0.148, -0.02],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", -159.3, -346.5, 3.02, 0.05],
     ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
     ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
