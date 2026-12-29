@@ -10348,3 +10348,14 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 - **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
 - Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
 - `node --test tools/test-inverloch-full-screen.mjs`.
+
+### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
+
+Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
+
+- **Pensioners Point:** the remote's on the first table (`TABLES[0]`, by the bins), the drone on the grass past its end, both facing the inlet. How high the table's top is comes off the ground under it, as the table's own does (`remoteY`).
+- **Eagles Nest:** on the lookout's deck, 0.9 m from where the start card, Settings and the signs put you down, so Fly the drone comes up as you land.
+- **Two drones, not one with two remotes:** they're 6 km apart, and each remote flies the one beside it. `TOWN_RIDES.inv.drone` is a list now, and `drones` in `townCar` has one of each; `dr` is the one you're flying, or flew last. Another player taking one takes the nearest to them, and the other's still
+  yours to fly. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
+- **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.

@@ -21297,9 +21297,9 @@ const handle = async (m, post) => {
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=10" : "../moorooka-landmarks.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=25", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=14", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=123", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=124", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -22034,7 +22034,7 @@ const handle = async (m, post) => {
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
         // (the animals wait where they live: going to one brings it home first, if nobody's being it. And Inverloch's drone, which wasn't on this list)
         if (animalAsset && !T.lifeOff) for (const S of rides?.animals || []) { const w = { ...S.stand, pitch: S.k === "roo" ? -0.12 : S.k === "dolphin" ? -0.2 : -0.3 }; mine.push({ beast: S, name: S.name, group: "Things to drive and fly", what: S.what, walk: w, look: [w.x, w.z, w.yaw, w.pitch], target: [S.x, S.z] }); }
-        if (rides?.drone?.stand) { const S = rides.drone, w = { ...S.stand, pitch: -0.42 }; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: w, look: [w.x, w.z, w.yaw, w.pitch], target: S.at.slice(0, 2) }); }
+        for (const S of [rides?.drone || []].flat()) if (S.stand) { const w = { ...S.stand, pitch: -0.42 }; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: w, look: [w.x, w.z, w.yaw, w.pitch], target: S.at.slice(0, 2) }); }
         if (inv && m.addParts) invClubAvenue8(T, m, BS.B.THREE);
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace4And6Garage(T, m, BS.B.THREE);
@@ -24111,7 +24111,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=2",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=4",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=14",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=15",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=2",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27498,18 +27498,20 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The drone's remote, at Pensioners Point", "On the picnic table by the bins, with the drone on the grass past it. Pick up the remote and fly out over the inlet. It was out the front of The Hub", -320.33, 119.43, -2.042, -0.42],
+    ["Another drone, at Eagles Nest", "On the lookout's deck, right by where Eagles Nest puts you down. It has a drone of its own. Pick up the remote and fly out over the rock stack", -5172.05, 3691.87, -2.797, -0.42],
     ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up, over the clock, the pier and the inlet, out to Townsend Bluff and back to the strip. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: Escape Artist, the race and the T-rex are the last things on the list, under Games. Or type escape, race or games in the box", -187.65, -368.65, 0.44, -0.42],
     ["The Rotary clock, put right", "It stands where it really does now, 4 m further west, square to the street and its real size (it was a fifth too big). Both sides have a gold cog of 24 teeth, the numerals don't run into each other, and the ship has its proper sails", -189.3, -355, -1.211, 0.13],
     ["The clock's pictures and gardens", "The four blocks step off to the north-east as they do in life (they ran the other way), and the two plates are between the poles. The gardens, the way out to the crossing and the rounded corner into Reilly Street are off the aerial photo. The 40 sign's in the garden: it stood in the road", -174.3, -354.6, 0.72, -0.12],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -72, -330, 0.0, -0.75],
-    ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -187.65, -368.65, 0.44, -0.42],
+    ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -320.33, 119.43, -2.042, -0.42],
     ["The bins stand where you'd put them out", "They're out all Tuesday and Wednesday (any other day, put ?bins=out on the end of the address). They'd been put at random: some stood on driveways or in each other. Now each home up close has its own, on the grass by its own driveway with a gap between them. The colours and days were right already", -340, -250, 1.45, -0.06],
     ["The bush track goes on to the bridge", "From Rod's 39 photos. Over the brick crossing on Surrey Place, between the back fences, past the black shed and into the bush, to the arched timber bridge over Ayr Creek. Walk over it: the tracks go on to Diane Place, down the creek and up through the reserve", -1376.2, -499.6, -1.98, -0.05],
-    ["More roofs with something on them", "In Sky view, over both ends of A'Beckett Street and up Williams Street: the shops across from The Hub, the bakery, the bottle shop, the fire station, the motels, the Warrawee Club, the childcare centre and Almare. Ribbed sheets, ridge caps, gutters, skylights, vents, fans and some solar. Or pick up the drone's remote here and go straight up", -187.65, -368.65, 0.44, -0.42],
+    ["More roofs with something on them", "In Sky view, over both ends of A'Beckett Street and up Williams Street: the shops across from The Hub, the bakery, the bottle shop, the fire station, the motels, the Warrawee Club, the childcare centre and Almare. Ribbed sheets, ridge caps, gutters, skylights, vents, fans and some solar.", -187.65, -368.65, 0.44, -0.42],
     ["Signs and buttons, from Sky view", "Press Sky view here and tap any of the three Inverloch Prime signs: it opens, as it does on foot. The Market day button at the Glade and the Carnival one at the reserve work from up there too", -97.6, -353.2, -0.074, 0.02],
-    ["The drone answers straight away", "On the lawn out the front of The Hub. Pick up the remote. The controls are the same. It turns the moment you push and stops when you let go, where it wound up to a turn and eased out of it, and it hangs still in the air, where it swayed. It turns quicker than it did after the last update, but not as sharply as at first", -187.65, -368.65, 0.44, -0.42],
-    ["The drone: take a photo", "On the lawn out the front of The Hub. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -187.65, -368.65, 0.44, -0.42],
+    ["The drone answers straight away", "On the picnic table at Pensioners Point. Pick up the remote. The controls are the same. It turns the moment you push and stops when you let go, where it wound up to a turn and eased out of it, and it hangs still in the air, where it swayed. It turns quicker than it did after the last update, but not as sharply as at first", -320.33, 119.43, -2.042, -0.42],
+    ["The drone: take a photo", "On the picnic table at Pensioners Point. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -320.33, 119.43, -2.042, -0.42],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
     ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land, or in the drone to pivot. Scroll for up and down", -253, -480.6, 2.138, -0.03],
     ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
@@ -27523,7 +27525,7 @@ const handle = async (m, post) => {
     ["The crossings at the roundabout by the BP line up", "The footpaths on every corner come down to the kerb straight across from the gap in the island, as they really do, with white dots at each. They were up to 11 m out. The gaps have clean edges from Sky view as well", 6.4, -624.75, 1.426, -0.18],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -35.2, -499.2, 1.25, -0.05],
     ["Roofs in the town centre", "Fly over A'Beckett, Williams and Reilly Streets: the plain flat roofs have ribbed sheeting, a gutter and capping round the edge, skylights, vents, fans on the air conditioners, and solar panels on some", -72, -330, 0.0, -0.75],
-    ["The drone: a better one, and its own camera", "On the lawn out the front of The Hub. Pick up the remote. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with a drag and forward is the way you're looking: it used to fly in circles", -187.65, -368.65, 0.44, -0.42],
+    ["The drone: a better one, and its own camera", "On the picnic table at Pensioners Point. Pick up the remote. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with a drag and forward is the way you're looking: it used to fly in circles", -320.33, 119.43, -2.042, -0.42],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 39.2, 19.9, -1.72, 0.0],
     ["The plane's a scenic flights one", "At the old airfield. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 661, -2698, -0.905, -0.03],
     ["Go to, in a new order", "Open Go to: the nearest plane, helicopter and the kangaroo come first, then the popular places. The games are at the bottom", -72, -330, 0.0, -0.75],
@@ -27833,7 +27835,6 @@ const handle = async (m, post) => {
     ["More koalas", "Three up gum trees, in different ones each day. There's always one in this gum at The Glade: it looks round at you", -118.3, -119.1, 2.412, 0.48],
     ["Wombats", "Three nosing about on the grass, in different spots each day. There's always one here, on the grass beside the surf club", -2405.4, 1029.4, 1.970, -0.12],
     ["The helicopter's behind The Hub", "On the grass by the footy oval. It was behind 11 Norman Road", -249, -484, 2.187, -0.03],
-    ["The drone's out the front of The Hub", "On the lawn by the library, with its remote. It was on the driveway at 11 Norman Road", -187.8, -368.9, 0.499, -0.42],
     ["Beach Box Cafe, the real one", "6A Ramsey Boulevard. It was a grey box with a green verandah. Now it's the charcoal gable and covered deck, tables behind black screens on clay pavers, the gallery next door and the big gums. Walk in under the pergola and up on to the deck. The shops next door have their building behind them again, too", -111.9, -261.6, 1.874, 0.0],
     ["The inlet's real banks and channels", "The whole of Anderson Inlet redrawn from 42 satellite passes and the port's depth survey: the deep channel, the fan of sandbanks and the hole the dredge left, from Townsend Bluff. Slide the tide to cover them", 2250, -120, 2.088, -0.08],
     ["Birds on the spit", "Pelicans at the water's edge, terns, and stints that fly if you walk up to them. They follow the tide. Dune grass is behind you", 150, 694, 0.559, -0.08],
@@ -64191,8 +64192,13 @@ float anNoise(vec2 p) {
   // walk into the house. Now (Ash, 24 November 2026: "Move the drone outside of 6 Beaudesert rd, maybe on the roof") it waits up on number
   // 6's roof, in the middle of the ridge and facing the street (`roof6`: T.bal6.roofTop), the remote still on the front path
   // (Inverloch's is on the lawn out the front of The Hub since 26 December 2026, a few steps from the clock: Ash, "Move the drone away from 11 Norman Rd, somewhere near city")
-  TOWN_RIDES.inv.drone = { at: [-189.9, -371.3, 0.35], away: true, name: "The Hub: the drone", what: "A remote control on the lawn out the front of The Hub, the drone beside it. Pick up the remote to fly it",
-    stand: { x: -187.65, z: -368.65, yaw: 0.44 } };  // (away: the two of them face the way you do, so the remote's screen is towards you and you take off from behind the drone)  // (back far enough that the remote and the drone are both in view on a phone)
+  // Now (Ash, 29 December 2026: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest") there are two, each with a drone of its own: one on the
+  // first picnic table at Pensioners Point (TABLES in inverloch-pensioners.mjs, by the bins; `table` is that one), and one on the deck at Eagles Nest, within reach of where you're put down there (START_SPOTS).
+  // `drone` is where the drone itself waits: x, z, heading. It and the remote both face the water, as you do, so the screen's towards you and you take off from behind the drone
+  TOWN_RIDES.inv.drone = [{ at: [-318.285, 120.478, 1.1], table: [-317.75, 120.75, 117], drone: [-314.4, 121, 1.1], name: "Pensioners Point: the drone", what: "A remote control on the picnic table at Pensioners Point, the drone on the grass past it. Pick up the remote to fly it",
+    stand: { x: -320.33, z: 119.43, yaw: -2.042 } },
+  { at: [-5171.42, 3694.66, 0.5], drone: [-5169.33, 3693.96, 0.5], name: "Eagles Nest: the drone", what: "A remote control on the deck of the lookout at Eagles Nest, the drone beside it. Pick up the remote to fly out over the rock stack",
+    stand: { x: -5172.05, z: 3691.87, yaw: -2.797 } }];
   TOWN_RIDES.moo.drone = { at: [-251.0, -994.7, 1.9], roof6: true, name: "6 Beaudesert Road: the drone", what: "A remote control on the front path of 6 Beaudesert Road. The drone is up on the roof" };
   for (const t of Object.values(TOWN_RIDES)) if (t.more) { t.planes = [...t.planes, ...t.more.planes]; t.cars = [...t.cars, ...t.more.cars]; }
   // Other players (Ash, 15 November 2026: "making this multiplayer so I can see other people walking around and their names",
@@ -70191,7 +70197,7 @@ float anNoise(vec2 p) {
     // where each plane, helicopter, car, the possum, the pigeon and the drone waits (not the golden car: it parks somewhere different each
     // visit). "Kingwell Street: the possum" shows as "The possum", with "Kingwell Street" under it
     const rideSpots = () => { const R = TOWN_RIDES[cfg.place] || {}, out = []; let now = null; try { now = T.car?.ridesNow?.(); } catch {}  // (where they are now, not where they started)
-      for (const q of [...(R.planes || []), ...(R.cars || []), ...(R.more?.planes || []), ...(R.more?.cars || []), R.possum, R.pigeon, ...(R.animals || []), R.drone]) { if (!q || q.gold || q.park || !q.name || (q.moto && !T.motoKit) || (q.unit && !T.unitKit)) continue;
+      for (const q of [...(R.planes || []), ...(R.cars || []), ...(R.more?.planes || []), ...(R.more?.cars || []), R.possum, R.pigeon, ...(R.animals || []), ...[R.drone || []].flat()]) { if (!q || q.gold || q.park || !q.name || (q.moto && !T.motoKit) || (q.unit && !T.unitKit)) continue;
         const nw = now?.get(q), x = nw ? nw.x : Array.isArray(q.at) ? q.at[0] : q.x, z = nw ? nw.z : Array.isArray(q.at) ? q.at[1] : q.z; if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
         const kind = q.k === "roo" ? "roo" : R.planes?.includes(q) || R.more?.planes?.includes(q) ? (q.heli ? "heli" : "plane") : "";
@@ -78702,7 +78708,7 @@ float anNoise(vec2 p) {
     C.settleFire = () => { for (const G of owns) if (G.fire && !G.takenBy && car?.own !== G) { const [y, p, r] = lie(G, 2.6, 1); G.y = y; G.p = p; G.r = r; showOwn(G); } };
     C.ridesNow = () => { const out = new Map(), at = (q, o) => { if (q && o && Number.isFinite(o.x) && Number.isFinite(o.z)) out.set(q, { x: o.x, z: o.z, h: Number.isFinite(o.h) ? o.h : q.h || 0 }); };
       for (const P of planes) at(P.home, P); for (const G of owns) at(G.src, G);
-      at(RIDES.possum, pos); at(RIDES.pigeon, pg); for (const A of zoo) at(A.home, A); if (dr?.at) at(RIDES.drone, dr); return out; };  // (for checks and Jump to's future: where they are)
+      at(RIDES.possum, pos); at(RIDES.pigeon, pg); for (const A of zoo) at(A.home, A); for (const D of drones) if (D.at) at(D.DR, D); return out; };  // (for checks and Jump to's future: where they are)
     let stripeLook0 = 0;
     const stripeNear = () => { const now = performance.now(); if (!striped.length || now - stripeLook0 < 200) return; stripeLook0 = now;
       const at = veh === "car" && car ? car : F.pos; for (const S of striped) if (!S.G && Math.hypot(S.x - at.x, S.z - at.z) < 15) { stripeOwn(S); break; } };
@@ -78848,29 +78854,34 @@ float anNoise(vec2 p) {
     const pos = PS ? { x: PS.x, z: PS.z, h: PS.h, y: 0, p: 0, r: 0, v: 0, vy: 0, t: 0, mode: "ground", wall: null, jumped: false } : null;
     // the pigeon (Moorooka: MOO_PIGEON): walks, and flies with Jump; built the first time you come within 400 m of it
     // the drone and its remote (RIDES.drone): placed the first time you come within 400 m of where they are
-    const DR = RIDES.drone, dr = DR ? { x: 0, z: 0, y: 0, h: 0, v: 0, vy: 0, p: 0, r: 0, spin: 0, rev: 0, cam: false, flip: null, at: null, home: null } : null; let droneMesh = null, remoteMesh = null, remoteAt = null;
-    const droneSpot = () => { if (remoteAt || !DR) return remoteAt;
+    // (Inverloch has two of them, one at Pensioners Point and one at Eagles Nest, each a drone of its own. dr: the one you're flying, or flew last)
+    const drones = [RIDES.drone || []].flat().map(DR => ({ DR, mesh: null, remoteMesh: null, remoteAt: null, x: 0, z: 0, y: 0, h: 0, v: 0, vy: 0, p: 0, r: 0, spin: 0, rev: 0, cam: false, flip: null, at: null, home: null })); let dr = drones[0] || null;
+    const droneSpot = D => { if (D.remoteAt) return D.remoteAt; const DR = D.DR; let remoteAt;
       if (DR.pad) { const L = T.pads?.[0]; if (!L) return null; const fx = L.s, fz = L.c, lx = L.c, lz = -L.s; remoteAt = { x: L.x + fx * DR.pad[1] + lx * DR.pad[0], z: L.z + fz * DR.pad[1] + lz * DR.pad[0], h: Math.atan2(fx, fz) }; }
       else if (DR.at) remoteAt = { x: DR.at[0], z: DR.at[1], h: DR.at[2] };
       else { const q = DR.spots[Math.floor(Math.random() * DR.spots.length)]; remoteAt = { x: q[0], z: q[1], h: Math.random() * Math.PI * 2 }; }
       const st = R6()?.start, top = DR.roof6 ? T.bal6?.roofTop : null;  // (Moorooka's: up on number 6's roof. Indoors on the rug in its front room, with `room`)
-      if (st) Object.assign(dr, { x: st.x, z: st.z, h: st.h, y: st.y });
-      else if (top) Object.assign(dr, { x: top.x, z: top.z, h: top.h, y: top.y });
-      else { Object.assign(dr, { x: remoteAt.x + Math.cos(remoteAt.h) * 1.4, z: remoteAt.z - Math.sin(remoteAt.h) * 1.4, h: remoteAt.h }); dr.y = surf(dr.x, dr.z); }
-      if (DR.away) { dr.h = wrap(dr.h + Math.PI); remoteAt.h = wrap(remoteAt.h + Math.PI); }
-      return remoteAt; };
+      if (DR.drone) Object.assign(D, { x: DR.drone[0], z: DR.drone[1], h: DR.drone[2], y: surf(DR.drone[0], DR.drone[1]) });  // (where the drone itself waits, if that isn't right beside its remote)
+      else if (st) Object.assign(D, { x: st.x, z: st.z, h: st.h, y: st.y });
+      else if (top) Object.assign(D, { x: top.x, z: top.z, h: top.h, y: top.y });
+      else { Object.assign(D, { x: remoteAt.x + Math.cos(remoteAt.h) * 1.4, z: remoteAt.z - Math.sin(remoteAt.h) * 1.4, h: remoteAt.h }); D.y = surf(D.x, D.z); }
+      if (DR.away) { D.h = wrap(D.h + Math.PI); remoteAt.h = wrap(remoteAt.h + Math.PI); }
+      return D.remoteAt = remoteAt; };
     // number 6's room (townRoom6): in it, in its doorway and on the landing the drone has the room's floor under it and the room's ceiling
     // over it; everywhere else, what everything has (surf: the ground, a roof, a tree, a car)
-    const R6 = () => DR?.room ? T.room6 || null : null;
+    const R6 = () => dr?.DR.room ? T.room6 || null : null;
     // (and number 6's roof, while it is drawn here, so the drone sits on it, lands on it and doesn't fly through it: T.bal6.roofY. Over
     // it, it is the roof, not the model's own, which stands a little higher in places)
-    const roof6 = (x, z) => (DR?.roof6 ? T.bal6?.roofY?.(x, z) : null) ?? null;
+    const roof6 = (x, z) => (dr?.DR.roof6 ? T.bal6?.roofY?.(x, z) : null) ?? null;
     const dsurf = (x, z, y) => R6()?.floorAt(x, z, y) ?? roof6(x, z) ?? surf(x, z);
     // (rev: how fast its rotors are going, 0 to 1: the blades up to a third of that, and the blur they make from there. Seen through its own camera, it isn't drawn)
-    const showDrone = () => { if (!droneMesh) return; if (dr.takenBy || (dr.cam && veh === "drone")) return hideAll(droneMesh, 3); M.compose(V.set(dr.x, dr.y, dr.z), Q.setFromEuler(E.set(-dr.p, dr.h, dr.r, "YXZ")), ONE); const fast = dr.rev > 0.33;
-      droneMesh.setMatrix(0, M.elements.slice()); droneMesh.setMatrix(1, fast ? NONE.slice() : M.elements.slice()); droneMesh.setMatrix(2, fast ? M.clone().multiply(TURN.makeRotationY(Math.floor(dr.spin) % 4 * Math.PI / 2)).elements.slice() : NONE.slice()); };
-    const wakeDrone = () => { if (droneMesh || !droneSpot()) return; droneMesh = m.addParts(townPlaneParts(undefined, "drone").map(q => ({ ...q, matrix: M.identity().elements.slice() })));
-      remoteMesh = m.addParts(townPlaneParts(undefined, "remote").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); M.compose(V.set(remoteAt.x, ground(remoteAt.x, remoteAt.z), remoteAt.z), Q.setFromEuler(E.set(0, remoteAt.h, 0, "YXZ")), ONE); remoteMesh.setMatrix(0, M.elements.slice()); showDrone(); };
+    const showDrone = (D = dr) => { const at = D.mesh; if (!at) return; if (D.takenBy || (D.cam && veh === "drone")) return hideAll(at, 3); M.compose(V.set(D.x, D.y, D.z), Q.setFromEuler(E.set(-D.p, D.h, D.r, "YXZ")), ONE); const fast = D.rev > 0.33;
+      at.setMatrix(0, M.elements.slice()); at.setMatrix(1, fast ? NONE.slice() : M.elements.slice()); at.setMatrix(2, fast ? M.clone().multiply(TURN.makeRotationY(Math.floor(D.spin) % 4 * Math.PI / 2)).elements.slice() : NONE.slice()); };
+    // (on a table: a centimetre over its top, which is 0.8 m over the highest corner of the ground under it, as inverloch-pensioners.mjs has it. The ground's a centimetre or two different on a phone)
+    const remoteY = D => { const t = D.DR.table; if (!t) return ground(D.remoteAt.x, D.remoteAt.z); const s = Math.sin(t[2] * Math.PI / 180), c = -Math.cos(t[2] * Math.PI / 180);
+      return Math.max(...[[-1, -0.8], [1, -0.8], [1, 0.8], [-1, 0.8]].map(([a, b]) => m.groundAt(t[0] + s * a - c * b, t[1] + c * a + s * b))) + 0.81; };
+    const wakeDrone = D => { if (D.mesh || !droneSpot(D)) return; D.mesh = m.addParts(townPlaneParts(undefined, "drone").map(q => ({ ...q, matrix: M.identity().elements.slice() })));
+      D.remoteMesh = m.addParts(townPlaneParts(undefined, "remote").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); M.compose(V.set(D.remoteAt.x, remoteY(D), D.remoteAt.z), Q.setFromEuler(E.set(0, D.remoteAt.h, 0, "YXZ")), ONE); D.remoteMesh.setMatrix(0, M.elements.slice()); showDrone(D); };
     const PG = RIDES.pigeon, pg = PG ? { x: PG.x, z: PG.z, h: PG.h, y: 0, p: 0, r: 0, v: 0, vy: 0, t: 0, mode: "ground", air: false, flapped: false } : null; let pigeonMesh = null;
     const TAIL = new THREE.Matrix4(), TURN = new THREE.Matrix4();
     const showPossum = () => { if (!possumMesh) return; if (pos?.takenBy) return hideAll(possumMesh, 2); const bob = pos.mode === "ground" ? Math.min(0.06, Math.abs(pos.v) / 400) * Math.abs(Math.sin(pos.t * 16)) : 0;
@@ -79186,8 +79197,8 @@ float anNoise(vec2 p) {
       // (the plane's are Faster and Slower, its power: Ash, 24 November 2026, "I now can't adjust throttle". The helicopter's stay Up and Down)
       if (udName.length === 2) { udName[0].textContent = kind === "plane" ? (touch ? "Faster" : "Climb") : kind === "possum" ? "Jump" : "Up"; udName[1].textContent = kind === "plane" ? (touch ? "Slower" : "Dive") : kind === "possum" ? "Let go" : "Down";
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
-    // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
-    // pigeon and the drone are one of a kind), never the one you're in
+    // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum and the
+    // pigeon are one of a kind, and a drone is the nearest one however far), never the one you're in
     // one of the model's parked cars while someone else has it: your copy is put right out of sight (it can't be hidden, only moved), so
     // there's only the one they're driving. It stood where they took it from, or where you swapped seats, beside theirs (Ash, 22 December
     // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
@@ -79198,7 +79209,7 @@ float anNoise(vec2 p) {
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
       if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
-      if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
+      if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") { obj = drones.map(D => { const p = D.remoteAt ? D : { x: D.DR.at?.[0] ?? 0, z: D.DR.at?.[1] ?? 0 }; return [Math.hypot(p.x - x, p.z - z), D]; }).sort((a, b) => a[0] - b[0])[0]?.[1] || null; if (veh === "drone" && obj === dr) obj = null; }  // (the nearest of the two)
       else if (zoo.some(A => A.k === k)) obj = zoo.find(A => A.k === k && A !== an) || null;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && (G.moto || "") === (k === "moto" ? String(lc || "s")[0] : "") && (G.unit || "") === (T.unitKit?.KINDS[k] ? k : "") && !G.extra && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
@@ -79209,12 +79220,12 @@ float anNoise(vec2 p) {
         return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
         if (zoo.includes(obj)) { obj.out = true; obj.settle(worldOf(obj)); }
-        else if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
+        else if (obj === pos || obj === pg || drones.includes(obj)) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
         else if (planes.includes(obj)) { obj.air = false; obj.v = 0; const [y, p, r] = lie(obj, 2, 1.2); obj.y = y; obj.p = p; obj.r = r; }
         else if (obj.moto) motoPark(obj); else { obj.v = 0; obj.y = ground(obj.x, obj.z) + 0.05; obj.p = obj.r = 0; } }
       if (owns.includes(obj)) returns?.leave({own:obj}); redraw(obj); };
-    const redraw = obj => { if (zoo.includes(obj)) obj.draw(); else if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (obj === dr) showDrone(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
-    C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net, car: () => car, possumOn, roofOver, invSolid, fx: () => ({ rk: rkOn, ex: exOn }), startRing: () => startRingShown });  // (for checking the possum's footing in tests)
+    const redraw = obj => { if (zoo.includes(obj)) obj.draw(); else if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (drones.includes(obj)) showDrone(obj); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
+    C.probe = () => ({ pos, pg, dr, drones, remote: () => dr?.remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net, car: () => car, possumOn, roofOver, invSolid, fx: () => ({ rk: rkOn, ex: exOn }), startRing: () => startRingShown });  // (for checking the possum's footing in tests)
     C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : "free"); }; showKeys(T.walk ? "walk" : "free");
     C.keysRedraw = () => { if (keysKind) showKeys(keysKind); };  // (a new controls style: the list redrawn for it)
     C.keys = () => { if (!veh) return false; keysSet(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
@@ -82026,7 +82037,8 @@ float anNoise(vec2 p) {
       }
       const c = G && dg < (G.bus ? 15 : G.ses || G.fire ? 8 : G.van ? 6.5 : G.moto ? 4.5 : 5.6) && (!c0 || dg < c0.distance) ? { own: G, gold: G.gold, distance: dg } : c0, [P, d] = nearPlane(), r = d < (P?.kit?.tap[1] || 11) && (!c || d - 2 < c.distance) ? { plane: P } : c;
       const dp0 = possumMesh && !pos.takenBy ? Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) : Infinity, r1 = dp0 < 6 && (!r || r.plane || (dp0 < r.distance && !pos.grip)) ? { possum: pos, distance: dp0 } : r;  // the possum, within 6 m (not the car it's gripping: E gets you into the car, with it on the roof)
-      const dd0 = remoteMesh && !dr.takenBy && !alone ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
+      let D0 = null, dd0 = Infinity; if (!alone) for (const D of drones) if (D.remoteMesh && !D.takenBy) { const d = Math.hypot(D.remoteAt.x - F.pos.x, D.remoteAt.z - F.pos.z); if (d < dd0) { dd0 = d; D0 = D; } }
+      const r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: D0, distance: dd0 } : null;
       const dq = pigeonMesh && !pg.takenBy ? Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z) : Infinity, r2 = dq < 4.5 && pg.y - ground(pg.x, pg.z) < 8 && (!r1 || r1.plane || dq < r1.distance) ? { pigeon: pg, distance: dq } : r0 || r1;  // the pigeon, within 4.5 m (or the drone's remote, within 3.5 m)
       // (and the animals: each from as far as its own `near`, as the dolphin's in the water off the jetty)
       const beasts = zoo.filter(A => !A.takenBy).map(A => ({ animal: A, distance: Math.hypot(A.x - F.pos.x, A.z - F.pos.z) })).filter(q => q.distance < q.animal.K.near && Math.abs(q.animal.y - ground(F.pos.x, F.pos.z)) < 8).sort((a, b) => a.distance - b.distance), r3 = beasts[0] && (!r2 || r2.plane || beasts[0].distance < r2.distance) ? beasts[0] : r2;
@@ -82932,7 +82944,7 @@ float anNoise(vec2 p) {
       if (possumMesh && pos && !pos.takenBy) test(pos.x, pos.y + 0.25, pos.z, 0.75, 6, 2, { possum: pos });
       if (pigeonMesh && pg && !pg.takenBy && pg.y - ground(pg.x, pg.z) < 8) test(pg.x, pg.y + 0.2, pg.z, 0.6, 4.5, 2, { pigeon: pg });
       for (const A of zoo) if (!A.takenBy) test(A.x, A.y + A.K.mid, A.z, A.K.hit, A.K.near, A.K.stop, { animal: A });
-      if (remoteMesh && remoteAt && !dr?.takenBy) test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
+      for (const D of drones) if (D.remoteMesh && !D.takenBy) test(D.remoteAt.x, remoteY(D) + (D.DR.table ? 0.15 : 0.6), D.remoteAt.z, 0.6, 3.5, 1.5, { remote: D });
       for (const G of owns) if (G && G.x != null) test(G.x, (G.y ?? ground(G.x, G.z)) + 0.8, G.z, G.bus ? 4 : G.moto ? 1.3 : 2.4, G.bus ? 15 : G.moto ? 4.5 : 5.6, G.bus ? 5 : G.moto ? 1.7 : 2.6, { own: G, gold: G.gold });
       for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
       const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
@@ -82970,7 +82982,7 @@ float anNoise(vec2 p) {
         document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); if (!swapQuiet) toast(`You're riding with ${q.name}. Drag to look around.`, 3000); }
       else if (c.possum) { if (!townPerks().wasPossum) townPerkSet("wasPossum", true); veh = "possum"; pos.v = 0; pos.jumped = true; camYaw = pos.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "possum") toast("Ready.", 1200); }); } }  // (no Up and Down: Jump sits where Boost does, over the right stick)
-      else if (c.remote) { veh = "drone"; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; dr.rev = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0;
+      else if (c.remote) { veh = "drone"; dr = c.remote; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; dr.rev = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0;
         if (T.cfg?.place === "moo") loadRoofs();
         toast(touch ? "Flying the drone! Left stick to fly, Up and Down to climb and drop. Press Camera to see what it sees." : "Flying the drone! W and S forward and back, A and D turn, Space up, C down, Shift boost, Q for a 360, X for its camera. E puts the remote down.", 5500); }
       else if (c.pigeon) { veh = "pigeon"; pg.v = 0; pg.flapped = true; pg.up = townPerks().pigeon || null; gripLook = 0; pg.qAt = 0; pg.power = null;
@@ -83028,7 +83040,7 @@ float anNoise(vec2 p) {
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
         if (!possumMesh && Math.min(d, dh) < 400) wake(); if (d < 80) { loadRoofs(); loadTrees(); }
         if ((pos.x !== PS.x || pos.z !== PS.z) && d > 150) possumHome(); }  // left behind, the possum goes home to number 16
-      if (dr && !droneMesh) { const at = droneSpot(); if (at && Math.hypot(at.x - F.pos.x, at.z - F.pos.z) < 400) wakeDrone(); }
+      for (const D of drones) if (!D.mesh) { const at = D.remoteAt || D.DR.at; if (!at || Math.hypot((at.x ?? at[0]) - F.pos.x, (at.z ?? at[1]) - F.pos.z) < 400) wakeDrone(D); }
       if (pg) { const d = Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z), dh = Math.hypot(PG.x - F.pos.x, PG.z - F.pos.z); if (!pigeonMesh && Math.min(d, dh) < 400) wakePigeon();
         if (pigeonMesh && pg.x === PG.x && pg.z === PG.z) { const pk = T.flickFeed ? (Math.floor(now / 300) % 2 ? -0.5 : 0) : 0; if (pk !== pg.p) { pg.p = pk; showPigeon(); } }  // pecking at Flick's crumbs
         if ((pg.x !== PG.x || pg.z !== PG.z) && d > 150) pigeonHome(); }  // and the pigeon back to the shops

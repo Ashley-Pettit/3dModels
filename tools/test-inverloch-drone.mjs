@@ -17,7 +17,7 @@ test("they're whole and light, stand on the ground, and no two surfaces are in t
 
 test("a quarter turn of the blur puts each disc where the next was: every rotor stays on its motor", () => {
   const at = (p, x, z) => { let n = 0; for (let i = 0; i < p.positions.length; i += 3) if (Math.hypot(p.positions[i] - x, p.positions[i + 2] - z) < .23) n++; return n; }, d = make.drone[2], all = d.positions.length / 3; let sum = 0; for (const [x, z] of [[.44, .44], [-.44, .44], [.44, -.44], [-.44, -.44]]) { assert.equal(at(d, x, z), all / 4); sum += at(d, x, z); assert.ok(at(make.drone[1], x, z) > 0, "blades on it too"); } assert.equal(sum, all);
-  for (const s of ["Math.floor(dr.spin) % 4 * Math.PI / 2", "Math.floor(now / 34) % 4 * Math.PI / 2"]) assert.ok(app.includes(s), s); assert.match(app, /hideAll\(droneMesh, 3\)/); });
+  for (const s of ["Math.floor(D.spin) % 4 * Math.PI / 2", "Math.floor(now / 34) % 4 * Math.PI / 2"]) assert.ok(app.includes(s), s); assert.match(app, /hideAll\(at, 3\)/); });
 
 test("flying it: 35 km/h, half as fast again and more on Boost, off what it hits gently, and never in circles", () => {
   const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'); assert.ok(fly.includes("(35 / 3.6) * (boost ? 1.6 : 1)")); assert.ok(fly.includes("-0.35 * Dr.v")); assert.ok(fly.includes("snd.set(eye ? 0 : Dr.rev"));
@@ -46,3 +46,15 @@ test("Take photo: only through the camera, where the 360 only is without it, wit
   assert.ok(pic.includes('$("bsTown")?.querySelectorAll("canvas")') && pic.includes("setTimeout(() => requestAnimationFrame(")); assert.ok(pic.includes("navigator.share({ files })") && pic.includes("a.download = q.name")); assert.doesNotMatch(pic, /addEventListener|fetch\(|setInterval|snd\./);
   assert.ok(pic.includes("if (!pics.length || picURL || F.joys?.some(j => j.held())) return;"), "its card never comes up under a thumb"); assert.match(app, /picShut\(\); picBox\.remove\(\);/);
   assert.match(readFileSync(new URL("../app-ios/ios/App/App/Info.plist", import.meta.url), "utf8"), /NSPhotoLibraryAddUsageDescription/); });
+
+// ---- "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest" (Ash, 29 December 2026)
+import { TABLES } from "../town3d/inverloch-pensioners.mjs";
+import { DECK } from "../town3d/inverloch-lookout.mjs";
+import { inside } from "../town3d/west-kit.mjs";
+test("Inverloch's two: one remote on Pensioners Point's first table, one on the deck within reach of where Eagles Nest puts you down, each with a drone of its own", () => {
+  const rides = { inv: {} }; new Function("TOWN_RIDES", cut("  TOWN_RIDES.inv.drone = [", "  TOWN_RIDES.moo.drone"))(rides); const [table, nest] = rides.inv.drone, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); assert.equal(rides.inv.drone.length, 2);
+  // on its top, which is 2.2 by 0.8 m: the whole of the remote, which is under half a metre across
+  const [x, z, b] = TABLES[0], u = [Math.sin(b * Math.PI / 180), -Math.cos(b * Math.PI / 180)], d = [table.at[0] - x, table.at[1] - z]; assert.ok(Math.abs(d[0] * u[0] + d[1] * u[1]) < 1.1 - .25 && Math.abs(d[1] * u[0] - d[0] * u[1]) < .4 - .25); assert.deepEqual(table.table, TABLES[0]);
+  const spot = app.match(/"inverloch-eagles-nest", \[(-?[\d.]+), (-?[\d.]+)/).slice(1).map(Number); assert.ok(far(nest.at, spot) < 2); for (const p of [nest.at, nest.drone, [nest.stand.x, nest.stand.z]]) assert.ok(inside(DECK, p[0], p[1]), "on the deck");
+  for (const D of rides.inv.drone) { const S = D.stand, look = [-Math.sin(S.yaw), -Math.cos(S.yaw)], to = [D.at[0] - S.x, D.at[1] - S.z]; assert.ok(far(D.at, [S.x, S.z]) < 3.5, "within reach"); assert.ok((to[0] * look[0] + to[1] * look[1]) / Math.hypot(...to) > .9, "in front of you"); assert.ok(far(D.at, D.drone) > 1.2 && far(D.at, D.drone) < 5); }
+  assert.match(app, /for \(const D of drones\) if \(D\.remoteMesh && !D\.takenBy\)/); assert.ok(app.includes('veh = "drone"; dr = c.remote;')); });
