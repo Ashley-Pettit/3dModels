@@ -9,8 +9,8 @@
 //
 // Guesses: the rigging past what the photos show, the small print and pictures on the boards (plain ones of our own), the sheds' backs, and the bush behind. Not here: the locks and cabinets' labels,
 // phone numbers, the plastic chairs, and the emblems on the signs.
-import { inside, line, four } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { inside, line, four } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
 
 export const HIGH = { ketch: 6.1, deck: 6.3, work: 6.5, club: 5.9 };
 
@@ -97,7 +97,7 @@ export const art = {
 };
 
 const SEED = 4;
-export function build(K) {
+export function build(K, T) {
   const { ground, small, rgb } = K, S = scrub(K, { seed: SEED }), { rnd, span, pick, up } = S, put = (p, y) => [p[0], y, p[1]], quad = (a, b, c, d, hex, k = 1) => K.quad(K.solid, a, b, c, d, rgb(hex, k));
   // a thin rope or wire: two flat pieces through one another
   const rope = (a, b, hex = 0x2b2b2d, w = .0075) => { const d = [b[0] - a[0], b[2] - a[2]], l = Math.hypot(...d) || 1, n = [-d[1] / l * w, d[0] / l * w], e = Math.abs(b[1] - a[1]) > l ? [d[0] / l * w, 0, d[1] / l * w] : [0, w, 0]; quad([a[0] - n[0], a[1], a[2] - n[1]], [a[0] + n[0], a[1], a[2] + n[1]], [b[0] + n[0], b[1], b[2] + n[1]], [b[0] - n[0], b[1], b[2] - n[1]], hex); quad(a.map((v, i) => v - e[i]), a.map((v, i) => v + e[i]), b.map((v, i) => v + e[i]), b.map((v, i) => v - e[i]), hex, .9); };
@@ -259,7 +259,7 @@ export function build(K) {
   for (const u of [.75, -1.45, -3.35]) { const [x, z] = club(u, -3.9); bollard(x, z, 0x26282b, [CU[1], -CU[0]]); }
   // the two welcome boards, and the flagpole with its flag hanging
   for (const [x, z, f] of [[134.5, -187.6, [.95, -.31]], [121.25, -188.75, [-.8, -.6]]]) { const u = [-f[1], f[0]], g = ground(x, z), P = (a, b, y) => [x - u[0] * a + f[0] * b, g + y, z - u[1] * a + f[1] * b], c = [P(-.33, .3, .62), P(.33, .3, .62), P(.33, -.3, 1.52), P(-.33, -.3, 1.52)]; K.pic("welcome", ...c, .62); const d = c.map(([a, b, e]) => [a - f[0] * .02, b - .03, e - f[1] * .02]); quad(d[1], d[0], d[3], d[2], 0x43352f); for (const a of [-.2, .2]) K.limb(P(a, 0, -.2), P(a, 0, 1.02), .022, .022, STEEL); K.post(x, z, .3); }
-  { const [x, z] = [128.45, -187], g = ground(x, z), top = g + 6.1, d = [-.72, .69]; K.pole(x, z, g - .3, top, .045, 0xe9ebea); K.lump(x, top + .05, z, .07, .07, .07, 0xd9dcda, .05); K.post(x, z, .12); const q = [[.05, .3, 1], [.36, .52, .98], [.62, .95, .9], [.74, 1.35, .82]]; for (let i = 0; i < 3; i++) { const [a, ya, ha] = q[i], [b, yb, hb] = q[i + 1], at = (o, y) => [x + d[0] * o, top - y, z + d[1] * o]; K.piece("carnival.flag", [at(a, ya + ha * .72), at(b, yb + hb * .72), at(b, yb), at(a, ya)], i / 3, (i + 1) / 3, 0, 1, [1, .8, .92][i]); } }
+  { const [x, z] = [128.45, -187], g = ground(x, z), top = g + 6.1, d = [-.72, .69]; K.pole(x, z, g - .3, top, .045, 0xe9ebea); K.lump(x, top + .05, z, .07, .07, .07, 0xd9dcda, .05); K.post(x, z, .12); (T.flags ??= []).push({ art: "aus", at: [x, z], y: top, w: .69, h: .72, d, how: "hang" }); }   // (inverloch-flags.mjs hangs it, and sways it)
 
   // ==== the bush
   const { west: W, east: E } = BUSH;

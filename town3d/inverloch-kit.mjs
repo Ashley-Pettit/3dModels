@@ -51,6 +51,19 @@ const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], F32 = a => new Floa
 // art: { "place.name": [metres wide, metres high, pixels to the metre, (g, w, h, help) => draw it, true if it's cut out (nothing behind what's drawn)] }, every place's in one
 const SPRAY = [1.1, 1, 84, (g, w, h, { rnd }) => { g.lineCap = "round"; for (let i = 0; i < 6; i++) { const a = (i - 2.5) * .36, l = h * (.78 + rnd() * .2), at = k => [w / 2 + Math.sin(a * k) * l * k * .9, h - Math.cos(a * k) * l * k]; g.strokeStyle = "#6f6a5e"; g.lineWidth = w * .014; g.beginPath(); g.moveTo(w / 2, h); for (let k = .25; k <= 1; k += .25) g.lineTo(...at(k)); g.stroke(); for (let k = .22; k < 1.02; k += .085) for (const s of [-1, 1]) { const [x, y] = at(k), v = Math.floor(150 + 105 * rnd()), b = a * k + s * (.7 + rnd() * .5); g.fillStyle = `rgb(${v},${v},${v - 12})`; g.beginPath(); g.ellipse(x + Math.sin(b) * w * .05, y - Math.cos(b) * w * .05, w * .022, w * .06, b, 0, 6.3); g.fill(); } } }, true];
 
+// where each sign goes on a picture `wide` across. size: [name, wide, high] of each. The lowest gap there is gets the biggest that fits it (its width and height together), up against the higher of the two beside
+// it, and a gap that nothing left fits is filled in to the lower of them. (sky: how far down the picture's full, a stretch at a time: where it starts, how far down, how wide.) It leaves about 3% of the
+// second picture empty, where hanging the tallest first left 11%.
+export const pack = (size, wide) => { const left = [...size], sky = [[0, 0, wide]], at = {}; let tall = 0; for (const [n, w] of size) if (w > wide) throw new Error(`${n} is ${w} wide, and the picture's ${wide}`);
+  const join = () => { for (let j = sky.length - 1; j; j--) if (sky[j][1] === sky[j - 1][1]) { sky[j - 1][2] += sky[j][2]; sky.splice(j, 1); } };
+  while (left.length) { let i = 0, k = -1; for (let j = 1; j < sky.length; j++) if (sky[j][1] < sky[i][1]) i = j;
+    const [x, y, room] = sky[i], L = i ? sky[i - 1][1] : Infinity, R = i + 1 < sky.length ? sky[i + 1][1] : Infinity;
+    for (let j = 0; j < left.length; j++) if (left[j][1] <= room && (k < 0 || left[j][1] + left[j][2] > left[k][1] + left[k][2])) k = j;
+    if (k < 0) { sky[i][1] = Math.min(L, R); join(); continue; }
+    const [n, w, h] = left.splice(k, 1)[0], X = L >= R ? x : x + room - w; at[n] = [X, y]; tall = Math.max(tall, y + h);
+    sky.splice(i, 1, ...(L >= R ? [[X, y + h, w], [x + w, y, room - w]] : [[x, y, room - w], [X, y + h, w]]).filter(s => s[2])); join(); }
+  return { at, tall }; };
+
 export function placesKit(THREE, T, m, { art = {}, grid, shade, small } = {}) {
   art = { ...art, spray: SPRAY };
   let seed = 1224; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
@@ -59,14 +72,12 @@ export function placesKit(THREE, T, m, { art = {}, grid, shade, small } = {}) {
   // a colour for something patterned; `up`: how far it faces the sky
   const tint = (mat, hex, k = 1, up = 0) => paint(rgb(hex, k), up, LIFT * MEAN[mat]).map(v => v / LIFT / MEAN[mat]);
 
-  // ---- the picture: every sign and mural, packed tallest first, each as high up it as it'll go without leaving much empty under it. (`sky`: how far down the picture's full,
-  // a stretch at a time: where it starts, how far down, how wide)
+  // ---- the picture: every sign and mural, packed by `pack` above
   // (two pictures: the first is full, so a place added since puts 1 after its drawing, and its signs go on the second)
   const WIDE = 2048, spots = {}, talls = [0, 0], on2 = n => art[n][5] ? 1 : 0;
-  for (const sheetNo of [0, 1]) { let tall = 0; const size = Object.entries(art).filter(([n]) => on2(n) === sheetNo).map(([n, [wm, hm, px]]) => [n, Math.ceil(wm * px) + 4, Math.ceil(hm * px) + 4]).sort((a, b) => b[2] - a[2] + (b[1] - a[1]) * .15), sky = [[0, 0, WIDE]];
-    for (const [n, w, h] of size) { let best = null; for (let i = 0; i < sky.length && sky[i][0] + w <= WIDE; i++) { let y = 0, left = w, empty = 0; for (let j = i; left > 0; left -= sky[j++][2]) y = Math.max(y, sky[j][1]); left = w; for (let j = i; left > 0; left -= sky[j++][2]) empty += Math.min(left, sky[j][2]) * (y - sky[j][1]); const s = y + empty / w; if (!best || s < best[2]) best = [i, y, s]; }
-      const [i, y] = best, x = sky[i][0]; spots[n] = [x + 2, y + 2, w - 4, h - 4, sheetNo]; tall = Math.max(tall, y + h); let left = w; while (left > 0) { const s = sky[i]; if (s[2] <= left) { left -= s[2]; sky.splice(i, 1); } else { s[0] += left; s[2] -= left; left = 0; } } sky.splice(i, 0, [x, y + h, w]); for (let j = sky.length - 1; j; j--) if (sky[j][1] === sky[j - 1][1]) { sky[j - 1][2] += sky[j][2]; sky.splice(j, 1); } }
-    talls[sheetNo] = !size.length ? 0 : sheetNo ? 128 * Math.ceil(tall / 128) : 2 ** Math.ceil(Math.log2(Math.max(64, tall))); }  // (the second grows 128 rows at a time, not twice as high for one more sign)
+  for (const sheetNo of [0, 1]) { const size = Object.entries(art).filter(([n]) => on2(n) === sheetNo).map(([n, [wm, hm, px]]) => [n, Math.ceil(wm * px) + 4, Math.ceil(hm * px) + 4]).sort((a, b) => b[2] - a[2] + (b[1] - a[1]) * .15), { at, tall } = pack(size, WIDE);
+    for (const [n, w, h] of size) spots[n] = [at[n][0] + 2, at[n][1] + 2, w - 4, h - 4, sheetNo];  // (in the order they're drawn in, which is what the dice go by)
+    talls[sheetNo] = !size.length ? 0 : sheetNo || tall > 1024 ? 128 * Math.ceil(tall / 128) : 2 ** Math.ceil(Math.log2(Math.max(64, tall))); }  // (a big one grows 128 rows at a time, not twice as high for one more sign)
   const picture = (K, sheetNo) => { const tall = talls[sheetNo]; const [c, g] = paper(WIDE * K, tall * K); g.fillStyle = "#888"; g.fillRect(0, 0, c.width, c.height); g.scale(K, K);
     const help = { rnd, box: (hex, x, y, w, h) => { g.fillStyle = hex; g.fillRect(x, y, w, h); },
       // words, no wider than `wide`: what, middle, height of the middle, size, how wide at most, colour

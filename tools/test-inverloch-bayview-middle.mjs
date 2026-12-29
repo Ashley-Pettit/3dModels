@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as M from "../town3d/inverloch-bayview-middle.mjs?v=1";
-import * as B from "../town3d/inverloch-bayview-ring.mjs?v=5";
+import * as B from "../town3d/inverloch-bayview-ring.mjs?v=7";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { fights } from "./flicker/planes.mjs";
 const town = JSON.parse(readFileSync(new URL("../town3d/town.json", import.meta.url), "utf8")), BOTH = [false, true].map(small => place(["bayviewMiddle"], { small })), loop = r => [...r, r[0]], out = ([x, z]) => Math.hypot(x - M.MID[0], z - M.MID[1]);

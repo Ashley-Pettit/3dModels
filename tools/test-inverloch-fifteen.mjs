@@ -2,7 +2,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 import { PLACES, along, place } from "./inverloch/places-stub.mjs";
 import { fights } from "./flicker/planes.mjs";
-import { at, from } from "../town3d/inverloch-home-parts.mjs?v=2";
+import { at, from } from "../town3d/inverloch-home-parts.mjs?v=3";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { press, within } from "../town3d/front-doors.mjs";
 const text = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), H = PLACES.fifteen, lend = ["ripple", "gladeBush"];

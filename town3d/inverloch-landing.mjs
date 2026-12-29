@@ -11,7 +11,7 @@
 // Nobody goes near one with its blades turning, and they can't be started while anybody's near (Ash, that night: "the paramedics should get out but wait if the blades are on. If they are near the helicopter state turning on the blades would be unsafe"): `turning`, `S.near`.
 //
 // Small shapes in the townspeople's own material, made by inverloch-players.mjs with its own: no pictures, no new shader, nothing fetched, no listeners.
-import * as amb from "./inverloch-ambulance.mjs?v=8";
+import * as amb from "./inverloch-ambulance.mjs?v=9";
 export const SIZE = [amb.WIDE, amb.LONG], PAD = [0, 0], OVER = 18, HIGH = 110, STAND = 16, GONE = 6, RISE = 10;   // where you're brought down, in the oval's own metres (along it, across it); how far outside the line, and how high up, still counts; how far past the middle they stand; how long after you've gone it goes on (s); and how high up you are, once you've landed and taken off again, when they're all called straight back
 
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, UP = [0, 1, 0];
@@ -32,7 +32,7 @@ export function arm(what, e, t) { const w = .5 + .5 * Math.sin(t * 5.2); if (wha
 export const PADS = [PAD, [-17, -7], [17, 6]], SAME = 5, LOST = 1.5, CLOSE = 13, OFF = 9.6, HELLO = 2.5, NEAR = 9.5, WAITS = 45;
 const AWAY = Math.atan2(amb.IN.at(-1)[0], amb.IN.at(-1)[1]), DOORS = (([a, b], [p, q]) => { const l = Math.hypot(a - p, b - q), k = amb.LONG / 2 + amb.READY; return [a - (a - p) / l * k, b - (b - q) / l * k]; })(amb.IN.at(-1), amb.IN.at(-2));   // (which way the ambulance is from the middle, and where the stretcher waits: whoever brings you in keeps out from between it and you)
 const off = (a, b, p, q) => { const d = [q[0] - p[0], q[1] - p[1]], t = Math.max(0, Math.min(1, ((a - p[0]) * d[0] + (b - p[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))); return Math.hypot(a - p[0] - d[0] * t, b - p[1] - d[1] * t); };   // (how far a spot is from the line between two others)
-// `see` is told where every helicopter is, 30 times a second, in the oval's own metres: { id, a, b, up, down, turning, h, own } (turning: its blades are, or they're still slowing), and `free(a, b)`: none of the players is in the ambulance's way there, and `unseen(a, b)`: nobody would see it turn up there
+// `see` is told where every helicopter is, 30 times a second, in the oval's own metres: { id, a, b, up, down, turning, h, own } (turning: its blades are, or they're still slowing), and `free(a, b)`: none of the players is in the ambulance's way there, and `unseen(a, b)`: nobody would see it turn up there. people: everybody standing about, [along, across]
 export function crew(half) { const van = amb.crew(), all = [], S = { on: false, t: 0, gone: 0, man: null, what: "come", times: 0, van, all, heli: null, to: null, led: null, get busy() { return S.on || !!S.man || van.busy; },
     // (`about`: the ambulance, and the stretcher with the two who push it, while they're on the oval. Called back, the players go round them: [along, across, heading, half its length, half its width]. And there's no bounce till it's driving off)
     get about() { if (!van.busy || Math.hypot(van.a / half.a, van.b / half.b) > 1.03) return null; const L = [[van.a, van.b, van.h, amb.LONG / 2, amb.WIDE / 2]], b = van.bed; if (b) L.push([b.a, b.b, b.h, 1.6, .5]); return L; }, get hold() { return !!S.about && van.phase !== "out" && van.phase !== "back"; } };
@@ -62,7 +62,7 @@ export function crew(half) { const van = amb.crew(), all = [], S = { on: false, 
   const follow = (L, dt) => { const W = L.word, age = Math.min(QUIET, L.age); S.gone = 0; S.on = W.on; S.heli = W.on ? ref(W.eye) : null; S.to = ref(W.to); S.at = W.at || S.at; S.from = W.from || S.from; if (S.heli && W.pad) S.heli.pad = W.pad; const fed = W.fed.map(ref); for (const h of all) { h.fed = fed.includes(h); if (h.fed) h.trip = van.trips; }
     if (W.man && !S.man) S.man = person(...W.man); return van.follow(W.van, age, dt, !was); };
   const person = (a, b, h) => ({ a, b, h, st: 0, sp: 0, arms: [[-.2, -1, 0], [.2, -1, 0]] });
-  S.see = (list, dt, free, unseen) => { if (list.length || all.length) meet(list, dt); const here = all.filter(h => !h.left), on = S.on; let led = null;
+  S.see = (list, dt, free, unseen, people = []) => { van.people = people; if (list.length || all.length) meet(list, dt); const here = all.filter(h => !h.left), on = S.on; let led = null;
     if (S.led) led = follow(S.led, dt); else { if (here.length) { S.gone = 0; S.on = true; } else if (S.on && (all.length || (S.gone += dt) > GONE)) S.on = false;
       if (!S.on) S.heli = S.to = spot = null; else { look(here, dt); serve(here); if (S.heli && !S.heli.landed) { const pad = spare(S.heli); if (was && S.at) spot ??= { h: S.heli, pad };  /* (carrying on from somebody else's show: as they were) */ if (spot?.h !== S.heli || spot.pad !== pad) { stand(S.heli, pad); spot = { h: S.heli, pad }; } } else if (!S.at || !on) stand(S.heli || { a: 0, b: 0 }, PAD); } }
     if (S.on && !on) S.times++; if (S.on && S.from) S.man ??= person(...S.from, Math.atan2(-S.from[0], -S.from[1])); was = !!S.led;
@@ -70,10 +70,13 @@ export function crew(half) { const van = amb.crew(), all = [], S = { on: false, 
     // (they run in from the boundary to where they'll stand, across the middle from the way you came in, turn with you, and run off again once you've gone. Round anything that's standing in the way, clear of its blades)
     const p = S.man; if (p && S.from) { S.t += dt; const q = S.heli, pad = q?.pad || PAD, to = S.on ? S.at : S.from, da = to[0] - p.a, db = to[1] - p.b, d = Math.hypot(da, db), v = d < .3 ? 0 : Math.min(7.6, d * 2); let ua = d > .05 ? da / d : 0, ub = d > .05 ? db / d : 0; p.sp += (v - p.sp) * Math.min(1, dt * 6);
       for (const h of all) if (h.down) { const x = p.a - h.a, y = p.b - h.b, l = Math.hypot(x, y) || 1, out = ua * x / l + ub * y / l; if (l > OFF + .6) continue; if (out < 0) { const e = ua * -y + ub * x < 0 ? -1 : 1; ua = -y / l * e; ub = x / l * e; } if (l < OFF) { const k = Math.min(OFF - l, 6 * dt); p.a += x / l * k; p.b += y / l * k; } }
+      if (p.sp > .3) for (const [a, b] of people) { const x = p.a - a, y = p.b - b, l = Math.hypot(x, y) || 1, out = ua * x / l + ub * y / l; if (l > 1.6 || out > .2) continue; const e = ua * -y + ub * x < 0 ? -1 : 1; ua = -y / l * e; ub = x / l * e; if (l < 1) { const k = Math.min(1 - l, 4 * dt); p.a += x / l * k; p.b += y / l * k; } }  // (and round people)
       p.a += ua * p.sp * dt; p.b += ub * p.sp * dt; p.st += p.sp > .3 ? (2.2 + 1.6 * p.sp) * dt : 0; if (!S.on && d < .5) S.man = null;
       p.h += wrap((p.sp > 2.5 || !q ? Math.atan2(ua, ub) : Math.atan2(q.a - p.a, q.b - p.b)) - p.h) * Math.min(1, dt * 7); const f = [Math.sin(p.h), Math.cos(p.h)], go = q ? [pad[0] - q.a, pad[1] - q.b] : [0, 0]; S.what = p.sp > 2.5 || !q ? "run" : signal(go[0] * f[1] - go[1] * f[0], -(go[0] * f[0] + go[1] * f[1]), q.up, q.down, q.turning && !q.fed);
       for (const j of [0, 1]) { const to = S.what === "run" ? unit([j ? .2 : -.2, -1, (j ? 1 : -1) * Math.sin(p.st) * .9]) : arm(S.what, j ? 1 : -1, S.t), k = Math.min(1, dt * 10); p.arms[j] = unit(p.arms[j].map((n, i) => n + (to[i] - n) * k)); } }
     return S.busy; };
+  // how far somebody at a, b has to move so that none of them are in the same place: whoever's bringing you in as well
+  S.aside = (a, b) => { let [x, y] = amb.aside(van, a, b); const p = S.man; if (p) { const da = a + x - p.a, db = b + y - p.b, d = Math.hypot(da, db); if (d < .6 && d > .01) { x += da * (.6 - d) / d; y += db * (.6 - d) / d; } } return [x, y]; };
   // what's going on, for the other phones: all of it plain numbers and whose helicopter's whose
   S.tell = () => { const say = h => h ? [h.id, h.a, h.b, h.up, h.h] : 0, p = S.man; return tidy([2, S.on ? 1 : 0, van.tell(), S.at || 0, S.from || 0, p ? [p.a, p.b, p.h] : 0, S.heli?.pad || 0, say(S.heli), say(S.to), all.filter(h => h.fed).map(say)]); };
   return S; }

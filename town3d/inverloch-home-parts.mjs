@@ -4,7 +4,7 @@
 //
 // The one measure for the whole stretch: u metres east, v metres north, along the blocks' own boundaries, from the south-west corner of number 1 at 20 (Vicmap Property, State of Victoria, CC BY 4.0).
 // So 20 is v 0 to 15.5, 22 is 15.5 to 30.74, 24 is up to 51.13, 26 up to 74.26 and 28 past that. The street's west side goes by it too: it's a fifth of a degree out over there.
-import { line, four } from "./inverloch-kit.mjs?v=13";
+import { line, four } from "./inverloch-kit.mjs?v=14";
 
 const O = [-4.07, -506.6], U = [.99172, .1284], N = [.1284, -.99172];
 export const at = (u, v) => [O[0] + U[0] * u + N[0] * v, O[1] + U[1] * u + N[1] * v], to = (...q) => q.map(p => at(...p));

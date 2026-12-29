@@ -59,7 +59,7 @@ test("no shop's card is out of reach behind another's front", () => { const P = 
   assert.deepEqual(hidden.map(s => s.n), []); });  // (Ampac's was, behind Greg's Office Furniture: 25 December 2026)
 
 test("from Sky view every front opens a card, its own but for two on one wall, and both towns load the same shops module", () => { const P = M.install({ walk: false, on: true }, { groundAt: () => 0 }, { root: new El("div"), fly: () => null, fronts: FRONTS });
-  const other = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / l, nz = -(x1 - x0) / l, x = (x0 + x1) / 2, z = (z0 + z1) / 2, d = [-nx * 30, -33, -nz * 30], n = Math.hypot(...d); return P.under({ x: x + nx * 30, y: 35, z: z + nz * 30 }, d.map(v => v / n), () => true)?.f.s.n === s.n; })); assert.ok(other.length < 9, other.map(s => s.n).join());
+  const other = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / l, nz = -(x1 - x0) / l, x = (x0 + x1) / 2, z = (z0 + z1) / 2, d = [-nx * 12, -12, -nz * 12], n = Math.hypot(...d); return P.under({ x: x + nx * 12, y: 14, z: z + nz * 12 }, d.map(v => v / n), () => true)?.f.s.n === s.n; })); assert.ok(other.length < 9, other.map(s => s.n).join());
   assert.equal(/inverloch-shops\.mjs\?v=(\d+)/.exec(src.slice(src.indexOf("import {")))[1], /inverloch-shops\.mjs\?v=(\d+)/.exec(app)[1]); });
 
 test("the yellow button suits what each business is, in both towns, and there's none where it'd be odd", () => { const says = n => S.asks(shop(n)), all = [...S.SHOPS, ...L];

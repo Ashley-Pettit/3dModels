@@ -1,8 +1,8 @@
 // The pictures for The Hub up close (inverloch-hub-close.mjs): sharper ones for what's on its walls, and new ones for what's only there when you're near (posters, booklets, shirts, cut-outs,
 // screens). Like the rest of The Hub's they're ours, drawn here, not copies of what's in Rod's photos: no real artist's work, no council badge, no phone numbers, dates, prices or opening hours.
 // Each is [metres wide, metres high, pixels to the metre, draw, cut out?, 1]. The 1 puts it on the kit's second sheet, which is only as tall as it needs to be
-import * as hub from "./inverloch-hub.mjs?v=6";
-import * as ins from "./inverloch-hub-inside.mjs?v=6";
+import * as hub from "./inverloch-hub.mjs?v=7";
+import * as ins from "./inverloch-hub-inside.mjs?v=7";
 const { blob, soft, dot, fern, teeth, eye, VIEWS } = ins, P2 = Math.PI * 2;
 const gill = "'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif", heavy = "'Arial Black', 'Helvetica Neue', Arial, sans-serif", serif = "Georgia, 'Times New Roman', serif";
 

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { BUTTON } from "../town3d/inverloch-carnival.mjs?v=6";
+import { BUTTON } from "../town3d/inverloch-carnival.mjs?v=7";
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), source = app.slice(app.indexOf("  function invGladeMarketButton("), app.indexOf("  // ---- the construction worker's kit, in a town whose model has no ground editing"));
 class Matrix4 { constructor() { this.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; } makeTranslation(x, y, z) { this.elements[12] = x; this.elements[13] = y; this.elements[14] = z; return this; } }
 const brush = () => { const words = []; return new Proxy({ words }, { get: (t, k) => k === "fillText" ? w => words.push(w) : k === "createLinearGradient" ? () => ({ addColorStop() {} }) : t[k] ?? (() => {}), set: (t, k, v) => (t[k] = v, true) }); };
@@ -35,6 +35,6 @@ test("always up, and the stand's gone: out of sight, nothing to press or walk in
   // turned off while it was gone: the sign says so when it's back
   W.on = false; W.at(3); P.away(false); assert.deepEqual(W.walls.map(w => w.hidden), [false, false, false]); assert.equal(T.pads.length, 1); assert.deepEqual(Object.values(last(parts[0])), [0, 0, 0]); assert.equal(last(parts[1])[0], 0); assert.ok(last(parts[1])[1] < -9e4); W.at(3); assert.equal(W.btn.style.transform, shown); assert.equal(W.btn.attrs["aria-pressed"], "false");
   P.dispose(); P.away(true); assert.equal(T.pads.length, 1); } });
-test("a tap on it in Sky view presses it, from up to 100 m, by where you left yourself on foot", () => { for (const kind of KINDS) { const W = stand(kind), { F, T, P } = W, tap = (d, off = 0) => { W.at(d); const f = 844 / 2 / Math.tan(Math.PI / 6); return P.skyTap(195 + off, 422 + f * (8 - P.at.y - .15) / d); };
-  assert.equal(tap(60), false, "on foot it's the walk's"); T.walk = false; F.home = { x: 3, z: 4 }; assert.equal(tap(110), false); assert.equal(tap(60, 80), false, "only on it"); assert.equal(W.on, false); assert.equal(tap(90), true); assert.equal(W.on, true); assert.deepEqual({ ...W.pose }, { x: 3, z: 4 }); assert.equal(tap(60), true); assert.equal(W.on, false);
-  F.home.veh = true; tap(60); assert.equal(W.pose.radius, 3); tap(60); W.clear = false; tap(60); assert.equal(W.on, false); assert.match(W.toasts.at(-1), /^Move clear/); F.joys = [{ held: () => true }]; assert.equal(tap(60), false, "never under a thumb"); } });
+test("a tap on it in Sky view presses it, from up to 20 m, by where you left yourself on foot", () => { for (const kind of KINDS) { const W = stand(kind), { F, T, P } = W, tap = (d, off = 0) => { W.at(d); const f = 844 / 2 / Math.tan(Math.PI / 6); return P.skyTap(195 + off, 422 + f * (8 - P.at.y - .15) / d); };
+  assert.equal(tap(14), false, "on foot it's the walk's"); T.walk = false; F.home = { x: 3, z: 4 }; assert.equal(tap(23), false); assert.equal(tap(14, 160), false, "only on it"); assert.equal(W.on, false); assert.equal(tap(18), true); assert.equal(W.on, true); assert.deepEqual({ ...W.pose }, { x: 3, z: 4 }); assert.equal(tap(14), true); assert.equal(W.on, false);
+  F.home.veh = true; tap(14); assert.equal(W.pose.radius, 3); tap(14); W.clear = false; tap(14); assert.equal(W.on, false); assert.match(W.toasts.at(-1), /^Move clear/); F.joys = [{ held: () => true }]; assert.equal(tap(14), false, "never under a thumb"); } });

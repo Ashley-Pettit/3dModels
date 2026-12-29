@@ -76,6 +76,8 @@ test('as the town opens it goes in behind the loading screen, wherever you start
   w.ctx.exLoad = null; w.at(20, -190); w.tick(600); await w.settle(); assert.equal(w.calls.get, 1, 'not again when you get there');
   assert.ok(/T\.gladeLoad\?\.early\?\.\(\)/.test(host) && host.includes('if (!drawn && !T.pair?.sharpening && !T.ready?.busy() && !(T.gladeLoad?.busy?.() && at - onAt < GLADE_MAX)) {') && /GLADE_MAX = QUICK \? 5000 : 10000\b/.test(host)
     && host.includes('if (at - onAt > LOAD_MAX || drawn && '), 'the loading screen starts it, waits for it for 5 s at most, and never lasts past its own limit');
+  // (and for the answer about market day, as the stalls are up to start with: Rod, 30 December 2026)
+  const s = setup(); let say, up = 0; s.T.marketDay = { refresh: () => new Promise(ok => { say = ok; }), follow: () => { up++; } }; s.ctx.exLoad = {}; s.load.early(); await s.settle(); assert.equal(s.T.glade, s.layout); assert.deepEqual([s.load.busy(), up], [true, 0]); say(); await s.settle(); assert.deepEqual([s.load.busy(), up], [false, 1]);
   const f = setup({ fail: true }); f.ctx.exLoad = {}; f.load.early(); await f.settle(); assert.equal(f.load.busy(), false, "a file that can't be fetched holds nothing up"); assert.equal(f.T.glade, undefined);
 });
 

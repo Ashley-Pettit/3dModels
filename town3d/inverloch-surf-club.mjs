@@ -8,8 +8,8 @@
 //
 // Guesses: the roof over the kitchen, what's behind the brick fins on the north side, the garage's far corners, and which boat or board is exactly where on its rack.
 // Not here: number plates, boat numbers, the makers' and sponsors' names, the club's and the council's badges, prices, phone numbers, cameras, and people.
-import { clear, inside, line, four } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { clear, inside, line, four } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
 
 HUES.sea = [.31, .37, .25];   // (the darkest of its greens: old tea-tree in the salt wind)
 
@@ -71,8 +71,6 @@ export const art = {
   pizza: [.58, .9, 84, (g, w, h, { box, rnd }) => { box("#121315", 0, 0, w, h); g.strokeStyle = "#565b5e"; g.strokeRect(w * .1, h * .24, w * .8, h * .68); g.fillStyle = "#a93a2c"; g.beginPath(); g.arc(w * .22, h * .13, w * .08, 0, 6.3); g.fill(); g.strokeStyle = "#4bb5bd"; g.beginPath(); g.arc(w * .5, h * .13, w * .1, 0, 6.3); g.stroke(); for (const y of [.33, .55, .77]) { g.fillStyle = "#b4702f"; g.beginPath(); g.ellipse(w * .5, h * y, w * .33, h * .09, 0, 0, 6.3); g.fill(); g.fillStyle = "#c8452c"; g.beginPath(); g.ellipse(w * .5, h * y, w * .28, h * .075, 0, 0, 6.3); g.fill(); g.fillStyle = "#e6c06a"; for (let i = 0; i < 12; i++) { const a = rnd() * 6.3, r = rnd() * .8; g.fillRect(w * .5 + Math.cos(a) * w * .26 * r, h * y + Math.sin(a) * h * .065 * r, 3, 2); } } }, false, 1],
   bar: [1.9, 1, 66, deckBar, false, 1], barboard: [.6, .9, 92, deckBar, false, 1],
   sunset: [.6, .9, 92, (g, w, h, { box, text }) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, "#e5358c"); s.addColorStop(.6, "#f2602f"); s.addColorStop(1, "#d8351f"); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = "#f6b52e"; g.beginPath(); g.arc(w * .5, h * .42, w * .27, 0, 6.3); g.fill(); g.fillStyle = "#c92b20"; wavy(g, w, h * .52, h * .012, 2.5, h * .62); g.fillStyle = "#231a1c"; g.fillRect(w * .46, h * .34, w * .06, h * .22); g.beginPath(); g.arc(w * .49, h * .32, w * .035, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(w * .55, h * .44, w * .03, h * .13, .1, 0, 6.3); g.fill(); text("BAR OPEN", w / 2, h * .76, h * .085, w * .8, "#231a1c"); text("ALL WELCOME", w / 2, h * .85, h * .065, w * .8, "#231a1c"); }, false, 1],
-  redflag: [.8, 3.1, 42, (g, w, h, { text }) => { feather(g, w, h, "#d8322c"); g.save(); g.globalCompositeOperation = "source-atop"; g.fillStyle = "#f3f1ec"; g.fillRect(0, h * .24, w, h * .05); g.fillRect(0, h * .74, w, h * .04); g.restore(); text("ICES", w * .4, h * .5, w * .42, h * .34, "#f3f1ec", { turn: -Math.PI / 2 }); }, true, 1],
-  tealflag: [1, 2.3, 48, (g, w, h, { text }) => { feather(g, w, h, "#6fb7c0"); g.save(); g.globalCompositeOperation = "source-atop"; g.strokeStyle = "#c8372f"; g.lineWidth = w * .06; for (const o of [0, .13]) { g.beginPath(); g.moveTo(w * (.1 + o), h * .16); g.lineTo(w * (.5 + o * .6), h); g.stroke(); } g.restore(); text("KIOSK OPEN", w * .58, h * .42, w * .19, h * .5, "#b5342c", { turn: 1.15 }); }, true, 1],
   blueflag: [1.3, 1.7, 52, (g, w, h, { text }) => { g.beginPath(); g.moveTo(w * .02, h * .62); g.quadraticCurveTo(w * .04, h * .06, w * .62, h * .02); g.quadraticCurveTo(w * .96, h * .04, w * .97, h * .3); g.lineTo(w * .97, h * .98); g.closePath(); const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, "#1f73ab"); s.addColorStop(1, "#7fd0ea"); g.fillStyle = s; g.fill(); g.strokeStyle = "#1c2023"; g.lineWidth = 3; g.stroke(); text("Deck Bar", w * .56, h * .22, h * .15, w * .72, "#fff", { face: "Georgia, serif" }); text("OPEN", w * .58, h * .38, h * .16, w * .7, "#c9f0fb"); }, true, 1],
   boat: [1.9, .27, 84, (g, w, h, { text }) => text("SURF RESCUE", w / 2, h * .54, h * .96, w * .98, "#eef0ee"), true, 1],
   town: [1, .24, 84, (g, w, h, { text }) => text("INVERLOCH", w / 2, h * .54, h * .92, w * .98, "#f2f3f0"), true, 1],
@@ -89,7 +87,7 @@ export const art = {
 };
 
 export const SEED = 8;
-export function build(K) {
+export function build(K, T) {
   const { ground, small, rgb, solid } = K; let Y = -1e9; for (let u = EASTW.u0; u <= EASTW.u1; u += .5) Y = Math.max(Y, ground(...at(u, -.3))); Y += .34; lidY = Y;   // (the garage's floor, 5 cm over the concrete outside its door)
   const X = (u, v, h) => { const [x, z] = at(u, v); return [x, Y + h, z]; }, quad = (a, b, c, d, hex, k = 1) => K.quad(solid, a, b, c, d, rgb(hex, k)), tri = (a, b, c, hex, k = 1) => K.tri(solid, a, b, c, rgb(hex, k)), dice = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(7), span = (a, b) => a + dice() * (b - a), land = (u, v) => ground(...at(u, v)) - Y;
   // a wall by the way it faces, where it is, and from where to where: `k` turns a place along the building into a place along the wall as you face it
@@ -274,9 +272,9 @@ export function build(K) {
   const G = (x, z) => ground(x, z) + duneAt(x, z), D = { ...K, ground: G }, S = scrub(D, { seed: SEED }), up = ([x, z], h) => [x, G(x, z) + h, z], beam = (a, b, r, hex) => K.beam(a, b, r, hex), dir = b => [Math.sin(b * Math.PI / 180), -Math.cos(b * Math.PI / 180)];
 
   // ---- things that stand about. `facing`: a compass bearing. A sign on two posts; a flag on its pole
-  const sign = (name, x, z, facing, w, y0, y1, o) => { const d = dir(facing - 90); return K.board(name, [x - d[0] * w / 2, z - d[1] * w / 2], [x + d[0] * w / 2, z + d[1] * w / 2], y0, y1, o); }, flag = (name, x, z, facing, w, h, lean = 0) => { const d = dir(facing - 90), y = G(x, z), P = (t, e) => [x + d[0] * (t * w - .06 * w + lean * e), y + e * h, z + d[1] * (t * w - .06 * w + lean * e)]; K.pic(name, P(0, .02), P(1, .02), P(1, 1.02), P(0, 1.02)); K.post(x, z, .06); };
+  const sign = (name, x, z, facing, w, y0, y1, o) => { const d = dir(facing - 90); return K.board(name, [x - d[0] * w / 2, z - d[1] * w / 2], [x + d[0] * w / 2, z + d[1] * w / 2], y0, y1, o); }, flag = (name, x, z, facing, w, h, lean = 0) => { const d = dir(facing - 90), y = G(x, z); K.post(x, z, .06); (T.flags ??= []).push({ art: name, at: [x, z], y: y + h * .02, w, h, d, how: "feather", lean }); };   // (inverloch-flags.mjs stands it up, and moves it)
   sign("safety", -2457.9, 1047.7, 45, 1.05, .35, 2.05, { post: 0x24405e, r: .05, both: false }); sign("marker", -2460.3, 1040.7, 105, .95, 1.1, 1.56, { post: 0x6f6350, r: .05 }); for (const [x, z] of [[-2435.1, 1025.25], [-2431.5, 1025.05], [-2428.9, 1024.8]]) { const y = ground(x, z) + SLAB; K.pole(x, z, y, y + 2.75, .03, 0x9ea3a5); const F = K.on([x + .225, z - .035], [x - .225, z - .035], y); F.pic("permit", 0, .45, 2.2, 2.66, .02); F.box(0, .45, -.008, .008, 2.2, 2.66, 0x9ea3a5); }
-  flag("redflag", -2447.95, 1026.3, 5, .48, 2.75, -.9); flag("tealflag", -2452.4, 1027.3, 5, 1, 2.3, -.35); flag("redflag", -2493.2, 1058.6, 75, .8, 3.3, -.5); flag("redflag", -2459.6, 1049.4, 30, .7, 3, .8);
+  flag("ices", -2447.95, 1026.3, 5, .48, 2.75, -.9); flag("kiosk", -2452.4, 1027.3, 5, 1, 2.3, -.35); flag("ices", -2493.2, 1058.6, 75, .8, 3.3, -.5); flag("ices", -2459.6, 1049.4, 30, .7, 3, .8);
   folding("sunset", -.68, -6.1, -.05, .6, .95, .2); K.aframe("surfClub.ices", ...at(-.42, .55), TURN, .42, .74); K.aframe("surfClub.menu", ...at(-1.75, 8.2), TURN - .25, .56, .95);
   { const [x, z] = [-2454.9, 1027.9], y = ground(x, z); K.box([x, z], EAST, .1, 2.2, .1, y - .1, 0x7a7062); } K.wheelie(-2455, 1033, 1.35, 0xd9b429, 0x23402f); K.wheelie(-2455.2, 1032.2, 1.35, 0xb0302a, 0x23402f);
   // the rescue tube by the way down to the water, on its post: signs on all four sides
