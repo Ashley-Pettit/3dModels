@@ -10480,7 +10480,7 @@ Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the h
 
 - **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
   card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
-- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+- **The top right corner says which room you're in, with Leave beside it on a computer.** (Not on a phone since 30 December 2026: Ash, "Remove the leave now btn on mobile whilst inside a structure".) It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
   the rest, facing away. In a game you walk it.
 - **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
 
@@ -10502,6 +10502,8 @@ Good to know:
   And that night: "Slow down movement inside buildings by another 20%", so 0.216 and 0.4, and the keys are slowed by about as much (0.72 in `app.html`, where it was 0.82). In the houses that's the 2.4 of that afternoon again.
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
+- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot, and still is out there. A mouse's drag
+  isn't changed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
   the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
   the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
@@ -11012,6 +11014,25 @@ may be meant as patios." There were 157 pieces of concrete that met no house, st
 Checked in the running game from above, before and after, at 10 of the places and at every new driveway. Two of those led to houses that are only in `town.json` (the game has something else there), so they came out again.
 **A house in `town.json` isn't always standing:** ask the running game (`T.invStatic.obstacle` at its middle) before giving it anything.
 
+## Inverloch: the long strips on corner blocks (30 December 2026)
+
+Ash: "Fix the list known issues". Four of them were these, all on the ground:
+
+- **93 long strips on corner blocks are gone** (11,700 m2, lawn now). Each came off one street, ran along the other and past the house, to nothing, as at Pymble Avenue (537, -518) and Ebor Avenue (-1561, 621). They touch a
+  street, so `scraps.py` took them for driveways. Every one was looked for in the state's aerial photo, and none is there. `tools/ground/inverloch/corner-strips.json` lists them, and
+  `scraps.py --strips=@tools/ground/inverloch/corner-strips.json` takes the concrete out of just those, half a metre over all round.
+- **66 of those houses got a driveway of their own,** as they'd nothing else within 6 m: 3 m wide, straight to the street (`house_yards.py`, `homes` in the same list). They're made up, as the others were. Six more are only in `town.json`,
+  and the town has something else there, so they've none.
+- **20 driveways in the eastern estate are gone,** the one that ended on grass (2461, -868) with 19 like it: the houses they led to aren't in the town, and they aren't in the photo. Two near there, at (2481, -725) and (2500, -713), are
+  real ones on to empty blocks, so they stay.
+- **Two front paths go on to the street** where they'd only met a strip (`hand_drives.py`), and nine parked cars that stood on a strip, or across a new driveway, moved on to a driveway (`cars` in the list).
+- **The path past Mariner Place** looked pink because `outrigger-public-path.mjs` laid its own colour over it. It's the grey of the path it joins.
+- **The house over the lane** at (527, -828): only its porch was. It's turned round, and so is the one at (535.5, -911), so their porches are over their own yards. The one near (-2476, 724) is a caravan park cabin with 1.1 m to spare
+  (about 1.6 in the photo), so it stays as it is.
+- **The kerbs** drop at the new driveways, and no longer at the strips. Six pieces of driveway over the path on Surrey Place were up to 2 m off that path, from before it was moved: laid again where it is.
+
+Checked in the running town from above at all 113 strips and all 66 driveways, and from standing height at ten of them.
+
 ## Another player in Sky view isn't left standing (29 December 2026)
 
 Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a spot in the town: "If a player is in sky view, remove their player from that location". On 10 December he'd asked for the opposite ("Keep their character in the explore thing as their location"), and this is the newer word. In every town, in `townPeers`:
@@ -11093,6 +11114,8 @@ a strip of grass. All the way down they were loose boards at whatever slope the 
 - **Where they go** is off the state's aerial: `LINE`, 106 m from the end of the gravel to the sand, with a landing part way down the first flight, one at the foot of it and one at the last bend. The last leg ran 11 m further out over the beach.
 - **The steps:** `stairs(ground)` works them out, and is only sums, so a test can walk it. Each is 18.5 cm, never under the ground and never climbing on the way down: a flight where the hill's steep, a few long boards where it isn't. 201 on a computer, 199 on a phone.
 - **What you stand on:** `T.deckAt`, flat on each step and eased from one to the next. **What stops you:** both rails, top to bottom, with the drop behind them. The two grey fences on the lawn don't, like every fence.
+- **No trees in them.** Ash, later that day: "Remove tree inside of stairs at flat rocks". The model scatters its trees anywhere it's green, and one came up through the first landing. The place clears them 4.2 m each side now (`clearings`), so no leaves hang over the rails either; Shack Bay's went from 3 m to the same, as one there did.
+  There are no stairs at Flat Rocks itself, or at The Caves: these were the only ones on that coast with a tree in them.
 - **The top:** the gravel's built up to the first step (the ground falls 32 cm from one side of it to the other), each grey fence starts at the stairs' own corner post, and the board carries the right-hand one on, with nothing in front of it.
 - **Tests:** `tools/test-inverloch-beach-stairs.mjs` walks them on the ground that's really there: `WEST` in `tools/inverloch/land.mjs`, as `town3d/wider/` has it. `LANDS` is the town's own ground and is wrong this far west.
 
