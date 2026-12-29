@@ -265,9 +265,11 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load-go { margin-top: 4px; padding: 11px 26px; border: 0; border-radius: 999px; background: #ffd36b; color: #12324d; font: 700 1rem var(--ui); cursor: pointer; }  /* (Try again, when the town still isn't there) */
 .ex-load-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .ex-load.pic .ex-load-go { position: absolute; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); text-shadow: none; }
-/* the lines under the name, one on top of the other: exLines fades them in turn. In the device's own letters, as the name is: the site's come from the internet part way
-   through the loading, and the words jumped as they changed over (Ash, 24 December 2026: "the loading messages feel jittery and change too fast") */
-.ex-load small.lines { display: grid; justify-items: center; opacity: 1; font-family: system-ui, -apple-system, sans-serif; } .ex-load small.lines > span { grid-area: 1 / 1; opacity: 0; }
+/* the lines under the name: a strip of them, one under the other, behind a window one line high. exLines moves the strip along by a line while it's faded out, so two can never be over each other. In
+   the device's own letters, as the name is: the site's come from the internet part way through the loading, and the words jumped as they changed over (Ash, 24 December 2026: "the loading messages
+   feel jittery and change too fast"). The 12 px round each line is for its shadow, and the window's margins take it back off, so the line sits where it always has */
+.ex-load small.lines { height: 44px; margin: -12px; padding: 0 12px; overflow: hidden; opacity: 1; font-family: system-ui, -apple-system, sans-serif; font-size: min(0.9rem, 4.2vw); }  /* (4.2vw: a shade smaller on the narrowest phones, so the longest fits on its one line) */
+.ex-load small.lines > span { display: block; opacity: 0; } .ex-load small.lines > span > span { display: block; height: 44px; line-height: 20px; padding: 12px 0; box-sizing: border-box; white-space: nowrap; }
 .ex-load .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
 /* Food in the area (Moorooka): places to eat or drink, from OpenStreetMap */
@@ -3816,16 +3818,17 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     Logan: ["This takes a few seconds", "Laying out the streets", "Placing the buildings", "Good things take time", "Planting the trees", "Shaping the ground", "Still loading, not long now"] },
     EX_NEARLY = ["Nearly there: getting the streets ready", "Almost there", "Just the last bits to go", "Any second now"],
     EX_SLOW = ["This is taking longer than usual", "Still loading. A slow connection can do this"];  // (with a Try again button, once it's been 45 s)
-  // Each line is there from the start and fades in and out by itself, all of one length and set going together: the page is too busy building the town to change the words
-  // for seconds at a time, and the browser goes on drawing these without it, as it does the ring. `after`: the line you're reading is left to have its time and fade by itself,
-  // and the new lot start then (it used to be cut off part way through). Its turn doesn't come round again before the loading screen's gone
-  const exLines = (d, list, after) => { const sm = d.querySelector("small"), n = list.length, was = [...sm.children], t0 = was[0]?.exAnim?.startTime, gone = t0 == null ? 0 : performance.now() - t0;
-    const old = after ? was[Math.floor(gone / EX_SAY) % was.length] : null, lead = old ? EX_SAY - gone % EX_SAY : 0, all = lead + n * EX_SAY, at = t => t / all;
-    sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0];
-    was.forEach(q => q !== old && q.remove());
-    list.forEach((t, k) => { const q = document.createElement("span"), a = lead + k * EX_SAY, b = a + EX_SAY; q.textContent = t; sm.append(q); try {
-      q.exAnim = q.animate([...(a ? [{ opacity: 0, offset: 0 }] : []), { opacity: 0, offset: at(a) }, { opacity: 0.92, offset: at(a + EX_FADE) }, { opacity: 0.92, offset: at(b - EX_FADE) }, { opacity: 0, offset: at(b) }, ...(k < n - 1 ? [{ opacity: 0, offset: 1 }] : [])], { duration: all, iterations: Infinity });
-    } catch { if (!k) q.style.opacity = 0.92; } }); };
+  // The lines are a strip, one under the other, behind a window one line high, and one animation does the lot: it fades the strip in and out and moves it along a line while it can't be seen. The browser
+  // goes on drawing it while the page is too busy building the town to change the words, for seconds at a time, as it does the ring. Each line had an animation of its own till 30 December 2026, all in the
+  // same spot, and nothing but their timing kept them apart: when the town started itself again as it loaded, two were up at once (Ash: "the loading messages appearing over the top of each other").
+  // `after`: the line you're reading has its time and fades, and the new lot carry on from it by the same clock (it used to be cut off part way through). Asked for a lot that's already up, it leaves it be
+  const EX_ROW = 44, exLines = (d, list, after) => { const sm = d.querySelector("small"), on = after && sm.exOn; if (on && on.list === list) return;
+    const now = performance.now(), t0 = on?.anim?.startTime, gone = t0 == null ? 0 : Math.max(0, now - t0), say = on ? [on.say[Math.floor(gone / EX_SAY) % on.say.length], ...list] : list, all = say.length * EX_SAY;
+    const strip = document.createElement("span"), frames = say.flatMap((t, k) => { const a = k * EX_SAY, b = a + EX_SAY, transform = `translateY(${-k * EX_ROW}px)`;
+      return [[a + (k ? 1 : 0), 0], [a + EX_FADE, 0.92], [b - EX_FADE, 0.92], [b, 0]].map(([at, opacity]) => ({ offset: at / all, opacity, transform })); });  // (a millisecond to move along, faded right out)
+    for (const t of say) { const q = document.createElement("span"); q.textContent = t; strip.append(q); }
+    sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0]; sm.replaceChildren(strip); sm.exOn = { list, say };
+    try { const anim = sm.exOn.anim = strip.animate(frames, { duration: all, iterations: Infinity }); if (on) anim.startTime = now - gone % EX_SAY; } catch { strip.style.opacity = 0.92; } };
   const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
     const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
     if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
@@ -28166,7 +28169,6 @@ const handle = async (m, post) => {
     ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", 39.2, 19.9, -1.72, 0.0],
     ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
     ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
-    ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", -184.5, -350.2, -0.46, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
@@ -28583,7 +28585,6 @@ const handle = async (m, post) => {
     ["The postie's letter card fits", "Out the front of the council: the whole letter shows, with Send it under it. The × closes it", 5851.4, -13206.3, -0.829, 0.02],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", 5754.2, -13194.7, 0.292, -0.05],
     ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", 5754.2, -13194.7, 0.292, -0.05],
-    ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
@@ -28925,7 +28926,6 @@ const handle = async (m, post) => {
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", -168.7, -278.9, 0.265, -0.05],
     ["Beaudesert Road's lines", "The lines are where the aerial photo has them now, all the way from Ipswich Road to the overpass. Gone: the stray bits of give way line in the middle of the road and the fat dashes that sat crooked on the bends. New: stop lines and crossings at the lights, proper turn arrows, dashes across the gaps, give way lines at the side streets, and wide soft bars on the median where it had a zebra crossing look. You're by the lights at Durack Street", -200.2, -477.7, 2.963, -0.1],
     ["On a computer: Chat is top left", "Beside Settings and Invite, not in the middle at the bottom. It shows while anyone else is in town, and in a car or anything else with them there. Phones have it in the middle at the bottom", -168.7, -278.9, 0.265, -0.05],
-    ["Calmer loading messages", "Reload the page: each message under the name stays about 5 seconds now (it was under 3) and fades gently into the next. The one you're reading always finishes before Nearly there comes up", -212.6, -465.1, 2.03, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
