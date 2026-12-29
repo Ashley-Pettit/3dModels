@@ -48,7 +48,7 @@
     { "slug": "ayr-creek", "name": "Ayr Creek", "what": "The footbridge on the creek walk. Tap to stand on the path in 3D.", "at": [-1132, 192, 1.3, -0.05] },
     { "slug": "ayr-creek-lagoon", "name": "Ayr Creek's lagoon", "what": "Behind the sand, below Surf Parade. Tap to stand at its edge in 3D.", "at": [-1351, 566, -1.492, -0.13] },
     { "slug": "screw-creek", "name": "Screw Creek and Townsend Bluff", "what": "The walk through the mangroves at the east end of town. Tap to stand by the footbridge in 3D.", "at": [2050, -404, -1.7, -0.05] },
-    { "slug": "airfield", "name": "The old airfield", "what": "A grass strip north of town, with a plane you can fly. Tap to stand beside it in 3D.", "at": [690, -2690, 1.048, -0.03] },
+    { "slug": "airfield", "name": "The old airfield", "what": "A grass strip north of town, with a plane to fly in the model, for entertainment only. Tap to stand beside it in 3D.", "at": [690, -2690, 1.048, -0.03] },
     { "slug": "mini-golf", "name": "Lucky 13 Mini Golf", "what": "Nine holes outside, nine inside and an arcade, on Wonthaggi Road. Tap to stand by the greens in 3D.", "at": [-955.28, -1021.27, -3.128, -0.1] },
     { "slug": "bmx-track", "name": "The BMX track", "what": "At Thompson Reserve, off Cuttriss Street. Tap to stand at the top of the start hill in 3D.", "at": [925.5, -1206.9, 3.119, -0.12] },
     { "slug": "tennis-club", "name": "The tennis club", "what": "Six courts in the bush, by Thompson Reserve. Tap to stand beside them in 3D.", "at": [461.7, -1032.2, -1.243, 0] },
