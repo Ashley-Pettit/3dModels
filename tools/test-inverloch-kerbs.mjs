@@ -69,6 +69,12 @@ test("it makes way for what's been built: a driveway, more than a driveway, but 
   assert.equal(up(laid({ ...slab(0, 4, -6, 0, .12), matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 20, 0, 0, 1] }), 22), .014, "wherever its matrix puts it");
 });
 
+// the BP's way in is 10 m wide, and its kerb stopped there (29 December 2026)
+test("a driveway the plan says to go across gets a flush kerb however wide it is, and nothing else does", () => {
+  const over = flat => { const k = makeKerbs(street(flat ? { flat: [[2000, 3400]] } : {}), { road: tar, ground: () => 0 }); k.seen(slab(20, 34, -6, 0, .3)); k.build(); return k; };
+  const k = over(true); for (const x of [20.5, 27, 33.5]) assert.equal(up(k, x), .014, `at ${x} m`); assert.equal(k.top(27, -.8), null, "no grass on it"); assert.equal(up(k, 40), .084); assert.equal(up(over(false), 27), null);
+});
+
 test("it follows a street the app has made wider or narrower, and stops at a car park", () => {
   const wider = (x, z) => tar(x, x > 20 && x < 40 ? z + 1.5 : z), k = makeKerbs(street(), { road: wider, ground: flat }); k.build(); assert.equal(k.top(30, -.1), null); assert.ok(k.top(30, -1.6) > .29); assert.equal(up(k, 10), .084);
   const thinner = (x, z) => x > 20 && x < 40 && z < 1 ? null : tar(x, z), t = makeKerbs(street(), { road: thinner, ground: flat }); t.build(); assert.ok(t.top(30, .9) > .29);

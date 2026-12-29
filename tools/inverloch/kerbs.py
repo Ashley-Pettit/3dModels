@@ -21,7 +21,7 @@ from shapely.ops import substring
 from shapely.strtree import STRtree
 
 HERE = os.path.dirname(os.path.abspath(__file__)); TOWN3D = os.path.join(HERE, "..", "..", "town3d"); sys.path.insert(0, HERE)
-import asphalt
+import asphalt, kerb_edges
 AREA = box(-2650, -1330, 1420, 1130)      # the town: what's past it is farm roads
 CORNER = 6.5                               # metres: how round a corner is (Nautilus Road's mouth onto The Esplanade is about 21 m wide in the photo)
 BANK = 115                                 # cm: how far the grass takes to come up to the kerb
@@ -241,6 +241,8 @@ seams = json.load(open(os.path.join(HERE, "seams.json"))); under = []
 for q in seams:
     g = shapely.orient_polygons(Polygon(np.array(q[1:]).reshape(-1, 2) / 100).buffer(0).segmentize(3)); ring = np.array(g.exterior.coords)[:-1]; at = lambda c: int(np.argmin(np.hypot(*(ring - c).T)))
     under.append([q[0], pack(np.round(ring * 100).astype(int)), [at(c) for t in shapely.get_parts(shapely.constrained_delaunay_triangles(g)) for c in np.array(shapely.orient_polygons(t).exterior.coords)[:3]]])
+# 7. edges of streets that have been moved by hand (edges.json, for the kerbs as they are now: kerb_edges.py by itself puts them into the plan without the rest of this)
+run_list = kerb_edges.along(run_list)
 plan_out = {"town": hashlib.sha256(open(os.path.join(TOWN3D, "town.json"), "rb").read()).hexdigest()[:8], "size": town["meta"]["size"], "runs": [{"p": pack(r["p"]), **{k: v for k, v in r.items() if k != "p" and v}} for r in run_list], "corners": fans, "under": under}
 told = {k: round(v, 1) for k, v in told.items()}; text = json.dumps(plan_out, separators=(",", ":"))
 print(json.dumps(told), told_steps, "steps,", len(run_list), "runs", sum(len(r["p"]) for r in run_list), "points", len(fans), "corners,", len(under), "seams,", len(text), "bytes")

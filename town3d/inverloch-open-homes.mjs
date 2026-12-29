@@ -6,9 +6,9 @@
 //
 // It works as 1 Albatross Drive does (inverloch-open-house.mjs), and the game asks one thing for all three (T.openHouse): are you in one, where does a tap go, which way round the walls is it.
 // a: metres east and b: metres north, along the blocks (inverloch-home-parts.mjs's measure, from the wall between 3 and 4 for number 4); y: metres over the house's floor.
-import { at, from } from "./inverloch-home-parts.mjs?v=1";
-import { CUTS, FLOOR } from "./inverloch-twenty-two.mjs?v=1";
-import { FOUR } from "./inverloch-reefs.mjs?v=2";
+import { at, from } from "./inverloch-home-parts.mjs?v=2";
+import { CUTS, FLOOR } from "./inverloch-twenty-two.mjs?v=2";
+import { FOUR } from "./inverloch-reefs.mjs?v=3";
 
 const E = .16, I = .1, DOOR = 2.04;    // how thick the walls are, outside and in, and how high a doorway is
 // The walls: [which way it runs, where it is across that, from, to, how thick, what's cut in it, [what its south or west face is, its north or east one], how far up it starts, and stops]. A face that's null is

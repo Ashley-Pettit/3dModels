@@ -8,7 +8,7 @@
 // Its hedge, drive, fence and letterbox are in inverloch-williams-west.mjs. Left out: who lives there, and the cars.
 import { clear } from "./inverloch-kit.mjs?v=13";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { at, to, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=1";
+import { at, to, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=2";
 
 // in the street's own measure (u metres east, v north): the face of the grey front, the pink wall at the back of the porch, the house's south and north sides, and where its two-storey part stops to the west
 export const FRONT = -40.65, PORCH = -41.95, SOUTH = -12.65, NORTH = -1.1, STEP = -45.76, WEST = -48.8;
