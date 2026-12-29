@@ -5489,6 +5489,16 @@ the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was ther
   shadow up. No listeners, and nothing happens mid-game.
 - **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
 
+## Inverloch: the netball courts in a tenth of the triangles (29 December 2026)
+
+Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the lag check on 24 December: the police station's forecourt and the netball courts.
+
+- **The courts** (`inverloch-rec-netball.mjs?v=4`): 14,683 triangles down to 1,344. They're level now and were cut every 65 cm all the same. A side is halved only where the ground's more than 1 mm off it, and the pieces either side always agree, so there
+  are no gaps whatever the ground does. The lines, colours and goals are as they were. `tools/flicker/check.js` round them: nothing flickers.
+- **The forecourt** needed nothing: `inverloch-police.mjs` had already taken its place.
+
+Test: `tools/test-inverloch-netball-surface.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
