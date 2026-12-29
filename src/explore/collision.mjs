@@ -15,6 +15,7 @@ function invCivicCollision(at, inPilot) {
     const edges = [], xs = points.map(p => p[0]), zs = points.map(p => p[1]);
     const shape = { edges, x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), stamp: 0 };
     if (points.tree) shape.tree = true;
+    if (points.tall) shape.tall = true;
     if (points.thing) shape.thing = true;
     if (points.fence || fencing) shape.fence = true;
     made++;
@@ -41,7 +42,7 @@ function invCivicCollision(at, inPilot) {
   // Small things don't stop you, on foot or driving: bins, poles, tables, seats, bollards, signs, pots (Ash, 28 December 2026: "Remove collision from all small objects like
   // bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs"). It goes by size, so a new one
   // needs nothing said: a post up to 80 cm in radius, or four corners up to 2.05 by 2.65 m (the biggest picnic table) that stand by themselves. Four that join on to more are a
-  // piece of a fence or a wall, and stop you (unless their corners say `thing`: a table or a bin hard up against a wall). So do a car, somewhere the town's own model built (`firm`), and a tree or a bush, however thin: ask for `plant`, or put `tree` on its corners
+  // piece of a fence or a wall, and stop you (unless their corners say `thing`: a table or a bin hard up against a wall). So do a car, somewhere the town's own model built (`firm`), and a big tree: ask for `plant`, or put `tree` on its corners, and say it's tall
   const THIN = .165, SMALL = .8, WIDE = 2.05, LONG = 2.65;
   const ring = (x,z,r,transform) => polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
   function post(x,z,r,transform = at) {
@@ -50,9 +51,11 @@ function invCivicCollision(at, inPilot) {
     B.post = true; B.small = r <= SMALL;
     return B;
   }
-  function plant(x,z,r,transform = at) {
+  // (tall: a tree over 8 m or so, which stops you. Small trees and bushes don't: see `loose`)
+  function plant(x,z,r,transform = at,tall = false) {
     const B = ring(x,z,r,transform);
     B.post = B.tree = true;
+    if (tall) B.tall = true;
     return B;
   }
   // The narrowest box round some edges: how wide, how long
@@ -102,18 +105,22 @@ function invCivicCollision(at, inPilot) {
   }
   // Fences don't stop anybody, on foot or driving (Ash, 29 December 2026: "Remove collision from fences"). One says so on its corners (`fence`), or is made inside asFence, as everything the kit's `fence` draws
   // is. The older ones, each drawn by hand, are in a list of their middles (`fences`: [x, z, x, z ...] to 10 cm, town3d/inverloch-fences.mjs). A house's walls, bush, and a rail at a drop still stop you
-  let listed = null;
-  const inList = B => {
-    if (B.post || size(B)[0] > .32) return false;
+  // Nor do low things on the ground, garden beds or the edge of the bush (`low`: a log, a planter, a tussock bed with flagpoles in it), nor a small tree or a bush (Ash, 29 December 2026: "remove collison from
+  // flagpoles", "from these sorts of things on the ground", "from small trees and bushes"). A tree over 8 m or so does (`big`). All three lists are of middles, in the same file
+  let listed = null, lows = null, bigs = null;
+  const near = (list,B) => {
     const x = (B.x0+B.x1)/2, z = (B.z0+B.z1)/2, i = Math.round(x), j = Math.round(z);
-    for (let a = i-1; a <= i+1; a++) for (let b = j-1; b <= j+1; b++) for (const q of listed.get(key(a,b)) || []) if (Math.abs(q[0]-x) < .11 && Math.abs(q[1]-z) < .11) return true;
+    for (let a = i-1; a <= i+1; a++) for (let b = j-1; b <= j+1; b++) for (const q of list.get(key(a,b)) || []) if (Math.abs(q[0]-x) < .11 && Math.abs(q[1]-z) < .11) return true;
     return false;
   };
-  const fences = list => { listed = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!listed.has(k)) listed.set(k,[]); listed.get(k).push([list[i],list[i+1]]); } };
+  const inList = B => (!B.post && size(B)[0] <= .32 && near(listed,B)) || near(lows,B);
+  const placed = list => { const M = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!M.has(k)) M.set(k,[]); M.get(k).push([list[i],list[i+1]]); } return M; };
+  const fences = (list, low = [], big = []) => { listed = placed(list); lows = placed(low); bigs = placed(big); };
   const asFence = fn => { const was = fencing; fencing = true; try { return fn(); } finally { fencing = was; } };
   // (worked out the first time you get to it, once everything's there, and again only if something has come or gone since)
   const loose = B => {
-    if (B.car || B.tree) return false;
+    if (B.car) return false;
+    if (B.tree) return !(B.tall ?? (bigs && (B.tall = near(bigs,B))));
     if (B.fence ?? (listed && (B.fence = inList(B)))) return true;
     if (B.firm) return false;
     if (B.post) return B.small;

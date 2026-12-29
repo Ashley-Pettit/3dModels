@@ -6,7 +6,7 @@
 // so there's one place to change them. What's only about the town in here, and not the real one, has no page to list. No phone numbers.
 //
 // Moorooka's signs open this too, with its own lists (moorooka-prime-menu.mjs): HERE, further down, is what a town has to say for itself.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=9";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=10";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (17 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
