@@ -158,14 +158,12 @@ test("the yellow Click to read sign's off the photo, and back after, whatever ha
   assert.ok(snap.indexOf("shy(true)") < snap.indexOf("const look")); assert.match(snap, /const over = why => \{ picBusy = false; shy\(false\);/); assert.ok(snap.indexOf("if (lands && !clear)") < snap.lastIndexOf("shy(false)") && snap.lastIndexOf("shy(false)") < snap.indexOf("c.toBlob"), "back as soon as the picture's been read");
   const v = [...new Set([app, readFileSync(new URL("../town3d/moorooka-landmarks.mjs", import.meta.url), "utf8")].flatMap(s => [...s.matchAll(/inverloch-landmarks\.mjs\?v=(\d+)/g)].map(m => m[1])))]; assert.equal(v.length, 1, "Moorooka's asks for the same copy"); });
 
-// ---- "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest" (Ash, 29 December 2026)
+// ---- "move the drone remote control to the penisoners point pinic table" (Ash, 29 December 2026). There was a second at Eagles Nest for a day: "Drones are banned at Eagles Nest. Rather not have it there" (Rod, 30 December 2026)
 import { TABLES } from "../town3d/inverloch-pensioners.mjs";
-import { DECK } from "../town3d/inverloch-lookout.mjs";
-import { inside } from "../town3d/west-kit.mjs";
-test("Inverloch's two: one remote on Pensioners Point's first table, one on the deck within reach of where Eagles Nest puts you down, each with a drone of its own", () => {
-  const rides = { inv: {} }; new Function("TOWN_RIDES", cut("  TOWN_RIDES.inv.drone = [", "  TOWN_RIDES.moo.drone"))(rides); const [table, nest] = rides.inv.drone, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); assert.equal(rides.inv.drone.length, 2);
+test("Inverloch's one: its remote on Pensioners Point's first table, the drone on the grass beside it, and none at Eagles Nest", () => {
+  const rides = { inv: {} }; new Function("TOWN_RIDES", cut("  TOWN_RIDES.inv.drone = [", "  TOWN_RIDES.moo.drone"))(rides); const [table] = rides.inv.drone, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); assert.equal(rides.inv.drone.length, 1);
   // on its top, which is 2.2 by 0.8 m: the whole of the remote, which is under half a metre across
   const [x, z, b] = TABLES[0], u = [Math.sin(b * Math.PI / 180), -Math.cos(b * Math.PI / 180)], d = [table.at[0] - x, table.at[1] - z]; assert.ok(Math.abs(d[0] * u[0] + d[1] * u[1]) < 1.1 - .25 && Math.abs(d[1] * u[0] - d[0] * u[1]) < .4 - .25); assert.deepEqual(table.table, TABLES[0]);
-  const spot = app.match(/"inverloch-eagles-nest", \[(-?[\d.]+), (-?[\d.]+)/).slice(1).map(Number); assert.ok(far(nest.at, spot) < 2); for (const p of [nest.at, nest.drone, [nest.stand.x, nest.stand.z]]) assert.ok(inside(DECK, p[0], p[1]), "on the deck");
+  const spot = app.match(/"inverloch-eagles-nest", \[(-?[\d.]+), (-?[\d.]+)/).slice(1).map(Number); for (const D of rides.inv.drone) assert.ok(far(D.at, spot) > 1000 && far(D.drone, spot) > 1000, "nowhere near Eagles Nest"); assert.doesNotMatch(app, /name: "Eagles Nest: the drone"|"Another drone, at Eagles Nest"/);
   for (const D of rides.inv.drone) { const S = D.stand, look = [-Math.sin(S.yaw), -Math.cos(S.yaw)], to = [D.at[0] - S.x, D.at[1] - S.z]; assert.ok(far(D.at, [S.x, S.z]) < 3.5, "within reach"); assert.ok((to[0] * look[0] + to[1] * look[1]) / Math.hypot(...to) > .9, "in front of you"); assert.ok(far(D.at, D.drone) > 1.2 && far(D.at, D.drone) < 5); }
   assert.ok(app.includes('droneKits.length < 2 || veh === "drone") return;'), "never swapped under you"); });
