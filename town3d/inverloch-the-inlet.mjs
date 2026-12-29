@@ -100,7 +100,7 @@ export function build(K, T, m) {
     K.lay("concrete", [P0.at(2.28, .02), P0.at(3.6, .02), D(-4.55, far), D(-7.2, far)]);
     K.lay("concrete", [D(-4.1, far), D(9.2, far), WING[0], [20.95, -266.9], [21.1, -267.6], [18.15, -268], SLEEPERS[6], SLEEPERS[5], SLEEPERS[4], SLEEPERS[3], SLEEPERS[2], SLEEPERS[1], SLEEPERS[0], [11.86, -271.9], [10.55, -270.98]]);
     // (the low wall that holds the bank back from the drive)
-    const W = [[2.62, -277.7], [3.85, -284.4], [5.2, -291.8]], y = W.map(p => ground(...p) + .5); for (let i = 0; i < 2; i++) K.low(W[i], W[i + 1], y[i], y[i + 1], 0x74797e, { wide: .18, top: 0x84888b }); }
+    const W = [[2.62, -277.7], [3.85, -284.4], [5.2, -291.8]], y = W.map(p => ground(...p) + .5); for (let i = 0; i < 2; i++) { K.low(W[i], W[i + 1], y[i], y[i + 1], 0x74797e, { wide: .18, top: 0x84888b, solidWall: false }); const Q = line(W[i], W[i + 1]); K.wallIn(Object.assign(four(Q, 0, Q.L, -.09, .09), { fence: true })); } }
 
   // ==== the cafe's porch, in the left corner
   { const F = on(...PORCH, Y), S = on(PORCH[1], BAY[0], Y), lo = foot(F), fl = -2.0, G = line(...GABLE), inn = [F.at(.05, -.2), F.at(2.34, -.2), F.at(2.34, -.6), F.at(3.49, -.6), F.at(3.49, -.2), F.at(F.L, -.2), S.at(S.L, -.1), [12.2, -274.3], G.at(.1, -.1)];
