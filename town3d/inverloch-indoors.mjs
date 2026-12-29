@@ -16,9 +16,9 @@ import * as arcade from "./inverloch-arcade.mjs?v=4";
 import * as scott from "./inverloch-scott-arcade.mjs?v=3";
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
-// how fast you walk in there, of what you do outside: 3 m/s with the stick or a tap in a house, 5.5 in The Hub and the arcades, which are longer. (3.6 and 11, as outside, until 29 December 2026, then 2.4 and 3.1 for
-// that afternoon: "Inside a building is now a bit too slow. Somewhere in between")
-export const PACE = { house: .27, hall: .5 }, LENS = 1.5;   // and how far in from the door the view's opened right out
+// how fast you walk in there, of what you do outside: 2.4 m/s with the stick or a tap in a house, 4.4 in The Hub and the arcades, which are longer. (3.6 and 11, as outside, until 29 December 2026; 2.4 and 3.1 that
+// afternoon; 3 and 5.5 that evening, "Inside a building is now a bit too slow. Somewhere in between"; then, that night, "Slow down movement inside buildings by another 20%")
+export const PACE = { house: .216, hall: .4 }, LENS = 1.5;   // and how far in from the door the view's opened right out
 const plain = n => n.replace(/ (bay|end)$/, "");
 // a way through: [[a, b], [a, b]] its two sides, how high it is over the floor, and out: it's a way out of the building
 const gap = (a0, b0, a1, b1, top = 2.1, out = false) => ({ p: [a0, b0], q: [a1, b1], top, out });
