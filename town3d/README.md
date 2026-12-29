@@ -10067,7 +10067,7 @@ Told that the real middle is gravel with a bluestone cross and no tree, and aske
   in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
 - **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
 - **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
-- You can step up and walk across it. The posts and the bigger shrubs stop you, and a car.
+- You can step up and walk across it. Nothing on it stops you: small things don't, since later the same day.
 - `node --test tools/test-inverloch-bayview-middle.mjs`.
 
 ## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
