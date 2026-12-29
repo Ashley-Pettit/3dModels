@@ -24,7 +24,7 @@ export const SOLID = [...TABLES.map(w => boxed(.4, 1.72, w - .78, w + .78)), box
 const has = (R, x, z) => { let k = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) k = !k; return k; };
 export const gone = () => false, noPeople = (x, z) => has(PAVED, x, z), clearings = [];
 
-const RED = 0x9d2036, ALU = 0xbfae97, CREAM = 0xd8d2bf, WHITE = 0xe6e4db, BLIND = 0xc9c5b5, TEAL = "#1f7fa3";
+const RED = 0x9d2036, ALU = 0xbfae97, CREAM = 0xd8d2bf, WHITE = 0xe6e4db, TEAL = "#1f7fa3";
 // a made-up view for a listing: sky, then hills or the sea, then a house or paddocks
 const view = (g, x, y, w, h, k) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const f = (c, a, b, e, d) => { g.fillStyle = c; g.fillRect(x + w * a, y + h * b, w * e, h * d); }; f(["#a9cde8", "#8fc0e4", "#c3dcea", "#9ccbe6"][k % 4], 0, 0, 1, 1);
   if (k % 4 === 0) { f("#2f7fb0", 0, .34, 1, .3); f("#d9c79a", 0, .6, 1, .08); f("#5f8a3f", 0, .66, 1, .34); } else if (k % 4 === 1) { f("#6f9a4c", 0, .5, 1, .5); f("#e9e4d8", .2, .36, .62, .34); g.fillStyle = "#5a4a40"; g.beginPath(); g.moveTo(x + w * .13, y + h * .38); g.lineTo(x + w * .5, y + h * .16); g.lineTo(x + w * .89, y + h * .38); g.fill(); f("#3d4f5a", .3, .46, .14, .14); f("#3d4f5a", .58, .46, .14, .14); }
@@ -43,7 +43,7 @@ export const art = {
   chop: [1.9, .86, 60, (g, w, h, { box, text }) => { box(TEAL, 0, 0, w, h); g.fillStyle = "#ecebe6"; g.beginPath(); for (const [i, [x, y]] of [[0, .3], [.3, .16], [.7, .16], [1, .3], [1, .7], [.7, .84], [.3, .84], [0, .7]].entries()) g[i ? "lineTo" : "moveTo"](w * x, h * y); g.fill(); text("CHOP", w / 2, h * .44, h * .36, w * .5, "#23272a", { weight: 900 }); text("SHOP", w / 2, h * .69, h * .13, w * .2, "#23272a"); }, false, 1],
 };
 
-export function build(K) {
+export function build(K, T = {}) {
   const { quad, tri, solid, rgb, small, box, beam, ground } = K, y = Array.from({ length: N + 1 }, (_, i) => ground(...at(0, i * BAY)) + .16);
   const lev = w => { const i = Math.max(0, Math.min(N - 1, Math.floor(w / BAY))), k = w / BAY - i; return y[i] + (y[i + 1] - y[i]) * k; }, X = (u, w, h) => { const [x, z] = at(u, w); return [x, lev(w) + h, z]; }, foot = (u, w) => ground(...at(u, w)) + .16;
   const EAVE = 3.08, RIDGE = 4.56, along = line(at(0, 0), at(0, 1)).u, over = line(at(0, 0), at(1, 0)).u;
@@ -64,14 +64,15 @@ export function build(K) {
   // ---- the agency's side: its windows and doors, one after another, white walls and sills between them. At the far end, the hair studio's door with its chain curtain, and its window
   const LISTS = { hex: 0x39444a, low: 0x1b2124 }, wins = [
     { i: 0, w: [.5, 3.6], h: [.52, 2.12], cards: 2, sign: "name" }, { i: 1, w: [4.45, 5.35], h: [.02, 2.62], door: 0x2d363b }, { i: 1, w: [5.5, 7.05], h: [.52, 2.12], cards: 1, sign: "name" },
-    { i: 2, w: [8.6, 9.5], h: [.02, 2.62], door: 0x2d363b }, { i: 2, w: [9.6, 10.46], h: [.3, 2.12], cards: 1, sign: "est" }, { i: 2, w: [10.62, 12.3], h: [.52, 2.12], blind: 1, sign: "rentals" }, { i: 3, w: [12.7, 13.7], h: [.52, 2.62], blind: 1 },
-    { i: 4, w: [17.25, 18.15], h: [.02, 2.62], door: 0x5a1f28 }, { i: 4, w: [18.3, 19.9], h: [.52, 2.12], cards: 1, sign: "rentals" }, { i: 5, w: [21.2, 24.2], h: [.42, 2.12], blind: 2, sign: "name" },
+    { i: 2, w: [8.6, 9.5], h: [.02, 2.62], door: 0x2d363b }, { i: 2, w: [9.6, 10.46], h: [.3, 2.12], cards: 1, sign: "est" }, { i: 2, w: [10.62, 12.3], h: [.52, 2.12], lets: 4, sign: "rentals" }, { i: 3, w: [12.7, 13.7], h: [.52, 2.62], lets: 2, button: 12.5 },
+    { i: 4, w: [17.25, 18.15], h: [.02, 2.62], door: 0x5a1f28 }, { i: 4, w: [18.3, 19.9], h: [.52, 2.12], cards: 1, sign: "rentals" }, { i: 5, w: [21.2, 24.2], h: [.42, 2.12], lets: 4, cols: [.5], sign: "name" },
     { i: 6, w: [25.55, 26.5], h: [.02, 2.12], door: 0x85888a, light: [2.18, 2.72] }, { i: 6, w: [27.2, 29.02], h: [.5, 2.72], cols: [.5], rows: [.72] }, { i: 7, w: [29.26, 30.22], h: [.5, 2.72], rows: [.72] }];
   for (let i = 0; i < N; i++) { const e = Math.min((i + 1) * BAY, CORNER), F = K.on(at(FACE, e), at(FACE, i * BAY), lev(e)), d = y[i] - lev(e), L = F.L, h = u => d * u / L, own = wins.filter(q => q.i === i).map(q => { const a = (e - q.w[1]) * K1, b = (e - q.w[0]) * K1; return { ...q, a, b, k: h((a + b) / 2) }; });
-    const opens = own.flatMap(q => { const o = { at: [q.a, q.b, q.k + q.h[0], q.k + q.h[1]], d: .06 }, sill = q.h[0] > .1 ? { sill: 0xd9d6cc } : {}; return q.door ? [{ ...o, door: q.door, frame: ALU, knob: q.door !== 0x85888a }, ...(q.light ? [{ ...o, at: [q.a, q.b, q.k + q.light[0], q.k + q.light[1]], glass: { bar: ALU, ...LISTS } }] : [])] : q.blind ? [{ ...o, door: BLIND, frame: ALU, knob: false, ...sill }] : [{ ...o, glass: { bar: ALU, w: .06, cols: q.cols || (q.cards === 2 ? [.5] : []), rows: q.rows || [], ...LISTS }, ...sill }]; });
+    const opens = own.flatMap(q => { const o = { at: [q.a, q.b, q.k + q.h[0], q.k + q.h[1]], d: .06 }, sill = q.h[0] > .1 ? { sill: 0xd9d6cc } : {}; return q.door ? [{ ...o, door: q.door, frame: ALU, knob: q.door !== 0x85888a }, ...(q.light ? [{ ...o, at: [q.a, q.b, q.k + q.light[0], q.k + q.light[1]], glass: { bar: ALU, ...LISTS } }] : [])] : [{ ...o, glass: { bar: ALU, w: .06, cols: q.cols || (q.cards === 2 ? [.5] : []), rows: q.rows || [], ...LISTS }, ...sill }]; });
     F.wall("plain", WHITE, [[0, -.2], [L, d - .2], [L, d + 3.14], [0, 3.14]], opens);
     for (const q of own) { const m = (q.a + q.b) / 2, n = q.cards || 0; for (let j = 0; j < n; j++) { const s = (q.b - q.a) / n; F.pic("scottArcade.cards", q.a + s * j + .1, q.a + s * (j + 1) - .1, q.k + q.h[0] + .09, q.k + q.h[1] - .09, -.028); }
-      if (q.blind) { F.flat(0xb3202f, q.a + .07, q.b - .07, q.k + q.h[0] + .02, q.k + q.h[0] + .2, -.05); if (q.blind > 1) F.flat(ALU, m - .03, m + .03, q.k + q.h[0], q.k + q.h[1], -.032); }
+      // (the homes for rent, and the button on the wall between two of them: inverloch-agent-windows.mjs puts them up. These three had their blinds down until Ash, 30 December 2026: "Add some low res made up ones")
+      if (q.lets) { F.flat(0xb3202f, q.a + .07, q.b - .07, q.k + q.h[0] + .07, q.k + q.h[0] + .2, -.048); for (const [a, b] of q.cols ? [[q.a, m + .06], [m - .06, q.b]] : [[q.a, q.b]]) (T.agentWindows ??= []).push({ who: "scott", X: F.X, o: -.045, at: [a + .1, b - .1, q.k + q.h[0] + .25, q.k + q.h[1] - .1], cols: q.lets, ...(q.button ? { button: [(e - q.button) * K1, .03, h((e - q.button) * K1) + 1.52] } : {}) }); }
       if (q.sign) { const W = { name: 1.6, est: .86, rentals: 1.2 }[q.sign], one = (c, s) => F.pic("scottArcade." + s, c - { name: .8, est: .43, rentals: .6 }[s], c + { name: .8, est: .43, rentals: .6 }[s], q.k + 2.2, q.k + 2.7, .024); F.box(q.a, q.b, 0, .02, q.k + 2.17, q.k + 2.73, 0xe4e1d8); if (q.b - q.a > 2.9) { one(q.b - .85, "name"); one(q.a + .7, "rentals"); } else if (W < q.b - q.a + .01) one(m, q.sign); else F.pic("scottArcade." + q.sign, q.a + .02, q.b - .02, q.k + 2.22, q.k + 2.68, .024); } }
     if (i === 1) F.box(.35, .78, 0, .16, h(.5) + 1.15, h(.5) + 1.75, 0xb7bab8);   // (the letterbox)
     if (i === 6 && !small) { const q = own[0]; for (let j = 1; j < 12; j++) { const u = q.a + .07 + (q.b - q.a - .14) * j / 12; F.flat(0x5d6062, u - .008, u + .008, q.k + .06, q.k + 2.04, -.05); } } }

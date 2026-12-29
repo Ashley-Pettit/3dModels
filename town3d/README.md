@@ -11105,3 +11105,19 @@ So a place whose spot on the map is the middle of its building (the RSL, the Bow
   in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
 - **Every shop** faces its own front when you land, 3.4 m out, in Moorooka too. Three shops there are on a lane narrower than that (Salina, Red Sea and Dinder Kitchen) and stood you in the wall across from them: you're closer in now.
 - **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.
+
+## Inverloch: homes for rent in the agents' windows (30 December 2026)
+
+Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett Street: "Add some low res made up ones, add an information btn i can press. That btn should offer to take me to their rental listings. Do similar for the other estate agents".
+
+- **`inverloch-agent-windows.mjs`** has all of it, for the five agents: Alex Scott & Staff, Barry Plant, Homes & Acreage, Ray White and Stockdale & Leggo. Each building says where its glass is (`T.agentWindows`: how far along it, how high, and where the button goes), and `installAgentWindows` fills them once they're all up. It's one draw and one 512 x 352 picture, painted on the page.
+- **The homes are made up.** Eight little pictures with grey lines where the words would be, so there's no address, price, photo or name on any of them. Don't put a real listing in one.
+- **The "i":** within 8 m it opens a card, and from further off a tap walks you up to it. The card says they're made up and asks. Only its yellow button leaves the model, in a new tab, and the card says which site it opens. From Sky view it opens within 20 m, as an artwork does. Tapping the homes themselves still opens the agent's own business card.
+- **Where each one goes, looked at on 29 December 2026:**
+  - Alex Scott & Staff: alexscott.com.au/rent-residential. It's all of their offices, with none in Inverloch that day, so the card says to look for the ones in Inverloch.
+  - Barry Plant: its Inverloch office's homes for lease.
+  - Homes & Acreage: its listings for rent. It said they were all occupied.
+  - Stockdale & Leggo: its rentals for the Inverloch office. None that day.
+  - Ray White: raywhiteinverloch.com.au's homes for rent.
+- **Our guesses:** where in each window they are. We've no photo of what's in them now. The three windows in the arcade had their blinds down, and don't any more.
+- **An agent moves its page?** Change `go` in `AGENTS`, and `CHECKED`. `tools/test-inverloch-agent-windows.mjs` checks it's on the same site as the agent's business card (`inverloch-shops.mjs`), not that it opens.

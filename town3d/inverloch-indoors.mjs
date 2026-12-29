@@ -13,7 +13,7 @@ import * as homes from "./inverloch-open-homes.mjs?v=3";
 import * as hub from "./inverloch-hub.mjs?v=6";
 import * as hubIn from "./inverloch-hub-inside.mjs?v=6";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
-import * as scott from "./inverloch-scott-arcade.mjs?v=3";
+import * as scott from "./inverloch-scott-arcade.mjs?v=4";
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
 // how fast you walk in there, of what you do outside: 2.4 m/s with the stick or a tap in a house, 4.4 in The Hub and the arcades, which are longer. (3.6 and 11, as outside, until 29 December 2026; 2.4 and 3.1 that
