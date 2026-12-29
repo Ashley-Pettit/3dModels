@@ -3826,6 +3826,9 @@ site's was Awesome News's. Now each is a small isometric scene on a sky gradient
 - Inverloch: sand and the blue inlet, a beach box with a red and white striped roof, a Norfolk pine;
 - Logan: a glass office block in the council's purple with a gum tree, on a lilac sky.
 
+- **Inverloch's is a picture of its own since 29 December 2026** (`tools/icons/inverloch-prime.svg`; Ash: "update the phone icon and name 'Inverloch Prime'", then "try totally again to make a better icon"): a black two-master on the inlet in
+  front of a sun that's a clock's face, after the ship and the dial of the town clock. Not its gold cog, which is the Rotary club's own badge. The same picture is the iPhone app's (`AppIcon-512@2x.png`), the link preview's and the one on the drone's photos.
+
 `node tools/icons/make.js <dir>` writes `<name>-1024.png`; they are resized into `local/<town>/` (explore-icon 180/192/512 and
 icon-180/192/512) and `icons/` (apple-touch-icon 180, icon-192, icon-512, favicon-64, and maskable-512 with the scene at 78% for the
 safe zone). The links' `?v=` went up so phones fetch the new ones; an icon already on a home screen keeps the old picture until it is
