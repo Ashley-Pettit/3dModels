@@ -1953,6 +1953,12 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* and Full screen beside it: the browser's bars and the taskbar out of the way (Ash, 16 November 2026: "Is there a way that on desktop i
    can go full screen? Hide the browser and taskbar?"). Esc, or the button again, comes back out */
 .bs-deskbtns { display: none; pointer-events: auto; position: absolute; z-index: 4; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); gap: 8px; }
+/* Use mouse on a computer: an arrow at each side to turn you, there while the mouse is near that side (F.on.edge). Pressing right out at the edge of the screen counts */
+.bs-turn { display: none; position: absolute; z-index: 2; top: 42%; width: 64px; height: 136px; margin-top: -68px; padding: 0; border: 0; border-radius: 22px; background: rgba(20, 22, 34, 0.78); color: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.12s, visibility 0.12s; }
+#bsTurnL { left: 14px; } #bsTurnR { right: 14px; } .bs-turn::after { content: ""; position: absolute; inset: -12px -14px; }
+.bs-turn svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.bs-turn:hover { background: #ffd166; color: #1b1830; } .bs-turn:active { background: #ffc233; }
+@media (hover: hover) and (pointer: fine) { body.bstown .bs-turn { display: grid; place-items: center; } body.bstown .bs-turn.on { opacity: 1; visibility: visible; pointer-events: auto; } }
 .bs-lockbtn { position: relative; padding: 10px 16px; border: 0; border-radius: 999px; background: #fff; color: #1b1830; font: 700 0.86rem/1.2 var(--ui); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer; }
 .bs-lockbtn:hover { background: #ffd166; } .bs-lockbtn[hidden] { display: none; }
 /* what the mouse does, on the right side half way down (Ash, 14 December 2026: "Move unlock mouse to the right side of the screen, is there
@@ -3456,6 +3462,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-hand" type="button" id="bsHandBtn" data-key="Space" hidden>Handbrake</button>
     <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsPicBtn" type="button" data-key="Z">Take photo</button><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
     <div class="bs-aim" aria-hidden="true"><i></i></div>
+    <button class="bs-turn" id="bsTurnL" type="button" tabindex="-1" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button><button class="bs-turn" id="bsTurnR" type="button" tabindex="-1" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
     <button class="bs-fly-x bs-flip" type="button" id="bsFlipBtn" data-key="X" aria-label="Spin round (X)" hidden>180</button>
     <button class="bs-fly-x bs-edit" type="button" id="bsEditBtn" aria-pressed="false" aria-controls="bsAdmin" aria-label="Edit the map" title="Edit the map" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
@@ -12650,7 +12657,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyR") { if (F.hot?.r) F.hot.r(); else { F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } }
       },
       keyup: e => F.keys.delete(e.code),
-      blur: () => { F.keys.clear(); F.held?.clear(); F.mw = 0; BS.town?.car?.rexFire?.(false); },
+      blur: () => { F.keys.clear(); F.held?.clear(); F.mw = 0; F.edge = null; BS.town?.car?.rexFire?.(false); },
       mousemove: e => { if (document.pointerLockElement === canvas && !leapt(e.movementX, e.movementY)) look(e.movementX, e.movementY, 0.0024); },
       pointerdown: e => {
         // (a thumb the phone has just given back to a stick, landing on the view: the stick has it, so it doesn't look round or steer too)
@@ -12756,6 +12763,10 @@ const handle = async (m, post) => {
       if (D || F.mdOn && now !== true) { handKey = ""; return; }
       const drives = F.mouseRide() && !F.dragLooks(), key = drives ? "drives" : [F.mx, F.my, F.drive ? "in" : "", F.yaw.toFixed(3), F.pitch.toFixed(3), F.pos.x.toFixed(1), F.pos.z.toFixed(1), F.camOut].join(); if (key === handKey && now !== true) return; handKey = key;
       canvas.style.cursor = drives ? "" : now !== true && canvas.matches(":hover") && F.on.over(F.mx, F.my) ? "pointer" : "grab"; if (now === true) handKey = ""; };
+    // Use mouse, on foot: the arrow on the side the mouse is near, to turn you. Looked at as often as the pointer is, above. Not while you're dragging the view, and it stays as long as you're holding it
+    F.edge = null; F.on.edge = () => { const T = BS.town, zone = bsClamp(innerWidth * 0.09, 110, 180), can = F.simple && !!T?.on && T.walk && !T.tween && !F.drive && !F.waitPlay && !T.admin?.tool && document.pointerLockElement !== canvas, over = can && !F.drag && canvas.matches(":hover");
+      if (!can && F.edge) F.edge = null;
+      for (const [b, way] of [[$("bsTurnL"), -1], [$("bsTurnR"), 1]]) b?.classList.toggle("on", can && (F.edge?.held ? F.edge.way === way : b.matches(":hover") || over && (way < 0 ? F.mx < zone : F.mx > innerWidth - zone))); };
     // is there something at that spot on the screen a click would open, get into or walk you up to? The same things clickGo and onWho look for, but only looked at: nothing's opened, shut or pressed
     F.on.over = (sx, sy) => { const T = BS.town, m = T?.model, R = m && sx != null && !F.drive && !T.tween ? townRayAt(m, F, sx, sy) : null; if (!R) return false;
       try { if (T.peers?.tapAt?.(sx, sy, true) || T.whatson?.find?.(sx, sy) || [T.gladeBtn, T.carnivalBtn, T.bal6].some(q => q?.clickAt?.(sx, sy))) return true;
@@ -12771,7 +12782,7 @@ const handle = async (m, post) => {
     // thing at a time, each step ticked off by doing it (or Next); Skip ends it. Finished once, it isn't offered again
     F.on.tutorial = () => { F.on.tutEnd?.(); const T = BS.town; if (!T?.on) return; if (!T.walk) T.toMode?.(true);  // (Moorooka opens in Free view: the tutorial starts on foot)
       const STEPS = desk ? [
-        ["Look around", F.simple ? "Hold the left button down and drag." : "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
+        ["Look around", F.simple ? "Hold the left button down and drag, or push the mouse to the side of the screen and click the arrow." : "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
         ["Walk", F.simple ? "Click where you want to go. Or hold W: A S D step left, back and right." : "Hold W. A S D step left, back and right.", () => F.tutWalk > 8],
         ["Scroll to move", "Scroll the wheel up to go forwards, down to go back. It works in cars too.", () => F.wheelN - F.tutWheel0 >= 3],
         ["Jump", "Press Space.", () => (F.jumpH || 0) > 0.05],
@@ -13085,7 +13096,9 @@ const handle = async (m, post) => {
     addEventListener("keydown", F.on.keydown); addEventListener("keyup", F.on.keyup); addEventListener("blur", F.on.blur); addEventListener("keydown", F.on.heldDown, true); addEventListener("keyup", F.on.heldUp, true);
     document.addEventListener("mousemove", F.on.mousemove);
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.addEventListener(k, F.on[k], { passive: BS_PASSIVE })); canvas.addEventListener("wheel", F.on.wheel, { passive: false }); F.on.ctxmenu = e => { if (F.mix || F.simple || F.mouseRide?.()) e.preventDefault(); }; canvas.addEventListener("contextmenu", F.on.ctxmenu);
-    F.on.hand(true); if (desk) F.handT = setInterval(F.on.hand, 120);
+    F.on.hand(true); if (desk) F.handT = setInterval(() => { F.on.hand(); F.on.edge(); }, 120);
+    if (desk) for (const [b, way] of [[$("bsTurnL"), -1], [$("bsTurnR"), 1]]) if (b) { const go = held => { const E = F.edge?.way === way ? F.edge : null; F.edge = { way, held, left: (E?.left || 0) + EDGE_CLICK, v: E?.v || 0 }; }, off = () => { if (F.edge?.way === way) F.edge.held = false; };
+      b.onpointerdown = e => { if (e.button) return; go(true); try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = off; b.onmousedown = e => e.preventDefault(); b.oncontextmenu = e => e.preventDefault(); b.onclick = e => { if (!e.detail) go(false); }; }  // (onmousedown: it never has the keyboard, or Space would press it. onclick: a screen reader's press)
     $("bsFlyX").onclick = () => { if (document.body.classList.contains("wxlisten")) backToNews(); else bsExitAsk(); };
     $("bsFly").focus({ preventScroll: true });
   }
@@ -13166,6 +13179,11 @@ const handle = async (m, post) => {
   // walking. If I click far into the distance, plz auto sprint"; it was 50% faster, as Pandy's cordial is, until "sprint is a little bit too fast" that night). A mouse's only: he'd just asked for
   // no changes on a phone
   const GO_FAR = 30, goDash = gd => 1 + 0.3 * bsClamp((gd - 3) / 7, 0, 1);
+  // The arrows at the sides of the screen, in Use mouse (Ash, 29 December 2026, hard up against a wall: "with the mouse only i have no way to turn ... if i move my cursor hard right I want to see a right arrow button to pivot me right.
+  // same for left"). A click is an eighth of a turn, and held it keeps going round. It gets up to speed and eases to a stop, so a second click before the first's done just carries on. E: way (1 right, -1 left), held, left (how far
+  // there is to go, in radians), v (how fast it's turning)
+  const EDGE_CLICK = Math.PI / 4, EDGE_FAST = 1.9, EDGE_PULL = 9;
+  const edgeTurn = (E, dt) => { E.v = Math.min(EDGE_FAST, E.v + EDGE_PULL * dt, E.held ? Infinity : Math.sqrt(2 * EDGE_PULL * E.left)); const step = E.held ? E.v * dt : Math.min(E.left, E.v * dt); E.left -= step; if (E.held) E.left = Math.max(E.left, E.v * E.v / (2 * EDGE_PULL)); return -E.way * step; };
   // Where a click on foot lands (Ash, 28 December 2026: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car"). `ray`: from the eye, { x, y, z } and
   // which way, a metre long, { dx, dy, dz }. `from`: where you're standing. Two answers, each with how far along the ray it is (t):
   // - ground: the spot you can see and stand on (`stand`: the paving, decks and floors laid over the town's own ground as well), to the centimetre. It was the bare ground, up to 30 cm down under the paving, looked at every
@@ -13272,13 +13290,14 @@ const handle = async (m, post) => {
     const lk = Math.min(dt, 0.1);  // the look stick turns you, faster the further it's pushed
     const lookTime = F.walk && BS.town?.slowWalkingLook ? lk * 0.5 : lk;
     F.yaw -= F.lookStick.x * Math.abs(F.lookStick.x) * 2.4 * lookTime; F.pitch = bsClamp(F.pitch + F.lookStick.y * Math.abs(F.lookStick.y) * 1.6 * lookTime, -1.45, 1.45);
+    if (F.edge) { F.yaw += edgeTurn(F.edge, lookTime); if (!F.walk || !F.edge.held && F.edge.left < 1e-4) F.edge = null; }  // (the arrows at the sides of the screen, on a computer)
     const sy = Math.sin(F.yaw), cy = Math.cos(F.yaw);
     const lim = F.lim || [-420, 420, -420, 200];  // the area you can fly in (Norman Road has its own)
     // on foot with the keys (a computer): a walk, Shift to run, easing in and out, and a little bob of the head (Ash, 15 November 2026:
     // "On pc make the game feel more natural when walking"); on a phone, the stick, as before
     const kb = F.walk && !pin && !F.stick.x && !F.stick.y && (F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
-    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false) || (F.touches?.size > 0 && [...F.touches.values()].some(t => t.look));  // (a finger dragging the view has it, as the Look stick did: walking to where you tapped, too)
+    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.edge || F.lookStick.x || F.lookStick.y || thumb(false) || (F.touches?.size > 0 && [...F.touches.values()].some(t => t.look));  // (a finger dragging the view has it, as the Look stick did: walking to where you tapped, too)
     const yawWas = F.yaw; let go = null; if (F.goTo?.via) { if (F.drag || looking) F.goTo.keep = true; if (!F.walk || kb || moving) F.goTo = null; else { F.faceTo = null; go = bsGoVia(F, F.goTo, lk); } }  // (round the walls of 1 Albatross Drive)
     else if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       // round to face it first, then off (goFace, above). It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
@@ -27567,6 +27586,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
     ["Beaton Place, from Rod's photos", "Behind the A'Beckett Street shops. The Hub end of the car park has the two pale units with the round window behind their fence, zebra stripes and arrows on the asphalt, and the brick unit under its banksias on the corner", -157.5, -291.5, 2.477, 0.04],
     ["The yard behind the pub", "The long store's a grey iron shed with its big door open, kegs stacked on red pallets behind the brown slats, green skips, a paling fence along the gravel, and the gallery's poster on the art studio's bare concrete side", -133.6, -307.2, 3.044, 0.0],
     ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
@@ -28430,6 +28450,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
     ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", 5851.8, -12979.6, 1.768, -0.03],
@@ -28577,6 +28598,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -168.7, -278.9, 0.265, -0.05],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -256, -992.9, -1.265, 0.02],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
     ["The drone follows smoothly", "Fly the drone, press Follow (V) and pick somebody walking. They glide along in the picture, where they went in little jumps, and with Camera on (X) the town behind them holds still. Down a street with trees it goes up once and stays up, where it hopped over each one", -256, -992.9, -1.265, 0.02],
@@ -79466,7 +79488,7 @@ float anNoise(vec2 p) {
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysShut); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
       const useMouse = document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (not gmDesk: this runs once before that's there, and it took the cars with it on a phone and with WASD)
-      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["Click"], T.shops ? "Walk there, or a shop for its details" : "Walk there"], [["Drag"], "Look around"], [["Scroll"], "Forwards and back"], [["W", "A", "S", "D"], "Walk"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : useMouse && /^(plane|heli|drone)$/.test(kind) && !C.bossKind?.() ? KEYS_FLY(kind) : (KEYS_FEW[kind] || []).flatMap(r => r[0][0] !== "Mouse" || !useMouse ? [r] : [[["Drag"], "Look around"]])), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"], [["Hold"], "Left button: go where you point. Right: brake"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !((kind === "plane" || kind === "heli") && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["Click"], T.shops ? "Walk there, or a shop for its details" : "Walk there"], [["Drag"], "Look around, or use the arrows at the sides"], [["Scroll"], "Forwards and back"], [["W", "A", "S", "D"], "Walk"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : useMouse && /^(plane|heli|drone)$/.test(kind) && !C.bossKind?.() ? KEYS_FLY(kind) : (KEYS_FEW[kind] || []).flatMap(r => r[0][0] !== "Mouse" || !useMouse ? [r] : [[["Drag"], "Look around"]])), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"], [["Hold"], "Left button: go where you point. Right: brake"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !((kind === "plane" || kind === "heli") && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
