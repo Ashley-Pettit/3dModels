@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONTEXT, said, tally, tests } from "./check.mjs";
+import { CONTEXT, isNote, note, said, tally, tests } from "./check.mjs";
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -20,6 +20,6 @@ test("it counts what node says, and names what failed", () => {
     assert.equal(n.pass, 1); assert.equal(n.fail, 1); assert.ok(n.names.includes("not this one"), n.names.join()); } finally { rmSync(dir, { recursive: true, force: true }); }
   const n = tally("# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n"); assert.deepEqual([n.tests, n.pass, n.fail, n.names], [3, 3, 0, []]); });
 
-test("what goes on the pull request says what happened, and fits", () => {
+test("what goes on the pull request says what happened, on which commit, and can be found again to change", () => {
   assert.equal(said({ ok: true, tests: 2185 }, "98131ca", 304), "2,185 tests, the build and its pages passed with main at 98131ca (5 min)"); assert.equal(said({ ok: false, what: "2 of 2,185 tests failed" }, "98131ca", 200), "2 of 2,185 tests failed with main at 98131ca (3 min)");
-  assert.ok(said({ ok: false, what: "x".repeat(300) }, "98131ca", 1).length <= 140); assert.ok(read("CLAUDE.md").includes(CONTEXT)); });
+  const body = note(true, "d848215c8297297bb15ada46f9992cf951eaffc5", "All fine"); assert.ok(isNote({ body }) && !isNote({ body: "Explore check" }) && !isNote({})); assert.match(body, /passed\*\* at d848215\n\nAll fine\./); assert.match(note(false, "d848215c", "No"), /didn't pass/); assert.ok(read("CLAUDE.md").includes(CONTEXT)); });

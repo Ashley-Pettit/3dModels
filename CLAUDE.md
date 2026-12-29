@@ -62,8 +62,8 @@ comes in by pull request.
 Any agent can merge. When you merge others' pull requests too, take ready ones oldest first. Skip drafts and any PR with an explicit hold in its description, reviews or comments.
 Resume when the PR is ready and the person responsible for the hold records its clearance on the PR.
 This applies to Inverloch contributions from Bangerz too. Record device acceptance separately from browser checks.
-**Run the check yourself first:** `node tools/check.mjs --record`, with your last commit pushed. It brings in the latest `main`, runs every test, builds the
-site and checks its pages (about 5 minutes in a cloud thread), and puts "Explore check (in a thread)" on the pull request. For somebody else's pull request,
+**Run the check yourself first:** `node tools/check.mjs --record`, once your pull request is open. It brings in the latest `main`, runs every test, builds the
+site and checks its pages (about 5 minutes in a cloud thread), and puts "Explore check (in a thread)" on the pull request as a comment. For somebody else's pull request,
 fetch its branch and add `--at <its newest commit>`. After a failure it lists the tests to run again: fix those, push, then run it once more.
 Wait for that, and for the Explore PR check on GitHub, to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
 to date, sort out the clashes (keeping both sides' work), then build it (`python3 build.py`), check the scripts
