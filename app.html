@@ -1333,7 +1333,7 @@ body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(
 .bs-keys dt.bs-key-teal kbd { background: #14b8a6; color: #fff; border-color: #0f9488; } .bs-keys dd.bs-key-teal { color: #5eead4; font-weight: 700; }
 .bs-keys dt.bs-key-blue kbd { background: #2563eb; color: #fff; border-color: #1d4ed8; } .bs-keys dd.bs-key-blue { color: #a5d1ff; font-weight: 700; }  /* (4.5:1 or better even over a pale roof) */
 .bs-keys dt.bs-key-boss kbd { background: #f97316; color: #fff; border-color: #c2410c; } .bs-keys dd.bs-key-boss { color: #fdba74; font-weight: 700; }
-/* (Simple has Lock mouse too now, as WASD does: Ash, 3 December 2026, "on simple in explore mode, change it so the mouse does lock like the wasd mode does") */
+/* (Simple took the mouse over too from 3 December 2026, as WASD does: Ash, "on simple in explore mode, change it so the mouse does lock like the wasd mode does". Not since 29 December: two things for one mouse to do confused people) */
 #bsBoostBtn.bsmega { background: #ff5fb4; color: #2a0618; box-shadow: 0 0 0 3px rgba(255, 95, 180, .45), 0 0 18px 4px rgba(255, 95, 180, .75); }
     #bsGpsBtn.bsflash { animation: bsGpsFlash 0.6s ease-in-out 5; }  /* getting into a car: the GPS flashes green five times (Ash, 25 November 2026: twice, then "one additional time"; 13 December 2026: "Flash the gps green an extra 2 times when flashing") */
 @keyframes bsGpsFlash { 50% { background: #2fb34a; color: #fff; box-shadow: 0 0 12px #2fb34a; } }
@@ -2661,7 +2661,7 @@ body.bstown.bsearth:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { pointer-event
 .bs-earthnav .bs-en-dim + .bs-en-zoom { border-radius: 22px 22px 0 0; }
 @media (prefers-reduced-motion: reduce) { .bs-earthnav .bs-en-comp svg { transition: none; } }
 /* and the mouse is always a pointer in Google Earth style, so no button to swap it */
-body.bsearth #bsLockBtn { display: none !important; }
+body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /* (nor with Use mouse, the same since 29 December 2026) */
 /* Simple on a computer has Google Earth's Free view too (21 December 2026): its buttons, and no mouse-lock button in Free view, where the
    mouse is always a pointer and a right drag zooms ("Lock the camera cannot be right click as that is taken by zoom") */
 @media (hover: hover) and (pointer: fine) {
@@ -12588,14 +12588,15 @@ const handle = async (m, post) => {
         if (e.pointerType !== "mouse" && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) return;
         // desktop: drag to look (no mouse capture, so the buttons can always be clicked)
         if (e.pointerType === "mouse" && F.mix && e.button === 2) { /* (it doesn't walk you: Ash, 23 December 2026, "Remove right click moving forward, that's a bug") */ try { canvas.setPointerCapture(e.pointerId); } catch {} if (document.pointerLockElement === canvas) { BS.town?.car?.rexRoll?.(); /* (the boss fight, in the choppa: a barrel roll) */ return; } }
-        if (e.pointerType === "mouse") { F.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), ts: e.timeStamp, b: e.button }; try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = "grabbing";
+        if (e.pointerType === "mouse") { F.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), ts: e.timeStamp, b: e.button }; try { canvas.setPointerCapture(e.pointerId); } catch {} if (!F.simple) canvas.style.cursor = "grabbing";  // (Use mouse: the hand closes once it's a drag)
           // the boss fight: the left button fires, held (anywhere while the mouse is looking round; on the dinosaur when it's free, and in
           // a car you still drive as you hold it)
           if (e.button === 0 && BS.town?.car?.rexClick?.(e.clientX, e.clientY, document.pointerLockElement === canvas)) F.drag.fire = true;
           // driving a car with only the mouse (Google Maps style on a computer; Ash, 23 November 2026: "I want a person on desktop to be able
           // to control a car using only the mouse"): hold the left button to go, the mouse left or right of where you pressed steers; hold
           // the right button to brake, then reverse. A quick click still drives you to the spot (clickDrive)
-          if (F.lockClickAt !== e.timeStamp) { const k = F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, 180); else mdGo(D); }
+          // (but while it drives itself, or you're driving with the keys, a drag looks round, as it does everywhere else: it used to take the wheel off you)
+          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, 180); else mdGo(D); }
             // (and on foot the same: held, you walk, the mouse left or right of the middle turning you; the right button walks you back; a
             // quick click walks you to the spot)
             // (Simple on foot now: the mouse looks round only while a button is held and dragged, and a quick left click walks you to the
@@ -12612,14 +12613,16 @@ const handle = async (m, post) => {
           && ![...F.touches.values()].some(t => t.move);
         F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), move }); tip.classList.add("dim"); },
       pointermove: e => {
-        if (e.pointerType === "mouse") { const D = F.drag;
+        if (e.pointerType === "mouse") { const D = F.drag; F.mx = e.clientX; F.my = e.clientY;
           // (both buttons held: the view pivots round what you're in, as the mouse does with WASD, and the pedals let go. Ash, 3 December 2026,
           // "allow me to hold both mouse keys to pivot my camera just like on wasd")
           if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; } }
             if (e.buttons & 3) look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); D.x = e.clientX; D.y = e.clientY; return; }
           if (D?.car) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mdGo(D); if (D.on) mdSteer(D); return; }  // (driving with the mouse: no looking round)
           if (D?.walk) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mwGo(D); if (D.on) mwSteer(D); return; }  // (and walking)
-          if (!D && F.mouseRide?.() === "plane") { mdAim(e.clientX, e.clientY, "plane"); return; }  // (flying: the mouse aims it even with no button down)
+          // (flying, the mouse used to aim the plane with no button down as well. It takes the left button now, as a car does: moving the mouse only ever moves the pointer. 29 December 2026)
+          // (Use mouse: it's a drag once it's gone 6 px, so the view keeps still under a click, and the hand closes)
+          if (D && F.simple && !D.far && (e.buttons & 3)) { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) >= 6) { D.far = true; D.x = e.clientX; D.y = e.clientY; canvas.style.cursor = "grabbing"; } return; }
           if (D && document.pointerLockElement !== canvas && (e.buttons & 3)) { look(e.clientX - D.x, e.clientY - D.y, 0.005); D.x = e.clientX; D.y = e.clientY; } return; }
         const t = F.touches.get(e.pointerId); if (!t) return;
         // a finger on the view's left half steers only while the move stick isn't held: a second finger landing there sent the
@@ -12629,18 +12632,18 @@ const handle = async (m, post) => {
         if (t.move) { F.stick.x = bsClamp((e.clientX - t.sx) / 55, -1, 1); F.stick.y = bsClamp(-(e.clientY - t.sy) / 55, -1, 1); }
         else look(e.clientX - t.x, e.clientY - t.y, 0.006);
         t.x = e.clientX; t.y = e.clientY; e.preventDefault(); },
-      pointerup: e => { const D = F.drag; F.drag = null; canvas.style.cursor = F.simple ? "pointer" : "";
+      pointerup: e => { const D = F.drag; F.drag = null; F.on.hand(true);
         if (D?.fire) BS.town?.car?.rexFire?.(false);
         // (a quick right click, the mouse free, in the choppa against Mumma: a barrel roll to that side of the screen)
         if (D && !D.car && e.pointerType === "mouse" && D.b === 2 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 400) BS.town?.car?.rexRoll?.(e.clientX);
-        if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; if (D.car === "possum") F.vert = 0; } return; } }
+        if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; F.vert = 0; } return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick. The same for a what's on calendar, a for sale sign you're close to, an artwork: who made it, and last a house's front door: claim it)
         const onWho = (x, y) => { try { return !!BS.town?.on && (!!BS.town.peers?.tapAt?.(x, y) || !!BS.town.whatson?.tapAt(x, y) || !!BS.town.sales?.tapAt(x, y) || !!BS.town.claims?.tapAt(x, y) || !!BS.town.art?.tapAt(x, y) || !!BS.town.prime?.tapAt(x, y) || !!BS.town.linda?.tapAt(x, y) || !!BS.town.claims?.pressAt?.(x, y)); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
         const who = D && !D.fire && !ate && !D.both && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - (D.t ?? 0) < 450 && onWho(held ? mid.left + mid.width / 2 : e.clientX, held ? mid.top + mid.height / 2 : e.clientY);
         if (who) { /* (they have the click) */ }
-        else if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
+        else if (D && !D.fire && !ate && (D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
         // (WASD on foot, where a click doesn't walk you: the vet's sign still opens, at the middle of the view when the mouse is looking round)
         else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
@@ -12669,6 +12672,22 @@ const handle = async (m, post) => {
     F.mouseRide = () => { if (!desk || document.pointerLockElement === canvas || !BS.town?.car?.in || !document.body.classList.contains("bsgmap") || !document.body.classList.contains("bsdrive") || /\bbs(ride|held)\b/.test(document.body.className) || BS.town?.admin?.tool) return null;
       let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return null; return k === "animal" ? "possum" : k === "car" || k === "plane" || k === "possum" ? k : null; };  // (the animals go by the mouse as the possum does: the left button to go, the right one to jump)
     F.mouseCar = () => F.mouseRide() === "car";
+    // while it drives itself (Autodrive), or with a driving key down, dragging looks round rather than driving
+    F.dragLooks = () => !!BS.town?.car?.selfOn?.() || ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].some(c => F.held?.has(c));
+    // Use mouse: the pointer shows what the mouse will do. An open hand: drag to look round. Closed: you are. A finger: a click there does something other than walk you to that spot. In something the mouse drives, the
+    // crosshair, as before. Looked at 8 times a second at most, and only when the mouse, you or the view has moved. Never on a phone (Ash, 29 December 2026)
+    let handKey = ""; F.on.hand = now => { if (!desk) return; const T = BS.town, D = F.drag;
+      if (!F.simple || !T?.on || !T.walk || T.admin?.tool || T.car?.bossKind?.()) { if (now === true || handKey) { handKey = ""; if (!D) canvas.style.cursor = ""; } return; }
+      if (D || F.mdOn && now !== true) { handKey = ""; return; }
+      const drives = F.mouseRide() && !F.dragLooks(), key = drives ? "drives" : [F.mx, F.my, F.drive ? "in" : "", F.yaw.toFixed(3), F.pitch.toFixed(3), F.pos.x.toFixed(1), F.pos.z.toFixed(1), F.camOut].join(); if (key === handKey && now !== true) return; handKey = key;
+      canvas.style.cursor = drives ? "" : now !== true && canvas.matches(":hover") && F.on.over(F.mx, F.my) ? "pointer" : "grab"; if (now === true) handKey = ""; };
+    // is there something at that spot on the screen a click would open, get into or walk you up to? The same things clickGo and onWho look for, but only looked at: nothing's opened, shut or pressed
+    F.on.over = (sx, sy) => { const T = BS.town, m = T?.model, R = m && sx != null && !F.drive && !T.tween ? townRayAt(m, F, sx, sy) : null; if (!R) return false;
+      try { if (T.peers?.tapAt?.(sx, sy, true) || T.whatson?.find?.(sx, sy) || [T.gladeBtn, T.carnivalBtn, T.bal6].some(q => q?.clickAt?.(sx, sy))) return true;
+        const way = [R.dx, R.dy, R.dz], flat = Math.hypot(R.dx, R.dz), bare = (x, z) => m.groundAt?.(x, z) ?? 0, hit = goSpot(R, F.pos, { bare, stand: T.footY ? (x, z) => T.footY(x, z) : bare, solid: m.solidAt && ((x, z) => m.solidAt(x, z)) }).ground, out = hit ? Math.hypot(hit.x - R.x, hit.z - R.z) : Infinity, house = T.openHouse?.tap(R, way), off = house && house.t < out / Math.max(0.05, flat) + 0.5 ? house.t * flat : out, stop = off / Math.max(0.05, flat);  // (indoors, no further than the wall: not the cars out in the street)
+        const miss = (c, x, z) => Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false, vh = T.car?.pickRay?.(R, way); if (vh && vh.t < off / Math.max(0.2, flat) + 2 && !(vh.want?.own && miss(vh.want, vh.x, vh.z))) return true;
+        const th = m.pickThing?.(sx, sy); if (th && (th.type === "car" || th.type === "person") && Math.hypot(th.x - R.x, th.z - R.z) < off + 1.5 && !(th.type === "car" && miss(null, th.x, th.z))) return true;
+        return !!(T.signs?.tap(sx, sy, vh?.t, true) || T.shops?.find?.(R, way, stop) || [T.linda, T.sales, T.claims, T.prime, T.lands, T.bins, T.art].some(q => q?.over?.(R, way, stop))); } catch { return false; } };
     // on foot in Google Maps style on a computer: the mouse walks you as it drives the car (mwGo, mwSteer: F.mw is 1 ahead, -1 back)
     F.mouseWalk = () => desk && document.pointerLockElement !== canvas && document.body.classList.contains("bsgmap") && !!BS.town?.walk && !BS.town?.car?.in && !BS.town?.admin?.tool && !/\bbsheld\b/.test(document.body.className);
     const mwSteer = D => { F.lookStick.x = mdAxis((D.x ?? D.sx) - innerWidth / 2, innerWidth * 0.25) * 0.75; F.mw = D.b === 2 ? -1 : 1; };
@@ -12677,13 +12696,13 @@ const handle = async (m, post) => {
     // thing at a time, each step ticked off by doing it (or Next); Skip ends it. Finished once, it isn't offered again
     F.on.tutorial = () => { F.on.tutEnd?.(); const T = BS.town; if (!T?.on) return; if (!T.walk) T.toMode?.(true);  // (Moorooka opens in Free view: the tutorial starts on foot)
       const STEPS = desk ? [
-        ["Look around", "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
-        ["Walk", "Hold W. A S D step left, back and right.", () => F.tutWalk > 8],
+        ["Look around", F.simple ? "Hold the left button down and drag." : "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
+        ["Walk", F.simple ? "Click where you want to go. Or hold W: A S D step left, back and right." : "Hold W. A S D step left, back and right.", () => F.tutWalk > 8],
         ["Scroll to move", "Scroll the wheel up to go forwards, down to go back. It works in cars and helicopters too.", () => F.wheelN - F.tutWheel0 >= 3],
         ["Jump", "Press Space.", () => (F.jumpH || 0) > 0.05],
         ["Sky view", "Press F to see the whole town from above. Press F again to come back to where you were.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and press E (E again to get out).", () => !!F.drive],
-        ["That's it", "J jumps to a place, Enter chats, a right click frees the mouse for the menus, O is full screen. Have fun!", null]]
+        ["That's it", `J jumps to a place, Enter chats, ${F.simple ? "" : "a right click frees the mouse for the menus, "}O is full screen. Have fun!`, null]]
       : [["Look around", "Drag the right stick, or the right half of the screen.", () => F.tutTurn > 1.2],
         ["Walk", "Push the left stick the way you want to go.", () => F.tutWalk > 8],
         ["Sky view", "Tap Sky view at the top to see the whole town. Tap On foot to come back.", () => F.tutExplored && T.walk],
@@ -12801,7 +12820,7 @@ const handle = async (m, post) => {
     // forwards and the scroll wheel steps you forwards and back (the right button no longer walks you: Ash, 23 December 2026)
     // (then just Mixed, no choosing: Ash, 17 November 2026, "Remove the options but instead just keep mixed. Make scroll wheel up and down
     // always bound to w s so that they work the same in cars and helicopters. At the start offer players a short tutorial")
-    F.ctl = desk ? "mix" : "gamer"; F.simple = desk && bsEarthCtl(); F.mix = desk;  // (F.simple: Google Earth style, where the mouse is never taken over)
+    F.ctl = desk ? "mix" : "gamer"; F.simple = desk && bsSimpleCtl(); F.mix = desk;  // (F.simple: Use mouse, where the mouse is never taken over: always a pointer, and you hold the button and drag to look round. Ash, 29 December 2026: people playing found "mouse is a pointer" and "mouse moves camera" confusing. With Use mouse it's always a pointer now, as it was before 3 December)
     F.goTo = null;
     // (never with Google Maps controls: you drag to look, and the mouse stays free for the menus. Ash, 21 November 2026, "the mouse unlock
     // kicks in so i cant use the menu easily")
@@ -12890,7 +12909,7 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Use mouse", touch ? "Tap to walk there, drag to look" : "The mouse looks round and scroll walks; a right click frees the mouse to click where to go");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Use mouse", touch ? "Tap to walk there, drag to look" : "Click where to go, drag to look round, scroll to walk");
           // (it was called Simple until Ash, 23 December 2026: "'Like Google Maps.' Rather than the word simple", then the next day "Call it use mouse")
           if (!touch) { const tag = el("i", "", "Default"); gmb.querySelector("b").append(tag); }
           // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
@@ -12944,7 +12963,7 @@ const handle = async (m, post) => {
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
             // press play unlock the mouse if I'm on standard controls"). Asked before full screen, which uses up the click (and again once
             // full screen is on, in case going full screen let it go)
-            F.lookAfterFs = desk && !F.userLocked && !earth; if (F.lookAfterFs) grab();  // (Simple too now: Ash, 3 December 2026. Not Google Earth: its mouse is always a pointer)
+            F.lookAfterFs = desk && !F.userLocked && !F.simple; if (F.lookAfterFs) grab();  // (not with Use mouse, where it's always a pointer)
             if (fsC?.checked && !fsEl()) fb.click(); else F.lookAfterFs = false;
             const tut = tutC?.checked && !tutL.hidden;
             if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
@@ -12972,7 +12991,7 @@ const handle = async (m, post) => {
     addEventListener("keydown", F.on.keydown); addEventListener("keyup", F.on.keyup); addEventListener("blur", F.on.blur); addEventListener("keydown", F.on.heldDown, true); addEventListener("keyup", F.on.heldUp, true);
     document.addEventListener("mousemove", F.on.mousemove);
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.addEventListener(k, F.on[k], { passive: BS_PASSIVE })); canvas.addEventListener("wheel", F.on.wheel, { passive: false }); F.on.ctxmenu = e => { if (F.mix || F.simple || F.mouseRide?.()) e.preventDefault(); }; canvas.addEventListener("contextmenu", F.on.ctxmenu);
-    if (F.simple) canvas.style.cursor = "pointer";
+    F.on.hand(true); if (desk) F.handT = setInterval(F.on.hand, 120);
     $("bsFlyX").onclick = () => { if (document.body.classList.contains("wxlisten")) backToNews(); else bsExitAsk(); };
     $("bsFly").focus({ preventScroll: true });
   }
@@ -12987,7 +13006,7 @@ const handle = async (m, post) => {
     if (BS.flyView) { BS.view = { ...BS.flyView, ms: BS.flyView.mode === "live" ? Date.now() : BS.flyView.ms }; BS.flyView = null; try { bsApply(true); } catch {} }
     document.body.classList.remove("flypeek");
     const canvas = $("bsGl");
-    removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); clearInterval(F.boxT); if (F.on.boxSize) removeEventListener("resize", F.on.boxSize); F.on.tutEnd?.();
+    removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); clearInterval(F.boxT); if (F.on.boxSize) removeEventListener("resize", F.on.boxSize); clearInterval(F.handT); F.on.tutEnd?.();
     F.menuWatch?.disconnect(); F.menuWatch = null; F.menuFreed = false;
     document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); document.removeEventListener("pointerdown", F.on.rDown, true); document.removeEventListener("pointerup", F.on.rUp, true); document.removeEventListener("mousemove", F.on.rMove); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
     document.body.classList.remove("bslocked"); $("bsLockTip").hidden = true;
@@ -21152,15 +21171,15 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=19", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4ed04dc0", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4ed04dc0", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=19", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the houses people have claimed (Ash, 28 December 2026: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house"): a little sign out the front of each with a first
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
-    const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=4", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
+    const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=5", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21211,18 +21230,18 @@ const handle = async (m, post) => {
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
-    const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
+    const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=9" : "../moorooka-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=117", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=23", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=118", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = q.FENCES; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(q.FENCES); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=6", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
-    const chatting = inv ? import(new URL("inverloch-linda.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
+    const chatting = inv ? import(new URL("inverloch-linda.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
     // Moorooka's are an ibis and a brush turkey, and those, koalas and echidnas about (Ash, 27 December 2026). They use Inverloch's file as well
     const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
@@ -21231,8 +21250,8 @@ const handle = async (m, post) => {
     // Moorooka's are at the kerb all of the day before and all of the day, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs). Inverloch's the same since 27 December 2026
     // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
     const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
-    const binning = inv ? import(new URL("inverloch-bins.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
+    const binning = inv ? import(new URL("inverloch-bins.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
@@ -22106,15 +22125,16 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
         // (and "earth" for Google Earth style, Settings' third: Ash, 18 December 2026. On a phone too, where it's the one other than Simple)
         BS.mapStyle = (on, start) => { const earth = on === "earth"; if (earth || matchMedia("(pointer: coarse)").matches) on = true;
-          F.simple = earth && !matchMedia("(pointer: coarse)").matches; document.body.classList.toggle("bsearth", earth);
-          if (on && !start && !matchMedia("(pointer: coarse)").matches) { const cv = document.getElementById("bsGl"); if (document.pointerLockElement === cv) { if (BS.fly) BS.fly.userLocked = true; document.exitPointerLock?.(); } if (cv) cv.style.cursor = "pointer"; }  // (Simple, picked mid-game: the mouse free, its pointer showing. Ash, 4 December 2026)
+          F.simple = !!on && matchMedia("(hover: hover) and (pointer: fine)").matches; if (!F.simple) F.userLocked = false; document.body.classList.toggle("bsearth", earth);  // (WASD picked: the mouse is the view's again from the next click or step)
+          if (on && !start && !matchMedia("(pointer: coarse)").matches) { const cv = document.getElementById("bsGl"); if (document.pointerLockElement === cv) { if (BS.fly) BS.fly.userLocked = true; document.exitPointerLock?.(); } }  // (Simple, picked mid-game: the mouse free, its pointer showing. Ash, 4 December 2026)
+          BS.fly?.on?.hand?.(true);
           try { localStorage.setItem("an3d-ctl", earth ? "earth" : on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on); T.car?.keysRedraw?.();  // (the controls list bottom left follows: Ash, 3 December 2026, "update this based on the controls selected")
           // (Simple no longer goes up to Free view by itself: Ash, 25 November 2026, "Google map style controls don't go to free view
-          // automatically". It used to drop the mouse look; since 3 December 2026 Simple locks the mouse as WASD does)
+          // automatically". It used to drop the mouse look; from 3 to 29 December 2026 Simple took the mouse over as WASD does)
           if (!T.on || BS.town !== T) return; if (!on && !T.walk && !start) toMode(true); if (earth && T.walk && !start && !T.car?.in) toMode(false);
           else if (earth && !T.walk && touch) { tip.textContent = EARTH_TIP; tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000); } };  // (already in Free view: its tip says how)  // (Google Earth, picked mid-game: up to Free view, where it works)
         if (inv && m.addParts) invTheCove9(T, m, BS.B.THREE);
-        document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || bsSimpleCtl()); document.body.classList.toggle("bsearth", bsEarthCtl()); F.simple = bsEarthCtl() && !matchMedia("(pointer: coarse)").matches;
+        document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || bsSimpleCtl()); document.body.classList.toggle("bsearth", bsEarthCtl()); F.simple = bsSimpleCtl() && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
         if (inv && m.addParts) invHoneyeaterCircuit4(T, m, BS.B.THREE);
         // ---- flying: drag the view to move, pinch (or scroll) to zoom, two fingers (or right-drag) to turn ----
@@ -24011,7 +24031,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=2",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=4",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=11",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=12",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=2",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27402,6 +27422,7 @@ const handle = async (m, post) => {
     ["The drone: a better one, and its own camera", "On the lawn out the front of The Hub. Pick up the remote. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with the right stick and forward is the way you're looking: it used to fly in circles", -187.65, -368.65, 0.44, -0.42],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 39.2, 19.9, -1.72, 0.0],
     ["The plane's a scenic flights one", "At the old airfield. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 661, -2698, -0.905, -0.03],
+    ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", -44.6, -308.7, -1.706, -0.08],
     ["The helicopter's a surf rescue one", "On the grass behind The Hub, by the footy oval. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -253, -480.6, 2.138, -0.03],
     ["Footy and netball, less far on foot", "On foot, the players are drawn and play within 135 m of the reserve now, not 180, so there's less to do away from it. From here they're on: walk back towards the shops and they stop after about 35 m. In a car or from the air it's 180 m, as it was", -188.5, -442.6, 0.929, -0.05],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -35.2, -499.2, 1.25, -0.05],
@@ -28202,6 +28223,7 @@ const handle = async (m, post) => {
     ["The plane's a scenic flights one", "On the big lawn in Civic Centre Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 5740.9, -12989.9, 1.672, -0.03],
     ["The helicopter's a surf rescue one", "In Civic Centre Park, by the police station. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", 5851.8, -12979.6, 1.768, -0.03],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", 5754.2, -13194.7, 0.292, -0.05],
+    ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", 5754.5, -13207.2, 0.477, 0.02],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", 5754.2, -13194.7, 0.292, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
@@ -28332,6 +28354,7 @@ const handle = async (m, post) => {
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", -168.7, -278.9, 0.265, -0.05],
     ["The plane's a scenic flights one", "In Alexander Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", -246.9, 456.8, 2.237, -0.03],
     ["The helicopter's a surf rescue one", "On the field off School Road. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -455.2, -1537.6, 2.052, -0.03],
+    ["Use mouse: the mouse is always a pointer", "On a computer, with Use mouse picked: moving the mouse only moves the pointer. Hold the button and drag to look round. An open hand means drag, a finger means there's something to click. Clicks do what they did, and WASD is the same as before", -51.1, -59.2, -0.188, -0.05],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -168.7, -278.9, 0.265, -0.05],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -168.7, -278.9, 0.265, -0.05],
     ["Learn about Moorooka Prime: a tidier card", "Tap the green sign. Show me the buttons and Tell the team are short rows now, with less to read", -221.5, -455.5, 1.754, 0.02],
@@ -66072,7 +66095,7 @@ float anNoise(vec2 p) {
       // controls style ... settings only not at start")
       if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const now = bsEarthCtl() ? "earth" : touch || bsSimpleCtl() ? "gmaps" : "std";
-        const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Tap to walk there, drag to look." : "Use mouse: the mouse looks round and scroll walks. Right click frees it to click where to go.",
+        const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Tap to walk there, drag to look." : "Use mouse: click where to go, drag to look round, scroll to walk.",
           earth: touch ? "Google Earth controls in Sky view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt." : "Google Earth controls in Sky view: drag to move, scroll to zoom, Shift and drag to tilt and turn, Ctrl and drag to look round." };
         for (const [v, label] of [["gmaps", "Use mouse"], ["std", "WASD"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
           bn.onclick = () => { if (now === v) return; meClose(); BS.mapStyle?.(v === "earth" ? "earth" : v === "gmaps"); toast(say[v], 3200); }; sr.append(bn); }
@@ -66325,9 +66348,9 @@ float anNoise(vec2 p) {
       head.append(el("h3", "", name), x); go.append(el("span", "", `Join ${name}`), el("small", "", s ? invAway(Math.hypot(s.x - me.x, s.z - me.z)) : "")); here.append(el("span", "", "Come to me"), el("small", "", "They say yes first"));
       here.setAttribute("aria-label", `Ask ${name} to come to you`); go.onclick = () => { go.blur(); invGo(to); }; here.onclick = () => { here.blur(); invAsk(id); };
       invPick.replaceChildren(head, go, here); invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); };
-    P.tapAt = (x, y) => { if (invBtn.hidden || T.tag?.active?.()) return false; const near = (e, pad) => { if (!e || e.hidden) return Infinity; const c = e.getBoundingClientRect(), dx = Math.max(c.left - x, x - c.right, 0), dy = Math.max(c.top - y, y - c.bottom, 0), d = Math.hypot(dx, dy); return c.width && d <= pad ? d : Infinity; };
+    P.tapAt = (x, y, look = false) => { if (invBtn.hidden || T.tag?.active?.()) return false; const near = (e, pad) => { if (!e || e.hidden) return Infinity; const c = e.getBoundingClientRect(), dx = Math.max(c.left - x, x - c.right, 0), dy = Math.max(c.top - y, y - c.bottom, 0), d = Math.hypot(dx, dy); return c.width && d <= pad ? d : Infinity; };
       let best = null, bd = Infinity; for (const [id, q] of peers) { if (!q.b || q.bot) continue; const d = Math.min(near(q.el, 6), near(q.el.edge, 10)); if (d < bd) { bd = d; best = [id, q]; } }
-      if (!best) return false; invOne(...best); return true; };
+      if (!best) return false; if (!look) invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
       const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
@@ -71130,11 +71153,12 @@ float anNoise(vec2 p) {
     S.refresh = load;
     // a tap or click on the sign itself, on foot, brings up its card (Ash, 22 December 2026: "change by clicking sign not vet"; it was a
     // button on the vet's card). near: how far off the nearest thing you could get into under the click is, if there's one. True if it was on the sign
-    S.tap = (sx, sy, near = Infinity) => { const F = BS.fly, [A, B] = J.face, ray = T.on && T.walk && !F?.drive && !T.car?.in ? townRayAt(T.model, F, sx, sy, 60) : null; if (!ray || S.dead || F.joys?.some(j => j.held())) return false;
+    S.tap = (sx, sy, near = Infinity, look = false) => { const F = BS.fly, [A, B] = J.face, ray = T.on && T.walk && !F?.drive && !T.car?.in ? townRayAt(T.model, F, sx, sy, 60) : null; if (!ray || S.dead || F.joys?.some(j => j.held())) return false;
       const L = Math.hypot(B[0] - A[0], B[2] - A[2]), ux = (B[0] - A[0]) / L, uz = (B[2] - A[2]) / L, into = ray.dx * uz - ray.dz * ux; if (Math.abs(into) < 0.05) return false;
       const t = ((A[0] - ray.x) * uz - (A[2] - ray.z) * ux) / into; if (!(t > 0.3) || t > 45 || t > near) return false;
       const a = (ray.x + ray.dx * t - A[0]) * ux + (ray.z + ray.dz * t - A[2]) * uz, y = ray.y + ray.dy * t; if (a < 0 || a > L || y < A[1] || y > B[1]) return false;
       const hit = townClickAt(T.model, F, sx, sy, 60, true); if (hit && hit.d < t - 1.5) return false;  // (a wall or the ground in front of it)
+      if (look) return true;  // (only asking if it's there: the pointer, F.on.over)
       if (!S.on) { load(); toast("The sign can't be changed just now. Try again in a moment.", 2600, true); return true; }
       T.locals?.sign?.(); F.on.freeFor?.(); if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { if (T.locals?.signOpen?.()) F.on.freeFor?.(); }, 250);  // (the mouse let go, so you can press the buttons, even if this click was the one that gave it to the view)
       return true; };
@@ -78837,7 +78861,8 @@ float anNoise(vec2 p) {
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysShut); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
-      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], T.shops ? "Free the mouse: then click to walk there, or a shop for its details. Hold and drag to look" : "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !((kind === "plane" || kind === "heli") && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      const useMouse = document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (not gmDesk: this runs once before that's there, and it took the cars with it on a phone and with WASD)
+      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["Click"], T.shops ? "Walk there, or a shop for its details" : "Walk there"], [["Drag"], "Look around"], [["Scroll"], "Forwards and back"], [["W", "A", "S", "D"], "Walk"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : (KEYS_FEW[kind] || []).flatMap(r => r[0][0] !== "Mouse" || !useMouse ? [r] : kind === "plane" ? [[["Hold"], "Left button: power, and fly where you point"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["Drag"], "Look around"]])), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"], [["Hold"], "Left button: go where you point. Right: brake"], [["Left", "Right"], "Hold both and drag to look around"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !((kind === "plane" || kind === "heli") && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
@@ -81845,6 +81870,7 @@ float anNoise(vec2 p) {
       const cx = [car.x], cz = [car.z]; for (let i = k0 + (bd < 2 ? 1 : 0); i < n; i++) { const x = pts[i * 2], z = pts[i * 2 + 1]; if (Math.hypot(x - cx[cx.length - 1], z - cz[cz.length - 1]) < 0.4) continue; cx.push(x); cz.push(z); }
       if (cx.length < 3) return false; autoBegin(cx, cz, new Array(cx.length - 1).fill(0), { hoon: !!o.hoon }); autoPin(null); return true; };
     C.autoOn = () => !!auto && !auto.done;  // (driving itself right now)
+    C.selfOn = () => C.autoOn() || (veh === "plane" && !!plane?.ap);  // (or flying itself)
     C.autoInfo = () => auto && { i: auto.i, rem: auto.rem, cap: auto.cap, dTgt: auto.dTgt, dCur: auto.dCur, blk: auto.blk && { free: auto.blk.free, still: auto.blk.still, wall: !!auto.blk.wall }, waitT: auto.waitT, hops: auto.hops, tries: auto.tries, done: auto.done };  // (for tests)
     C.faceTo = (x, z) => { if (veh === "car" && car) car.face = { x, z }; };  // (Autodrive's end: turn to face the place, once stopped)
     C.autoStop = () => { if (auto && !auto.done) { auto.done = true; ezShow(); } };  // (the GPS cancelled, or there: it brakes to a stop, a skid if it's hooning)

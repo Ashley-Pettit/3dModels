@@ -89,9 +89,12 @@ export function installLandmarks(T, m, { root, fly, grid, touch, list = LANDMARK
     const body = [hd, ...q.t.map(t => el("p", "rd", t))]; if (q.go) { const go = el("div", "go"); go.append(link("call", ...q.go)); body.push(go); } const ck = el("p", "ck", "From "); q.src.forEach(([n, u], i) => { if (i) ck.append(el("span", "", i === q.src.length - 1 ? " and " : ", ")); ck.append(link("", n, u)); }); ck.append(el("span", "", `. Checked ${q.checked || checked}.`)); body.push(ck); card.replaceChildren(...body); card.scrollTop = 0; card.hidden = false; };
   const here = new Float64Array(4);  // (where the hanging sign is, and its size, so a tap on it counts)
   // a tap, as a shop's: near enough and the card opens, further off it says where to walk to. null if it wasn't on one
-  P.tap = (eye, [dx, dy, dz], stop = Infinity) => { if (P.dead || held()) return null; let best = null, far = Math.min(45, stop + 1);
+  const under = (eye, [dx, dy, dz], stop = Infinity) => { let best = null, far = Math.min(45, stop + 1);
     if (P.show) { const t = (here[0] - eye.x) * dx + (here[1] - eye.y) * dy + (here[2] - eye.z) * dz; if (t > 0 && t < far && Math.hypot(eye.x + dx * t - here[0], eye.z + dz * t - here[2]) < here[3] * .65 && Math.abs(eye.y + dy * t - here[1]) < here[3] * .3) best = P.show; }
     if (!best) for (const q of all) { if (Math.hypot(q.x - eye.x, q.z - eye.z) > 60) continue; const t = hit(q, foot(q.x, q.z), eye, [dx, dy, dz]); if (t != null && t < far) { far = t; best = q; } }
+    return best; };
+  P.over = (eye, way, stop) => !P.dead && !!under(eye, way, stop);  // (is there one under the pointer? Only looked at)
+  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const best = under(eye, way, stop);
     if (!best) { P.close(); return null; } const F = fly(), n = nearest(best, F.pos.x, F.pos.z); if (n.d > CLOSE) { P.close(); const k = (CLOSE - 2) / n.d; return { land: best, go: { x: n.x + (F.pos.x - n.x) * k, z: n.z + (F.pos.z - n.z) * k } }; } P.open(best); return { land: best, go: null }; };
   // the hanging sign: beside whichever's nearest, turned to you, at head height, and it bobs once you're near enough to read. Only its place is changed, never the page.
   // About a third of a phone's width once you're within 3.5 m, never more, and smaller the further off you are, as a real sign is: a quarter at 5 m, an eighth at 12 m (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial",
