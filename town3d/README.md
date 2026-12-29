@@ -10264,3 +10264,15 @@ Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next
 - **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
 - **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
 - `node --test tools/test-inverloch-ayr-creek.mjs`.
+
+### A'Beckett Street's homes (29 December 2026)
+
+Ash: "Update all low res buildings in ABeckett St ... Avoid touching already properly rendered things". The south side, from the corner of Alma Street up to Saltwater House, was six plain boxes in made-up colours. `inverloch-abeckett-homes.mjs` has
+the six real homes, the units up the drives behind them, and two homes round in Alma Street that one box stood in for. What was finished already (Saltwater House, the fire station, the motels, the Warrawee Club, the shops) isn't touched.
+
+- **Where they stand** is off the state's aerial photo. **What they look like** is off Google Street View of October 2025, measured from a spot across from each and drawn by hand: no picture is in the repo.
+- **Guesses, ours:** their backs, the sides nobody sees from the street, everything about the units but their roofs, and what the trees hide.
+- Each has a floor of its own, as the street climbs half as steep again here as it does really, and the walls run on down to the ground.
+- **Cost:** about 31,000 triangles on a computer and 20,000 on a phone, in the draws that were there already.
+- Press on one of the six to claim it, as any home. Its fences let you through, as they all do.
+- `node --test tools/test-inverloch-abeckett-homes.mjs`. **Not tried on an iPhone.**
