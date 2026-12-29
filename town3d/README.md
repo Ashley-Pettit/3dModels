@@ -8914,7 +8914,7 @@ github.io. Its share picture came from there as well, so it would have gone from
 
 - **It has an entry in `PRIME`** in `build.py`, as Moorooka has: its name, title, words, address and picture, and what it is for Google (`prime_said`). The town's page, the five links the game shares, the 33 place links, the plain `/inverloch/` page and the old T-rex invite
   (`every`) all use it. It's in `sitemap.xml` and `robots.txt`. Moorooka's plain page and T-rex invite still say Moorooka News: `"every": True` in its entry would do them.
-- **The picture** is the Rotary clock, the war memorial and The Hub from across the road, with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
+- **The picture** is the Rotary clock, the war memorial and The Hub from the car park's side (taken again on 29 December 2026), with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
@@ -10269,7 +10269,7 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
 - **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
-- The link's picture of the clock (`share_shot.cjs`) was taken before this. The loading pictures were taken again after it (below).
+- The link and loading pictures of the clock were taken again after this (below).
 
 ### The loading pictures, taken again (29 December 2026)
 
@@ -10278,6 +10278,7 @@ Ash: "retake the loading image now the area has been fixed up". `node tools/inve
 - **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
   pitch 0.02, 58 degrees; tall is from (-191.5, -352.5), yaw -0.87, pitch -0.05, 72 degrees, with the clock and the memorial both inside what a long narrow phone shows of it.
 - **Nobody walking past, no moving cars, and no Christmas tree** (it comes down on 7 January, and the picture's up all year).
+- **The link's picture too,** the same day (asked if he'd like it retaken, Ash: "Yes"): from (-191.5, -352.5), yaw -0.82, level, 52 degrees, so the clock and the memorial are clear of the name. `share` went up to 5.
 - What's saved in the Worker's map edits wasn't loaded (`EDITS_API` couldn't be reached from where it was taken), so anything taken out by the clock with the construction worker's Save would still be in it.
 
 ### Tap to read signs, from Sky view (29 December 2026)
