@@ -16,8 +16,12 @@ A whole strip of an old drive is square-cornered, so the rules above keep it. `-
 if there isn't one there, or if it runs into a street (29 December 2026, the strip across the footpath on Venus Street by Abbott Street: --at=-966.5,45.7):
 
     python3 tools/ground/inverloch/scraps.py --at=x,z [--at=x,z ...] [--write]       (then under_streets.py --write, which marks the list)
+
+A list of them can be in a file, under `gone`: --at=@tools/ground/inverloch/stray-strips.json is the 132 others there were around town (same day). With --at it looks anywhere there's a
+picture, not just in AREA.
 """
 import hashlib, json, os, re, sys
+from multiprocessing import Pool
 from pathlib import Path
 
 import cv2
@@ -110,19 +114,22 @@ def redo(name, shapes, tree, spots=None):
     return out[me, me], told
 
 
+def keep(path, img): sd.Image.fromarray(img).save(path, lossless=True, quality=100, method=6)
+
+
 if __name__ == '__main__':
-    spots = [tuple(map(float, a[5:].split(','))) for a in sys.argv if a.startswith('--at=')] or None
-    shapes = hard(spots is None); tree = shapely.STRtree(shapes); new, told = {}, []
+    spots = [tuple(p) for a in sys.argv if a.startswith('--at=') for p in (json.loads(Path(a[6:]).read_text())['gone'] if a[5] == '@' else [map(float, a[5:].split(','))])] or None
+    shapes = hard(spots is None); tree = shapely.STRtree(shapes); new, told, todo = {}, [], []
     for name in sorted(sd.have):
-        r, c = map(int, name.split('_'))
-        if not box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): continue
-        if spots and not any(c * sd.BS - 40 < x < (c + 1) * sd.BS + 40 and r * sd.BS - 40 < z < (r + 1) * sd.BS + 40 for x, z in spots): continue
-        got = redo(name, shapes, tree, spots)
-        if got: new[name] = got[0]; told += got[1]
+        r, c = map(int, name.split('_')); near = lambda x, z: c * sd.BS - 40 < x < (c + 1) * sd.BS + 40 and r * sd.BS - 40 < z < (r + 1) * sd.BS + 40
+        if any(near(x, z) for x, z in spots) if spots else box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): todo.append((name, shapes, tree, spots))
+    with Pool(min(4, os.cpu_count())) as pool:
+        for (name, *_), got in zip(todo, pool.starmap(redo, todo, 4)):
+            if got: new[name] = got[0]; told += got[1]
     print(len(new), 'blocks,', len(told), 'scraps,', round(sum(t[0] for t in told)), 'm2')
     if '--list' in sys.argv: print(json.dumps(sorted(told, reverse=True)))
     if '--write' in sys.argv and new:
         surf = Path(sd.SURF)
-        for name, img in new.items(): sd.Image.fromarray(img).save(surf / f'{name}.webp', lossless=True, quality=100, method=6)
+        with Pool(min(4, os.cpu_count())) as pool: pool.starmap(keep, [(surf / f'{name}.webp', img) for name, img in new.items()], 1)
         idx = json.loads((surf / 'index.json').read_text()); idx['made'] = hashlib.sha256(b''.join((surf / f'{n}.webp').read_bytes() for n in idx['tiles'])).hexdigest()[:12]; (surf / 'index.json').write_text(json.dumps(idx, separators=(',', ':')))
         v = hashlib.sha256((surf / 'index.json').read_bytes()).hexdigest()[:8]; A = Path(sd.ROOT) / 'app.html'; s, n = re.subn(r'inverloch-surface/index\.json\?v=[0-9a-f]+', f'inverloch-surface/index.json?v={v}', A.read_text(encoding='utf8')); A.write_text(s, encoding='utf8'); print('wrote them; index ?v=' + v, n)
