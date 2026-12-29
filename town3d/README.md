@@ -9945,6 +9945,8 @@ Ash, with five pictures from his computer: "dude stuck in footpath here", "anoth
   T-rex shaking the view) still do as they're told.
 - **30% fewer in Inverloch** (`invFewer`): three in ten are left out by where they stand, the same ones for everybody, from the streets, the parks and the beach alike: 273 down to 187. Nobody's walked who isn't there. The ones who walk near you are 7 on a computer (10 before) and 4 on a phone (6). Moorooka and Logan are as they were.
 - **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
+- **The flags too (29 December 2026).** Ash, with a picture of the war memorial: "flags have stopped moving". What the town borrows from the old weather scene (`bsGuests` in `app.html`: The Hub's flags, and the wombats, the joey, the magpie and the couple on
+  Norman Road) still stood still for that setting, and in his picture The Hub's two are at the angle they only have then. Now it moves for everyone. The memorial's own two were part of its stonework and had never moved, so they're made with The Hub's now (`TOWN_MEMORIAL_POLES`, in `bsBuild`) and swing in the same wind.
 - `node --test tools/test-inverloch-town-moves.mjs`
 
 ## Escape Artist: restart, join late, who's been asked, and planes (28 December 2026, night)
