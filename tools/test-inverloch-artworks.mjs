@@ -22,9 +22,11 @@ test("a click from within 4 m finds the artwork in front of you, and not from fu
   assert.ok(away(INVERLOCH[8], you.x, you.z) < 1.3);
 });
 test("the clock's blocks in the list are where the page draws them", () => {
-  const [cx, cz] = JSON.parse(app.match(/const TOWN_CLOCK = (\[[^\]]+\])/)[1]), M = (x, z) => [(145.72774 + x / (111320 * Math.cos(38.63351 * Math.PI / 180)) - 145.73) * 87072, (-38.637 + 38.63351 + z / 110540) * 111008.5];
-  for (let k = 0; k < 4; k++) { const [x, z] = M(cx - 1 - k * .82, cz - 1 - k * .82), e = INVERLOCH[k].sides[0], w = INVERLOCH[k + 4].sides[0];
-    assert.ok(Math.hypot((e.a[0] + e.b[0] + w.a[0] + w.b[0]) / 4 - x, (e.a[1] + e.b[1] + w.a[1] + w.b[1]) / 4 - z) < .02); assert.ok(e.n[0] > .7 && e.n[1] < -.7 && w.n[0] < -.7); }
+  const [cx, cz, turn] = JSON.parse(app.match(/const TOWN_CLOCK = (\[[^\]]+\])/)[1]), M = (x, z) => [(145.72774 + x / (111320 * Math.cos(38.63351 * Math.PI / 180)) - 145.73) * 87072, (-38.637 + 38.63351 + z / 110540) * 111008.5];
+  assert.ok(app.includes("[TOWN_CLOCK[0] + .82 + .69 * k, TOWN_CLOCK[1] - .78 - .725 * k]"));
+  for (let k = 0; k < 4; k++) { const [x, z] = M(cx + .82 + .69 * k, cz - .78 - .725 * k), e = INVERLOCH[k].sides[0], w = INVERLOCH[k + 4].sides[0];
+    assert.ok(Math.hypot((e.a[0] + e.b[0] + w.a[0] + w.b[0]) / 4 - x, (e.a[1] + e.b[1] + w.a[1] + w.b[1]) / 4 - z) < .02); // (w looks the way the clock's western face does, and e the other way)
+    assert.ok(Math.hypot(w.n[0] - Math.sin(turn), w.n[1] - Math.cos(turn)) < .01 && Math.hypot(e.n[0] + w.n[0], e.n[1] + w.n[1]) < .01); }
 });
 // Ash, 29 December 2026, with a picture of the mural's card over The Hub's front doors: "left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15 seconds"
 test("shut one and none opens for 15 seconds, a click on the open one shuts it, and walking off doesn't count", () => {

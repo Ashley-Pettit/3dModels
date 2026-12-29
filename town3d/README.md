@@ -1304,7 +1304,7 @@ silhouette, and tapered hands with counterweights. The two dated or historical r
 support these proportions. The dimensions are visual estimates. The scene uses authored meshes and
 dial artwork.
 
-Reference photos are [Inverloch by Dalysporter, 17 December 2013, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Inverloch_Victoria.jpg)
+(Since 29 December 2026 the clock goes by October 2025 pictures: see "the Rotary clock and its corner".) Reference photos are [Inverloch by Dalysporter, 17 December 2013, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Inverloch_Victoria.jpg)
 and [the Inverloch Rotary clocktower, supplied by Travel Victoria, capture date unknown](https://www.travelvictoria.com.au/images/inverloch/photos/inverloch-004.jpg),
 under [Travel Victoria's CC BY 4.0 photo terms](https://www.travelvictoria.com.au/about/photos/).
 
@@ -10220,6 +10220,20 @@ the street from the gaps in the islands, which were right.
 - **The jagged edges** ("Render distance issue", the same day): the concrete in the gaps was 0.5 to 2 cm over the lanes beside it, and the streets are drawn a little nearer than they are, so from far up bits of road came through. All
   four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.
 - `node --test tools/test-inverloch-bayview-ring.mjs`: every gap has a path to the kerb in line with it on both sides, and clears the road by 3 cm or more.
+
+## Inverloch: the Rotary clock and its corner, checked against October 2025 (29 December 2026)
+
+Ash: "Look for any mistakes or polish around the rotary clock in Inverloch." Everything on the corner was measured again: the bearings to it in five of Google's street-level pictures of October 2025 cross within half a
+metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced, and none of the pictures is in here.
+
+- **The clock** (`TOWN_CLOCK`, `TOWN_CLOCK_SIZE`) was 4 m too far east (it went by Google Maps' pin), turned 13 degrees off the street (a sign the wrong way round), and a fifth too big. It's 1.7 m across the cogs, 4.7 m to the
+  middle of the dials and 6.4 m to the masthead. It had one gold cog and one navy one, of 26 teeth: it's two clocks back to back, each gold in front and navy behind, of 24. The numerals ran into each other; they're narrower.
+- **The four picture blocks** (`TOWN_BLOCKS`) ran north-west in one line. They step off to the north-east, each square to the street. `artworks.mjs` has the same spots, and its test checks they match.
+- **The corner:** the gardens along the kerb and the car park, the way out to the crossing, the grey panel, and the round corner into Reilly Street, which was a square notch of road. The 40 sign stood in the road; it's in the garden
+  and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
+- **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
+- **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
+- The link and loading pictures of the clock (`share_shot.cjs`, `town3d/loading`) were taken before this.
 
 ### Tap to read signs, from Sky view (29 December 2026)
 
