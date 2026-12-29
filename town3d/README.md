@@ -10810,6 +10810,8 @@ Ash: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they 
 
 ### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
 
+**The one at Eagles Nest came out on 30 December 2026.** Rod: "Drones are banned at Eagles Nest. Rather not have it there. Sends the wrong message & will get some offside". Don't put one back there. What's below about it is history; the list, and `droneNear`, still take more than one.
+
 Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
 
 - **Pensioners Point:** the remote's on the first table (`TABLES[0]`, by the bins), the drone on the grass past its end, both facing the inlet. How high the table's top is comes off the ground under it, as the table's own does (`remoteY`).
@@ -11166,3 +11168,18 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
 - `node --test tools/test-inverloch-high-on-phones.mjs`
+
+## Inverloch: more names in Sky view, and two small things of Rod's (30 December 2026)
+
+Rod, on WhatsApp that morning, and Ash: "Do all these".
+
+- **The names you can click.** "Clicking on black Destinations signs & then zooming in working really well! Could you add 'Yacht Club' & 'Angling Club', 'RSL', 'Inlet Hotel', 'Corner Store' & 'Industrial area'. Maybe reword 'ABeckett St' to 'Town Centre' ?", then Transfer station, Police Station and Flat rocks. They're the model's own floating names, so
+  `tools/town/inverloch_place_names.py` patches the nine into `inverloch-model-v78-13cee243.js` (`?v=74`) and renames the main street's. **A rebuild from source loses them: run it again after one.**
+- **Where each is** comes from Go to's own lists. The Industrial Area's is the middle of the estate's streets, and Flat Rocks is where Wikipedia has the Dinosaur Dreaming site, 740 m along the shore from The Caves (it's flat rock between the tides in the model as well). It's in Go to now too.
+- **Names that would overlap:** the one with the lower `priority` shows, and the other comes up as you go in. The new ones are never ahead of an older name right beside them, but for the Yacht Club over the Bowls Club.
+- **Go to** has most of them already, under names of its own, so those aren't listed twice (`is` and `SAME` in `inverloch-gps.mjs`). `INV_PLACE_STAND` stands you where it already did.
+- **A'Beckett Street** itself is still named along the road, by the street names.
+- **"Click to chat"** (or Tap) over Linda and the visitor guide, where it said talk. Rod sent a picture with "should that be 'Click to chat?'", which wasn't seen: this is the only label that fits.
+- **The drone at Eagles Nest is gone** (its own section, above).
+- **On a phone:** no listener, timer, fetch or page change. Nine more names, moved as the other 22 are. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-sky-names.mjs tools/test-inverloch-drone.mjs`
