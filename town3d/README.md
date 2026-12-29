@@ -10362,6 +10362,10 @@ Ash: "needs a confirmation once photo is taken, saved to X with an easy way for 
   says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
 - `node --test tools/test-inverloch-drone.mjs`.
 
+### A shutter sound (all three towns, 29 December 2026)
+
+Ash: "play a camera sound if picture is taken". `snd.shutter`: four short ticks of noise and a soft knock, open and then shut a tenth of a second on, made as it plays, so there's no recording to fetch or decode. It's played as the picture's really been read, not as you press, on a phone's drone too, and it's off when the game's sound is.
+
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
 Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
