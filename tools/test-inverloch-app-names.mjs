@@ -43,3 +43,9 @@ test("its Settings have the privacy page, a way to reach us, and nothing about s
   for (const page of ["privacy", "support"]) { assert.ok((app1.priv.innerHTML + app1.help.innerHTML).includes(`https://prime3d.au/inverloch-3d/${page}/`), page); assert.ok(readFileSync(new URL(`../app-ios/pages/${page}/index.html`, import.meta.url), "utf8").includes("Inverloch Prime")); }
   assert.ok(!/sends its player name/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends its player name/); assert.equal(web.help, null);
 });
+
+test("the noticeboard stands there in the app with nobody's notes: none fetched, no button, nothing to open", () => {
+  const board = cut("  function townBoard(T, m) {", "\n  function townSiteKit("), stop = board.indexOf("if (window.EXPLORE_APP) { draw();"), up = board.slice(0, stop), after = board.slice(stop);
+  assert.ok(stop > 0); assert.match(after.split("\n")[0], /return P; \}$/, "the app stops there"); assert.ok(!/fetch\(/.test(up), "nothing is fetched before it");
+  for (const web of ['class="bd-add"', "bs-boardb", "fetch(B.file", 'JSON.stringify({ k: "r"']) assert.ok(after.includes(web) && !up.includes(web), `the website still has ${web}`);
+});
