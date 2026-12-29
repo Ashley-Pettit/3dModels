@@ -2340,7 +2340,10 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-newi { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 650 0.8rem/1.25 var(--ui); cursor: pointer; }
 .bs-me-newi small { display: block; margin-top: 2px; font-weight: 500; opacity: 0.72; }
 .bs-me-patches summary { box-sizing: border-box; min-height: 44px; padding: 11px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font: 700 0.84rem/1.4 var(--ui); cursor: pointer; overflow-wrap: anywhere; }
-.bs-me .bs-me-patch-list { gap: 0; padding: 0; list-style: none; margin-top: 6px; }
+.bs-me .bs-me-patch-list { gap: 0; padding: 0; list-style: none; margin-top: 2px; }
+.bs-me-patch-day { margin: 14px 8px 0; font: 800 0.78rem/1.4 var(--ui); color: #ffc93c; }
+.bs-me-patches .bs-me-patch-more { margin-top: 10px; width: 100%; }
+.bs-me-patch-old { display: block; padding: 14px 8px 8px; font: 600 0.8rem/1.4 var(--ui); color: #b8d3ff; text-underline-offset: 2px; }
 .bs-me-patch-list li + li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .bs-me-patch-list summary { padding-inline: 8px; border-radius: 6px; background: none; font-weight: 600; }
 .bs-me-patch-detail { display: grid; gap: 8px; padding: 2px 10px 12px; overflow-wrap: anywhere; }
@@ -27360,6 +27363,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -35.2, -499.2, 1.25, -0.05],
     ["Escape Artist: you pick how long", "On the card you start it from: 3, 5, 10 or 15 minutes. Everyone who's said yes sees it, and it's kept for next time. Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: the zone closes in", "For the last two minutes (less in a short game) an orange wall closes in on the middle of town. The escape artist has to stay inside it: outside it's a point off every 2 seconds, and an arrow points the way back. You can go straight through it. If you're the police and a long way off, Autodrive turns up as it starts", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: awards", "Four of them, as the winners fly in and on the results: longest run, most dodges, cheekiest gloater and quickest catch", -221.2, -649.4, -0.13, -0.05],
@@ -28150,6 +28154,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", 5754.2, -13194.7, 0.292, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
@@ -28275,6 +28280,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -168.7, -278.9, 0.265, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -168.7, -278.9, 0.265, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -168.7, -278.9, 0.265, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop", -51.1, -59.2, -0.188, -0.05],
@@ -65742,10 +65748,20 @@ float anNoise(vec2 p) {
           section.append(el("p", "bs-me-patch-empty", "Patch notes are unavailable for this build."));
           return;
         }
-        const list = el("ol", "bs-me-patch-list");
-        list.setAttribute("role", "list");
-        const dates = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium" });
-        for (const commit of commits) {
+        commits.sort((a, b) => new Date(b.date) - new Date(a.date) || 0);
+        // By day, the newest first, 20 at a time. (There were 6, with no sign of when: Ash, 29 December 2026, "Can't see in change log")
+        const dates = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeStyle: "short" }), days = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long" });
+        const day = date => { const at = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), ago = Math.round((at(new Date()) - at(date)) / 864e5); return !Number.isFinite(ago) ? "" : ago === 0 ? "Today" : ago === 1 ? "Yesterday" : days.format(date); };
+        let list = null, heading = null, shown = 0;
+        const add = commit => {
+          const on = day(new Date(commit.date));
+          if (!list || on !== heading) {
+            heading = on;
+            if (on) more.before(el("h4", "bs-me-patch-day", on));
+            list = el("ol", "bs-me-patch-list");
+            list.setAttribute("role", "list");
+            more.before(list);
+          }
           const entry = el("li"), details = el("details"), content = el("div", "bs-me-patch-detail");
           details.append(el("summary", "", commit.subject), content);
           if (commit.body) content.append(el("p", "bs-me-patch-message", commit.body));
@@ -65765,8 +65781,24 @@ float anNoise(vec2 p) {
           content.append(meta);
           entry.append(details);
           list.append(entry);
-        }
-        section.append(list);
+          return entry;
+        };
+        const more = el("button", "bs-me-go bs-me-patch-more", ""), next = () => {
+          const first = commits.slice(shown, shown += 20).map(add)[0], left = commits.length - shown;
+          if (left > 0) more.textContent = `Show ${Math.min(20, left)} more`;
+          else {
+            const old = el("a", "bs-me-patch-old", "Older changes are on GitHub");
+            old.href = "https://github.com/Ashley-Pettit/3dModels/commits/main";
+            old.target = "_blank";
+            old.rel = "noopener";
+            more.replaceWith(old);
+          }
+          return first;
+        };
+        more.type = "button";
+        more.onclick = () => next()?.querySelector("summary").focus({ preventScroll: true });
+        section.append(more);
+        next();
       };
       // Let the browser handle disclosure keys without passing them into the game.
       section.onkeydown = e => {
