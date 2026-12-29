@@ -8096,6 +8096,21 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
 - **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
+### A rear-view mirror, on a computer (29 December 2026)
+
+Ash: "on escape artist, on desktop, render a rear view mirror view, Basically a circle that always shows whats happening behind me. Not too big", then "make sure the memory is free'd and that it is only loaded if escape artist is started". `escape-rear.mjs`: a
+circle a fifth of the screen high (200 px at most) beside the scores, from the countdown to the end, looking back from over your tail, or over your shoulder on foot. Left and right are swapped, as in a real one. Look back (above) is still there.
+
+- **Fetched as a game starts** (`rearShow` in `escape-artist.mjs`), never with the town, and never on a phone. As the game ends `dispose()` lets go of all it made: a picture 256 dots across (about 0.3 MB), a program, the ring on the page and its two hooks.
+- **It's the town drawn a second time.** The town's own renderer draws it into a corner of the screen just before the main view goes over the top (`scene.onBeforeRender`), it's copied off, and the circle's put on last (`scene.onAfterRender`). Drawn into a picture
+  of its own, every material would need its shader made again, a stall in the middle of a game.
+- **Kept light:** 30 a second at most, 16 once the game's under about 48 frames a second and 5 under 20 (`REAR.gap`, `REAR.slow`); 260 m on the ground, further from the air (`sees`); and it doesn't draw the shadows again, it uses the main view's.
+- **What it costs,** measured in Chrome drawing on the processor, not on a graphics card, so go by the shares and not the times. One picture is about a third of the main view's triangles at High (1.0 of 3.7 million) and 174 of its 760 to 818 draws, and took 11 to 14% as long. It's in every second
+  frame at 60 a second, so about 6 to 7% more to draw overall. At Low it's more of a share, as there's less in the main view: 19 to 20% a picture, on the ground and at 80 m up. A shorter view saves little: 150 m has 831,000 triangles where 260 m has 932,000. **Not timed on a real PC yet: if a game
+  drops frames there and the rest of the town doesn't, raise `REAR.gap` first.**
+- **Checked for leaks** over three games in a row: each one's picture and program were gone within a second and a half of leaving, with the page's memory the same (54 MB) after each.
+- If anything about it fails, it goes, and the game carries on. Test: `tools/test-inverloch-escape-rear.mjs`.
+
 ### Its bots (27 December 2026)
 
 Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a bot, on the game's card, puts one in (up to three), so there's a game with nobody else about. `escape-bot.mjs` is how it gets about, and the rest is in `escape-artist.mjs`.
@@ -10969,6 +10984,24 @@ differently). None of the photos is in the repo.
 
 **Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
 notices in the porch, number plates, and the tents and trailers people had there that day.
+
+## Inverloch: Eagles Nest, from Rod's photos (29 December 2026)
+
+Rod, 28 December 2026: 82 photos of Eagles Nest, the car park, the lookouts and the stairs. The town had a plain car park there, a made-up park with a plaza behind the lookout, and a path up to 10 m out of place. It's `inverloch-eagles.mjs`
+now (`eagles` in Rod's list, last, and a piece of its own like the church: in `APART`). None of the photos is in the repo.
+
+- **Lined up:** each photo knows where it was taken to about 2 m. The shelter, its concrete, the seats and the two tall signs were worked out from six of the photos together; the asphalt, the painted bays, the grass, the paths and the rails
+  are off the state's aerial.
+- **The shelter:** three steel arches on two folded legs, 7 m apart, the front one 3.7 m up and leaning out, with 37 timber battens over them (26 on a phone), on a round of concrete with two curved seats.
+- **The car park:** one way round the scrub in the middle, 29 bays in four rows, the lane in with cars parked along it, the grass with the timber-edged pit in it, the timber rails and posts, the arrows, and the shared zone and Eagles Nest signs.
+  `inverloch-lots.mjs` doesn't have one there any more.
+- **The big lookout** (`inverloch-lookout.mjs`) is where it really is, 6 to 10 m south and west of where it was, and its walkway is straight. The wood's a darker brown, as in the photos. The drone, the drone table and the trail bike moved with it.
+- **The small lookout** over the west beach, with its rail, and **the top of the stairs** where the aerial has it, with the two grey rails and the blue board. The brown EAGLES NEST board that was there was made up, so it's gone.
+- **The bush** is crowns and flat cut-outs, thick from the path and light to draw: about 32,000 triangles for all of it, 22,000 on a phone.
+- **What stops you:** the shelter's legs, the seats, the thick bush, and the small lookout's rail, which has the drop behind it. The timber rails and posts don't.
+
+**Guesses.** How high the bush is and which bushes stand where, the small lookout's shape and spot (2 m or so), which bays have a car in them, and the lettering too small to read. **Left out:** the Bunurong artists' work and the stories on the
+signs, the pictures etched in the concrete, number plates, and the people there that day.
 
 ## The helicopter's blades, off and on (29 December 2026)
 

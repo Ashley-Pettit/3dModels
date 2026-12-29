@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=24";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=25";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=14";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
@@ -266,7 +266,8 @@ export const surfPark = { name: "Surf beach car park", target: [-2432, 1016], wa
 export function installLots(THREE, m, { grid } = {}) {
   const near = new Map(); LOTS.forEach((l, i) => { const x = l.ring.reduce((s, p) => s + p[0], 0) / l.ring.length, z = l.ring.reduce((s, p) => s + p[1], 0) / l.ring.length, k = Math.floor((x + 100) / 400) + "," + Math.floor((z + 100) / 400); (near.get(k) || near.set(k, []).get(k)).push(i); });
   let triangles = 0; const cars = [];
-  for (const group of near.values()) { const K = kit(THREE, m, grid, 22122026 + group[0]); for (const i of group) K.lay(LOTS[i]); triangles += K.finish(); cars.push(...K.cars); }
+  // (Eagles Nest's was number 18 until it got a file of its own: the ones after it keep the number, and so the cars, they had)
+  for (const group of near.values()) { const K = kit(THREE, m, grid, 22122026 + group[0] + (group[0] >= 18 ? 1 : 0)); for (const i of group) K.lay(LOTS[i]); triangles += K.finish(); cars.push(...K.cars); }
   return { lots: LOTS.length, groups: near.size, triangles, cars };  // (the caller adds the cars, all at once: each lot of cars added is more to draw)
 }
 
