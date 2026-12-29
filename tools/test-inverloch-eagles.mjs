@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as E from "../town3d/inverloch-eagles.mjs?v=1";
+import * as E from "../town3d/inverloch-eagles.mjs?v=2";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { WALK } from "../town3d/inverloch-lookout.mjs?v=3";
 import { fights } from "./flicker/planes.mjs";
@@ -11,7 +11,7 @@ const { at, arch, ASPHALT, LINK, ISLAND, GRASS, BAYS, POSTS, RAILS, SLAB, LAWNS,
 const LEND = { lend: Object.keys(list.PLACES).filter(n => n !== "eagles") }, BOTH = [false, true].map(small => ({ small, ...place(["eagles"], { small, ...LEND }) })), closed = r => [...r, r[0]];
 
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => { for (const { parts } of [...BOTH, place(["eagles"], { land: LANDS.Medium, ...LEND })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} at ${f.at}: ${f.of}`), []); }
-  const [a, b] = BOTH.map(q => q.made.triangles); assert.ok(a < 34000, `${a} triangles`); assert.ok(b < a * .75, `${b} on a phone`); });
+  const [a, b] = BOTH.map(q => q.made.triangles); assert.ok(a < 38000, `${a} triangles`); assert.ok(b < a * .75, `${b} on a phone`); });
 test("29 bays, each on the asphalt and off the scrub and the grass, and no two cars in one spot", () => { assert.equal(BAYS.reduce((n, B) => n + B.n, 0), 29); for (const B of BAYS) for (let k = 0; k < B.n; k++) { const t = (k + .5) / B.n, p = [0, 1].map(i => B.a[i] + (B.b[i] - B.a[i]) * t + B.to[i] * .5); assert.ok(inside(ASPHALT, ...p) && !inside(ISLAND, ...p) && !inside(GRASS, ...p), say(p)); }
   E.cars.forEach((c, i) => { const p = [c.x, c.z]; assert.ok(inside(ASPHALT, ...p) || toLine(closed(ASPHALT), ...p) < 1.2, `a car off the asphalt at ${say(p)}`); assert.ok(!inside(ISLAND, ...p) && !inside(GRASS, ...p), say(p)); E.cars.forEach((d, j) => { if (j > i) assert.ok(Math.hypot(c.x - d.x, c.z - d.z) > 2.05, `${say(p)} and ${say([d.x, d.z])}`); }); assert.ok(list.cars.includes(c)); }); });
 test("you can drive in, right round the loop the way the arrows go, and out", () => { const loop = [[-5334, 3547.5], [-5330, 3553], [-5324.2, 3559], [-5317.6, 3564.5], [-5312.5, 3569.4], [-5307.5, 3575.4], [-5302, 3577.8], [-5296.4, 3576], [-5287, 3569.4], [-5277.5, 3562.6], [-5271.4, 3556.6], [-5269.8, 3547], [-5273.4, 3539.8], [-5281, 3535.2], [-5289, 3537], [-5293.5, 3539.2], [-5302, 3547.2], [-5310, 3556.8], [-5315.4, 3559], [-5321.6, 3560.4], [-5330, 3553]]; for (const { room, small } of BOTH) for (const p of along(loop, .25)) { assert.ok(inside(ASPHALT, ...p) && !inside(ISLAND, ...p) && !inside(GRASS, ...p), `${say(p)} isn't on the asphalt`); assert.ok(room(...p) > 1.1, `${room(...p).toFixed(2)} m at ${say(p)}${small ? " on a phone" : ""}`); assert.ok(!E.cars.some(c => Math.hypot(c.x - p[0], c.z - p[1]) < 2), `a car in the way at ${say(p)}`); } });

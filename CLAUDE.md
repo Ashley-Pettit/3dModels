@@ -545,6 +545,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   nothing **on purpose**, till you press Engine start or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
 - **29 December 2026: a tap on a place's name in Sky view flies you there** (all three towns: `flyToName` and `skyPlaceView` in `app.html`). It's in the tap Sky view already had for businesses, when the finger lifts, never with a thumb on a stick. The sticks' code isn't touched, and no
   listener, timer, fetch or page change is new. In play it's one glide of 1 to 3 seconds, as going up to Sky view is, and a push on a stick, Up or Down ends it. **Not confirmed on his iPhone yet: if a stick drops only in Sky view just after a tap on a name, take the `flyToName(e)` call out of `gest.pointerup` first.**
+- **30 December 2026: the stairs at Eagles Nest hold you up, by itself** (Inverloch only: `town3d/inverloch-beach-stairs.mjs`). The sticks' code isn't touched, and there's no listener, timer, fetch, picture or page change. How high you stand on them is worked out as it is on the jetty, and their rails
+  stop you as its do. It's about 6,000 more triangles, sent behind the loading screen. **Not confirmed on his iPhone yet: if a stick drops only on those stairs, take the `T.deckAt` line out of `build` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
