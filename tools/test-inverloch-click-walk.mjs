@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), between = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
-const { goPace, goDash, GO_FAR, GO_NEAR, GO_EASE, goFace, goYaw, goEase, goSwing } = new Function(`const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)); ${between("  const GO_TURN = 1.2", "  // on foot where a town makes its walls solid")} return { goPace, goDash, GO_FAR, GO_NEAR, GO_EASE, goFace, goYaw, goEase, goSwing };`)();
+const { goPace, goDash, GO_FAR, GO_NEAR, GO_EASE, goFace, goYaw, goEase, goSwing, goOver, GO_OVER, GO_OVER_MOST } = new Function(`const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)); ${between("  const GO_TURN = 1.2", "  // on foot where a town makes its walls solid")} return { goPace, goDash, GO_FAR, GO_NEAR, GO_EASE, goFace, goYaw, goEase, goSwing, goOver, GO_OVER, GO_OVER_MOST };`)();
 const D = 180 / Math.PI, FOV = 60, sides = Array.from({ length: 101 }, (_, i) => i / 100), SCREENS = { "a phone upright": 390 / 844, "a phone on its side": 844 / 390, "4:3": 4 / 3, "16:9": 16 / 9, "21:9": 21 / 9, "32:9": 32 / 9 };
 // how far round a spot is, this far out to the side (0 the middle, 1 the edge) of a screen this wide for its height
 const round = (side, wide) => Math.atan(side * Math.tan(FOV / 2 / D) * wide);
@@ -21,15 +21,23 @@ test("quite fast, but soft: a bit over half a second at most across any screen, 
   // (right behind you, looking down at your feet: longer, so it's no whip)
   assert.equal(goFace(Math.PI).secs, 0.5 * Math.sqrt(Math.PI)); assert.ok(goFace(-0.001).secs === 0.22 && goFace(0).secs === 0.22);
 });
-test("a finger's tap and a mouse's click turn you just the same", () => {
-  assert.ok(app.includes("Object.assign(G, goFace(t));")); assert.ok(app.includes("F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t))) }; return; }"), "with nowhere to walk to, you still turn to face it"); for (const gone of ["goGain", "GO_PAST", "GO_MID"]) assert.ok(!app.includes(gone), gone);
+// (Ash, that evening: "Add back a slight over pivot only to mobile on portrait mode")
+test("a finger on a phone held upright goes a little past the spot, and nothing else does", () => {
+  const on = (w, h, mouse) => { globalThis.innerWidth = w; globalThis.innerHeight = h; return goOver(mouse); }; assert.equal(on(390, 664, false), GO_OVER); assert.equal(on(844, 340, false), 0, "a phone on its side"); assert.equal(on(390, 664, true), 0, "a mouse"); assert.equal(on(1920, 1080, true), 0);
+  for (const wide of [390 / 844, 390 / 664]) for (const s of sides.filter(s => s > 0)) for (const k of [1, -1]) { const t = k * round(s, wide), Q = { y0: 0, ...goFace(t, GO_OVER) }, past = (Math.abs(Q.turn) - Math.abs(t)) * D; assert.equal(Q.spot, t); assert.equal(Math.sign(Q.turn), k); assert.ok(past > 0 && past <= 9 + 1e-9 && past <= Math.abs(t) * D * GO_OVER + 1e-9, `${s}: ${past}`); assert.ok(Q.secs < 0.36, `${s}: ${Q.secs} s`);
+    // (once you're off you stay off: as it goes on past, you're never further from facing the spot than you set off at)
+    let going = false; for (let p = 0; p <= 1.0001; p += 0.01) { const off = Math.abs(t - goYaw(Q, Math.min(1, p))); if (off <= GO_NEAR) going = true; else assert.ok(!going, `${s}, ${p}`); } assert.ok(going); }
+  const edge = goFace(round(1, 390 / 844), GO_OVER), past = (edge.turn - edge.spot) * D; assert.ok(past > 6 && past < 9, `${past} degrees at the edge`); assert.ok(GO_OVER_MOST < GO_NEAR); assert.equal(goFace(Math.PI, GO_OVER).turn, Math.PI + GO_OVER_MOST);
+});
+test("a finger's tap and a mouse's click turn you by the same sums", () => {
+  assert.ok(app.includes("Object.assign(G, goFace(t, goOver(G.mouse)));")); assert.ok(app.includes("F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t)), goOver(mouse)) }; return; }"), "with nowhere to walk to, you still turn to face it"); for (const gone of ["goGain", "GO_PAST", "GO_MID"]) assert.ok(!app.includes(gone), gone);
   assert.ok(app.includes("via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse };"), "a walk round a house's corners turns the view its own way");
 });
 test("standing still, you face it first and then you're off, building up to speed. On the move you don't stop, and only slow for a sharp turn", () => {
   assert.ok(app.includes("G.wait = Math.hypot(...(F.wv || [0, 0])) < 2;")); assert.ok(app.includes("if (G.wait && off > GO_NEAR) go = null; else { go[2] *= G.wait ? Math.min(1, (G.on = (G.on || 0) + lk) / GO_EASE) : goPace(off);")); assert.ok(Math.abs(GO_NEAR * D - 10) < 1e-9 && GO_EASE === 0.25);
   for (const a of [0, 10, 25, 40]) assert.equal(goPace(a / D), 1, `${a} degrees`); let last = 1; for (let a = 40; a <= 180; a += 5) { const v = goPace(a / D); assert.ok(v <= last && v >= 0.2, `${a}: ${v}`); last = v; } assert.ok(goPace(90 / D) < 0.5, "a right angle");
   // (a thumb, or a drag, has the view from then on, and you're off at once)
-  assert.ok(app.includes("if (F.drag || looking) G.keep = true;")); assert.ok(app.includes("const off = G.keep ? 0 : Math.abs(G.y0 + G.turn - F.yaw);")); assert.ok(app.includes("if (!F.walk || kb || moving || looking || F.drag) F.faceTo = null;"));
+  assert.ok(app.includes("if (F.drag || looking) G.keep = true;")); assert.ok(app.includes("const off = G.keep ? 0 : Math.abs(G.y0 + G.spot - F.yaw);")); assert.ok(app.includes("if (!F.walk || kb || moving || looking || F.drag) F.faceTo = null;"));
 });
 // (Ash, the same day: "Regarding auto walking. If I click far into the distance, plz auto sprint")
 // (and "sprint is a little bit too fast": it was half as fast again)
