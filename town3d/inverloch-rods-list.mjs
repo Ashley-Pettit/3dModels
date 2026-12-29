@@ -111,7 +111,9 @@ export const APART = { mitreVerge: ["ripple.clump", "ripple.bushy", "gladeBush.t
 export function installRodsList(THREE, T, m, o = {}) {
   const names = Object.keys(PLACES), art = Object.fromEntries(names.flatMap(name => Object.entries(PLACES[name].art || {}).map(([n, a]) => [name + "." + n, a])));
   const set = (mine, pictures) => { const kit = placesKit(THREE, T, m, { ...o, art: Object.fromEntries(Object.entries(art).filter(([n]) => pictures.some(v => n === v || n.startsWith(v + ".")))) });
-    for (const name of mine) try { PLACES[name].build(kit.place(311 + names.indexOf(name) * 97, name), T, m, o); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); }  // (one that fails leaves the others standing)
+    // (a fence the kit draws doesn't stop anybody, on foot or driving: T.invStatic.asFence)
+    const place = name => { const K = kit.place(311 + names.indexOf(name) * 97, name), { fence } = K, G = o.grid ?? T.invStatic; if (G?.asFence) K.fence = (...q) => G.asFence(() => fence(...q)); return K; };
+    for (const name of mine) try { PLACES[name].build(place(name), T, m, o); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); }  // (one that fails leaves the others standing)
     return kit.finish(); };
   const far = names.filter(n => OUT[n]), near = names.filter(n => !OUT[n] && !APART[n]); return { ...set(near, near), out: set(far, [...far, ...far.flatMap(n => OUT[n])]), apart: Object.entries(APART).map(([n, more]) => set([n], [n, ...more])) };
 }
