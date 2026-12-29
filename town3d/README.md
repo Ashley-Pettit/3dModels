@@ -8504,6 +8504,14 @@ An iPad, an Android phone and a computer get what they always did. A level fixed
 - The town's the same: every triangle was compared with the version before, at phone size on Medium and on a computer on High.
 - Tests: `tools/test-inverloch-which-iphone.mjs` (every iPhone's size, what a sign comes to, what Settings says) and `tools/test-inverloch-lighter-load.mjs`.
 
+## Inverloch: a memory check, and what came of it (29 December 2026)
+
+Ash: "do a mem check of invernloch, look at things like draw distance, and where ideal savings are", then of the list that came back, "do this". Weighed in Chrome at iPhone 15 size on Medium: about 670 MB (shapes 212, signs and murals 103, ground pictures 69,
+shadows and the rest 12, code and data 275), and about 947 on a computer at High. Low saves only 28 MB of it. Ten stops round town and back again: it doesn't grow.
+
+- **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
+  the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
+
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
 Ash, of the list of what to do next (kerbs round the outside of the roundabouts was on it): "Keep going". The model lays each street's kerb and rounds the corners between two of them. Anywhere else it stopped, so the outside of all 13
@@ -10340,3 +10348,25 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 - **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
 - Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
 - `node --test tools/test-inverloch-full-screen.mjs`.
+
+### A'Beckett Street's homes (29 December 2026)
+
+Ash: "Update all low res buildings in ABeckett St ... Avoid touching already properly rendered things". The south side, from the corner of Alma Street up to Saltwater House, was six plain boxes in made-up colours. `inverloch-abeckett-homes.mjs` has
+the six real homes, the units up the drives behind them, and two homes round in Alma Street that one box stood in for. What was finished already (Saltwater House, the fire station, the motels, the Warrawee Club, the shops) isn't touched.
+
+- **Where they stand** is off the state's aerial photo. **What they look like** is off Google Street View of October 2025, measured from a spot across from each and drawn by hand: no picture is in the repo.
+- **Guesses, ours:** their backs, the sides nobody sees from the street, everything about the units but their roofs, and what the trees hide.
+- Each has a floor of its own, as the street climbs half as steep again here as it does really, and the walls run on down to the ground.
+- **Cost:** about 31,000 triangles on a computer and 20,000 on a phone, in the draws that were there already.
+- Press on one of the six to claim it, as any home. Its fences let you through, as they all do.
+- `node --test tools/test-inverloch-abeckett-homes.mjs`. **Not tried on an iPhone.**
+
+### Reilly Street's units, across from the scout hall (29 December 2026)
+
+Ash, in the same message: "Also Reilley St opposite scout hall". Between the townhouses and the brown-tiled units, both finished already and not touched, were five plain boxes. `inverloch-reilly-units.mjs` has the six real units: two at the front, and four
+up a shared drive, in pairs joined by double garages that open on to a court. Tan brick, pale iron roofs with a little gable in the top of each, solar panels on the two that have them, the letterbox walls either side of the way in, the flax hedge and the
+red cordyline.
+
+- **Where they stand, and their roofs:** the state's aerial photo. **The front two:** Google Street View of October 2025, measured and drawn by hand. **Guesses, ours:** the walls and windows of the four at the back, and the gardens behind.
+- **Cost:** about 13,600 triangles on a computer and 8,900 on a phone.
+- `node --test tools/test-inverloch-reilly-units.mjs`. **Not tried on an iPhone.**
