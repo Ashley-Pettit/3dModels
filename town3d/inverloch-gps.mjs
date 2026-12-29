@@ -21,7 +21,7 @@ export const PLACES = [
   p(WAR, "The Rotary clock", "A'Beckett and Reilly Streets", -185, -354, "clock tower", { is: ["the clock"], look: [-189.3, -355, -1.211] }),
   p(WAR, "The Amazon shipwreck", "On the surf beach, where she was driven ashore in December 1863", -2894.5, 1281.2, "wreck of the amazon sunken ship boat barque 1863 history", { look: [-2894.5, 1281.2, 2.51] }),
   p(WAR, "The dinosaur dig", "Park at The Caves and take the stairs to the beach", -4331, 2660, "flat rocks dinosaur dreaming fossils bones footprint"),
-  p(WAR, "Meeting Place of Wise Men", "A seat by the boat ramp", 301, -150, "bench seat", { look: [303.6, -146, .744] }),
+  p(WAR, "Meeting Place of Wise Men", "A seat by the boat ramp", 300.6, -153, "bench seat", { look: [303.3, -149.4, .65] }),
   p(WAR, "Inverloch Cemetery", "Off Wonthaggi Road", -978, -1137, "graves graveyard"),
 
   p(SPORT, "The netball courts", "The Recreation Reserve", -181, -480, "netball pavilion court ikfnc", { is: ["recreation reserve · netball courts"], look: [-177.8, -499.9, 1.987] }),
@@ -78,7 +78,7 @@ export const PLACES = [
   p(HELP, "Toilets at the Angling Club", "The Esplanade", 964, -284, "toilet loo public toilets", { quiet: true }),
   p(HELP, "The container deposit machine", "Outside the scout hall, Reilly Street", -147, -584, "return cans bottles 10c refund recycling recycle cds"),
   p(HELP, "Toilets at the surf beach", "Surf Parade", -2441, 1035, "toilet loo public toilets", { quiet: true }),
-  p(HELP, "Toilets on Surf Parade", "Near Norman Road", -1332, 507, "toilet loo public toilets", { quiet: true }),
+  p(HELP, "Toilets on Surf Parade", "Near Norman Road", -1333, 507.9, "toilet loo public toilets bar beach", { quiet: true, look: [-1331.2, 500.2, 2.85] }),
 
   p(ROUND, "Inverloch Airfield", "The grass airstrip north of town, by the hangar", 662, -2622, "airport runway plane airstrip"),
   p(ROUND, "Bunurong Field", "The grass airfield west of town, off the Bass Highway", -5295, -2046, "airport airfield runway plane helicopter airstrip"),

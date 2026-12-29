@@ -80,7 +80,8 @@ const CSS = `
 .bs-art .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
 .bs-art .x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .bs-art button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
-@media (max-height: 520px) { .bs-art { top: calc(54px + env(safe-area-inset-top)); width: min(320px, calc(100% - 330px)); min-width: 260px; } }`;
+@media (max-height: 520px) { .bs-art { --l: calc(max(18px, env(safe-area-inset-left)) + 140px); --r: max(16px, env(safe-area-inset-right)); top: calc(54px + env(safe-area-inset-top)); max-height: calc(100% - 64px - env(safe-area-inset-top)); overflow: hidden auto; transform: none; left: auto; right: var(--r); width: clamp(236px, calc(100% - var(--x, 50%) - 54px - var(--r)), 320px); }
+  .bs-art.left { right: auto; left: var(--l); width: clamp(236px, calc(var(--x) - 54px - var(--l)), 320px); } }`;  // (a phone on its side: beside what you tapped, at --x across the screen, not over it, and clear of the Move stick)
 
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly). It listens for nothing itself: Explore's own click and tap ask tapAt
 export function install(T, m, place, { root, canvas, fly }) {
@@ -91,18 +92,20 @@ export function install(T, m, place, { root, canvas, fly }) {
   // (Shut one and none used to open for 15 s, so the clicks that walk you past didn't bring it back. It stopped you opening the next picture as well. Ash, 29 December 2026, of the clock's: "it only works some of the time, i think
   // its cooldown related. remove if it is". What a click counts as being on is no bigger than what's painted now (UNDER, OVER), so one on the ground in front walks you)
   A.close = () => { if (card.hidden) return false; card.hidden = true; A.art = A.sky = null; return true; };
-  A.open = art => { A.art = art; A.sky = null; T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
+  // across: how far over the screen you tapped, 0 to 1. On a phone on its side the card goes to whichever side has the room, so what you tapped shows beside it
+  A.open = (art, across = .5) => { A.art = art; A.sky = null; card.style.setProperty("--x", `${(across * 100).toFixed(1)}%`); card.classList.toggle("left", across > .55); T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
     who.append(el("span", "tag", "Artwork"), el("h2", "", art.title), el("p", "by", `By ${art.by}`)); hd.append(who, x); card.setAttribute("aria-label", `${art.title}, by ${art.by}`);
     card.replaceChildren(hd, el("p", "in", art.about), el("p", "ck", "What you see here is our own simple version, not a copy. Go and see the real one.")); card.hidden = false; };
   // a click or a short tap at a spot on the screen: true if it was on an artwork you're within NEAR of
   A.tapAt = (sx, sy) => { const F = fly(); if (A.dead || !F || !foot() || held() || !m.getCamera || !list.some(art => far(art) <= NEAR)) { A.close(); return false; }
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = hit(list, floor, F.pos, c, d.map(v => v / l));
-    if (!art || art === A.art) { A.close(); return false; } A.open(art); return true; };  // (a click on the one that's open shuts it, and walks you there)
+    if (!art || art === A.art) { A.close(); return false; } A.open(art, (sx - r.left) / r.width); return true; };  // (a click on the one that's open shuts it, and walks you there)
   A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && list.some(art => far(art) <= NEAR) && ![null, A.art].includes(hit(list, floor, F.pos, eye, way)); };  // (is there one under the pointer? Only looked at)
   // a click or tap in Sky view (eye and way: the line it makes; pad: as in skyHit; clear(d): is there no building in the way for the first d metres?). It opens where you are, and shuts once the view's gone 12 m from there, or you've landed
   A.skyTap = (eye, way, pad = 0, clear = () => true) => { if (A.dead || T.walk || held()) return false; const q = skyHit(list, floor, eye, way, pad); if (!q || !clear(q.t - 1.2)) { A.close(); return false; }
-    A.open(q.art); A.sky = { x: eye.x, y: eye.y, z: eye.z, far: 12 }; return true; };
+    const c = m.getCamera?.(), r = canvas.getBoundingClientRect(), on = c ? Math.sin(c.pitch) * way[1] - Math.cos(c.pitch) * (Math.sin(c.yaw) * way[0] + Math.cos(c.yaw) * way[2]) : 0;  // (how far ahead the line goes, for each metre of it)
+    A.open(q.art, on > .1 ? .5 + (Math.cos(c.yaw) * way[0] - Math.sin(c.yaw) * way[2]) / on / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360) * r.height / r.width / 2 : .5); A.sky = { x: eye.x, y: eye.y, z: eye.z, far: 12 }; return true; };
   let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; const S = A.sky, p = fly()?.pos;
     if (S ? T.walk || T.car?.in || !p || Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z) > S.far : !foot() || far(A.art) > LEAVE) A.close(); };
   A.dispose = () => { A.dead = true; card.remove(); style.remove(); };

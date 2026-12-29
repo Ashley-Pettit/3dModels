@@ -338,7 +338,7 @@ def main():
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
         for f in ("geist.woff2", "bricolage.woff2", "share.jpg", *sorted(f for f in os.listdir(os.path.join(HERE, "assets")) if f.endswith(".webp"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
-        json.dump({"id": "./", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
+        json.dump({"id": "/hey-moorooka/", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
                    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
                    "background_color": "#FFFFFF", "theme_color": "#FFFFFF", "categories": ["lifestyle", "travel"],
