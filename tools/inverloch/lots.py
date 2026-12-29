@@ -169,7 +169,7 @@ lot("Surf beach", [(-2461.5, 997.62, 0, 1), (-2451.3, 997.0, 0, 1), (-2443.2, 99
     [dict(row((SX[0], SZ[0]), (SX[1], SZ[1]), (-2420, 1020), 18, 5.2, 2.65), full=[0, 1, 4, 5, 6, 8, 11, 13, 16]), dict(row((-2417.5, 1023.3), (-2399.8, 1026.6), (-2408, 1015), 7, 5.0), full=[0, 2, 5]),
      dict(row((-2434.2, 1024.0), (-2420.7, 1022.75), (-2428, 1012), 5, 5.0), full=[1]), dict(row((-2445.2, 1024.85), (-2434.2, 1024.0), (-2440, 1012), 4, 5.0), full=[0, 2, 3]),
      dict(row((-2457.95, 1013.2), (-2457.95, 1021.1), (-2440, 1016), 3, 5.3), close="b", full=[0])],
-    arrows=[(-2392.4, 1012, -.79, .61)], own=[4], spare=34,
+    arrows=[(-2392.4, 1012, -.79, .61)], own=[4], spare=54,
     lines=[*arc((-2450.9, 998.9), (-2451.6, 1004.2), (-2448.6, 1007.4), .12),   # the curved line down the middle of the way in
            [[-2460.2, 998.2], [-2444.6, 998.45], .3, .6, .6], [[-2403.6, 1021.4], [-2395.2, 1020.3], .1]],                                             # give way; the yard's edge
     # the club's concrete, from the kerb to its walls
@@ -187,18 +187,7 @@ lot("Surf beach", [(-2461.5, 997.62, 0, 1), (-2451.3, 997.0, 0, 1), (-2443.2, 99
     scrub=[[[-2442.6, 1000.7], [-2397.4, 1007.5], 1.5, 1.7], [[-2459.8, 1015.4], [-2459.9, 1021], 1, 1.5]],
     things=[["table", -2462, 1007.6, .3, 1], ["table", -2461.6, 1013.2, 1, .2], ["bins", -2419, 1024.7, 0, 1], ["giveway", -2457.1, 1004.4, 0, 1], ["board", -2443.7, 1000.05, -.55, -.83]])
 
-# ---- Eagles Nest (way 490467959, and its lanes): on the coast road, 5 km west of town (Ash, 23 December 2026: "Polish ... the carpark near it"). The lane in goes on
-# to a dead end by the grass, the loop goes round an island of scrub, and the bays are where they show in the satellite picture of January 2026: nose to the island
-# along the north lane, both sides of the south lane. Good to two metres or so
-lot("Eagles Nest", [(-5337.5, 3548.3, 0, 1), (-5325.6, 3541.9, 0), (-5326.6, 3549.6, 3), (-5322.4, 3554.4, 3), (-5315.5, 3554, 3), (-5300.5, 3536.5, 4), (-5292, 3532.5, 5), (-5280.5, 3531.5, 6), (-5270, 3536.5, 6), (-5264.5, 3546, 6), (-5265.6, 3559, 5),
-    (-5269.4, 3570.3, 1.5), (-5286.4, 3582.8, 1.5), (-5283.4, 3590.4, 1.5), (-5290.6, 3599, 1.5), (-5303.6, 3583.5), (-5322.6, 3561.5, 6)],
-    [row((-5303.2, 3558.0), (-5291.6, 3544.2), (-5310, 3545), 6, fill=.7), row((-5286.2, 3582.6), (-5269.6, 3570.4), (-5285, 3565), 7, fill=.7), row((-5296.4, 3568.8), (-5279.9, 3556.7), (-5280, 3575), 7, fill=.6)],
-    [([[-5312, 3562, 2], [-5303.4, 3558.4, 1], [-5291.2, 3543.9, 1], [-5288.5, 3539.4, 2], [-5281.5, 3538.4, 4], [-5274.5, 3541.6, 4], [-5271.5, 3547, 4], [-5272.6, 3553.6, 3], [-5279.7, 3556.4, 1], [-5296.7, 3569, 1], [-5301.5, 3572.6, 2]], 70, dict(r=1.15, trees=[[-5284, 3545], [-5278, 3550], [-5296, 3558], [-5305, 3565]]))],
-    posts=[[round(-5286.9 + 17.2 * i / 9, 2), round(3583.5 - 12.6 * i / 9, 2), .75, 0] for i in range(10)] + [[-5285.6, 3586.2, .75, 0], [-5284.2, 3588.6, .75, 0], [-5283.2, 3591.6, .75, 0], [-5285.4, 3594.4, .75, 0], [-5287.7, 3597.2, .75, 0]],
-    things=[["bins", -5268.2, 3563.6, 1, .3]],
-    # the model's own lanes stood 3 or 4 metres off to the west and north of where the satellite picture has them: what's left of them outside the kerb goes
-    gone=[[[-5335, 3550], [-5322.6, 3561], [-5326, 3567], [-5338, 3554.5]], [[-5322.6, 3561], [-5303.6, 3583], [-5307.5, 3587], [-5326, 3567]], [[-5303.6, 3583], [-5290.4, 3598.4], [-5294, 3602], [-5307.5, 3587]],
-          [[-5316, 3553.4], [-5300.8, 3535.8], [-5304, 3532], [-5320, 3548.5]], [[-5300.8, 3535.8], [-5292.2, 3531.8], [-5293, 3525], [-5304, 3532]], [[-5292.2, 3531.8], [-5280.4, 3530.9], [-5280, 3523.5], [-5293, 3525]], [[-5280.4, 3530.9], [-5269.6, 3536], [-5265, 3530], [-5280, 3523.5]], [[-5269.6, 3536], [-5264, 3546], [-5259, 3545], [-5265, 3530]], [[-5264, 3546], [-5265.2, 3559], [-5261, 3560], [-5259, 3545]]])
+# (Eagles Nest's was here until 29 December 2026. inverloch-eagles.mjs draws it now, off Rod's photos and the state's aerial. It had 20 bays: the 20 more in Surf beach's `spare`)
 
 # ---- the RACV resort's (way 484867703, and the asphalt by the front door, from the satellite picture of January 2026)
 lot("RACV front", [(-3796.1, 1286.4, 0), (-3802.6, 1288.4, 2), (-3852.2, 1350.6, 2), (-3859.2, 1357.6, 0, 1), (-3862.6, 1360.4, 0), (-3870, 1350.6, 2), (-3827.4, 1294.7, 0), (-3813.4, 1277.2, 2), (-3804.4, 1279.8, 2), (-3795.8, 1279.6, 0, 1)],
@@ -341,7 +330,7 @@ for h in packed("houses", 10):
 LANES = [(r[0], LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10) for r in TOWN["roads"] if len(r[5]) >= 4]
 WIDER = json.loads((ROOT / "town3d/wider/town.json").read_text(encoding="utf8"))  # (past the RACV resort: the made-up cars by Eagles Nest)
 CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)] + [(c[0] / 4, c[1] / 4) for c in np.frombuffer(base64.b64decode(WIDER["cars"]), np.int16).reshape(-1, 4).astype(float)]
-AROUND = {"Tennis club": box(455, -1106, 495, -1060), "Eagles Nest": box(-5348, 3515, -5250, 3612),  # (the town parked cars all over it, and in the scrub round it)
+AROUND = {"Tennis club": box(455, -1106, 495, -1060),
           "Primary school": box(-232.6, -686, -189, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
 bad = []
 
