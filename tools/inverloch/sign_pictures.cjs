@@ -9,7 +9,7 @@
 // dolphin's (dolphin.webp), in the middle of a leap.
 const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url"), ROOT = path.resolve(__dirname, "../.."), OUT = path.join(ROOT, "town3d/prime"), SENT = path.join(ROOT, "local/inv/places"), W = 360, H = 240;
 // a closer look than where you'd stand, for the small things: [x, z, the way it looks, up or down, how high, how wide the lens is]
-const CLOSE = { plane: [661.6, -2708.2, -2.21, -.04, 1.9, 38], helicopter: [-253.65, -471.98, 1.11, -.05, 1.9, 42], drone: [-193.27, -371.02, -1.46, -.34, 1.7, 34], pigeon: [23.5, -207.6, 2.39, -.13, .62, 34], qantassaurus: [-71.1, -278.7, 2.2, -.1, 1.1, 40], possum: [-1593.3, 375.1, -2.54, -.14, .75, 38], race: [-1582.3, 391.6, -.47, .0, 1.6, 40],
+const CLOSE = { plane: [661.6, -2708.2, -2.21, -.04, 1.9, 38], helicopter: [-253.65, -471.98, 1.11, -.05, 1.9, 42], drone: [-320.42, 118.5, -2.159, -.3, 1.9, 40], pigeon: [23.5, -207.6, 2.39, -.13, .62, 34], qantassaurus: [-71.1, -278.7, 2.2, -.1, 1.1, 40], possum: [-1593.3, 375.1, -2.54, -.14, .75, 38], race: [-1582.3, 391.6, -.47, .0, 1.6, 40],
   "sports-bike": [-224.92, -373.38, 0.95, -.14, 1.15, 38], cruiser: [-129.28, -338.08, -1.683, -.14, 1.15, 38], "trail-bike": [-2435.94, 1023.28, -2.31, -.14, 1.2, 38],
   "footy-oval": [-331, -570.4, 1.105, .06, 1.8, 50],  // (the goals from in front, with the net and the boards behind: you stand behind them)
   amazon: [-2898.5, 1288, 2.5, -.1, 2.4, 41] };  // (the wreck, from past its info board)

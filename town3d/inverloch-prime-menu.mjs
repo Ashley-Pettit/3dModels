@@ -6,7 +6,7 @@
 // so there's one place to change them. What's only about the town in here, and not the real one, has no page to list. No phone numbers.
 //
 // Moorooka's signs open this too, with its own lists (moorooka-prime-menu.mjs): HERE, further down, is what a town has to say for itself.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=10";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=11";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (17 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
@@ -19,7 +19,7 @@ export const VIDEO = { src: "prime/inverloch-prime.mp4?v=3", poster: "prime/inve
 export const FUN = [
   { id: "plane", n: "Fly the plane", t: "At the old airfield, with plenty of room to take off.", ride: /plane$/i, at: [668, -2703.5, -1.5708], from: -.62, off: 8.6, pitch: -.06, told: "Here's the plane. Get in when you're ready." },
   { id: "helicopter", n: "Fly the helicopter", t: "On the grass behind The Hub. No runway needed.", ride: /helicopter$/i, at: [-261, -475.5, 1.75], from: -.62, off: 8.6, pitch: -.06, told: "Here's the helicopter. Get in when you're ready." },
-  { id: "drone", n: "Fly the drone", t: "The remote's on the lawn out the front of The Hub.", at: [-189.9, -371.3, .35], from: Math.atan2(2.1, 2.4), fixed: true, off: 3, pitch: -.34, told: "The remote's in front of you. Press Fly the drone." },
+  { id: "drone", v: 2, n: "Fly the drone", t: "The remote's on the picnic table at Pensioners Point.", at: [-318.481, 120.378, 1.1], from: Math.atan2(-2.045, -1.048), fixed: true, off: 2.3, pitch: -.38, told: "The remote's on the table in front of you. Press Fly the drone." },
   { id: "pigeon", n: "Fly a pigeon", t: "At The Glade, by the Soundshell. Fly out over the inlet.", ride: /pigeon$/i, at: [22, -206, 2.3], from: Math.atan2(2.4, -2.7), fixed: true, off: 3.6, pitch: -.25, told: "There's the pigeon. Press Be the pigeon." },
   { id: "seagull", n: "Fly a seagull", t: "On the sand at the surf beach. Walk it about, or hold Flap to fly.", ride: /seagull$/i, wild: true, pitch: -.3, told: "There's the seagull. Press Be the seagull." },
   { id: "sports-bike", n: "Ride the red sports bike", t: "On the lawn by The Hub. It's the quickest of the three bikes.", ride: /sports bike$/i, must: true, at: [-227.6, -375.3, .2], from: .85, off: 3.8, pitch: -.2, told: "Here's the sports bike. Get on when you're ready." },

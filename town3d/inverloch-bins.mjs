@@ -11,9 +11,9 @@
 // WHEN THE COUNCIL'S NEXT CALENDAR COMES OUT (it'll start in September 2027): put its link in SOURCE, its last Wednesday in LAST, the summer weeks that both red and yellow go in BOTH and the day you
 // read it in CHECKED, and its dates in the test. Past LAST the red and the yellow still take turns here, but the card says that's a guess.
 //
-// Where they stand is SPOTS, below: one set for each home, by its own driveway. Until 29 December 2026 a dice said which homes had some, and where along the front (Ash: "some have been randomly generated").
+// Where they stand is SPOTS, below: one set for each home in the middle of town, by its own driveway. The rest of the streets' are in inverloch-bin-streets.mjs (29 December 2026). Until 29 December 2026 a dice said which homes had some, and where along the front (Ash: "some have been randomly generated").
 //
-// Nothing's added to the town. The model leaves out the bins that stay in this week (it asks globalThis.anBinOut as it's built: apply_binweek in tools/lidar/model_lidar.py), so there's a little less
+// Nothing's added to the middle of town. The model leaves out the bins that stay in this week (it asks globalThis.anBinOut as it's built: apply_binweek in tools/lidar/model_lidar.py), so there's a little less
 // to draw. Nothing's looked up while you play, and there's nothing to listen for but the taps that Explore already hands on.
 export const SOURCE = "https://www.basscoast.vic.gov.au/files/assets/public/v/1/living-in-bass-coast/documents/waste-docs/zone-2-bin-calendar-september-2026-2027-2.pdf";
 export const CHECKED = "26 December 2026", LAST = "2027-08-25", BOTH = ["2027-01-06", "2027-01-20"];
@@ -62,12 +62,14 @@ const CSS = `.bs-bins .lid { display: inline-block; width: 13px; height: 13px; m
 .bs-bins dl { row-gap: 6px; } .bs-bins .ck, .bs-bins .say { overflow-wrap: anywhere; }`;
 // root: Explore's layer; fly: gives the view (BS.fly)
 export function installBins(T, m, { root, fly, now = () => new Date() }) {
-  const P = { dead: false, at: null, list: [] }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const P = { dead: false, at: null, list: [], more: [] }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const style = el("style", "", CSS), card = el("div", "bs-shop bs-bins"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   // where they are, read off the model the first time it's asked for, and again if a sharper one's been swapped in
   let seen = null; const read = () => { const s = m.insides?.().scene; if (!s || s === seen) return P.list; seen = s; P.list = []; s.traverse(o => { const L = o.name === "street-detail" && o.userData.anStood; if (L) for (const [, y, C, lid] of L) if (lid != null) P.list.push({ x: C[4][0], z: C[4][1], y, lid }); }); return P.list; };
   P.bins = read;
+  // (more: the ones along the other streets, which the model doesn't make: inverloch-bin-streets.mjs)
+  const find = (...way) => { const a = hit(read(), ...way), b = P.more.length ? hit(P.more, ...way) : null; return a && b ? (b.t < a.t ? b : a) : a || b; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = null; return true; };
   P.open = b => { P.at = b; const W = words(now()), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), dl = el("dl"), go = el("div", "go"), a = el("a", "call", "See the council's bin calendar"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(el("h2", "", W.title), el("p", "", "Picked up on Wednesdays, all over town")); hd.append(who, x); card.setAttribute("aria-label", W.title);
@@ -75,9 +77,9 @@ export function installBins(T, m, { root, fly, now = () => new Date() }) {
     a.href = SOURCE; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); go.append(a);
     card.replaceChildren(hd, dl, el("p", "say", "Red lid: landfill. Yellow: recycling. Green: food and garden."), go, ...(W.guess ? [el("p", "say", "The council's calendar stops in August 2027. After that these are a guess, so check its new one.")] : []), el("p", "ck", `From Bass Coast Shire's calendar for Inverloch, September 2026 to August 2027. Checked ${CHECKED}.`)); card.scrollTop = 0; card.hidden = false; };
   // a tap, as a shop's: near enough and the card opens, further off it says where to walk to. null if it wasn't on one
-  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(read(), eye, way, stop), F = fly(); if (!q || !F) { P.close(); return null; }
+  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = find(eye, way, stop), F = fly(); if (!q || !F) { P.close(); return null; }
     const { b } = q, dx = F.pos.x - b.x, dz = F.pos.z - b.z, d = Math.hypot(dx, dz) || 1; if (d > CLOSE) { P.close(); return { bin: b, go: { x: b.x + dx / d * 2, z: b.z + dz / d * 2 } }; } P.open(b); return { bin: b, go: null }; };
-  P.over = (eye, way, stop) => !P.dead && !!hit(read(), eye, way, stop);  // (is there one under the pointer? Only looked at)
+  P.over = (eye, way, stop) => !P.dead && !!find(eye, way, stop);  // (is there one under the pointer? Only looked at)
   // twice a second, and never while a thumb is on a stick: the card goes once you've walked off, or got into something
   let n = 0; P.frame = () => { if (P.dead || !P.at || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || Math.hypot(F.pos.x - P.at.x, F.pos.z - P.at.z) > CLOSE + 4)) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };

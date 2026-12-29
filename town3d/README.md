@@ -953,7 +953,7 @@ standard plane", and of Logan's corner note "remove the bottom right disclaimer"
 - **Inverloch:** a plane, a red car and the golden car on the lawn by The Hub, off A'Beckett Street. **Logan:** the
   same on the lawn out the front of the council, where you start. All are in Jump to. Get in shows when walking.
 - **The golden plane** in those two stands on open ground from the town's `roam` list (parks, ovals, a point), a
-  different one each visit, skipping any under water. It is not in Jump to.
+  different one each visit, skipping any under water. It is not in Jump to. (Since 29 December 2026 it has a place of its own: "The golden plane's place", at the end.)
 - **Logan's model** gained `addParts` (ai-forge branch `claude/logan-drive`, on top of `claude/logan-no-704-pin`);
   `logan-model.js` is rebuilt from it (`?v=30`), the data files unchanged.
 - **Golden car and plane:** now a fifth better than the standard ones (`GOLD = 1.2`): top speed, push, turn and boost.
@@ -5760,7 +5760,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only".
 
 - **Unlocking it** is the golden possum mission by Norman Road (Claude's choice: Ash didn't say how, and it's the one Inverloch mission that already ends in gold). It's kept on
-  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. Each player unlocks their own, as each player's stands somewhere different.
+  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. (Since 29 December 2026 Skip gives you the plane too: "The plane rings: only when you ask".) Each player unlocks their own, as each player's stands somewhere different.
 - **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
@@ -7644,6 +7644,10 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
   letterboxes, poles, trees, parked cars and next door's. 118 of the 120 homes drawn up close have one; two have no grass free. **It's a rule, not a survey:** nobody records which homes put bins out, or where.
   - `tools/inverloch/bin_fronts.cjs` reads the fronts off the running town (grass by its colour, from above) and `tools/inverloch/bin_spots.py --write` finds the spots. Run both after anything that moves homes, driveways, footpaths or kerbs.
   - The model takes the list from `globalThis.anBinSpots` (`apply_binspots` in `tools/lidar/model_lidar.py`, model `?v=70`). The letterboxes are still where the dice put them.
+  - **The rest of the streets** (29 December 2026, Ash: "only a few of the streets have the inverloch bins. Add to the other streets"): the model only stands bins, and letterboxes, out for the homes it draws up close, so about 4,500 others had none. 4,332 of them have a row now, in
+    `inverloch-bin-streets.mjs`, by the same rule: `tools/inverloch/bin_streets.cjs` reads the fronts from above, and `bin_spots.py --streets ... --write` finds the spots, round the ones above. Homes more than 45 m from a street, or within 20 m of a shop, have none, nor do
+    those with no grass free (149) or whose bins would be half on a step (36, `STEEP`). The file's fetched only on the two days the bins are out (37 KB, 26 zipped). A row is one shape copied, in squares of 160 m, one thing to draw for each square within 90 to 220 m by the graphics setting, and with shadows only within 45 m. All made behind the loading screen.
+    A tap on one brings up the same card (`T.bins.more`). They don't stop you, as the others don't. **If a stick drops:** there's no listener, timer or fetch while you play. Take out the `T.binsFar.installStreets` line in `app.html`.
   - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
@@ -9813,10 +9817,7 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
 - **How it's kept:** in the same layers as a press (`invKept`: `inverloch-market`, `inverloch-carnival`), as a 2 where a press is a 1. A page from before this reads a 2 as on, so it shows it, with its button. The Worker didn't change.
 - **As with a press,** it goes up behind the loading screen if the answer's in time. After that it's asked for every 30 s within 400 m, and nothing goes up, comes down or goes under a thumb on a stick, or in a race, a T-rex fight or
   Escape Artist. The stand waits till what it switches is up, so if you're standing where a stall goes there's still a button.
-- **The Christmas tree** (`inverloch-xmas-tree.mjs`) is on the flat of the lawn at The Glade, clear of every stall: there's 1.7 m or more to walk round its fence on market day. It has no button: it's there while that switch is on
-  and not otherwise (`inverloch-xmas`), and nothing of it's fetched or made till then. 8.5 m to the top of its star, about 4,900 triangles (3,300 on a phone) in five draws, and one small picture for its sign. Its two strings of lights
-  take turns, about once a second, within 160 m. You can't walk through the fence, and it won't go up on top of you.
-- **It's made up.** Inverloch's carols are sung at The Glade each December, but there's no photo of a tree to go by.
+- **The Christmas tree** (`inverloch-xmas-tree.mjs`) was a made-up one at The Glade for a day. Rod's photos of the real one came that afternoon: see "Inverloch: the Christmas tree out the front of The Hub", at the end.
 - `post` in `src/explore/collision.mjs` hands back what it put up now, so the stand's can be switched off (`hidden`).
 - Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
@@ -10132,9 +10133,20 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
 - **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
-- **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
+- **"The noise"** could be the clutter on the screen or the drone's buzz, so both went. It was the clutter: Ash, that evening, "in camera mode keep drone sounds", so it buzzes through the camera too.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
+### Take photo on a computer, anywhere in town (29 December 2026)
+
+Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
+
+- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
+- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right, and straight to your downloads. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
+- **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
+- **In Camera mode** (?), which hides the names, they're not on the photo either.
+- **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
+- Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
@@ -10224,6 +10236,16 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
 
+### Chat is read out more often (all three towns, 29 December 2026)
+
+Ash, on a computer: "my dad is typing but it's not reading out what he is saying". Chat was only read out from within 40 m, though its words show from anywhere. Then: "Always read out a passenger in your vehicle", "Use the PC's built-in voice until
+the download finishes", "Make it 60m. Also if there are less than 3 players, always read the chat". `townHears`, `chatted` and `chatVoice` in `app.html`.
+
+- **Fewer than 3 players in town, you among them:** always read out. Bots aren't counted. With 3 or more, it's anyone within 60 m.
+- **Someone riding with you:** always. A passenger sends no place of their own, so theirs stayed where they'd got in, and they went quiet 40 m down the road. If you're a passenger too, anyone else who's a passenger is read out, as nothing says whose car they're in.
+- **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
+- `node --test tools/test-inverloch-chat-read-out.mjs`.
+
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
 Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
@@ -10250,7 +10272,16 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
 - **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
-- The link and loading pictures of the clock (`share_shot.cjs`, `town3d/loading`) were taken before this.
+- The link's picture of the clock (`share_shot.cjs`) was taken before this. The loading pictures were taken again after it (below).
+
+### The loading pictures, taken again (29 December 2026)
+
+Ash: "retake the loading image now the area has been fixed up". `node tools/inverloch/share_shot.cjs <address> loading` takes both, on High, at eye height, drawn at twice the size and shrunk, lightened as before (a gamma of 0.83).
+
+- **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
+  pitch 0.02, 58 degrees; tall is from (-191.5, -352.5), yaw -0.87, pitch -0.05, 72 degrees, with the clock and the memorial both inside what a long narrow phone shows of it.
+- **Nobody walking past, no moving cars, and no Christmas tree** (it comes down on 7 January, and the picture's up all year).
+- What's saved in the Worker's map edits wasn't loaded (`EDITS_API` couldn't be reached from where it was taken), so anything taken out by the clock with the construction worker's Save would still be in it.
 
 ### Tap to read signs, from Sky view (29 December 2026)
 
@@ -10286,7 +10317,8 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
 ### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
 
 - **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
-  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  seconds". It was, for a few hours, after any one was shut. Then, with a picture of the clock's four: "it only works some of the time, i think its cooldown related. remove if it is or fix otherwise". It was, so it's gone. What stops a click
+  meant for walking now is the size of the click area: 12 cm below what's painted and 6 cm above (`UNDER`, `OVER`), where it was 25 cm each way, which took in the ground in front, and over a block's top the picture on the one behind. And that mural's click area was from
   before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
 - **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
   the right of the headings. The scrollbar's thin, too.
@@ -10300,12 +10332,12 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 |---|---|---|
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
-| Hold the right button | Slows down, lands and stops | The helicopter comes straight down and lands. The drone pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot"); scroll it down |
-| Scroll | Faster, slower | Up, down |
+| Hold the right button | Slows down, lands and stops | Pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot") |
+| Scroll | Faster, slower | Up, or down to land (the helicopter lands with the left button too, pointed down) |
 | Hold both and drag | Look around | The same |
 
-- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
-- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up rather than hitting the ground. The helicopter does till you've aimed level once, or let go: after that, aimed down, it comes right down, slows and lands (Ash, that evening: "allow left click to land the helicopter if i aim down"), and it stays down while you hold (`mayLand`, `sat`). The drone lifts to 2 m off the ground, then goes as low as you point it, down to 40 cm (it was 2 m. Ash, later that day: "the drone should be able to go a bit lower even when using just the left click mouse. It seems to have a min height"). Scroll down or C still lands it.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
@@ -10328,9 +10360,12 @@ Ash: "don't autostart the plane rings quest. It should start if I speak with the
   track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
 - **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
   starts, and they come down.
-- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
-  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
-- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 10.5 km: the BMX track, the Angling Club, the jetty, the Rotary clock, Pensioners Point, Ayr Creek's lagoon, the surf club, the wreck of the Amazon, The Caves and Eagles Nest, where it ends. (For its first day it went over paddocks and hills to get back to the strip. Ash,
+  29 December 2026: "keep the rings over more interesting things, no need to end back at skip".) Each ring says what the next one's over. 4:10 (4:40 on a phone), against about 2:50 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device (`skyBest2`), and Skip tells you it. And if you go back to Skip, then or any other day, he gives you the golden plane (`C.skyPrize`, `skyGold`; Ash: "if i do go back to skip give me the golden plane. Same thing just make it golden, 20% faster, with a boost, 360"): talk to him, or
+  pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane, there too since that evening, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
+- **It's Skip's plane in gold** from nose to tail, name and all (`townPlaneParts("gold")`, Inverloch only). It was white with gold trim, as Moorooka's and Logan's still are.
+- **The golden plane's 360** (X, or the button Boost sits with; `canRoll`, Inverloch only, not in Escape Artist): a roll right round, every 3 seconds. Only how it's drawn rolls. The fifth faster and the boost it already had.
 - **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
 - **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
 - **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
@@ -10362,11 +10397,12 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 
 Ash: "add to drone some drone like features like auto track a person or car".
 
-- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
+  You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
-- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
+- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Stop following, and you've got it back.
 - **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
-- **Circle** is the same button again: round and round them at the same distance, still moving with them. Once more lets go.
+- **To end it:** while it's following, Follow is red and says **Stop following** (V). **Circle** (G) is a button of its own beside it: round and round them at the same distance, still moving with them, and again to go back to following. (Ash, that evening: "Make it more obvious how I can end follow". It was one button, Follow, then Circle, then Let go.) Circle only comes and goes with no thumb on a stick.
 - **Home** (H): up to 14 m, across, and down beside its remote, by itself. Touch the stick to take over. In Moorooka that's the front path of number 6, not the rug inside.
 - **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
 - **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
@@ -10420,10 +10456,14 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
 - **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll an empty stretcher out. Once you're down they wheel it to the near side of the helicopter. When you go,
-  it's all packed up before it drives off. It waits for a helicopter or a player in its way. It's lit red and blue by turns while it's out, with no siren. You can't walk or drive through it once it's stopped.
-- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The ambulance has the helicopter's red and white slashes and blue line, with no service's name, badge or number, and the people are nobody in particular. The netball plays on.
-- **Light:** 137 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
+  (nearly 3 seconds), run back, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
+  ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
+  You can't walk or drive through it once it's stopped.
+- **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
+- **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. Now it reads AMBULANCE from in front, and every word on it has a gap between its letters and cut corners on B, C, U and D.
+- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
+- **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
 
 ### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
@@ -10433,5 +10473,80 @@ In every town, in `app.html`.
 - **Get out.** Ash: "If i press get out when in plane or helicopter say land first, be forgiving allowing the player to get out when almost landed". `almostDown`: the helicopter from under 6 m up at under 45 km/h, the plane from under 4 m at up to one and a half times its take-off speed,
   or still rolling. It's set down where it is and you're out of it. Not over a roof or a building.
 - **Go to.** Ash: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". Jump put the car on the nearest road, which for Inverloch's plane is 247 m away. Now `besideIt` puts it side on by the plane's or helicopter's left door, 7.5 m from its middle: past the
-  wing, on dry ground, with nothing in the way, and never in front where it takes off. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
+  wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
+
+### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
+
+Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
+
+- **Pensioners Point:** the remote's on the first table (`TABLES[0]`, by the bins), the drone on the grass past its end, both facing the inlet. How high the table's top is comes off the ground under it, as the table's own does (`remoteY`).
+- **Eagles Nest:** on the lookout's deck, 0.9 m from where the start card, Settings and the signs put you down, so Fly the drone comes up as you land.
+- **Two drones, not one with two remotes:** they're 6 km apart, and each remote flies the one beside it. `TOWN_RIDES.inv.drone` is a list now, and `townCar` works with whichever's remote you're nearest (`droneNear`), never changing
+  while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
+- **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
+
+## Inverloch: the Christmas tree out the front of The Hub (29 December 2026)
+
+Rod, with four photos he took on 28 December: "Create model of the Christmas tree that can be enabled/disabled by admin or time of year". Ash: "render the inverloch xmas tree from rods photos on whatsapp" and "There should be an admin control to turn
+it on or off". It takes over from the made-up one at The Glade, on the same switch.
+
+- **What it is** (`town3d/inverloch-xmas-tree.mjs`): a slim tree 5.15 m tall on a red drum with a gold rim, red and gold baubles, small warm lights, no star, inside a white picket fence two metres square. Its top leans 20 cm to the east, as the real one's does.
+- **How it was measured.** The four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner post and flagpoles, which were measured already. The memorial's own flagpoles and stones were left free, and came out
+  up to 4 m further north than the town has them, so they're worth another look one day. The outline (`OUT`) is read off the closest photo.
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Just you, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
+  his switch wins until the next of those days: packed away on 29 December, it's back the next 1 December. If the Worker doesn't answer it goes by the date.
+- **Nothing of it's fetched while it's away.** Up, it's one small file and four draws, behind the loading screen if the answer's in time and otherwise as Market day is: within 400 m, with no thumb on a stick. About 11,600 triangles, 8,300 on a phone, made in about 30 ms. No picture, listener or
+  timer. Its two strings of lights take turns, about once a second, within 160 m.
+- **You can walk through the fence, not the tree,** and it won't go up on top of you.
+- **Guessed:** the side nobody photographed, where each bauble hangs, and that the lights twinkle.
+- Tests: `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-always-up.mjs`. **Not tried on his iPhone yet: if a stick drops only near The Hub, have him switch the tree off before taking any code out.**
+
+## Inverloch: the primary school's way in, with no gaps (29 December 2026)
+
+Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
+
+- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
+- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
+
+### The golden plane's place (29 December 2026)
+
+Ash: "move the golden plane when it spawns to somewhere that makes sense". It stood on one of six lawns, a different one each visit and facing any way, which was as often as not in the middle of town with no room to take off. Which place is ours to say:
+
+- **Inverloch:** the old airfield, across the strip from the scenic flights plane and pointing the same way with 900 m to go: where Skip hands it over (`INV_SKY.gold`). So it's in the one place however you unlocked it, by his rings or the possum's mission, and it's hidden till then, as before.
+- **Logan** has no airfield: beside the plane on the big lawn in Civic Centre Park, pointing the same way.
+- **Moorooka's** hasn't moved. It already had its own, on a sports ground.
+- It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
+- `node --test tools/test-inverloch-airfield.mjs`.
+
+## Inverloch: the driftwood teepees, as they really are (29 December 2026)
+
+Ash: "the wood teepees on inverloch beach arent quite right, look up what they look like". Ours were tidy steep cones of nearly straight poles, all much the same.
+
+- **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
+  [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
+- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
+- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
+  limbs trailing off across the sand, and bits lying about.
+- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
+- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+- `node --test tools/test-inverloch-teepees.mjs`.
+
+## Private mode (29 December 2026)
+
+Ash: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration purposes] (Words to that effect)". All three towns, the website and the iPhone app.
+
+- **Where:** a tick box on the start card (over Start) and in Settings under your top's colour, both from `privateTick`. Under it: "Other players can't see you, and you can't see them. Your data may still be seen for running the game."
+  It's kept on the device (`an3d-private`), for every town. The start card only shows once, so after that it's in Settings, and a short note says it's on as you come into a town.
+- **What it does:** you never join the town's room (`solo`, in `townPeers`), so nothing about you goes out, and nothing of anyone else's comes in: where you are, your name, chat, emotes, invites, races, Escape Artist, the T-rex fight. Ticked part way through, you leave the
+  room there and then: the others are told, so you go from their screens at once. Unticked, you join as when a town opens.
+- **It works both ways on purpose.** Seeing the others while they can't see you would be watching them without their knowing.
+- **Nobody sees you while the start card's up,** private or not: the room is joined once it's gone, so ticking the box there is in time.
+- **On your own:** Escape Artist and the race play against bots, as they do with nobody else in town. It can't be changed in the middle of either. Join a friend says you're in private mode, with a button to turn it off, and an invite link you open says so too.
+- **What still goes:** the visits log (player name, town, how long: `USAGE_NTFY`), crash and stick notes, and anything you put up for everyone yourself, such as claiming a house or a note on the noticeboard.
+- The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
+- **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
+- `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
