@@ -54,8 +54,15 @@ const undo = m => { const a = m[5] * m[10] - m[6] * m[9], b = m[2] * m[9] - m[1]
 
 // add: the town's own addParts. Returns { add, finish }: add takes the place of addParts until finish, which hands over the big pieces. `seen` is
 // shown each piece as it comes (the kerbs look for driveways)
-export function joinParts(add, seen) {
-  const bins = new Map(); let open = true, held = 0, passed = 0, left = 0;
+//
+// A big piece keeps its own numbers in the page, as well as the graphics chip's, so that a part can be taken out of it later: 25 MB of them in Inverloch. But only whoever has the handle addParts gave back can ask for
+// that, and most throw it away as they get it. So the browser says when a handle's gone for good (`Gone`, a FinalizationRegistry), and once a big piece has none left its numbers go too: 21 of the 25 MB (Ash, 29 December
+// 2026, of the memory check: "Drop the spare copies of joined-up pieces"). Keep a handle only if you'll use it.
+export function joinParts(add, seen, Gone = globalThis.FinalizationRegistry) {
+  const bins = new Map(); let open = true, held = 0, passed = 0, left = 0, spared = 0;
+  const spare = bin => { if (open || bin.asks || !bin.pos) return; for (const k of ["pos", "nor", "col"]) spared += bin[k]?.byteLength || 0; bin.pos = bin.nor = bin.col = null; for (const t of bin.items) t.bin = null; bin.items.clear(); bin.whole = true; };
+  // (told as the browser clears up, some time after. What it's told with is the list, never the handle, or the handle would never go)
+  const gone = Gone ? new Gone(list => { for (const bin of new Set(list.map(t => t.in))) if (bin) { bin.asks--; spare(bin); } for (const t of list) t.in = null; }) : null;
   const hand = bin => { bin.handle = bin.pos.length ? add([{ positions: bin.pos, ...(bin.nor ? { normals: bin.nor } : {}), colors: bin.col, matrix: ID, ...bin.like }]) : null; };
   // the first time: every part baked straight into the big one, and let go
   const lay = bin => { let n = 0; for (const t of bin.items) n += corners(t.part); bin.pos = new Float32Array(n * 3); bin.nor = bin.like.unlit || bin.like.onGround ? null : new Float32Array(n * 3); bin.col = new Float32Array(n * 3); n = 0;
@@ -68,7 +75,7 @@ export function joinParts(add, seen) {
   const apart = t => { const bin = t.bin; t.bin = null; left++; if (open) { bin.items.delete(t); t.handle = add([t.part]); t.part = null; return; }
     const cut = k => bin[k].slice(t.at * 3, (t.at + t.n) * 3), part = { positions: cut("pos"), ...(bin.nor ? { normals: cut("nor") } : {}), colors: cut("col"), matrix: ID, ...bin.like }; close(bin, new Set([t])); t.handle = add([part]); t.moved = t.was; };
   return {
-    get stats() { return { held, passed, left, big: [...bins.values()].filter(b => b.items.size).length }; },
+    get stats() { return { held, passed, left, spared, big: [...bins.values()].filter(b => b.whole || b.items.size).length }; },
     add(parts) { if (open && seen) for (const p of parts) seen(p); if (!open || parts.apart) { passed += parts.length; return add(parts); }
       const list = parts.map(part => ({ part })), alone = [], plain = bare(parts); for (const t of list) if (!canJoin(t.part)) { t.i = alone.length; alone.push(t.part); t.part = null; }
       const rest = alone.length ? add(alone) : null; passed += alone.length;
@@ -76,14 +83,15 @@ export function joinParts(add, seen) {
         for (let k = 0; k + 2 < P.length; k += 3) { const x = P[k], y = P[k + 1], z = P[k + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
         const x = (x0 + x1) / 2, y = (y0 + y1) / 2, z = (z0 + z1) / 2;  // its middle, where it stands
         const like = { ...(p.unlit ? { unlit: true } : { roughness: finish(p) }), ...(p.doubleSide ? { doubleSide: true } : {}), ...(p.onGround ? { onGround: true } : {}), ...(p.opacity < 1 ? { opacity: p.opacity } : {}), ...(plain && !p.onGround && !p.unlit ? { noShade: true } : {}) };
-        const key = [Math.floor((m[0] * x + m[4] * y + m[8] * z + m[12]) / SIZE), Math.floor((m[2] * x + m[6] * y + m[10] * z + m[14]) / SIZE), JSON.stringify(like)].join(); let bin = bins.get(key); if (!bin) bins.set(key, bin = { like, items: new Set(), handle: null }); bin.items.add(t); t.bin = bin; held++; }
+        const key = [Math.floor((m[0] * x + m[4] * y + m[8] * z + m[12]) / SIZE), Math.floor((m[2] * x + m[6] * y + m[10] * z + m[14]) / SIZE), JSON.stringify(like)].join(); let bin = bins.get(key); if (!bin) bins.set(key, bin = { like, items: new Set(), handle: null, asks: 0 }); bin.items.add(t); t.bin = t.in = bin; held++; }
+      for (const bin of new Set(list.map(t => t.in))) if (bin) bin.asks++;  // (how many handles could still ask for something out of it)
       const of = i => { const t = list[i]; if (t?.bin) apart(t); return t; };
-      return {
+      const mine = {
         setMatrix(i, a) { const t = of(i); if (!t) return; if (t.i !== undefined) rest.setMatrix(t.i, a); else t.handle?.setMatrix(0, t.moved ? times(Array.from(a), t.moved) : a); },
         setEmissive(i, r, g, b, k) { const t = list[i]; if (!t || t.bin && !(k > 0 && (r > 0 || g > 0 || b > 0))) return; of(i); if (t.i !== undefined) rest.setEmissive(t.i, r, g, b, k); else t.handle?.setEmissive(0, r, g, b, k); },  // (told it doesn't glow: it doesn't)
         remove() { rest?.remove(); const out = new Map(); for (const t of list) { if (t.bin) { if (open) t.bin.items.delete(t); else (out.get(t.bin) || out.set(t.bin, new Set()).get(t.bin)).add(t); t.bin = null; } else t.handle?.remove(); t.handle = t.part = null; } for (const [bin, set] of out) close(bin, set); },
-      }; },
-    finish() { if (!open) return this.stats; open = false; for (const [k, b] of bins) if (b.items.size) lay(b); else bins.delete(k); return this.stats; },
+      }; gone?.register(mine, list); return mine; },
+    finish() { if (!open) return this.stats; open = false; for (const [k, b] of bins) if (b.items.size) lay(b); else bins.delete(k); if (gone) for (const b of bins.values()) spare(b); return this.stats; },
   };
 }
 

@@ -6284,7 +6284,7 @@ because it was taken as the ground behind the wall and walked at in a straight l
 - *Doorways*: some 10 to 15 cm wider where the wall had room, you can stand 18 cm from a wall in there (it was 30, and the view starts at 7 cm, not 10), and caught on a door frame you're
   taken along to the doorway if it's within half a metre (`bsToDoor`). Up against a wall in there you're no longer taken for stuck (`bsUnstick`).
 - *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
-- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
+- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift. (Slower since 29 December 2026: "getting about indoors", below.)
 - Walls that face different ways are further apart in shade, so corners and doorways show.
 
 ## Inverloch: a clear way along A'Beckett Street, from the fish and chip shop to the dentist (24 December 2026)
@@ -8521,6 +8521,13 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
+- **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
+  every picture the town shares with it is on the graphics chip (`T.pair.sentAll`). Where each thing stands stays: the clock, flags and wombats still follow it. Opened again in the same page, Inverloch builds it again first (`bsAgain`). **So nothing may read `W.inv...`'s shapes or pictures once the town's open**: do it as the town's
+  set up. `tools/test-inverloch-old-centre-goes.mjs`.
+- **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
+  through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
+- **Where each tree stands is kept once** (`apply_trees_once` in `tools/lidar/model_lidar.py`). Each tree has a near, a middle and a far shape, and each kept its own list of the same places and colours. Now the three read one: 11 MB down to 5.5 on a phone and 18.3 to 9.1 on a
+  computer, in the page. The graphics chip saves next to nothing (0.3 MB after ten stops round town): it's only sent a shape's list once that shape's drawn, and rarely needs all three. Every tree's where it was. `s.trees.settle()` sends the list again after a tree's taken out (`edit-things.mjs`), or its other shapes would stay behind. `tools/test-inverloch-trees-once.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -8914,7 +8921,7 @@ github.io. Its share picture came from there as well, so it would have gone from
 
 - **It has an entry in `PRIME`** in `build.py`, as Moorooka has: its name, title, words, address and picture, and what it is for Google (`prime_said`). The town's page, the five links the game shares, the 33 place links, the plain `/inverloch/` page and the old T-rex invite
   (`every`) all use it. It's in `sitemap.xml` and `robots.txt`. Moorooka's plain page and T-rex invite still say Moorooka News: `"every": True` in its entry would do them.
-- **The picture** is the Rotary clock, the war memorial and The Hub from across the road, with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
+- **The picture** is the Rotary clock, the war memorial and The Hub from the car park's side (taken again on 29 December 2026), with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
@@ -10169,6 +10176,18 @@ Not the view swinging round behind you as you walk, and not what a click does. I
 
 Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
 
+## Explore: arrows to turn, at the sides of the screen (all three towns, on a computer, 29 December 2026)
+
+Ash, on foot with Use mouse, hard up against a wall: "with the mouse only i have no way to turn. To fix this if i move my cursor hard right I want to see a right arrow button to pivot me right. same for left". With a wall
+filling the screen there was nowhere to click, and nothing said that holding the left button and dragging looks round. The rest is ours:
+
+- **`F.on.edge`** shows `#bsTurnL` or `#bsTurnR` while the mouse is over the view and within 110 to 180 px of that side, at any height. It's looked at with the pointer, eight times a second. Only with Use mouse, on foot: not in Sky
+  view, a car, a plane or a map tool, nor while you're dragging. A press right out at the edge of the screen counts.
+- **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
+- **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
+- They need `pointer-events: auto`: what they sit in lets presses through to the town.
+- `tools/test-inverloch-turn-arrows.mjs`.
+
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
@@ -10210,7 +10229,19 @@ Good to know:
 - Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
   files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
 - The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
-- Not done: zooming out indoors still puts the camera up in the roof.
+- **You walk slowly in all six** (Ash, later that day: "When inside a building slow my movement down more. Make it easy to navigate"). `PACE`, a share of your pace outside. It comes on and goes over about a tenth of a second (`F.inPace` in `app.html`).
+  In metres a second:
+
+  | | Stick or a tap | Keys | Shift |
+  |---|---|---|---|
+  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
+  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | Outside, as it was | 11 | 5.5 | 12 |
+
+  In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
+- **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
+  the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
+  the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
 - `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
 
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
@@ -10269,7 +10300,7 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
 - **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
-- The link's picture of the clock (`share_shot.cjs`) was taken before this. The loading pictures were taken again after it (below).
+- The link and loading pictures of the clock were taken again after this (below).
 
 ### The loading pictures, taken again (29 December 2026)
 
@@ -10278,6 +10309,7 @@ Ash: "retake the loading image now the area has been fixed up". `node tools/inve
 - **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
   pitch 0.02, 58 degrees; tall is from (-191.5, -352.5), yaw -0.87, pitch -0.05, 72 degrees, with the clock and the memorial both inside what a long narrow phone shows of it.
 - **Nobody walking past, no moving cars, and no Christmas tree** (it comes down on 7 January, and the picture's up all year).
+- **The link's picture too,** the same day (asked if he'd like it retaken, Ash: "Yes"): from (-191.5, -352.5), yaw -0.82, level, 52 degrees, so the clock and the memorial are clear of the name. `share` went up to 5.
 - What's saved in the Worker's map edits wasn't loaded (`EDITS_API` couldn't be reached from where it was taken), so anything taken out by the clock with the construction worker's Save would still be in it.
 
 ### Tap to read signs, from Sky view (29 December 2026)
@@ -10548,3 +10580,39 @@ Ash: "on game start and in settings, allow players to tick 'private mode'. [Your
 - The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
 - **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
 - `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
+
+## Inverloch: Beaton Place, from Rod's photos (29 December 2026)
+
+Rod's 25 photos of 28 December 2026, "Thirsty Camel, Espy hotel, car park and laundrette". Most of what's in them was built already from his earlier ones (`inverloch-beckett-back.mjs`, `inverloch-bottle-shop.mjs`, `inverloch-espy.mjs`). This is what was missing or a guess:
+
+- **`inverloch-beaton-place.mjs`**, a place on Rod's list: the two pale two-storey units across the car park, with the mauve bay and the round window, their fence, bushes and street lights; the brick unit on the other corner with its banksias and flax; the zebra stripes and three arrows on the asphalt;
+  the paling fence and mulch along the gravel; the kegs on their pallets behind brown slats, the green skips; the bins, bollards and fence beside the art studio; the lean-to marked NO PARKING; and three bins and a pallet of kegs by the cool room.
+- **In `inverloch-beckett-back.mjs`:** the long store was a cream shed with three doors, a guess off the aerial. It's grey iron, higher, with one big door to the yard and stock inside. The art studio's side is bare concrete with the gallery's poster (plain colours stand in for the painting). The way in from the
+  car park is sealed, and the gravel starts at a low kerb.
+- **Where it is:** outlines off the state's aerial, and the units' windows off one photo, lined up on the corners the aerial gives: they come out in two halves, one the mirror of the other. Guesses: the units' backs, most of the second one, the brick unit but for its end, and the parked cars.
+- **The car park's planted island** by the stripes was made up, and is gone (`tools/inverloch/lots.py`). So is the house that stood in for 8/1 Beaton Place, which is for sale: it's the end of the first unit, and its board's on the grass there.
+- You can claim the units and the brick one. You can't walk into the store or the keg yard.
+- **Light:** about 11,700 triangles (8,100 on a phone), in the pieces the places on Rod's list are drawn in already, sent behind the loading screen. No picture, listener, timer or fetch of its own.
+- `node --test tools/test-inverloch-beaton-place.mjs tools/test-inverloch-beckett-back.mjs`. **Not tried on an iPhone.**
+
+## Inverloch: the rear of the RSL, 15 Bolding Place (29 December 2026)
+
+Rod, 28 December 2026, with eight photos: "Rear of the RSL, 15 Bolding Pl". The front was drawn on 25 December from twelve of his (`inverloch-rsl.mjs`, above); its back was a guess: a lean-to on bare lawn, and one roof over the
+lot. None of the photos is in the repo.
+
+- **Lined up:** five of the eight together, 1 to 8 px out in 1600, on the shed's corners, the windows and the tower the first twelve had placed; the two of the ramp by themselves, less closely. The camera says 13 mm and it's 25. The state's
+  aerial, with that measure's grid drawn over it, agrees on the yard and the roofs once you allow for tall things leaning in it (about 0.3 m east for each metre up).
+- **The yard** (`DECK`, and "the yard between the hall and the shed"): concrete with a drain along the shed, a table and two benches, a round silver table with black stools, a sleeper to sit on, and bamboo in a bed across the end. The deck
+  is a step up, with a rail on red posts, another table, and some blue timbers leaning in the corner.
+- **Behind the hall:** the iron stores along the front (`STORE`), the grey block building (`BLOCK`) whose roof goes up to the west, and the covered way between. The back of the hall is narrower than the front (`REAR`) with its own ridge and older iron;
+  a flat white roof fills in the west side.
+- **The shed** has its side door, light, gutters and downpipes, and a concrete slab in front of it, so the asphalt stops 1 m short.
+- **Round the side:** the ramp runs in line with the glass room, 0.8 m nearer the wall than it was, so there's a path between it and the outside rail. Steel rails, yellow strips, three blue signs, the clear sheets in the lean-to's roof, and the glass
+  room's own door. The third accessible bay, and the first two in the middle of their bays: a line ran across each.
+- **Next door:** the fire station's concrete building (`SHED` in `inverloch-cfa.mjs`) is a metre longer each way, pale, with its joints. The exchange's back half, over the lawn's fence, is pale grey, not brick (`inverloch-abeckett-top.mjs`). That fence
+  was 2 m too far back.
+- **What stops you** (Ash, 29 December 2026: "remove collison from these sorts of things on the ground"): the tables, the rail and the buildings do; the sleeper, the stools, the trough and the bed don't.
+
+**Guesses.** Everything west of the block building's roof and the hall's west side; what's in the stores; how far the deck is off the ground (the town's ground is about 0.3 m higher there than real life, so it's lower than it looks in the photos); the second
+bench on the deck; the kerb by the hall, which the aerial has up to a metre nearer the wall than the photos do (the photos' was kept). **Left out:** the notices in the windows, the council's name on the bins, and the makers' names.
+
