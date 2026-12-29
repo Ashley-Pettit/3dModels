@@ -10121,7 +10121,7 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 
 Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
 
-- **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons, names, or frame (`snapPic`): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
+- **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
 - **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
 - **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
@@ -10348,6 +10348,38 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 - **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
 - Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
 - `node --test tools/test-inverloch-full-screen.mjs`.
+
+## The drone: Follow, Circle and Home (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "add to drone some drone like features like auto track a person or car".
+
+- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
+- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
+- **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
+- **Circle** is the same button again: round and round them at the same distance, still moving with them. Once more lets go.
+- **Home** (H): up to 14 m, across, and down beside its remote, by itself. Touch the stick to take over. In Moorooka that's the front path of number 6, not the rug inside.
+- **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
+- **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
+- `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, on a slow machine: followed and circled someone walking, followed a car at 29 km/h, and flew home, at 760x520 and at phone size. Not tried in Moorooka's build.
+
+## The drone: one each, you at the remote, and names and the logo on its photos (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "I want more than one player to be able to use a drone at once, if one is using spawn an additional one, my player should pick up the remote and stay at the remote", and "Drone photos, keep player names, not the things on the
+sides but just above them" with "Render the Inverloch prime logo top right".
+
+- **One each.** There was one between everybody: while somebody flew it, yours was hidden and the remote did nothing. Now theirs is drawn where they fly it and yours is always there to pick up. If theirs is standing where yours waits, yours
+  moves to the next place along (`dronePlaces`, 1.6 m apart, on the same level: the lawn out the front of The Hub, or the ridge of number 6's roof). It isn't sent to anyone: each phone only ever flies its own (`droneRoom`).
+- **When they put theirs down** it goes from your screen. It used to stay where they'd left it, as the only one, so the next person had to fly it from there.
+- **You stay at the remote** (`dr.man`, `droneStand`): on the side of it you came from, clear of the drones and of anyone else there, with the remote in your hands, turning to face the drone as it goes. `townMe` draws you, as it does at the
+  wheel of a car. Put the remote down and that's where you are. In Sky view you're still there.
+- **Everyone else sees you there too.** Where you're stood goes with the drone's place (`a[9]` of a pose: x, z, which way, and how you look). An older copy of the app takes no notice of it. Your name, and what you say, is over you, and the
+  drone has "Ben's drone" over it (`manAt`).
+- **On a photo** (`picDress`): the name over each player in the picture, right where it is on your screen (`T.peers.tags`), but none of the ones pinned to the sides. You see no name over yourself, so there's none on the photo. Top right is the
+  town's icon with Inverloch Prime (or Moorooka Prime) beside it, as on the share card. The icon is fetched as you pick up the remote, not as you take the photo.
+- **On a phone:** no listener or timer is new, and the sticks' code isn't touched. Your figure and the remote are made as you press Fly the drone, as your figure is when you get in a car. **Not confirmed on Ash's iPhone yet: if a stick drops
+  only in the drone, take out the `droneTick()` call in `C.frame` first.**
+- `node --test tools/test-inverloch-drone.mjs`. In the built towns with a made-up second player at the remote, at desktop and phone size: both flown at once, a photo taken of the two of them, and the remote put down.
 
 ### A'Beckett Street's homes (29 December 2026)
 
