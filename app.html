@@ -249,14 +249,14 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 /* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
    screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
    recognise"): the vet's joke sign on Beaudesert Road, and the Rotary clock and the war memorial. Taken in Explore; a tall one for a phone. Everything's a set way up
-   from the bottom, the same as the page's first paint (build.py's exBoot), so nothing moves when one takes over from the other */
+   from the bottom, the same as the page's first paint (tools/pages/first_paint.py), so nothing moves when one takes over from the other */
 .ex-load.pic { --pic: none; gap: 10px; align-content: end; padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); text-shadow: 0 1px 10px rgba(6, 18, 30, 0.75);
-  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, #12324d; }
+  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, var(--soft, none) center / cover no-repeat, #12324d; }  /* (--soft: the small copy that is in the page itself, tools/pages/first_paint.py. It is there until the sharp one is) */
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
+.ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
 @media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=2db38f0c"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
@@ -800,28 +800,12 @@ body.betaon .beta-tag { display: inline-block; }
 .sk-line.short { width: 55%; height: 14px; }
 .foot { margin-top: 34px; font-size: 0.76rem; line-height: 1.55; color: var(--faint); text-align: center; text-wrap: balance; }
 
-/* ---------- Dock ---------- */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); box-shadow: 0 -1px 0 var(--line);
-  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-.dock-in { max-width: 600px; margin: 0 auto; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dock a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
-.dock a svg { width: 22px; height: 22px; }
-.dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
-.dock button svg { width: 22px; height: 22px; }
 .s-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .s-head h1 { margin: 0; }
 .s-admin { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 0.82rem var(--ui); }
 .s-admin[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dock button[aria-pressed="true"], .dock button[aria-current="page"] { color: var(--accent); }
-.dock button[aria-pressed="true"] svg path.f, .dock button[aria-current="page"] svg path.f { fill: currentColor; }
-.dock button:active svg { transform: scale(0.9); }
-.dock button[aria-current="page"] .ln { stroke: var(--surface); }
 .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface); }
-.dock .eq { display: none; position: absolute; top: 10px; left: calc(50% + 8px); gap: 2px; align-items: flex-end; height: 10px; }
-.dock .eq i { width: 2px; background: var(--accent); border-radius: 1px; animation: eq 0.9s ease-in-out infinite; }
-.dock .eq i:nth-child(2) { animation-delay: -0.3s; } .dock .eq i:nth-child(3) { animation-delay: -0.6s; }
 @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 10px; } }
-body.playing .dock .eq { display: flex; }
 
 /* ---------- Player bar ---------- */
 .player { position: fixed; z-index: 31; left: var(--gut-l); right: var(--gut-r); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 10px);
@@ -2236,6 +2220,11 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
 .bs-fly-x.bs-invite-btn[hidden] { display: none; }
 .bs-fly-x.bs-invite-btn svg { width: 19px; height: 19px; }
 .bs-fly-x.bs-invite-btn[aria-expanded="true"] { background: #fff; color: #1b1830; }
+/* Take photo, on a computer: a camera in the same row, just right of Invite (or Share, in a town on your own), and Chat goes on its right (Ash, 29 December 2026: "take photo as icon in top left on pc", "just move existing". It was a button
+   beside Full screen, bottom right). Never on a phone */
+.bs-fly-x.bs-pic-btn { display: none; left: 108px; right: auto; width: 38px; padding: 0; align-items: center; justify-content: center; } .bs-fly-x.bs-pic-btn svg { width: 19px; height: 19px; }
+.bs-fly-x.bs-me-btn[hidden] ~ .bs-pic-btn { left: 62px; }
+@media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-pic-btn { display: inline-flex; } }
 .bs-invite-btn .bs-invite-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #ffd166; color: #1b1830; font: 800 10px/16px var(--ui); text-align: center; pointer-events: none; }
 .bs-invite-btn .bs-invite-n[hidden] { display: none; }
 .bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(60px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 140px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
@@ -2312,7 +2301,7 @@ body.bsfly #weather { overflow: hidden !important; overscroll-behavior: none !im
    page 1005 px tall on a 664 px phone, so the phone's browser had a page to scroll, and its own scroll (pull to refresh, the toolbars
    hiding) took the thumb off the Move stick: "Move stick let go: the phone cancelled the touch (0 other fingers down)" (Ash, 29
    November 2026, on an iPhone in Edge). No long-press menu or text loupe on the game either */
-body.bsfly > #home, body.bsfly > #dock, body.bsfly > #ptr { display: none !important; }
+body.bsfly > #ptr { display: none !important; }
 html:has(body.bsfly) { height: 100%; overflow: hidden !important; }
 body.bsfly, body.bsfly * { -webkit-touch-callout: none; }
 body.bsfly { -webkit-user-select: none; user-select: none; }
@@ -2452,14 +2441,14 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-emotes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* a phone on its side: the box right at the top and the emotes close under it, so the keyboard leaves them showing */
 @media (max-height: 560px) { .bs-chatbar { top: calc(8px + env(safe-area-inset-top)); } .bs-emotes, .bs-emotes.alone { top: calc(66px + env(safe-area-inset-top)); gap: 6px; } .bs-emotes button { min-height: 34px; padding: 0 4px; font-size: 0.78rem; } }
-/* On a computer Chat is top left, in the row beside Settings and Invite (Ash, 24 December 2026: "On pc only move emote and chat the the top left").
+/* On a computer Chat is top left, in the row beside Settings, Invite and Take photo (Ash, 24 December 2026: "On pc only move emote and chat the the top left").
    Phones keep it in the middle at the bottom, and so does a window too narrow for the row (under 760 px, or under 1000 px in a race, whose card is
    along the top) */
 @media (hover: hover) and (pointer: fine) and (min-width: 760px) {
-  body:not(.bsracing) .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body:not(.bsracing) .bs-fly-x.bs-chat { left: 154px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
-  body.bsracing .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body.bsracing .bs-fly-x.bs-chat { left: 154px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
 }
 .bs-keys-now { margin: 0; font-weight: 700; }
 .bs-keys-now:empty { display: none; }
@@ -2833,14 +2822,17 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
    Never on a phone or tablet: only with a mouse */
 .bs-protobtn { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .bs-protobtn:not([hidden]) { pointer-events: auto; position: absolute; z-index: 2; top: calc(17px + env(safe-area-inset-top)); left: 114px; display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
+  .bs-protobtn:not([hidden]) { pointer-events: auto; position: absolute; z-index: 2; top: calc(17px + env(safe-area-inset-top)); left: 160px; display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
     padding: 0 12px 0 9px; border: 0; border-radius: 999px; background: rgba(14, 18, 34, 0.88); color: #fff; font: 650 0.76rem/1 var(--ui); white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
   .bs-protobtn svg { flex: none; width: 16px; height: 16px; color: #ffd36b; }
   .bs-protobtn:hover { background: #2b3047; }
   .bs-protobtn:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
   body.bstown:not(.bsme) .bs-protobtn { top: calc(106px + env(safe-area-inset-top)); left: 16px; }  /* (no gear: Exit and the height are along the top instead) */
 }
-@media (max-width: 779px) { .bs-protobtn:not([hidden]) { width: 32px; padding: 0; justify-content: center; } .bs-protobtn span { display: none; } }  /* (a narrow window: the i alone, clear of Explore and Free view) */
+@media (max-width: 999px) { .bs-protobtn:not([hidden]) { width: 32px; padding: 0; justify-content: center; } .bs-protobtn span { display: none; } }  /* (a narrow window: the i alone, clear of Explore and Free view) */
+/* (it's right of Take photo now, 29 December 2026, and Chat's right of it: Chat used to open on top of it) */
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) and (max-width: 999px) { body:not(.bsracing):has(#bsProtoBtn:not([hidden])) .bs-fly-x.bs-chat { left: 204px !important; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) { body:has(#bsProtoBtn:not([hidden])) .bs-fly-x.bs-chat { left: 344px !important; } }
 .bs-proto-info > div { width: min(440px, 100%); outline: none; }
 .bs-proto-info .bs-proto-more { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #dddbe6; color: #4a4760; font-size: 0.8rem; }
 .bs-proto-info .bs-proto-more a { color: #1b4fb8; font-weight: 650; }
@@ -3115,7 +3107,6 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
   .today-grid .brief { position: sticky; top: 70px; }
   .today-grid .hero-rail { margin: 16px 0 0; padding: 2px 0 14px; scroll-padding-left: 0; }
   .today-grid .hcard { flex-basis: 100%; aspect-ratio: 4 / 3.4; }
-  .dock { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); width: 380px; border-radius: 18px; box-shadow: 0 10px 30px var(--shade), inset 0 0 0 1px var(--line); padding: 0; }
   main { padding-bottom: 120px; }
   .player { bottom: calc(var(--dock-h) + 26px); max-width: 380px; }
   body.locked .player { bottom: 16px; }
@@ -3202,61 +3193,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
 .iab-bar a:focus-visible, .iab-bar button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 </style>
 
-<main id="home">
-  <div class="wrap">
-    <header class="head">
-      <div class="topbar">
-        <img class="brandmark" id="brandmark" alt="Awesome News">
-        <div class="hgroup">
-          <h1 class="title" id="title">Awesome News</h1>
-          <div class="hsub"><span id="eyebrow">Today</span><span class="dot" aria-hidden="true"></span><button type="button" class="stamp" id="refreshBtn" aria-label="Check for new stories"><span class="live stale" id="live"></span><span id="stamp">Loading the latest stories</span><span class="newcount" id="newCount" hidden></span><svg class="rf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button><span class="ver" id="appVer" hidden></span></div>
-        </div>
-        <button class="wx" type="button" id="wx" data-open-weather aria-label="Open the full forecast" hidden></button>
-      </div>
-      <button class="week" type="button" id="wxWeek" data-open-weather aria-label="Open the full forecast" hidden></button>
-      <div class="listenbar">
-        <button class="lb-listen" type="button" data-listen="drive" id="lbListen"><img class="lb-bg" id="lbBg" alt="" referrerpolicy="no-referrer" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>Listen to the news <i class="beta-tag" aria-label="Beta">Beta</i></b><small>About an hour, top stories first</small></span></button>
-        <button class="lb-fresh" type="button" data-listen="fresh" id="lbFresh" aria-label="Listen from the start, as if new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>From the start</button>
-        <button class="lb-tv" type="button" data-open-tv id="lbTV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Watch</button>
-      </div>
-      <div class="lb-catch" id="lbCatch" role="status" hidden></div>
-      <div class="lb-catch lb-drive" id="lbDrive" role="status" hidden></div>
-      <div class="lb-lgwrap" id="lbLgWrap"><details class="lb-apps"><summary class="lb-logan lb-appsum"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Local news apps</b><small>Moorooka, Logan and the Bass Coast</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lb-subs"><a class="lb-logan lb-sub" href="moorooka/" data-sub="moorooka/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Moorooka News</b><small>Local news first</small></span></a><a class="lb-logan lb-sub" href="logan/" data-sub="logan/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>The Logan Wire</b><small>Local news first</small></span></a><a class="lb-logan lb-sub" href="inverloch/" data-sub="inverloch/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Coastline News</b><small>Local news first</small></span></a></div></details></div>
-      <a class="lb-logan lb-home" id="lbHome" href="https://ashley-pettit.github.io/awesome-news/" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg></span><span><b>Back to Awesome&#32;News</b><small>All the news, not just the local</small></span></a>
-      <button class="lb-logan lb-explore" type="button" id="lbExplore" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span><b id="lbExploreName">Virtually explore Inverloch</b><small>Walk around the town centre in 3D</small></span></button>
-      <button class="lb-logan lb-food" type="button" id="lbFood" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg></span><span><b>Food in the area</b><small>Places to eat or drink near the Moorooka shops</small></span></button>
-      <!-- a Bureau warning for your area: under Food in the area (Ash, 15 November 2026: "Render the storm alert under the food in the area") -->
-      <a class="wxwarn" id="wxWarn" target="_blank" rel="noopener" hidden></a>
-      <button class="topsearch" type="button" data-open-search aria-label="Search all news">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <span id="topSearchHint">Search all news</span><kbd>/</kbd></button>
-    </header>
-  </div>
-  <div class="tabs-bar"><div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav></div></div>
-
-  <div id="view">
-    <div class="wrap" aria-hidden="true">
-      <div class="sk sk-hero"></div>
-      <div class="sk sk-line"></div>
-      <div class="sk sk-line short"></div>
-    </div>
-  </div>
-
-</main>
-
-<nav class="dock" id="dock" aria-label="Main">
-  <div class="dock-in">
-    <button type="button" id="dockToday" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path class="ln" d="M8 9h8M8 13h8M8 17h5" stroke-linecap="round"/></svg>Today</button>
-    <button type="button" id="dockListen" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path class="f" d="M4 15.5A1.5 1.5 0 0 1 5.5 14H7v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 15.5a1.5 1.5 0 0 0-1.5-1.5H17v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Listen</button>
-    <button type="button" id="savedBtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V4.5a1 1 0 0 1 1-1z"/></svg><span class="badge" id="savedBadge" hidden></span>Saved</button>
-    <button type="button" id="settingsBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
-  </div>
-</nav>
-
+<!-- The old news page (its title, Listen, Search, the stories and the menu along the bottom) was here until 29 December 2026. Nothing on this site opened it, but it was still drawn first, every time a
+     page opened, until the town or the list of towns covered it (Ash: "remove these things, just delete"). -->
 <div class="tvs" id="tvs" role="dialog" aria-label="TV" hidden>
   <div class="tvs-top">
     <div class="np-brand"><img id="tvsLogo" alt=""><span>TV</span></div>
@@ -3451,6 +3389,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-town-new" type="button" id="bsTownNew" hidden>New</button>
     <button class="bs-fly-x bs-me-btn" type="button" id="bsMeBtn" data-key="M" aria-expanded="false" aria-controls="bsMe" aria-label="Settings" title="Settings" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <button class="bs-fly-x bs-share-btn" type="button" id="bsShareBtn" data-key="P" aria-label="Share a link to this 3D model" title="Share" aria-expanded="false" aria-controls="bsShareBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+    <button class="bs-fly-x bs-pic-btn" type="button" id="bsPicBtn" data-key="Z" aria-label="Take photo" title="Take photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h3.2L9 4.8h6l1.8 2.7H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
     <div class="bs-me" id="bsMe" hidden></div>
     <!-- EXPLORE_PATCH_NOTES -->
     <button class="bs-fly-x bs-chat" type="button" id="bsChatBtn" data-key="Enter" aria-expanded="false" aria-controls="bsChatBar bsEmotes" hidden>Chat</button>
@@ -3460,7 +3399,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-car" type="button" id="bsCarBtn" data-key="E" hidden>Get in the car</button>
     <button class="bs-fly-x bs-boost" type="button" id="bsBoostBtn" data-key="Shift" hidden>Boost</button>
     <button class="bs-fly-x bs-hand" type="button" id="bsHandBtn" data-key="Space" hidden>Handbrake</button>
-    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsPicBtn" type="button" data-key="Z">Take photo</button><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
+    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
     <div class="bs-aim" aria-hidden="true"><i></i></div>
     <button class="bs-turn" id="bsTurnL" type="button" tabindex="-1" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button><button class="bs-turn" id="bsTurnR" type="button" tabindex="-1" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
@@ -3780,7 +3719,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
     const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
     d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small></small><span class="say"></span>`; exLines(d, EX_LINES[where] || EX_LINES.Logan); document.body.appendChild(d); };
-  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
+  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: tools/pages/first_paint.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
   // script finds out what it wants (three.js, then the model's script, then its data: each used to wait for the one before)
@@ -4915,30 +4854,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     const tabs = tabList();
     return tabs.some(t => t.id === state.tab) ? state.tab : "foryou";
   }
-  function renderTabs() {
-    const cur = currentTab();
-    $("tabs").innerHTML = tabList().map(t => `<button class="tab${t.topic ? " topic" : ""}" type="button" role="tab" data-tab="${esc(t.id)}" data-colour="${t.id === "foryou" ? "var(--c-foryou)" : t.topic ? "var(--c-topic)" : colourOf(t.id)}" aria-selected="${!state.showSaved && t.id === cur}">${esc(t.label)}</button>`).join("")
-      + `<button class="tab addtab" type="button" data-open-interests aria-label="Add interests" title="Add interests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
-      + `<span class="ink" id="tabInk" aria-hidden="true"></span>`;
-    placeInk();
-  }
-  let inkAt = null;
-  function placeInk() {
-    const ink = $("tabInk"), act = document.querySelector('.tab[aria-selected="true"]');
-    if (!ink) return;
-    if (!act || !act.offsetWidth) { ink.style.opacity = "0"; return; }
-    const to = { x: act.offsetLeft, w: act.offsetWidth, c: act.dataset.colour };
-    if (inkAt) {  // start where the last one was, then slide
-      ink.style.transition = "none";
-      ink.style.transform = `translateX(${inkAt.x}px)`; ink.style.width = inkAt.w + "px"; ink.style.backgroundColor = inkAt.c;
-      void ink.offsetWidth;
-      ink.style.transition = "";
-    }
-    ink.style.opacity = "1";
-    ink.style.transform = `translateX(${to.x}px)`; ink.style.width = to.w + "px"; ink.style.backgroundColor = to.c;
-    inkAt = to;
-  }
-  window.addEventListener("resize", () => { inkAt = null; placeInk(); });
   // Turning an iPhone sideways and back: Safari reports the new size late and can leave the page nudged sideways, the
   // full-screen layers (player, weather) the old height, and the player's moving picture mid-animation at the old
   // size. A few times over the next second: put the page back, make those layers lay out again, restart the picture.
@@ -4955,51 +4870,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     screen.orientation?.addEventListener?.("change", turned);
     addEventListener("resize", () => { const now = innerWidth > innerHeight; if (now !== last) { last = now; turned(); } });
   })();
-  document.fonts?.ready.then(() => { inkAt = null; placeInk(); });
-  function renderHeader() {
-    { const xb = $("lbExplore"); if (xb) { const w = exploreWhich(), moo = w === "moo", lo = w === "logan"; xb.hidden = !(moo || lo || S.region === "inv" || /^rod(ney)?$/i.test((S.name || "").trim()));  // Moorooka: the whole suburb in 3D. Logan: the whole city.
-      xb.querySelector("b").textContent = `Virtually explore ${exploreName(w)}`; xb.querySelector("small").textContent = moo ? "Walk around the suburb in 3D, and see its floods" : lo ? "Fly over the whole city in 3D, and see its floods" : "Walk around the town centre in 3D"; } }
-    { const fb = $("lbFood"); if (fb) fb.hidden = !(S.region === "moo" && MOO_FOOD.p.length); }  // Moorooka: Food in the area  // Inverloch (or Rod, who lives there): a way straight into the 3D town
-    showVersion();
-    $("eyebrow").textContent = state.showSaved ? "Saved" : greeting();
-    $("title").textContent = APP_NAME;
-    const s = state.status, live = $("live");
-    live.className = "live";
-    if (state.refreshing) { live.classList.add("busy"); $("stamp").textContent = state.mode === "claude" ? "Fetching fresh stories, about 2 to 4 minutes" : "Checking for new stories"; }
-    else if (!navigator.onLine && s?.updatedAt) {
-      live.classList.add("stale");
-      $("stamp").textContent = `Offline · saved copy from ${new Date(s.updatedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ })}`;
-    }
-    else if (!s?.updatedAt) { live.classList.add("stale"); $("stamp").textContent = state.loaded ? "Waiting for the first refresh" : "Loading the latest stories"; }
-    else {
-      if (Date.now() - Date.parse(s.updatedAt) > 8 * 3600e3) live.classList.add("stale");
-      const at = new Date(s.updatedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ });
-      $("stamp").textContent = at;
-      $("refreshBtn").setAttribute("aria-label", `Updated ${at}. Check for new stories`);
-    }
-    const fresh = state.loaded && state.prevVisit ? everything().filter(i => Date.parse(i.published) > state.prevVisit && !state.read.has(i.id)).length : 0;
-    $("newCount").textContent = fresh ? `· ${fresh} new` : "";
-    $("newCount").hidden = !fresh || state.refreshing;
-    $("savedBtn").setAttribute("aria-pressed", String(state.showSaved));
-    $("dockToday").setAttribute("aria-current", state.showSaved ? "false" : "page");
-    $("refreshBtn").classList.toggle("spin", !!state.refreshing);
-    $("savedBadge").textContent = state.saved.length;
-    $("savedBadge").hidden = !state.saved.length;
-  }
-  // The Listen card's photo: the first story the news will read.
-  // Beta: within the hour of stopping, the card offers to pick up where you left off.
-  function lbIdle() {
-    let r = null; try { r = state.loaded ? getResume() : null; } catch {}
-    const tag = `<i class="beta-tag" aria-label="Beta">Beta</i>`;
-    return r ? `<b>Carry on listening ${tag}</b><small>Pick up where you left off, ${r.queue.length} stories to go</small>` : `<b>Listen to the news ${tag}</b><small>About an hour, top stories first</small>`;
-  }
-  // "From the start" shows when Listen would otherwise carry on, or skip stories you've already heard or read.
-  function lbFresh(ids) {
-    const b = $("lbFresh"); if (!b || !state.loaded) return;
-    let show = L.on && L.kind === "drive" && L.scope !== "logan";
-    if (!show) { try { show = !!getResume() || (ids || []).some(id => seenish(id)); } catch {} }
-    b.hidden = !show;
-  }
+  // (this drew the top of the old news page. The version's what is left of it: showVersion has the one you see in a town)
+  function renderHeader() { showVersion(); }
   // New picks (an interest or an area just switched on): Emma may not have read those stories yet, so a card under
   // Listen says updates take about 2 hours to show, how far she's got, and offers "Listen now" (without them).
   const LEAD_FEEDS = ["local-qld", "headlines", "politics", "finance", "tech", "ai", "copilot"];  // read first on every update (LEAD in voice.py)
@@ -5028,77 +4900,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     if (!rows.length) { store.set("brief.newPicks", null); return null; }
     return rows;
   }
-  function catchLine() {
-    const box = $("lbCatch"); if (!box) return;
-    if (state.status && !Array.isArray(store.get("brief.picksSig", null))) notePicks();  // what you had before any change
-    let rows = null; try { rows = catchInfo(); } catch {}
-    box.hidden = !rows;
-    if (!rows) return;
-    const say = rows.map(r => r.total ? `${r.ready} of ${r.total} ${esc(r.label)} stories` : `no ${esc(r.label)} stories yet`).join(" and ");
-    box.innerHTML = `<div class="lc-t"><b>Your new picks are on their way</b><small>Updates take about 2 hours to show. So far Emma has read ${say}.</small></div>`
-      + `<div class="lc-b"><button class="lc-go" type="button" data-listen="drive">Listen now</button></div>`;
-  }
-  function loganLine() {
-    if (!$("lbLogan")) return "";  // the Logan news button has made way for the local apps
-    // Logan news is just for Ash (the name in Settings)
-    const ids = isAsh() ? driveList("logan").ids : [], n = ids.length;
-    const b = $("lbLogan"); if (b) b.hidden = !n;
-    // "From the start", as on the main card: once there's somewhere to carry on from, or stories already heard.
-    const f = $("lbLoganFresh");
-    if (f) { let show = !!n && ((L.on && L.scope === "logan") || !!getResume("logan") || ids.some(id => seenish(id))); f.hidden = !show; $("lbLgWrap").classList.toggle("has-fresh", show); }
-    if (n && !loganLine.warm) { loganLine.warm = true; afterPics("loganWx", loganWx); }  // Logan's weather ready before it's needed
-    return getResume("logan") ? "Pick up where you left off" : "News about the City of Logan";
-  }
-  function listenArt() {
-    const img = $("lbBg"); if (!img || !state.loaded) return;
-    // A Bureau warning for your area, under Food in the area (links to the Bureau's page).
-    const ww = $("wxWarn"), w0 = Date.now() - Date.parse(state.status?.updatedAt || 0) < 6 * 3600000 ? state.status?.warnings?.[S.region]?.[0] : null;
-    if (ww) { ww.hidden = !w0; if (w0) { ww.href = w0.url; ww.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg><span>${esc(w0.title)}</span>`; } }
-    if (commuteSet() && !L.on) afterPics("commute", () => commuteNow().then(driveLine));  // your drive, ready before Listen is tapped (kept 5 minutes)
-    if (!(L.on && L.scope === "logan") && $("lbLoganT")) $("lbLoganT").textContent = loganLine();
-    catchLine();
-    if (!L.on) { const sp = $("lbListen")?.querySelector("span:last-child"); if (sp) sp.innerHTML = lbIdle(); }
-    try {
-      const ids = driveList().ids; lbFresh(ids);
-      const i = ids.map(findItem).find(x => x?.image);
-      const src = i ? feedPic(i.image, false) : "";
-      if (src && img.dataset.s !== src) { img.dataset.s = src; img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; }; afterPics("lbBg", () => { img.src = img.dataset.s; }); }
-    } catch {}
-  }
-  function render(keepScroll) {
-    renderHeader(); listenArt();
-    afterPics("splits", () => ("requestIdleCallback" in window ? requestIdleCallback : setTimeout)(() => scanSplits()));  // beta: two-photo pictures
-    picRescue();
-    renderTabs();
-    if (!state.loaded) return;
-    const y = window.scrollY, cur = currentTab(), railX = $("heroRail")?.scrollLeft || 0;
-    const body = state.showSaved ? renderSaved()
-      : cur === "foryou" ? renderForYou()
-      : cur.startsWith("topic:") ? renderTopic(cur.slice(6))
-      : cur === "board" ? renderBoard()
-      : cur === "nbr" ? renderNbr()
-      : renderSection(cur);
-    const v = $("view");
-    v.innerHTML = `<div class="wrap">${body}</div>`;
-    afterPics.watch();
-    if (keepScroll) { window.scrollTo(0, y); if ($("heroRail")) $("heroRail").scrollLeft = railX; }
-    else { v.classList.remove("swap"); void v.offsetWidth; v.classList.add("swap"); }
-    const rail = $("heroRail");
-    if (rail) {
-      const sync = () => {
-        const w = (rail.firstElementChild?.offsetWidth || 1) + 12, n = Math.round(rail.scrollLeft / w);
-        [...($("heroDots")?.children || [])].forEach((d, k) => d.classList.toggle("on", k === n));
-        // Desktop: the arrows either side of the top stories (hidden on phones)
-        const pv = document.querySelector(".rail-nav.prev"), nx = document.querySelector(".rail-nav.next");
-        if (pv) pv.disabled = rail.scrollLeft < 8;
-        if (nx) nx.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
-      };
-      document.querySelectorAll("[data-rail]").forEach(b => b.onclick = () =>
-        rail.scrollBy({ left: +b.dataset.rail * rail.clientWidth * 0.9, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-      rail.addEventListener("scroll", sync, { passive: true });
-      sync();
-    }
-  }
+  // (and this the rest of the old news page)
+  function render() { showVersion(); }
   function selectTab(id) {
     state.tab = id;
     if (id === "board") boardLoad();
@@ -5107,9 +4910,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     store.set("brief.tab3", id);
     try { history.replaceState(history.state, "", "#" + (id.startsWith("topic:") ? "foryou" : id)); } catch {}
     render();
-    const bar = document.querySelector(".tabs-bar");
-    if (bar && window.scrollY > bar.offsetTop) window.scrollTo(0, bar.offsetTop);
-    document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
   }
 
   // ======================================================================
@@ -5946,7 +5746,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   function loadPre(v) {
     if (state.mode !== "static") return;
     state.preP = fetch(`data/voice/index.json?v=${encodeURIComponent(v || "")}`).then(r => r.ok ? r.json() : null)
-      .then(d => { PRE = d && d.c && Object.keys(d.c).length ? d : null; if (openSheet === "settings") renderSettings(); listenWarm(); try { catchLine(); } catch {} }).catch(() => {})
+      .then(d => { PRE = d && d.c && Object.keys(d.c).length ? d : null; if (openSheet === "settings") renderSettings(); listenWarm(); }).catch(() => {})
       .finally(() => { state.preP = null; });
   }
   // Get Listen ready in the background once the app has opened: the opening, the first story's start,
@@ -6772,13 +6572,12 @@ const handle = async (m, post) => {
     saveResume();  // beta: come back within the hour to pick up here
     wxListenOff(); $("npCust").hidden = true; $("npWk").hidden = true;
     L.on = false; L.paused = false; L.token++; L.sid++; L.aiWait = false;
-    if (state.wxHome) { state.wx = state.wxHome; state.wxHome = null; renderWxChip(); }  // back to your own weather after Logan news
+    if (state.wxHome) { state.wx = state.wxHome; state.wxHome = null; }  // back to your own weather after Logan news
     hush(); npClose();
     if ($("tvs").hidden) cmdStop();
     highlightPara(-1);
     $("player").hidden = true;
     document.body.classList.remove("playing");
-    $("dockListen").setAttribute("aria-pressed", "false");
     refreshListenBtn();
   }
   function cycleRate() {
@@ -6809,14 +6608,6 @@ const handle = async (m, post) => {
   function updatePlayer() {
     const i = findItem(L.queue[L.at]);
     $("player").hidden = !L.on;  // while Listen is on (playing or paused), its controls sit above the bottom menu once the player is closed
-    const lb = $("lbListen");
-    const lgOn = L.on && L.kind === "drive" && L.scope === "logan";
-    if (lgOn && $("lbLoganFresh")) { $("lbLoganFresh").hidden = false; $("lbLgWrap").classList.add("has-fresh"); }
-    if ($("lbLoganT")) $("lbLoganT").textContent = lgOn ? `Story ${L.at + 1} of ${L.queue.length}${L.paused ? ", paused" : ", playing now"}` : loganLine();
-    if (lb) lb.querySelector("span:last-child").innerHTML = L.on && L.kind === "drive" && !lgOn
-      ? `<b>${L.paused ? "Carry on listening" : "Back to the news"} <i class="beta-tag" aria-label="Beta">Beta</i></b><small>Story ${L.at + 1} of ${L.queue.length}${L.paused ? ", paused" : ", playing now"}</small>`
-      : lbIdle();
-    if (L.on && L.kind === "drive") lbFresh();
     $("pTitle").textContent = i ? i.title : "";
     $("pKick").textContent = `${L.kind === "brief" ? "Briefing" : L.kind === "drive" ? "The news" : "Listening"} · ${L.at + 1} of ${L.queue.length}${L.paused ? " · Paused" : L.aiWait ? (L.aiProg > 0 && L.aiProg < 100 && !AI.loaded ? ` · Downloading voice ${L.aiProg}%` : " · Getting the voice ready") : ""}`;
     $("pPlay").innerHTML = L.paused ? I.play : I.pause;
@@ -6832,7 +6623,6 @@ const handle = async (m, post) => {
         navigator.mediaSession.playbackState = !L.on ? "none" : L.paused ? "paused" : "playing";
       } catch {}
     }
-    $("dockListen").setAttribute("aria-pressed", String(L.on && !L.paused));
     document.body.classList.toggle("playing", L.on);
     refreshListenBtn();
     updateBar();
@@ -6931,7 +6721,7 @@ const handle = async (m, post) => {
     const t = e.target;
     const close = t.closest("[data-close]");
     if (close) { hideSheet(close.dataset.close); return; }
-    if (t.closest("[data-open-settings]") || t.closest("#settingsBtn")) { openSettings(); return; }
+    if (t.closest("[data-open-settings]")) { openSettings(); return; }
     if (t.closest("[data-ai-settings]")) { const m = $("aiSetMsg"); if (m) m.hidden = false; toast("AI settings aren't available yet. Coming soon."); return; }
     if (t.closest("[data-open-interests]")) { openInterests(); return; }
     if (t.closest("[data-open-weather]")) { openWeather(); return; }
@@ -6944,7 +6734,6 @@ const handle = async (m, post) => {
       S.tabs[sec.id] = on; saveSettings(); buzz();
       pk.setAttribute("aria-pressed", String(on));
       $("pickCount").firstChild.textContent = `${enabledSections().length} picked. Want something more specific? Add your own topics in Settings.`;
-      renderTabs();
       return;
     }
     const bt = t.closest("[data-beta]");
@@ -6956,11 +6745,6 @@ const handle = async (m, post) => {
     if (t.closest("#dismissWelcome")) { S.welcomed = true; saveSettings(); render(true); return; }
     const tab = t.closest("[data-tab]");
     if (tab) { selectTab(tab.dataset.tab); return; }
-    if (t.closest("#savedBtn")) {
-      state.showSaved = !state.showSaved;
-      try { history.replaceState(history.state, "", "#" + (state.showSaved ? "saved" : currentTab())); } catch {}
-      render(); window.scrollTo(0, 0); return;
-    }
     const bh = t.closest("[data-betaheads]");
     if (bh) { const on = !store.get("brief.betaHeads", false); store.set("brief.betaHeads", on); bh.setAttribute("aria-checked", String(on)); document.body.classList.toggle("beta-heads", on); return; }
     const hr = t.closest("[data-hideread]");
@@ -6989,7 +6773,6 @@ const handle = async (m, post) => {
     if (step) { readerStep(Number(step.dataset.step)); return; }
     const ls = t.closest("[data-listen]");
     if (ls) { listenToggle(ls.dataset.listen); return; }
-    if (t.closest("#dockListen")) { listenToggle("dock"); return; }
     if (t.closest("#pPlay")) { L.paused ? resumeListen() : pauseListen(); return; }
     if (t.closest("#pNext")) { skipListen(); return; }
     if (t.closest("#pStop")) { stopListen(); return; }
@@ -7046,8 +6829,6 @@ const handle = async (m, post) => {
     // Customise: the news keeps playing; Settings opens over it, and the Listen card brings the player back.
     if (t.closest("#npCust")) { npClose(); state.sTab = "news"; openSettings(); return; }  // the News tab: your interests and local area
     if (t.closest("#bsSkip")) { skipWeather(); return; }
-    if (t.closest("#lbExplore")) { exploreTown(); return; }
-    if (t.closest("#lbFood")) { openFood(); return; }
     const fdw = t.closest("[data-fd-what]"); if (fdw) { FD.what = fdw.dataset.fdWhat; renderFood(); return; }
     const fdt = t.closest("[data-fd-tab]"); if (fdt) { FD.tab = fdt.dataset.fdTab; FD.editing = null; if (!fdPlaces().some(p => fdTab(p, FD.tab) && fdIs(p, FD.what))) FD.what = "all"; renderFood(); return; }
     const fde = t.closest("[data-fd-edit]"); if (fde) { FD.editing = fde.dataset.fdEdit || null; renderFood(); return; }
@@ -7062,7 +6843,6 @@ const handle = async (m, post) => {
     const sk = t.closest("[data-prev-sky]");
     if (sk && BS.prev) { BS.prev.sky = state.prevSel.sky = sk.dataset.prevSky; document.querySelectorAll("[data-prev-sky]").forEach(b => b.setAttribute("aria-pressed", String(b === sk))); return; }
     if (t.closest("[data-tv-new]")) { if (openSheet === "settings") hideSheet("settings"); startTV(); return; }
-    if (t.closest("#appVer")) { state.sTab = "admin"; store.set("brief.sTab", "admin"); openSettings(); return; }  // the version tag opens Admin
     if (t.closest("#sAdmin")) { state.sTab = state.sTab === "admin" ? "news" : "admin"; store.set("brief.sTab", state.sTab); renderSettings(); return; }  // Admin: previews, beta, TV
     if (t.closest("#bsWeekBtn")) { weekBrief(); return; }
     if (t.closest("#bsStop") || t.closest("#bsStop2")) { stopListen(); return; }
@@ -7081,13 +6861,6 @@ const handle = async (m, post) => {
     if (sw) { state.sWhen = sw.dataset.swhen; renderSearch(); return; }
     const sq = t.closest("[data-q]");
     if (sq) { $("sInput").value = sq.dataset.q; state.sq = sq.dataset.q; state.sFilter = "all"; renderSearch(); return; }
-    if (t.closest("#refreshBtn")) { buzz(); refreshNow(); return; }
-    if (t.closest("#dockToday")) {
-      if (state.showSaved) { state.showSaved = false; try { history.replaceState(history.state, "", "#" + currentTab()); } catch {} render(); window.scrollTo(0, 0); }
-      else if (window.scrollY > 10) window.scrollTo({ top: 0, behavior: "smooth" });
-      else if (currentTab() !== "foryou") selectTab("foryou");
-      return;
-    }
     // ---- settings controls ----
     if (t.closest("#unlockConfirm")) { confirmUnlock(t.closest("#unlockConfirm")); return; }
     if (t.closest("#unlockBack")) { unlock.pass = ""; unlock.step = "pass"; renderSettings(); $("adminPass")?.focus(); return; }
@@ -7253,9 +7026,9 @@ const handle = async (m, post) => {
     return { latitude: c[1], longitude: c[2], timezone: tz, utc_offset_seconds: off, current, hourly, daily, fair: true }; };
   async function loadWeather() {
     if (NO_NEWS) { if (BS.fly && state.wx) return;  // (the 3D site's weather is always fair: nothing to redraw mid-game)
-      const c = CITY[S.region] || CITY.qld; state.wx = { at: Date.now(), d: fairWx(c), city: c[0], tuned: true }; renderWxChip(); if (openSheet === "weather") renderWeather(); return; }
+      const c = CITY[S.region] || CITY.qld; state.wx = { at: Date.now(), d: fairWx(c), city: c[0], tuned: true }; if (openSheet === "weather") renderWeather(); return; }
     const c = CITY[S.region];
-    if (!c) { state.wx = null; renderWxChip(); return; }
+    if (!c) { state.wx = null; return; }
     const key = "brief.wx3." + S.region;
     let w = store.get(key, null);
     // Fetch again after 30 minutes, or straight away once it's a new day (so the week starts from today).
@@ -7284,7 +7057,7 @@ const handle = async (m, post) => {
     if (L.on && L.scope === "logan") { state.wxHome = mine; return; }  // Logan news is playing: keep its weather until it stops
     if (BS.prev && state.wxReal !== undefined) { state.wxReal = mine; return; }  // a preview is showing another place's weather: keep that up
     state.wx = mine;
-    renderWxChip();
+   
     if (openSheet === "weather") renderWeather();
   }
   const wxIcon = (code, day) => { const [, ic] = WX(code); return WXI[ic === "sun" && !day ? "moon" : ic]; };
@@ -7330,29 +7103,6 @@ const handle = async (m, post) => {
     const g = dy.wind_gusts_10m_max?.[di];
     if (g >= 40) out.push(`Gusty, up to ${Math.round(g)} km/h`);
     return out.join(". ") + ".";
-  }
-  function renderWxChip() {
-    const box = $("wx"), w = state.wx;
-    if (!w) { box.hidden = true; $("wxWeek").hidden = true; return; }
-    const v = wxView(w), { cur, dy, di, hr, h } = v;
-    let soon = -1;
-    for (let k = h; k < Math.min(hr.time.length, h + 12); k++) if ((hr.precipitation_probability?.[k] ?? 0) >= 50) { soon = k; break; }
-    const hiLo = dy.temperature_2m_max ? `<span class="hl">${Math.round(dy.temperature_2m_max[di])}° / ${Math.round(dy.temperature_2m_min[di])}°</span>` : "";
-    // Just the temperature, and a hint that it opens the full forecast.
-    box.innerHTML = `${wxIcon(cur.weather_code, cur.is_day)}<b>${Math.round(cur.temperature_2m)}°</b><span class="wl">Forecast</span><span class="more" aria-hidden="true">›</span>`;
-    box.setAttribute("aria-label", `${Math.round(cur.temperature_2m)} degrees, ${wxLabel(cur.weather_code, cur.is_day)}. Open the full forecast`);
-    void hiLo;
-    box.hidden = false;
-    const wk = $("wxWeek"), n = dy.temperature_2m_max ? Math.min(7, dy.time.length - di) : 0;
-    wk.hidden = n < 3;
-    wk.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-    wk.innerHTML = Array.from({ length: n }, (_, k) => {
-      const x = di + k, [yy, m, dd] = dy.time[x].split("-").map(Number);
-      const name = k === 0 ? "Today" : new Date(yy, m - 1, dd).toLocaleDateString("en-AU", { weekday: "short" });
-      const p = dy.precipitation_probability_max?.[x] ?? 0;
-      return `<span class="wd${k ? "" : " today"}" aria-label="${name}: ${wxLabel(dy.weather_code[x], 1)}, high ${Math.round(dy.temperature_2m_max[x])}, low ${Math.round(dy.temperature_2m_min[x])}${p >= 20 ? `, ${p}% chance of rain` : ""}">`
-        + `<span class="dn">${name}</span>${wxIcon(dy.weather_code[x], 1)}<span class="t"><span class="hi">${Math.round(dy.temperature_2m_max[x])}°</span></span><span class="rp">${p >= 40 ? p + "%" : ""}</span></span>`;
-    }).join("");
   }
   // Next 24 hours as one strip: icon, temperature line and chance of rain, all on the same hourly scale.
   function wxChart(v) {
@@ -12962,7 +12712,7 @@ const handle = async (m, post) => {
           const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
         const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
       if (!matchMedia("(pointer: coarse)").matches) { F.on.boxSize = () => requestAnimationFrame(place); addEventListener("resize", F.on.boxSize); F.boxT = setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
-    // Take photo, beside it on a computer: on foot, in whatever you drive or fly, and in Sky view (C.photo, the drone's own. Ash, 29 December 2026)
+    // Take photo, the camera top left on a computer: on foot, in whatever you drive or fly, and in Sky view (C.photo, the drone's own. Ash, 29 December 2026)
     { const pb = $("bsPicBtn"); if (pb) pb.onclick = () => { pb.blur(); BS.town?.car?.photo?.(); }; }
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
@@ -21306,7 +21056,7 @@ const handle = async (m, post) => {
     const packing = inv ? import(new URL("ground-pack.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(m => { window.anGroundPack ??= m.groundPack(); }).catch(() => {}) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=34" : "moorooka-shops.mjs?v=29", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21353,7 +21103,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=17" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=18" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -22823,20 +22573,20 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invFloridaAvenue61To63(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue39(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount21(T, m, BS.B.THREE);
-        const toPlayer = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q) return toast("They've just left.", 2200);
-          T.tween = null;
-          // in a car, the bus, a plane or a helicopter: in with them, as a passenger (Ash, 27 November 2026)
-          if (T.car?.rideWith?.(id)) return;
-          if (q.high) { if (T.walk) setMode(false); const x = q.x + Math.sin(q.h) * 30, z = q.z + Math.cos(q.h) * 30;  // up in the air: fly in beside them, looking at them
-            F.pos.set(x, Math.max(q.y, ground(x, z) + 20), z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.1; return toast(`You're with ${q.name}. They're flying.`, 2200); }
-          if (!T.walk) setMode(true); const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6;
-          if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
-          F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; toast(q.free ? `${q.name} is in Sky view. This is where they went up from.` : `You're with ${q.name}.`, q.free ? 3200 : 2000); };
-        // an invite to join a player, taken (townPeers: Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in
-        // as passenger"): out of whatever you're in and back to Explore, then to them as Players in town does. "ride" when you're in their
-        // car, bus, plane, helicopter or the like with them as a passenger, "with" when you're stood beside them, false when you couldn't go
-        T.joinPlayer = id => { if (T.race?.locked?.() || T.tag?.active?.() || !(T.peers?.list?.() || []).some(v => v.id === id)) return false;
-          T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); toPlayer(id); return T.car?.riding?.() ? "ride" : "with"; };
+        // to a player: Go to's list, Go to them and Join (townPeers' invGo), an invite you've said yes to and an invite's link all come here (Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in as passenger").
+        // And with what you're in (Ash, 29 December 2026: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they are in a vehicle. if they are ride with them as the passenger"). It says how you got there: "ride", in with
+        // them as a passenger (or with whoever's driving them, when they're a passenger themselves); "mine", they were in with you already (or holding on, as the possum); in what you were in, "by" beside them, "car" on the nearest road, "air" flying towards them or "spot"
+        // in front of them; "with", on foot. False when you couldn't go
+        T.joinPlayer = id => { if (T.race?.locked?.() || T.tag?.active?.()) return false; const L = T.peers?.list?.() || [], by = L.some(v => v.id === id) ? id : T.peers?.driverOf?.(id), q = L.find(v => v.id === by);
+          if ([...(T.peers?.riders?.() || []), ...(T.peers?.possums?.() || [])].some(r => r.id === id)) return "mine"; if (!q) return false;
+          if (!T.walk && F.home?.veh && T.car?.held?.()) toMode(true, true);  // (from Sky view with something parked under you: back in it first, so it comes along)
+          T.tween = F.goTo = null; if (T.car?.seatIn?.(q) && T.car.rideWith(q.id)) return "ride";
+          // on foot: 6 m in front of them, looking at them, or behind if there's something in the way
+          const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6; if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
+          const how = T.car?.bringTo?.(q, x, z); if (how) return how;
+          T.car?.out?.();
+          if (q.high) { if (T.walk) setMode(false); x = q.x + sx * 30; z = q.z + sz * 30; F.pos.set(x, Math.max(q.y, ground(x, z) + 20), z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.1; return "with"; }  // up in the air: fly in beside them, looking at them
+          if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; return "with"; };
         const openList = on => { if (on) players(); list.hidden = !on; jump.setAttribute("aria-expanded", String(on)); if (on) { T.svc?.close(); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); list.querySelector("button")?.focus({ preventScroll: true }); } };
         jump.hidden = !places.length; jump.textContent = "Jump to…"; jump.setAttribute("aria-haspopup", "menu"); openList(false);
         if (inv && m.addParts) invDianePlace2(T, m, BS.B.THREE);
@@ -22980,7 +22730,7 @@ const handle = async (m, post) => {
           const nw = e.target.closest("[data-town-new]"); if (nw) { const q = (TOWN_NEW[cfg.place] || [])[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
             F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } return; }
           const gd = e.target.closest("[data-town-gold]"); if (gd) { openList(false); toGold(+gd.dataset.townGold); jump.focus({ preventScroll: true }); return; }
-          const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); toPlayer(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
+          const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); T.peers?.goTo?.(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
           // a place puts you in Explore there, on your feet, from Free view too (Ash, 25 November 2026: "If I use jump to, automatically
           // switch to explore at that location"); only somewhere seen from the air (the inlet, the strait, Logan's whole city, a pinned
           // lot) still shows from above
@@ -23936,8 +23686,8 @@ const handle = async (m, post) => {
               if (P && d > 12) out.push(it(name, `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, name))); }
             if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
             const res = out.length ? [{ head: "Go" }, ...out] : [];
-            const who = (T.peers?.list?.() || []).map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
-            if (who.length) res.push({ head: exSay("Players in town", "People in town") }, ...who.map(q => it(q.name, (q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`), () => toPlayer(q.id))));
+            const who = [...(T.peers?.list?.() || []), ...(T.peers?.aboard?.() || [])].map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
+            if (who.length) res.push({ head: exSay("Players in town", "People in town") }, ...who.map(q => it(q.name, (q.by ? `Riding with ${q.by}, ` : q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`), () => T.peers?.goTo?.(q.id))));
             return res; }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
@@ -27603,11 +27353,14 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", -168.7, -278.9, 0.265, -0.05],
     ["Indoors, a bit quicker", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You still slow down as you go in, but not as much: The Hub and the arcades are half your pace outside, and the houses are about halfway between how they were and how slow they went today", -198.88, -389.85, -0.148, -0.02],
+    ["Go to finds what you mean", "Press Go to and type pizza, piza, loo or helicopter. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", -184.5, -350.2, -0.46, 0.04],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", -159.3, -346.5, 3.02, 0.05],
     ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
+    ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", 39.2, 19.9, -1.72, 0.0],
     ["The flags are moving again", "The two at the war memorial and the two out the front of The Hub swing in the same wind now. The memorial's had never moved, and The Hub's stood still on a computer or phone that's set to show less motion", -172.7, -362.8, 0.814, 0.22],
     ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
     ["The pink rail behind the arcade", "At the car park end of the arcade at 7 A'Beckett Street. It runs straight along the wooden fence now, level and hard up against it, with a post at each end. It used to stick out across the bricks at an angle", -174.64, -302.88, -1.795, -0.18],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
     ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", -78.9, -294.7, 2.522, -0.2],
     ["The golden car's hiding", "It was out on the lawn by The Hub, in full view of A'Beckett Street. Now it's on the grass behind the grey iron shed in the pub's back lot, nose out. You can't see it from the street, the car park or the yard, and nothing in the game tells players where it went", -128.2, -281.6, -0.580, -0.08],
@@ -27622,7 +27375,6 @@ const handle = async (m, post) => {
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -320.51, 119.34, -2.042, -0.42],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -187.65, -368.65, 0.44, -0.42],
     ["The drone follows smoothly", "Fly the drone, press Follow (V) and pick somebody walking. They glide along in the picture, where they went in little jumps, and with Camera on (X) the town behind them holds still. Down a street with trees it goes up once and stays up, where it hopped over each one", -320.51, 119.34, -2.042, -0.42],
-    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
     ["A slower walk indoors", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You slow to a walk as you go in and speed up again outside. Click the floor round a corner and you go round to it, you don't catch on door frames, and on a phone held upright you see more of the room. Zoomed out, you're back in your own eyes till you leave", -198.88, -389.85, -0.148, -0.02],
     ["Bins on the other streets", "Nearly every home in town puts its bins out now, not just the ones in the middle: 4,332 more, on the grass by the driveway. They're out on Tuesdays and Wednesdays, as before, with the lids that go that week. Tap one for the council's calendar", -1715.1, -476.4, 1.67, -0.08],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -253, -480.6, 2.138, -0.03],
@@ -28479,11 +28231,13 @@ const handle = async (m, post) => {
   const LOGAN_NEW = [
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 5816.9, -13318.1, 1.951, -0.5],
     ["Get in a car from Sky view", "One's parked just here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 5816.9, -13318.1, 1.951, -0.5],
+    ["Go to finds what you mean", "Press Go to and type helicopter or plane. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", 5754.2, -13194.7, 0.292, -0.05],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
+    ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", 5754.2, -13194.7, 0.292, -0.05],
     ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
-    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Chat from Sky view", "Have someone in town with you and press Sky view. Chat opens up there now (Enter on a computer), the box by itself with no emotes: it used to say nobody was here. And when they've gone, the note under Settings, 'Rod is here, in Sky view', goes too: it stayed up", 5754.2, -13194.7, 0.292, -0.05],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Prototype information moved along to make room. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", 5851.8, -12979.6, 1.768, -0.03],
     ["The golden plane has a place of its own", "On the big lawn in Civic Centre Park, beside the other plane and pointing the same way, with room to take off. It was somewhere different each visit", 5736.2, -13011.5, -2.21, -0.05],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane's the same", 5851.8, -12979.6, 1.768, -0.03],
@@ -28631,13 +28385,15 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 390.5, 44.5, -2.486, -0.12],
     ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 390.5, 44.5, -2.486, -0.12],
+    ["Go to finds what you mean", "Press Go to and type helicopter, piza or loo. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", 176.5, -168, 3.12, 0.05],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -168.7, -278.9, 0.265, -0.05],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -256, -992.9, -1.265, 0.02],
+    ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", -168.7, -278.9, 0.265, -0.05],
     ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Moorooka Prime logo at the top right, and the name over any other player who's in it. A yellow Click to read sign isn't on it", -221.5, -455.5, 1.754, 0.02],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
     ["The drone follows smoothly", "Fly the drone, press Follow (V) and pick somebody walking. They glide along in the picture, where they went in little jumps, and with Camera on (X) the town behind them holds still. Down a street with trees it goes up once and stays up, where it hopped over each one", -256, -992.9, -1.265, 0.02],
     ["Chat from Sky view", "Have someone in town with you and press Sky view. Chat opens up there now (Enter on a computer), the box by itself with no emotes: it used to say nobody was here. And when they've gone, the note under Settings, 'Rod is here, in Sky view', goes too: it stayed up", -168.7, -278.9, 0.265, -0.05],
-    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Moorooka Prime logo at the top right, and the name over any other player who's in it. A yellow Click to read sign isn't on it", -221.5, -455.5, 1.754, 0.02],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -455.2, -1537.6, 2.052, -0.03],
     ["The drone's Follow: pick who", "Fly the drone and press Follow (V on a computer). White corners go round everybody it could follow: click or tap the one you want, and it's off. Press Follow again to cancel. It used to take whoever was nearest the middle", -256, -992.9, -1.265, 0.02],
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -256, -992.9, -1.265, 0.02],
@@ -66141,6 +65897,10 @@ float anNoise(vec2 p) {
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
       // 2026: "I couldn't get into his car", "When grippy was on on the possum, it wouldn't stick to his car". kind: the whole of it)
       return { id, bot: !!q.bot, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, full: !!(q.b.fx & 16), high: q.b.k === "none", free: !!q.b.free, x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
+    // whoever's driving a passenger (you, or somebody in the list above), or null when they aren't one, or their copy of the app is too old to say. It's followed on for a moment while two of them swap seats
+    P.driverOf = id => { for (let k = 0, b = peers.get(id)?.b; k < 4 && b?.k === "none" && b.by; k++) { id = b.by; if (id === P.myId()) return id; b = peers.get(id)?.b; if (b && b.k !== "none") return id; } return null; };
+    // the passengers, who aren't in that list as they've no place of their own: where their driver is, and by, the driver's name. Not yours
+    P.aboard = () => { const L = P.list(); return [...peers].flatMap(([id, q]) => { const d = L.find(v => v.id === P.driverOf(id)); return d && d.id !== id ? [{ id, name: q.name || exSay("A player", "A visitor"), by: d.name, x: d.x, z: d.z }] : []; }); };
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
@@ -66254,7 +66014,8 @@ float anNoise(vec2 p) {
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
-      { const w = a[9]; if (s.k === "drone" && !s.free && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) }; }  // (at the remote. Older copies of the app take no notice of it, and send none)
+      { const w = a[9]; if (s.k === "drone" && !s.free && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) };
+        if (s.k === "none" && typeof w === "string") s.by = w.replace(/[^a-z0-9]/gi, "").slice(0, 16); }  // (by: whose passenger they are. man: at the remote. Older copies of the app take no notice of it, and send none)
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
@@ -66754,8 +66515,15 @@ float anNoise(vec2 p) {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: PRIME || `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(url); toast("Link to this spot copied.", 2400, true); } catch { toast(`The link to this spot: ${url}`, 8000, true); } };
     // straight to someone: beside them, or in with them as a passenger if they're in something
+    // (how: T.joinPlayer's answer. id: theirs, for how far off the road is and who's driving)
+    const invSaid = (how, name, id) => { if (!how) return `Couldn't find ${name} just now. They may have left.`; if (how === "mine") return `${name} is already with you.`;
+      if (how === "ride") { const by = T.car?.rideId?.(); return by && by !== id ? `You're riding with ${name}. ${P.nameOf(by) || "Somebody else"} is driving.` : `You're riding with ${name}.`; }
+      if (how === "air") return `${name} is just ahead.`;
+      const q = P.list().find(v => v.id === id), me = invWhere(); if (how === "car") return `You're on the nearest road to ${name}${q ? `, ${invAway(Math.hypot(q.x - me.x, q.z - me.z))}` : ""}.`;
+      return q?.free ? `${name} is in Sky view. This is where they went up from.` : `You're with ${name}.`; };
+    P.goTo = id => { const q = peers.get(id); if (q) invGo({ id, name: q.name || exSay("A player", "A visitor") }); else toast("They've just left.", 2200); };
     const invGo = q => { invClose(); if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3200, true); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
-      const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
+      toast(invSaid(T.joinPlayer?.(q.id), q.name, q.id), 2800, true); };
     // a tap or a click on someone (their name, their arrow at the edge, or them): join them, or ask them to come to you. Ash, 22 December
     // 2026: "If I tab or click on a player icon show, join or come to me". The view asks as a short tap ends (pointerup): the names
     // themselves still take no touches, so one can never come up under a thumb and take it, and it's never asked with a thumb on a stick
@@ -66770,7 +66538,7 @@ float anNoise(vec2 p) {
       if (!best) return false; if (!look) invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
-      const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
+      const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : peers.get(P.driverOf(id))?.shown) : q.shown;
         return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
       head.append(el("h3", "", "Join a friend"), x);
@@ -66795,7 +66563,7 @@ float anNoise(vec2 p) {
     const invHide = () => { invCard.hidden = true; clearTimeout(invT); inv = null; };
     const invShow = I => { inv = I; const L = P.list(), q = L.find(v => v.id === I.id && !v.high), d = !q && I.via ? L.find(v => v.id === I.via) : null;
       const h = el("p"), b = el("b", "", I.name); h.append(exSay("🙋 ", ""), b, " has invited you to join them");
-      const sub = el("p", "bs-invite-sub", d && SEAT[d.k] ? "They're riding with someone. You'll get in with them as a passenger." : q && SEAT[q.k] ? `They're ${SEAT[q.k]}. You'll get in with them as a passenger.` : "You'll go straight to where they are.");
+      const sub = el("p", "bs-invite-sub", d && SEAT[d.k] ? "They're riding with someone. You'll get in with them as a passenger." : q && SEAT[q.k] && T.car?.seatIn?.(q) ? `They're ${SEAT[q.k]}. You'll get in with them as a passenger.` : "You'll go straight to where they are.");
       const yes = el("button", "ok", `Join ${I.name}`), no = el("button", "", "Not now"); yes.type = no.type = "button";
       yes.onclick = () => { yes.blur(); invAccept(); }; no.onclick = () => { no.blur(); const I2 = inv; invHide(); if (I2) try { sendInvite?.(["no"], I2.id); } catch {} };
       invCard.setAttribute("aria-label", `Invite from ${I.name}`); invCard.replaceChildren(h, sub, yes, no); invCard.hidden = false; clearTimeout(invT);
@@ -66804,11 +66572,11 @@ float anNoise(vec2 p) {
     const invAccept = () => { const I = inv; if (!I) return;
       if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card, then press Join.", 3200, true);
       if (T.race?.locked?.()) return toast("You're racing: leave the race with × on the race card, then press Join.", 3200, true);
-      const L = P.list(), to = L.some(v => v.id === I.id) ? I.id : I.via && L.some(v => v.id === I.via) ? I.via : null;
+      const L = P.list(), to = L.some(v => v.id === I.id) || P.driverOf(I.id) ? I.id : I.via && L.some(v => v.id === I.via) ? I.via : null;
       invHide(); try { sendInvite?.(["yes"], I.id); } catch {}
       const how = to ? T.joinPlayer?.(to) : null;
       if (!how && I.x != null) { T.standAt?.(I.x + 2, I.z + 2, Math.atan2(2, 2), -0.1); toast(`You're where ${I.name} was.`, 2600, true); return; }
-      toast(how === "ride" ? `You're riding with ${I.name}.` : how ? `You're with ${I.name}.` : `Couldn't find ${I.name} just now. They may have left.`, 2800, true); };
+      toast(invSaid(how, I.name, I.id), 2800, true); };
     const invited = (raw, id) => { if (!Array.isArray(raw)) return; const kind = raw[0], now = performance.now();
       const k2 = id + "|" + kind; if (now - (invHeard.get(k2) || -1e9) < 3000) return; invHeard.set(k2, now);  // (once, though it comes through both message brokers)
       // (by name: someone just arrived by your link may not have said theirs yet, so a moment for it)
@@ -66823,7 +66591,7 @@ float anNoise(vec2 p) {
       if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
       const L = P.list(), hit = L.find(v => v.id === A.id) || (A.name ? L.find(v => v.name.toLowerCase() === A.name.toLowerCase()) : null);
       if (hit && now - A.from > 1500) { invArrive = null; const how = T.joinPlayer?.(hit.id); if (how) try { sendInvite?.(["came"], hit.id); } catch {}
-        return toast(how === "ride" ? `You're riding with ${hit.name}.` : how ? `You're with ${hit.name}.` : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
+        return toast(how ? invSaid(how, hit.name, hit.id) : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
       if (now - A.from > 45000) { invArrive = null; toast(`Couldn't find ${A.name || "them"} in ${TOWN_NAME}. They may have left Explore.`, 5000, true); } };
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
     // nothing is fetched or connected until the model has had a moment to itself
@@ -66902,7 +66670,8 @@ float anNoise(vec2 p) {
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
       if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = (a[7] || 0) | (!T.walk && (!T.car?.in || T.car.held?.()) && a[4] !== "none" ? 32 : 0); /* (32: in Free view. Older copies of the app take no notice of it. Up from a car or the like too, since 29 December 2026: they'd sat in it with their name over it, and no note) */ a[8] = Math.round(now) % 1e7;
         { const w = T.car?.droneMan?.(); if (w) a[9] = [Math.round(w.x * 100) / 100, Math.round(w.z * 100) / 100, Math.round(w.h * 100) / 100, look()]; }  // (flying the drone: you, at the remote)
-        const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
+        { const by = a[4] === "none" && T.car?.rideId?.(); if (by) a[9] = by; }  // (somebody's passenger: whose, so that Go to finds you)
+        const moved = !lastSent || a[4] !== lastSent[4] || (typeof a[9] === "string" && a[9] !== lastSent[9]) || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
         // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
         stillN = moved ? 0 : stillN + 1;
         if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
@@ -70487,18 +70256,60 @@ float anNoise(vec2 p) {
         out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
-    const local = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
-      const [hx, hz] = here(), own = ownPlaces(), found = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8), mine = found.map(p => ({ text: p.text, sub: p.sub, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's and Moorooka's own list first, by name or by what it is: "toilets", "war", "dog")
+    // (one go at exactly what was typed: the places, then the games and streets. local, below, has the say over what's shown)
+    const exact = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [[], []];
+      const [hx, hz] = here(), own = ownPlaces(), found = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8), mine = found.map(p => ({ text: p.text, sub: p.sub, words: p.words, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's and Moorooka's own list first, by name or by what it is: "toilets", "war", "dog")
       const same = new Set([...own.flatMap(p => p.is || []), ...(T.gpsMore?.SAME || [])]);
       const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast, near: p.ride || p.beast }));
       const pl = [...mine, ...spots.filter(p => !mine.some(o => o.text.toLowerCase() === p.text.toLowerCase()))];
       const seen = new Set([...pl.map(p => p.text.toLowerCase()), ...(cfg.place === "moo" ? found.flatMap(p => p.is || []) : [])]), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
-      const named = mp.filter(p => plain(p.name).includes(w)), kind = w.length >= 3 ? mp.filter(p => !plain(p.name).includes(w) && plain(` ${p.what} ${p.also || ""}`).includes(cfg.place === "inv" ? " " + w : w)) : [];
-      for (const p of [...named, ...kind]) { if (pl.length >= (mine.length ? 10 : 6)) break; if (hit(p)) pl.push({ text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
-      const sts = net && st.length >= 3 ? [...net.mid].filter(([nm]) => plain(nm).startsWith(st) || plain(nm).includes(" " + st)).slice(0, 3).map(([nm, v]) => ({ text: nm, sub: "The street (its middle)", x: v.x, z: v.z })) : [];
+      const near = (a, b) => Math.hypot(a.x - hx, a.z - hz) - Math.hypot(b.x - hx, b.z - hz), named = mp.filter(p => plain(p.name).includes(w)), kinds = w.length >= 3 ? mp.filter(p => !plain(p.name).includes(w) && plain(` ${p.what} ${p.also || ""}`).includes(cfg.place === "inv" ? " " + w : w)) : [];
+      // (what a place is counts for more than the words behind it, then the nearest. And more than one word: each of them somewhere in its name, what it is or its address, in any order)
+      const is = p => plain(` ${p.what}`).includes(" " + w), kind = [...kinds.filter(is).sort(near), ...kinds.filter(p => !is(p)).sort(near)], bits = w.split(/[\s,]+/).filter(Boolean);
+      const mixed = bits.length > 1 ? mp.filter(p => { const t = plain(` ${p.name} ${p.what} ${p.also || ""} ${p.addr}`).replace(/[^a-z0-9]+/g, " "); return bits.every(b => `${t} `.includes(b.length < 3 ? ` ${b} ` : " " + b) || b.length > 4 && t.includes(b)); }).sort(near) : [];
+      for (const p of [...named, ...kind, ...mixed]) { if (pl.length >= (mine.length ? 10 : 6)) break; if (hit(p)) pl.push({ words: p.also, text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
+      const sts = net && st.length >= 3 ? [...net.mid].filter(([nm]) => plain(nm).startsWith(st) || plain(nm).includes(" " + st) || st.length > 4 && plain(nm).includes(st)).slice(0, 3).map(([nm, v]) => ({ text: nm, sub: "The street (its middle)", x: v.x, z: v.z })) : [];
       // (a game too, by its name or as "games", after the places)
       let fun = []; if (w.length >= 3) try { fun = (G.games?.() || []).filter(g => g.act && (plain(g.text).includes(w) || "games".startsWith(w))); } catch {}
-      return [...pl, ...fun, ...sts]; };
+      return [pl, [...fun, ...sts]]; };
+    // What you type, taken as you'd mean it (Ash, 29 December 2026, with a picture of "pizza" finding a fried chicken shop: "this search is a bit dumb"). It only looked for the very letters typed, in one order, and what came first was
+    // what came first in the list. Now it leaves out the talk ("near me"), knows a few other words for things, takes one word for many ("cafes"), and puts a slip of the finger right ("piza") when nothing fits as typed.
+    // SAY: what else to look for, for a word people use that isn't on anybody's sign. EATS: a word that means anywhere that feeds you. DISH: something to eat that not every town has, so the places to eat come up under it
+    const TALK = new Set("a an the to of at in on for is are there any some me my near nearest nearby closest around here where wheres find get go take show what whats please i im want need can do does sell sells good best open now place places somewhere something local".split(" "));
+    const SAY = { loo: "toilets", loos: "toilets", dunny: "toilets", bathroom: "toilets", restroom: "toilets", wc: "toilets", gas: "petrol", fuel: "petrol", servo: "petrol", petrol: "servo", doctor: "doctors", gp: "doctors", medical: "doctors", chemist: "pharmacy", drugstore: "pharmacy", money: "bank", atm: "bank", cash: "bank",
+      groceries: "supermarket", grocery: "supermarket", beer: "pub", beers: "pub", drink: "bar", drinks: "bar", pint: "pub", tavern: "pub", espresso: "coffee", latte: "coffee", brunch: "breakfast", icecream: "ice cream", gelato: "ice cream", chips: "fish and chips", haircut: "hairdresser", barber: "hair", sleep: "motel", stay: "motel", hotel: "motel", accommodation: "motel",
+      swim: "beach", swimming: "beach", kids: "playground", swings: "playground", slide: "playground", slides: "playground", books: "library", cop: "police", cops: "police", mail: "post", clothes: "clothing", hardware: "tools", noodles: "thai", dumplings: "chinese", asian: "thai", restraunt: "restaurant", resturant: "restaurant", restaraunt: "restaurant", restaurants: "restaurant" };
+    const EATS = new Set("food eat eats eating meal meals feed hungry dinner lunch tea takeaway takeaways takeout dining restaurant restaurants".split(" ")), DISH = new Set("pizza pizzas pizzeria italian pasta burger burgers steak schnitzel parma parmi kebab kebabs sushi curry noodles thai chinese indian japanese mexican tacos seafood chicken sandwich sandwiches pie pies chips".split(" "));
+    const FEEDS = /\bcafe|restaurant|bakery|bistro|\bpub\b|fish and chips|fried chicken|kebab|pizza|\bdeli\b|dinner|tapas|takeaway|food court|\bmeals?\b/i, NIGHT = /restaurant|bistro|\bpub\b|dinner|pizza|takeaway|fish and chips|fried chicken|kebab/i;
+    // something to get in or on is the thing itself first, the nearest one, ahead of anywhere with its name (Ash, 29 December 2026: "plane, helicopter if entered, the first result should be the vehicle itself"). From four letters in
+    const RIDE = { plane: "plane", planes: "plane", airplane: "plane", aeroplane: "plane", aircraft: "plane", flying: "plane", helicopter: "heli", helicopters: "heli", chopper: "heli", choppa: "heli", roo: "roo", kangaroo: "roo", kangaroos: "roo", drone: "drone", possum: "possum", pigeon: "pigeon", dolphin: "dolphin", bus: "bus", hotrod: "hotrod",
+      car: "car|hotrod", cars: "car|hotrod", ute: "ute", buggy: "buggy", truck: "truck", motorbike: "motorbike", motorcycle: "motorbike", boat: "rescue boat|rescue 31", jetski: "jet ski", "jet ski": "jet ski" };
+    const rideable = w => { const k = Object.hasOwn(RIDE, w) ? w : w.length > 3 && Object.keys(RIDE).find(t => t.startsWith(w)), want = k && RIDE[k], fly = ["plane", "heli", "roo"].includes(want); if (!want && !/\w \w/.test(w)) return []; const [hx, hz] = here(), said = want && new RegExp(`\\b(${want})\\b`, "i"), all = p => `${p.sub} ${p.text}`;
+      return rideSpots().filter(p => fly ? p.kind === want : want ? !p.kind && said.test(all(p)) : plain(p.text).includes(w)).sort((a, b) => Math.hypot(a.x - hx, a.z - hz) - Math.hypot(b.x - hx, b.z - hz)).slice(0, 3).map(p => /^the o(ne|ther)\b/i.test(p.text) ? { ...p, text: `${p.sub}: ${p.text.toLowerCase()}`, sub: "" } : p); };
+    // (one letter out in a short word, two in a long one, or two letters swapped; its first letter has to be right)
+    const slip = (a, b, most) => { if (a[0] !== b[0] || Math.abs(a.length - b.length) > most) return 9; let p2 = [], p1 = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p1[j] + 1, c[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1); } p2 = p1; p1 = c; } return p1[b.length]; };
+    const wordsOf = t => plain(t).split(/[^a-z0-9]+/).filter(b => b.length > 3);
+    const mend = b => { if (b.length < 4 || /\d/.test(b)) return b; const all = new Set([...Object.keys(SAY), ...Object.keys(RIDE), ...EATS, ...DISH, ...ownPlaces().flatMap(p => wordsOf(`${p.text} ${p.words || ""}`)), ...mooPlaces().flatMap(p => wordsOf(`${p.name} ${p.what} ${p.also || ""}`)), ...(net ? [...net.mid.keys()].flatMap(wordsOf) : [])]); const one = b.replace(/ies$/, "y").replace(/([^s])s$/, "$1"); if (all.has(one)) return one; if (all.has(b)) return b; const most = b.length > 7 ? 2 : 1; let best = b, d = most + 1; for (const t of all) { const e = slip(b, t, most); if (e < d) { d = e; best = t; } } return best; };
+    const eatery = p => ({ text: p.name || p.text, sub: p.name ? [p.what, p.addr].filter(Boolean).join(" \u00b7 ") : p.sub, x: p.x, z: p.z, label: p.name ? (p.addr ? `${p.name}, ${p.addr}` : p.name) : p.label || p.text, look: p.look });
+    const local = q => { const w = plain(q).trim(); if (!w) return []; const [hx, hz] = here(), far = p => Math.hypot(p.x - hx, p.z - hz), out = [], tail = [], took = new Set();
+      // (each place once, though two of the lists have it, "The Esplanade Hotel" and "Esplanade Hotel")
+      const bare = t => plain(t).replace(/^the /, ""), twin = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 25 && (bare(a.text).includes(bare(b.text)) || bare(b.text).includes(bare(a.text)));
+      const add = ([pl, more]) => { for (const p of pl) { const k = bare(p.text); if (!took.has(k) && !out.some(o => twin(o, p))) { took.add(k); out.push(p); } } for (const p of more) if (!tail.some(o => o.text === p.text)) tail.push(p); };
+      const feeds = re => [...mooPlaces().filter(p => p.food || re.test(p.what)), ...ownPlaces().filter(p => re.test(p.words || ""))].sort((a, b) => far(a) - far(b)).map(eatery);
+      // (a house number is an address: just what was typed)
+      if (/^\d/.test(w)) add(exact(q)); else { let bits = w.split(/[^a-z0-9&-]+/).filter(Boolean), said = bits.filter(b => !TALK.has(b)); if (!said.length) said = bits; add([rideable(said.join(" ")), []]);
+        let eats = said.length && said.every(b => EATS.has(b)); if (!eats) add(exact(q)); const one = said.join(" "); if (!eats && one && one !== w) add(exact(one));
+        // nothing as typed: a slip put right, or one for many
+        if (!eats && !out.length && !tail.length) { said = said.map(mend); add([rideable(said.join(" ")), []]); eats = said.every(b => EATS.has(b)); if (!eats) add(exact(said.join(" "))); }
+        if (eats && said.some(b => /^restaurant/.test(b))) add([exact("restaurant")[0], []]); if (eats) add([feeds(said.some(b => /^(dinner|tea|restaurants?)$/.test(b)) ? NIGHT : FEEDS).slice(0, 10), []]);
+        // the other words for it. And "thai food", "coffee shop": the word that says which, without the one that doesn't
+        else { const core = said.filter(b => !EATS.has(b) && !/^(shops?|stores?)$/.test(b)); if (core.length && core.length < said.length && core.join(" ").length > 2) add(exact(core.join(" "))); for (const b of core) if (Object.hasOwn(SAY, b)) add(exact(core.map(o => o === b ? SAY[b] : o).join(" "))); if (!out.length && core.length > 1 && !tail.length) for (const b of core) add(exact(b));
+          if (out.length < 4 && core.some(b => DISH.has(b))) { const L = feeds(FEEDS).filter(p => !took.has(bare(p.text)) && !out.some(o => twin(o, p))).slice(0, 5); if (L.length) out.push({ head: out.length ? "More places to eat" : "None of that here. Places to eat" }, ...L); } } }
+      // (three letters that are a word already aren't the start of a longer one: "pub" isn't public toilets)
+      const full = p => plain(` ${p.text} ${p.sub || ""} ${p.words || ""} `).replace(/[^a-z0-9]+/g, " ").includes(` ${w} `); if (w.length === 3 && out.filter(full).length > 1) { const keep = out.filter(p => p.head || full(p)); out.length = 0; out.push(...keep); }
+      const tell = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;  // (how far each is from you, as before you type)
+      const road = tail.filter(p => !p.act && / (st|street|rd|road|ave?|avenue|bvd|blvd|boulevard|dr|drive|pde|parade|cres|crescent|cl|close|ct|court|tce|terrace|hwy|highway)$/.test(w) && plain(p.text).startsWith(w));  // (a street by its name: the street first)
+      const rows = [...road, ...out, ...tail.filter(p => !road.includes(p))]; return rows.map(p => p.head || p.act || !Number.isFinite(p.x) ? p : { ...p, sub: [tell(far(p)), p.sub].filter(Boolean).join(" \u00b7 ") }); };
     const QLD = cfg.place !== "inv";
     const suggest = async q => { ctl?.abort(); ctl = new AbortController(); const sig = ctl.signal, loc = local(q); let more = [];
       try { const [lat, lon] = toLL(F.pos.x, F.pos.z);
@@ -83229,6 +83040,7 @@ float anNoise(vec2 p) {
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
     // stood beside it, then in as a passenger, up in the air too
+    C.seatIn = q => !!RIDE_REACH[q.k] && q.k !== "possum" && !(q.k === "hotrod" && q.full && !(veh === "ride" && ride?.id === q.id));  // (whether there's a seat for you in what they're in: not on a motorbike, and a spud car's turret takes one)
     C.rideWith = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q || !RIDE_REACH[q.k] || q.k === "possum") return false;
       if (veh === "ride" && ride?.id === id) return true;
       try { T.standAt?.(q.x + Math.cos(q.h || 0) * 3, q.z - Math.sin(q.h || 0) * 3, q.h || 0, -0.1); want = { ride: q, distance: 0 }; C.enter(); } catch (e) { console.warn("Couldn't get in with them", e); } finally { want = null; }
@@ -83693,7 +83505,7 @@ float anNoise(vec2 p) {
     // the car you're in right beside something you could get into (Ash, 29 December 2026: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". The nearest road to Inverloch's plane is 247 m off, so that's
     // where the car went). Side on, along its left first, where the way in is, so your door's towards it: clear of a plane's wings, and never in front of it, where it takes off. On dry ground with nothing in the way; false if there's no room
     const besideIt = q => { const SH = car.bus ? BUS : car.ses || car.fire ? TRUCK : car.moto ? MOTO : car.pts || CAR, s = Math.sin(q.h), c = Math.cos(q.h), gap = (q.wing ? 7.5 : q.close ? 3.4 : 4) + (car.bus ? 0.5 : 0);
-      const at = (side, along) => { const x = q.x + c * side + s * along, z = q.z - s * side + c * along; if (!inside(x, z) || !fits(SH, x, z, q.h) || ground(x, z) - ground.bed(x, z) > 0.2) return false;
+      const at = (side, along) => { const x = q.x + c * side + s * along, z = q.z - s * side + c * along; if (!inside(x, z) || q.not?.(x, z) || !fits(SH, x, z, q.h) || ground(x, z) - ground.bed(x, z) > 0.2) return false;
         if (place === "inv" && (!SH.every(([a, b]) => dryInside(x + s * a - c * b, z + c * a + s * b)) || !vacant(x, z, q.h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))) return false;
         car.x = x; car.z = z; car.h = car.dir = q.h; car.v = 0; car.steer = 0; if (place === "inv") { car.teamTil = 0; sit(0); } unReset(); snd.whoosh?.(); return true; };
       for (const d of [gap, gap + 2, gap + 5, gap + 9]) for (const along of [0, -4, 3, -8]) for (const side of [1, -1]) if (at(side * d, along)) return true;
@@ -83716,6 +83528,11 @@ float anNoise(vec2 p) {
       if (veh === "pigeon") { Object.assign(pg, { x: px, z: pz, p: 0, r: 0, v: 0, vy: 0 }); pg.y = ground(px, pz) + (pg.air ? 6 : 0); showPigeon(); return "spot"; }
       if (veh === "animal" && an.k !== "dolphin") { Object.assign(an, { x: px, z: pz, v: 0, vy: 0 }); an.settle(worldOf(an)); return "spot"; }
       return false; };
+    // Go to a player (q, from the players' list), in what you're in: a car and the like right beside them, side on, with no wall between you, not in a building you can walk into and not on top of anybody else. No room there, or they're
+    // indoors: the nearest road. The rest is takeTo's, answers and all (px, pz: in front of them, for the possum and the like)
+    C.bringTo = (q, px, pz) => { const room = (x, z) => !!(T.indoors?.where?.(x, z) || T.openHouse?.holds?.(x, z)), wall = B => !B.thing && !B.post && !B.tree && !B.car, others = (T.peers?.list?.() || []).filter(v => v.id !== q.id && !v.high);
+      const not = (x, z) => room(x, z) || others.some(v => Math.hypot(v.x - x, v.z - z) < (RIDE_REACH[v.k] || 4) * 0.6) || !!T.invStatic?.trace?.(q.x, q.z, x, z, wall);
+      return C.takeTo(q.x, q.z, px, pz, room(q.x, q.z) ? null : { x: q.x, z: q.z, h: q.h || 0, close: true, not }); };
     unBtn.onclick = e => { e.stopPropagation(); unBtn.blur(); recover(); };
     // on a phone it goes on the finger touching it, not on the click after (Ash, 23 November 2026: "With unstuck some users on phone are
     // struggling to press it"): a phone sends no click while another finger is down, and the other thumb is usually on the stick. Boost
@@ -83869,7 +83686,7 @@ float anNoise(vec2 p) {
         shy(false);
         const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2200); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
-    // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the button beside Full screen, or Z, on foot, in anything you drive or fly, and in Sky view. The same
+    // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the camera top left, or Z, on foot, in anything you drive or fly, and in Sky view. The same
     // photo as the drone's: the town with no buttons on it, the names over the players and the logo. In Camera mode (?), which hides the names, they're not on the photo either. (key: by Z, which fires in the boss fight, so it's the button there)
     const picFlash = document.createElement("div"); picFlash.className = "bs-picflash"; picFlash.setAttribute("aria-hidden", "true"); $("bsFly")?.append(picFlash);
     C.photoKey = () => !C.bossKind?.(); C.photo = key => { if (key && !C.photoKey()) return false; picLogo(); snapPic(); return true; };
@@ -85041,9 +84858,6 @@ float anNoise(vec2 p) {
   // ======================================================================
   // Loading data: Claude database (private copy) or files (GitHub Pages)
   // ======================================================================
-  $("brandmark").src = APP_ICON;
-  if (LOCAL_APP && $("lbLgWrap")) $("lbLgWrap").hidden = true;
-  if (LOCAL_APP && $("lbHome")) $("lbHome").hidden = false;  // a local app's way back to the main app  // the local apps link to each other only from Awesome News
   state.prevVisit = store.get("brief.lastVisit", 0);
   const markVisit = () => store.set("brief.lastVisit", Date.now());
   document.addEventListener("visibilitychange", () => { if (document.hidden) markVisit(); });
@@ -85325,14 +85139,6 @@ float anNoise(vec2 p) {
           : `<div class="dv-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>Nothing reported on your way</div>`}
       </section>`;
   }
-  // On the home page, under Listen: the drive at a glance.
-  function driveLine(c) {
-    const box = $("lbDrive"); if (!box) return;
-    box.hidden = !c;
-    if (!c) return;
-    const hot = c.events.filter(e => ["Crash", "Congestion", "Flooding"].includes(e.type)).length;
-    box.innerHTML = `<div class="lc-t"><b>${esc(driveName(c))} · about ${c.est} min</b><small>${leaveText(c) ? leaveText(c) + ", " : ""}${c.est} min to get to ${esc(c.to || "work")}, there about ${c.arriveAt}. ${c.noInc ? "" : c.events.length ? `${c.events.length} thing${c.events.length > 1 ? "s" : ""} reported on the way${hot ? ", allow extra time" : ""}.` : "Nothing reported on the way."}</small></div>`;
-  }
   function commuteHTML() {
     const c = CM(), row = (k, label, ph) => `<div class="cm-row"><label class="lbl" for="cm-${k}">${label}</label>
         <form class="add" data-commute="${k}"><input type="text" id="cm-${k}" placeholder="${ph}" maxlength="120" value="${esc(c[k]?.q || "")}" autocomplete="off"><button type="submit">Save</button></form>
@@ -85344,9 +85150,9 @@ float anNoise(vec2 p) {
       <div class="cm-row"><label class="lbl" for="cm-leave">Leave for work at</label><form class="add" data-commute-leave><input type="time" id="cm-leave" value="${esc(c.leave || "07:45")}"><button type="submit">Save</button></form></div>
     </div><p class="hint">Weekdays, after the weather, Listen tells you about your drive: to work in the morning (leaving at this time), home after midday. Shows when your name in Settings is Ash or Rod, or on a phone unlocked with the passphrase. Addresses you enter stay on this phone.</p></div>`;
   }
-  // Saved changes show straight away: the drive is worked out again and the home page line updated.
+  // Saved changes show straight away: the drive is worked out again.
   const saveCommute = c => { const { home = null, work = null, leave } = c; store.set("brief.commute", { home, work, leave }); COMMUTE_CACHE = null; L.commute = null;
-    if (commuteSet()) commuteNow().then(driveLine); else driveLine(null); };
+    if (commuteSet()) commuteNow(); };
   document.addEventListener("submit", async e => {
     const lv = e.target.closest?.("[data-commute-leave]");
     if (lv) { e.preventDefault(); const v = lv.querySelector("input").value; if (/^\d\d:\d\d$/.test(v)) { const c = CM(); c.leave = v; saveCommute(c); toast(`Leaving at ${v}`); } return; }
@@ -85371,7 +85177,7 @@ float anNoise(vec2 p) {
     const fix = () => { pend = 0;
       if (document.activeElement?.matches?.("input, textarea, select, [contenteditable]")) return;  // the keyboard's up: leave it
       const vv = window.visualViewport, edge = vv ? vv.offsetTop + vv.height : innerHeight;
-      for (const el of [$("dock"), $("player")]) {
+      for (const el of [$("player")]) {
         if (!el || el.hidden) continue;
         el.style.translate = "";
         const want = edge - (parseFloat(getComputedStyle(el).bottom) || 0), gap = want - el.getBoundingClientRect().bottom;
@@ -85523,7 +85329,7 @@ float anNoise(vec2 p) {
   }
   function previewEnd() {
     if (!BS.prev) return; BS.prev = null;
-    if (state.wxReal !== undefined) { state.wx = state.wxReal; delete state.wxReal; renderWxChip(); }
+    if (state.wxReal !== undefined) { state.wx = state.wxReal; delete state.wxReal; }
     if (BS.drive && !L.on) { BS.drive = false; document.body.classList.remove("wxdrive"); }
     setTimeout(() => { try { bsPlace(); } catch {} }, 400);
   }
@@ -85608,7 +85414,7 @@ float anNoise(vec2 p) {
     const d = document.createElement("div"); d.id = "townPick";
     d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${BS.pickNote ? `<p class="tp-note" role="alert">${esc(BS.pickNote)}</p>` : ""}${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
       .map(([path, , name, sub]) => `<a href="${new URL(path + "/explore/", document.baseURI).href}"><img src="${path}/explore/explore-icon-192.png" alt=""><span><b>${name}</b><small>${sub}</small></span></a>`).join("")}</div>`;
-    document.body.append(d); }
+    document.body.append(d); document.getElementById("exBoot")?.remove(); }  // (exBoot hides the old news page until there's this or a town: tools/pages/first_paint.py)
   async function loadStatic(manual) {
     if (NO_NEWS) { if (pendingExplore && !BS.town) { const which = pendingExplore; pendingExplore = ""; if (!state.wx) loadWeather(); townModelOpen(true, which); } else if (!BS.town) townPicker(); return; }
     try {
@@ -85687,7 +85493,7 @@ float anNoise(vec2 p) {
     db.doc("meta/wxcams").onSnapshot(snap => { state.wxCams = snap.exists ? (snap.data().cams || {}) : {}; if (BS.B) bsPlace(); }, () => {});  // views kept for everyone
     db.doc("meta/drive").onSnapshot(snap => {  // Ash's drive, worked out on GitHub (see commuteSnap)
       state.driveSnap = snap.exists ? snap.data() : null; COMMUTE_CACHE = null;
-      if (commuteSet() && !L.on) commuteNow().then(driveLine);
+      if (commuteSet() && !L.on) commuteNow();
     }, () => {});
     db.doc("meta/status").onSnapshot(snap => {
       const prev = state.status?.updatedAt;
@@ -85728,12 +85534,6 @@ float anNoise(vec2 p) {
   });
 
   use("db").then(db => {
-    if (db) {
-      const tvBtn = $("dockTV");
-      if (tvBtn) { const a = document.createElement("a"); a.id = "dockTV"; a.href = PUBLIC_URL + "#tv"; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = tvBtn.innerHTML; a.setAttribute("aria-label", "TV (opens the website)"); tvBtn.replaceWith(a); }
-      const lbTV = $("lbTV");
-      if (lbTV) { const a = document.createElement("a"); a.className = "lb-tv"; a.href = PUBLIC_URL + "#tv"; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = lbTV.innerHTML; a.setAttribute("aria-label", "Watch TV (opens the website)"); lbTV.replaceWith(a); }
-    }
     if (db) { state.mode = "claude"; loadClaude(db); use("mcp").then(m => { state.mcp = m; bgRefresh(); }); return; }
     state.mode = "static";
     try { navigator.storage?.persist?.(); } catch {}  // ask the phone to keep this app's saved settings
