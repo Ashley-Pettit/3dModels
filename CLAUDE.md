@@ -99,15 +99,25 @@ The bullet points are Claude's reading of those instructions; if Ash words it di
 
 ## New to check: add what you change
 
-New to check, near the top of Settings, under Your character since 23 December 2026 (Ash, and since 20 December 2026 his testers Rod, Hotrod and Ben, who also see the version number; moved there 13 December 2026: "In menu move the new stuff up so I can see easily"), lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
-`LOGAN_NEW` in `app.html` (`MOO_NEW` in `beta/app.html` too). With every pull request that changes something you can see or try in a
-town, add an entry at the top of that town's list, in the same pull request: `[name, what, x, z, yaw, pitch]`, where you stand (eye
-height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)` looks at the target). Jump to it once to check
-the thing is in view. A change to every town gets an entry in each.
+New to check, near the top of Settings (only Ash and his testers Rod, Hotrod and Ben see it), lists each town's newest things, each a jump to where to see it. **Every new thing is a small file
+of its own, `new-to-check/<what it is>.json`.** Add one with every pull request that changes something you can see or try in a town, in the same pull request:
 
-Where this comes from: on 13 December 2026 Ash said "New to check not loading the new things. Make sure works and is in all 3
-towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
-differently, their wording wins.
+```json
+{
+  "inv": ["A nicer stick", "What it is, and how to see it", -35.2, -499.2, 1.25, -0.05],
+  "moo": ["A nicer stick", "What it is, and how to see it", -168.7, -278.9, 0.265, -0.05]
+}
+```
+
+- The towns are `inv`, `logan` and `moo`: put in each one that has the change. After the name and what it is come `x, z, yaw, pitch`: where you stand (eye height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)`
+  looks at the target). Jump to it once to check the thing is in view.
+- **Don't add to `INV_NEW`, `LOGAN_NEW` or `MOO_NEW` in `app.html`:** those hold what was there before 30 December 2026, and `tools/test-new-to-check.mjs` stops a pull request that does. A test of yours that checks its entry reads the file.
+- Don't write a date or a place in the order. The build has the newest first, by when the file came into `main` (`tools/pages/new_to_check.py`).
+- Changed something that's in the list already? Take its old entry out (its file, or its line in `app.html`) and add a new file, so it's at the top again.
+
+Where this comes from: on 13 December 2026 Ash said "New to check not loading the new things. Make sure works and is in all 3 towns", and on 29 December 2026 "check why these things haven't been going into" it. They were in there, but every thread put its own
+at the top of one list, they clashed, so they went a few lines down, nothing sorted them and only five showed: the newest could be 27th. The same day he had Patch notes taken out of Settings, "to avoid confusion", so New to check is the only list of what's changed. Don't
+bring Patch notes back. This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
 ## Never put two things in the same space
 
