@@ -10365,6 +10365,19 @@ the download finishes", "Make it 60m. Also if there are less than 3 players, alw
 - **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
 - `node --test tools/test-inverloch-chat-read-out.mjs`.
 
+### Chat waits for you while you're away (all three towns, 29 December 2026)
+
+Ash: "if someone msgs me whilst im not in the game, store the chats and play once im back". Chat only ever went from phone to phone, so if you weren't there it was gone. `townAway` and `awayCard` in `app.html`.
+
+- **Kept:** each line said in Chat goes to Ash's Worker as well (`tools/posts-worker`, topic `explore-3dmodels-said-m7c2r`): the town, the player name and the words. It keeps them a week. Not in private mode, nor from the iPhone app, which has no typed chat, nor from a scripted browser.
+- **Played:** when a town opens, or you come back to it from another window or app, what was said there since comes up on a card under "While you were away", with who and when, and is read out, oldest first. The newest eight. It goes by itself, or with its cross, which stops the reading as well.
+- **Ash gets all three towns',** with the town's name beside the time. Everybody else gets the one they're in.
+- **Not shown:** what you said yourself (goes by the player name), what you saw as it was said, and anything from before the first time you opened that town on this device. What was read out while the game was behind another window is shown when you're back, but not read twice.
+- **When:** only with no thumb on the glass, not on the start card, and not in Escape Artist or a race. If you go again before it's come up, it's there next time. If the Worker doesn't answer it's asked again a minute later.
+- **Anyone can read what's kept,** as anyone in town could when it was said: there's no password on it. Settings, Privacy says it's kept. Swear words come out as `***`, as on the noticeboard. To take a line out: `POST /hide/explore-3dmodels-said-m7c2r` with the map edits password and its id.
+- **You're "away" when the page is hidden or closed.** Leave the game showing on a computer and walk off, and it counts you as there.
+- `node --test tools/test-explore-chat-kept.mjs` (the app's code against the Worker's, on a real SQLite).
+
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
 Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along

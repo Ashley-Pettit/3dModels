@@ -1519,9 +1519,9 @@ body.bsboss .bs-ridecard { display: none; }  /* (who's riding with you: it sat b
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.bstown .bs-fly-x.bs-dodge { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); } body.bstown .bs-fly-x.bs-dodge.bs-dodge-r { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); }  /* (one over the other: side by side, the right one met Chat) */ }
 .bs-boss { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(420px, calc(100% - 32px)); z-index: 3; pointer-events: none; color: #fff; font: 800 0.74rem var(--ui); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
 .bs-boss[hidden], .bs-boss-call[hidden] { display: none; }
-body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
+body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg, body.bsfly.bsboss .bs-away { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
 body.bsfly.bsboss .bs-gps { top: var(--bs-gps-t, calc(150px + env(safe-area-inset-top))); }  /* (and the GPS: the choppa's way. Both set to fit by townCar) */
-@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
+@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg, body.bsfly.bsboss .bs-away { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
 .bs-boss-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
 .bs-boss-name span { color: #ffd23a; margin-left: auto; }
 /* the boss fight, uncluttered (Ash, 27 November 2026: "Clean up the clutter. Hide the car upgrade during boss fight. Hide street signs gps,
@@ -2860,6 +2860,17 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 .bs-chg button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
 .bs-chg button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .bs-chg.on { animation: bsChg 9s linear both; }
+/* What was said in Chat while you were away (awayCard). Made as the note above is */
+.bs-away { position: absolute; top: calc(112px + env(safe-area-inset-top)); left: 50%; z-index: 4; box-sizing: border-box; width: min(360px, calc(100% - 32px)); max-height: 55%; overflow: hidden; padding: 10px 4px 12px 14px; border-radius: 14px; display: flex; align-items: flex-start; gap: 4px;
+  background: rgba(16, 18, 34, 0.94); color: #fff; pointer-events: none; visibility: hidden; opacity: 0; transform: translateX(-50%); }
+.bs-away > div { flex: 1; min-width: 0; }
+.bs-away strong { display: block; margin: 0 0 6px; font: 750 0.92rem/1.3 var(--ui); }
+.bs-away ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font: 500 0.88rem/1.35 var(--ui); overflow-wrap: anywhere; }
+.bs-away b { font-weight: 750; }
+.bs-away small { margin-left: 6px; font-size: 0.76rem; color: rgba(255, 255, 255, 0.75); }
+.bs-away button { flex: none; width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
+.bs-away button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.bs-away.on { animation: bsChg var(--away, 14s) linear both; }
 @keyframes bsChg { 0% { visibility: visible; opacity: 0; } 3%, 96% { visibility: visible; opacity: 1; } 100% { visibility: hidden; opacity: 0; } }
 /* Logan only: a standing note in the bottom right corner, small, under the Look stick (on a computer, under the sliders) */
 .bs-town-note { position: absolute; right: 12px; bottom: calc(5px + env(safe-area-inset-bottom)); margin: 0; padding: 1px 7px; border-radius: 999px; pointer-events: none;
@@ -3387,6 +3398,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-flood-warn-go"><button type="button" data-warn="yes">Close</button></div>
     </div></div>
     <div class="bs-chg" id="bsChg" role="status"><p>Charging your phone while playing may cause joystick issues.</p><button type="button" aria-label="Dismiss">&times;</button></div>
+    <div class="bs-away" id="bsAway" role="status"><div><strong>While you were away</strong><ul></ul></div><button type="button" aria-label="Dismiss">&times;</button></div>
     <div class="bs-town-ask" id="bsTownAsk" role="alertdialog" aria-labelledby="bsTownAskText" hidden><p id="bsTownAskText"></p><div><button type="button" data-ask="yes">Yes</button><button type="button" data-ask="no">No</button></div></div>
     <div class="bs-fly-time bs-town-tide bs-town-rise" id="bsTownRise" hidden><span>Water</span><input type="range" id="bsTownRiseIn" min="0" max="1" step="0.01" value="1" aria-label="Flood water level"><output id="bsTownRiseOut" for="bsTownRiseIn"></output></div>
     <button class="bs-fly-x bs-fly-jump" type="button" id="bsFlyJump" data-key="J" hidden>Jump to Norman Rd</button>
@@ -5872,7 +5884,8 @@ const handle = async (m, post) => {
     const prime = () => { if (primed || !canSpeak) return; primed = true; unlockOn.forEach(k => document.removeEventListener(k, prime, true));
       try { if (tts.paused) tts.resume(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0.01; tts.speak(u); } catch {} };
     unlockOn.forEach(k => document.addEventListener(k, prime, { passive: true, capture: true }));
-    return text => { if (q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; })();
+    // (all: every one of them is read, however many are waiting: what was said while you were away)
+    const say = (text, all) => { if (!all && q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
   aud.preload = "auto";
@@ -6694,7 +6707,7 @@ const handle = async (m, post) => {
     const t = $("toast");
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
-    t.style.top = document.body.classList.contains("bsfly") ? underTop(Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") : "";
+    t.style.top = document.body.classList.contains("bsfly") ? underTop((Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") + (Date.now() < (BS.awayUp || 0) ? ", .bs-away" : "")) : "";
     t.textContent = msg; t.classList.toggle("p2", !!small);
     t.classList.add("show");
     clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
@@ -27361,6 +27374,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -187.65, -368.65, 0.44, -0.42],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
     ["Tap an artwork from further back", "6 m now, where it was 4, for every mural, mosaic and sculpture whose artist we credit. You're about 5.3 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -173.76, -358.67, 1.456, -0.14],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", -159.3, -346.5, 3.02, 0.05],
@@ -28252,6 +28266,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 5816.9, -13318.1, 1.951, -0.5],
     ["Get in a car from Sky view", "One's parked just here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", 5816.9, -13318.1, 1.951, -0.5],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 5816.9, -13318.1, 1.951, -0.5],
@@ -28410,6 +28425,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -221.5, -455.5, 1.754, 0.02],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 390.5, 44.5, -2.486, -0.12],
     ["Tap an artwork from further back", "6 m now, where it was 4, for every painted box whose artist we credit. You're about 5.4 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -162.1, -281.05, 2.143, -0.14],
     ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", 390.5, 44.5, -2.486, -0.12],
@@ -65141,6 +65157,37 @@ float anNoise(vec2 p) {
   // purposes] (Words to that effect)"). With it on you never join the others: nothing about you goes out to them, and none of them comes in (townPeers, `solo`). It's kept on this device, for every town
   const townPrivate = () => { try { return localStorage.getItem("an3d-private") === "1"; } catch { return false; } };
   const townPrivateKeep = on => { try { if (on) localStorage.setItem("an3d-private", "1"); else localStorage.removeItem("an3d-private"); } catch {} };
+  // Chat for whoever's away (Ash, 29 December 2026: "if someone msgs me whilst im not in the game, store the chats and play once im back"). Each line said in Chat goes to Ash's Worker too, which keeps it a week
+  // (tools/posts-worker, /kept/said). When you're back (the town opens, or you come back to it from another window or app) what was said there since comes up on a card, oldest first, and is read out. Ash gets all
+  // three towns'. Not what you said yourself, or saw as it was said; and what was read out while the game was behind another window is shown but not read again. Nothing the first time in a town, or in private mode.
+  // `free` says when it can come up: not with a thumb on the glass or in a game. Asked for once as you come back, and each minute after that only if it didn't answer
+  const SAID = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-said-m7c2r", SAID_KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/said", SAID_TOWNS = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" };
+  function townAway({ town, all = () => false, name, get, post, store, tidy = t => t, free, show, read, clock = () => Date.now() }) {
+    const KEY = "an3d-said", WEEK = 7 * 864e5, MOST = 8, line = (n, t) => n + "\u0000" + t, aloud = new Set(); let due = null, owed = true, asking = false, asked = -1e9, marked = 0;
+    const load = () => { try { const s = JSON.parse(store.getItem(KEY)); if (s && typeof s === "object") return { left: s.left || {}, had: Array.isArray(s.had) ? s.had : [] }; } catch {} return { left: {}, had: [] }; };
+    const save = s => { try { store.setItem(KEY, JSON.stringify({ left: s.left, had: s.had.slice(-40) })); } catch {} }, towns = () => all() ? Object.keys(SAID_TOWNS) : [town];
+    // you're up to date as of now (kept on this device)
+    const mark = () => { const s = load(), t = marked = clock(); for (const g of towns()) s.left[g] = t; save(s); };
+    const last = (s, g) => s.left[g] || (all() ? Math.max(0, ...Object.values(s.left)) : 0);
+    const back = async () => { if (asking) return; const s = load(), t = clock(), from = Math.min(...towns().map(g => last(s, g) || Infinity)); if (from === Infinity || t - from < 5000) { owed = false; if (!due) mark(); return; }
+      asking = owed = true; asked = t; try { const d = await get(Math.ceil(Math.min(WEEK, Math.max(0, t - from)) / 1000) + 30), me = name().toLowerCase(), now = load(), was = new Set((due || []).map(q => q.id));
+        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, q.t) && Math.abs(at - q.time * 1000) < 120000));
+        if (L.length) due = [...(due || []), ...L]; owed = false; if (!due) mark(); } catch {} finally { asking = false; } };
+    return { back, get due() { return due?.length || 0; },
+      // said by you: kept for the others
+      keep(text) { post(JSON.stringify({ k: "c", g: town, n: name(), t: text })); },
+      // said by somebody else as you play. seen: the game's in front of you; if not, it comes up when you're back, and isn't read again if it was read out
+      heard(who, text, seen, wasRead) { if (seen) { const s = load(); s.had.push([line(who, text), clock()]); save(s); } else if (wasRead) aloud.add(line(who, text)); },
+      gone() { if (!owed && !due) mark(); },
+      frame() { const t = clock(); if (owed && asked > 0 && !asking && t - asked > 60000) back(); else if (!owed && !due && t - marked > 60000) mark();
+        if (!due || !free()) return; const s = load(), L = due.sort((a, b) => a.time - b.time), few = L.slice(-MOST); due = null; for (const q of L) s.had.push([q.id, t]); save(s);
+        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, q.t))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
+  // the card they come up on: it's on the page from the start, touches nothing but its own cross, and goes by its own animation, so nothing's written while a thumb's on a stick
+  function awayCard(L, more, hush, now = Date.now()) { const el = document.getElementById("bsAway"); if (!el) return; const ul = el.querySelector("ul"), secs = Math.min(40, 8 + L.reduce((n, q) => n + 2 + q.text.length / 15, 0));
+    const when = at => { const d = new Date(at), h = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date(now).toDateString() ? h : `${d.toLocaleDateString("en-AU", { weekday: "short" })} ${h}`; };
+    ul.replaceChildren(...L.map(q => { const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("small"); b.textContent = q.who; s.textContent = [when(q.at), q.town].filter(Boolean).join(", "); li.append(b, s, document.createElement("br"), q.text); return li; }));
+    el.querySelector("strong").textContent = more > 0 ? `While you were away (the last ${L.length} of ${L.length + more})` : "While you were away"; el.classList.remove("on"); el.style.top = underTop(document.querySelector(".toast.show") ? ", .toast" : ""); void el.offsetWidth; el.style.setProperty("--away", secs + "s"); el.classList.add("on"); BS.awayUp = now + secs * 1000;
+    const x = el.querySelector("button"), shut = () => { if (Date.now() >= BS.awayUp) return; BS.awayUp = 0; el.classList.remove("on"); el.shut?.(); }; el.shut = hush; if (!x.dataset.on) { x.dataset.on = "1"; x.addEventListener("touchend", shut, { passive: true }); x.addEventListener("click", shut); } }
   function privateTick(on, change) { const box = document.createElement("div"), lab = document.createElement("label"), tick = document.createElement("input"), t = document.createElement("span"), note = document.createElement("p");
     box.className = "bs-priv"; lab.className = "bs-wel-tick"; tick.type = "checkbox"; tick.checked = on; t.textContent = "Private mode"; note.className = "bs-priv-note"; note.id = "bsPriv" + Math.random().toString(36).slice(2, 8); tick.setAttribute("aria-describedby", note.id);
     note.textContent = "Other players can't see you, and you can't see them. Your data may still be seen for running the game.";
@@ -65900,15 +65947,20 @@ float anNoise(vec2 p) {
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
     const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    // (not in the iPhone app, which has no typed chat, nor for a scripted browser: a test's chatter isn't for anyone)
+    const away = window.EXPLORE_APP || navigator.webdriver ? null : townAway({ town: place, all: isAsh, name: playerName, store: localStorage, tidy: invBoardClean, read: s => chatVoice(s, true), show: (L, more) => { T.snd?.pop?.(); awayCard(L, more, () => chatVoice.hush()); },
+      get: s => fetch(`${SAID_KEPT}?ago=${s}`, { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }), post: body => { fetch(SAID, { method: "POST", body, keepalive: true }).catch(() => {}); },
+      free: () => !dead && !document.hidden && !F.waitPlay && !document.querySelector(".bs-welcome") && !F.touches?.size && !F.joys?.some(j => j.held()) && !T.tag?.active?.() && !T.race?.active?.() });
+    const awayVis = () => { if (solo || !room) return; document.hidden ? away.gone() : away.back(); }, awayGone = () => { if (!solo && room) away.gone(); }; if (away) { document.addEventListener("visibilitychange", awayVis); addEventListener("pagehide", awayGone); }
     P.chat = () => talk.show(true); P.menu = () => talk.menu();
     const chatSaid = said => { const t = clean(said); if (!t) return;
-      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
+      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!solo) away?.keep(t); if (!folk()) toast(solo || !away ? "Said. No one else is here right now to see it." : "Said. No one else is here right now, so it's kept for when they're back.", 3000); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and read out, in Emma's voice, if you'd hear them (townHears; it had a switch in Settings until 23 December 2026)
-      const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
+      let read = false; const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
       // (their last word of where they are, not where they were last drawn: nothing's drawn while the game's behind another window)
-      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) try { chatVoice(text); } catch {} };
+      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) { read = true; try { chatVoice(text); } catch {} } if (q.name) away?.heard(q.name, text, !document.hidden, read); };
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
@@ -66408,7 +66460,7 @@ float anNoise(vec2 p) {
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your player name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
@@ -66635,7 +66687,7 @@ float anNoise(vec2 p) {
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
         room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
-        const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
+        const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted); away?.back();
         const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
@@ -66659,7 +66711,7 @@ float anNoise(vec2 p) {
     P.setPrivate = on => { on = !!on; if (on === solo) return true;
       if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
       solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
-      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
+      if (on) { away?.gone(); for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
       else { soloId = null; join(200); }
       return true; };
     // what I am doing now, as seven small numbers
@@ -66685,7 +66737,7 @@ float anNoise(vec2 p) {
     P.here = () => { const v = mine(); return v[4] === "none" ? null : { x: v[0], y: v[1], z: v[2] }; };  // (where everyone else sees you: a ghost waiting to be brought back, townCar)
     // the Emote button: while you walk, when another player is about, or for Ash (Ash, 15 November 2026: "hide them unless name is ash or another player is near")
     let smitLast = 0;
-    P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
+    let awayAt = 0; P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now); if (away && !solo && now - awayAt > 400) { awayAt = now; away.frame(); }
       // Invite: how many others are in town on it; and here by a link, a look for them each second
       const nFolk = folk(); { if (invN !== nFolk) { invN = nFolk; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
@@ -66831,7 +66883,7 @@ float anNoise(vec2 p) {
     P.standing = () => [...peers.values()].flatMap(q => q.b?.man ? [q.b.man] : q.shown && FIG.test(String(q.b?.k)) ? [q.shown] : []);
     // the names over the players on your screen, where they are on it, for the drone's photo: not the ones pinned to its sides
     P.tags = () => { const L = [], w = box.clientWidth, on = p => p && p[0] >= 0 && p[0] <= w; for (const [id, q] of peers) { const star = id === starId; if (on(q.at)) L.push({ x: q.at[0], y: q.at[1], star, name: q.man && q.name ? `${q.name}'s drone` : q.name }); if (on(q.man?.at)) L.push({ x: q.man.at[0], y: q.man.at[1], star, name: q.name }); } return { w, list: L }; };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { if (away) { awayGone(); document.removeEventListener("visibilitychange", awayVis); removeEventListener("pagehide", awayGone); } try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
