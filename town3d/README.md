@@ -9505,6 +9505,8 @@ butcher, the painted walls round the pub's garden, the palings, and the tree in 
 - **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
   the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
   the shed with strappy grasses round its foot.
+- **The maroon rail** runs straight along the paling fence, level and 10 cm off it, in front of the gallery's board, with a post at each end (`RAIL`: from and to along the first side of `PALING`, and how far off it). It went askew from the pier to
+  a post out on the pavers until 29 December 2026 (Ash: "this pink fence should be straight and against the wood"). The two posts on their own in the way in (`POSTS`) are from Rod's photo and haven't moved. It doesn't stop you, as no rail does.
 - **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
   here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
 - **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
@@ -10242,9 +10244,11 @@ Good to know:
 
   | | Stick or a tap | Keys | Shift |
   |---|---|---|---|
-  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
-  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | A house | 3.0 (was 3.6) | 2.4 (2.8) | 5.2 (6.1) |
+  | The Hub, the arcades | 5.5 (11) | 3.9 (5.5) | 8.5 (12) |
   | Outside, as it was | 11 | 5.5 | 12 |
+
+  They were 2.4 and 3.1 with the stick for that afternoon (0.22 and 0.28). Then Ash, that evening: "Inside a building is now a bit too slow. Somewhere in between", so each is in the middle of its own two, as many times the slow one as the old one is of it (0.27 and 0.5).
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
