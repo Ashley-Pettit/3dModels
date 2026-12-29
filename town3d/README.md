@@ -5819,7 +5819,7 @@ have hidden them. Step 3 of getting ready for that (Ash: "Prepare, then go priva
 page, script and style it publishes (`tools/notes/strip.mjs`). The files here keep them all, so write them as before.
 
 - **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
-  by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
+  by piece, on the same lines, or the build stops. Words the game shows and licences stay.
 - **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
 
 ### Straight to prime3d.au (29 December 2026)
@@ -8119,7 +8119,8 @@ Ash: "make escape artist last 10 mins, plane at 1 min left. Make the make alt in
 
 Ash: "in escape artist i want a button that quickly shows me whats behind me, like press and hold something to check my mirror". `escape-mirror.mjs`: hold Look back, or F on a computer, and the view's the other way round until it's let go of.
 
-- **For everyone in the game**, from the countdown to the end, on foot and in anything. In a car it's from in front, looking back over the roof, as car games do it, so you can see how near they are. With no room in front (your nose to a wall) it's over the tail instead, and stays there till you let go.
+- **For the escape artist only** (`looksBack`), from the countdown to the end, on foot and in anything. Everyone had it for its first hour and a half, till Ash said "police don't need look back, just the escape artist". Caught with it held, the view's put back and the button goes; F does what it did in a
+  game before there was a Look back (it says there's no Sky view). In a car it's from in front, looking back over the roof, as car games do it, so you can see how near they are. With no room in front (your nose to a wall) it's over the tail instead, and stays there till you let go.
   On foot it's your own eyes turned round, or from in front of you if you're zoomed out.
 - **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
   told, so you carry on the way you were going, and letting go puts it back in the one frame.
@@ -8129,9 +8130,9 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 ### A rear-view mirror, on a computer (29 December 2026)
 
 Ash: "on escape artist, on desktop, render a rear view mirror view, Basically a circle that always shows whats happening behind me. Not too big", then "make sure the memory is free'd and that it is only loaded if escape artist is started". `escape-rear.mjs`: a
-circle a fifth of the screen high (200 px at most) beside the scores, from the countdown to the end, looking back from over your tail, or over your shoulder on foot. Left and right are swapped, as in a real one. Look back (above) is still there.
+circle a fifth of the screen high (200 px at most) beside the scores, from the countdown to the end while you're the escape artist (the police have neither this nor Look back), looking back from over your tail, or over your shoulder on foot. Left and right are swapped, as in a real one. Look back (above) is still there.
 
-- **Fetched as a game starts** (`rearShow` in `escape-artist.mjs`), never with the town, and never on a phone. As the game ends `dispose()` lets go of all it made: a picture 256 dots across (about 0.3 MB), a program, the ring on the page and its two hooks.
+- **Fetched as you become the escape artist** (`rearShow` in `escape-artist.mjs`), never with the town, never for the police and never on a phone. As you're caught, or the game ends, `dispose()` lets go of all it made: a picture 256 dots across (about 0.3 MB), a program, the ring on the page and its two hooks.
 - **It's the town drawn a second time.** The town's own renderer draws it into a corner of the screen just before the main view goes over the top (`scene.onBeforeRender`), it's copied off, and the circle's put on last (`scene.onAfterRender`). Drawn into a picture
   of its own, every material would need its shader made again, a stall in the middle of a game.
 - **Kept light:** 30 a second at most, 16 once the game's under about 48 frames a second and 5 under 20 (`REAR.gap`, `REAR.slow`); 260 m on the ground, further from the air (`sees`); and it doesn't draw the shadows again, it uses the main view's.

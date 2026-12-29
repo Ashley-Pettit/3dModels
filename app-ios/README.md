@@ -14,7 +14,7 @@ reject without filtering, reporting and blocking:
 
 - No free-text chat (preset emotes still work).
 - Other players show as "Player ABC", never the name they typed, in races and the T-rex fight too.
-- Inverloch's noticeboard can be read, and a note reported, but nothing can be pinned to it.
+- Inverloch's noticeboard stands there with its made-up notices, but nobody's notes: none are fetched, and it doesn't open.
 - No letters: they carry the name you typed and whatever you write to another player. The postie just says hello.
 - No "Tell the team" form on the green sign, which sends the same two things. Settings, About has **Help and contact** and the
   privacy page instead (Apple wants both to be easy to find in the app: guidelines 1.5 and 5.1.1).

@@ -2362,20 +2362,6 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-new[open] summary { margin-bottom: 6px; }
 .bs-me-newi { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 650 0.8rem/1.25 var(--ui); cursor: pointer; }
 .bs-me-newi small { display: block; margin-top: 2px; font-weight: 500; opacity: 0.72; }
-.bs-me-patches summary { box-sizing: border-box; min-height: 44px; padding: 11px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font: 700 0.84rem/1.4 var(--ui); cursor: pointer; overflow-wrap: anywhere; }
-.bs-me .bs-me-patch-list { gap: 0; padding: 0; list-style: none; margin-top: 2px; }
-.bs-me-patch-day { margin-top: 8px; }
-.bs-me-patches .bs-me-patch-day > summary { background: rgba(255, 255, 255, 0.07); color: #ffc93c; }
-.bs-me-patch-day > summary small { float: right; font: 600 0.78rem/1.5 var(--ui); color: rgba(255, 255, 255, 0.86); }
-.bs-me-patches .bs-me-patch-more { margin-top: 10px; width: 100%; }
-.bs-me-patch-old { display: block; padding: 14px 8px 8px; font: 600 0.8rem/1.4 var(--ui); color: #b8d3ff; text-underline-offset: 2px; }
-.bs-me-patch-list li + li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
-.bs-me-patch-list summary { padding-inline: 8px; border-radius: 6px; background: none; font-weight: 600; }
-.bs-me-patch-detail { display: grid; gap: 8px; padding: 2px 10px 12px; overflow-wrap: anywhere; }
-.bs-me .bs-me-patch-message { white-space: pre-wrap; color: rgba(255, 255, 255, 0.86); font-size: 0.8rem; line-height: 1.5; }
-.bs-me-patch-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.bs-me-patch-meta a { color: #b8d3ff; text-underline-offset: 2px; }
-.bs-me .bs-me-patch-empty { margin: 8px; }
 .bs-me-lbl { font: 650 0.74rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.7); }
 .bs-name-tip { font-size: 1em; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
 .bs-me input { width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
@@ -3444,7 +3430,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-share-btn" type="button" id="bsShareBtn" data-key="P" aria-label="Share a link to this 3D model" title="Share" aria-expanded="false" aria-controls="bsShareBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <button class="bs-fly-x bs-pic-btn" type="button" id="bsPicBtn" data-key="Z" aria-label="Take photo" title="Take photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h3.2L9 4.8h6l1.8 2.7H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
     <div class="bs-me" id="bsMe" hidden></div>
-    <!-- EXPLORE_PATCH_NOTES -->
     <button class="bs-fly-x bs-chat" type="button" id="bsChatBtn" data-key="Enter" aria-expanded="false" aria-controls="bsChatBar bsEmotes" hidden>Chat</button>
     <form class="bs-chatbar" id="bsChatBar" hidden><input id="bsChatIn" type="text" maxlength="120" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="Say something to everyone here" aria-label="Message to everyone in town"><button type="submit">Send</button></form>
     <div class="bs-emotes" id="bsEmotes" role="group" aria-label="Emotes" hidden></div>
@@ -21276,7 +21261,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=98bbc17b", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=29", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=30", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27540,10 +27525,10 @@ const handle = async (m, post) => {
     ["Stop the helicopter's engine", "Get in and press Engine stop (R on a computer) while it's on the ground. The blades take about five seconds to stop, and the sound goes with them. Press Engine start, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -258.4, -480.2, 2.64, -0.05],
     ["The kerb and footpath in front of the BP", "One smooth kerb runs right past the BP's drive now, where the aerial photo has it, and the footpath stops at it: it stuck out into Williams Street. The dashes are closer in as well. Then go round the corner blocks: the kerbs on the far side have no dark slivers, and the paths over the road finish along them", -20.6, -576.2, -0.185, -0.2],
     ["Jump never lands you inside", "Go to, choose Jump, then pick a building: you land outside, a few steps back from its front, facing it. The RSL, the Bowls Club, the Espy, both churches and the motels used to put you in the middle of them, and so did the planes and cars, which you now land beside. It goes by the walls as they are now, so a building that's drawn again can't do it either", -338.8, -462.5, 2.815, 0.08],
-    ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", -35.2, -499.2, 1.25, -0.05],
     ["The Church of the Ascension", "On The Crescent, from Rod's photos. The pale brick church with its little cupola, the glass porch under the white cross, the gravel loop with log rails round the grass, the red sign and the gums. Seven made-up houses and sheds stood there", -545.6, -359.6, 1.136, 0.08],
-    ["Escape Artist: a rear-view mirror, on a computer", "Start a game and there's a round mirror beside the scores, always on, showing what's behind you: whoever's chasing, over your tail or over your shoulder. Left and right are swapped, as in a real one. It's only there in a game. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
-    ["Escape Artist: look back", "Hold Look back, by your right thumb, or F on a keyboard, to see what's behind you. Let go and you're looking ahead again, and you carry on the way you were going all along. On foot, driving and flying, whichever side you're on. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: only the escape artist sees behind", "The police don't have Look back or the round mirror any more. Get caught and yours go; catch the escape artist and you've got them. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: a rear-view mirror, on a computer", "Be the escape artist and there's a round mirror beside the scores, always on, showing what's behind you: whoever's chasing, over your tail or over your shoulder. Left and right are swapped, as in a real one. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: look back", "Hold Look back, by your right thumb, or F on a keyboard, to see what's behind you. Let go and you're looking ahead again, and you carry on the way you were going all along. On foot, driving and flying, as the escape artist. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
     ["What's on calendars, sharper", "This is the one out by The Hub. The date and the month are painted at four times the size they were, so they're clear when you walk up to one. All of them, in Moorooka too", -212.30, -371.60, 0.702, 0.10],
     ["The footy's back on as you take off", "Get in this helicopter, land it in the middle of the footy oval next door, and wait for the paramedics to put the patient in. Then lift off: once you're 10 m up the players run straight back on, round the ambulance as it packs up, and the ball's in play about 11 seconds after you left the grass. It used to take 26. Come back down and they clear it for you again", -258.4, -480.2, 2.64, -0.05],
     ["The lines at the BP's roundabout fit its concrete", "Williams Street and Bayview Avenue. The white line goes round each concrete island the same way off it on every side, and joins the give way bars at the corner. The kerbs are thinner, so there's more island. And the two lines past the far end run into one without a kink. All four ways in", -21.2, -597.6, -2.005, -0.14],
@@ -28443,7 +28428,6 @@ const handle = async (m, post) => {
     ["Click a place's name in Sky view", "Go up to Sky view and click Logan Art Gallery. You fly there, set back a little and lower down, well off the ground and still facing the same way. Click it again to come in closer. The name lights up under the mouse. On a phone it's a tap", 5816.9, -13318.1, 1.951, -0.5],
     ["Stop the helicopter's engine", "Get in and press Engine stop (R on a computer) while it's on the ground. The blades take about five seconds to stop, and the sound goes with them. Press Engine start, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", 5847.4, -12979.4, 1.89, -0.05],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 5816.9, -13318.1, 1.951, -0.5],
-    ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", 5754.2, -13194.7, 0.292, -0.05],
     ["Get in a car from Sky view", "One's parked just here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 5816.9, -13318.1, 1.951, -0.5],
     ["Good things take time, later on", "Reload the page and watch the messages under the name: it's the fourth one now, about 15 seconds in, where it was the second. On a quick load the town can open before it comes up", 5754.2, -13194.7, 0.292, -0.05],
     ["Go to finds what you mean", "Press Go to and type helicopter or plane. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", 5754.2, -13194.7, 0.292, -0.05],
@@ -28612,7 +28596,6 @@ const handle = async (m, post) => {
     ["Jump to a shop in the lane", "Go to, choose Jump, then pick Dinder Kitchen, Salina or Red Sea. You land in the lane, facing the shop's own front. The lane's narrower than most footpaths, so all three used to put you inside the wall across from them", -158.6, -188.7, -2.57, 0.06],
     ["Click a place's name in Sky view", "Go up to Sky view and click Moorvale shops, or Moorooka Square. You fly there, set back a little and lower down, well off the ground and still facing the same way. Click it again to come in closer. The name lights up under the mouse. On a phone it's a tap", -162.1, -281.05, 2.143, -0.14],
     ["Stop the helicopter's engine", "Get in and press Engine stop (R on a computer) while it's on the ground. The blades take about five seconds to stop, and the sound goes with them. Press Engine start, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -466.4, -1537.8, -2.68, -0.05],
-    ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", -168.7, -278.9, 0.265, -0.05],
     ["What's on calendars, sharper", "The date and the month are painted at four times the size they were, so they're clear when you walk up to one. This is the community centre's", -491, 84.3, -1.98, 0.02],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", 390.5, 44.5, -2.486, -0.12],
     ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 390.5, 44.5, -2.486, -0.12],
@@ -33218,7 +33201,7 @@ const handle = async (m, post) => {
       const list = shown().slice(0, GAPS.length);
       const card = (x, y, col, pin, tilt, text, by) => { const w = 142, h = y > 400 ? 184 : 198; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); g.fillStyle = "rgba(30,40,50,0.25)"; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
         disc(g, 0, -h / 2 + 9, 6, pin); words(g, text, -w / 2 + 8, -h / 2 + 20, w - 16, h - (by ? 48 : 28), 40, 14, "#222", 600); if (by) words(g, "— " + by, -w / 2 + 8, h / 2 - 26, w - 16, 20, 16, 10, "#5a4630", 700); g.restore(); };
-      if (!list.length && loaded && !window.EXPLORE_APP) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
+      if (!list.length && loaded) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
       list.forEach((q, i) => card(...GAPS[i], PAPER[q.c], ["#d33", "#36c", "#2a2", "#e90"][i % 4], ((i * 37) % 7 - 3) * 0.006, q.t, q.n));
       // the glass: two sliding panes that overlap in the middle, the lock, and a pale streak of the street across it
       g.fillStyle = "rgba(70,90,100,0.14)"; g.fillRect(618, 0, 7, 640); g.fillStyle = "rgba(255,255,255,0.30)"; g.fillRect(625, 0, 3, 640); g.fillStyle = "#6d7479"; g.fillRect(580, 618, 34, 18);
@@ -33249,6 +33232,9 @@ const handle = async (m, post) => {
       g.fillStyle = "#f5cf10"; g.fillRect(0, 524, 1024, 150); words(g, "INVERLOCH & DISTRICT LIONS CLUB", 134, 530, 756, 72, 60, 30, "#1a1a1a", 700, "Georgia, 'Times New Roman', serif"); words(g, "Community  Notice  Board", 134, 604, 756, 64, 56, 30, "#8e1b1b", 900, "italic Georgia, serif".replace("italic ", ""));
       for (const x of [72, 952]) { disc(g, x, 600, 46, "#24407a"); disc(g, x, 600, 37, "#f0c23a"); disc(g, x, 600, 26, "#24407a"); }
       faces([[-4.5, -1.02, 0.03, 3.07, 0.033, 0, 0, 592, 517], [1.02, 4.15, 0.57, 2.97, 0.033, 598, 0, 1130, 408], [-0.615, 0.615, 1.99, 2.17, 0.033, 0, 524, 1024, 674]], cv); }
+    // (the iPhone app has the board and the notices that are always up, and nobody's notes: none fetched, no button, nothing to open. Apple wants a way
+    // to block people in an app that shows what they write. Ash, 29 December 2026: "Turn it off for the app, leave on for web if possible")
+    if (window.EXPLORE_APP) { draw(); P.load = P.frame = () => {}; P.notes = () => []; P.dispose = () => { P.dead = true; try { part?.remove(); } catch {} }; return P; }
     const load = async force => { if (P.dead || (!force && Date.now() - loaded < 60000)) return; loaded = Date.now();
       try { const r = await fetch(B.file + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); for (const q of d.m || []) add(q); for (const [id, by] of Object.entries(d.r || {})) for (const x of by) (reports[id] ||= new Set()).add(x); for (const h of d.h || []) gone.add(h); } } catch {}
       try { const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" }); if (r.ok) for (const l of (await r.text()).split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") add(ev, true); } catch {} } } catch {}
@@ -33294,9 +33280,6 @@ const handle = async (m, post) => {
         notes.set(ev.id, { id: ev.id, time: ev.time, n: body.n, t: body.t, c: body.c }); mine.push(ev.id); try { localStorage.setItem("an-board-mine", JSON.stringify(mine.slice(-50))); } catch {}
         tx.value = ""; left.textContent = "240 letters"; msg.textContent = clean !== text ? "Pinned, with the swear words taken out." : "Pinned. It's on the board for 30 days."; list(); draw(); }
       catch { msg.textContent = "That didn't pin. Check your connection and try again."; } finally { $p(".pin").disabled = false; } });
-    // (in the iPhone app the notes are there to read, and to report, but not to pin: a pinned one carried the name and words you typed, and its
-    // privacy page says the app sends neither. Ash, 23 December 2026, asked if pinning should come out of the app: "yes")
-    if (window.EXPLORE_APP) $p(".bd-add").remove();
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
     // a few reads a frame: on foot within 3.5 m of it, the button (it was 7: Ash, 25 December 2026, "Halve the noticeboard distance to post things"); the notes
     // fetched the first time you come within 7 m, so they're up by the time you can read them (and each minute after, while open)
@@ -66315,72 +66298,6 @@ float anNoise(vec2 p) {
     const meBtn = $("bsMeBtn"), meBox = $("bsMe"), myColour = () => { let c = NaN; try { c = parseInt(localStorage.getItem("an-player-colour"), 10); } catch {} return c >= 0 && c < TOPS.length ? c : -1; };
     const tell = id => { try { sendName?.([window.EXPLORE_APP ? "" : playerName(), myColour()], id); } catch {} };  // (the iPhone app never sends your name)
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const patchNotes = () => {
-      const section = el("details", "bs-me-patches");
-      section.append(el("summary", "", "Patch notes"));
-      section.ontoggle = () => {
-        if (!section.open) return;
-        section.ontoggle = null;
-        let commits;
-        try { commits = JSON.parse($("explore-patch-notes")?.textContent || "[]"); } catch { commits = []; }
-        if (!Array.isArray(commits) || !commits.length) {
-          section.append(el("p", "bs-me-patch-empty", "Patch notes are unavailable for this build."));
-          return;
-        }
-        commits.sort((a, b) => new Date(b.date) - new Date(a.date) || 0);
-        // A week of them, one line for each change (tools/pages/patch_notes.py), folded up by day with the newest open: a busy day has over 100, so they come 20 at a
-        // time, and only once their day's opened. (It was the last 100 commits in one long list, about four hours' worth: Ash, 29 December 2026, "i feel
-        // the patch notes is often missing things?", then "Yes, rebuild them")
-        const dates = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeStyle: "short" }), days = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long" });
-        const day = date => { const at = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), ago = Math.round((at(new Date()) - at(date)) / 864e5); return !Number.isFinite(ago) ? "" : ago === 0 ? "Today" : ago === 1 ? "Yesterday" : days.format(date); };
-        // (The versions are links for Ash only: the repository's to be private, where nobody else's would open)
-        const github = (cls, text, path) => { const link = el("a", cls, text); link.href = "https://github.com/Ashley-Pettit/3dModels/" + path; link.target = "_blank"; link.rel = "noopener"; return link; };
-        const row = commit => {
-          const entry = el("li"), details = el("details"), content = el("div", "bs-me-patch-detail");
-          details.append(el("summary", "", commit.subject), content);
-          if (commit.body) content.append(el("p", "bs-me-patch-message", commit.body));
-          const meta = el("div", "bs-me-patch-meta"), date = new Date(commit.date);
-          if (Number.isFinite(date.valueOf())) {
-            const time = el("time", "", dates.format(date));
-            time.dateTime = commit.date;
-            meta.append(time);
-          }
-          if (/^[0-9a-f]{7,40}$/.test(commit.sha)) { const id = commit.sha.slice(0, 7), says = "Version " + id; meta.append(isAsh() ? github("", says, "commit/" + id) : el("span", "", says)); }
-          content.append(meta);
-          entry.append(details);
-          return entry;
-        };
-        const fold = ([on, mine], i) => {
-          const box = el("details", "bs-me-patch-day"), head = el("summary", "", on || "Earlier"), list = el("ol", "bs-me-patch-list"), more = el("button", "bs-me-go bs-me-patch-more", "");
-          head.append(el("small", "", `${mine.length} change${mine.length === 1 ? "" : "s"}`));
-          list.setAttribute("role", "list");
-          let shown = 0;
-          const next = () => {
-            const rows = mine.slice(shown, shown += 20).map(row), left = mine.length - shown;
-            list.append(...rows);
-            if (left > 0) more.textContent = `Show ${Math.min(20, left)} more`; else more.remove();
-            return rows[0];
-          };
-          more.type = "button";
-          more.onclick = () => next()?.querySelector("summary").focus({ preventScroll: true });
-          box.append(head, list, more);
-          box.ontoggle = () => { if (box.open && !shown) next(); };
-          if (!i) { next(); box.open = true; }
-          return box;
-        };
-        const byDay = new Map();
-        for (const commit of commits) { const on = day(new Date(commit.date)); if (!byDay.has(on)) byDay.set(on, []); byDay.get(on).push(commit); }
-        section.append(...[...byDay].map(fold));
-        if (isAsh()) section.append(github("bs-me-patch-old", "Older changes are on GitHub", "commits/main"));
-      };
-      // Let the browser handle disclosure keys without passing them into the game.
-      section.onkeydown = e => {
-        if (e.key === "Escape" || e.code === "KeyM") return;
-        F.held?.delete(e.code);
-        e.stopPropagation();
-      };
-      return section;
-    };
     const meClose = () => { meBox.hidden = true; meBtn.setAttribute("aria-expanded", "false"); };
     const graphicsSection = () => {
       const section = el("div", "bs-me-sec bs-me-graphics");
@@ -66739,7 +66656,7 @@ float anNoise(vec2 p) {
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), grp("towns", "Other towns", [window.EXPLORE_APP ? null : towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && place === "inv" ? seasonSection() : null, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
-        grp("about", "About", [patchNotes(), app, priv, help])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+        grp("about", "About", [app, priv, help])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     // ---- Invite someone to join you (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me. If they accept

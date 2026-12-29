@@ -109,20 +109,6 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
-## Patch notes: your pull request's title is what players read
-
-Patch notes (Settings, About) list every change to the game from the last 7 days, one line for each pull request, by when it was merged. Nobody writes
-them: `tools/pages/patch_notes.py` reads them from the history as the pages are built. So:
-
-- **Give the pull request a title a player would understand:** what's different, and where. "Inverloch: the jetty's lights come on at dusk", not "Fix emissive flag in jetty.mjs".
-- **If it's only work behind it** (addresses, publishing, the Worker, tests) but it touches the game's files, start the title with "Behind the scenes:" and it's left out. Pull requests that only
-  touch tests, tools or notes are left out by themselves. If somebody playing could notice it, it isn't behind the scenes.
-- **Never say where something's hidden,** the golden car above all: every player can read it.
-- With several changes in one pull request, give each its own commit with a plain first line: those are listed under the title. What's under a commit's first line isn't shown.
-
-Where this comes from: on 29 December 2026 Ash said "i feel the patch notes is often missing things?", and chose "Yes, rebuild them" when shown why. The bullet points are Claude's reading of that; if Ash
-words it differently, his wording wins.
-
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
@@ -445,6 +431,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   drawn over the whole screen.**
 - **29 December 2026: Escape Artist's Look back** (Inverloch, only in a game of it, `town3d/escape-mirror.mjs`). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, on the right beside Gloat and Dodge, always laid out and only shown or not, its touch listeners all passive, held with
   one thumb while the other's on Move; and while it's held the picture's taken from the other way (`m.setCamera`, once more a frame), so the town behind you is drawn all at once, as it is when you turn round. **Not confirmed on his iPhone yet: if a stick drops only as Look back is pressed or let go, take the `T.tag?.look?.()` call out first.**
+  Later that night only the escape artist has it ("police don't need look back"), so the button comes and goes at a catch, thumbs down or not. It's laid out all along and only shown or not, and a finger holding it is let go of. **If a stick drops right at a catch, have a look at `mirror.on(it)` in the frame.**
 - **29 December 2026: bots in the race, and no turning back** (Inverloch and Logan the bots, all three the rest). The sticks' code isn't touched, and there's no new listener or timer in play. New in play: the bots, drawn as other players are; Unstick can come up after a second and goes by itself, as in Escape Artist; and one small file's fetched as the race's panel opens.
   **Not confirmed on his iPhone yet: if a stick drops only in a race, have him race with 0 bots first.**
 - **28 December 2026, night: where a tap on the ground sends you, by itself** (all three towns, `goSpot` in `app.html`, `trace` in `src/explore/collision.mjs`). It's worked out on the paving, not the bare ground under it, and in Inverloch it stops at a house, a car or a fence. Under a millisecond, once, as the finger lifts. Nothing about when a tap
