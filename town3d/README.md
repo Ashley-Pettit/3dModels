@@ -11087,6 +11087,8 @@ Ash: "the new mobile btns for inverloch are nice, consider similar for chat and 
 - **Held upright,** Get out is level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place, further off the stick than it was.
 - **On its side** they're side by side at the bottom (`--pair`), where they were one over the other in front of what you're driving. Get in comes up where Get out will be.
 - **Get in is still a long one,** as it says what you're getting in. A computer's buttons aren't changed.
+- **And tidied up** (30 December, "also polish get in the car btn", "you can drop 'the' if needed"). 44 px high where it was 38, with the same rim, shadow and lettering, lined up over Chat, and it eases in. On a phone it says Get in car, not Get in the car (a computer's still says "the"), a long name takes two lines, and it's kept narrow
+  beside the Kit. Be the possum matches, over it.
 
 ## Explore: the stick's new look (all three towns, 29 December 2026)
 
