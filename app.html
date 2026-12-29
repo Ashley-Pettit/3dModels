@@ -13570,7 +13570,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=75", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=76", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21283,7 +21283,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=22" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=23" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -27604,7 +27604,7 @@ const handle = async (m, post) => {
     ["Eagles Nest: the car park, drawn again", "The lane in, the grass beside it, the scrub in the middle of the loop, 29 bays, timber rails and posts, arrows and signs, all from Rod's photos and the aerial. The grass was under asphalt before", -5318.6, 3564.4, -1.2, 0.02],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", -159.3, -346.5, 3.02, 0.05],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
-    ["Click a place's name in Sky view", "Go up to Sky view and click Rainbow Park, or tip the view up and click Tennis Club & Oval, further off. You fly there, set back a little and lower down, well off the ground and still facing the same way. Click it again to come in closer. The name lights up under the mouse. On a phone it's a tap", -159.3, -346.5, 3.02, 0.05],
+    ["Click a place's name in Sky view", "Go up to Sky view and click Rainbow Park, or tip the view up and click Tennis Club, further off. You fly there, set back a little and lower down, well off the ground and still facing the same way. Click it again to come in closer. The name lights up under the mouse. On a phone it's a tap", -159.3, -346.5, 3.02, 0.05],
     ["The paramedics wait for the blades", "Get in this helicopter and land it in the middle of the footy oval next door. The paramedics get out and wait by the ambulance, and whoever brought you in crosses their arms over their head. Press Engine stop (R on a computer) and they come over once the blades have stopped. Try Engine start while they're at the helicopter: it says that would be unsafe, and nothing starts till they're clear", -258.4, -480.2, 2.64, -0.05],
     ["Two helicopters on the footy oval", "Best with somebody else. Get in this helicopter and hover over the footy oval next door, then have them come into town, get in theirs from this same spot and fly over too. You're each brought down on a spot of your own, and the ambulance has a patient for each of you, one after the other. You both see the same thing now, and if one of you gets out, their helicopter stays put", -258.4, -480.2, 2.64, -0.05],
     ["Stop the helicopter's engine", "Get in and press Engine stop (R on a computer) while it's on the ground. The blades take about five seconds to stop, and the sound goes with them. Press Engine start, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -258.4, -480.2, 2.64, -0.05],
@@ -64333,8 +64333,9 @@ float anNoise(vec2 p) {
   // north side, by the Esplanade, its deck and glass doors in front of you and the Qantassaurus on the grass to the right
   // (the Glade, the hotel and the bowls club: where the links to them stand you, local/inv/places.json. A few steps back from the middle of each was in the bushes or in the bottle shop: Ash, 29 December 2026)
   // (and the names Rod asked for on 30 December 2026, each where Go to already stands you for it: tools/town/inverloch_place_names.py)
+  // (and the tennis club, Thompson Reserve, the school, the jetty and Eagles Nest, the same way, since their names went right onto them later that day: 30 m from its name you stood in the water by the jetty)
   const INV_PLACE_STAND = { bunurong: [-60, -298], glade: [13.9, -198.8, -2.91], espy: [-64, -340.6, 2.32], bowls: [213, -184, Math.PI], racv: [-3728, 1330, 1.15],
-    yacht: [118.5, -155.8, 1.839], angling: [1003.4, -265.7, -.267], rsl: [-338.8, -462.5, 2.815], cornerstore: [920.44, -312.16, -1.074], industrial: [-984.2, -972.2, 2.7], transfer: [1845, -600, .412], police: [-214, -645, .71], flatrocks: [-3835, 2075, -2.944] };
+    yacht: [118.5, -155.8, 1.839], angling: [1003.4, -265.7, -.267], rsl: [-338.8, -462.5, 2.815], cornerstore: [920.44, -312.16, -1.074], industrial: [-984.2, -972.2, 2.7], transfer: [1845, -600, .412], police: [-214, -645, .71], tennis: [461.7, -1032.2, -1.243], thompson: [784.5, -1100, .622], school: [-155.4, -637.2, .09], jetty: [340.4, -149.8, -2.8], eagles: [-5143, 3789, -1.73], flatrocks: [-3835, 2075, -2.944] };
   // Inverloch's possum and pigeon (Ash, 13 December 2026: "Add the possum to Inverloch with a golden possum mission ... Add the pigeon
   // aswell to Inverloch"). The possum is on the front lawn across Norman Road from number 11, a few steps from the street tree it can
   // climb; no street lights of its own here, so it climbs the trees and the houses (invRoofs). `ring`: the gold ring on the lawn beside
@@ -70506,12 +70507,12 @@ float anNoise(vec2 p) {
         { text: "The Esplanade Hotel", sub: "1 A'Beckett Street", ...(([x, z]) => ({ x, z }))(TL(100, 57)), label: "Esplanade Hotel, A'Beckett Street", look: [-64, -340.6, 2.32, 0.1] },
         { text: "FoodWorks", sub: "The supermarket, Reilly Street", x: -119, z: -455, label: "FoodWorks, Reilly Street", look: [-150, -425, -0.563, 0.08] },
         { text: "The post office", sub: "68 Dixon Street", ...(([x, z]) => ({ x, z }))(LL(-38.631467, 145.716832)), label: "68 Dixon Street", look: [-1147.5, -589, -0.13, 0.02] },
-        { text: "The skate park", sub: "Reilly Street", x: -153, z: -441, label: "Skate park, Reilly Street", look: [-170.1, -452.7, 1.937, -0.08] },
+        { text: "The skate park", sub: "Reilly Street", x: -172, z: -442, label: "Skate park, Reilly Street", look: [-170.1, -452.7, 1.937, -0.08] },
         { text: "Inverloch RSL", sub: "", x: -346, z: -437, look: [-338.8, -462.5, 2.815, 0.08] },
         { text: "Inverloch Bowls Club", sub: "", x: 221, z: -151, look: [213, -184, 3.142, 0.02] },
         { text: "Anderson Inlet Angling Club", sub: "", x: 1004, z: -277, look: [1003.4, -265.7, -0.267, 0.03] },
         { text: "Mitre 10", sub: "Hardware", x: -1092.9, z: -998.6, look: [-1120, -1012, -2.7, 0.04] },
-        { text: "The SES shed", sub: "23 Bear Street", x: -996, z: -876.5, label: "23 Bear Street", look: [-992.9, -876.5, 1.571, 0.1] }];
+        { text: "The SES shed", sub: "23 Bear Street", x: -1020.8, z: -876.7, label: "23 Bear Street", look: [-992.9, -876.5, 1.571, 0.1] }];
       return [...pop.map(p => ({ ...p, words: M?.WORDS?.[p.text] || "" })), ...(M?.PLACES || []), ...(T.whatson?.places() || [])].filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)); };
     // Moorooka's own list (24 December 2026: parks, sport, schools and community, help, getting around), from moorooka-gps.mjs. The popular ones, in the order it has them, are
     // either in that list with no group or one of the shops above by its name (POPULAR), so those stay where MOO_FRONTS has them; WORDS says what else people might type for them
