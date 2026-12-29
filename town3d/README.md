@@ -10726,3 +10726,16 @@ boxes and the menu along the bottom): "remove these things, just delete".
   the rest of the news app's code is still in the file.
 - **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
 - `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
+
+## Explore: the buttons for your right thumb, on a phone (all three towns, 29 December 2026)
+
+Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", then "Like boost and handbrake etc…". They were all stacked over where the Look stick was: the lowest 192 px up on a phone held upright, and 146 px in from the edge on its side, with nothing under them or beside them.
+
+- **In the corner, big and round** (76 px): the Handbrake with Boost over it, and Sprint, Jump, Flap, Dive, Spuds, Rockets and the like. The ones you hold.
+- **In a column over them** (beside them on its side), 44 px high: Lights, Code 1, the Radio, the Ladder, 180, Roll, Grippy, Coo, the drone's Camera, Follow, Home and Circle. It starts lower when there's no Handbrake.
+- **Flying,** Up and Down (Faster and Slower in a plane) are in the corner, where Sky view has had them since 6 December, with Boost over them (beside them on its side). They were in the middle, by the Move stick.
+- **The middle** (Get out, Chat, Swap seats) is the same in everything now, one over another. Upright, it's halfway between the stick and the corner, not up against the stick.
+- **Put right on the way:** on its side, a race's power-up was off the top of the screen, and the golden car's 180 was over Go to. Swap seats sat on Chat.
+- **To move one:** every button has `--up` (from the bottom of the corner) and `--in` (from its right), in the last block of `app.html`'s styles. `--row` is where the column starts, `--n` a button's place in it. `--tr` and `--tb` are the corner. Escape Artist's use the same corner, in `escape-artist.mjs`.
+- **A computer's not touched**, and neither is the Move stick.
+- **Checked** in Chrome at 390x797 and 844x390, on foot and in 12 rides, with the buttons of a fight, a race, Escape Artist and a passenger shown as well: nothing on top of anything else. **Not tried on an iPhone.**
