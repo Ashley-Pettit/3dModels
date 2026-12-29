@@ -10293,6 +10293,15 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
 
+## Go to: the games at the very bottom (29 December 2026)
+
+Ash: "Add back escape artist and similar to jump but down the bottom". That morning they'd gone from the top of Go to to the middle, under the popular places, where they were easy to scroll past.
+
+- **At the end of the list, in every town,** under Games ("Things to do" in the iPhone app): the race, Escape Artist (Inverloch only) and the T-rex. `T.gps.games`, called last in `suggestions`. The rest of what was with them (the clock, Unstick on foot, who's in town) is still under the popular places (`T.gps.extras`).
+- **The search finds them:** "escape", "race" or "rex" finds the one, "games" all of them, after any places that match. It only ever looked for places.
+- With Games off in Settings they're not in either, as before.
+- It's the order of a list as it opens: no listener, timer or fetch. `node --test tools/test-inverloch-moorooka-gps.mjs tools/test-inverloch-games-switch.mjs`.
+
 ## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
 
 Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next day: "Check for new things from Dad"). It carries on from part 1, above. `town3d/inverloch-ayr-creek.mjs`. No picture of his is in here.
