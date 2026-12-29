@@ -295,6 +295,7 @@ body.bstag .bs-upchip, body.bstag #bsFlyJump, body.bstag #bsTownMode, body.bstag
 
 // root: Explore's layer; view: the one the cards go in; fly(): the view's own state (BS.fly); word(usual, Logan's): how this town says it; perk(): the upgrade that's on your car
 export function installEscapeArtist(T, m, { root, view, fly, toast, myName, word, ground, share, perk = () => "", late = () => {}, town = "Inverloch", app = false, desk = false, now: real = () => performance.now() }) {
+  if (T.heliBox) SIZE.heli = [T.heliBox];  // (Inverloch's is the air ambulance, twice the length of the others: TOWN_HELIS in app.html)
   let paused = 0; const now = () => real() - paused;  // (a game against bots waits while your phone's away: G.frame)
   const G = { dead: false }, me = () => T.peers?.myId?.() || null, send = d => T.peers?.tagSend?.(d), tidy = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16), someone = () => word("A player", "A visitor");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }, btn = (text, cls, go) => { const b = el("button", cls, text); b.type = "button"; b.onclick = e => { e.stopPropagation(); b.blur(); go(); }; return b; };

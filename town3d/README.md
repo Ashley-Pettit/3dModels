@@ -10107,3 +10107,18 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
+
+## Inverloch: the helicopter's the air ambulance, and the surf rescue one's saved (29 December 2026)
+
+Ash, with Ambulance Victoria's page about its helicopters: "Change helicopter, save that one I might put it back". `townAmbulanceParts` in `app.html`, for both of Inverloch's helicopters (behind The Hub and at Bunurong Field) and for other players'.
+
+- **To put the surf rescue one back:** `const TOWN_HELI_INV = "ambulance";` in `app.html`, make it `"rescue"`. That's all. Everything that goes by a helicopter's size is in `TOWN_HELIS` beside it: where its rotors turn, where you get out, how far back the view is, how near you walk up to it,
+  what a possum holds on to, and Escape Artist's box round it (`T.heliBox`). The tests go by the air ambulance being in, so `test-inverloch-air-ambulance.mjs` will say so.
+- **Inverloch only.** The surf rescue one is still the one in Moorooka and Logan, as Ambulance Victoria doesn't fly in Queensland. The golden one is the small one everywhere. Both are the same to the last triangle: only the few helpers they share moved, to `TOWN_HELI_KIT`.
+- **The shape** is the AW139 they fly, by its published size: 13.6 m nose to tail, 13.8 m across the blades, on wheels. The paint is off photos taken between July and November 2026.
+- **How it's painted:** `LIVERY` is a list of outlines seen from the side (or from above, for the windscreen), the top one first. The skin is cut along them and each piece is one colour, so the windows, the slashes and the blue aren't laid over anything and can't flicker. Only the words are, 16 mm off.
+- **Left off:** the service's badge, the operator's name, the maker's and the registration. Those are theirs. AMBULANCE and HEMS are on it, as they say what it is.
+- **Guesses:** how the inside's laid out, and how far each window is along it to within about 20 cm.
+- 8,450 triangles, where it was 3,920, in the same five draws, two of them in town. The shape's worked out once for both, behind the loading screen. No listener, timer, fetch or picture is new, and the sticks' code isn't touched.
+- How it flies hasn't changed. Its blades clear the hangar at Bunurong Field by 3 m, and the trees behind The Hub by 2.
+- `node --test tools/test-inverloch-air-ambulance.mjs tools/test-inverloch-helicopter.mjs`
