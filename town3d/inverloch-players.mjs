@@ -9,7 +9,7 @@
 import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, at as kidSpot, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=2";
 import { FIRE, at as campSpot, camp, campShapes } from "./inverloch-campfire.mjs?v=1";
 import * as bowls from "./inverloch-bowlers.mjs?v=1";
-import * as land from "./inverloch-landing.mjs?v=5";
+import * as land from "./inverloch-landing.mjs?v=6";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
@@ -41,21 +41,24 @@ export function footy() {
   // (never to come down over the line, where nobody would get to it)
   const inside = (a, b) => { const r = Math.hypot(a / (OVAL.a - 5), b / (OVAL.b - 5)); if (r > 1) { a /= r; b /= r; } return { a, b }; };
   // a helicopter's coming in (inverloch-landing.mjs): each runs to a place of their own just outside the line, the nearest that keeps them all apart, and whoever had the ball takes it with them. Then they're called back for a fresh start
-  G.off = null; G.clear = on => { if (!on === !G.off) return; ball.time = 0; mark = null; dead = 0; ball.back = false; if (!on) { G.off = null; ball.by = null; ball.a = ball.b = 0; ball.y = .12; ball.wait = 6; return; }
+  // (they run back on, quicker than they'd play, till somebody has the ball)
+  // the ambulance and its two, still about as the players come back on: they go round, a metre or so clear, by whichever end's nearer, and out of the way of the front of it
+  const round = ([a, b, h, l, k]) => { const s = Math.sin(h), c = Math.cos(h); for (const p of P) { let f = (p.a - a) * s + (p.b - b) * c, w = (p.a - a) * c - (p.b - b) * s; const e = l + 1.25 - Math.abs(f), g = k + 1.15 - Math.abs(w), side = w < 0 ? -1 : 1; if (e <= 0 || g <= 0) continue; if (e < g && f < 0) f -= Math.min(e, .3); else { w += side * Math.min(g, .3); f += (f < 0 ? -1 : 1) * .1; } p.a = a + f * s + w * c; p.b = b + f * c - w * s; } };
+  G.about = null; G.hold = false; G.off = null; G.back = false; G.clear = on => { if (!on === !G.off) return; ball.time = 0; mark = null; dead = 0; ball.back = false; if (!on) { G.off = null; ball.by = null; ball.a = ball.b = 0; ball.y = .12; ball.wait = 3; G.back = true; return; }
     ball.by ??= nearest(P, ball); const way = p => Math.atan2(p.b / OVAL.b, p.a / OVAL.a), L = [...P].sort((p, q) => way(p) - way(q)), gap = Math.PI * 2 / L.length; let c = 0, s = 0; L.forEach((p, i) => { const d = way(p) - i * gap; c += Math.cos(d); s += Math.sin(d); }); const at = Math.atan2(GATE[1] / OVAL.b, GATE[0] / OVAL.a) - gap / 2, from = at + Math.round((Math.atan2(s, c) - at) / gap) * gap; G.off = new Map(L.map((p, i) => [p, [Math.cos(from + i * gap) * (OVAL.a + EDGE), Math.sin(from + i * gap) * (OVAL.b + EDGE)]])); };
   G.step = dt => { if (G.off) { for (const p of P) { const [a, b] = G.off.get(p); move(p, a, b, 6.8, dt, G.look || { a: 0, b: 0 }); p.arms = p === ball.by ? 2 : 0; } apart(P, .9); ball.a = ball.by.a; ball.b = ball.by.b; return; }
     const by = ball.by; if (by) { ball.a = by.a; ball.b = by.b; run -= dt; const near = nearest(P, by, q => q.team !== by.team); if (Math.hypot(near.a - by.a, near.b - by.b) < 1.5) run -= dt * 2; if (run <= 0) kick(by); }
     else if (ball.time) { if (flying(ball, dt)) { ball.time = 0; if (dead) { dead = 0; G.goals++; ball.wait = 2; ball.back = true; } else { const p = nearest(P, ball); if (Math.hypot(p.a - ball.a, p.b - ball.b) < 2.6) { ball.by = p; run = 1.2 + Math.random() * 2.6; } mark = null; } } }
     else { ball.y = Math.max(.12, ball.y - dt * 5); if ((ball.wait -= dt) <= 0) { if (ball.back) { ball.back = false; ball.a = ball.b = 0; ball.wait = 1.5; } else { const p = nearest(P, ball); if (Math.hypot(p.a - ball.a, p.b - ball.b) < 1.3) { ball.by = p; run = .8 + Math.random() * 2; } } } }
-    const c1 = ball.time || ball.wait > 0 ? null : nearest(P, ball, q => q.team === 0 && q !== ball.by), c2 = ball.time || ball.wait > 0 ? null : nearest(P, ball, q => q.team === 1 && q !== ball.by), at = ball.back ? { a: 0, b: 0 } : ball, over = ball.time ? { a: ball.to[0], b: ball.to[1] } : at;
+    if (ball.by) G.back = false; if (G.hold && G.back) ball.wait = Math.max(ball.wait, .5); const c1 = ball.time || ball.wait > 0 ? null : nearest(P, ball, q => q.team === 0 && q !== ball.by), c2 = ball.time || ball.wait > 0 ? null : nearest(P, ball, q => q.team === 1 && q !== ball.by), at = ball.back ? { a: 0, b: 0 } : ball, over = ball.time ? { a: ball.to[0], b: ball.to[1] } : at;
     for (const p of P) { let ta, tb, top = 5; const s = p.team ? -1 : 1;
       if (p === ball.by) { ta = p.a + s * 12; tb = p.b * .93 + Math.sin(p.st * .25 + p.n) * 5; top = 5.6; }
       else if (p === mark) { ta = ball.to[0]; tb = ball.to[1]; top = 6.5; }
       else if ((p === c1 || p === c2) && !(ball.by && ball.by.team === p.team)) { ta = ball.a; tb = ball.b; top = 5.9; }
       else { const d = Math.hypot(over.a - p.base[0], over.b - p.base[1]), k = p.mid ? .8 : .5 * Math.exp(-d / 50) + .12, w = p.n * 2.4 + (p.team ? .5 : 0); ta = p.base[0] + (over.a - p.base[0]) * k + Math.sin(w) * (p.mid ? 7 : 1.5) + (p.team ? .9 : -.9); tb = p.base[1] + (over.b - p.base[1]) * k + Math.cos(w) * (p.mid ? 7 : 1.5); top = p.mid ? 5 : 4.2; }
-      const r = Math.hypot(ta / (OVAL.a - 3), tb / (OVAL.b - 3)); if (r > 1) { ta /= r; tb /= r; } move(p, ta, tb, top, dt, ball);
+      const r = Math.hypot(ta / (OVAL.a - 3), tb / (OVAL.b - 3)); if (r > 1) { ta /= r; tb /= r; } move(p, ta, tb, G.back ? 7.6 : top, dt, ball);
       p.arms = p === ball.by ? 2 : ball.time && !dead && ball.time - ball.t < .55 && Math.hypot(ball.to[0] - p.a, ball.to[1] - p.b) < 2.4 ? 1 : 0; }
-    apart(P, 1.05); };
+    apart(P, 1.05); if (G.about) G.about.forEach(round); };
   return G; }
 
 // seven a side, each kept to where their position may go. Nobody runs with the ball: catch, turn, pass, and the two shooters shoot
@@ -175,7 +178,7 @@ export function installPlayers(T, m) {
   // (none of the players running across there, nor a car on the street; and somewhere you'd not see it turn up: behind you, or a long way off)
   const free = (a, b) => { if (!F.P.every(p => p.sp < .3 || Math.hypot(p.a - a, p.b - b) > 3.2)) return false; if (Math.hypot(a / OVAL.a, b / OVAL.b) < 1.3) return true; const [x, z] = oval.out(a, b); return !(T.traffic?.cars || []).some(q => Math.hypot(q.x - x, q.z - z) < 5); };
   const unseen = c => (a, b) => { const [x, z] = oval.out(a, b), dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); return d > 140 || Number.isFinite(c.yaw) && d > 12 && dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw) > .1 * d; };
-  const landing = (now, step, c) => { let mine = null; try { mine = T.car?.where?.() || null; } catch {} const was = L.on, busy = L.see(choppers(now, mine), step, free, unseen(c)), V = L.van; F.clear(L.clear); F.look = L.heli; if (post.visible !== busy) post.visible = busy;
+  const landing = (now, step, c) => { let mine = null; try { mine = T.car?.where?.() || null; } catch {} const was = L.on, busy = L.see(choppers(now, mine), step, free, unseen(c)), V = L.van; F.clear(L.on); F.look = L.heli; F.about = L.about; F.hold = L.hold; if (post.visible !== busy) post.visible = busy;
     if (!was && L.on && L.heli.own && !L.heli.down && now - told > 60000) { told = now; P.say?.("They're clearing the oval for you. Follow the signals in. The ambulance is bringing your patient.", 5200); }
     if (busy) { land.draw(L, K.landTo, oval.out, oval.turn, foot); for (const n in land.COUNT) K.land[n].instanceMatrix.needsUpdate = true; } if (busy || laid !== V.phase) { laid = V.phase; land.park(V, K.landTo, oval.out, oval.turn, foot); for (const n in land.VAN) K.land[n].instanceMatrix.needsUpdate = true; }
     // (you can't walk or drive through it once it's stopped, if there's nobody where it stopped)
