@@ -10269,7 +10269,16 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
 - **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
-- The link and loading pictures of the clock (`share_shot.cjs`, `town3d/loading`) were taken before this.
+- The link's picture of the clock (`share_shot.cjs`) was taken before this. The loading pictures were taken again after it (below).
+
+### The loading pictures, taken again (29 December 2026)
+
+Ash: "retake the loading image now the area has been fixed up". `node tools/inverloch/share_shot.cjs <address> loading` takes both, on High, at eye height, drawn at twice the size and shrunk, lightened as before (a gamma of 0.83).
+
+- **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
+  pitch 0.02, 58 degrees; tall is from (-191.5, -352.5), yaw -0.87, pitch -0.05, 72 degrees, with the clock and the memorial both inside what a long narrow phone shows of it.
+- **Nobody walking past, no moving cars, and no Christmas tree** (it comes down on 7 January, and the picture's up all year).
+- What's saved in the Worker's map edits wasn't loaded (`EDITS_API` couldn't be reached from where it was taken), so anything taken out by the clock with the construction worker's Save would still be in it.
 
 ### Tap to read signs, from Sky view (29 December 2026)
 
