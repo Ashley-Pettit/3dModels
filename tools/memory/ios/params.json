@@ -1,13 +1,13 @@
 {
  "town": "inverloch",
  "phone": "iPhone 17",
- "modes": "next,high",
+ "modes": "first,next",
  "times": "2",
  "only": "",
  "extra": "",
  "builds": {
-  "before": "36d5feef44beea22dc35459d02b51c938411b13b",
-  "after": "53c2c17dccdd561c578bab62f74600a3f68a0a4c"
+  "before": "f5a80754e1488eea8e5c294c04524fdf5151996f",
+  "after": "48b8d98d7d9a7b9b3f122957872688965c7d6962"
  },
- "note": "again"
+ "note": "Auto on High on a newer iPhone"
 }
