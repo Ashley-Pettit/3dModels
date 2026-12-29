@@ -7430,7 +7430,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 8 m (`NEAR`; 4 until 29 December 2026, then 6 for an hour) on foot, or from Sky view (below, "Artworks from Sky view"). It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you are 11 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 10 m (`NEAR`; 4 until 29 December 2026, then 6 and 8 that day) on foot, or from Sky view (below, "Artworks from Sky view"). It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you are 13 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -7679,6 +7679,36 @@ Ash: "I want to be able to talk to Linda", then, once it was live, "more generic
 | Where can I find out more? | Bunurong Wildlife Care's website is a good place to start. | <https://bunurongwildlifecare.au/> |
 
 Tests: `tools/test-inverloch-linda.mjs`, and `tools/test-inverloch-wildlife.mjs` for how she stops.
+
+## Inverloch: talk to the guide at The Hub's visitor centre (29 December 2026)
+
+Ash, with a picture of the empty counter under "Customer & Visitor Services": "In here render a person i can talk to about inverloch, she should offer to take me to their website outside of the game".
+
+- **She stands behind the counter** in a blue polo with a lanyard and a badge, her hands on the counter. She waves as you come in, looks at you, blinks, and uses her hands as she talks. Click or tap her within 4.5 m and she talks; from across the room, or from the lobby
+  through the doorway, it walks you round to the counter first (`T.indoors.way`). The card closes when you walk off, leave the room, press Esc or its cross.
+- **She's nobody real,** and not one of the centre's staff, which the foot of her card says. No name, no council badge, no photo of anyone.
+- **The website is her first offer,** and its yellow button is there whatever you ask: <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre>, the centre's own page on Visit Bass Coast, the council's tourism site. It's an ordinary link to a new tab, as Linda's are, so the
+  game carries on behind it. **Not tried in the iPhone app.**
+- **It's the only way she gives to get in touch,** as Ash asked of Linda: no phone numbers, emails, addresses or opening hours. A test checks that, and that everything she says is here word for word.
+- **Set questions, so it costs nothing to run.** Typing your own would need Hey Moorooka's chat server to know about Inverloch, and that's paid for by the answer.
+- **Four files.** `inverloch-visitor-guide.mjs` is what she looks like, how she stands and her settings (`TALK`). `inverloch-visitor-guide-says.mjs` is what she says, fetched the first time you talk to her. `inverloch-linda.mjs` has the taps and the card for both of
+  them now (`installTalk`), and `inverloch-wildlife.mjs` what both are made with (`shape`, `kit`).
+- **Light:** ten pieces and one small picture, about 9,500 triangles on a computer and 6,000 on a phone, sent behind the loading screen. She's 1.9 times brighter than she'd be in the street (`LIGHT`), as the town has no lights indoors and her face came out nearly black.
+- **Guessed:** everything about how she looks. Rod's photos of the counter had nobody at it to copy, and we wouldn't have.
+
+She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you like me to take you to the visitor centre's website, outside the game?" Checked 29 December 2026:
+
+| What you can ask | What she says | Where it's from |
+|---|---|---|
+| What should I see? | Eagles Nest, a big rock stack on the coast road to Cape Paterson. Then the shell museum at the Bunurong Environment Centre: it has more than 6,000 shells. | <https://www.parks.vic.gov.au/places-to-see/parks/yallock-bulluk-marine-and-coastal-park/attractions/cape-paterson---inverloch>, <https://www.sgcs.org.au/our-centre> |
+| Any dinosaurs? | Yes! Australia's first dinosaur bone, a claw, was found at Eagles Nest in 1903 by William Ferguson. You can see fossils at the Bunurong Environment Centre. | <https://www.parks.vic.gov.au/places-to-see/parks/yallock-bulluk-marine-and-coastal-park/attractions/cape-paterson---inverloch>, <https://www.dinosaurdreaming.net/bass-coast-sites>, <https://www.sgcs.org.au/our-centre> |
+| Where can I swim? | At the surf beach while lifesavers are on patrol, between the red and yellow flags. The inlet's beaches are popular too, but they have strong currents and nobody patrols them, so watch children closely. | <https://islsc.org.au/patrols>, <https://www.visitbasscoast.com.au/inverloch-anderson-inlet-beaches> |
+| Any good walks? | Try Screw Creek: 1.8 km each way through mangroves to a lookout over the inlet. Or Ayr Creek, through bush and wetlands: 3.4 km there and back. | <https://www.visitgippsland.com.au/products/screw-creek-nature-walk>, <https://www.visitbasscoast.com.au/ayr-creek-walk> |
+| What's the Amazon? | A wooden sailing ship, blown along the coast and wrecked on the surf beach in December 1863. Everyone got off alive. One of her timbers is here in The Hub, in the hall's foyer. | <https://amazon1863.org.au/the-amazon/> (the timber: Rod's photos) |
+| What's on in town? | There's a farmers' market at The Glade on the last Sunday of the month. The website has a calendar of what else is coming up. | <https://www.visitbasscoast.com.au/inverloch-community-farmers-market>, <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre> |
+| What does the real visitor centre do? | Its staff and volunteers have maps, tickets for attractions, ideas for places to stay, and souvenirs. You can also borrow a beach wheelchair for free. | <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre> |
+
+Tests: `tools/test-inverloch-visitor-guide.mjs`, and `tools/test-inverloch-linda.mjs` for what she shares with Linda.
 
 ## Inverloch: what each real estate agent is selling (26 December 2026)
 
@@ -8918,7 +8948,7 @@ Beaudesert Road) and its 2026 aerial photograph.
 
 **Ours, not copies.** The dinosaurs, the jungle, the whale, the paintings and photographs, the posters, the brochures, the shirts and the fossil map.
 
-**Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
+**Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say. (Since 29 December there's one person, made up: the guide behind the counter. See "talk to the guide at The Hub's visitor centre".)
 
 ## Inverloch: The Hub up close (29 December 2026)
 
@@ -8939,7 +8969,7 @@ Ash: "if i step near or inside the inverloch hub, i want it to be more detailed.
   (a stand of booklets, shelves of real books, an easel, a desk), where there was one flat picture; the panel with the library's name; the black board; the umbrella bin; and the film on the front windows with the words the wrong way round. You can't walk through the cupboard, the board or the bin (`THINGS`). The marks along the
   glass doors are a dinosaur's tracks, not gulls. Left out of what's in the photo: the camera, the fire hose reel's sign, the extinguisher and its signs, the security gates, the locks, the screen on the cupboard, the phone number and the hours. The room behind the glass is ours, not a copy. **Guessed:** what's in it.
 - **No keyholes:** every door up close had one, and Ash's rule for all the towns is no locks (25 December 2026). They've gone. The desks behind the visitor centre's counter are plain ones of ours, and a card on the counter says so.
-- **Not here,** as in the rooms: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
+- **Not here,** as in the rooms: people (but for the made-up guide at the counter), staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
 - `node --test tools/test-inverloch-hub-close.mjs`.
 
 ## Moorooka: the three Moorooka Prime signs (27 December 2026)
@@ -10870,7 +10900,7 @@ bench on the deck; the kerb by the hall, which the aerial has up to a metre near
 
 Ash, with a picture of the four blocks by the Rotary clock from the air: "allow click from sky view". Clicking one there did nothing: the card only came up on foot.
 
-- **Click or tap** any artwork whose artist we credit, in Inverloch or Moorooka, from up to 150 m off (`SKY`, as for the landmarks), and its card opens where you are. A click on anything else puts it away, and so does flying half as far again, or landing. `A.skyTap` in `artworks.mjs`.
+- **Click or tap** any artwork whose artist we credit, in Inverloch or Moorooka, from up to 20 m off (`SKY`, straight from the view: 150 for its first hour, as for the landmarks, then Ash: "20m"), and its card opens where you are. A click on anything else puts it away, and so does flying 12 m, or landing. `A.skyTap` in `artworks.mjs`.
 - **Straight on one comes first**, before the Prime signs, the landmarks and the businesses, as on foot: so a mural on a shop's wall says who painted it, and the rest of the shop is still the shop. Within a fingertip of one (20 px, or 10 with a mouse, and 20 cm for a block's top) comes last, before only the kangaroo's 8 m.
 - **Only a side you can see:** not a wall's from behind it, nor through a building (`C.skySees` in `townCar`, by what a click on a car stops at).
 - No new listener, timer or fetch: it's in the tap Sky view already had, and nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
@@ -10882,10 +10912,10 @@ click in Sky view got you into nothing (22 November 2026).
 
 - **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
   button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
-- **Within 11 m** (5, then 9, that evening: below) is across the ground from the view to the car's sides, with the view 16 m up or less (10, then 14): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+- **Within 15 m** (5, then 9, then 11, that evening: below) is across the ground from the view to its sides, with the view 20 m up or less (10, then 14, then 16): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
   is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
-- **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
-  those that aren't cars it's 4 m more than on foot (15 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
+- **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. All
+  of them from 15 m off their sides, or 4 m more than on foot if that's further. The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
 - **Not through a building:** the click's line stops at the first solid one. A verandah isn't solid, so a car under one can still come up.
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
@@ -10999,9 +11029,11 @@ Ash: "in the helicopter I want a way to be able to turn the blades off", then "B
 
 ## Further off, and how high you are (29 December 2026)
 
-- Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` went from 4 m to 6, for every credited mural, mosaic, sculpture and painted box in both towns. An hour later, "add another 2m": it's 8 m, and the card stays until you're 11 m off.
+- Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` went from 4 m to 6, for every credited mural, mosaic, sculpture and painted box in both towns. An hour later, "add another 2m", 8 m; and then "also another 2m for artworks on foot": it's 10 m, and the card stays until you're 13 m off.
 - Ash: "increase click distance on fly to get into vehicles by 4m". From Sky view: 9 m from a car's sides (`SKY_NEAR`), and `SKY_MORE` is the 4 m on top of on foot's for a plane, a helicopter or a bus. The view can be 14 m up (`SKY_LOW`):
   that it's 4 m more as well is our guess. On foot nothing's changed. Later that night, "Also increase click for car by 2m on sky view": 11 m, and 16 m up. A plane, a helicopter and a bus are as they were across the ground.
+- Ash, later still, of New to check's notes: "20m", so artworks from Sky view are 20 m, where they were 150. Then "enter car from 15m is sky view", and "vehicle*": 15 m for everything you can get in, from its sides (a plane, a helicopter and a bus were measured
+  from their middles, so their noses and wings used up most of it). The view can be 20 m up: the same 4 m more, and still our guess.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 

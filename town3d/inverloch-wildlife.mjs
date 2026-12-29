@@ -208,6 +208,8 @@ const joint = (a, c, l1, l2, hint) => { const d = sub(c, a), D = clamp(len(d), M
 // a limb hanging from a towards b, its front turned to `front`. side -1 turns it into the other one of the pair
 const limb = (a, b, front, side = 1) => { const y = unit(sub(a, b)), x = unit(cross(y, front)), z = cross(x, y); return [...x.map(k => k * side), 0, ...y, 0, ...z, 0, ...a, 1]; };
 export const GONE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+// (what she's worked out with, for anyone else drawn and stood the same way: the visitor centre's guide, inverloch-visitor-guide.mjs)
+export const kit = { clamp, mix, ease, add, sub, dot, cross, unit, mix3, wrap, rgb, ringAt, turn, out, way, put, joint, limb };
 export const ORDER = ["torso", "head", "pelvis", "upper", "lower", "upper", "lower", "thigh", "shin", "foot", "thigh", "shin", "foot", "pole", "bag", "crate", "open"];  // (right then left, of each pair. The last is her left arm again with its hand open, in place of the shut one)
 // how she's standing: where her feet are and how low she is. `over`: how much lower her hips have to be for both feet to be in reach
 const REACH = (BODY.thigh + BODY.shin) * .986, hipAt = (hips, seat, i) => out(hips, seat, [i ? BODY.wide : -BODY.wide, BODY.hip - BODY.seat, 0]);
