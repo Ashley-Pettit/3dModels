@@ -2225,27 +2225,40 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
 @media (hover: hover) and (pointer: fine) and (max-width: 999px) { body.bstown.bsracing .bs-fly-x.bs-app-btn { display: none; } }
 .bs-invite-btn .bs-invite-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #ffd166; color: #1b1830; font: 800 10px/16px var(--ui); text-align: center; pointer-events: none; }
 .bs-invite-btn .bs-invite-n[hidden] { display: none; }
-.bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(60px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 140px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
-  padding: 12px; border-radius: 18px; background: rgba(22, 24, 34, 0.92); color: #fff; font: 500 0.8rem/1.4 var(--ui); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 8px; }
+/* (Ash, 29 December 2026, with a picture of it: "polish this". Settings' own look: its colours, its corners, a line icon on the left and what a button does under its name. One yellow button at a time, the thing you most likely came for) */
+.bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(60px + env(safe-area-inset-top)); width: min(340px, calc(100% - 32px)); max-height: calc(100% - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent;
+  padding: 14px; border-radius: 18px; background: rgb(22, 24, 34); color: #fff; font: 500 0.8rem/1.4 var(--ui); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .bs-invite-pick[hidden] { display: none; }
 .bs-invite-pick .bs-invite-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.bs-invite-pick h3 { margin: 0; font: 750 0.95rem/1.2 var(--ui); }
+.bs-invite-pick h3 { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 750 1rem/1.25 var(--ui); }
 .bs-invite-pick p { margin: 0; color: rgba(255, 255, 255, 0.8); }
-.bs-invite-pick button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 0.88rem/1.2 var(--ui); text-align: left; cursor: pointer; }
-.bs-invite-pick button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bs-invite-pick button small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
-.bs-invite-pick .bs-invite-who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); }
-.bs-invite-pick .bs-invite-who p { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 2px; color: #fff; }
-.bs-invite-pick .bs-invite-who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; } .bs-invite-pick .bs-invite-who small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
-.bs-invite-pick .bs-invite-who button { justify-content: center; padding: 8px 6px; }
+.bs-invite-main, .bs-invite-sec { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; } .bs-invite-main > p { margin: -4px 0 4px; text-wrap: pretty; }
+.bs-invite-pick button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.88rem/1.2 var(--ui); cursor: pointer; }
+.bs-invite-pick button.bs-invite-row { display: flex; align-items: center; gap: 12px; min-height: 54px; text-align: left; }
+.bs-invite-row > span:last-child { min-width: 0; display: grid; gap: 3px; } .bs-invite-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; } .bs-invite-row small { font: 500 0.76rem/1.3 var(--ui); opacity: 0.76; }
+.bs-line-ic { flex: none; display: grid; place-items: center; width: 22px; height: 22px; } .bs-line-ic svg { width: 20px; height: 20px; }
+.bs-invite-pick .bs-invite-who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); }
+.bs-invite-pick .bs-invite-who p { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; font-size: 0.88rem; color: #fff; }
+.bs-invite-pick .bs-invite-who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; } .bs-invite-pick .bs-invite-who small { flex: none; font: 500 0.76rem/1.3 var(--ui); opacity: 0.76; }
+.bs-invite-pick .bs-invite-who button { padding: 8px 6px; }
 .bs-invite-pick button.ok { background: #ffd166; color: #1b1830; }
-.bs-invite-pick button.link { background: #fff; color: #1b1830; }
-.bs-invite-pick button.bs-invite-x { flex: none; width: 32px; min-height: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; font: 600 1.1rem/1 var(--ui); }
-.bs-invite-pick h4 { margin: 6px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); font: 750 0.85rem/1.2 var(--ui); }
-.bs-invite-pick .bs-invite-share { display: flex; flex-wrap: wrap; gap: 6px; }
-.bs-invite-pick .bs-invite-share > p { flex-basis: 100%; overflow-wrap: anywhere; }
-.bs-invite-pick .bs-invite-share > button, .bs-invite-pick .bs-invite-share > a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 0.82rem/1 var(--ui); text-decoration: none; cursor: pointer; }
-.bs-invite-pick button:focus-visible, .bs-invite-pick a:focus-visible, .bs-invite-card button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.bs-invite-pick button.bs-invite-x { flex: none; width: 32px; min-height: 32px; height: 32px; padding: 0; border-radius: 50%; font: 600 1.1rem/1 var(--ui); }
+.bs-invite-pick h4, .bs-share h4 { margin: 0; font: 750 0.88rem/1.25 var(--ui); } .bs-invite-sec { margin-top: 4px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+/* The town's own link, in Join a friend and in Share: the address with Copied beside it (it's copied as the panel opens), then the ways to send it, all one size */
+.bs-send-link { display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 4px 4px 4px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.bs-send-link > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.78rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.8); -webkit-user-select: text; user-select: text; }
+.bs-send-link.all > span { padding: 6px 0; white-space: normal; overflow-wrap: anywhere; }  /* (it couldn't be copied: the whole address, to copy by hand) */
+.bs-send-link button.bs-send-copy { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.78rem/1 var(--ui); cursor: pointer; } .bs-send-copy svg { width: 15px; height: 15px; }
+.bs-send-link button.bs-send-copy.done { color: #ffd36b; }
+.bs-send-to { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.bs-send-to a, .bs-send-to button.bs-send-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 60px; box-sizing: border-box; padding: 8px 2px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 650 0.74rem/1 var(--ui); text-align: center; text-decoration: none; cursor: pointer; }
+@media (hover: hover) { .bs-invite-pick button:hover, .bs-send-to a:hover, .bs-send-to button.bs-send-more:hover, .bs-send-link button.bs-send-copy:hover { background: rgba(255, 255, 255, 0.18); } .bs-invite-pick button.ok:hover { background: #ffdc8a; } }
+@media (max-width: 359px) { .bs-send-to { gap: 6px; } .bs-send-to a, .bs-send-to button.bs-send-more { font-size: 0.68rem; } }
+/* (a phone on its side: the people on the left, the links on the right, so it all fits) */
+@media (max-height: 520px) and (min-width: 640px) { .bs-invite-pick.two { width: min(660px, calc(100% - 32px)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; } .bs-invite-pick.two .bs-invite-head { grid-column: 1 / -1; }
+  .bs-invite-pick.two .bs-invite-sec { margin: -4px 0 0; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid rgba(255, 255, 255, 0.14); } .bs-invite-pick.two .bs-send-to > * { font-size: 0.7rem; } }
+#weather .bs-invite-pick :focus-visible, #weather .bs-invite-card :focus-visible, #weather .bs-share :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }  /* (#weather, as #weather's own lilac one won over these) */
 .bs-invite-card { pointer-events: auto; position: absolute; z-index: 5; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(360px, calc(100% - 32px)); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px;
   padding: 12px 14px; border-radius: 16px; background: rgba(22, 20, 40, 0.95); color: #fff; font: 600 0.88rem/1.35 var(--ui); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 0 2px #ffd166; }
 @media (max-width: 999px) { body.bstown .bs-invite-card { top: calc(108px + env(safe-area-inset-top)); } }
@@ -2458,11 +2471,8 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-emotes[hidden] { display: none; }
 .bs-emotes button { position: relative; min-height: 40px; padding: 0 4px; white-space: nowrap; border: 0; border-radius: 999px; background: var(--bs-scrim); color: var(--bs-ink); font: 600 0.85rem/1 var(--ui); text-align: center; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 /* Share: the link is copied on the tap, then these offer other ways to send it */
-.bs-share { pointer-events: auto; position: absolute; z-index: 4; width: min(240px, calc(100% - 32px)); box-sizing: border-box; padding: 10px; border-radius: 18px; background: rgba(22, 24, 34, 0.86); color: #fff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 6px; font: 500 0.78rem/1.35 var(--ui); }
+.bs-share { pointer-events: auto; position: absolute; z-index: 4; width: min(340px, calc(100% - 32px)); box-sizing: border-box; padding: 14px; border-radius: 18px; background: rgb(22, 24, 34); color: #fff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; font: 500 0.78rem/1.35 var(--ui); }
 .bs-share[hidden] { display: none; }
-.bs-share p { margin: 2px 4px 4px; font-weight: 700; font-size: 0.86rem; }
-.bs-share a, .bs-share button { display: block; min-height: 38px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.16); color: inherit; font: 650 0.8rem/1.2 var(--ui); text-align: left; text-decoration: none; cursor: pointer; }
-.bs-share :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
 .bs-emotes .bs-emote-potion { grid-column: 1 / -1; background: #fff; color: #1b1830; }
 .bs-emotes .wide { grid-column: span 2; }  /* (a long name, such as Disco ball) */
 .bs-emotes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -12860,7 +12870,7 @@ const handle = async (m, post) => {
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
           const needFs = fsOk && !fsEl();
-          const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" && townRole() !== "worker" ? v : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
+          const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : (v || (T.cfg?.place === "inv" ? "explore" : "")) === "explore" && townRole() !== "worker" ? "explore" : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")  // (but in Inverloch somebody new starts on foot, at the three signs: Ash, 30 December 2026, "Yes". What you picked last time still has the say)
            startIn = v => { if (T.race?.active?.() || T.tag?.active?.()) return; if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };  // (a race that began behind the card has you: you stay in it)
           // (once you've given a name and picked your controls, the card doesn't come up again, in any town: not for full screen (O, any time)
           // or the controls tutorial (Settings) either. Ash, 23 December 2026: "Can you remember the player name and key selection. If already
@@ -14131,6 +14141,13 @@ const handle = async (m, post) => {
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
     const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" }, PRESET_NAMES = { auto: "Auto", ...NAMES, "ultra-standard": "Ultra standard", ultra: "Ultra with high quality shadows" };
     if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
+    // Safari holds a page to 30 frames a second when it's shown inside another site (as Claude shows its copy of Inverloch) until you've touched it, and any page in Low Power Mode. The
+    // opening test below wants 55, so a quick iPhone looked slow, got Low, and opened on Low from then on (Ash, 30 December 2026: "It set the graphics to low. This is a bug. On high
+    // quality phone"). So there, 30 is all it could have shown: it's taken as keeping up, and Auto still brings the level down if it drops under 27 once you're playing.
+    // Which: an iPhone with 6 GB or more (window.anPhone), or any Safari inside another site. The rest are timed as they were. A Low kept from before this is forgotten once (hz)
+    const held30 = cfg.place === "inv" && (["newer", "middle"].includes(phone.kind) || (() => { try { const ua = navigator.userAgent; return window.top !== window && /AppleWebKit/.test(ua) && !/Chrom|Edg|Android/.test(ua); } catch { return false; } })());
+    const heldBack = f => held30 && f >= 28 && f < 33;
+    if (held30 && !seen.hz) save({ hz: 1, ...(seen.aq === "low" ? { aq: undefined } : {}) });
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
     // Inverloch sat on Low with no painted grass. A crash's hold ran 7 days, Auto's own slow ones 2, so any running past 2 days is a
@@ -14513,7 +14530,7 @@ const handle = async (m, post) => {
       }
       const f = await fps(2000);
       // (too slow even on Low: Auto keeps it Low, and next time opens straight on it)
-      if (!currentTown() || (f < (graphics ? 55 : 45) && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
+      if (!currentTown() || (f < (graphics ? 55 : 45) && !heldBack(f) && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
       if (needsHostGate) {
         await waitForControls(); // A control may have been pressed during the frame-rate sample.
         if (dead || BS.town !== T) return;
@@ -14528,7 +14545,7 @@ const handle = async (m, post) => {
       await new Promise(ok => setTimeout(ok, graphics ? 1500 : 5000));
       if (dead || BS.town !== T) return;
       const g = await fps(graphics ? 2500 : 3000);
-      if (currentTown() && g && g < (graphics ? 40 : 30) && !window.__anForceUp && !lock) {
+      if (currentTown() && g && g < (graphics ? 40 : 30) && !heldBack(g) && !window.__anForceUp && !lock) {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
@@ -21258,7 +21275,7 @@ const handle = async (m, post) => {
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
-    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
     const wading = inv ? import(new URL("inverloch-estuary.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
@@ -21295,7 +21312,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=16", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=139", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=140", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -28291,7 +28308,6 @@ const handle = async (m, post) => {
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other people don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
     ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
     ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
-    ["Join a friend", "The person button, top left: each person in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
     ["Sky view: two fingers tilt", "On a phone, in Sky view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
@@ -28590,7 +28606,6 @@ const handle = async (m, post) => {
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near somebody, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a person: Join, or Come to me", "Tap or click someone else, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other people don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
-    ["Join a friend", "The person button, top left: each person in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Sky view: two fingers tilt", "On a phone, in Sky view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
@@ -28940,7 +28955,6 @@ const handle = async (m, post) => {
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
     ["Tap a person: Join, or Come to me", "Tap or click someone else, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other people don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
-    ["Join a friend", "The person button, top left: each person in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Sky view: two fingers tilt", "On a phone, in Sky view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
@@ -66733,7 +66747,7 @@ float anNoise(vec2 p) {
     invBtn.type = "button"; invBtn.id = "bsInviteBtn"; invBtn.dataset.key = "P"; invBtn.title = "Join a friend"; invBtn.setAttribute("aria-label", "Join a friend, bring them here, or share a link"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
     invBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></svg>';
     invNum.hidden = true; invNum.setAttribute("aria-hidden", "true"); invBtn.append(invNum);
-    invPick.hidden = true; invPick.setAttribute("role", "menu"); invPick.setAttribute("aria-label", "Invite someone to join you");
+    invPick.hidden = true; invPick.setAttribute("role", "menu"); invPick.setAttribute("aria-label", "Join a friend");
     invCard.hidden = true; invCard.setAttribute("role", "dialog"); invCard.setAttribute("aria-live", "assertive");
     $("bsFly")?.append(invBtn, invPick, invCard); document.body.classList.add("bsinvite"); $("bsShareBox") && ($("bsShareBox").hidden = true);
     const invWhere = () => (T.car?.in && T.car.pose?.()) || F.pos;  // (where you are: what you're in, or you)
@@ -66761,40 +66775,42 @@ float anNoise(vec2 p) {
       if (how === "air") return `${name} is just ahead.`;
       const q = P.list().find(v => v.id === id), me = invWhere(); if (how === "car") return `You're on the nearest road to ${name}${q ? `, ${invAway(Math.hypot(q.x - me.x, q.z - me.z))}` : ""}.`;
       return q?.free ? `${name} is in Sky view. This is where they went up from.` : `You're with ${name}.`; };
-    P.goTo = id => { const q = peers.get(id); if (q) invGo({ id, name: q.name || exSay("A player", "A visitor") }); else toast("They've just left.", 2200); };
+    P.goTo = id => { const q = peers.get(id); if (q) invGo({ id, name: q.name || "A visitor" }); else toast("They've just left.", 2200); };
     const invGo = q => { invClose(); if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3200, true); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
       toast(invSaid(T.joinPlayer?.(q.id), q.name, q.id), 2800, true); };
     // a tap or a click on someone (their name, their arrow at the edge, or them): join them, or ask them to come to you. Ash, 22 December
     // 2026: "If I tab or click on a player icon show, join or come to me". The view asks as a short tap ends (pointerup): the names
     // themselves still take no touches, so one can never come up under a thumb and take it, and it's never asked with a thumb on a stick
     // (only their name or their arrow, not the person: Ash, 28 December 2026, "if i click a player dont show that come to me thing, thats meant just for the icon". And not in the middle of Escape Artist, where neither can be done)
-    const invOne = (id, q) => { const s = q.b?.k === "none" ? (known(q.b) ? q.b : null) : q.shown, me = invWhere(), name = q.name || exSay("A player", "A visitor"), to = { id, name };
-      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"), go = el("button", "ok"), here = el("button"); x.type = go.type = here.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { x.blur(); invClose(); };
-      head.append(el("h3", "", name), x); go.append(el("span", "", `Join ${name}`), el("small", "", s ? invAway(Math.hypot(s.x - me.x, s.z - me.z)) : "")); here.append(el("span", "", "Come to me"), el("small", "", "They say yes first"));
-      here.setAttribute("aria-label", `Ask ${name} to come to you`); go.onclick = () => { go.blur(); invGo(to); }; here.onclick = () => { here.blur(); invAsk(id); };
-      invPick.replaceChildren(head, go, here); invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); };
+    // a button with an icon, its name, and what it does under it
+    const invRow = (cls, icon, name, sub, go) => { const b = el("button", `bs-invite-row ${cls}`.trim()), t = el("span"); b.type = "button"; b.setAttribute("role", "menuitem"); t.append(el("b", "", name)); if (sub) t.append(el("small", "", sub)); b.append(lineIcon(icon), t); b.onclick = () => { b.blur(); go(); }; return b; };
+    const invOne = (id, q) => { const s = q.b?.k === "none" ? (known(q.b) ? q.b : null) : q.shown, me = invWhere(), name = q.name || "A visitor", to = { id, name };
+      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"), main = el("div", "bs-invite-main"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { x.blur(); invClose(); };
+      head.append(el("h3", "", name), x); const go = invRow("ok", "go", `Join ${name}`, s ? invAway(Math.hypot(s.x - me.x, s.z - me.z)) : "", () => invGo(to)), here = invRow("", "here", "Come to me", "Once they say yes", () => invAsk(id));
+      here.setAttribute("aria-label", `Ask ${name} to come to you`); main.append(go, here);
+      invPick.classList.remove("two"); invPick.replaceChildren(head, main); invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); };
     P.tapAt = (x, y, look = false) => { if (invBtn.hidden || T.tag?.active?.()) return false; const near = (e, pad) => { if (!e || e.hidden) return Infinity; const c = e.getBoundingClientRect(), dx = Math.max(c.left - x, x - c.right, 0), dy = Math.max(c.top - y, y - c.bottom, 0), d = Math.hypot(dx, dy); return c.width && d <= pad ? d : Infinity; };
       let best = null, bd = Infinity; for (const [id, q] of peers) { if (!q.b || q.bot) continue; const d = Math.min(near(q.el, 6), near(q.el.edge, 10)); if (d < bd) { bd = d; best = [id, q]; } }
       if (!best) return false; if (!look) invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
       const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : peers.get(P.driverOf(id))?.shown) : q.shown;
-        return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
+        return { id, name: q.name || "A visitor", d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
       head.append(el("h3", "", "Join a friend"), x);
       const seat = T.car?.in || T.car?.riding?.(), items = [];
-      const item = (cls, name, sub, go) => { const b = el("button", cls); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(el("span", "", name)); if (sub) b.append(el("small", "", sub)); b.onclick = () => { b.blur(); go(); }; items.push(b); };
       // each one there now: go to them, or bring them here (they're asked first, and come when they say yes). Ash, 22 December 2026: "In invite I
       // want The ability to either summon the person to me or for me to teleport to them. Make the top label like join a friend"
       for (const q of L) { const row = el("div", "bs-invite-who"), t = el("p"), go = el("button", "ok", "Go to them"), here = el("button", "", "Bring here"); row.setAttribute("role", "group"); row.setAttribute("aria-label", q.name); t.append(el("b", "", q.name), el("small", "", invAway(q.d)));
         go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
-      if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
-      if (solo) item("ok", "Turn off private mode", "Then you can see each other", () => { if (P.setPrivate(false)) { invClose(); toast("Private mode is off. Other players can see you now.", 3000, true); } });
-      else item("link", "Send a link", "Brings them to you", invLink);
-      item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
-      const sh = el("div", "bs-invite-share"); sh.append(...share);
-      invPick.replaceChildren(head, el("p", "", solo ? "You're in private mode, so you and the other players can't see each other." : L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
-        ...(share.length ? [el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), sh] : []));
+      if (L.length > 1) items.push(invRow("", "all", "Bring everyone here", L.length === 2 ? "Asks both of them" : `Asks all ${L.length} of them`, () => invAsk(null)));
+      // (one yellow button: Go to them, or with nobody to go to, the link that brings them)
+      if (solo) items.push(invRow("ok", "eye", "Turn off private mode", "Then you can see each other", () => { if (P.setPrivate(false)) { invClose(); toast("Private mode is off. Other people can see you now.", 3000, true); } }));
+      else items.push(invRow(L.length ? "" : "ok", "add", "Send an invite link", "Brings a friend straight to you", invLink));
+      items.push(invRow("", "pin", "Link to this spot", "Opens right where you are now", invSpot));  // (it works later too, when you're not here)
+      const main = el("div", "bs-invite-main"), sec = el("div", "bs-invite-sec"); sec.append(el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), ...share);
+      main.append(el("p", "", solo ? "You're in private mode, so you and the other people here can't see each other." : L.length ? (seat ? "Go to someone, or ask them to come here. They'll get in with you." : "Go to someone, or ask them to come here.") : `No one else is in ${TOWN_NAME} right now.`), ...items);
+      invPick.classList.toggle("two", !!share.length); invPick.replaceChildren(head, main, ...(share.length ? [sec] : [])); invPick.scrollTop = 0;
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
@@ -70423,10 +70439,13 @@ float anNoise(vec2 p) {
     // (Autodrive unless you pick You drive: Ash, 3 December 2026, "In gps make autodrive the default". A new name, so You drive, which was
     // the default before, isn't taken for a choice)
     const HOW_KEY = "an3d-gps-how2"; let how = "auto"; try { const v = localStorage.getItem(HOW_KEY); if (v === "you" || v === "jump") how = v; } catch {}
+    // ready to type: on a computer the cursor goes in the box as it opens and after picking one of the three. Not on a touch screen, where it brought the keyboard up over the
+    // list (Ash, 30 December 2026: "stop the autofocus on the text input on mobile. Reason it brings up keyboard blocking what I was looking at"): there you tap the box to type
+    const ready = () => { if (!matchMedia("(pointer: coarse)").matches) inp.focus(); };
     // (and Jump: straight there, on your feet, no route. Ash, 10 December 2026: "Add a 3rd option to gps called jump which takes the person
     // straight to it", when Jump to came out of the top row)
     const howShow = () => { for (const b of boxEl.querySelectorAll("[data-how]")) b.setAttribute("aria-checked", String(b.dataset.how === how)); }; howShow();
-    boxEl.querySelector(".how").onclick = e => { const b = e.target.closest("[data-how]"); if (!b) return; how = b.dataset.how; howShow(); try { localStorage.setItem(HOW_KEY, how); } catch {} inp.focus(); };
+    boxEl.querySelector(".how").onclick = e => { const b = e.target.closest("[data-how]"); if (!b) return; how = b.dataset.how; howShow(); try { localStorage.setItem(HOW_KEY, how); } catch {} ready(); };
     const card = document.createElement("div"); card.className = "bs-gps"; card.hidden = true; card.setAttribute("role", "status");
     card.innerHTML = `<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 16-7-4-7 4z" fill="#fff"/></svg><div><b></b><span></span></div><button type="button" class="go" hidden aria-label="Resume Autodrive: the car drives you there again">Autodrive</button><button type="button" class="stop" aria-label="Stop the directions">×</button>`;
     const arr = card.querySelector(".arr"), cb = card.querySelector("b"), cs = card.querySelector("span");
@@ -70732,7 +70751,7 @@ float anNoise(vec2 p) {
     // (a phone's keyboard comes up over the bottom of the page: the box ends where it starts, so the last of the list isn't behind it. Only while the box is open)
     const vv = window.visualViewport, fit = () => { const h = vv.offsetTop + vv.height; if (h < innerHeight - 80) boxEl.style.setProperty("--gps-h", Math.round(h) + "px"); else boxEl.style.removeProperty("--gps-h"); }, fitOn = on => { for (const k of ["resize", "scroll"]) vv?.[on ? "addEventListener" : "removeEventListener"](k, fit, { passive: true }); };
     G.open = () => { if (dead) return; boxEl.hidden = false; if (vv) { fit(); fitOn(true); } inp.value = ""; show(suggestions()); budget = 24;
-      say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); load().catch(() => {}); mark(); setTimeout(() => inp.focus(), 30); };
+      say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); load().catch(() => {}); mark(); setTimeout(ready, 30); };
     G.close = () => { boxEl.hidden = true; fitOn(false); ctl?.abort(); inp.blur(); };
     G.routePts = () => route && { pts: Array.from(route.pts), dest: route.dest };  // (for tests)
     G.swapped = () => { if (route && cfg.place !== "inv") draw(route.pts, route.dest); };
@@ -84987,6 +85006,12 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
+  const LINE_ICONS = { add: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/>', pin: '<path d="M12 21.5s7-6.3 7-11.5a7 7 0 0 0-14 0c0 5.2 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/>',
+    all: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M16 4.4a4 4 0 0 1 0 7.2M18.6 15.6c2.1.8 3.4 2.6 3.4 5.4"/>', go: '<path d="M21.5 2.5 2.5 10.2l8.3 3 3 8.3z"/>', here: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>', tick: '<path d="m4.5 12.5 5 5 10-11"/>',
+    email: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>', whatsapp: '<path d="M3 21l1.6-4.8a9 9 0 1 1 3.3 3.3z"/><path d="M9 8.2c-.6 3.6 3.2 7.4 6.8 6.8l.4-2-2.2-.9-1 1c-1.1-.5-1.7-1.1-2.2-2.2l1-1L10.9 7.8z"/>',
+    facebook: '<path d="M14.5 21.5v-7h3l.6-3.5h-3.6V8.8c0-1.1.6-1.8 1.9-1.8h1.9V3.8c-.6-.1-1.5-.2-2.4-.2-2.7 0-4.4 1.6-4.4 4.5V11H8.3v3.5h3.2v7z"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/>' };
+  const lineIcon = k => { const i = document.createElement("span"); i.className = "bs-line-ic"; i.setAttribute("aria-hidden", "true"); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LINE_ICONS[k]}</svg>`; return i; };
   // how to put you back after a crash or a reload: "there" (just as you were), "ground" (on foot at the same spot, if you were up in the air) or
   // "fresh" (where the town opens). lb: when it last put you back ({ t, n }), if it closed again before 40 s were up; n: how many in a row
   function townBackHow(back, lb, now) { const n = lb && !back.upd && back.restart !== "preset" && now - lb.t < 3 * 60000 ? (lb.n || 1) + 1 : 1; return { how: n > 2 ? "fresh" : n > 1 ? "ground" : "there", n }; }
@@ -85020,20 +85045,23 @@ float anNoise(vec2 p) {
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
   async function exploreShareKids(done) { const { url: url0, name, prime } = exploreLink(), url = townShareUrl("3d") || url0, title = prime || (name ? `3D model of ${name}` : "Explore in 3D"), text = prime ? `${prime}: walk around ${name} in 3D` : name ? `Explore ${name} in 3D` : title;
-    let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
-      try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
-    const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
-    const head = document.createElement("p"); head.textContent = copied ? "Link copied. Or send it with:" : url;
-    const kids = [head];
-    if (navigator.share) { const b = document.createElement("button"); b.type = "button"; b.textContent = "More options\u2026"; b.onclick = async () => { try { await navigator.share({ title, text, url }); } catch {} done(); }; kids.push(b); }
-    for (const [label, href] of links) { const a = document.createElement("a"); a.href = href; a.textContent = label; a.target = /^https/.test(href) ? "_blank" : "_self"; a.rel = "noopener"; a.onclick = () => { setTimeout(done, 0); }; kids.push(a); }
-    return kids; }
+    const copy = async () => { try { await navigator.clipboard.writeText(url); return true; } catch {
+      try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; } } };
+    const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
+    const mk = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; if (tag === "button") n.type = "button"; return n; };
+    const row = mk("div", "bs-send-link"), where = mk("span"), again = mk("button", "bs-send-copy"), to = mk("div", "bs-send-to"); again.setAttribute("aria-live", "polite"); again.title = "Copy the link";
+    const say = ok => { where.textContent = ok ? url.replace(/^https?:\/\/|\/$/g, "") : url; row.classList.toggle("all", !ok); again.classList.toggle("done", ok); again.replaceChildren(lineIcon(ok ? "tick" : "copy"), ok ? "Copied" : "Copy"); };
+    again.onclick = async () => { say(await copy()); }; row.append(where, again); say(await copy());
+    for (const [label, href] of links) { const a = mk("a"); a.href = href; a.append(lineIcon(label.toLowerCase()), label); a.target = /^https/.test(href) ? "_blank" : "_self"; a.rel = "noopener"; a.onclick = () => { setTimeout(done, 0); }; to.append(a); }
+    if (navigator.share) { const b = mk("button", "bs-send-more"); b.setAttribute("aria-label", "More ways to share"); b.append(lineIcon("more"), "More"); b.onclick = async () => { try { await navigator.share({ title, text, url }); } catch {} done(); }; to.append(b); }
+    return [row, to]; }
   async function exploreShare() {
     const box = $("bsShareBox"), btn = $("bsShareBtn"); if (!box) return;
     if (!box.hidden) { box.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
-    box.replaceChildren(...await exploreShareKids(() => { box.hidden = true; btn.setAttribute("aria-expanded", "false"); }));
+    const L = exploreLink(), h = document.createElement("h4"); h.textContent = `Share ${L.prime || (L.name ? L.name + " 3D" : "Explore")}`;
+    box.replaceChildren(h, ...await exploreShareKids(() => { box.hidden = true; btn.setAttribute("aria-expanded", "false"); }));
     const r = btn.getBoundingClientRect(), o = $("bsFly").getBoundingClientRect();
-    box.style.top = (r.bottom - o.top + 8) + "px"; box.style.left = Math.max(16, Math.min(r.left - o.left, o.width - 256)) + "px";
+    box.style.top = (r.bottom - o.top + 8) + "px"; box.style.left = Math.max(16, Math.min(r.left - o.left, o.width - 356)) + "px";
     box.hidden = false; btn.setAttribute("aria-expanded", "true");
     const close = ev => { if (box.contains(ev.target) || btn.contains(ev.target)) return; box.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", close, true); };
     setTimeout(() => document.addEventListener("pointerdown", close, { capture: true, passive: true }), 0); }

@@ -14,9 +14,8 @@ export const BODY = [[-2, 0, 0, 25, 9.8], [.4, 0, 0, 23.6, 8.8], [1.5, 0, 0, 22.
 export const SPIRES = [
   [[4.6, 8.4, 0, 5, 3.3], [6.4, 8.6, 0, 3.7, 2.6], [8, 8.8, .1, 2.8, 2.1], [9.4, 8.6, .2, 2.4, 1.8], [10.8, 8.9, .2, 2.2, 1.6], [12.2, 9.1, .1, 1.9, 1.35], [13.4, 9.3, .1, 1.35, 1.05], [14.2, 9.2, .1, .7, .6], [14.5, 9.2, .1, .15, .15]],
   [[4.6, -8.6, .2, 5.8, 3.6], [6.4, -8.6, .3, 4.5, 2.8], [7.8, -8.4, .4, 3.3, 2.1], [9, -8.5, .4, 2.4, 1.6], [10, -8.8, .3, 1.7, 1.3], [10.8, -8.7, .3, .9, .7], [11.1, -8.7, .3, .2, .2]]];
-// the ways down the cliffs: Eagles Nest's (path 32) and Shack Bay's (31), each a line of [x, z]
-export const STAIRS = [[[-5249.4, 3586.8], [-5245.6, 3582.3], [-5239.4, 3575.6], [-5238.7, 3570.4], [-5237.2, 3556.7], [-5236.4, 3542.2], [-5235.2, 3533.4], [-5232.2, 3520], [-5230, 3513.9], [-5224.2, 3504.2], [-5213, 3498.6], [-5202, 3499.4]],
-  [[-6333.6, 3921.3], [-6309.8, 3921.8], [-6292.7, 3933.1], [-6276, 3924.5], [-6262, 3916.8]]];
+// the way down the cliff at Shack Bay (path 31), a line of [x, z]. (Eagles Nest's was here till 30 December 2026: inverloch-beach-stairs.mjs)
+export const STAIRS = [[[-6333.6, 3921.3], [-6309.8, 3921.8], [-6292.7, 3933.1], [-6276, 3924.5], [-6262, 3916.8]]];
 // the foot of the cliffs round The Caves, west to east then north (the sea on the right), and the caves in them: near [x, z], how wide and high (metres)
 export const FOOT = [[-4396, 2866.5], [-4384, 2867.5], [-4370, 2868], [-4356, 2867.5], [-4343, 2867], [-4334, 2862], [-4328.5, 2852], [-4325, 2841], [-4324, 2829], [-4324.5, 2817], [-4322.5, 2805], [-4321, 2791], [-4321, 2778], [-4323, 2766]];
 export const CAVES = [{ at: [-4379, 2868], w: 6.4, h: 3.5 }, { at: [-4354, 2867], w: 9, h: 4.6 }, { at: [-4324, 2828], w: 7.6, h: 4.1 }, { at: [-4321, 2793], w: 5.6, h: 3.1 }];
@@ -94,7 +93,7 @@ export function installCoast(THREE, m, { grid } = {}) {
     for (let i = 0; i < 46; i++) { const d = 4 + rnd() * (far - 8), o = face(d, .3) + .5 + rnd() * rnd() * 9, r = .25 + rnd() * rnd() * 1.1; if (inCave(d, .5, .9) && o < OUT + 3) continue; const p = put(d, 0, o); lump(S, p[0], ground(p[0], p[2]) + r * .2, p[2], r * 1.3, r * .8, r, mix(WETROCK, TAN, rnd() * .8)); }
     made(S); }
 
-  // ---- the stairs down to the beaches: timber treads with a rail each side
+  // ---- the stairs down to the beach at Shack Bay: timber treads with a rail each side
   for (const line of STAIRS) { const S = sheet(), wide = 1.7; let far = 0; const seg = line.slice(1).map((b, i) => { const a = line[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = { a, l, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], from: far }; far += l; return s; });
     const on = d => { const s = seg.find(q => d <= q.from + q.l) || seg[seg.length - 1], t = d - s.from; return { x: s.a[0] + s.u[0] * t, z: s.a[1] + s.u[1] * t, u: s.u }; };
     // each tread on the highest ground under it, never climbing back up on the way down

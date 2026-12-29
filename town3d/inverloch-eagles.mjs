@@ -1,6 +1,6 @@
 // Eagles Nest, off the 82 photos Rod took there on 28 December 2026 (they aren't in here): the car park and its loop, the lawns and the gravel, the round of concrete with the new shade shelter over it, the
-// small lookout over the west beach, the top of the stairs, and the bush all round. The walkway and the big lookout at the end of the path are inverloch-lookout.mjs's, the stairs below the first landing and the
-// rock itself inverloch-coast.mjs's.
+// small lookout over the west beach, the stairs down to the beach (inverloch-beach-stairs.mjs has their sums), and the bush all round. The walkway and the big lookout at the end of the path are
+// inverloch-lookout.mjs's, the rock itself inverloch-coast.mjs's.
 //
 // Where things are. The car park, the rails and posts round it, the painted bays and arrows, the lawns and the paths are traced off the state's aerial photo, good to 30 cm or so. It was taken before the 2026 works,
 // but the photos show the same car park and paths. The shelter, its concrete, the two seats and the pair of signs were worked out from six of the photos together (four of them agree on the edge of the concrete to
@@ -13,6 +13,7 @@
 import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
 import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
 import { WALK, DECK } from "./inverloch-lookout.mjs?v=3";
+import { LINE as STAIR, build as beachStairs } from "./inverloch-beach-stairs.mjs?v=1";
 
 // ==== the car park: its edge, from the road round by the lane in, the dead end and the loop. The scrub in the middle of the loop, and the grass beside the lane
 export const ASPHALT = [[-5340.6, 3547.6], [-5336.3, 3551], [-5334.8, 3552.3], [-5330, 3557.1], [-5326.1, 3561], [-5322.9, 3565.2], [-5320, 3567.8], [-5315, 3573.2], [-5311.1, 3578.2], [-5307.2, 3583], [-5302.9, 3589.3], [-5299.2, 3594.1], [-5295.5, 3598.2],
@@ -42,9 +43,11 @@ export const arch = (i, t) => { const { from: p, to: q, lean, pull, wide } = ARC
 
 // ==== the gravel, as one piece with the lawns cut round it: the apron by the bollards, the way down to the big path, and the path to the stairs
 const WEST_EDGE = [[-5288.4, 3592.2], [-5286.9, 3590.5], [-5285.6, 3587.6], [-5285.6, 3585], [-5284.8, 3583.1], [-5283.7, 3581.9], [-5281.5, 3582.4], [-5279.3, 3585.7], [-5277.4, 3588.7], [-5274.8, 3592.4], [-5271.9, 3595.7], [-5268.5, 3599.2], [-5267.2, 3604.2], [-5266.3, 3607.6], [-5264.6, 3610.7]];
-const NORTH_EDGE = [[-5278.3, 3575], [-5278.5, 3577.2], [-5277.8, 3578.9], [-5275.6, 3580.5], [-5274.9, 3582.6]], TO_STAIRS = [[-5266.6, 3588.6], [-5264.4, 3588.9], [-5260.7, 3589.4], [-5257.4, 3589.2], [-5253, 3586.5]];
+// (a line with its corners taken off, its two ends left where they are)
+const soft = (L, n = 2) => { for (; n; n--) L = [L[0], ...L.slice(1).flatMap((b, i) => { const a = L[i]; return [.25, .75].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }).slice(1, -1), L.at(-1)]; return L; };
+const NORTH_EDGE = [[-5278.3, 3575], [-5278.5, 3577.2], [-5277.8, 3578.9], [-5275.6, 3580.5], [-5274.9, 3582.6]], TO_STAIRS = [[-5266.6, 3588.6], [-5264.4, 3588.9], ...soft([[-5260.7, 3589.4], [-5257.4, 3589], [-5255.2, 3587.2], [-5253.2, 3586.35]])];
 const INNER = [[-5267.6, 3590.4], [-5265.9, 3590.6], [-5262.6, 3591.2], [-5260, 3591.4], [-5257.2, 3591.3], [-5258.5, 3593.3], [-5260.7, 3595.1], [-5264.4, 3596.4], [-5268.5, 3596.3], [-5270.4, 3594.6], [-5271.7, 3592.6], [-5271.6, 3590.9]];
-const EAST_EDGE = [[-5250, 3588.9], [-5253.7, 3590.5], [-5255.2, 3592.7], [-5258.1, 3595.1], [-5260.7, 3597.2], [-5264.8, 3599], [-5265.4, 3601.3], [-5264.4, 3605.3], [-5263, 3609], [-5260.2, 3612]];
+const FROM_STAIRS = soft([[-5249.3, 3589.5], [-5251.2, 3588.9], [-5253.4, 3589.7], [-5254.4, 3591.4], [-5255.2, 3592.7]]), EAST_EDGE = [...FROM_STAIRS, [-5258.1, 3595.1], [-5260.7, 3597.2], [-5264.8, 3599], [-5265.4, 3601.3], [-5264.4, 3605.3], [-5263, 3609], [-5260.2, 3612]];
 export const LAWNS = [[...WEST_EDGE, [-5267.5, 3611.6], [-5269.6, 3613.6], [-5274.8, 3614.6], [-5279.6, 3615.6], [-5284.2, 3617], [-5286.3, 3613.1], [-5289.6, 3610.1], [-5291.1, 3605.3], [-5291.1, 3600.1], [-5294.6, 3598.9], [-5292.4, 3595.8]],
   [...NORTH_EDGE, ...ring([1.3, -2.05], [2.8, -2.6], [4.2, -2.65], [5.4, -2.4], [7, -1.75], [8.2, -.85], [8.8, .05], [9.1, 1.3], [8.95, 2.6]), ...TO_STAIRS, [-5254, 3585.6], [-5258.9, 3585.7], [-5260.4, 3583.1], [-5263.3, 3580.5], [-5266.7, 3577.6], [-5268.5, 3575], [-5270.4, 3572.7], [-5275.6, 3572.4]],
   [...EAST_EDGE, [-5257.4, 3610.6], [-5254.6, 3608.6], [-5252.2, 3605.3], [-5251.5, 3601.6], [-5249.3, 3597.9], [-5248.1, 3592], [-5248.9, 3589.6]]];
@@ -55,9 +58,10 @@ export const SIDE = [[-5262, 3613.6], [-5266, 3615.2], [-5272, 3616.8], [-5278.6
 const BARE = [[[-5264.6, 3610.7], [-5267.5, 3611.6], [-5269.6, 3613.6], [-5274.8, 3614.6], [-5279.6, 3615.6], [-5284.2, 3617], [-5283.6, 3618.4], [-5278.6, 3617.4], [-5272, 3615.6], [-5266, 3614], [-5263.6, 3613]], [[-5261, 3615], [-5266, 3616.4], [-5272, 3618], [-5276.5, 3619.2], [-5275, 3620.6], [-5266, 3619], [-5258.5, 3618.6], [-5257.4, 3617]], [[-5260.2, 3612], [-5257.4, 3610.6], [-5254.6, 3608.6], [-5253, 3611.5], [-5251.6, 3615], [-5252.4, 3617.5], [-5256.4, 3614.9]]];
 // ==== the small lookout: its concrete, and the rail round the seaward side of it
 export const SMALL = [[-5278.4, 3617.6], [-5281, 3617.2], [-5283.6, 3617.9], [-5284.8, 3619.2], [-5284.6, 3620.7], [-5283.6, 3621.9], [-5282, 3622.5], [-5280.2, 3622.3], [-5278.7, 3621.3], [-5277.9, 3619.8]], RAILING = [[-5277.95, 3619.9], [-5278.75, 3621.2], [-5280.25, 3622.15], [-5282, 3622.35], [-5283.5, 3621.8], [-5284.45, 3620.65], [-5284.65, 3619.35]];
-// the top of the stairs: the two grey timber rails, and the board
-const STAIR = [[-5249.4, 3586.8], [-5245.6, 3582.3], [-5239.4, 3575.6], [-5238.7, 3570.4], [-5237.2, 3556.7], [-5236.4, 3542.2], [-5235.2, 3533.4], [-5232.2, 3520], [-5230, 3513.9]];  // (down the middle of them, as inverloch-coast.mjs has it)
-const RAIL_N = [[-5253.2, 3586.5], [-5251.6, 3585.9], [-5250.3, 3585.3], [-5247.6, 3582.6]], RAIL_S = [[-5248.9, 3589.4], [-5249, 3587.4], [-5248.4, 3586], [-5246.2, 3583.8]], BOARD = [[-5248.7, 3589.2], [-5248.9, 3587.7]];
+// the top of the stairs: the two grey timber rails that lead you onto them, each from the stairs' own first post, and the board, which carries the right-hand one on (so nothing's in front of it to read past)
+const [TOP_L, TOP_R] = (Q => [Q.at(0, -1.07), Q.at(0, 1.07)])(line(STAIR[0], STAIR[1])), RAIL_N = [TOP_L, [-5251.95, 3585.8], [-5253.2, 3586.2]], RAIL_S = [TOP_R, [-5249.02, 3587.95]], BOARD = [[-5249.12, 3589.6], [-5249, 3588.1]];
+// (the ground falls away to the right there, so the gravel's built up to meet the first step: up to 40 cm on that side, from nothing 2.4 m back)
+const APRON = [TOP_L, TOP_R, [-5249.35, 3588.6], [-5250.6, 3589], [-5252.2, 3587.6]];
 
 const car = (x, z, h, colour, kind = 0) => ({ x, z, heading: h, colour, kind }), COLOURS = [0xe9ebec, 0x2a2e33, 0x7f868c, 0xb3202a, 0x274b7a, 0xc9ccce, 0x4c5358, 0xf1f1ee, 0x8f1f28, 0x35506e];
 const EMPTY = new Set(["0:0", "0:5", "1:0", "1:6", "2:0", "2:4", "2:7", "3:3", "3:7"]);
@@ -84,7 +88,7 @@ export const art = {
   danger: [.45, .75, 90, (g, w, h, { box, text }) => { box("#f1f1ee", 0, 0, w, h); box("#c8262d", 0, 0, w, h * .14); text("WARNING", w / 2, h * .072, h * .085, w * .8, "#ffffff", { weight: 700 }); for (const y of [.36, .68]) { g.save(); g.translate(w / 2, h * y); g.rotate(Math.PI / 4); box("#e8bd2c", -w * .19, -w * .19, w * .38, w * .38); g.restore(); } }, false, 1],
 };
 
-export function build(K) {
+export function build(K, T) {
   const { rgb, ground, small, solid, quad } = K, G = scrub(K, { seed: 84 }), BATTEN = [0x8d5a42, 0x7d4d38, 0x99674d, 0x70442f], STEEL = 0x323d49, GREYWOOD = 0x8d8779, POST = 0x553c2e, HARD = 0x75503a, CONC = 0xc4c1b6;
   const Y = (x, z, h = 0) => [x, ground(x, z) + h, z];
 
@@ -92,8 +96,8 @@ export function build(K) {
   K.lay("asphalt", ASPHALT); K.lay("lawn", GRASS); K.lay("bark", ISLAND); K.lay("gravel", LINK);
   K.lay("gravel", [...WEST_EDGE.slice(0, 7), [-5278.5, 3577.2], [-5278.3, 3575], [-5279.3, 3574.8], [-5291.2, 3582.7], [-5294.8, 3577.7], [-5298.4, 3580.5], [-5294.2, 3585.4]]);
   K.lay("sand", [[-5278.5, 3577.2], ...NORTH_EDGE.slice(2), ...ring([-.75, -.2], [-1.15, 1], [-1.2, 2.5], [-.9, 4.2], [-.25, 5.1], [.6, 5.85], [2.2, 6.5], [3.2, 6.6]), INNER[11], INNER[10], INNER[9], INNER[8], [-5268.5, 3599.2], ...WEST_EDGE.slice(6, 11).reverse()]);
-  K.lay("sand", [WEST_EDGE[11], INNER[8], INNER[7], INNER[6], INNER[5], INNER[4], ...EAST_EDGE.slice(1).map(p => p), [-5262, 3613.6], ...WEST_EDGE.slice(12).reverse()]);
-  K.lay("sand", [...TO_STAIRS, [-5251.4, 3585.7], [-5249.2, 3587.2], [-5249.3, 3588.9], EAST_EDGE[1], INNER[4], INNER[3], INNER[2], INNER[1], INNER[0], ...ring([7.4, 5.3], [8.4, 4])]);
+  K.lay("sand", [WEST_EDGE[11], INNER[8], INNER[7], INNER[6], INNER[5], INNER[4], ...EAST_EDGE.slice(FROM_STAIRS.length - 1), [-5262, 3613.6], ...WEST_EDGE.slice(12).reverse()]);
+  K.lay("sand", [...TO_STAIRS, [-5251.95, 3585.7], TOP_L, TOP_R, [-5249, 3588.1], ...FROM_STAIRS, INNER[4], INNER[3], INNER[2], INNER[1], INNER[0], ...ring([7.4, 5.3], [8.4, 4])]);
   for (const r of LAWNS) K.lay("lawn", r); K.lay("lawn", INNER); for (const r of BARE) K.lay("bark", r);
   K.strip("sand", PATH, 2.6); K.strip("sand", SIDE, 2.4); K.lay("concrete", SMALL);
   K.lay("concrete", SLAB);
@@ -144,9 +148,16 @@ export function build(K) {
       const post = p => { K.box(p, Q.u, .15, 1.34, .2, y(p) - .1, POST); K.box(p, Q.u, .16, .02, .21, y(p) + 1.24, HARD, 1.05); }; if (d >= next - .01) { post(a); next = d + 1; } d += Q.L; if (i === RAILING.length - 2) post(b); K.wallIn(four(Q, 0, Q.L, -.08, .08)); }
     const s = [-5285.6, 3618.6]; K.box(s, [1, 0], .12, 2.2, .12, ground(...s) - .3, GREYWOOD); const F = K.on([s[0] - .23, s[1] - .02], [s[0] + .2, s[1] - .12], ground(...s)); void F; const H = K.on([s[0] + .22, s[1] - .1], [s[0] - .22, s[1] - .1], ground(...s)); H.box(0, H.L, -.01, .015, 1.25, 1.98, 0xe9e9e4); H.pic("danger", 0, H.L, 1.25, 1.98, .03); }
 
-  // ==== the top of the stairs: grey timber rails, the steel grate across the path, and the blue board
-  for (const R of [RAIL_N, RAIL_S]) for (let i = 0; i + 1 < R.length; i++) { const a = R[i], b = R[i + 1], Q = line(a, b); for (const p of i ? [b] : [a, b]) K.box(p, Q.u, .12, 1.25, .12, ground(...p) - .25, GREYWOOD, .95); for (const h of [.98, .5]) K.beam(Y(...a, h), Y(...b, h), h > .9 ? .07 : .03, GREYWOOD, 1.05, h > .9 ? .03 : .06); K.wallIn(Object.assign(four(Q, 0, Q.L, -.06, .06), { fence: true })); }
-  K.mark([[-5256.6, 3587.6], [-5254.4, 3590.9]], .2, 0x3b3e40);
+  // ==== the stairs, and the top of them: the gravel up to the first step, grey timber rails, the steel grate across the path, and the blue board
+  const S0 = beachStairs(K, T, { hex: GREYWOOD }), beachTop = S0.steps[0].y + 1;
+  { const y0 = S0.steps[0].y - .015, up = Math.max(.05, y0 - ground(...TOP_R)), [L, R, a, b, c] = APRON;
+    // (three pieces, all falling away from the right-hand corner of the step. The left-hand one's at the height of the ground there, near enough)
+    const e = [R[0] + (L[0] - R[0]) * .01, R[1] + (L[1] - R[1]) * .01]; for (const [p, q] of [[a, b], [b, c], [c, L]]) K.bank("sand", R, e, 0, up, [p, q]);
+    const tris = [[a, b], [b, c], [c, L]].map(([p, q]) => ({ p, q, k: (p[0] - R[0]) * (q[1] - R[1]) - (p[1] - R[1]) * (q[0] - R[0]) })); K.floor(APRON, (x, z) => { for (const { p, q, k } of tris) { const u = ((x - R[0]) * (q[1] - R[1]) - (z - R[1]) * (q[0] - R[0])) / k, v = ((p[0] - R[0]) * (z - R[1]) - (p[1] - R[1]) * (x - R[0])) / k; if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6) return ground(x, z) + .035 + up * (1 - u - v); } return null; });
+    // (and a sleeper along the side of it, where it stands proud)
+    const V = (p, h) => [p[0], ground(...p) + h, p[1]]; quad(solid, V(R, up + .06), V(a, .08), V(a, -.2), V(R, -.2), rgb(GREYWOOD, .8)); }
+  for (const R of [RAIL_N, RAIL_S]) for (let i = 0; i + 1 < R.length; i++) { const a = R[i], b = R[i + 1], Q = line(a, b), top = p => p === R[0] ? beachTop : ground(...p) + .98, A = [a[0], top(a), a[1]], B = [b[0], top(b), b[1]], low = p => [p[0], p[1] - .48, p[2]]; K.box(b, Q.u, .12, 1.22, .12, ground(...b) - .25, GREYWOOD, .95); K.beam(A, B, .065, GREYWOOD, 1.05, .03); K.beam(low(A), low(B), .028, GREYWOOD, 1, .055); K.wallIn(Object.assign(four(Q, 0, Q.L, -.06, .06), { fence: true })); }
+  K.mark([[-5255.33, 3587.42], [-5252.9, 3589.53]], .2, 0x3b3e40);
   { const F = K.on(...BOARD, Math.max(...BOARD.map(p => ground(...p)))); void F; const H = K.on(BOARD[1], BOARD[0], Math.max(...BOARD.map(p => ground(...p)))); for (const u of [.05, H.L - .05]) H.box(u - .035, u + .035, -.035, .035, -.4, 1.9, 0x1d4fa3); H.box(.09, H.L - .09, -.02, .02, .85, 1.84, 0x1d4fa3); H.pic("board", .1, H.L - .1, .86, 1.83, .035); }
 
   // ==== signs round the car park: its name on the grass, the shared zone, give way at the road, and white-topped markers by the path
@@ -182,4 +193,8 @@ export function build(K) {
   // (tussocks and bracken along the edges)
   for (let i = 0; i < (small ? 24 : 46); i++) { const k = i * 7 % (n - 4) + 2, s = i % 2 ? 1 : -1, Q = line(PATH[k], PATH[k + 1] || PATH[k]); if (!(Q.L > .1)) continue; const p = Q.at(Q.L * (i * .37 % 1), s * (1.65 + (i * .29 % 1) * .3)); K.tussock(p[0], p[1], .3, .5, i % 3 ? [0x7d8a4c, 0x93945a] : [0x6f9440, 0x5f8a3c], small ? 6 : 10); }
   for (const [x, z] of [[-5269, 3574], [-5267.4, 3575.8], [-5265, 3578.6], [-5262.4, 3580.4], [-5261, 3582], [-5259.6, 3584], [-5257, 3585], [-5255, 3584.8], [-5247.6, 3590.8], [-5247.2, 3594]]) K.tussock(x, z, .5, .8, [0xa8a06a, 0x8f8a55, 0xb7ad78], small ? 9 : 16);
+  // (round the top of the stairs, where the lawn stops: low bush on the right, as the aerial has it, and low enough to see the sea over; tussocks on the left)
+  { const L = scrub(K, { seed: 21 });
+    for (const [x, z, r, h, hue] of [[-5247.7, 3590, .6, .6, "salt"], [-5246.9, 3591.3, .75, .8, "olive"], [-5247.1, 3592.7, .8, 1, "salt"], [-5246.2, 3587.7, .75, .75, "salt"], [-5244.8, 3585.7, .8, .8, "olive"], [-5242.6, 3584.2, .9, .95, "tea"], [-5240.4, 3581.6, .9, 1, "olive"]]) L.alone(x, z, r, h, hue);
+    for (const [x, z] of [[-5254, 3585.5], [-5253, 3585.2], [-5251.7, 3584.7], [-5250.6, 3583.6], [-5249.3, 3582.5], [-5247.8, 3580.6], [-5247.2, 3586], [-5248, 3587.1], [-5248.6, 3589]]) K.tussock(x, z, .35, .5, [0xa8a06a, 0x8f8a55, 0x8b8f56], small ? 7 : 12); }
 }
