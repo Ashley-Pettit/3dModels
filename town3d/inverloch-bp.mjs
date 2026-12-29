@@ -6,7 +6,7 @@
 // Sizes were worked out from the eight photos lined up with each other (to about 2 px in 1600; the underside comes out at 4.05 m, and the sign on it says 4.1). The two streets' kerbs are where
 // the model has them, up to 4 m further out than they are, so the ways in are longer than in life. The shop's back isn't in the photos: it's plain.
 import { line, four, inside, clear } from "./inverloch-kit.mjs?v=14";
-import { DRIVE, LAID } from "./inverloch-bp-corner.mjs?v=7";
+import { DRIVE, LAID } from "./inverloch-bp-corner.mjs?v=8";
 
 // u: metres north along the front of the big canopy, from its south end; v: metres back from its front (west)
 const O = [-48.5, -587.4], A = [.1414, -.98995], B = [-.98995, -.1414];
@@ -18,17 +18,20 @@ export const ISLANDS = [[3.41, 2.88], [10.43, 2.88], [17.47, 2.88]], ALONG = [.2
 const on = ([u, v], t, s = 0) => at(u + ALONG[0] * t + ALONG[1] * s, v + ALONG[1] * t - ALONG[0] * s), DIR = [A[0] * ALONG[0] + B[0] * ALONG[1], A[1] * ALONG[0] + B[1] * ALONG[1]];
 export const FENCE = P([-3.1, -21], [-3.1, 2], [-4.2, 10], [-4.2, 23]), RAIL = [[-31.1, -597.2], [-32.68, -599.4], [-33.85, -601.3], [-35.11, -603.25], [-36.46, -605.25]];
 // the kerb along the south side, from the footpath round the sign and back to the bins; and the garden with the rail in it, its forecourt side first
-const SOUTH = [[-27.2, -585.1], [-28.1, -585.5], [-29.4, -585.6], [-30.3, -585], [-31.6, -584.2], [-33.1, -583.7], ...P([-1.5, -12.3], [-1.2, -8], [-1, -3], [-1.2, 3], [-1.9, 6.4])];
-const BED = [[-28.3, -592.3], [-29.4, -592.7], [-30.7, -593.8], [-31.8, -595.2], [-33.9, -597.4], [-35.5, -599.9], [-37, -602.2], [-37.3, -603.7], [-38.8, -604.4], [-41.6, -604.6], [-43, -605.9], [-44.4, -607.4]];
+const SOUTH = [[-26.4, -582.55], [-27.3, -582.9], [-28.45, -583.4], [-29.5, -583.5], [-30.8, -583.85], [-33, -584], ...P([-1.5, -12.3], [-1.2, -8], [-1, -3], [-1.2, 3], [-1.9, 6.4])];
+const BED = [[-27.1, -590.55], [-28.8, -591.4], [-30.4, -593.1], [-31.8, -595.2], [-33.9, -597.4], [-35.5, -599.9], [-37, -602.2], [-37.3, -603.7], [-38.8, -604.4], [-41.6, -604.6], [-43, -605.9], [-44.4, -607.4]];
 export const GARDEN = [...BED, [-40.55, -606.75], [-36.55, -606], [-34, -603.15], [-32.2, -600.85], [-30.8, -598.8], [-29.5, -596.6], [-28.45, -594.6], [-27.4, -592.65]];
 // the streets' edges at the two ways in, north to south and west to east
-const EAST = [...DRIVE].reverse().map(([x, z]) => [x, z, LAID(x, z) - .03]), NORTH = [[-61, -611.93], [-59, -611.77], [-56.4, -611.55], [-49, -610.97], [-45.75, -610.7]];
-export const FANS = [[[-18.186, -581.152, .276], [-18.273, -580.623, .26], [-18.868, -580.7, 0], [-19.512, -580.782, 0], [-20.894, -581.405, 0]], [[-18.037, -590.951, .253], [-18.041, -591.011, .252], [-20.3, -591.75, 0], [-20.75, -590.761, 0]]];  // [x, z, how high]
+// (the one to Williams Street slants: go straight in from it and you'd be on the grass. inFrom: d metres in from one of its points and k along, the way the aerial has it)
+const FAR_IN = 2.85, SLANT = [1.9, 1.45], along = i => { const [a, b] = [DRIVE[Math.max(0, i - 1)], DRIVE[Math.min(DRIVE.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+export const inFrom = (i, d, k = 0) => { const [p, t] = [DRIVE[i], along(i)], s = k + (SLANT[0] + (SLANT[1] - SLANT[0]) * i / (DRIVE.length - 1)) * Math.max(0, d) / FAR_IN; return [p[0] + t[1] * d + t[0] * s, p[1] - t[0] * d + t[1] * s]; };
+const EAST = DRIVE.map(([x, z], i) => [x, z, LAID(x, z) - .03, i]).reverse(), NORTH = [[-61, -611.93], [-59, -611.77], [-56.4, -611.55], [-49, -610.97], [-45.75, -610.7]];
+export const FANS = [0, DRIVE.length - 1].map(i => { const k = i ? 1 : -1, y = LAID(...DRIVE[i]); return [[.13, -.04, y - .042], [.13, .5, y - .058], [.75, .6, 0], [1.5, .45, 0], [FAR_IN, -.04, 0]].map(([d, o, h]) => [...inFrom(i, d, o * k), h]); });  // [x, z, how high]
 const box4 = ({ u0, u1, v0, v1 }) => P([u0, v0], [u1, v0], [u1, v1], [u0, v1]);
 export const HOUSE = box4(SHOP), ICE = P([10.47, 14.33], [12.75, 14.33], [12.75, 15.42], [10.47, 15.42]), STORE = P([-2.35, 17.5], [.5, 17.5], [.5, 22.6], [-2.35, 22.6]);
 const OLD = [[-53.48, -598.98], [-65.18, -596.97]];  // (the middles of the town's own outlines, 4 and 5 in town.json: the canopies and the shop)
 export const gone = (x, z) => OLD.some(([a, b]) => Math.hypot(a - x, b - z) < 2);
-const YARD = [[-17.1, -590.7], [-17.1, -580.95], [-27.5, -579.8], [-33, -581.6], ...P([-4.4, 10], [-4.4, 22.4], [21.6, 22.6])], TOP = [[-61.2, -611.95], [-45.6, -610.7], [-44.4, -607.5], [-34, -597.3], [-28.3, -592.4]];
+const YARD = [[-17.1, -590.7], [-17.1, -577.2], [-23.2, -580.8], [-27.5, -580.5], [-33, -581.6], ...P([-4.4, 10], [-4.4, 22.4], [21.6, 22.6])], TOP = [[-61.2, -611.95], [-45.6, -610.7], [-44.4, -607.5], [-34, -597.3], [-28.3, -592.4]];
 export const noPeople = (x, z) => [HOUSE, GARDEN, [...YARD, ...TOP]].some(r => inside(r, x, z));
 // (in three: past the road's edge at each way in, so its kerb goes too, and either side of a slit through both old middles; the slit's east end, where the old lane crossed it, has a ring of its own)
 const HULL = [[-17.1, -590.7], [-17.1, -580.95], [-27.5, -579.8], ...P([-4.6, 6], [-4.6, 22.4], [21.7, 22.6]), [-61.2, -611.95], [-45.6, -610.7]];
@@ -117,7 +120,7 @@ export function build(K, T, m) {
   K.wallIn(HOUSE);
 
   // ==== the price sign: a tall white blade, thicker in the middle and round at the top, and a green face each side set a little to the right
-  { const a = [-29.02, -582.88], b = [-30.94, -583.31], Q = K.on(a, b, G), L = Q.L, foot = ground(...a) - G - .3, top = 6.15 + ground(...a) - G + .35, s = [0, .32, 1, 1.64, L], arch = [0, .16, .27, .16, 0], o = [0, .13, .17, .13, 0], hex = 0xa6acac; for (const k of [1, -1]) for (let i = 0; i < 4; i++) { const j = i + 1, q = [Q.X(s[i], k * o[i], foot), Q.X(s[j], k * o[j], foot), Q.X(s[j], k * o[j], top + arch[j]), Q.X(s[i], k * o[i], top + arch[i])]; quad(...(k > 0 ? q : [q[1], q[0], q[3], q[2]]), hex); quad(Q.X(s[i], k * o[i], top + arch[i]), Q.X(s[j], k * o[j], top + arch[j]), Q.X(s[j], 0, top + arch[j]), Q.X(s[i], 0, top + arch[i]), 0x8f9595); for (let h = top - .45; h > foot + .4; h -= .5) quad(Q.X(s[i], k * (o[i] + .012), h), Q.X(s[j], k * (o[j] + .012), h), Q.X(s[j], k * (o[j] + .012), h + .02), Q.X(s[i], k * (o[i] + .012), h + .02), 0x6a7070); }
+  { const a = [-26.85, -581.7], b = [-28.78, -582.07], Q = K.on(a, b, G), L = Q.L, foot = ground(...a) - G - .3, top = 6.15 + ground(...a) - G + .35, s = [0, .32, 1, 1.64, L], arch = [0, .16, .27, .16, 0], o = [0, .13, .17, .13, 0], hex = 0xa6acac; for (const k of [1, -1]) for (let i = 0; i < 4; i++) { const j = i + 1, q = [Q.X(s[i], k * o[i], foot), Q.X(s[j], k * o[j], foot), Q.X(s[j], k * o[j], top + arch[j]), Q.X(s[i], k * o[i], top + arch[i])]; quad(...(k > 0 ? q : [q[1], q[0], q[3], q[2]]), hex); quad(Q.X(s[i], k * o[i], top + arch[i]), Q.X(s[j], k * o[j], top + arch[j]), Q.X(s[j], 0, top + arch[j]), Q.X(s[i], 0, top + arch[i]), 0x8f9595); for (let h = top - .45; h > foot + .4; h -= .5) quad(Q.X(s[i], k * (o[i] + .012), h), Q.X(s[j], k * (o[j] + .012), h), Q.X(s[j], k * (o[j] + .012), h + .02), Q.X(s[i], k * (o[i] + .012), h + .02), 0x6a7070); }
     for (const [p, q] of [[a, b], [b, a]]) { const R = K.on(p, q, G), h0 = foot + .42, h1 = h0 + 4.42; const e = p === a ? .27 : L - .27 - 1.87; R.box(e, e + 1.87, .12, .3, h0, h1, 0x0c5a41); R.pic("prices", e, e + 1.87, h0, h1, .315); R.pic("bp", .42, 1.52, h1 + .75, h1 + 1.47, .19); } K.wallIn(four(Q, -.1, L + .3, -.34, .34)); }
 
   // ==== by the road: the guard rail, the diesel pump with its tall hose, the light, the air hose
@@ -143,12 +146,12 @@ export function build(K, T, m) {
   K.fence(P([19.25, 22.75], [15.1, 22.75]), { kind: "iron", h: 1.35, hex: IRON }); for (const [u, v] of [[17.94, 21.5], [17.8, 22.45]]) { const p = at(u, v), g = ground(...p); K.pole(...p, g - .1, g + 4.35, .055, 0xb9c0c3); K.post(...p, .09); }
 
   // ==== the ground: concrete to both streets, the gardens, the lawns that were painted over as concrete
-  const FORE = [[-20.25, -591.7], [-21.6, -591.9], [-26.7, -592.75], ...BED, [-45.7, -608.8], [-49, -609.1], [-58, -609.8], [-61, -610.05], ...P([21.1, 22.6], [-4.1, 22.6], [-4.1, 10], [-3.3, 6.4]), ...SOUTH.slice(0, -1).reverse(), [-25.4, -585.4], [-20.9, -581.36], [-20.5, -582.6]];
+  const FORE = [...DRIVE.map((_, i) => inFrom(i, 2.5)), [-21.6, -589.1], [-24, -589.7], [-25.45, -590.1], [-25.95, -592.3], [-26.9, -592.7], [-27.35, -592.5], ...BED, [-45.7, -608.8], [-49, -609.1], [-58, -609.8], [-61, -610.05], ...P([21.1, 22.6], [-4.1, 22.6], [-4.1, 10], [-3.3, 6.4]), ...SOUTH.slice(0, -1).reverse(), [-26.1, -582], [-24.75, -581.75], [-22.95, -581.05], [-21.9, -580.35]];
   K.lay("lawn", P([-3.2, -21], [-3.2, 2], [-4.3, 10], [-8.6, 8], [-8.6, -21.5])); K.lay("lawn", [[-37.9, -606.9], [-41, -607.8], [-45.4, -608.95], [-45.5, -610.3], [-42, -609.85], [-39.6, -609.4]]); K.lay("concrete", FORE);
-  K.lay("bed", [[-27.2, -585.1], ...SOUTH.slice(1), ...P([-3, 6.4], [-3, 2], [-3, -21]), [-27.35, -581.6]]); K.lay("bed", GARDEN);
-  const slope = (pts, wide, h, from = -.06) => { const out = pts.map((p, i) => { const a = i ? line(pts[i - 1], p).n : null, b = pts[i + 1] ? line(p, pts[i + 1]).n : null, n = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b, l = n[0] ** 2 + n[1] ** 2; return d => [p[0] + n[0] / l * d, p[1] + n[1] / l * d]; });
+  K.lay("bed", [...SOUTH, ...P([-3, 6.4], [-3, 2], [-3, -21]), [-26.3, -581.35]]); K.lay("bed", GARDEN);
+  const slope = (pts, wide, h, from = -.06) => { const out = pts.map((p, i) => { const a = i ? line(pts[i - 1], p).n : null, b = pts[i + 1] ? line(p, pts[i + 1]).n : null, n = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b, l = n[0] ** 2 + n[1] ** 2; return d => p[3] != null ? inFrom(p[3], d) : [p[0] + n[0] / l * d, p[1] + n[1] / l * d]; });
     for (let i = 0; i + 1 < pts.length; i++) { const [p, q] = [out[i], out[i + 1]], Q = line(pts[i], pts[i + 1]), up = [pts[i][2] ?? h, pts[i + 1][2] ?? h], along = (x, z) => up[0] + (up[1] - up[0]) * Math.max(0, Math.min(1, Q.from(x, z)[0] / Q.L)); K.bank("concrete", [...p(from), up[0]], [...q(from), up[1]], 0, 0, [q(wide), p(wide)]);
-      K.floor([p(from), q(from), q(wide), p(wide)], (x, z) => ground(x, z) + .035 + along(x, z) * Math.max(0, Math.min(1, 1 - (Q.from(x, z)[1] - from) / (wide - from)))); } }; slope(EAST, 2.85, 0, .13); slope(NORTH, 2.1, .25);
+      K.floor([p(from), q(from), q(wide), p(wide)], (x, z) => ground(x, z) + .035 + along(x, z) * Math.max(0, Math.min(1, 1 - (Q.from(x, z)[1] - from) / (wide - from)))); } }; slope(EAST, FAR_IN, 0, .13); slope(NORTH, 2.1, .25);
   // (and round each end of the one to Williams Street, down to the ground: it stood open there, a wedge 27 cm high with the grass seen under it. FANS: its top corner, then round by the back of the kerb, under the grass or the footpath, to its
   // bottom one. They start 4 cm in under its end, a centimetre lower. Drawn as a terrace is, in the same colour: the kit's concrete ground counts as street, and the kerb would go round the outside of it)
   for (const [a, ...R] of FANS) for (let i = 0; i + 1 < R.length; i++) { const [[x0, z0, u], [x1, z1, v], [x2, z2, w]] = [a, R[i], R[i + 1]], n = (x1 - x0) * (z2 - z0) - (x2 - x0) * (z1 - z0);
@@ -166,7 +169,7 @@ export function build(K, T, m) {
   // ==== what grows there: tussocks along both gardens, shrubs by the sign, the willow myrtles over the back fence and a jacaranda next door
   const tuft = (x, z, r, h, k = 0) => K.tussock(x, z, r, h, k ? [0x4c5a36, 0x5d6d3e, 0x6f7d48] : GRASS);
   [[-31.3, -595.9, .95, 1.15], [-32.2, -596.6, .7, .85], [-38.6, -605.2, .9, 1.1], [-39.7, -605.6, .95, 1.2], [-40.9, -605.4, .9, 1.1], [-42, -606.1, .8, .95], [-37.7, -604.9, .8, .95], [-36.9, -604.2, .6, .7]].forEach(q => tuft(...q)); for (let i = 0; i < 9; i++) K.tussock(-29 - (i % 3) * .5 - (i > 5 ? .35 : 0), -593.5 - Math.floor(i / 3) * .52 + (i % 3) * .12, .42, .42 + (i % 2) * .08, [0x5c6d55, 0x6c7c62, 0x4f5f49, 0x9a9f8c], 34);
-  [[-2.1, -13.6, .75, .9], [-2.2, -11.9, .45, .55], [-2.1, -10.4, .8, .95], [-2, -9.3, .7, .85], [-2, -5.4, .5, .6], [-2.2, .6, .6, .7]].forEach(([u, v, r, h], i) => tuft(...at(u, v), r, h, i % 2)); K.bush(...at(-2.1, -15.6), .5, .55, 0x4a4334, 3); K.bush(...at(-2.2, -7.6), .55, 1.3, 0x7e8e4a, 3); K.bush(...at(-2.1, -1.4), .5, .6, 0x4c5a38, 3); K.bush(...at(-2.2, 1.9), .7, .8, 0x55663d, 3); K.bush(-28, -583.6, .5, .45, 0x5d6a42, 2);
+  [[-2.1, -13.6, .75, .9], [-2.2, -11.9, .45, .55], [-2.1, -10.4, .8, .95], [-2, -9.3, .7, .85], [-2, -5.4, .5, .6], [-2.2, .6, .6, .7]].forEach(([u, v, r, h], i) => tuft(...at(u, v), r, h, i % 2)); K.bush(...at(-2.1, -15.6), .5, .55, 0x4a4334, 3); K.bush(...at(-2.2, -7.6), .55, 1.3, 0x7e8e4a, 3); K.bush(...at(-2.1, -1.4), .5, .6, 0x4c5a38, 3); K.bush(...at(-2.2, 1.9), .7, .8, 0x55663d, 3); K.bush(-29.6, -582.75, .5, .45, 0x5d6a42, 2);
   const tree = (u, v, h, s, o) => K.tree(...at(u, v), h, s, o), GUM = [0x4c5a3a, 0x56663f, 0x435033]; tree(-6.6, 8.6, 7, 4.3, { bark: 0x57504a, leaf: GUM, trunks: 3, r: .2, from: .16, clumps: 20 }); tree(-6.8, 15.2, 7.5, 4.5, { bark: 0x57504a, leaf: [0x51603b, 0x5d6d43, 0x485636], trunks: 3, r: .2, from: .18, clumps: 20 }); tree(-5.2, 1.2, 4.6, 2.3, { bark: 0x6b6256, leaf: [0x71805a, 0x64734e], trunks: 2, r: .1, from: .22, clumps: 12 });
   tree(-5.6, -11.2, 4.8, 2.6, { bark: 0x6a6157, leaf: [0x6f63a0, 0x54633f, 0x7c70ab], trunks: 2, r: .11, from: .3, clumps: 13 }); tree(-5, -15.6, 4.5, 2.2, { leaf: [0x4d6138, 0x5a7041], trunks: 2, r: .1, from: .12, clumps: 12 }); tree(-5.2, -19.6, 3.9, 2, { leaf: [0x86903f, 0x6f7f3f, 0x55653a], trunks: 2, r: .09, from: .1, clumps: 11 });
 }

@@ -2,7 +2,7 @@
 
 The painted driveways were made up by rule (inv_ground.py, house_yards.py): one to each house, straight to its street by the shortest way. Where a shared drive or a path already goes
 past the house, that laid a second one beside it or across it. Each place in PLACES says which painted pieces go (a spot on each) and which are laid instead (a line down the middle,
-from the house's wall to what it joins, and how wide). What goes is lawn. Only the dots by those pieces are touched, and running it again changes nothing.
+from the house's wall to what it joins, and how wide). `turf`: rings where whatever's painted, asphalt too, is lawn now. What goes is lawn. Only the dots by those pieces are touched, and running it again changes nothing.
 
     python3 tools/ground/inverloch/hand_drives.py [--write]
 
@@ -30,6 +30,10 @@ PLACES = [
     # two front paths that came out to a long strip down the side of the block (corner-strips.json): on to the street, now that it's gone (30 December 2026)
     dict(block='-1_-5', out=[], lay=[([(-976.07, -169.46), (-977.45, -158.19)], 1.0)]),
     dict(block='-5_1', out=[], lay=[([(352.92, -823.19), (364.25, -821.6)], 1.1)]),
+    # by the BP on Williams Street, whose way in was 4 m too far north (30 December 2026): the grass there is now between it and the footpath, and where the street was too wide south of it
+    # (WIDER in town3d/inverloch-bp-corner.mjs)
+    dict(block='-3_-1', out=[], lay=[], turf=[[(-17.6, -587.1), (-17.6, -591.0), (-21.5, -591.5), (-26.5, -592.4), (-26.1, -589.8), (-24, -589.2), (-20.6, -588.1)],
+        [(-20.98, -566), (-20.45, -567.4), (-19.95, -569.6), (-19.58, -571.25), (-19.36, -572.6), (-19.135, -574), (-18.915, -575.4), (-18.61, -577.4), (-20.2, -577.4), (-22.2, -566.2)]]),
 ]
 
 
@@ -45,6 +49,10 @@ def redo(place):
         by = d > -1.7; f[..., 2][by] = np.maximum(f[..., 2], d)[by]
         for k in (0, 1): f[..., k][by] = np.minimum(f[..., k], -d)[by]
         K[d > 0] = sd.CONC; D = D | (d > .02)
+    for ring in place.get('turf', []):
+        a, b, c, e = shapely.Polygon(ring).bounds; j, i = np.nonzero((x > a) & (x < c))[0], np.nonzero((z > b) & (z < e))[0]; mine = np.zeros((N, N), bool); mine[np.ix_(i, j)] = shapely.contains(shapely.Polygon(ring), shapely.points(*np.meshgrid(x[j], z[i])))
+        for kind in (sd.CONC, sd.ASPH):
+            if (bit := mine & (K == kind)).any(): scraps.swap(f, K, bit, kind, sd.LAWN); K[bit] = sd.LAWN
     hit = K != was; me = slice(PAD, PAD + RES)
     if not hit.any(): return None
     assert not (hit & (np.pad(np.zeros((RES, RES), bool), PAD, constant_values=True))).any(), f"{place['block']}: it runs over the edge of the block"
