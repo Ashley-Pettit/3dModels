@@ -14668,7 +14668,7 @@ const handle = async (m, post) => {
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { sentAll, initialPreset, join, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
+    T.pair = { initialPreset, join, sentAll, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
