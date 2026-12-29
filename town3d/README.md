@@ -9998,3 +9998,12 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
+
+Ash, with a picture of what the middle sign opens: "Polish this". It was three white boxes the same size, each with two or three lines to read.
+
+- **The video's the big one.** Its first frame (`prime/inverloch-prime.webp`, 39 KB, fetched as the card opens) with a yellow play button and how long it is. Nothing of the video itself is fetched till it's pressed, as before.
+- **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
+- Moorooka has no video, so its card is just the two rows.
+- What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
