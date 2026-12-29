@@ -12536,12 +12536,12 @@ const handle = async (m, post) => {
     const OVER_PX = 18, OVER_MS = 200, over = new Map();
     F.onOver = {
       pointerdown: e => { if (e.pointerType === "mouse" || e.target === canvas) return; over.delete(e.pointerId); const at = e.target?.closest?.("#bsFly .bs-joy, #bsFly > button, #bsFly > .bs-ud button, #bsFly > .bs-tag > button"); if (!at) return;
-        const j = F.joys?.find(q => q.el === at), t = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now() };
+        const j = F.joys?.find(q => q.el === at), t = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: e.timeStamp };  // (when the finger moved, not when a slow page got round to it)
         if (!j) return void over.set(e.pointerId, t);
         if (!j.move || !j.held() || F.joys.some(q => q.waiting() || q.claims(e.clientX, e.clientY))) return;
         t.t0 = -1e9; over.set(e.pointerId, t); F.touches.set(e.pointerId, t); },
       pointermove: e => { const t = over.get(e.pointerId); if (!t) return;
-        if (!F.touches.has(e.pointerId)) { if (performance.now() - t.t0 > OVER_MS) over.delete(e.pointerId); else if (Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= OVER_PX) { t.t0 = -1e9; F.touches.set(e.pointerId, t); } }  // (t0: long ago, so neither's ever a tap)
+        if (!F.touches.has(e.pointerId)) { if (e.timeStamp - t.t0 > OVER_MS) over.delete(e.pointerId); else if (Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= OVER_PX) { t.t0 = -1e9; F.touches.set(e.pointerId, t); } }  // (t0: long ago, so neither's ever a tap)
         if (F.touches.has(e.pointerId)) F.on.pointermove(e); },
       pointerup: e => { if (over.delete(e.pointerId) && F.touches.has(e.pointerId)) F.on.pointerup(e); },
     };

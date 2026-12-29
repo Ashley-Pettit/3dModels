@@ -13,8 +13,8 @@ const game = ({ held = false, waiting = false } = {}) => { let now = 1000; const
   F.on.pointerup = e => { const t = F.touches.get(e.pointerId); if (now - t.t0 < 450) taps.push(e); F.touches.delete(e.pointerId); };
   const on = { canvas, stick: { closest: () => stick }, button: { closest: () => ({ button: 1 }) }, label: { closest: () => null } };
   // steps of 20 px, one every `every` ms, starting on `what`
-  const swipe = (what, x, y, dx, every = 16, first = 0) => { const e = (cx, target = on[what]) => ({ pointerId: 7, pointerType: "touch", clientX: cx, clientY: y, target, preventDefault() {} }); F.onOver.pointerdown(e(x)); now += first; for (let i = 1; i <= Math.abs(dx) / 20; i++) { now += every; F.onOver.pointermove(e(x + Math.sign(dx) * i * 20)); } const n = F.touches.size; F.onOver.pointerup(e(x + dx)); return { turned: -F.yaw / 0.006 || 0, down: n, left: F.touches.size, taps: taps.length }; };
-  return { F, swipe, on, pass: ms => { now += ms; } }; };
+  const swipe = (what, x, y, dx, every = 16, first = 0, slow = 0) => { let late = 0; const e = (cx, target = on[what]) => ({ pointerId: 7, pointerType: "touch", clientX: cx, clientY: y, target, timeStamp: now - late, preventDefault() {} }); F.onOver.pointerdown(e(x)); now += first + slow; late = slow; for (let i = 1; i <= Math.abs(dx) / 20; i++) { now += every; F.onOver.pointermove(e(x + Math.sign(dx) * i * 20)); } const n = F.touches.size; F.onOver.pointerup(e(x + dx)); return { turned: -F.yaw / 0.006 || 0, down: n, left: F.touches.size, taps: taps.length }; };
+  return { F, swipe, on }; };
 
 test("a second finger beside the Move stick looks round while a thumb's on it, all of the way, and is never a tap", () => {
   const r = game({ held: true }).swipe("stick", 180, 520, 100); assert.ok(Math.abs(r.turned - 100) < 1e-6, `${r.turned}`); assert.deepEqual([r.down, r.left, r.taps], [1, 0, 0]);
@@ -27,8 +27,9 @@ test("the stick's own thumb never looks round: put down on it, given back near w
 });
 test("a swipe that starts on a button looks round, all of the way. Holding it, or a stab that slips, doesn't", () => {
   assert.ok(Math.abs(game().swipe("button", 330, 500, -100).turned + 100) < 1e-6); assert.ok(Math.abs(game().swipe("button", 330, 500, -200, 50).turned + 200) < 1e-6, "a slow one");
+  assert.ok(Math.abs(game().swipe("button", 330, 500, -100, 16, 0, 400).turned + 100) < 1e-6, "the page stalls 0.4 s before it hears of it");
   assert.equal(game().swipe("button", 330, 500, -40, 16, 300).turned, 0, "held 0.3 s, then the thumb shifts"); assert.equal(game().swipe("button", 330, 500, -100).taps, 0);
-  const g = game(), e = x => ({ pointerId: 7, pointerType: "touch", clientX: x, clientY: 500, target: g.on.button, preventDefault() {} }); g.F.onOver.pointerdown(e(330)); g.pass(60); g.F.onOver.pointermove(e(314)); g.F.onOver.pointerup(e(314)); assert.equal(Math.abs(g.F.yaw), 0, "a stab that slips 16 px");
+  const g = game(), e = x => ({ pointerId: 7, pointerType: "touch", clientX: x, clientY: 500, target: g.on.button, timeStamp: x < 330 ? 1060 : 1000, preventDefault() {} }); g.F.onOver.pointerdown(e(330)); g.F.onOver.pointermove(e(314)); g.F.onOver.pointerup(e(314)); assert.equal(Math.abs(g.F.yaw), 0, "a stab that slips 16 px");
 });
 test("nothing else is touched: a card, a mouse, or the view itself, which has its own", () => {
   assert.equal(game().swipe("label", 200, 300, 100).turned, 0); assert.equal(game({ held: true }).swipe("canvas", 200, 300, 100).turned, 0);
