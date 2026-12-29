@@ -1,5 +1,5 @@
 // Escape Artist: a rear-view mirror, on a computer (Ash, 29 December 2026: "on escape artist, on desktop, render a rear view mirror view, Basically a circle that always shows whats happening behind me. Not too big", then "make sure the memory is
-// free'd and that it is only loaded if escape artist is started"). This file's fetched as a game starts and never otherwise, and dispose() lets go of everything it made: a picture 256 dots across, one small program, a ring on the page.
+// free'd and that it is only loaded if escape artist is started"). This file's fetched as you become the escape artist and never otherwise (the police don't have it: looksBack, in escape-artist.mjs), and dispose() lets go of everything it made: a picture 256 dots across, one small program, a ring on the page.
 //
 // It's the town drawn a second time, so it's kept light: 256 dots, 30 times a second at most (fewer if the game's slow), only as far as you could make anything out, and with the shadows the main view already has.
 //

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SIZE } from "../town3d/escape-artist.mjs";
+import { SIZE, looksBack, newGame } from "../town3d/escape-artist.mjs";
 import { MIRROR, behind, installMirror } from "../town3d/escape-mirror.mjs";
 
 const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) < by, `${a} isn't ${b}`), way = v => [-Math.sin(v[3]) * Math.cos(v[4]), Math.sin(v[4]), -Math.cos(v[3]) * Math.cos(v[4])];
@@ -50,5 +50,10 @@ test("F on a keyboard, held with Shift for Boost or not. It never gets to be Sky
 
 test("the window's left with it held: it's let go of. And it takes its listeners with it", () => { const P = page(); P.M.on(true); P.key("keydown"); P.finger("pointerdown"); P.keys.find(q => q[0] === "blur")[1](); assert.equal(P.frame(), false); assert.equal(P.M.held(), false); P.M.dispose(); assert.equal(P.keys.length, 0); });
 
+// (Ash, later that night: "police don't need look back, just the escape artist")
+test("only the escape artist can see behind them, from the countdown on: caught, it's whoever caught them, and nobody once it's over", () => { let t = -5000; const of = me => newGame({ id: "g", me, ids: ["a", "b"], first: "a", t0: 0, send() {}, now: () => t, here: () => true, body: () => null }), a = of("a"), b = of("b"), both = () => [looksBack(a, "a"), looksBack(b, "b")];
+  assert.equal(a.state, "wait"); assert.deepEqual(both(), [true, false]); t = 6000; a.step(); b.step(); assert.equal(a.state, "on"); assert.deepEqual(both(), [true, false]);
+  for (const g of [a, b]) g.got(["catch", "g", 1, "a", 6], "b"); assert.deepEqual([a.it(), b.it()], ["b", "b"]); assert.deepEqual(both(), [false, true]); for (const end of ["close", "done"]) { a.state = b.state = end; assert.deepEqual(both(), [false, false]); }; });
+
 test("in the town: after the view's been put where it goes and before the names are drawn over it, in a game only", () => { const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), tag = readFileSync(new URL("../town3d/escape-artist.mjs", import.meta.url), "utf8"); const f = app.slice(app.indexOf("function townModelFrame()")), i = ["m.setCamera(F.pos.x", "T.car?.frame()", "T.me?.frame()", "T.tag?.look?.()", "T.peers?.frame()", "T.tag?.frame()"].map(w => f.indexOf(w)); assert.ok(i.every((n, k) => n > 0 && (!k || n > i[k - 1])), String(i));
-  for (const want of ["G.look = mirror.frame", 'mirror.on(g.state === "on" || g.state === "wait")', "const tidyUp = () => { mirror.on(false);", "mirror.dispose();"]) assert.ok(tag.includes(want), want); });
+  for (const want of ["G.look = mirror.frame", "const it = looksBack(g, me()); mirror.on(it);", "const tidyUp = () => { mirror.on(false);", "mirror.dispose();"]) assert.ok(tag.includes(want), want); });
