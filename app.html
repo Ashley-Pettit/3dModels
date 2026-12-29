@@ -12870,7 +12870,7 @@ const handle = async (m, post) => {
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
           const needFs = fsOk && !fsEl();
-          const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" && townRole() !== "worker" ? v : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
+          const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : (v || (T.cfg?.place === "inv" ? "explore" : "")) === "explore" && townRole() !== "worker" ? "explore" : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")  // (but in Inverloch somebody new starts on foot, at the three signs: Ash, 30 December 2026, "Yes". What you picked last time still has the say)
            startIn = v => { if (T.race?.active?.() || T.tag?.active?.()) return; if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };  // (a race that began behind the card has you: you stay in it)
           // (once you've given a name and picked your controls, the card doesn't come up again, in any town: not for full screen (O, any time)
           // or the controls tutorial (Settings) either. Ash, 23 December 2026: "Can you remember the player name and key selection. If already
