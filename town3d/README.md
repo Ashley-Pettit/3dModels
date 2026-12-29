@@ -8517,6 +8517,8 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
+- **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
+  through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
