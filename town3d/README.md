@@ -10348,3 +10348,25 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 - **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
 - Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
 - `node --test tools/test-inverloch-full-screen.mjs`.
+
+### A'Beckett Street's homes (29 December 2026)
+
+Ash: "Update all low res buildings in ABeckett St ... Avoid touching already properly rendered things". The south side, from the corner of Alma Street up to Saltwater House, was six plain boxes in made-up colours. `inverloch-abeckett-homes.mjs` has
+the six real homes, the units up the drives behind them, and two homes round in Alma Street that one box stood in for. What was finished already (Saltwater House, the fire station, the motels, the Warrawee Club, the shops) isn't touched.
+
+- **Where they stand** is off the state's aerial photo. **What they look like** is off Google Street View of October 2025, measured from a spot across from each and drawn by hand: no picture is in the repo.
+- **Guesses, ours:** their backs, the sides nobody sees from the street, everything about the units but their roofs, and what the trees hide.
+- Each has a floor of its own, as the street climbs half as steep again here as it does really, and the walls run on down to the ground.
+- **Cost:** about 31,000 triangles on a computer and 20,000 on a phone, in the draws that were there already.
+- Press on one of the six to claim it, as any home. Its fences let you through, as they all do.
+- `node --test tools/test-inverloch-abeckett-homes.mjs`. **Not tried on an iPhone.**
+
+### Reilly Street's units, across from the scout hall (29 December 2026)
+
+Ash, in the same message: "Also Reilley St opposite scout hall". Between the townhouses and the brown-tiled units, both finished already and not touched, were five plain boxes. `inverloch-reilly-units.mjs` has the six real units: two at the front, and four
+up a shared drive, in pairs joined by double garages that open on to a court. Tan brick, pale iron roofs with a little gable in the top of each, solar panels on the two that have them, the letterbox walls either side of the way in, the flax hedge and the
+red cordyline.
+
+- **Where they stand, and their roofs:** the state's aerial photo. **The front two:** Google Street View of October 2025, measured and drawn by hand. **Guesses, ours:** the walls and windows of the four at the back, and the gardens behind.
+- **Cost:** about 13,600 triangles on a computer and 8,900 on a phone.
+- `node --test tools/test-inverloch-reilly-units.mjs`. **Not tried on an iPhone.**
