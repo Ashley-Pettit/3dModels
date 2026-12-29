@@ -3,9 +3,10 @@
 // Ash, 30 December 2026, with a picture of Alex Scott's windows in the arcade, "RENTALS" over a blank one: "Add some low res made up ones, add an information btn i can press. That btn should offer to
 // take me to their rental listings. Do similar for the other estate agents".
 //
-// - The homes are nobody's: eight little drawings that every agent shares, with grey lines where the words would be. No prices, addresses, photos or people, and nothing's taken from anyone's listings.
-// - The sign asks first. Nothing opens until you press the yellow link on its card, and that goes to the agent's own page, in a tab of its own. Each was opened on the day in CHECKED:
-//   what it showed is in town3d/README.md, "homes for rent in the agents' windows".
+// - The homes in the windows are nobody's: eight little drawings that every agent shares, with grey lines where the words would be. No prices, addresses, photos or people, and nothing's taken from anyone's listings.
+// - The sign's card has two choices (Ash, the same day: "On the tap for rentals I should have two options, go to website or see them here"; asked which homes "here" is, he chose "Real ones: address, rent, link").
+//   See them here lists that agent's real homes for rent in Inverloch, on the card (RENTALS). Go to their website opens the agent's own page, in a tab of its own. Nothing opens until you press one of those.
+//   Each page was opened on the day in CHECKED: what it showed is in town3d/README.md, "homes for rent in the agents' windows".
 // - Each building says where its window is as it's built, as only it knows how high its floor is (T.agentWindows: inverloch-scott-arcade.mjs, inverloch-bottle-shop.mjs, inverloch-arcade-front.mjs,
 //   inverloch-williams.mjs, and the shops on the corner in app.html). One with no window here just hasn't got the homes or the sign.
 //   hang: where along the window its sign hangs, if that's not the middle, or false for none of its own. inside: it's under a roof, so there's no sign in Sky view. hedge: from Sky view, how deep the hedge in
@@ -16,14 +17,24 @@
 //
 // Light: one picture (512 x 420) and two draws for all five, made and sent as the town opens. Nothing's fetched or listened for but the presses on its own card, and there's one timer: 0.4 s, as that opens.
 export const CHECKED = "29 December 2026", NEAR = 8, SKY = 20, REACH = 25, SETTLE = 400;   // (how near you have to be for its card, on foot and in Sky view, and how far off its sign's up and a tap on it walks you there, in metres; and how long the card can't be pressed once it's come up, in ms)
-// n: who; hex: the strip along the top of each card; head: the colours of its "FOR RENT" board, if it has one; go: its rentals; t: anything you should know about the page
+// n: who; hex: the strip along the top of each card; head: the colours of its "FOR RENT" board, if it has one; go: its rentals; t: anything you should know about the page, after its name
 export const AGENTS = {
-  scott: { n: "Alex Scott & Staff", hex: "#c3202f", go: "https://alexscott.com.au/rent-residential", t: "Their page covers all of their offices, so look for Inverloch." },   // (no board: its window has RENTALS over it)
+  scott: { n: "Alex Scott & Staff", hex: "#c3202f", go: "https://alexscott.com.au/rent-residential", t: ", all offices" },   // (no board: its window has RENTALS over it)
   barry: { n: "Barry Plant", hex: "#1f3f66", head: ["#1f3f66", "#ffffff"], go: "https://www.barryplant.com.au/offices/inverloch/our-properties-for-lease" },
   homes: { n: "Homes & Acreage", hex: "#2f2f2e", head: ["#2f2f2e", "#ecebe6"], go: "https://homesacreage.com.au/listings?type=Rent" },
   stock: { n: "Stockdale & Leggo", hex: "#d9252b", head: ["#d9252b", "#ffffff"], go: "https://www.stockdaleleggo.com.au/rent/?office_id=18" },
   ray: { n: "Ray White Inverloch", hex: "#f0d44a", head: ["#2e3236", "#f0d44a"], go: "https://raywhiteinverloch.com.au/properties/residential-for-rent" },
 };
+// The real homes for rent in Inverloch: address, dollars a week and the listing, read by hand off the agents' own pages on the day in READ. Only that: no photos, wording, phone numbers or names of people. Homes go
+// quickly, so the card gives the day, and says it's getting old after DAYS. To bring it up to date, read the pages again (Ray White's is raywhite.com/rent/vic/inverloch-3996), change these and READ. Homely had two
+// more that day, both left out: 5/28-30 Reilly Street isn't on Barry Plant's own page, and 3/2-4 Pymble Avenue is from years ago
+export const READ = "2026-12-30", DAYS = 21;
+export const RENTALS = {
+  barry: [["3 Beach Avenue", 520, "https://www.barryplant.com.au/rental-properties/3-beach-avenue-inverloch-vic-3996-214370"], ["20 Bayview Avenue", 580, "https://www.barryplant.com.au/rental-properties/20-bayview-avenue-inverloch-vic-3996-213552"], ["18 Lavender Place", 630, "https://www.barryplant.com.au/rental-properties/18-lavender-place-inverloch-vic-3996-207568"]],
+  ray: [["9 Darling Avenue", 610, "https://www.raywhite.com/vic/inverloch/3632761"], ["4/1-3 Veronica Street", 625, "https://www.raywhite.com/vic/inverloch/3631725"], ["29 Wirilda Crescent", 675, "https://www.raywhite.com/vic/inverloch/3635884"]],
+};
+const day = (iso, year) => { const [y, m, d] = iso.split("-"); return `${+d} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]}${year ? " " + y : ""}`; };
+export const old = (now = new Date()) => (now - new Date(READ + "T00:00:00+11:00")) / 864e5 > DAYS;
 export const siteOf = q => new URL(q.go).hostname.replace(/^www\./, "");
 
 // ---- the picture: eight homes, the boards, a dab of each colour and the sign along the bottom
@@ -65,7 +76,8 @@ export function lay(windows) { const P = [], N = [], U = [], panels = [], spots 
 export function sign() { const P = [], N = [], U = [], [w, h] = PILL, [sx, sy, sw, sh] = SIGN, r = h / 2, ring = []; for (const [c, t0] of [[w / 2 - r, -Math.PI / 2], [r - w / 2, Math.PI / 2]]) for (let i = 0; i <= 14; i++) { const t = t0 + Math.PI * i / 14; ring.push([c + Math.cos(t) * r, Math.sin(t) * r]); }
   ring.forEach((a, i) => { for (const p of [[0, 0], a, ring[(i + 1) % ring.length]]) { P.push(p[0], p[1], 0); N.push(0, 0, 1); U.push((sx + 2 + (p[0] / w + .5) * (sw - 4)) / W, 1 - (sy + 2 + (.5 - p[1] / h) * (sh - 4)) / H); } }); return { P, N, U }; }
 
-const CSS = `.bs-rent .no { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; background: none; color: #fff; font: 700 0.92rem/1.2 var(--ui, system-ui, sans-serif); cursor: pointer; }`;
+const CSS = `.bs-rent .see { display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%; min-height: 48px; box-sizing: border-box; margin: 12px 0 0; padding: 10px 14px; border: 0; border-radius: 14px; background: #fff; color: #101820; font: 500 1em/1.35 var(--ui, system-ui, sans-serif); text-align: left; cursor: pointer; } .bs-rent .see b { font-weight: 800; } .bs-rent .see + a.book { margin-top: 8px; }
+.bs-rent a.home { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 6px 0 0; padding: 7px 12px 8px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; text-decoration: none; } .bs-rent a.home b { font-weight: 800; } .bs-rent a.home span { color: #ffd257; font-weight: 700; } .bs-rent a.home small { flex-basis: 100%; font-size: 0.84rem; text-decoration: underline; text-underline-offset: 2px; }`;
 // root: Explore's layer; fly: gives the view (BS.fly); touch: a finger or a mouse; windows: what the buildings said
 export function installAgentWindows(T, m, { root, fly, touch = false, windows = T.agentWindows || [] }) {
   const P = { dead: false, at: null, sky: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, made = lay(windows), L = P.spots = made.spots; if (!L.length) return null;
@@ -75,10 +87,15 @@ export function installAgentWindows(T, m, { root, fly, touch = false, windows = 
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive, far = b => { const p = fly().pos; return Math.hypot(p.x - b.x, p.z - b.z); };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = P.sky = null; return true; };
   // (a tap comes again as a click just after, on whatever's under the finger by then: with a phone held upright that was Stay here, and it could have been the link. So, as a business's card does, this can't be pressed for its first 0.4 s)
-  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
-  P.open = b => { settle(); P.at = b; P.sky = null; const q = AGENTS[b.who], hd = el("div", "hd"), who = el("div"), shut = (cls, text) => { const e = el("button", cls, text); e.type = "button"; e.addEventListener("click", v => { v.stopPropagation(); P.close(); }); return e; }, x = shut("x", "\u00d7"), go = el("a", "book"); x.setAttribute("aria-label", "Close"); who.append(el("h2", "", q.n), el("p", "", "Homes for rent")); hd.append(who, x);
-    go.href = q.go; go.target = "_blank"; go.rel = "noopener"; go.append(el("b", "", "Take me to their rental listings"), el("span", "", `Opens ${siteOf(q)}`)); go.addEventListener("click", () => go.blur());
-    card.setAttribute("aria-label", `${q.n}: homes for rent`); card.replaceChildren(hd, el("p", "say", `The homes in this window are made up. Would you like to leave the model and see their real ones?${q.t ? " " + q.t : ""}`), go, shut("no", "Stay here")); card.scrollTop = 0; card.hidden = false; };
+  const settle = () => { clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
+  // what's on it: who, a line about them, whatever's next, and their website last of all. The first page has the two choices, and See them here turns to the second
+  const press = (cls, f) => { const e = el("button", cls); e.type = "button"; e.addEventListener("click", v => { v.stopPropagation(); f(); }); return e; }, link = (cls, href) => { const e = el("a", cls); e.href = href; e.target = "_blank"; e.rel = "noopener"; e.addEventListener("click", () => e.blur()); return e; };
+  const show = (b, under, say, ...more) => { settle(); const q = AGENTS[b.who], hd = el("div", "hd"), who = el("div"), x = press("x", () => P.close()), go = link("book", q.go); x.textContent = "\u00d7"; x.setAttribute("aria-label", "Close"); who.append(el("h2", "", q.n), el("p", "", under)); hd.append(who, x); go.append(el("b", "", "Go to their website"), el("span", "", `Opens ${siteOf(q)}${q.t || ""}`));
+    card.setAttribute("aria-label", `${q.n}: ${under.toLowerCase()}`); card.replaceChildren(hd, el("p", "say", say), ...more, go); card.scrollTop = 0; card.hidden = false; };
+  P.open = b => { P.sky = null; if (P.at === b && !card.hidden) return; P.at = b; const q = AGENTS[b.who], n = RENTALS[b.who]?.length, see = press("see", () => P.see(b)); see.append(el("b", "", "See them here"), el("span", "", n ? `${n} in Inverloch on ${day(READ)}` : `None in Inverloch on ${day(READ)}`));
+    show(b, "Homes for rent", "The homes in this window are made up. How would you like to see their real ones?", see); };
+  P.see = b => { const list = RENTALS[b.who] || [], gone = old(); show(b, `In Inverloch on ${day(READ, true)}`, !list.length ? "None for rent that day. Their website has what's for rent now." : gone ? "For rent that day, a while ago now, so some have probably gone." : "For rent that day. Some may have gone.",
+    ...list.map(([address, rent, href]) => { const e = link("home", href); e.append(el("b", "", address), el("span", "", `$${rent} a week`), el("small", "", "Open the listing")); return e; })); };
   // the sign, or the homes themselves, under a click or a tap: from in front, not through a wall (stop: how far off the first thing in the way is), or within a fingertip of the sign (pad: how wide that is, a metre off). Gives the spot it's for
   const here = { x: 0, y: 0, z: 0, k: 0 }, by = (who, x, z) => L.filter(b => b.who === who).reduce((a, b) => a && Math.hypot(a.x - x, a.z - z) <= Math.hypot(b.x - x, b.z - z) ? a : b, null);
   const under = (eye, [dx, dy, dz], stop, pad, reach) => {
