@@ -8169,7 +8169,7 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
   told, so you carry on the way you were going, and letting go puts it back in the one frame.
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
-- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
+- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Dodge (since 30 December; see "the buttons, laid out again", at the end). On a computer it's third in the bar along the bottom. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
 ### A rear-view mirror, on a computer (29 December 2026)
 
@@ -11446,3 +11446,15 @@ Ash: "The escape artist should always spawn near a car. Escape artist remove tow
 - **The zone's gone**: `escape-zone.mjs`, its wall, its fines, its arrow, the orange edge, the radio call and what the bots, boxes and landmarks did about it. `"out"` keeps its place in `PERKS`, as they go between phones by number.
 - A phone with an older copy ends at the time, as it always did, so for the first few minutes after this went live a game between the two could finish differently on each.
 - `node --test tools/test-inverloch-escape-ending.mjs`. Both endings were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
+
+## Escape Artist: the buttons, laid out again (30 December 2026)
+
+Ash: "Polish the layout for btns for the escape artist". No picture, so it's Claude's reading: where they are and how they look, on a phone and a computer. What they do, their keys, their colours and their listeners are as they were.
+
+- **What was wrong.** On a phone they were pills and circles of different sizes, in a column that got wider and narrower as they counted down. Driving, Unstick came up on top of Gloat. On foot they hung over an empty corner. With the phone on its side a plane's power bar ran over Dodge and Boost. On a computer with a window under 1260 px wide, driving, Dodge was on the Handbrake, Gloat on Turn left, and Unstick on the power-up and Look back.
+- **On a phone:** a block of four round ones. Dodge (76 px) and Look back beside it, and over them, a size down (64 px), Gloat and what's come out of a box. In the corner on foot, over Boost and the Handbrake driving, over Up and Down flying, and beside all of those with the phone on its side. Get out and Chat line up under Look back. Unstick's round too, and has a place of its own.
+- **On a computer:** the top row of the bar along the bottom (`.bs-ridebar`), and on foot a bar of their own in the same place. Each has its key at its corner, as the rest there do.
+- **Waiting:** dark, with its name and the seconds left. On a phone a ring round it fills in its colour, on a computer the button does. Each button has its name (`word`) and the number (`count`) in it, and `--p` is how much of the wait has gone.
+- **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
+- **Nothing moves at a catch.** Get in, Chat, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
+- **Checked** in Chrome with the page's frames stopped and each state set by hand: 16 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
