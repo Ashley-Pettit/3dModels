@@ -27,7 +27,7 @@ test("every place has a short address, its words, its picture and a spot inside 
   for (const p of places) { assert.match(p.slug, /^[a-z0-9-]{2,32}$/); assert.ok(p.name && p.what, p.slug); assert.ok(townAtLink("?at=" + p.at.join(",")), p.slug); assert.ok(p.at[0] > -6500 && p.at[0] < 3900 && p.at[1] > -3300 && p.at[1] < 4400 && (p.at[1] < 3300 || p.at[0] < -3900), p.slug);
     const jpg = new URL(`local/inv/places/${p.slug}.jpg`, root); assert.ok(existsSync(jpg), p.slug); assert.ok(readFileSync(jpg).length < 200000, p.slug + "'s picture is over 200 KB"); }
 });
-test("a place's page keeps its spot whatever a site adds to the link", () => { assert.match(build, /fixed=True\), encoding="utf-8"\)/); assert.match(build, /json\.dumps\(go \+ extra\) if fixed else/); });
+test("a place's page keeps its spot whatever a site adds to the link", () => { assert.match(build, /fixed=True, first=/); assert.match(build, /json\.dumps\(go \+ extra\) if fixed else/); });
 test("a link that says how you came (?via=poster) passes it on, and only a plain word gets through", () => {
   const line = build.split("\n").find(l => l.startsWith("var from = ")).replace(/\{\{/g, "{").replace(/\}\}/g, "}").replace(/\\\\/g, "\\"), from = (search, referrer = "") => new Function("location", "document", line + " return from;")({ search }, { referrer });
   assert.equal(from("?via=poster"), "poster"); assert.equal(from("?x=1&via=poster&y=2"), "poster"); assert.equal(from("?via=poster", "https://www.google.com/"), "poster"); assert.equal(from("?fbclid=1"), "facebook"); assert.equal(from("", "https://www.google.com/"), "google");

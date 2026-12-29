@@ -3514,7 +3514,7 @@ yellow path only show the path to the next checkpoint."
   - On a phone: a tap on the view walks you to the spot. The stick walks you, and a drag anywhere else looks round (there's no Look stick since 29 December 2026, but for Sky view's own).
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
     intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
-    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
+    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot, but for a finger's tap on a phone held upright: since that evening that's half as far again, 7 degrees at the edge of the screen and 9 at most (`GO_OVER`; Ash: "Add back a slight over pivot only to mobile on portrait mode"). Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
     past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
     11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
@@ -3875,15 +3875,14 @@ nothing listens for anything, so the sticks are untouched. There's no gas in Moo
 ## Settings: Usage, who visited and for how long (2 December 2026)
 
 Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each Explore visit (any town) posts a small note to a
-public ntfy.sh topic (`explore-3dmodels-usage-v6q3p`, no account): the player name (or none), town, phone or computer, whether
+topic of its own (`explore-3dmodels-usage-v6q3p`: ntfy.sh's at first, Ash's Worker since 21 December): the player name (or none), town, phone or computer, whether
 it's the installed app, the seconds the page was showing, a random id for the visit and one for the browser (`an-uid`), and the
 version. No address, no location; Settings, Privacy says so. A visit counts from 15 seconds showing; its note goes when the page
 is hidden or closed and every five minutes while it's open (`townUsage` in app.html, started in `townModelOn`, stopped in
-`townModelOff`). ntfy keeps notes 12 hours, so `.github/workflows/usage.yml` runs every hour (at 23 past) and
-`tools/usage/usage.py` files them in `usage/visits.json` on the `usage` branch (one commit, never main, so it never publishes),
-each visit once with its longest time, kept 400 days. Settings, Usage (Ash only) reads that file and the last 12 hours from ntfy:
+`townModelOff`). Ash's Worker (`tools/posts-worker`) files each one as it comes in, each visit once with its longest time, kept 400
+days (till 29 December 2026 an hourly job did, on the `usage` branch). Settings, Usage (Ash only) reads that, with the map edits password, as it has names in it:
 today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
-Anyone who knows the topic could read the notes, so nothing private goes in them.
+Until 29 December 2026 anyone who knew the topic, or the file, could read them. Still, nothing more private than a player name goes in them.
 
 ## Logan: buildings that look real from the air (2 December 2026)
 
@@ -4771,6 +4770,19 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch: the path off Mariner Place's bend (29 December 2026)
+
+Ash, with a picture from the bend, where the path to the playground starts: "fix pavement/path/driveway". Three things met there, and none of them joined.
+
+- **Two painted driveways** (`1_-11` in `inverloch-surface`), both made up by rule. One ran beside the path for 20 m and stopped on the lawn: gone. The white house's went straight to the street by the shortest way, so it crossed under the path
+  at a slant: it comes off the path's end now, square to the house. `tools/ground/inverloch/hand_drives.py` does it, and takes a list: a spot on each painted piece that goes, and the line of each that's laid instead. Then `kerbs.py`, and `under_streets.py --write`.
+- **The path** was a lane in `town.json`, so the kerb stopped dead each side of it. It's a footpath now (class 7, still 2.8 m wide), as the rest of it is, so the kerb carries on across, dropped flush, with a ramp. Its sharp corner is a curve. The first two
+  metres are straight: a ramp runs straight, and it stuck out where the path bent away from it.
+- **Every path's ramp in town** is as wide as its path now (`as_wide` in `kerbs.py`): the kerb is worked out every 25 cm, so they stuck out past it or stopped short, up to 18 cm. And each is a centimetre over the back of the kerb (`inverloch-kerbs.mjs`):
+  they were level, and where the street bent or dipped a sliver of the kerb showed through.
+
+**Guesses:** that the white house is reached by the path. Nothing here was checked against a photo.
+
 ## Inverloch's roads: how they join (23 December 2026)
 
 Ash: "Look for errors in roads. In particular line markings. Where the newly draw roundabouts meet the road. Like in this screenshot there is a dick like
@@ -4842,7 +4854,7 @@ shed that isn't there any more.
 
 - **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
   canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
-  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
+  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The black buggy, the two jet skis and the two boats on trolleys are to drive (the green buggy's down on the sand since 29 December 2026), and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
 - **Outside:** (the ute in its bay is one to drive: `service-vehicles.mjs`) the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
   school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
 - **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
@@ -4854,7 +4866,7 @@ shed that isn't there any more.
 - **Left out:** number plates, boat numbers, makers', sponsors' and the club's own badges, prices, phone numbers, cameras and people. The surf school's trailer has its name in plain letters.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
-  it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+  it again after a rebuild**). If the list doesn't load, the box stays. The flags, tent and boards on the beach are `inverloch-beach-day.mjs`'s since 29 December 2026.
 - **What it costs:** 23,500 triangles on a computer and 18,000 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
@@ -8824,6 +8836,23 @@ Beaudesert Road) and its 2026 aerial photograph.
 
 **Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
 
+## Inverloch: The Hub up close (29 December 2026)
+
+Ash: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if im close or inside".
+
+- **What it is:** a second layer over The Hub's rooms (`town3d/inverloch-hub-close.mjs`, its pictures in `inverloch-hub-close-art.mjs`). The rooms and the outside (`inverloch-hub-inside.mjs`, `inverloch-hub.mjs`) are what they were, and are what you see from further off.
+- **When it's drawn:** within 14 m of the building's walls (`NEAR`) or inside, and till you're 18 m off again, so it doesn't flick on and off at the edge. Not from a plane or Sky view.
+- **What's in it, from Rod's 102 photos of 26 December:** every sign and picture two and a half to three times as sharp, inside and out; polished concrete, carpet, jarrah boards and ribbed mats; posters, booklets in clear pockets and shirts on hangers; the jungle's cut-out
+  dinosaurs and ferns; soft toys, the glass case of fossils, the whale's cupboard; desks with screens and maps; frames that stand off the wall and hang on wires from a rail; the globe lamps, the big silver lamps, pipes and purlins in the dark roof; the wreck's timber, its shelves of finds; chairs really stacked,
+  round tables folded on their trolley; the lady in the purple skirt; the deck's rug and pots; door handles, power points, air conditioners. And shade under what stands about, and light in at the glass.
+- **How it keeps to the rooms:** it runs the rooms' own `build` again with `close` in the kit, which is told where each door, window, picture, lamp, bin and chair goes (`told`, in `tools`). Move a door in `inverloch-hub-inside.mjs` and its handle moves too. Everything lies at least 1 cm off what's under it.
+- **Swapped, not added:** the stacked chairs by the foyer's glass. From further off they're three flat pictures (`stacks`), as before; up close those go and real ones come.
+- **What stops you hasn't changed.** What's new stands where something stood, or by a wall. The two office chairs behind the counter you walk through.
+- **What it costs:** about 54,000 triangles on a computer and 34,000 on a phone, in 9 pieces, and two pictures (2048 x 2176 and 2048 x 896; 1228 x 845 and 1228 x 384 on a phone), with three small tiles for the floors. Nothing at all from further off. It's all made and sent to the graphics chip behind the loading screen: at
+  phone size, walking up and in sent no picture and no shape. The iPhones with the least memory (`anPhone.level` "low") don't load it.
+- **Not here,** as in the rooms: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
+- `node --test tools/test-inverloch-hub-close.mjs`.
+
 ## Moorooka: the three Moorooka Prime signs (27 December 2026)
 
 Inverloch has had three signs since 26 December: what fun things there are to do, learn about the place, and twenty places with a story. Moorooka has them now, on the grass beside the vet in Durack Street, a few steps from where you start.
@@ -9570,6 +9599,21 @@ About 5,400 triangles, 3,000 on a phone. The list's limit goes from 690,000 to 7
 
 **Guesses:** the bank past the first 30 m, and each stick, creeper and picket. **Left out:** the council's and the state's badges, the QR code and the small print on the signs.
 
+## Inverloch: a day at the surf beach (29 December 2026)
+
+Ash: "add a bit more detail to the inverloch surf beach, like realistic umbrellas, moving surf flag (if close), people lying in sand, people wearing beach gear, Move one of the life rescue vehicles out there from the shed, some towels in the sand". It's `inverloch-beach-day.mjs`, loaded and
+run by `inverloch-surf-beach.mjs` (`T.surfBeach`).
+
+- **Who's there:** 18 lots along 170 m of dry sand (`LOTS`), 32 people. Each lot is a middle, which way it faces, how far it reaches, and what's in it: `put(across, down, turn)` stands the next thing beside the middle (on the slope), `put.up` stands it straight up. `POSES` has the twelve ways of lying, sitting and standing. To add
+  a lot, add a line: the test says if it's too near another, in the way down to the water (`LANE`) or below the tide.
+- **What the model leaves out:** its two still flags, tent, red boat, boards and plain umbrellas on this beach, only when this has loaded (`globalThis.anOwnBeach`, `apply_own_beach` in `tools/lidar/model_lidar.py`). Its own people don't stand or walk in among the lots (`near`), and on this beach they have bare legs (`on`).
+- **The flags** ripple within 70 m of you (`FLUTTER`), 30 times a second at most. From further off the cloth keeps still. Whatever the computer asks for, as the town's other flags do.
+- **The green buggy** (`BUGGY`, `bigbuggy` in `TOWN_RIDES`) is parked by the patrol's tent, facing the sea, still to drive. The black one's in the shed.
+- **On Low** there are no shadows in town, so there's a patch of shade under each umbrella (`dim`). It goes when the town's own shadows are on.
+- **What it costs:** 45,000 triangles (27,000 on a phone) and up to four draws, within 170 m. Umbrellas and flags to 420 m. Nothing stops you walking through it.
+
+**Made up:** who's there, what they're wearing and what they've brought. No photos of a day there were sent. The flags' places are near where the model had them, 25 to 30 m nearer the water.
+
 ## Inverloch: the arcade at 7 A'Beckett Street, off Rod's photos (28 December 2026)
 
 The third lot of going back through Rod's photos. He took thirteen in the arcade between the pie shop and Alex Scott and Staff, on 18 December. The town's (19 December, worked out from Ash's own photos, in
@@ -9872,8 +9916,8 @@ can put in a request for them to update their house". Inverloch and Moorooka (`h
     of them a building next door to it. Moorooka: 862 of the 877 doors tried did (the rest are below the ground out the front, where it's steep), and 450 of 454 houses on stumps; no shops did. Not on an iPhone.
 - **It puts a first name on a real home, for anyone to see, and nobody checks.** So it's one word, letters only, and a claim that comes in with anything more is never shown (`firstName`, `settle`). The swear words are the noticeboard's. The card says everyone will see it and to
   ask a parent first. There's no street address with it. And anyone can take a name off, for everyone, with two taps on the sign: whoever lives there might not be who put it there.
-- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which didn't need changing: it holds them a day. Every hour `tools/board/homes.py` files them in `board/homes.json` on the `board` branch, by the same rules, and
-  drops the ones that have been taken off, name and all. To take one off by hand: the Noticeboard workflow, `house`, with its id.
+- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which keeps them till they're taken off, by the same rules, and then drops them there and then, name and all (`/kept/homes`; an hourly job did it till 29 December 2026). To take one
+  off by hand: delete its row in `kept` (`tools/posts-worker/README.md`, "What's kept").
 - **Nothing in the middle of a game.** What's claimed is asked for as the town loads, and again as Layers opens (once in 45 s at most). The signs are made again only if that changed, and never under a thumb. No touch or pointer listener. All the signs are one shape and one picture.
 - **Asking for an update** writes an email to Ash in your own email app, as a for sale sign's high res offer does: your first name, what it looks like now, a link that opens the town at the house, and that it's your home or you have its owner's OK. None of that's kept in the game.
 - A scripted browser's claims stay on its own screen (`dry`), so testers don't put signs in the real town. `node --test tools/test-inverloch-home-claims.mjs`.
@@ -9947,6 +9991,8 @@ Ash, with five pictures from his computer: "dude stuck in footpath here", "anoth
   T-rex shaking the view) still do as they're told.
 - **30% fewer in Inverloch** (`invFewer`): three in ten are left out by where they stand, the same ones for everybody, from the streets, the parks and the beach alike: 273 down to 187. Nobody's walked who isn't there. The ones who walk near you are 7 on a computer (10 before) and 4 on a phone (6). Moorooka and Logan are as they were.
 - **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
+- **The flags too (29 December 2026).** Ash, with a picture of the war memorial: "flags have stopped moving". What the town borrows from the old weather scene (`bsGuests` in `app.html`: The Hub's flags, and the wombats, the joey, the magpie and the couple on
+  Norman Road) still stood still for that setting, and in his picture The Hub's two are at the angle they only have then. Now it moves for everyone. The memorial's own two were part of its stonework and had never moved, so they're made with The Hub's now (`TOWN_MEMORIAL_POLES`, in `bsBuild`) and swing in the same wind.
 - `node --test tools/test-inverloch-town-moves.mjs`
 
 ## Escape Artist: restart, join late, who's been asked, and planes (28 December 2026, night)
@@ -10272,6 +10318,10 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
 - **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
 - **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **In Sky view too**, since later that day: the box by itself. Ash, up there, pressed Enter and it said "Chat opens when another player is here" beside the note saying "Rod is here, in Sky view": "bug, a player is
+  here". It opened on foot and in anything you drive, fly or ride, but never for whoever was in Sky view themselves. What's said was always sent to everyone and shown to everyone, whichever view they're in, and still is. How far off someone is, for reading it out, goes by where
+  each of you left your player, not by the camera.
+- **The note was wrong as well.** Invite had no yellow number in his picture, so Rod had gone: the frame stops short when nobody's here, and the note was looked at after that, so it stayed up once the last of them had left. Now it's looked at first.
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
@@ -10527,6 +10577,20 @@ In every town, in `app.html`.
   wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
 
+### Go to a player with what you're in (29 December 2026)
+
+Ash: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they are in a vehicle. if they are ride with them as the passenger". In every town, in `app.html`.
+
+- **One way of doing it** (`T.joinPlayer`): Players in town in Go to, Go to them and Join (the person button, or a tap on their name), saying yes to an invite, and an invite's link. Go to them and Join used to get you out of your car first, and Go to's list said you were with them and left the car where it was.
+- **They're on foot, or in something with no seat for you** (a motorbike, a jet ski, an animal, the drone, a spud car with its turret taken): what you're in comes too (`C.bringTo`, then `takeTo`, as a jump to a place does). A car's put 3.4 m to their side, facing the way they do, with no wall between you, not in a building you
+  can walk into and not on top of anybody else; further off if it has to be. No room, or they're indoors: the nearest road, and it says how far off they are. A plane or a helicopter's in the air, coming up to them. From Sky view, with your car parked under you, you're back in it first.
+- **They're driving or flying:** you ride with them, as before, and your car's left where it was. A plane you leave in the air goes back to where it lives.
+- **They're somebody's passenger:** you get in with whoever's driving. A passenger had nowhere of their own to be sent as, so they weren't in Go to's list and Go to them couldn't find them. Now their word of where they are says whose passenger they are (`a[9]`, where the drone's pilot has theirs; `P.driverOf`), and older copies
+  of the app take no notice of it. Somebody on the town's own bus still can't be found: each phone has a bus of its own.
+- **On foot in the end:** when what you're in can't come (the drone, the dolphin, somebody else's car). In a race or Escape Artist you're told to leave it first, from Go to's list as well now.
+- **On a phone:** no listener, timer, fetch or page change, and nothing until you press it. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-go-to-player.mjs tools/test-go-beside.mjs`.
+
 ### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
 
 Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
@@ -10580,11 +10644,17 @@ Ash: "the wood teepees on inverloch beach arent quite right, look up what they l
 
 - **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
   [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
-- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
-- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
-  limbs trailing off across the sand, and bits lying about.
-- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
-- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+
+Later that day, Ash: "the stick things on inverloch beach still aren't quite right. They should be taller (Higher) and able to be sort of walked inside. People use them to avoid the sun". Only the small cones had let you in, and most were about 2.5 m high.
+
+- **Every one's a hut now.** Limbs lean in all round and cross 4.3 to 4.9 m up (it was 2.2 to 3.4), with the tips up to 7 m. The way in is 1.9 m wide at your feet and closes over your head at 2.4 m, on the side facing the water, so the sun's behind it. Inside there's room to stand and walk about. Another photo looked at for the
+  shape: [Pexels 18572936](https://www.pexels.com/photo/stack-of-branches-on-sandy-beach-18572936/), one at Inverloch, about two thirds as high as it's wide. None shows the inside of one, so that's a guess.
+- **Three kinds** (`INV_TEEPEES`): a steep **cone**, a wider, more tangled **heap**, and a **ridge**, 9 to 10 m long with a limb along the top. All of crooked tea-tree limbs, silvery outside and dark inside (`dim`), with some laid round the sides, forked ones out of the top, and more trailing off across the sand.
+- **Nothing's ever in your way:** `clear` says where you'd walk and how high, and `limb` won't draw one that goes through it. It's tried again somewhere else.
+- **Its wall stops you**, as one shape with the way in open (`wall`). It was posts, and small posts haven't stopped anybody since 28 December, so you walked through the sticks. (`fence: false`, because the list of low things has the Angling Club's.)
+- **Shade:** they throw real shadows where there are any, and there's a dappled patch on the sand under each as well, for a phone on Low, which has none.
+- **Where they stand** hasn't changed, and is made up. The 16th is the one by the Angling Club, from Rod's photos: it's drawn with these now, taller than in his photo, so you can get into it too.
+- **What it costs:** about 100,000 triangles on a computer and 30,000 on a phone for all 16, where it was 58,000 and 16,000: about 1% more than a phone was drawing there. Two shapes and one small picture, all behind the loading screen: no listener, timer or fetch. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-teepees.mjs`.
 
 ## Private mode (29 December 2026)
@@ -10653,6 +10723,53 @@ click in Sky view got you into nothing (22 November 2026).
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
 **Guesses:** the 10 m, and counting from where you left yourself.
+
+## Inverloch: the stray strip on Venus Street (29 December 2026)
+
+Ash, with a picture of the footpath by the Abbott Street corner and a ring round a strip of concrete lying across it: "fix". It was 12.8 by 2.9 m in the ground pictures (`0_-5` in `inverloch-surface`), left from
+an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
+in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
+
+**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
+
+## Another player in Sky view isn't left standing (29 December 2026)
+
+Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a spot in the town: "If a player is in sky view, remove their player from that location". On 10 December he'd asked for the opposite ("Keep their character in the explore thing as their location"), and this is the newer word. In every town, in `townPeers`:
+
+- **`upTop`** says who's up there: whoever sends the Sky view mark with where they are. **`gone`** is those who went up on foot: they've no figure, no name, no arrow at the edge, no dog waiting beside where they were, and nobody bumps into them. The drone can't follow them, and the pigeon isn't sent after them. A ghost in the T-rex fight stays, or a
+  friend couldn't find it to bring them back.
+- **Up from something they were in:** it stays where it is, still theirs (nobody can drive off in it, and a passenger stays put), with no name over it. A motorbike's on its stand with nobody on it, and there's nobody at the drone's remote. The mark is sent for them too now: till then they'd no note, and the car sat there with their name over it.
+- **What stays:** the note under Settings, how many are here, chat (it comes up at the top of the screen, and is read out by the same rules) and invites: they go by the last word of where they are, not by what's drawn.
+- **Go to** still has them, marked "In Sky view", and takes you to where they went up from. It says so, as there's nobody there to see.
+- **Coming down,** they're put straight where they land. What's sent while your view's still on its way there is where it's going (`mine`): it was the spot under the view, so they slid across the ground to get there.
+- `node --test tools/test-inverloch-sky-view-players.mjs`, and two players in the built Inverloch through a stand-in for the message brokers: on foot, in a car and on a motorbike, up and down again, and one joining with the other already up. **Not tried on an iPhone.**
+
+## Go to finds what you mean (29 December 2026)
+
+Ash, with a picture of "pizza" finding Teepees and the fried chicken shop: "this search is a bit dumb", then "plane, helicopter if entered, the first result should be the vehicle itself". It looked for the very letters typed, in one order, and what
+came first was what came first in the list. The chicken shop still had "pizza" behind it from when it was Paradise Pizza. All three towns, in `townGps` in `app.html`: `exact` is the old search, `local` is what's shown.
+
+- **Something to get in or on comes first:** the nearest one (`RIDE`, `rideable`), by its kind from four letters in, or by its name ("police car").
+- **What a place is** counts for more than the words behind it, then the nearest. More than one word can be in any order, and can take in the address ("cafe williams street").
+- **The talk's left out** ("pizza near me": `TALK`), a slip's put right when nothing fits as typed (`mend`), and a few words that aren't on anyone's sign have others (`SAY`: loo, servo, atm). **Add to `SAY` when somebody types a word and gets nothing.**
+- **Food** (`EATS`) is everywhere that feeds you, nearest first; dinner's only the ones for that. A dish with little to show (`DISH`) has other places to eat under it, with a heading of its own.
+- Each result says how far it is. An address that starts with a number is looked up as typed.
+- `node --test tools/test-inverloch-search.mjs`. To see what a few words find: `SHOW="pizza,loo,plane" node --test tools/test-inverloch-search.mjs`.
+
+## The town's picture is the first thing you see (29 December 2026)
+
+Ash: "when i click the hyperlink, i get a quick flash of a messy screen. Fix that. The first thing I see should be the image." Then, with a picture of the old news page (Listen to the news, Search all news, Local news apps, the grey
+boxes and the menu along the bottom): "remove these things, just delete".
+
+- **What it was.** `/inverloch/explore/` has opened on the loading picture since 2 December. The address the towns are mostly linked by (`/inverloch/#explore`), the plain ones and the front page didn't: they drew the old news page
+  first, until the script put the loading screen over it. The short links (`/clock/`, `/inverloch/join/`) showed their white card on the way through.
+- **Now** `tools/pages/first_paint.py` has what every one of them starts with, in the page's own style, so it's there before any script: the picture, the name and the ring. A small soft copy of the picture (`town3d/loading/*-soft.webp`,
+  6 to 10 KB) is in the page itself, and the sharp one goes over it as it arrives. `.ex-load` has the soft one behind its own as well, so nothing goes blank as the script's loading screen takes over. Logan's is as plain as it was.
+  A new loading picture needs a new soft one: 560 x 350 and 320 x 569, WebP at 30.
+- **The old news page is deleted** from `app.html`: what it was made of, what drew it and the buttons' code. `render()` and `renderHeader()` are still there because a lot calls them, and all they do is show the version. Settings, Search and
+  the rest of the news app's code is still in the file.
+- **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
+- `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
 
 ## Inverloch: the Church of the Ascension, The Crescent (29 December 2026)
 

@@ -91,7 +91,7 @@ test("nobody's caught before the five seconds are up, bot or not", () => { for (
 test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=14"')); assert.ok(powers.includes('from "./escape-bot.mjs?v=14"'), "one copy of it, not two"); });
 
 test("in the town: nobody to chat to, so Chat doesn't come and go under your thumb as it runs about", () => {
-  for (const want of ["const nFolk = folk();", "talk.tick(!!T.walk && !T.car?.in, !!T.car?.in || document.body.classList.contains(\"bspossum\"), nFolk > 0 || isAsh(), !!F.joys?.some(j => j.held()));", "for (const q of peers.values()) if (q.bot) n--; return n; };"]) assert.ok(app.includes(want), want);
+  for (const want of ["const nFolk = folk();", "talk.tick(!!T.walk && !T.car?.in, nFolk > 0 || isAsh(), !!F.joys?.some(j => j.held()));", "for (const q of peers.values()) if (q.bot) n--; return n; };"]) assert.ok(app.includes(want), want);
   assert.ok(!/\(peers\.size > 0 \|\| isAsh\(\)\)/.test(app), "counting bots"); });
 
 test("in the town: no getting in with one, by the Drive button or by tapping its car, nor with anyone in a game", () => {
