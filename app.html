@@ -79763,7 +79763,8 @@ float anNoise(vec2 p) {
     const uncover = id => { if (isHid(id)) hideSet(T.hideCars.filter(q => !sameCar(q, id))); };
     const cover = id => { if (!sameCar(T.goldOver, id) || isHid(id)) return false; try { m.resetCar?.(...id); } catch {} const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); hideSet([...(T.hideCars || []), id]); return true; };
     C.carId = () => veh === "car" && car?.id && !car.bus ? car.id : null;  // (and which one you're in, for everyone else: they may have come into town with it far from its bay)
-    C.peerTook = (id, k, x, z, lc, first, cid) => { let obj = null; if (taken.has(id) || /g/.test(lc || "") || (k === "bus" && lc === "t")) return;  // (g: their own police car or plane, in Escape Artist. It isn't one of the town's. t: the town bus, with them on it)
+    C.peerTook = (id, k, x, z, lc, first, cid) => { let obj = null; if (taken.has(id) || /g/.test(lc || "")) return;  // (g: their own police car or plane, in Escape Artist. It isn't one of the town's)
+      if (k === "bus" && lc === "t") return;  // (the town bus that drives itself, with them on it)
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
