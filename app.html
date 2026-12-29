@@ -14178,7 +14178,7 @@ const handle = async (m, post) => {
     }
     const caps = {}, downs = {};
     const holdOff = q => { downs[q] = (downs[q] || 0) + 1; caps[q] = Date.now() + 2 * 60000 * 2 ** (downs[q] - 1); };
-    // the most Auto goes to on this device: High on a computer, Medium on a phone (Logan's too); Low with data saver on or under 4 GB. Below
+    // the most Auto goes to on this device: High on a computer, and in Inverloch on a phone that's up to it (quick, above); Medium on any other phone (Logan's too); Low with data saver on or under 4 GB. Below
     // any level that was too slow. (Logan on a phone went to High for its lighter phone High, tools/logan/phone_tune.py, #1172. That came
     // out on 14 December 2026 with the other memory updates, which left a phone on Logan's full computer High: Ash, 18 December 2026,
     // "Logan feels a bit laggy". Fixed High in Settings still works)
