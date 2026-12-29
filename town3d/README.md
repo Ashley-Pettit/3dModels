@@ -5833,6 +5833,9 @@ then go private"):
 - **The copy on GitHub Pages has its own workflow,** `pages.yml`. It runs while the repository is public and skips itself once it isn't.
 - **Every page's own address, and the picture its link shows, are on prime3d.au now** (`site_url` in `build.py`). Moorooka's and Logan's plain pages, their T-rex pages,
   AR, Hey Moorooka and the LiDAR viewer still said github.io. So did the iPhone app's Privacy and Help links, Mumma T-rex's victory picture and a few links in the game.
+- **Old links are sent on** by a small public repository, Ashley-Pettit/Ashley-Pettit.github.io, which GitHub gives every address here that has no pages of its own.
+  `tools/forward/make.py` writes it from a built site: a tiny page for each address people have been given, with its title and picture, and a `404.html` for the rest.
+  It only answers for `/3dModels/` once this repository's own pages are gone.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
