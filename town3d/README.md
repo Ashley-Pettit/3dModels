@@ -10665,3 +10665,15 @@ an old driveway: it met neither the house nor the street. `scraps.py` leaves a s
 in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
 
 **There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
+
+## Go to finds what you mean (29 December 2026)
+
+Ash, with a picture of "pizza" finding Teepees and the fried chicken shop: "this search is a bit dumb", then "plane, helicopter if entered, the first result should be the vehicle itself". It looked for the very letters typed, in one order, and what
+came first was what came first in the list. The chicken shop still had "pizza" behind it from when it was Paradise Pizza. All three towns, in `townGps` in `app.html`: `exact` is the old search, `local` is what's shown.
+
+- **Something to get in or on comes first:** the nearest one (`RIDE`, `rideable`), by its kind from four letters in, or by its name ("police car").
+- **What a place is** counts for more than the words behind it, then the nearest. More than one word can be in any order, and can take in the address ("cafe williams street").
+- **The talk's left out** ("pizza near me": `TALK`), a slip's put right when nothing fits as typed (`mend`), and a few words that aren't on anyone's sign have others (`SAY`: loo, servo, atm). **Add to `SAY` when somebody types a word and gets nothing.**
+- **Food** (`EATS`) is everywhere that feeds you, nearest first; dinner's only the ones for that. A dish with little to show (`DISH`) has other places to eat under it, with a heading of its own.
+- Each result says how far it is. An address that starts with a number is looked up as typed.
+- `node --test tools/test-inverloch-search.mjs`. To see what a few words find: `SHOW="pizza,loo,plane" node --test tools/test-inverloch-search.mjs`.

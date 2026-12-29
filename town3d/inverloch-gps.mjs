@@ -120,7 +120,7 @@ export const PLACES = [
 export const WORDS = {
   "The pier": "jetty fishing wharf", "The boat ramp": "slipway launch rescue 31 ses boat trailer", "The surf beach": "swim surfing sand", "Eagles Nest": "rock stack lookout coast bunurong", "The Caves": "cave beach fossils coast bunurong",
   "Shack Bay": "beach snorkelling coast bunurong", "RACV Inverloch Resort": "hotel caravan park tennis", "The Glade": "soundshell market stage concert", "Bunurong Environment Centre": "museum shells dinosaur qantassaurus", "The Hub": "library visitor information centre council toilets",
-  "The Esplanade Hotel": "pub espy beer", "FoodWorks": "supermarket groceries food", "The post office": "mail australia post", "The skate park": "skateboard scooter bmx ramps", "Inverloch RSL": "war anzac club dinner", "Inverloch Bowls Club": "lawn bowls bowling",
+  "The Esplanade Hotel": "pub espy invy beer bistro dinner", "FoodWorks": "supermarket groceries food", "The post office": "mail australia post", "The skate park": "skateboard scooter bmx ramps", "Inverloch RSL": "war anzac club dinner", "Inverloch Bowls Club": "lawn bowls bowling",
   "Anderson Inlet Angling Club": "fishing club", "Mitre 10": "hardware", "The SES shed": "emergency rescue 31 truck",
 };
 // the popular places' other names in the GPS's other lists
