@@ -2314,7 +2314,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
   .bs-gps > div { flex: 1 1 auto; }
 }
 .bs-me { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(108px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 128px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
-  padding: 14px; border-radius: 18px; background: rgba(22, 24, 34, 0.86); color: #fff; font: 500 0.8rem/1.4 var(--ui); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  padding: 14px; border-radius: 18px; background: rgba(22, 24, 34, 0.94); color: #fff; font: 500 0.8rem/1.4 var(--ui); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 14px; }
 @media (min-width: 1000px) { .bs-me { top: calc(62px + env(safe-area-inset-top)); } }
 .bs-me[hidden] { display: none; }
@@ -2328,14 +2328,22 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-grp > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: 0.8; }
 .bs-me-grp[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .bs-me-grp > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.bs-me-grpin { display: grid; gap: 14px; padding: 12px 2px 4px; }
+.bs-me-grpin { display: grid; gap: 18px; padding: 12px 2px 4px; }
 .bs-me-flat { padding: 10px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
 .bs-me-flath { display: flex; align-items: center; gap: 10px; margin: 0; font: 750 0.88rem/1.2 var(--ui); }
 .bs-me-flat > .bs-me-grpin { padding: 10px 0 2px; }
 .bs-me-grp > summary { gap: 10px; } .bs-me-gi { display: grid; place-items: center; width: 22px; height: 22px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
-.bs-me-graphics label { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
-.bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
-.bs-me-graphics .bs-me-now { font-weight: 600; }
+/* (Ash, 29 December 2026, with a picture of these: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it: as wide as its longest choice, the first ran under the scrollbar, and pushed everything below it
+   out to the right of the headings) */
+.bs-me, .bs-me-grpin, .bs-me-sec { grid-template-columns: minmax(0, 1fr); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
+.bs-me-graphics { gap: 12px; }
+.bs-me-graphics label { display: grid; gap: 6px; font: 650 0.8rem/1.2 var(--ui); }
+.bs-me-graphics select { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 0 36px 0 12px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; color: #fff; font: 600 0.84rem/1.2 var(--ui); text-overflow: ellipsis; cursor: pointer;
+  background: rgba(255, 255, 255, 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px; }
+.bs-me-graphics select:hover { background-color: rgba(255, 255, 255, 0.16); }
+.bs-me-graphics select:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; border-radius: 12px; }
+.bs-me-graphics option { color: #fff; background: #1d2030; }
+.bs-me-graphics .bs-me-now { margin-top: -4px; font-weight: 600; }
 .bs-me .bs-me-go[hidden] { display: none; }
 .bs-me-mem { margin: 0; font: 600 0.78rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.8); }
 /* Settings, Usage (Ash only): who visited and for how long */
@@ -21180,7 +21188,7 @@ const handle = async (m, post) => {
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
     const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=5", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -27422,6 +27430,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
+    ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
     ["Fewer people, fewer parked cars", "Three in ten of the people about town are gone, and a quarter of the parked cars. This is the FoodWorks car park: there are spare bays now", -105, -405, 0.0, -0.05],
     ["Nothing small stops you now", "Walk or drive straight through the garden bed and flagpoles here, and through logs, low walls, garden beds, hedges, bushes and small trees all over town. Buildings, parked cars, big trees and rails at a drop still stop you", -178.5, -350.5, -2.42, -0.05],
     ["The middle of the BP's roundabout", "Where Williams Street meets Bayview Avenue. As it is in the aerial photo now: gold gravel, a cross of bluestone with white-capped timber posts down it, and low shrubs, some of them silver. The tree and the made-up garden are gone.", -17.4, -600.6, -0.9159, -0.16],
