@@ -10674,6 +10674,18 @@ in its place, and nothing else changed: the house's real driveway, the footpath 
 
 **There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
 
+## Another player in Sky view isn't left standing (29 December 2026)
+
+Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a spot in the town: "If a player is in sky view, remove their player from that location". On 10 December he'd asked for the opposite ("Keep their character in the explore thing as their location"), and this is the newer word. In every town, in `townPeers`:
+
+- **`upTop`** says who's up there: whoever sends the Sky view mark with where they are. **`gone`** is those who went up on foot: they've no figure, no name, no arrow at the edge, no dog waiting beside where they were, and nobody bumps into them. The drone can't follow them, and the pigeon isn't sent after them. A ghost in the T-rex fight stays, or a
+  friend couldn't find it to bring them back.
+- **Up from something they were in:** it stays where it is, still theirs (nobody can drive off in it, and a passenger stays put), with no name over it. A motorbike's on its stand with nobody on it, and there's nobody at the drone's remote. The mark is sent for them too now: till then they'd no note, and the car sat there with their name over it.
+- **What stays:** the note under Settings, how many are here, chat (it comes up at the top of the screen, and is read out by the same rules) and invites: they go by the last word of where they are, not by what's drawn.
+- **Go to** still has them, marked "In Sky view", and takes you to where they went up from. It says so, as there's nobody there to see.
+- **Coming down,** they're put straight where they land. What's sent while your view's still on its way there is where it's going (`mine`): it was the spot under the view, so they slid across the ground to get there.
+- `node --test tools/test-inverloch-sky-view-players.mjs`, and two players in the built Inverloch through a stand-in for the message brokers: on foot, in a car and on a motorbike, up and down again, and one joining with the other already up. **Not tried on an iPhone.**
+
 ## Inverloch: a day at the surf beach (29 December 2026)
 
 Ash: "add a bit more detail to the inverloch surf beach, like realistic umbrellas, moving surf flag (if close), people lying in sand, people wearing beach gear, Move one of the life rescue vehicles out there from the shed, some towels in the sand". It's `inverloch-beach-day.mjs`, loaded and
