@@ -21105,7 +21105,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -27393,6 +27393,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The helicopter's a surf rescue one", "On the grass behind The Hub, by the footy oval. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -253, -480.6, 2.138, -0.03],
+    ["Footy and netball, less far on foot", "On foot, the players are drawn and play within 135 m of the reserve now, not 180, so there's less to do away from it. From here they're on: walk back towards the shops and they stop after about 35 m. In a car or from the air it's 180 m, as it was", -188.5, -442.6, 0.929, -0.05],
     ["A note about charging", "If your phone takes your thumb off a stick twice in 30 seconds, a note says: Charging your phone while playing may cause joystick issues. It goes by itself after 9 seconds and stays away for 2 minutes, or 10 if you press its cross. To see it, play on the charger that does it", -35.2, -499.2, 1.25, -0.05],
     ["Patch notes go back further", "Settings, About, Patch notes: the last 100 changes, by day. It was only ever the last 6, which could be gone in an hour", -35.2, -499.2, 1.25, -0.05],
     ["Learn about Inverloch Prime: a tidier card", "Tap the middle sign. The video's up top now, with its picture and a play button, and Show me the buttons and Tell the team are short rows under it. On a computer they sit side by side", -97.6, -353.2, -0.074, 0.02],

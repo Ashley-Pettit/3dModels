@@ -5513,6 +5513,11 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
 
+## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
+
+- Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
+  That's still all of them from anywhere round the oval's fence or the court. Whoever's watching from the boundary stays, as past 180 m before.
+
 ## Inverloch: trees drawn a bit less far on foot (29 December 2026)
 
 - Ash: "If on foot, decrease the render trees distance a bit". On foot every tree distance is four fifths of what it was: 188, 568 and 3,040 m at High (full, plainer, last drawn), and 80, 304 and 1,760 at Low.
