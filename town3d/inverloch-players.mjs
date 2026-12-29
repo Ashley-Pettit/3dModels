@@ -9,7 +9,7 @@
 import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, at as kidSpot, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=2";
 import { FIRE, at as campSpot, camp, campShapes } from "./inverloch-campfire.mjs?v=1";
 import * as bowls from "./inverloch-bowlers.mjs?v=1";
-import * as land from "./inverloch-landing.mjs?v=7";
+import * as land from "./inverloch-landing.mjs?v=8";
 import * as ref from "./inverloch-umpire.mjs?v=1";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
@@ -130,8 +130,8 @@ const HAIR = [0x2b1d14, 0x5a3a22, 0xc79a55, 0x171313, 0x8a5a30, 0xe0bf80, 0x3d27
 
 export function installPlayers(T, m) {
   const F = footy(), N = netball(), all = [...F.P, ...N.P], games = [[F, oval, 0], [N, court, 36]]; for (let i = 0; i < 600; i++) { F.step(1 / 30); N.step(1 / 30); }  // (twenty seconds in when you get there)
-  const L = land.crew(OVAL), show = land.together(L); let post = null, van = null, mineWas = false, told = -1e9, laid = false, box = null; let room = null, group = null, K = null, meshes = [], last = 0, model = null, letters = [], on = false, riders = null, scouts = null, rinks = null, green = null;
-  const U = ref.umpire(OVAL, { EDGE, GATE, heads: F.P.length }); let asked = false; for (let i = 0; i < 90; i++) U.step(1 / 30, { ball: F.ball, P: F.P });
+  const L = land.crew(OVAL), show = land.together(L); let post = null, van = null, mineWas = false, asked = false, told = -1e9, laid = false, box = null; let room = null, group = null, K = null, meshes = [], last = 0, model = null, letters = [], on = false, riders = null, scouts = null, rinks = null, green = null;
+  const U = ref.umpire(OVAL, { EDGE, GATE, heads: F.P.length }); let voiced = false; for (let i = 0; i < 90; i++) U.step(1 / 30, { ball: F.ball, P: F.P });
   N.P.forEach((p, i) => { for (const s of strokes(p.job)) letters.push([36 + i, ...s]); });
   const lifeOf = scene => scene.children.find(g => g.name === "life")?.userData.life;
   // whoever the town stood on the oval goes out to the boundary to watch, and a few to the side of the court
@@ -179,11 +179,11 @@ export function installPlayers(T, m) {
   const umpire = (step, c) => { const v = P.fly?.(), foot = globalThis.anOnFoot?.() && !P.game?.() ? v?.pos || c : null, said = U.yells; let you = null; if (foot) { const [a, b] = oval.in(foot.x, foot.z), yaw = v?.yaw ?? c.yaw ?? 0, [p, q] = oval.in(foot.x - Math.sin(yaw), foot.z - Math.cos(yaw)); you = { a, b, look: Math.atan2(p - a, q - b), half: Math.atan(Math.tan((m.fov?.() || 60) * Math.PI / 360) * (globalThis.innerWidth || 1) / (globalThis.innerHeight || 1)) }; }
     U.step(step, { ball: F.ball, P: F.P, you, busy: !!L.busy, look: L.heli }); if (U.yells !== said && T.heard?.on !== false) T.snd?.line?.("umpire", U.say); };
   // (their bubble goes with the view, so it's moved every frame, not 30 times a second. And the yells are asked for in the first frame there's a sound to play them, which is behind the loading screen, so there's nothing to fetch once you're playing)
-  const talk = () => { if (!asked && T.snd?.voiceLoad) { asked = true; T.snd.voiceLoad("umpire", Object.keys(ref.LINES)); } if (!on && U.mode !== "game") U.rest(); if (!on || !U.say) return P.bubble?.hide(); const c = m.getCamera?.(); if (c?.yaw == null) return; const [x, z] = oval.out(U.a, U.b); P.bubble?.show(ref.LINES[U.say][0], c, m.fov?.() || 60, x, (U.y || 0) + 2.02, z); };
+  const talk = () => { if (!voiced && T.snd?.voiceLoad) { voiced = true; T.snd.voiceLoad("umpire", Object.keys(ref.LINES)); } if (!on && U.mode !== "game") U.rest(); if (!on || !U.say) return P.bubble?.hide(); const c = m.getCamera?.(); if (c?.yaw == null) return; const [x, z] = oval.out(U.a, U.b); P.bubble?.show(ref.LINES[U.say][0], c, m.fov?.() || 60, x, (U.y || 0) + 2.02, z); };
   // every helicopter there is, in the oval's own metres: yours, anybody else's, and any that's been left standing on it. Each says whose it is, the same on everybody's phone. (Not your own copy of one somebody else is in, which stays, out of sight, where they took it from: it was
   // taken for one standing there, so when another player landed, got back in and flew off, the oval was never given back. Nor one that's still hidden)
-  const choppers = (now, mine) => { const out = [], one = (id, x, y, z, h, own) => { if (Math.abs(x - OVAL.x) > 130 || Math.abs(z - OVAL.z) > 130) return; const [a, b] = oval.in(x, z), up = y - ground(x, z); out.push({ id, a, b, up, down: up < .9, h: (h || 0) + OVAL.turn, own }); };
-    const at = mine?.heli ? mine : null; if (at) one(T.peers?.myId?.() || "me", at.x, at.y, at.z, at.heading, true); for (const q of T.peers?.list?.() || []) if (/heli$/.test(q.k || "") && Number.isFinite(q.x)) one(q.id, q.x, q.y, q.z, q.h);
+  const choppers = (now, mine) => { const out = [], one = (id, x, y, z, h, own, turning) => { if (Math.abs(x - OVAL.x) > 130 || Math.abs(z - OVAL.z) > 130) return; const [a, b] = oval.in(x, z), up = y - ground(x, z); out.push({ id, a, b, up, down: up < .9, h: (h || 0) + OVAL.turn, own, turning: !!turning }); };
+    const at = mine?.heli ? mine : null; if (at) one(T.peers?.myId?.() || "me", at.x, at.y, at.z, at.heading, true, at.turning); for (const q of T.peers?.list?.() || []) if (/heli$/.test(q.k || "") && Number.isFinite(q.x)) one(q.id, q.x, q.y, q.z, q.h, false, q.turning);
     (T.car?.planes || []).forEach((P, i) => { if (P.heli && !P.takenBy && !P.locked && !P.shut && !(at && P.x === at.x && P.z === at.z)) one(`@${i}`, P.x, Number.isFinite(P.y) ? P.y : ground(P.x, P.z), P.z, P.h); }); return out; };
   // (is there anybody to tell? Whoever's about, but not a bot)
   const others = () => (T.peers?.list?.() || []).some(q => !q.bot && Math.hypot(q.x - OVAL.x, q.z - OVAL.z) < 350);
@@ -192,12 +192,14 @@ export function installPlayers(T, m) {
   const unseen = c => (a, b) => { const [x, z] = oval.out(a, b), dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); return d > 140 || Number.isFinite(c.yaw) && d > 12 && dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw) > .1 * d; };
   const landing = (now, step, c) => { let mine = null; try { mine = T.car?.where?.() || null; } catch {} show.tick(now / 1000, T.peers?.myId?.() || "me", P.tell && others() ? P.tell : null); const busy = L.see(choppers(now, mine), step, free, unseen(c)), V = L.van; F.clear(L.on); F.look = L.heli; F.about = L.about; F.hold = L.hold; if (post.visible !== busy) post.visible = busy;
     const own = L.all.find(h => h.own && !h.left); if (own && !mineWas && !own.down && now - told > 60000) { told = now; P.say?.(L.all.some(h => h !== own && !h.left) ? "There's another helicopter here. Follow the signals to a spot of your own. The ambulance has a patient for you too." : "They're clearing the oval for you. Follow the signals in. The ambulance is bringing your patient.", 5200); } mineWas = !!own;
+    // (down, with its blades still going: once they're out and waiting it says why, once for each time you land. Not if you've your patient, you're outside the line, or the ambulance has gone)
+    const waits = !!own && own.down && own.turning && !own.fed && Math.hypot(own.a / OVAL.a, own.b / OVAL.b) < 1; if (!own || own.up > 3) asked = false; else if (waits && !asked && L.on && V.stood) { asked = true; P.ask?.("The paramedics won't come near while the blades are turning. Press Blades off.", 5200); }
     if (busy) { land.draw(L, K.landTo, oval.out, oval.turn, foot); for (const n in land.COUNT) K.land[n].instanceMatrix.needsUpdate = true; } if (busy || laid !== V.phase) { laid = V.phase; land.park(V, K.landTo, oval.out, oval.turn, foot); for (const n in land.VAN) K.land[n].instanceMatrix.needsUpdate = true; }
     // (you can't walk or drive through it once it's stopped, if there's nobody where it stopped)
     const W = T.invStatic; if (!W?.worldBox || !W.remove) return; const still = V.phase === "away" || V.phase === "there"; if (box && !still) { W.remove(box); box = null; } else if (!box && still) { const [x, z] = oval.out(V.a, V.b); if (Math.hypot(c.x - x, c.z - z) > 4.5 && (mine?.x == null || Math.hypot(mine.x - x, mine.z - z) > 7)) box = W.worldBox(x, z, oval.turn(Math.sin(V.h), Math.cos(V.h)), land.SIZE[0], land.SIZE[1]); } };
   // (what inverloch-town-sound.mjs listens to: the games, the kids and where each is, and the fire)
   const P = { oval, court, kidAt: r => kidSpot(r.u, r.k.v), fire: campSpot(...FIRE), get riders() { return riders; }, get rinks() { return rinks; }, get green() { return green; },
-    watching: 0, say: null, landing: L, show, tell: null, heard: (word, id) => show.got(word, id, performance.now() / 1000),   // (tell: everybody else in town, in app.html. heard: their word of it)
+    watching: 0, say: null, ask: null, near: (x, z) => L.near(...oval.in(x, z)), landing: L, show, tell: null, heard: (word, id) => show.got(word, id, performance.now() / 1000),   // (tell: everybody else in town, in app.html. heard: their word of it. near: a paramedic's too near a helicopter there for its blades to start. ask: say, but for something you have to do)
     get post() { return post; }, get van() { return van; }, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
     frame() { const scene = m.insides?.()?.scene; if (!scene) return; if (scene !== room || !group?.parent) { if (!build(scene)) return; room = scene; }
       talk(); const now = performance.now(), dt = (now - last) / 1000; if (dt < 1 / 31) return; last = now; const c = m.getCamera?.(); if (!c) return; const step = Math.min(dt, .1); if (green) { const d = Math.hypot(c.x - bowls.MIDDLE[0], c.z - bowls.MIDDLE[1]); green.visible = d < bowls.NEAR; if (green.visible) bowl(step, d < bowls.CLOSE); }
