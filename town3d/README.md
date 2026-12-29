@@ -5489,6 +5489,20 @@ the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was ther
   shadow up. No listeners, and nothing happens mid-game.
 - **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
 
+## Inverloch: the ground far off is lighter at High (29 December 2026)
+
+Ash: "Try 3 and 7", 7 being "Simplify the ground on PC at High", the last of the lag check from 24 December.
+
+- **At High and Ultra** the ground is a point every 10 m over the whole 10 km by 6. Now each of its 32 whole squares (1,280 m across) has a lighter copy, drawn from 620 m off (back to the full one at 550): 1.05 million triangles down to 324,000 between them
+  (`apply_far_ground` in `tools/lidar/model_lidar.py`, model `?v=66`). A point is left out where the ground's within 15 cm of straight without it, and lit nearly the same. The edges keep every point, so there are no gaps, and the inside
+  sits 25 cm lower so it doesn't come up through a road.
+- **Eight views, both ways on one page:** 190,000 to 480,000 fewer triangles a frame, 6 to 13% of all that's drawn, and at most 0.13% of the dots any different. The walks, landings and `groundAt` don't use it.
+- **Medium and Low aren't touched:** they have a point every 20 m, and it's what Auto gives a phone. The town's own squares, with finer ground let into them, aren't either.
+- It takes about 0.07 s, once, as the town's built. Nothing's made in the middle of a game.
+- **The ground's picture (73 MB at High) stays:** the only way to make it lighter there is to make it blurrier.
+
+Test: `tools/test-inverloch-far-ground.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).

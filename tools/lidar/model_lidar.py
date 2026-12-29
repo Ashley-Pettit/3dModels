@@ -1388,6 +1388,43 @@ def apply_seams(b):
     return b.replace("function %s(" % k[1], SEAM_MARK + "".join(line.strip() for line in SEAM_JS.strip().split("\n")) + "function %s(" % k[1], 1)
 
 
+FAR_MARK = "/*anFarGround1*/"
+# (as the bundle's own code: @M is three.js's Mesh)
+FAR_GROUND = FAR_MARK + r"""let anHalves=null;function anThin(t){const S=128,N=129,{pos:P,nor:Q,uv:U}=t,count=S*S*2-2,parents=count-S*S;if(!anHalves){anHalves=new Uint8Array(count*4);for(let i=0;i<count;i++){let id=i+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;id&1?bx=by=cx=S:ax=ay=cy=S;while((id>>=1)>1){const mx=ax+bx>>1,my=ay+by>>1;id&1?(bx=ax,by=ay,ax=cx,ay=cy):(ax=bx,ay=by,bx=cx,by=cy);cx=mx;cy=my}anHalves.set([ax,ay,bx,by],i*4)}}
+const E=new Float32Array(N*N);for(let i=0;i<N;i++)E[i]=E[i*N]=E[i*N+S]=E[S*N+i]=1/0;
+for(let i=count-1;i>=0;i--){const ax=anHalves[i*4],ay=anHalves[i*4+1],bx=anHalves[i*4+2],by=anHalves[i*4+3],mx=ax+bx>>1,my=ay+by>>1,cx=mx+my-ay,cy=my+ax-mx,a=(ay*N+ax)*3,b=(by*N+bx)*3,m=my*N+mx,q=m*3;let e=Math.max(E[m],Math.abs((P[a+1]+P[b+1])/2-P[q+1]),Math.hypot((Q[a]+Q[b])/2-Q[q],(Q[a+2]+Q[b+2])/2-Q[q+2])*5);if(i<parents)e=Math.max(e,E[(ay+cy>>1)*N+(ax+cx>>1)],E[(by+cy>>1)*N+(bx+cx>>1)]);E[m]=e}
+const at=new Int32Array(N*N).fill(-1),from=[],idx=[],put=(x,y)=>{const k=y*N+x;at[k]<0&&(at[k]=from.length,from.push(k));return at[k]},go=(ax,ay,bx,by,cx,cy)=>{const mx=ax+bx>>1,my=ay+by>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*N+mx]>.15){go(cx,cy,ax,ay,mx,my);go(bx,by,cx,cy,mx,my);return}const a=put(ax,ay),b=put(bx,by),c=put(cx,cy);(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0?idx.push(a,b,c):idx.push(a,c,b)};go(0,0,S,S,S,0);go(S,S,0,0,0,S);
+const n=from.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);for(let i=0;i<n;i++){const k=from[i],x=k%N,y=(k-x)/N;for(let c=0;c<3;c++)pos[i*3+c]=P[k*3+c],nor[i*3+c]=Q[k*3+c];uv[i*2]=U[k*2];uv[i*2+1]=U[k*2+1];x>0&&x<S&&y>0&&y<S&&(pos[i*3+1]-=.25)}return{pos,nor,uv,idx:Uint16Array.from(idx)}}
+class anFarGround{constructor(){this.tiles=[]}
+add(group,near,t,make){if(t.pos.length!==49923||t.idx.length!==98304)return;const far=new @M(make(anThin(t)),near.material);far.name="terrain";far.receiveShadow=!0;far.visible=!1;group.add(far);const g=near.geometry;g.boundingBox||g.computeBoundingBox();this.tiles.push({near,far,box:g.boundingBox.clone()})}
+update(p){for(const t of this.tiles){const away=t.box.distanceToPoint(p),far=t.far.visible?away>550:away>620;far!==t.far.visible&&(t.far.visible=far,t.near.visible=!far)}}}
+"""
+
+
+def apply_far_ground(b):
+    """Inverloch's, at High and Ultra: the ground a long way off is drawn with fewer triangles (Ash, 29 December 2026: "Try 3 and 7", 7 being "Simplify the ground on PC
+    at High"). At those two the ground is a point every 10 m, all 10 km by 6, 1.8 million triangles, and a third of a million of them were drawn each frame for paddocks and
+    sea floor over 600 m away. Each whole square of it (1,280 m across) now has a second go, made once as the town's built: points are left out where the ground is within
+    15 cm of straight without them, and lit nearly the same. That's the one drawn from 620 m off, by which 15 cm is a quarter of a dot on a screen 1,080 dots high. Its edges
+    keep every point, so there's no gap beside a square that isn't thinned, and its inside sits 25 cm lower, so it doesn't come up through the roads and paths laid on the ground.
+    What you walk, drive and land on isn't this at all (`groundAt`), and nothing's different within 550 m. Medium and Low, which phones use, have a point every 20 m and are left alone."""
+    if FAR_MARK in b:
+        return b
+    tiles = re.compile(r"const ([\w$]+)=new ([\w$]+);for\(const l of t\)\{const c=new ([\w$]+)\(sy\(l\),anM\[l\.wing\|\|0\]\);c\.receiveShadow=!0,c\.name=\"terrain\",\1\.add\(c\)\}")
+    shape = re.compile(r"function sy\(\{pos:i,nor:t,uv:e,idx:n\}\)\{const s=new ([\w$]+);return s\.setAttribute\(\"position\",new ([\w$]+)\(i,3\)\)")
+    put = "this.scene.add(ry(S,M,m,this.tide,T,E))"
+    look = re.compile(r"(\(_=this\.trees\)==null\|\|_\.updateLod\(([\w$]+)\.position,u,f\.trees\),)")
+    for what, n in (("the ground's squares", len(tiles.findall(b))), ("a square's shape", len(shape.findall(b))), ("where the ground goes in", b.count(put)), ("where the trees pick their level", len(look.findall(b)))):
+        if n != 1:
+            raise SystemExit("Can't find %s for the far ground (%d matches)." % (what, n))
+    code = FAR_GROUND.replace("@M", tiles.search(b).group(3))
+    b = tiles.sub(lambda q: q.group(0)[:-1].replace(";for(", ",anFarG=i.dx<15?new anFarGround:null;for(", 1) + ";anFarG&&anFarG.add({0},c,l,sy)}}{0}.anFar=anFarG;".format(q.group(1)), b, count=1)
+    b = b.replace(put, "this.scene.add(this.anGround=ry(S,M,m,this.tide,T,E))")
+    b = look.sub(lambda q: "%sthis.anGround?.anFar?.update(%s.position)," % (q.group(1), q.group(2)), b, count=1)
+    at = b.find("function sy(")
+    return b[:at] + code + b[at:]
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1423,7 +1460,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))
+            out = apply_far_ground(apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
