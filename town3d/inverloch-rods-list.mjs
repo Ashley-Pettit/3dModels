@@ -112,8 +112,8 @@ export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) |
 // The ones out at the edges of the town, each with the other places' pictures it draws with. They've a kit of their own with only those in it, so they're pieces of their own: none of it's drawn unless you're
 // looking that way, and it doesn't add to what's drawn in the middle of town
 export const OUT = { ullathornes: ["ripple.bushy", "ripple.clump", "gladeBush.top", "surfside.keep"], ayrTrack: ["ripple.clump", "ripple.bushy", "gladeBush.top"] };
-// (and two that are a piece each by themselves: one's nowhere near those, and the other's half a kilometre long)
-export const APART = { mitreVerge: ["ripple.clump", "ripple.bushy", "gladeBush.top"], ayrCreek: ["ripple.clump", "ripple.bushy", "gladeBush.top", "ayrTrack.grit", "ayrTrack.litter"] };
+// (and three that are a piece each by themselves: one's nowhere near those, one's half a kilometre long, and the church on The Crescent is mostly the big gums round it, 350 m from the clock)
+export const APART = { mitreVerge: ["ripple.clump", "ripple.bushy", "gladeBush.top"], ayrCreek: ["ripple.clump", "ripple.bushy", "gladeBush.top", "ayrTrack.grit", "ayrTrack.litter"], ascension: ["ripple.clump", "ripple.bushy", "gladeBush.top"] };
 
 export function installRodsList(THREE, T, m, o = {}) {
   const names = Object.keys(PLACES), art = Object.fromEntries(names.flatMap(name => Object.entries(PLACES[name].art || {}).map(([n, a]) => [name + "." + n, a])));

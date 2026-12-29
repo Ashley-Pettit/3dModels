@@ -42,7 +42,7 @@ export function build(K) {
   { const w = GRAVEL.findIndex(p => p[0] === -560.6), e = GRAVEL.findIndex(p => p[0] === -528.9); K.lay("gravel", [...GRAVEL.slice(e), ...GRAVEL.slice(0, w + 1), ...GREEN.slice(5, 13).reverse()]); K.lay("gravel", [...GRAVEL.slice(w, e + 1), ...GREEN.slice(0, 6).reverse(), GREEN[13], GREEN[12]]); }
   // (grass over the made-up houses' concrete drives, which are painted on the ground, and over a track across the middle)
   { const e = GRAVEL.findIndex(p => p[0] === -557.9); K.lay("lawn", [[-534, -351.4], ...GRAVEL.slice(1, e + 1), [-562, -361], [-566.5, -354.5], [-569, -351.5], [-563.2, -332.4]]); K.lay("lawn", GREEN); }
-  K.pave(rect(PORCH[0], 9.95, 7.75, 12.72), Y + .14, 0xa9a59b); K.floor(rect(PORCH[0], 9.95, 7.75, 12.72), Y + .14); { const F = on([9.95, 7.75], [9.95, 12.72]); F.flat(0x98948a, 0, F.L, low([9.95, 7.75], [9.95, 12.72]), .14, 0); }
+  { const a0 = PORCH[0] - .06, a1 = 9.95, b0 = 7.75, b1 = 12.72, y = Y + low([a1, b0], [a1, b1], [a0, b0], [a0, b1]) - .1; K.box(at((a0 + a1) / 2, (b0 + b1) / 2), [.836, -.548], a1 - a0, Y + .14 - y, b1 - b0, y, 0xa09c92); K.floor(rect(PORCH[0], a1, b0, b1), Y + .14); }
   K.lay("bark", P([-3.9, .7], [-3.6, -.6], [-2.4, -1.1], [-.5, -.9], [1.8, -.75], [4, -.95], [6.3, -.3], [7, 1.2], [6.4, 3.4], [4.6, 3.6], [3.9, .7])); K.lay("bark", rect(3.9, 6.2, 5.3, 7.5)); K.lay("bark", rect(8.6, 11.2, 12.8, 14.1));
   K.edge(P([-3.95, .5], [-3.6, -.65], [-2.4, -1.15], [-.5, -.95], [1.8, -.8], [4, -1], [6.35, -.35], [7.05, 1.2]), .14, .13, 0xa39a86);
   for (const [x, z] of TABLES) { const n = 9; K.lay("bark", Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * 1.7, z - Math.sin(i / n * 6.2832) * 1.5])); }
