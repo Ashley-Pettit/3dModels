@@ -10533,6 +10533,20 @@ In every town, in `app.html`.
   wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
 
+### Go to a player with what you're in (29 December 2026)
+
+Ash: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they are in a vehicle. if they are ride with them as the passenger". In every town, in `app.html`.
+
+- **One way of doing it** (`T.joinPlayer`): Players in town in Go to, Go to them and Join (the person button, or a tap on their name), saying yes to an invite, and an invite's link. Go to them and Join used to get you out of your car first, and Go to's list said you were with them and left the car where it was.
+- **They're on foot, or in something with no seat for you** (a motorbike, a jet ski, an animal, the drone, a spud car with its turret taken): what you're in comes too (`C.bringTo`, then `takeTo`, as a jump to a place does). A car's put 3.4 m to their side, facing the way they do, with no wall between you, not in a building you
+  can walk into and not on top of anybody else; further off if it has to be. No room, or they're indoors: the nearest road, and it says how far off they are. A plane or a helicopter's in the air, coming up to them. From Sky view, with your car parked under you, you're back in it first.
+- **They're driving or flying:** you ride with them, as before, and your car's left where it was. A plane you leave in the air goes back to where it lives.
+- **They're somebody's passenger:** you get in with whoever's driving. A passenger had nowhere of their own to be sent as, so they weren't in Go to's list and Go to them couldn't find them. Now their word of where they are says whose passenger they are (`a[9]`, where the drone's pilot has theirs; `P.driverOf`), and older copies
+  of the app take no notice of it. Somebody on the town's own bus still can't be found: each phone has a bus of its own.
+- **On foot in the end:** when what you're in can't come (the drone, the dolphin, somebody else's car). In a race or Escape Artist you're told to leave it first, from Go to's list as well now.
+- **On a phone:** no listener, timer, fetch or page change, and nothing until you press it. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-go-to-player.mjs tools/test-go-beside.mjs`.
+
 ### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
 
 Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
@@ -10586,11 +10600,17 @@ Ash: "the wood teepees on inverloch beach arent quite right, look up what they l
 
 - **What the real ones look like.** From photos on [Visit Gippsland's Inverloch page](https://www.visitgippsland.com.au/news/inverloch-victorias-beachside-gem) (3 December 2026, a family of four stands in front of one) and its [surf beach page](https://www.visitgippsland.com.au/products/inverloch-surf-beach),
   [Vacayit's Bass Coast page](https://www.vacayit.com/bass-coast), and Inverloch Glamping's and Visit Inverloch's own, all found with Google's "past two years" on. That's when the pages went up: only the first says a date, so some of the photos could be older. None of them is in the repo.
-- **Three kinds** (`INV_TEEPEES` says which stands where): a **heap**, 6 to 7 m across and about 2.5 m high, of limbs leant every which way; a **ridge**, two taller peaks 3.8 m apart with limbs laid along between them; and a small steep **cone**, the only one you can get inside.
-- **All of them:** crooked tea-tree limbs that wander as they go, silvery on the outside and brown in the shade underneath, some laid round the sides so it's a tangle and not a tent, two or three long forked ones standing out of the top like antlers, a dark way in with a stout limb either side, more
-  limbs trailing off across the sand, and bits lying about.
-- **Where they stand** hasn't changed, and is made up, as is each one's shape. The one by the Angling Club (`inverloch-angling-shore.mjs`) is from Rod's photos and is as it was.
-- **What it costs:** about 58,000 triangles on a computer and 16,000 on a phone, for all 15 (it was about 20,000 on both). One shape, as before, all behind the loading screen: no listener, timer or fetch.
+
+Later that day, Ash: "the stick things on inverloch beach still aren't quite right. They should be taller (Higher) and able to be sort of walked inside. People use them to avoid the sun". Only the small cones had let you in, and most were about 2.5 m high.
+
+- **Every one's a hut now.** Limbs lean in all round and cross 4.3 to 4.9 m up (it was 2.2 to 3.4), with the tips up to 7 m. The way in is 1.9 m wide at your feet and closes over your head at 2.4 m, on the side facing the water, so the sun's behind it. Inside there's room to stand and walk about. Another photo looked at for the
+  shape: [Pexels 18572936](https://www.pexels.com/photo/stack-of-branches-on-sandy-beach-18572936/), one at Inverloch, about two thirds as high as it's wide. None shows the inside of one, so that's a guess.
+- **Three kinds** (`INV_TEEPEES`): a steep **cone**, a wider, more tangled **heap**, and a **ridge**, 9 to 10 m long with a limb along the top. All of crooked tea-tree limbs, silvery outside and dark inside (`dim`), with some laid round the sides, forked ones out of the top, and more trailing off across the sand.
+- **Nothing's ever in your way:** `clear` says where you'd walk and how high, and `limb` won't draw one that goes through it. It's tried again somewhere else.
+- **Its wall stops you**, as one shape with the way in open (`wall`). It was posts, and small posts haven't stopped anybody since 28 December, so you walked through the sticks. (`fence: false`, because the list of low things has the Angling Club's.)
+- **Shade:** they throw real shadows where there are any, and there's a dappled patch on the sand under each as well, for a phone on Low, which has none.
+- **Where they stand** hasn't changed, and is made up. The 16th is the one by the Angling Club, from Rod's photos: it's drawn with these now, taller than in his photo, so you can get into it too.
+- **What it costs:** about 100,000 triangles on a computer and 30,000 on a phone for all 16, where it was 58,000 and 16,000: about 1% more than a phone was drawing there. Two shapes and one small picture, all behind the loading screen: no listener, timer or fetch. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-teepees.mjs`.
 
 ## Private mode (29 December 2026)
@@ -10667,6 +10687,30 @@ an old driveway: it met neither the house nor the street. `scraps.py` leaves a s
 in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
 
 **There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
+
+## Another player in Sky view isn't left standing (29 December 2026)
+
+Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a spot in the town: "If a player is in sky view, remove their player from that location". On 10 December he'd asked for the opposite ("Keep their character in the explore thing as their location"), and this is the newer word. In every town, in `townPeers`:
+
+- **`upTop`** says who's up there: whoever sends the Sky view mark with where they are. **`gone`** is those who went up on foot: they've no figure, no name, no arrow at the edge, no dog waiting beside where they were, and nobody bumps into them. The drone can't follow them, and the pigeon isn't sent after them. A ghost in the T-rex fight stays, or a
+  friend couldn't find it to bring them back.
+- **Up from something they were in:** it stays where it is, still theirs (nobody can drive off in it, and a passenger stays put), with no name over it. A motorbike's on its stand with nobody on it, and there's nobody at the drone's remote. The mark is sent for them too now: till then they'd no note, and the car sat there with their name over it.
+- **What stays:** the note under Settings, how many are here, chat (it comes up at the top of the screen, and is read out by the same rules) and invites: they go by the last word of where they are, not by what's drawn.
+- **Go to** still has them, marked "In Sky view", and takes you to where they went up from. It says so, as there's nobody there to see.
+- **Coming down,** they're put straight where they land. What's sent while your view's still on its way there is where it's going (`mine`): it was the spot under the view, so they slid across the ground to get there.
+- `node --test tools/test-inverloch-sky-view-players.mjs`, and two players in the built Inverloch through a stand-in for the message brokers: on foot, in a car and on a motorbike, up and down again, and one joining with the other already up. **Not tried on an iPhone.**
+
+## Go to finds what you mean (29 December 2026)
+
+Ash, with a picture of "pizza" finding Teepees and the fried chicken shop: "this search is a bit dumb", then "plane, helicopter if entered, the first result should be the vehicle itself". It looked for the very letters typed, in one order, and what
+came first was what came first in the list. The chicken shop still had "pizza" behind it from when it was Paradise Pizza. All three towns, in `townGps` in `app.html`: `exact` is the old search, `local` is what's shown.
+
+- **Something to get in or on comes first:** the nearest one (`RIDE`, `rideable`), by its kind from four letters in, or by its name ("police car").
+- **What a place is** counts for more than the words behind it, then the nearest. More than one word can be in any order, and can take in the address ("cafe williams street").
+- **The talk's left out** ("pizza near me": `TALK`), a slip's put right when nothing fits as typed (`mend`), and a few words that aren't on anyone's sign have others (`SAY`: loo, servo, atm). **Add to `SAY` when somebody types a word and gets nothing.**
+- **Food** (`EATS`) is everywhere that feeds you, nearest first; dinner's only the ones for that. A dish with little to show (`DISH`) has other places to eat under it, with a heading of its own.
+- Each result says how far it is. An address that starts with a number is looked up as typed.
+- `node --test tools/test-inverloch-search.mjs`. To see what a few words find: `SHOW="pizza,loo,plane" node --test tools/test-inverloch-search.mjs`.
 
 ## The town's picture is the first thing you see (29 December 2026)
 
