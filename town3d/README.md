@@ -11079,6 +11079,8 @@ a strip of grass. All the way down they were loose boards at whatever slope the 
 - **Where they go** is off the state's aerial: `LINE`, 106 m from the end of the gravel to the sand, with a landing part way down the first flight, one at the foot of it and one at the last bend. The last leg ran 11 m further out over the beach.
 - **The steps:** `stairs(ground)` works them out, and is only sums, so a test can walk it. Each is 18.5 cm, never under the ground and never climbing on the way down: a flight where the hill's steep, a few long boards where it isn't. 201 on a computer, 199 on a phone.
 - **What you stand on:** `T.deckAt`, flat on each step and eased from one to the next. **What stops you:** both rails, top to bottom, with the drop behind them. The two grey fences on the lawn don't, like every fence.
+- **No trees in them.** Ash, later that day: "Remove tree inside of stairs at flat rocks". The model scatters its trees anywhere it's green, and one came up through the first landing. The place clears them 4.2 m each side now (`clearings`), so no leaves hang over the rails either; Shack Bay's went from 3 m to the same, as one there did.
+  There are no stairs at Flat Rocks itself, or at The Caves: these were the only ones on that coast with a tree in them.
 - **The top:** the gravel's built up to the first step (the ground falls 32 cm from one side of it to the other), each grey fence starts at the stairs' own corner post, and the board carries the right-hand one on, with nothing in front of it.
 - **Tests:** `tools/test-inverloch-beach-stairs.mjs` walks them on the ground that's really there: `WEST` in `tools/inverloch/land.mjs`, as `town3d/wider/` has it. `LANDS` is the town's own ground and is wrong this far west.
 

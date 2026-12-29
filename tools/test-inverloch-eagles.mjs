@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as E from "../town3d/inverloch-eagles.mjs?v=3";
+import * as E from "../town3d/inverloch-eagles.mjs?v=4";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { WALK } from "../town3d/inverloch-lookout.mjs?v=3";
 import { fights } from "./flicker/planes.mjs";
