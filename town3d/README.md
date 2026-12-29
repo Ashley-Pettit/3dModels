@@ -10264,6 +10264,8 @@ the south-east corner; the dashes past the BP were about half a metre too far ou
   `inverloch-bayview-ring.mjs`), the kerb runs along it, the BP's drive starts at it, and the dashes are measured from it.
 - **To move a street's edge by hand,** put the line in `tools/inverloch/edges.json` and run `python3 tools/inverloch/kerb_edges.py` (a second; nothing to install). It changes that kerb in the plan and no other. `kerbs.py` does the same at its end, so it isn't lost. `flat` is a driveway somebody has built that the kerb
   goes right across, flush, however wide it is: over 9 m of paving usually stops the kerb.
+- **The BP's drive has ends** (`FANS` in `inverloch-bp.mjs`). Its slope down from the kerb stopped dead, so there was a wedge 27 cm high standing open at the south end. They're drawn with the kit's `pave`, not `bank`: its concrete ground counts as street (`roadSurfaceAt`), so the kerb went round the outside of them, a metre up the drive.
+- **Number 23's drive next door** is in `edges.json` too. Left to be found by `seen`, the kerb came up a few centimetres too soon and a corner of the drive stuck out through it.
 - **The slivers** were the ring's asphalt, 8 cm over Bayview Avenue's lanes on the east: its edge ran out through the kerb's channel at a slant, on both corners. By the kerb it comes down to them over 2.5 m now.
 - **Paths stop along the kerb.** `path` in `invCentreFootpaths` takes the two corners of its end, 16 cm behind the kerb's face (under its back) and as high as the street is there. Cut square, one corner stuck out over the road, by 65 cm at worst, and the other stopped short. All eight that meet a kerb there have them, and the white dots
   run along the kerb too.

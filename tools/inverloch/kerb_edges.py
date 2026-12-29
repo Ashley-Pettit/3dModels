@@ -5,8 +5,8 @@ kerbs.py works every kerb out from the street list, and calls `along` for these 
 
     python3 tools/inverloch/kerb_edges.py          (doing it twice is no harm; it says the new ?v= for app.html)
 
-Each one: `line`, [x, z] in metres, the way the kerbs run there (the street on their right), whose two ends lie on kerbs that are in the plan; `flat`, the two of its points a driveway somebody has built goes between, if there
-is one, however wide: the kerb goes right across it, flush. What was between the two ends goes, with its driveways, ramps and grass. Where the two ends are on two kerbs, they become one."""
+Each one: `line`, [x, z] in metres, the way the kerbs run there (the street on their right), whose two ends lie on kerbs that are in the plan; `flat`, for each driveway somebody has built
+there, the two of its points it goes between: the kerb goes right across it, flush, however wide it is. What was between the two ends goes, with its driveways, ramps and grass. Where the two ends are on two kerbs, they become one."""
 import hashlib, json, math, os
 HERE = os.path.dirname(os.path.abspath(__file__)); PLAN = os.path.join(HERE, "../../town3d/inverloch-kerbs-plan.json")
 SPANS, ROWS, NEAR = ("drive", "ramp", "flat"), ("grass", "walk"), 6  # (centimetres an end can be off the kerb it joins)
@@ -45,7 +45,7 @@ def along(runs, edges=None):
         if A.get("round") or B.get("round") or i == j and s1 < s0: raise SystemExit("edges.json: it's on a kerb that goes right round, or it's the wrong way round: " + e["why"])
         fa, fb = far(A["p"]), far(B["p"]); head = [p for p, s in zip(A["p"], fa) if s < s0 - 5]; tail = [p for p, s in zip(B["p"], fb) if s > s1 + 5]
         p = head + line + tail; f = far(p); o = len(head); start, end = f[o], f[o + len(line) - 1]; new = {"p": p}; bits = [part(A, 0, s0, 0), part(B, s1, fb[-1], end - s1)]
-        if e.get("flat"): bits.insert(1, {"flat": [[round(f[o + k]) for k in e["flat"]]]})
+        if e.get("flat"): bits.insert(1, {"flat": [[round(f[o + k]) for k in q] for q in e["flat"]]})
         for k in (*SPANS, *ROWS): new[k] = [q for b in bits for q in b.get(k, [])]
         runs[min(i, j)] = new
         if i != j: del runs[max(i, j)]

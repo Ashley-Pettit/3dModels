@@ -19,6 +19,8 @@ export const GAP = [[-13, -593.7], [-8.25, -592.95], [-8.35, -592.45], [-11.5, -
 export const EDGE = [[-20.18, -571.34], [-19.86, -572.6], [-19.47, -574], [-19.07, -575.4], [-18.7, -576.8], [-18.44, -578.4], [-18.24, -579.7], [-18.06, -581.1], [-17.92, -582.6], [-17.82, -584.2], [-17.77, -585.8], [-17.76, -587.2], [-17.79, -588.7], [-17.84, -590], [-17.91, -591], [-18, -592], [-18.12, -593], [-18.28, -594], [-18.47, -595], [-18.72, -596.2], [-19, -597.1], [-19.48, -598]];
 export const INNER = [[-17.9, -597.6], [-17.1, -594.5], [-16.7, -591], [-16.4, -587], [-16.4, -582.5], [-16.7, -580.5], [-17.6, -577.4], [-19.2, -571.6]];
 export const DRIVE = EDGE.slice(7, 15);  // (the BP's way in: this much of it)
+// how high that asphalt is over the land. The town's own is 2 cm higher for the last 3 m before the south end of the drive, and one of the dashes lay half on each: this goes over the top of it there
+export const LAID = (x, z) => .295 + .023 * Math.max(0, Math.min(1, (z + 584.5) / 3, (-576.4 - z) / 3));
 export const SIGN = [[-21.6, -594.35], [-19.2, -594.35]], LIGHT = [-25.5, -601.1], GUIDE = [-23.3, -580.05];
 // number 23: the house, the lower part behind it, and its carport's roof. (The town's own outline, 260 in town.json)
 export const HOUSE = [[-53.5, -579.2], [-37.1, -577], [-38.5, -566.8], [-54.9, -569.1]], BACK = [[-54.6, -568.9], [-46.7, -567.85], [-47.3, -563.3], [-55.2, -564.4]], PORT = [[-45.6, -567.6], [-38.3, -566.6], [-38.9, -561.9], [-46.2, -562.9]];

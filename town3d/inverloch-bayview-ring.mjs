@@ -5,7 +5,7 @@
 // Where they are, their shape, the ways through them and the lines are off the state's aerial photo (Vicmap), to about a quarter of a metre. How they're made is the BP's, which is the same in Rod's photos: a low
 // concrete kerb with gravel in it. That each has a give way and a keep left sign on one pole is a guess from that one too: the aerial shows a pole's shadow at each.
 import { line, inside, paint } from "./inverloch-kit.mjs?v=13";
-import { isle, pole, within, GAP, NORTH, SOUTH, CROSS, EDGE, INNER } from "./inverloch-bp-corner.mjs?v=6";
+import { isle, pole, within, GAP, NORTH, SOUTH, CROSS, EDGE, INNER, LAID } from "./inverloch-bp-corner.mjs?v=6";
 
 export const MID = [-7.86, -607.93];
 // (the model draws none of its own on this ring. The middle's inverloch-bayview-middle.mjs's)
@@ -29,7 +29,7 @@ export const GAPS = [
   [(x, z) => .14 + .065 * ease(z, -608.8, -606.8), [[7.05, -609.1], [13.4, -607.75], [13.4, -607.25], [9, -606.2], [7.05, -605.7]]],
   [() => .245, GAP],
   // and out to the kerb past the BP, where the town's street stops short of it
-  [() => .295, [...EDGE, ...INNER]],
+  [LAID, [...EDGE, ...INNER]],
   // The ring's asphalt stands 8 cm over Bayview Avenue's lanes on the east, and its edge ran out through the kerb's channel at a slant on both corners: dark slivers in the concrete, and a step in the kerb (Ash, 29 December
   // 2026: "dark slivers on the north-east corner"). So by the kerb it comes down to them over 2.5 m: level as far as the ring goes, then a slope in two pieces
   ...[[[9.9, -612.86], [8.6, -612.2], [6.6, -613.05], [5.75, -614.55], [6, -614.88], [6.7, -614.3], [7.36, -613.88]], [[9.6, -602.04], [8.4, -602.9], [5.8, -601.5], [5.25, -600.2], [5.3, -599.86], [5.73, -600.23], [6.19, -600.58], [7.13, -601.03]]]
