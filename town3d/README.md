@@ -10308,7 +10308,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Scroll | Faster, slower | Up, or down to land |
 | Hold both and drag | Look around | The same |
 
-- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. Only the drone draws a ring round it (Ash, later that day: "white ring not necessary in plane or helicopter"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
 - **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
@@ -10440,6 +10440,17 @@ In every town, in `app.html`.
   wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
 
+### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
+
+Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
+
+- **Pensioners Point:** the remote's on the first table (`TABLES[0]`, by the bins), the drone on the grass past its end, both facing the inlet. How high the table's top is comes off the ground under it, as the table's own does (`remoteY`).
+- **Eagles Nest:** on the lookout's deck, 0.9 m from where the start card, Settings and the signs put you down, so Fly the drone comes up as you land.
+- **Two drones, not one with two remotes:** they're 6 km apart, and each remote flies the one beside it. `TOWN_RIDES.inv.drone` is a list now, and `townCar` works with whichever's remote you're nearest (`droneNear`), never changing
+  while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
+- **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
+
 ## Inverloch: the town's Christmas tree, outside The Hub, from Rod's photos (29 December 2026)
 
 Rod's four photos of 28 December 2026, and "Create model of the Christmas tree that can be enabled/disabled by admin or time of year". `town3d/inverloch-xmas-tree.mjs`. No picture of his is in here.
@@ -10448,7 +10459,6 @@ Rod's four photos of 28 December 2026, and "Create model of the Christmas tree t
 - **Where it is:** on the lawn at 16 A'Beckett Street, between the war memorial's bricks and the yellow Visitor Information sign, worked out from three of the photos against the clock, the bin, the memorial and the sign, to a metre or so. The fence is square with the street.
 - **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock. The dates are a guess: it was up on 28 December. Ash can change it for everyone in Settings, Just you: **At Christmas**, **Always** or **Never** (`S.choose` in `invKept`: kept as 0, 2 or 3). The Worker didn't change.
 - **It took over from the one at The Glade,** which was made up, with a star, lights and presents. The photos show none of those, so this has none.
-- **The drone and its remote** on that lawn moved 3.4 m along, towards the sign, as you stood for it where the tree is.
 - You can walk through the fence, as you can every fence, but not the tree. It won't go up on top of you.
 - **Light:** about 7,500 triangles (3,700 on a phone) in two draws, with no pictures. Nothing of it's fetched when it isn't up. When it is, it's fetched and made behind the loading screen.
 - `node --test tools/test-inverloch-xmas-tree.mjs tools/test-inverloch-always-up.mjs`.
