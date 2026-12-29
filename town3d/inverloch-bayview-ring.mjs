@@ -4,8 +4,8 @@
 //
 // Where they are, their shape, the ways through them and the lines are off the state's aerial photo (Vicmap), to about a quarter of a metre. How they're made is the BP's, which is the same in Rod's photos: a low
 // concrete kerb with gravel in it. That each has a give way and a keep left sign on one pole is a guess from that one too: the aerial shows a pole's shadow at each.
-import { line, inside, paint } from "./inverloch-kit.mjs?v=13";
-import { isle, pole, within, GAP, NORTH, SOUTH, CROSS, EDGE, INNER, LAID } from "./inverloch-bp-corner.mjs?v=6";
+import { line, inside, paint } from "./inverloch-kit.mjs?v=14";
+import { isle, pole, within, GAP, NORTH, SOUTH, CROSS, EDGE, INNER, LAID } from "./inverloch-bp-corner.mjs?v=7";
 
 export const MID = [-7.86, -607.93];
 // (the model draws none of its own on this ring. The middle's inverloch-bayview-middle.mjs's)

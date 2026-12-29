@@ -9,7 +9,7 @@
 // Left out: who runs the classes in the hall, phone numbers and an email address, and the makers' names on the air conditioners.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
 
 // the toilets, from the front's west end (the doors face south), and the deck: along the front, then the ramp's two runs down the west side
 export const LOO = [[959.7, -281.3], [969.4, -281.1], [969.5, -286.4], [959.9, -286.7]], UP = .45;
@@ -74,7 +74,7 @@ export function build(K) {
     const n = small ? 4 : 14, w = DECK[1][0] - DECK[0][0]; for (let i = 0; i < n; i++) { const P = k => { const t = k / n; return [DECK[0][0] + w * t, DECK[0][1] + (DECK[1][1] - DECK[0][1]) * t, DECK[3][1] + (DECK[2][1] - DECK[3][1]) * t]; }, p = P(i), q = P(i + 1); boards([[p[0], top, p[2]], [q[0], top, q[2]], [q[0], top, q[1]], [p[0], top, p[1]]], i % 2 ? .93 : 1.04); } K.floor(DECK, top);
     slope(r0[0], r0[1], ze, zn, g + .03, half); slope(r0[0], r1[1], zn, zn - 1.2, half, half); slope(r1[0], r1[1], zn, zs, half, top);
     // the rails, each from post to post: where, how high the boards are at each end, whether there are slats under it
-    const rail = (p, q, ya, yb, slats, wallToo = true) => { const F = line(p, q), m = Math.max(1, Math.round(F.L / 1.5)); for (let i = 0; i <= m; i++) { const [x, z] = F.at(F.L * i / m), y = ya + (yb - ya) * i / m; K.box([x, z], F.u, .1, y + 1 - g + .15, .1, g - .15, RAIL); } const Q = (u, h) => { const [x, z] = F.at(u); return [x, ya + (yb - ya) * u / F.L + h, z]; }; K.beam(Q(-.05, 1.02), Q(F.L + .05, 1.02), .05, RAIL, 1.1, .025); if (slats) { const f = Q(0, 0), e = Q(F.L, 0), o = .07; for (let h = -.02; h > -.5; h -= .13) { const A = Q(0, h), B = Q(F.L, h); if (Math.max(A[1], B[1]) < g + .06) break; const s = P => [P[0] + F.n[0] * o, Math.max(g - .1, P[1]), P[2] + F.n[1] * o], dn = P => [P[0], Math.max(g - .1, P[1] - .1), P[2]]; const u = s(A), v = s(B); K.quad(solid, dn(u), dn(v), v, u, rgb(RAIL, .95)); } } if (wallToo) K.wallIn(four(F, 0, F.L, -.06, .06)); };
+    const rail = (p, q, ya, yb, slats, wallToo = true) => { const F = line(p, q), m = Math.max(1, Math.round(F.L / 1.5)); for (let i = 0; i <= m; i++) { const [x, z] = F.at(F.L * i / m), y = ya + (yb - ya) * i / m; K.box([x, z], F.u, .1, y + 1 - g + .15, .1, g - .15, RAIL); } const Q = (u, h) => { const [x, z] = F.at(u); return [x, ya + (yb - ya) * u / F.L + h, z]; }; K.beam(Q(-.05, 1.02), Q(F.L + .05, 1.02), .05, RAIL, 1.1, .025); if (slats) { const f = Q(0, 0), e = Q(F.L, 0), o = .07; for (let h = -.02; h > -.5; h -= .13) { const A = Q(0, h), B = Q(F.L, h); if (Math.max(A[1], B[1]) < g + .06) break; const s = P => [P[0] + F.n[0] * o, Math.max(g - .1, P[1]), P[2] + F.n[1] * o], dn = P => [P[0], Math.max(g - .1, P[1] - .1), P[2]]; const u = s(A), v = s(B); K.quad(solid, dn(u), dn(v), v, u, rgb(RAIL, .95)); } } if (wallToo) K.wallIn(Object.assign(four(F, 0, F.L, -.06, .06), { fence: true })); };
     rail([969.3, -279.55], [967.9, -279.58], top, top, true); rail([966.5, -279.6], [958.3, -279.75], top, top, true); rail([958.2, -279.75], [958.2, zn], top, half, false); rail([956.85, zn - 1.25], [956.85, ze], half, g + .03, true); rail([959.55, zn - 1.25], [956.85, zn - 1.25], half, half, true);
     if (!small) for (const [x, ya, yb] of [[957.05, g + .03, half], [957.95, g + .03, half]]) K.beam([x, ya + .88, ze + .1], [x, yb + .88, zn], .02, STEEL); }
 

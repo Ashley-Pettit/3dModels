@@ -6,7 +6,7 @@
 // The signs say what the real ones say in plain lettering, not the winery's own. No phone number, and nobody's car. The gates were shut that day; they stand open here so you can walk in.
 //
 // The estate's grid turned round: a, metres east of the middle of Cashin Street; b, metres north of a line 250 m down from Wonthaggi Road.
-import { clear, inside } from "./inverloch-kit.mjs?v=13";
+import { clear, inside } from "./inverloch-kit.mjs?v=14";
 
 export const P = (a, b) => [-1114.9 + .99138 * a - .13105 * (250 - b), -999.6 + .13105 * a + .99138 * (250 - b)];
 export const FENCE = 6.9, SHED = [14.6, 40.2, -11.45, -4.95], GATE = [-2.55, 1.65], NORTH = 3.25, SOUTH = -15.95, BACK = 46, POSTS = [17.3, 20.7, 23.9, 26.75, 30.95, 35.4, 40];
@@ -100,7 +100,7 @@ export function build(K) {
 
   // ==== the signs: two tall black ones back to back over the fence, the low one with the hours, and the letterbox
   for (const [b, p, q] of [[-7.74, 7.95, 6.47], [-9.23, 6.48, 7.93]]) { const F = K.on(P(p, b), P(q, b), land(7.2, b)), L = F.L; F.box(0, L, -.03, .01, 2.3, 3.72, BLACK); F.pic("big", .01, L - .01, 2.31, 3.71, .035); F.box(0, L, -.03, .01, 1.98, 2.27, BLACK); F.pic("low", .01, L - .01, 1.985, 2.265, .035); for (const h of [2.34, 3.02, 3.66]) F.box(.02, L - .02, -.075, -.03, h, h + .05, 0x35393a); for (const u of [.02, L - .07]) F.box(u, u + .05, -.07, -.035, 2.4, 3.65, 0x35393a); F.box(L / 2 - .06, L / 2 + .06, -.2, -.08, -.3, 3.75, 0x3a3f43); K.post(...F.at(L / 2, -.14), .09); }
-  { const F = K.on(P(6.68, -2.89), P(6.68, -4.05), land(6.68, -3.5)); F.box(0, F.L, -.03, .01, .44, 1.03, BLACK); F.pic("hours", .01, F.L - .01, .445, 1.025, .035); for (const u of [.07, F.L - .17]) F.box(u, u + .1, -.13, -.035, -.3, 1.0, 0x8b8378); K.wallIn(rect(6.62, 6.83, -4.05, -2.89)); }
+  { const F = K.on(P(6.68, -2.89), P(6.68, -4.05), land(6.68, -3.5)); F.box(0, F.L, -.03, .01, .44, 1.03, BLACK); F.pic("hours", .01, F.L - .01, .445, 1.025, .035); for (const u of [.07, F.L - .17]) F.box(u, u + .1, -.13, -.035, -.3, 1.0, 0x8b8378); K.wallIn(Object.assign(rect(6.62, 6.83, -4.05, -2.89), { fence: true })); }
   { const F = K.on(P(6.84, -4.78), P(6.84, -5.04), land(6.84, -4.9)); F.box(0, F.L, -.03, .01, 1.12, 1.42, 0xa94a3d); F.pic("no64", .01, F.L - .01, 1.125, 1.415, .03); F.box(.03, F.L - .03, -.03, .03, .96, 1.11, 0x3c332d); }
 
   // ==== the yard past the shed's front: pallets, a white fruit bin, and at the back steel tanks, more bins and casks

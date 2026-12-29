@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-esplanade-units.mjs?v=2";
+import * as S from "../town3d/inverloch-esplanade-units.mjs?v=3";
 import { fights } from "./flicker/planes.mjs";
 const text = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), BOTH = [false, true].map(small => ({ small, ...place(["espUnits"], { small }) }));
 const F = S.FRONT, B = S.BACK, row = f => { const a = f.units[0][0], b = f.units.at(-1)[1]; return [f.P(a, 0), f.P(b, 0), f.P(b, S.DEEP), f.P(a, S.DEEP)]; };

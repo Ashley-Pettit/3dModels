@@ -5,7 +5,7 @@
 // Sizes were worked out from nineteen of the photos lined up with each other (to about 2 px in 1600). Set out as they came, both greens and both ends of the club were 3.5% short of where the
 // map and the phone's GPS have them, so lengths on the ground are made that much longer (S). The land there is levelled to suit (tools/inverloch/club_land.py). The back of the club, and what's
 // inside the shed, are guessed.
-import { line, four, inside, clear, toLine } from "./inverloch-kit.mjs?v=13";
+import { line, four, inside, clear, toLine } from "./inverloch-kit.mjs?v=14";
 
 // u: metres east along the south edge of the west green from its south-west corner; v: metres north. h: metres over the paths, which are all one level (G, in the town's heights)
 const O = [179.8, -142.1], S = 1.035, A = [.9588, -.2840], B = [-.2840, -.9588];
@@ -142,7 +142,7 @@ export function build(K, T, m) {
 
   // ==== outside the west gate: the concrete apron, its wall of sleepers, the blackboard, the parking sign and the leaning power pole
   const W = (u, v) => ground(...at(u, v)); K.lay("concrete", P([-2.75, 1.1], [-2.75, -3.35], [-8.6, -2.75], [-12, -3.6], [-12, 2.4], [-9.5, 1.6]));
-  { const a = at(-3.1, -3.6), b = at(-8.9, -3.05), F = K.on(b, a, 0), n = 6; for (let i = 0; i < n; i++) { const u = F.L * i / n, w = F.L / n, y = Math.max(ground(...F.at(u, .2)), ground(...F.at(u + w, .2))) - .1, h = 1.02 - i * .06; F.box(u, u + w, -.12, 0, y, y + h, i % 2 ? 0x9d9a92 : 0x8f8c84); F.box(u - .05, u + .05, -.14, .06, y, y + h + .12, 0x9a6a3c); } K.wallIn(four(F, 0, F.L, -.2, .1)); }
+  { const a = at(-3.1, -3.6), b = at(-8.9, -3.05), F = K.on(b, a, 0), n = 6; for (let i = 0; i < n; i++) { const u = F.L * i / n, w = F.L / n, y = Math.max(ground(...F.at(u, .2)), ground(...F.at(u + w, .2))) - .1, h = 1.02 - i * .06; F.box(u, u + w, -.12, 0, y, y + h, i % 2 ? 0x9d9a92 : 0x8f8c84); F.box(u - .05, u + .05, -.14, .06, y, y + h + .12, 0x9a6a3c); } K.wallIn(Object.assign(four(F, 0, F.L, -.2, .1), { fence: true })); }
   for (const s of [0, 1]) for (let i = 0; i < 3; i++) { const u = -16.6 + i * 1.25, v = s ? -4.9 : 2.7; K.mark(P([u, v], [u + 1, v + 1.5]), .3, 0xdcdcd4, HATCH); }  // (keep-clear stripes either side of the way in, on the car park's asphalt)
   const chalk = (a, b, h0 = .28) => { const y = Math.max(ground(...a), ground(...b)), F = K.on(a, b, y); F.box(0, F.L, -.03, .012, h0, h0 + .94, 0x1b1d1f); F.pic("chalk", .05, F.L - .05, h0 + .04, h0 + .9, .025); for (const u of [.03, F.L - .03]) F.box(u - .035, u + .035, -.045, .03, -.3, h0 + 1, 0x1b1d1f); for (const u of [.2, F.L - .2]) F.box(u - .2, u + .2, -.16, .14, -.08, .13, 0x8b887f); K.wallIn(four(F, 0, F.L, -.12, .12)); };
   chalk(at(-9.1, -3), at(-11.35, -3.9)); { const c = at(-10, -5.3), g = ground(...c); K.limb([c[0], g - .3, c[1]], [c[0] - .5, g + 9.4, c[1] + .25], .19, .13, 0x6b665f); K.post(...c, .24); const p = at(-7.4, 4.6), q = ground(...p); K.pole(...p, q - .2, q + 2.4, .03, 0x9ba1a3); const F = K.on([p[0] - .15 * B[0], p[1] - .15 * B[1]], [p[0] + .15 * B[0], p[1] + .15 * B[1]].map((v, i) => v), q); F.box(0, F.L, .03, .05, 1.8, 2.35, 0xd6dad9); F.flat(0x2c5c9b, .06, F.L - .06, 2.02, 2.26, .062); }

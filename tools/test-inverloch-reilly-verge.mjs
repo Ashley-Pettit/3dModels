@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as V from "../town3d/inverloch-reilly-verge.mjs?v=2";
+import * as V from "../town3d/inverloch-reilly-verge.mjs?v=3";
 import { strokes } from "../town3d/inverloch-reserve-way-in.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-reilly-verge.mjs"), town = JSON.parse(text("town3d/town.json")), say = p => (p || []).map(v => v.toFixed(1)).join(", ");

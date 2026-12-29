@@ -9,8 +9,8 @@
 //
 // Guesses: the rigging past what the photos show, the small print and pictures on the boards (plain ones of our own), the sheds' backs, and the bush behind. Not here: the locks and cabinets' labels,
 // phone numbers, the plastic chairs, and the emblems on the signs.
-import { inside, line, four } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { inside, line, four } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
 
 export const HIGH = { ketch: 6.1, deck: 6.3, work: 6.5, club: 5.9 };
 
@@ -97,7 +97,7 @@ export const art = {
 };
 
 const SEED = 4;
-export function build(K) {
+export function build(K, T) {
   const { ground, small, rgb } = K, S = scrub(K, { seed: SEED }), { rnd, span, pick, up } = S, put = (p, y) => [p[0], y, p[1]], quad = (a, b, c, d, hex, k = 1) => K.quad(K.solid, a, b, c, d, rgb(hex, k));
   // a thin rope or wire: two flat pieces through one another
   const rope = (a, b, hex = 0x2b2b2d, w = .0075) => { const d = [b[0] - a[0], b[2] - a[2]], l = Math.hypot(...d) || 1, n = [-d[1] / l * w, d[0] / l * w], e = Math.abs(b[1] - a[1]) > l ? [d[0] / l * w, 0, d[1] / l * w] : [0, w, 0]; quad([a[0] - n[0], a[1], a[2] - n[1]], [a[0] + n[0], a[1], a[2] + n[1]], [b[0] + n[0], b[1], b[2] + n[1]], [b[0] - n[0], b[1], b[2] - n[1]], hex); quad(a.map((v, i) => v - e[i]), a.map((v, i) => v + e[i]), b.map((v, i) => v + e[i]), b.map((v, i) => v - e[i]), hex, .9); };
@@ -159,7 +159,7 @@ export function build(K) {
 
   // the rails: a flat one on top, two below it, posts between, and a steel tube where it's a ramp (`tube`: the side it's on, 1 the right as you go from a to b).
   // `stop`: where it stops you, off its middle. The landing's only 90 cm between its rails, so those two stop you 12 cm later
-  const rails = (a, b, ya, yb, n, { tube = 0, low = true, ends = [1, 1], stop = [-.06, .06] } = {}) => { const Q = line(a, b), Y = t => D + ya + (yb - ya) * t, at = (t, h, o = 0) => put(Q.at(Q.L * t, o), Y(t) + h); for (let i = ends[0] ? 0 : 1; i <= (ends[1] ? n : n - 1); i++) K.box(Q.at(Q.L * i / n), Q.u, .095, 1.22, .095, Y(i / n) - .25, RED, .92 + rnd() * .14); K.beam(at(0, .99), at(1, .99), .062, RED, 1.04, .02); for (const h of low ? [.56, .13] : [.56]) K.beam(at(.004, h), at(.996, h), .018, RED, .96, .044); if (tube) K.limb(at(.01, .87, tube * .1), at(.99, .87, tube * .1), .025, .025, STEEL); K.wallIn(four(Q, 0, Q.L, ...stop)); };
+  const rails = (a, b, ya, yb, n, { tube = 0, low = true, ends = [1, 1], stop = [-.06, .06] } = {}) => { const Q = line(a, b), Y = t => D + ya + (yb - ya) * t, at = (t, h, o = 0) => put(Q.at(Q.L * t, o), Y(t) + h); for (let i = ends[0] ? 0 : 1; i <= (ends[1] ? n : n - 1); i++) K.box(Q.at(Q.L * i / n), Q.u, .095, 1.22, .095, Y(i / n) - .25, RED, .92 + rnd() * .14); K.beam(at(0, .99), at(1, .99), .062, RED, 1.04, .02); for (const h of low ? [.56, .13] : [.56]) K.beam(at(.004, h), at(.996, h), .018, RED, .96, .044); if (tube) K.limb(at(.01, .87, tube * .1), at(.99, .87, tube * .1), .025, .025, STEEL); K.wallIn(Object.assign(four(Q, 0, Q.L, ...stop), { fence: true })); };
   rails([124.42, -178.95], [116.98, -179.61], LOW, UP, 4, { tube: -1 }); rails([116.72, -180.05], [114.12, -180.45], UP, UP, 1); rails([116.98, -179.61], [116.72, -180.05], UP, UP, 1, { ends: [0, 0] }); rails([114.12, -180.45], [113.97, -177.76], UP, UP, 2, { ends: [0, 1] });
   rails([125.55, -177.07], [117.34, -177.47], LOW - .02, UP, 4, { tube: 1 }); rails([125.55, -176.69], [119, -176.9], LOW, LOW, 4, { stop: [.06, .16] }); K.beam([125.6, D + LOW + .985, -177.1], [125.6, D + LOW + .985, -176.66], .06, RED, 1, .018);
   rails([124.5, -178.98], [131.92, -183.33], LOW, END, 4, { tube: 1, ends: [0, 1] }); rails([128.17, -178.68], [133.05, -181.78], LOW, END, 3, { tube: -1 }); rails([122.72, -175.79], [128.1, -175.79], LOW, LOW, 4, { ends: [0, 1], stop: [.06, .16] });
@@ -259,7 +259,7 @@ export function build(K) {
   for (const u of [.75, -1.45, -3.35]) { const [x, z] = club(u, -3.9); bollard(x, z, 0x26282b, [CU[1], -CU[0]]); }
   // the two welcome boards, and the flagpole with its flag hanging
   for (const [x, z, f] of [[134.5, -187.6, [.95, -.31]], [121.25, -188.75, [-.8, -.6]]]) { const u = [-f[1], f[0]], g = ground(x, z), P = (a, b, y) => [x - u[0] * a + f[0] * b, g + y, z - u[1] * a + f[1] * b], c = [P(-.33, .3, .62), P(.33, .3, .62), P(.33, -.3, 1.52), P(-.33, -.3, 1.52)]; K.pic("welcome", ...c, .62); const d = c.map(([a, b, e]) => [a - f[0] * .02, b - .03, e - f[1] * .02]); quad(d[1], d[0], d[3], d[2], 0x43352f); for (const a of [-.2, .2]) K.limb(P(a, 0, -.2), P(a, 0, 1.02), .022, .022, STEEL); K.post(x, z, .3); }
-  { const [x, z] = [128.45, -187], g = ground(x, z), top = g + 6.1, d = [-.72, .69]; K.pole(x, z, g - .3, top, .045, 0xe9ebea); K.lump(x, top + .05, z, .07, .07, .07, 0xd9dcda, .05); K.post(x, z, .12); const q = [[.05, .3, 1], [.36, .52, .98], [.62, .95, .9], [.74, 1.35, .82]]; for (let i = 0; i < 3; i++) { const [a, ya, ha] = q[i], [b, yb, hb] = q[i + 1], at = (o, y) => [x + d[0] * o, top - y, z + d[1] * o]; K.piece("carnival.flag", [at(a, ya + ha * .72), at(b, yb + hb * .72), at(b, yb), at(a, ya)], i / 3, (i + 1) / 3, 0, 1, [1, .8, .92][i]); } }
+  { const [x, z] = [128.45, -187], g = ground(x, z), top = g + 6.1, d = [-.72, .69]; K.pole(x, z, g - .3, top, .045, 0xe9ebea); K.lump(x, top + .05, z, .07, .07, .07, 0xd9dcda, .05); K.post(x, z, .12); (T.flags ??= []).push({ art: "aus", at: [x, z], y: top, w: .69, h: .72, d, how: "hang" }); }   // (inverloch-flags.mjs hangs it, and sways it)
 
   // ==== the bush
   const { west: W, east: E } = BUSH;

@@ -3,10 +3,10 @@
 //
 // From 24 of the photos he took that morning (none of them is in here). Where each was taken from was solved with the shed's own shape, so sizes are good to about 5 cm, and what stands round it to
 // about 30. The state's aerial photo says where the lot sits, to about half a metre. Guesses: which plants, and how many; the back of the bins; what's between the shed and the car park.
-import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { trees } from "./inverloch-trees.mjs?v=2";
-import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=2";
+import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { trees } from "./inverloch-trees.mjs?v=3";
+import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=3";
 
 // ---- the shed's own measure: u metres along it from its middle to the north-east, v metres across it to the south-east (the open side, towards the playground)
 const C = [-114.26, -216.27], U = [.8341, -.5515], V = [.5515, .8341];
@@ -93,7 +93,7 @@ export function build(K) {
   for (const s of [-1, 1]) { for (const u of [...FRAMES, -4.72, 4.72]) tube(X(u, s * (HV + .1), RIDGE - SLOPE * (HV + .1) - .15), X(u, 0, RIDGE - .15), .055, TUBE); for (const v of [.72, 1.45]) tube(X(-4.8, s * v, RIDGE - SLOPE * v - .11), X(4.8, s * v, RIDGE - SLOPE * v - .11), .03, TUBE); }
   // the gates: a tall leaf, and a short fixed one past the post it shuts on. (The tall one's shut in Rod's photos. Here it's folded back on the wall inside, or nobody could walk in off the street)
   { const F = on([d1, -HV + .1], [d0, -HV + .1]), L = F.L, foot = ground(...at(-3, -HV)) - base, G2 = on([d1 - .01, -HV + .27], [d1 + .99, -HV + .25]), leaf = (Q, p, q, h) => { const n = Math.round((q - p) / .105), bar = u => Q.box(u - .009, u + .009, -.009, .009, foot + .13, h - .01, BLACK); for (let i = 1; i < n; i++) bar(p + (q - p) * i / n); for (const y of [foot + .1, h - .03]) Q.box(p, q, -.014, .014, y, y + .035, BLACK); };
-    for (const [u, w] of [[.045, .045], [1.1, .06], [L - .035, .035]]) F.box(u - w, u + w, -w, w, foot, 1.58, BLACK); leaf(G2, 0, .93, 1.53); for (const u of [.012, .93]) G2.box(u - .02, u + .02, -.02, .02, foot + .1, 1.55, BLACK); leaf(F, 1.16, L - .07, 1.27); K.wallIn(four(F, 1.1, L, -.06, .06)); K.wallIn(four(G2, 0, .96, -.04, .04)); }
+    for (const [u, w] of [[.045, .045], [1.1, .06], [L - .035, .035]]) F.box(u - w, u + w, -w, w, foot, 1.58, BLACK); leaf(G2, 0, .93, 1.53); for (const u of [.012, .93]) G2.box(u - .02, u + .02, -.02, .02, foot + .1, 1.55, BLACK); leaf(F, 1.16, L - .07, 1.27); K.wallIn(Object.assign(four(F, 1.1, L, -.06, .06), { fence: true })); K.wallIn(Object.assign(four(G2, 0, .96, -.04, .04), { fence: true })); }
 
   // ==== the barbecue: two hotplates in one long bench, and its steel doors
   { const [a, b, c, d] = BENCH, m = at((a + b) / 2, (c + d) / 2), g = ground(...m) + .07, N = K.on(at(b, d), at(b, c), g), S = K.on(at(a, c), at(a, d), g); K.box(m, U, b - a, 1, d - c, g - .15, 0x8b9197); K.box(m, U, b - a + .07, .085, d - c + .07, g + .83, STEEL);

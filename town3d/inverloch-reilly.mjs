@@ -8,7 +8,7 @@
 // What doesn't show from the street isn't here: the backs are plain. The sign has no phone number or web address, and the pathology company's name is only words.
 //
 // Two measures: a metres north along the street, b metres east from the middle of it.
-import { clear, inside } from "./inverloch-kit.mjs?v=13";
+import { clear, inside } from "./inverloch-kit.mjs?v=14";
 
 export const P = (a, b) => [-143.8 + .1262 * a + .992 * b, -517.5 - .992 * a + .1262 * b];
 const rect = (a0, a1, b0, b1) => [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)], AX = [.1262, -.992], BX = [.992, .1262];
@@ -97,11 +97,11 @@ export function build(K) {
   // ==== the car park: rusty mesh with old pickets behind, the gate open, white panels along the south fence
   { for (const [a, b] of [[10.4, 12.95], [12.95, 16.05], [16.05, 19.65]]) frame([a + .03, FRONT], [b - .03, FRONT], 2.05, RUST, .028, 0); K.wallIn(rect(10.35, GATE[0], FRONT - .05, FRONT + .2));
     for (const [a0, a1] of [[10.55, 12.7], [15.4, 17.45], [17.45, 19.5]]) { const p = P(a1, FRONT + .14), q = P(a0, FRONT + .14), yp = ground(...p), yq = ground(...q); K.pic("picket", [p[0], yp, p[1]], [q[0], yq, q[1]], [q[0], yq + 1.08, q[1]], [p[0], yp + 1.08, p[1]]); }
-    frame([19.8, 9.9], [21.35, 12.35], 2.05, RUST, .028, 0); frame([24.55, 10.35], [24.3, 13.2], 2.05, RUST, .028, 0); K.wallIn([P(19.75, 9.9), P(19.85, 9.86), P(21.4, 12.32), P(21.3, 12.38)]); K.wallIn(rect(24.27, 24.6, 10.3, 13.2));
+    frame([19.8, 9.9], [21.35, 12.35], 2.05, RUST, .028, 0); frame([24.55, 10.35], [24.3, 13.2], 2.05, RUST, .028, 0); K.wallIn(Object.assign([P(19.75, 9.9), P(19.85, 9.86), P(21.4, 12.32), P(21.3, 12.38)], { fence: true })); K.wallIn(Object.assign(rect(24.27, 24.6, 10.3, 13.2), { fence: true }));
     paling([[10.32, 10.1], [10.32, BACK], [-8.1, BACK]]); paling([[24.9, 10.1], [24.9, 44]], 1.55); paling([[10.4, BACK], [24.8, BACK]]); { const [x, z] = P(24.9, 9.98); K.box([x, z], AX, .18, 1.5, .05, ground(x, z) - .05, 0xcaa46a); K.post(x, z, .1); }
     // the panels: some up against the fence, a stack leaning on it, a timber doorway
     for (const [b0, b1, h] of [[16.6, 18.4, 2.2], [18.75, 21.3, 2.42], [21.33, 23.8, 2.36]]) { const F = K.on(P(10.52, b1), P(10.52, b0), land(10.6, (b0 + b1) / 2)); F.box(0, F.L, -.05, .05, -.05, h, 0xcfd1cf); for (let u = 1.2; u < F.L - .3; u += 1.2) F.flat(0x8f9291, u, u + .02, .02, h - .02, .07); }
-    { const F = K.on(P(10.5, 15.9), P(10.5, 12.9), land(10.8, 14.4)); for (const [i, o] of [[0, .5], [1, .36], [2, .24]]) { const u0 = .1 + i * .12, u1 = F.L - .1 + i * .12; K.quad(solid, F.X(u0, o, -.02), F.X(u1, o, -.02), F.X(u1, o - .2, 1.2 + i * .02), F.X(u0, o - .2, 1.2 + i * .02), rgb(0xcdd0ce, 1 - i * .08)); K.quad(solid, F.X(u1, o, -.02), F.X(u1, o - .09, -.02), F.X(u1, o - .29, 1.2 + i * .02), F.X(u1, o - .2, 1.2 + i * .02), rgb(0x8f8c84)); } K.wallIn(rect(10.4, 11, 12.9, 15.9)); }
+    { const F = K.on(P(10.5, 15.9), P(10.5, 12.9), land(10.8, 14.4)); for (const [i, o] of [[0, .5], [1, .36], [2, .24]]) { const u0 = .1 + i * .12, u1 = F.L - .1 + i * .12; K.quad(solid, F.X(u0, o, -.02), F.X(u1, o, -.02), F.X(u1, o - .2, 1.2 + i * .02), F.X(u0, o - .2, 1.2 + i * .02), rgb(0xcdd0ce, 1 - i * .08)); K.quad(solid, F.X(u1, o, -.02), F.X(u1, o - .09, -.02), F.X(u1, o - .29, 1.2 + i * .02), F.X(u1, o - .2, 1.2 + i * .02), rgb(0x8f8c84)); } K.wallIn(Object.assign(rect(10.4, 11, 12.9, 15.9), { fence: true })); }
     for (const b of [24.4, 26.2]) K.box(P(11.2, b), AX, .11, 2.3, .11, land(11.2, b) - .1, 0xa9814f); K.box(P(10.85, 25.3), BX, 2.1, .32, .9, land(11, 25.3) + 2.2, 0xcfd1cf); for (const b of [24.4, 26.2]) K.post(...P(11.2, b), .09);
     for (const b of [16.2, 19.2, 22.2, 25.2]) { const c = P(13.1, b), g = ground(...c); K.box(c, BX, 1.7, .1, .15, g, 0x222426); for (const u of [-.55, 0, .55]) K.box(P(13.1, b + u), BX, .22, .105, .16, g, 0xd39a24); }
     { const [x, z] = P(16.6, 11.6), g = ground(x, z); K.pole(x, z, g - .2, g + 7.2, .15, 0x6f675a); K.post(x, z, .18); K.box(P(16.6, 11.32), AX, .95, 1.25, .3, g + .75, 0xa9b2b6); } }
