@@ -2236,6 +2236,11 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
 .bs-fly-x.bs-invite-btn[hidden] { display: none; }
 .bs-fly-x.bs-invite-btn svg { width: 19px; height: 19px; }
 .bs-fly-x.bs-invite-btn[aria-expanded="true"] { background: #fff; color: #1b1830; }
+/* Take photo, on a computer: a camera in the same row, just right of Invite (or Share, in a town on your own), and Chat goes on its right (Ash, 29 December 2026: "take photo as icon in top left on pc", "just move existing". It was a button
+   beside Full screen, bottom right). Never on a phone */
+.bs-fly-x.bs-pic-btn { display: none; left: 108px; right: auto; width: 38px; padding: 0; align-items: center; justify-content: center; } .bs-fly-x.bs-pic-btn svg { width: 19px; height: 19px; }
+.bs-fly-x.bs-me-btn[hidden] ~ .bs-pic-btn { left: 62px; }
+@media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-pic-btn { display: inline-flex; } }
 .bs-invite-btn .bs-invite-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #ffd166; color: #1b1830; font: 800 10px/16px var(--ui); text-align: center; pointer-events: none; }
 .bs-invite-btn .bs-invite-n[hidden] { display: none; }
 .bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(60px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 140px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
@@ -2452,14 +2457,14 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-emotes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* a phone on its side: the box right at the top and the emotes close under it, so the keyboard leaves them showing */
 @media (max-height: 560px) { .bs-chatbar { top: calc(8px + env(safe-area-inset-top)); } .bs-emotes, .bs-emotes.alone { top: calc(66px + env(safe-area-inset-top)); gap: 6px; } .bs-emotes button { min-height: 34px; padding: 0 4px; font-size: 0.78rem; } }
-/* On a computer Chat is top left, in the row beside Settings and Invite (Ash, 24 December 2026: "On pc only move emote and chat the the top left").
+/* On a computer Chat is top left, in the row beside Settings, Invite and Take photo (Ash, 24 December 2026: "On pc only move emote and chat the the top left").
    Phones keep it in the middle at the bottom, and so does a window too narrow for the row (under 760 px, or under 1000 px in a race, whose card is
    along the top) */
 @media (hover: hover) and (pointer: fine) and (min-width: 760px) {
-  body:not(.bsracing) .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body:not(.bsracing) .bs-fly-x.bs-chat { left: 154px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
-  body.bsracing .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body.bsracing .bs-fly-x.bs-chat { left: 154px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
 }
 .bs-keys-now { margin: 0; font-weight: 700; }
 .bs-keys-now:empty { display: none; }
@@ -2833,14 +2838,17 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
    Never on a phone or tablet: only with a mouse */
 .bs-protobtn { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .bs-protobtn:not([hidden]) { pointer-events: auto; position: absolute; z-index: 2; top: calc(17px + env(safe-area-inset-top)); left: 114px; display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
+  .bs-protobtn:not([hidden]) { pointer-events: auto; position: absolute; z-index: 2; top: calc(17px + env(safe-area-inset-top)); left: 160px; display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
     padding: 0 12px 0 9px; border: 0; border-radius: 999px; background: rgba(14, 18, 34, 0.88); color: #fff; font: 650 0.76rem/1 var(--ui); white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
   .bs-protobtn svg { flex: none; width: 16px; height: 16px; color: #ffd36b; }
   .bs-protobtn:hover { background: #2b3047; }
   .bs-protobtn:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
   body.bstown:not(.bsme) .bs-protobtn { top: calc(106px + env(safe-area-inset-top)); left: 16px; }  /* (no gear: Exit and the height are along the top instead) */
 }
-@media (max-width: 779px) { .bs-protobtn:not([hidden]) { width: 32px; padding: 0; justify-content: center; } .bs-protobtn span { display: none; } }  /* (a narrow window: the i alone, clear of Explore and Free view) */
+@media (max-width: 999px) { .bs-protobtn:not([hidden]) { width: 32px; padding: 0; justify-content: center; } .bs-protobtn span { display: none; } }  /* (a narrow window: the i alone, clear of Explore and Free view) */
+/* (it's right of Take photo now, 29 December 2026, and Chat's right of it: Chat used to open on top of it) */
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) and (max-width: 999px) { body:not(.bsracing):has(#bsProtoBtn:not([hidden])) .bs-fly-x.bs-chat { left: 204px !important; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) { body:has(#bsProtoBtn:not([hidden])) .bs-fly-x.bs-chat { left: 344px !important; } }
 .bs-proto-info > div { width: min(440px, 100%); outline: none; }
 .bs-proto-info .bs-proto-more { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #dddbe6; color: #4a4760; font-size: 0.8rem; }
 .bs-proto-info .bs-proto-more a { color: #1b4fb8; font-weight: 650; }
@@ -3451,6 +3459,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-town-new" type="button" id="bsTownNew" hidden>New</button>
     <button class="bs-fly-x bs-me-btn" type="button" id="bsMeBtn" data-key="M" aria-expanded="false" aria-controls="bsMe" aria-label="Settings" title="Settings" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <button class="bs-fly-x bs-share-btn" type="button" id="bsShareBtn" data-key="P" aria-label="Share a link to this 3D model" title="Share" aria-expanded="false" aria-controls="bsShareBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+    <button class="bs-fly-x bs-pic-btn" type="button" id="bsPicBtn" data-key="Z" aria-label="Take photo" title="Take photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h3.2L9 4.8h6l1.8 2.7H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
     <div class="bs-me" id="bsMe" hidden></div>
     <!-- EXPLORE_PATCH_NOTES -->
     <button class="bs-fly-x bs-chat" type="button" id="bsChatBtn" data-key="Enter" aria-expanded="false" aria-controls="bsChatBar bsEmotes" hidden>Chat</button>
@@ -3460,7 +3469,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-car" type="button" id="bsCarBtn" data-key="E" hidden>Get in the car</button>
     <button class="bs-fly-x bs-boost" type="button" id="bsBoostBtn" data-key="Shift" hidden>Boost</button>
     <button class="bs-fly-x bs-hand" type="button" id="bsHandBtn" data-key="Space" hidden>Handbrake</button>
-    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsPicBtn" type="button" data-key="Z">Take photo</button><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
+    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
     <div class="bs-aim" aria-hidden="true"><i></i></div>
     <button class="bs-turn" id="bsTurnL" type="button" tabindex="-1" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button><button class="bs-turn" id="bsTurnR" type="button" tabindex="-1" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
@@ -12962,7 +12971,7 @@ const handle = async (m, post) => {
           const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
         const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
       if (!matchMedia("(pointer: coarse)").matches) { F.on.boxSize = () => requestAnimationFrame(place); addEventListener("resize", F.on.boxSize); F.boxT = setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
-    // Take photo, beside it on a computer: on foot, in whatever you drive or fly, and in Sky view (C.photo, the drone's own. Ash, 29 December 2026)
+    // Take photo, the camera top left on a computer: on foot, in whatever you drive or fly, and in Sky view (C.photo, the drone's own. Ash, 29 December 2026)
     { const pb = $("bsPicBtn"); if (pb) pb.onclick = () => { pb.blur(); BS.town?.car?.photo?.(); }; }
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
@@ -22187,7 +22196,7 @@ const handle = async (m, post) => {
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
           if (touch && !walk && document.body.classList.contains("bsearth")) tip.textContent = EARTH_TIP;
-          else if (touch) tip.textContent = walk ? "Stick to walk, drag anywhere to look around." : exSay("Sky view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Sky view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.") + (walk || !T.shops ? "" : " Tap a business for its hours.");
+          else if (touch) tip.textContent = walk ? "Stick to walk, drag anywhere to look around." : exSay("Sky view: drag the view, pinch to zoom, two fingers to turn. Other players can't see yours till you're back on foot.", "Sky view: drag the view, pinch to zoom, two fingers to turn. Other people can't see you till you're back on foot.") + (walk || !T.shops ? "" : " Tap a business for its hours.");
           else bsTip("? for camera mode (hides the buttons)");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
@@ -22213,7 +22222,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invPearsallsRoad40West(T, m, BS.B.THREE);
         // Explore mode (Ash, 16 November 2026: "Instead of walk/fly call this explore mode. Typically the person is walking and can turn on
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
-        // player stays where they stood (and others see them there); off, the view comes back down to your player
+        // player stays where they stood (others saw them there till 29 December 2026, and don't now: upTop, townPeers); off, the view comes back down to your player
         if (inv && m.addParts) invPaperbarkPlace34(T, m, BS.B.THREE);
         const toMode = (walk, back) => { if (!walk && T.tag?.active?.()) return toast("No Sky view in Escape Artist. Leave it with \u00d7 on its card first.", 2600, true);
           T.driveHide?.(); if (walk === T.walk) return;
@@ -22831,7 +22840,7 @@ const handle = async (m, post) => {
             F.pos.set(x, Math.max(q.y, ground(x, z) + 20), z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.1; return toast(`You're with ${q.name}. They're flying.`, 2200); }
           if (!T.walk) setMode(true); const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6;
           if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
-          F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; toast(`You're with ${q.name}.`, 2000); };
+          F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; toast(q.free ? `${q.name} is in Sky view. This is where they went up from.` : `You're with ${q.name}.`, q.free ? 3200 : 2000); };
         // an invite to join a player, taken (townPeers: Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in
         // as passenger"): out of whatever you're in and back to Explore, then to them as Players in town does. "ride" when you're in their
         // car, bus, plane, helicopter or the like with them as a passenger, "with" when you're stood beside them, false when you couldn't go
@@ -27609,7 +27618,9 @@ const handle = async (m, post) => {
     ["The flags are moving again", "The two at the war memorial and the two out the front of The Hub swing in the same wind now. The memorial's had never moved, and The Hub's stood still on a computer or phone that's set to show less motion", -172.7, -362.8, 0.814, 0.22],
     ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
     ["The pink rail behind the arcade", "At the car park end of the arcade at 7 A'Beckett Street. It runs straight along the wooden fence now, level and hard up against it, with a post at each end. It used to stick out across the bricks at an angle", -174.64, -302.88, -1.795, -0.18],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
+    ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", -78.9, -294.7, 2.522, -0.2],
     ["The golden car's hiding", "It was out on the lawn by The Hub, in full view of A'Beckett Street. Now it's on the grass behind the grey iron shed in the pub's back lot, nose out. You can't see it from the street, the car park or the yard, and nothing in the game tells players where it went", -128.2, -281.6, -0.580, -0.08],
     ["Beaton Place, from Rod's photos", "Behind the A'Beckett Street shops. The Hub end of the car park has the two pale units with the round window behind their fence, zebra stripes and arrows on the asphalt, and the brick unit under its banksias on the corner", -157.5, -291.5, 2.477, 0.04],
     ["The ambulance waits by the light tower at the footy", "Right where it was drawn: on the gravel outside the fence, between the nets behind the goals and the timekeepers' building, for as long as the footy's on. It used to wait round the far side, by the sheds. Fly a helicopter over the oval and it drives round behind the goals and in through the gate, and it comes back here if you fly off again", -362.6, -544.6, -0.657, -0.1],
@@ -27622,7 +27633,6 @@ const handle = async (m, post) => {
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -320.51, 119.34, -2.042, -0.42],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -187.65, -368.65, 0.44, -0.42],
     ["The drone follows smoothly", "Fly the drone, press Follow (V) and pick somebody walking. They glide along in the picture, where they went in little jumps, and with Camera on (X) the town behind them holds still. Down a street with trees it goes up once and stays up, where it hopped over each one", -320.51, 119.34, -2.042, -0.42],
-    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
     ["A slower walk indoors", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You slow to a walk as you go in and speed up again outside. Click the floor round a corner and you go round to it, you don't catch on door frames, and on a phone held upright you see more of the room. Zoomed out, you're back in your own eyes till you leave", -198.88, -389.85, -0.148, -0.02],
     ["Bins on the other streets", "Nearly every home in town puts its bins out now, not just the ones in the middle: 4,332 more, on the grass by the driveway. They're out on Tuesdays and Wednesdays, as before, with the lids that go that week. Tap one for the council's calendar", -1715.1, -476.4, 1.67, -0.08],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -253, -480.6, 2.138, -0.03],
@@ -28173,7 +28183,7 @@ const handle = async (m, post) => {
     ["Two motels at the top of A'Beckett", "Motel on A'Beckett (24), with its balcony, blue rails, palms and drive-through, and the Inverloch Central Motor Inn (32 to 34), red brick with its conifers and blue signs. The telephone exchange is between them. Tap a front for its phone number", -304.2, -369.2, 0.156, 0.03],
     ["The Warrawee Club and the food vans", "22 A'Beckett: the club's breeze blocks, white zigzag rail and gold name. Next door at 20A to D are the food vans", -270.5, -364.6, 0.433, 0.02],
     ["Saltwater House on the corner", "39 A'Beckett, the chiropractor and Pilates: cream weatherboard under brown tiles, the slat fence, the boardwalk through the garden and the new timber treatment room at the end of the drive", -404.7, -381.5, 2.999, 0.01],
-    ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. Their player still stands where they left it. You need a second person in town to see it", -78.9, -294.7, 2.522, -0.2],
+    ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. You need a second person in town to see it", -78.9, -294.7, 2.522, -0.2],
     ["Inside the arcade: The Larder's courtyard", "Off the walkway in the arcade at 10 A'Beckett: The Larder's black sign, the long table, the barn door, festoon and fairy lights on old timber beams, plants, and a skylight over it, from photos of 2025 and 2026", -120.41, -377.11, 0.154, 0.03],
     ["Inside the arcade", "The arcade at 10 A'Beckett is the real one inside now, not a bare passage: brick shops with maroon windows, Coastal Clippers & Cuts, The Larder's side, slate paving, the glass partition. It runs at the building's own angle, so its door on A'Beckett Street is 2.4 m further west and the car park's 4 m further east. Walk right through. Jeminy, Bliss in Inverloch and Inverloch General Store are on the street now (it said Vaughan's and Beaches & Cream)", -115.78, -391.96, 2.980, 0.0],
     ["Williams Street: A Slice of Paradise Bakery", "Red brick under a black iron verandah that curls down at the front, the black board with the arch in it on top, blue screens round the tables. Tap any shop on the street for who it is", -42.5, -368.6, 1.42, 0.06],
@@ -28482,8 +28492,9 @@ const handle = async (m, post) => {
     ["Go to finds what you mean", "Press Go to and type helicopter or plane. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", 5754.2, -13194.7, 0.292, -0.05],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
-    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
+    ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
     ["Chat from Sky view", "Have someone in town with you and press Sky view. Chat opens up there now (Enter on a computer), the box by itself with no emotes: it used to say nobody was here. And when they've gone, the note under Settings, 'Rod is here, in Sky view', goes too: it stayed up", 5754.2, -13194.7, 0.292, -0.05],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Prototype information moved along to make room. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", 5851.8, -12979.6, 1.768, -0.03],
     ["The golden plane has a place of its own", "On the big lawn in Civic Centre Park, beside the other plane and pointing the same way, with room to take off. It was somewhere different each visit", 5736.2, -13011.5, -2.21, -0.05],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane's the same", 5851.8, -12979.6, 1.768, -0.03],
@@ -28535,7 +28546,7 @@ const handle = async (m, post) => {
     ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", 5754.2, -13194.7, 0.292, -0.05],
     ["See the pipes: it follows the ground", "Press Pipes, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", 5754.2, -13194.7, 0.292, -0.05],
     ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the town is really drawn and running smoothly. Then walk straight off: it should be smooth", 5754.2, -13194.7, 0.292, -0.05],
-    ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. Their player still stands where they left it. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
+    ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", 5754.2, -13194.7, 0.292, -0.05],
@@ -28634,10 +28645,11 @@ const handle = async (m, post) => {
     ["Go to finds what you mean", "Press Go to and type helicopter, piza or loo. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", 176.5, -168, 3.12, 0.05],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -168.7, -278.9, 0.265, -0.05],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -256, -992.9, -1.265, 0.02],
+    ["Nobody's left standing when they go to Sky view", "When someone in town with you goes up to Sky view, their player and the name over it go from the spot they were at, and they're back as soon as they're on foot again. A car they went up from stays there, with no name over it. The note under Settings still says 'Rod is here, in Sky view', and you can still chat to them. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Moorooka Prime logo at the top right, and the name over any other player who's in it. A yellow Click to read sign isn't on it", -221.5, -455.5, 1.754, 0.02],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
     ["The drone follows smoothly", "Fly the drone, press Follow (V) and pick somebody walking. They glide along in the picture, where they went in little jumps, and with Camera on (X) the town behind them holds still. Down a street with trees it goes up once and stays up, where it hopped over each one", -256, -992.9, -1.265, 0.02],
     ["Chat from Sky view", "Have someone in town with you and press Sky view. Chat opens up there now (Enter on a computer), the box by itself with no emotes: it used to say nobody was here. And when they've gone, the note under Settings, 'Rod is here, in Sky view', goes too: it stayed up", -168.7, -278.9, 0.265, -0.05],
-    ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Moorooka Prime logo at the top right, and the name over any other player who's in it. A yellow Click to read sign isn't on it", -221.5, -455.5, 1.754, 0.02],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", -455.2, -1537.6, 2.052, -0.03],
     ["The drone's Follow: pick who", "Fly the drone and press Follow (V on a computer). White corners go round everybody it could follow: click or tap the one you want, and it's off. Press Follow again to cancel. It used to take whoever was nearest the middle", -256, -992.9, -1.265, 0.02],
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -256, -992.9, -1.265, 0.02],
@@ -28858,7 +28870,7 @@ const handle = async (m, post) => {
     ["See the pipes: it follows the ground", "Press Layers, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", -168.7, -278.9, 0.265, -0.05],
     ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the sharp graphics are in and what's all round you is loaded. Then walk off and turn right round straight away: it should be smooth", -212.6, -465.1, 2.03, 0.04],
     ["Moorooka Prime's loading screen", "Reload the page: it says Moorooka Prime now, over a picture of the vet's joke sign on Beaudesert Road. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
-    ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
+    ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", 390.5, 44.5, -2.486, -0.12],
@@ -66102,7 +66114,7 @@ float anNoise(vec2 p) {
     if (T.animalKit) for (const k of Object.keys(T.animalKit.BE)) SHAPES[k] = () => T.animalKit.other(k);  // (roo, dolphin, gull; and in Moorooka ibis and turkey)
     const beastW = { floor: (x, z) => ground(x, z), level: () => m.waterLevel() };
     // (a motorbike: "moto~s", and "moto~sw" while it's a jet ski. Its rider's jacket is in their colour. An older copy of the app shows someone on foot going very fast)
-    if (T.motoKit) SHAPES.moto = (c, lc) => { const k = T.motoKit.KINDS[lc?.[0]] ? lc[0] : "s", L = T.motoKit.riding(k, c); return lc?.[1] === "w" ? [...L, ...T.motoKit.ski(k)] : L; };
+    if (T.motoKit) SHAPES.moto = (c, lc) => { const k = T.motoKit.KINDS[lc?.[0]] ? lc[0] : "s"; if (/u$/.test(lc || "")) return lc[1] === "w" ? T.motoKit.ski(k).slice(0, 2) : T.motoKit.parked(k);  /* (u: its rider's up in Sky view) */ const L = T.motoKit.riding(k, c); return lc?.[1] === "w" ? [...L, ...T.motoKit.ski(k)] : L; };
     // (the police car and the surf club's: "police", and "police~l" with its lights on; "redboat", and "redboat~w" afloat)
     if (T.unitKit) for (const k of Object.keys(T.unitKit.KINDS)) SHAPES[k] = () => T.unitKit.parts(k);
     const peers = new Map(); let sendEmote = null, emoteAt = 0; const SH = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], R1 = new THREE.Matrix4(), R2 = new THREE.Matrix4();
@@ -66127,12 +66139,16 @@ float anNoise(vec2 p) {
     // everyone whose whereabouts are known: drawn, or flying high (sent as "none" with where they are; none at 0, 0 or far below is
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
+    // someone up in Sky view: nobody's stood where they went up from, so no figure, no name over it, and no dog waiting beside it (Ash, 29 December 2026: "If a player is in sky view, remove their player from that
+    // location". It stood there till then, as he'd asked on 10 December). What they went up from (a car, a plane, the possum) stays where it is, still theirs, with no name over it and nobody on it (gone: on foot, so there's nothing left to draw). They're still in town: the note under Settings (freeNote), Go to, invites and chat go by their last
+    // word of where they are (q.b), not by what's drawn. (A ghost in the T-rex fight does stay: a friend has to find it to bring them back)
+    const upTop = b => !!b?.free && !/^ghost/.test(b.k), gone = b => upTop(b) && FIG.test(b.k);
     // the one you're riding with, put where they are now, before your view is worked out from it (the view had been a frame behind the car,
     // which shook it): drawn there by the same frame
     P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
       q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
     const folk = () => { let n = peers.size; for (const q of peers.values()) if (q.bot) n--; return n; };  // (how many people are here: a bot isn't one, so Chat doesn't come and go under your thumb as it runs about)
-    P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
+    P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || gone(q.b) || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" || gone(q.b) ? q.b : q.shown;
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
       // 2026: "I couldn't get into his car", "When grippy was on on the possum, it wouldn't stick to his car". kind: the whole of it)
@@ -66154,7 +66170,7 @@ float anNoise(vec2 p) {
     let sendKit = null; P.kit = list => { try { sendKit?.(list); } catch {} };
     P.kits = () => { const L = []; for (const [id, q] of peers) if (q.kit) L.push({ id, ...q.kit }); return L; };
     let sendArlo = null; P.arlo = at => { try { sendArlo?.(at); } catch {} };
-    P.arlos = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.arlo && now - q.arlo.t < 4000 && q.b && q.b.k !== "none") L.push({ id, x: q.arlo.x, z: q.arlo.z, h: q.arlo.h }); return L; };
+    P.arlos = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.arlo && now - q.arlo.t < 4000 && q.b && q.b.k !== "none" && !upTop(q.b)) L.push({ id, x: q.arlo.x, z: q.arlo.z, h: q.arlo.h }); return L; };
     let sendPower = null; P.power = (id, kind, spin, gold) => { try { sendPower?.([kind, spin ? 1 : 0, gold ? 1 : 0], id); return !!sendPower; } catch { return false; } };
     // who is riding with you or holding on to you: a card at the top and their names over what you're in, while you drive or fly
     // (Ash, 15 November 2026: "Make it more obvious when a player is riding with you")
@@ -66210,7 +66226,7 @@ float anNoise(vec2 p) {
     const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!window.EXPLORE_APP || !Array.isArray(d) || !NAMED[d[0]]) return d; const nm = id ? P.nameOf(id) || "A player" : ""; d = d.slice(); d[2] = nm;
       if (d[0] === "lob" && Array.isArray(d[4])) d[4] = id ? [nm, ...d[4].slice(1).map(() => "Player")] : ["Host", ...d[4].slice(1)]; return d; };
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(nameless(d), to); } catch {} };  // (the T-rex fight with friends: townCar)
-    let sendRace = null, soloId = null; P.myId = () => room?.id || (solo ? soloId ||= tagKept()?.me || Math.random().toString(36).slice(2, 10).padEnd(8, "0") : null);  /* (in private mode, an id of your own, for a game against bots) */ P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
+    let sendRace = null, soloId = null; P.myId = () => room?.id || (solo ? soloId ||= tagKept()?.me || Math.random().toString(36).slice(2, 10).padEnd(8, "0") : null);  /* (in private mode, an id of your own, for a game against bots) */ P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && !gone(q.b) && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
     // (the race's words to the others. On a line of its own: from 11 December 2026 (#1098) to 23 December it sat inside the comment above, so
     // no race reached anyone else)
     P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -66250,7 +66266,7 @@ float anNoise(vec2 p) {
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
-      { const w = a[9]; if (s.k === "drone" && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) }; }  // (at the remote. Older copies of the app take no notice of it, and send none)
+      { const w = a[9]; if (s.k === "drone" && !s.free && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) }; }  // (at the remote. Older copies of the app take no notice of it, and send none)
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
@@ -66867,10 +66883,11 @@ float anNoise(vec2 p) {
       // (a ghost, wrecked in the T-rex fight, shows as one: townCar)
       // (in Free view, always where your player was on foot: the spot you left Explore from, else where you last walked, else the town's
       // starting spot. Ash, 10 December 2026: "If a player is in free view in multiplayer. Show their location as their explore location.
-      // Keep their character in the explore thing as their location". Starting in Free view, a player was drawn at their camera when low)
+      // Keep their character in the explore thing as their location". Starting in Free view, a player was drawn at their camera when low. Since 29 December 2026 nobody's drawn there, upTop above: it's for Go to and how far off you are)
       if (T.walk) lastWalk = { x: F.pos.x, z: F.pos.z, yaw: F.yaw };
       const home = T.walk ? null : BS.fly?.home || lastWalk || (() => { const w = T.firstWalk?.(); return w ? { x: w.x, z: w.z, yaw: w.yaw } : null; })();
-      if (T.walk || home) { const H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : home;
+      // (and while the view's still on its way down from Sky view, or over to a place in Go to, where it lands: you'd slid across the ground under it to get there)
+      if (T.walk || home) { const to = T.walk && T.tween?.b, H = to && Number.isFinite(to.x) ? to : T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : home;
         return [H.x, ground(H.x, H.z) + (T.walk ? F.jumpH || 0 : 0), H.z, H.yaw + Math.PI, look(), 0, 0]; }  // (in Explore mode, where your player stands)
       // flying low (under 60 m), others see you up there where your eyes are, rather than not at all
       // higher up, nothing is drawn, but where you are still goes, so Jump to can take players to you (Ash, 15 November 2026: "The
@@ -66895,7 +66912,7 @@ float anNoise(vec2 p) {
       // 2026, "I see the name of ash as 'a player'")
       if (sendName && now - (P.toldAt || 0) > 20000) { P.toldAt = now; tell(); }
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
-      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = (a[7] || 0) | (!T.walk && !T.car?.in && a[4] !== "none" ? 32 : 0); /* (32: in Free view. Older copies of the app take no notice of it) */ a[8] = Math.round(now) % 1e7;
+      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = (a[7] || 0) | (!T.walk && (!T.car?.in || T.car.held?.()) && a[4] !== "none" ? 32 : 0); /* (32: in Free view. Older copies of the app take no notice of it. Up from a car or the like too, since 29 December 2026: they'd sat in it with their name over it, and no note) */ a[8] = Math.round(now) % 1e7;
         { const w = T.car?.droneMan?.(); if (w) a[9] = [Math.round(w.x * 100) / 100, Math.round(w.z * 100) / 100, Math.round(w.h * 100) / 100, look()]; }  // (flying the drone: you, at the remote)
         const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
         // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
@@ -66930,7 +66947,7 @@ float anNoise(vec2 p) {
           meEl.style.transform = `translate(${Math.round(w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2))}px, ${Math.round(h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2))}px) translate(-50%, -100%)`; } }
       // with more than three in the game, only the nearest two are marked out boldly; the rest are quieter (Ash, 16 November 2026: "When
       // there is more than 3 players in the game, just show prominent icons for the closest two and subtle ones where further away")
-      let bold = null; { const L = []; for (const [id, q] of peers) { const s0 = q.shown || q.b; if (q.b && q.b.k !== "none" && s0) L.push([Math.hypot(s0.x - cam.x, s0.z - cam.z), id]); }
+      let bold = null; { const L = []; for (const [id, q] of peers) { const s0 = q.shown || q.b; if (q.b && q.b.k !== "none" && !upTop(q.b) && s0) L.push([Math.hypot(s0.x - cam.x, s0.z - cam.z), id]); }
         if (L.length >= 3) bold = new Set(L.sort((a, b) => a[0] - b[0]).slice(0, 2).map(e => e[1])); }
       T.car?.fxFrame?.(Math.min(0.1, (now - (P.fxLast || now)) / 1000)); P.fxLast = now;
       // (players no longer walk through each other: on foot, within 0.7 m of another player on foot, you're eased out of them. README
@@ -66942,10 +66959,10 @@ float anNoise(vec2 p) {
         q.at = null; if (q.man && !q.b.man) manOff(q);
         { const star = id === starId; if (q.el.classList.contains("bs-star") !== star) { q.el.classList.toggle("bs-star", star); q.el.edge?.classList.toggle("bs-star", star); } }
         { const quiet = starId ? id !== starId : !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
-        const kind = q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
+        const kind = gone(q.b) ? "none" : upTop(q.b) && /^moto~/.test(q.b.k) ? q.b.k + "u" : q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
         if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc); } catch {}
-          try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.kind = kind; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
-        if (!q.parts) { q.el.hidden = true; continue; }
+          try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.kind = kind; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.n = L.length; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
+        if (!q.parts) { q.el.hidden = true; if (gone(q.b)) { q.shown = null; q.el.edge.hidden = true; } continue; }  // (up in Sky view: gone from here, and back down they're put straight where they land, no glide from the old spot)
         // where they are now, as near as can be told (Ash, 3 December 2026: "Is it possible to reduce lag so that I can see another players
         // location more accurately"): their newest word of where they are, carried on at the speed and turn they were going for as long as
         // it's been since, and the drawing glides quickly to that. (It was a fifth of a second behind their newest word, which
@@ -66971,7 +66988,7 @@ float anNoise(vec2 p) {
         M.compose(V.set(s.x + (dg ? Math.cos(s.h) * dg.x : 0), s.y + up * big + (dg ? dg.y : 0), s.z - (dg ? Math.sin(s.h) * dg.x : 0)), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r + (dg ? dg.roll : 0), "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, q.creature ? q.creature.at(s, beastW, now) : M.elements.slice());
         if (base === "hotrod") q.parts.setMatrix(1, T.car?.turretAt?.(id, M, s.h) || M.elements.slice());  // (its turret, the way its passenger's aiming)
         if (base === "car" && lc !== "o") q.parts.setMatrix(1, M.elements.slice());  // (a new car's glass)
-        if (base === "moto" && T.motoKit) { const k = T.motoKit.KINDS[lc?.[0]] ? lc[0] : "s", wet = lc?.[1] === "w", W = T.motoKit.follow(k, q.moto ||= {}, s.x, s.z, s.h, Math.min(0.2, (now - (q.motoAt || now)) / 1000)); q.motoAt = now;  // (a motorbike: its wheels, its bars and its rider's arms)
+        if (base === "moto" && /u$/.test(lc || "")) for (let i = 1; i < q.n; i++) q.parts.setMatrix(i, M.elements.slice()); else if (base === "moto" && T.motoKit) { const k = T.motoKit.KINDS[lc?.[0]] ? lc[0] : "s", wet = lc?.[1] === "w", W = T.motoKit.follow(k, q.moto ||= {}, s.x, s.z, s.h, Math.min(0.2, (now - (q.motoAt || now)) / 1000)); q.motoAt = now;  // (a motorbike: its wheels, its bars and its rider's arms)
           const at = M.elements.slice(); T.motoKit.pose(k, at, { ...W, lean: s.r, wet }).forEach((e, i) => q.parts.setMatrix(i, e)); if (wet) for (let i = 0; i < 3; i++) q.parts.setMatrix(T.motoKit.RIDE.length + i, at); }
         const U = unitIs(T, base); if (U) T.unitKit.at(base, M.elements.slice(), { lit: /l/.test(lc || ""), wet: /w/.test(lc || ""), on: true, now, ...T.unitKit.follow(base, q.unit ||= {}, s.x, s.z, s.h) }).forEach((e, i) => q.parts.setMatrix(i, e));
         if (base === "policeboat") { const lit = /l/.test(lc || ""), ph = Math.floor(now / 230) % 2; for (const i of [1, 2]) q.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : NONE.slice()); }
@@ -66993,7 +67010,7 @@ float anNoise(vec2 p) {
         const top = q.creature ? q.creature.tall : kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : base === "moto" ? 2.35 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
         const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
         const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
-        if (!q.name || !onScreen || depth > 1500) q.el.hidden = true;
+        if (!q.name || !onScreen || depth > 1500 || upTop(q.b)) q.el.hidden = true;
         else { q.el.hidden = false; q.at = [sx, sy]; q.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`; }
         if (man) { const L = man.el, x = q.b.man.x - cam.x, y = man.top - cam.y, z = q.b.man.z - cam.z, deep = x * fx + y * fy + z * fz, px = deep < 1 ? -99 : w / 2 + (x * rx + z * rz) / deep * f * (h / 2), py = deep < 1 ? -99 : h / 2 - (x * ux + y * uy + z * uz) / deep * f * (h / 2);
           man.at = q.name && deep >= 1 && deep <= 1500 && px >= -40 && px <= w + 40 && py >= 0 && py <= h ? [px, py] : null; if (L.hidden === !!man.at) L.hidden = !man.at; if (man.at) { sayIn(L, q.name, q.chat, now); L.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px) translate(-50%, -100%)`; } const far = q.el.classList.contains("far"); if (L.classList.contains("far") !== far) L.classList.toggle("far", far); }
@@ -79432,7 +79449,7 @@ float anNoise(vec2 p) {
     const poopPick = (P, taken) => { const out = [], far = (x, z) => { const d = Math.hypot(x - P.x, z - P.z); return d > 40 && d < 200; }, used = r => taken.some(t => t.ref === r);
       for (const q of T.folk?.() || []) if (q.x != null && far(q.x, q.z) && !used(q)) out.push({ ref: q, label: q.loop || q.path ? `${q.name}, out walking` : q.name, r: 2.2, top: 1.8 });
       for (const C of T.traffic?.cars || []) if (C.x != null && !C.away && !C.rider && far(C.x, C.z) && !used(C)) out.push({ ref: C, label: C.bus ? "the bus" : "a moving car", r: C.bus ? 3.6 : 2.8, top: C.bus ? 3.3 : 1.5 });
-      for (const q of T.peers?.list?.() || []) if (far(q.x, q.z) && !used(q)) out.push({ ref: q, label: q.name, r: 2.4, top: 1.8 });
+      for (const q of T.peers?.list?.() || []) if (!q.free && far(q.x, q.z) && !used(q)) out.push({ ref: q, label: q.name, r: 2.4, top: 1.8 });
       if (m.nearestCar) for (let k = 0; k < 4; k++) { const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 120, c = m.nearestCar(P.x + Math.cos(a) * d, P.z + Math.sin(a) * d, 40); if (c && far(c.x, c.z) && !taken.some(t => Math.hypot(t.ref.x - c.x, t.ref.z - c.z) < 3)) out.push({ ref: { x: c.x, z: c.z }, label: "a parked car", r: 2.8, top: 1.5 }); }
       return out.length ? out[Math.floor(Math.random() * out.length)] : null; };
     C.poopOn = () => !!game;
@@ -83906,7 +83923,7 @@ float anNoise(vec2 p) {
         shy(false);
         const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2200); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
-    // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the button beside Full screen, or Z, on foot, in anything you drive or fly, and in Sky view. The same
+    // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the camera top left, or Z, on foot, in anything you drive or fly, and in Sky view. The same
     // photo as the drone's: the town with no buttons on it, the names over the players and the logo. In Camera mode (?), which hides the names, they're not on the photo either. (key: by Z, which fires in the boss fight, so it's the button there)
     const picFlash = document.createElement("div"); picFlash.className = "bs-picflash"; picFlash.setAttribute("aria-hidden", "true"); $("bsFly")?.append(picFlash);
     C.photoKey = () => !C.bossKind?.(); C.photo = key => { if (key && !C.photoKey()) return false; picLogo(); snapPic(); return true; };

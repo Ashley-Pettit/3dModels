@@ -108,7 +108,11 @@ test("on a photo: the names over the players, not the ones pinned to the sides, 
 test("Take photo on a computer: the drone's own photo, on foot, in anything and from Sky view", () => {
   const C = {}, went = [], boss = { on: "" }; C.bossKind = () => boss.on; new Function("C", "picLogo", "snapPic", `${cut("    C.photoKey = () =>", "    if (matchMedia(")}`)(C, () => went.push("logo"), () => went.push("snap"));
   assert.equal(C.photo(true), true); assert.deepEqual(went, ["logo", "snap"], "no matter what you're in"); boss.on = "car"; assert.equal(C.photo(true), false, "Z fires in the boss fight"); assert.equal(went.length, 2); assert.equal(C.photo(), true, "the button still takes one");
-  assert.match(app, /<div class="bs-deskbtns"><button class="bs-lockbtn" id="bsPicBtn" type="button" data-key="Z">Take photo<\/button><button class="bs-lockbtn" id="bsFullBtn"/); assert.match(app, /\.bs-deskbtns \{ display: none;/);  // (a computer's: never on a phone)
+  // a camera in the top left row, on a computer only: "take photo as icon in top left on pc", "just move existing" (Ash, 29 December 2026). The one button, and none left beside Full screen
+  assert.equal(app.split('id="bsPicBtn"').length, 2); assert.match(app, /<button class="bs-fly-x bs-pic-btn" type="button" id="bsPicBtn" data-key="Z" aria-label="Take photo" title="Take photo"><svg/); assert.match(app, /<div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn"/);
+  assert.match(app, /\.bs-fly-x\.bs-pic-btn \{ display: none; left: 108px;/); assert.match(app, /@media \(hover: hover\) and \(pointer: fine\) \{ body\.bstown \.bs-fly-x\.bs-pic-btn \{ display: inline-flex; \} \}/); assert.equal(app.split(".bs-fly-x.bs-chat { left: 154px !important;").length, 3, "and Chat's on its right");
+  // Logan's Prototype information was in that spot: it's right of the camera now, with Chat right of it
+  assert.match(app, /\.bs-protobtn:not\(\[hidden\]\) \{[^}]*left: 160px;/); assert.match(app, /min-width: 1000px\) \{ body:has\(#bsProtoBtn:not\(\[hidden\]\)\) \.bs-fly-x\.bs-chat \{ left: 344px !important; \} \}/);
   const key = app.indexOf('if (e.code === "KeyZ" && !e.ctrlKey'); assert.ok(key > 0 && key < app.indexOf("F.keys.add(e.code); if (/^(Space|Arrow)/")); assert.match(app, /picName = place === "logan" \? "Explore Logan" : `\$\{REX_TOWN\.name\} Prime`/); });
 
 test("the yellow Click to read sign's off the photo, and back after, whatever happens", () => {
