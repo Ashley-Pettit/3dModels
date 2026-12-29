@@ -28,16 +28,21 @@ test("the clock's blocks in the list are where the page draws them", () => {
     assert.ok(Math.hypot((e.a[0] + e.b[0] + w.a[0] + w.b[0]) / 4 - x, (e.a[1] + e.b[1] + w.a[1] + w.b[1]) / 4 - z) < .02); // (w looks the way the clock's western face does, and e the other way)
     assert.ok(Math.hypot(w.n[0] - Math.sin(turn), w.n[1] - Math.cos(turn)) < .01 && Math.hypot(e.n[0] + w.n[0], e.n[1] + w.n[1]) < .01); }
 });
-// Ash, 29 December 2026, with a picture of the mural's card over The Hub's front doors: "left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15 seconds"
-test("shut one and none opens for 15 seconds, a click on the open one shuts it, and walking off doesn't count", () => {
+// Ash, 29 December 2026, of the clock's pictures: "it only works some of the time, i think its cooldown related. remove if it is"
+test("shut one and it, or the next one, opens on the very next click; a click on the open one shuts it", () => {
   class El { constructor() { this.kids = []; this.hidden = false; this.on = {}; } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute() {} remove() {} addEventListener(k, f) { this.on[k] = f; } }
   const was = globalThis.document, clock = performance.now; let now = 1000; globalThis.document = { createElement: () => new El(), head: new El() }; performance.now = () => now;
   try { const art = INVERLOCH.find(q => /Community House/.test(q.title)), s = art.sides[0], mid = [0, 1].map(k => (s.a[k] + s.b[k]) / 2), root = new El(), F = { pos: { x: mid[0] + s.n[0] * 3, y: 1.7, z: mid[1] + s.n[1] * 3 } }, T = { walk: true }, m = { groundAt: () => 0, fov: () => 60, getCamera: () => ({ ...F.pos, yaw: Math.atan2(s.n[0], s.n[1]), pitch: 0 }) };
     const A = install(T, m, "inv", { root, canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) }, fly: () => F }), card = root.kids[0], click = () => A.tapAt(400, 300), way = [-s.n[0], 0, -s.n[1]];
     assert.equal(click(), true); assert.equal(card.hidden, false); assert.equal(A.over(F.pos, way), false, "no pointing finger on the one that's open"); assert.equal(click(), false, "a click on it shuts it, and walks you"); assert.ok(card.hidden);
-    now += 14000; assert.equal(click(), false); assert.equal(A.over(F.pos, way), false); now += 1100; assert.equal(A.over(F.pos, way), true); assert.equal(click(), true); A.close(); now += 5000; assert.equal(click(), false, "the × as well"); now += 10100; assert.equal(click(), true);
-    const near = { ...F.pos }; F.pos.x += 40; now += 300; A.frame(); assert.ok(card.hidden); Object.assign(F.pos, near); assert.equal(click(), true, "it went by itself, as you walked off");
+    assert.equal(A.over(F.pos, way), true); assert.equal(click(), true, "straight away"); card.kids[0].kids[1].on.click({ stopPropagation() {} }); assert.ok(card.hidden, "the \u00d7"); assert.equal(click(), true);
+    const near = { ...F.pos }; F.pos.x += 40; now += 300; A.frame(); assert.ok(card.hidden); Object.assign(F.pos, near); assert.equal(click(), true);
   } finally { globalThis.document = was; performance.now = clock; } });
+test("a click on the ground in front of one isn't on it, nor one over a block's top, which is on the picture behind", () => {
+  const to = (you, x, y, z) => { const eye = { x: you.x, y: 11.65, z: you.z }, v = [x - eye.x, y - eye.y, z - eye.z], l = Math.hypot(...v); return hit(INVERLOCH, flat, you, eye, v.map(q => q / l)); };
+  for (const a of INVERLOCH) for (const s of a.sides) if (!s.lo) { const mx = (s.a[0] + s.b[0]) / 2, mz = (s.a[1] + s.b[1]) / 2, p = d => ({ x: mx + s.n[0] * d, z: mz + s.n[1] * d }); assert.equal(to(p(2.5), p(.5).x, 10, p(.5).z), null, a.title); assert.equal(to(p(2.5), mx, 10.1, mz), a, a.title); }
+  const s = INVERLOCH[4].sides[0], mx = (s.a[0] + s.b[0]) / 2, mz = (s.a[1] + s.b[1]) / 2; assert.equal(hit([INVERLOCH[4]], flat, { x: mx + s.n[0] * 2, z: mz + s.n[1] * 2 }, { x: mx + s.n[0] * 2, y: 11.65, z: mz + s.n[1] * 2 }, [-s.n[0] * .98, -.18, -s.n[1] * .98]), null);
+});
 test("the Community House's mural is as long as its painted wall, and stops short of The Hub's front doors", () => { const s = INVERLOCH.find(q => /Community House/.test(q.title)).sides[0], [p, q] = [at(14.1, -15), at(14.1, -24.1)]; assert.ok(Math.hypot(s.a[0] - p[0], s.a[1] - p[1]) < .05 && Math.hypot(s.b[0] - q[0], s.b[1] - q[1]) < .05); });
 test("Settings, Time and graphics: every drop-down's the width of the panel, not of its longest choice", () => { assert.match(app, /\.bs-me-graphics select \{[^}]*width: 100%; min-width: 0;/); assert.match(app, /\.bs-me, \.bs-me-grpin, \.bs-me-sec \{ grid-template-columns: minmax\(0, 1fr\);/); });
 test("Explore asks it on a click or a tap, and it listens for nothing itself", () => {
