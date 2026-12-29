@@ -6434,10 +6434,15 @@ Tests: `tools/test-inverloch-amazon.mjs`, `tools/test-inverloch-landmarks.mjs`. 
 
 Ash: "On sky view I want to be able to click businesses for hours and bookings".
 
-- **What it does:** a click or short tap on a business's front, verandah, roof or floating name opens the card you get on foot (hours, phone, website, the yellow booking button). A tap on anything else puts it away, as does moving on or going back On foot.
+- **What it does:** a click or short tap on a business's front, verandah or roof, within 20 m of you, opens the card you get on foot (hours, phone, website, the yellow booking button). A tap on anything else puts it away, as does moving on or going back On foot.
   On foot nothing's changed: still within 5 m, or it walks you up.
 - **Which one a roof is:** `P.under` in `inverloch-shops.mjs`. The first front, or roof at 4 m up, the tap comes to. A roof belongs to the front it's behind: 10 m back (`NEAR`) without asking, as Moorooka's strip has no walls in `solidAt`, then on to 32 m (`DEEP`)
-  only while there's building all the way. Of two back to back, the nearer front. Up to 160 m off (`SKY`). Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
+  only while there's building all the way. Of two back to back, the nearer front. Up to 20 m off (`SKY`), measured along the tap. Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
+- **20 m since 30 December 2026** (it was 160). Ash, with a picture of the Esplanade Hotel's card up over the town from well above it: "Decrease sky view click distance", then "20m". Everything else a tap opens from up there got the same: the Tap to read signs, the Prime signs,
+  and the Market day and Carnival buttons (that they're in it is our reading). Left as they were: vehicles (15 m), artworks and the estate agents' windows (20 m), for sale signs (30 m) and the kangaroo.
+- **A business's floating name** (the Esplanade Hotel, the Inlet Hotel, the Bunurong Environment Centre) still opens its card from further off. The first tap on it flies you in, as any place's name does (`flyToName` in `app.html`), and the next one, if you haven't moved, opens the card. As near
+  in as that goes (about 80 m off, 40 m up), the first tap turns you to face it instead. So one tap on a name never puts a card up, but for within 40 m of the middle of the place. Before, the first tap did from anywhere about as near as it would have flown you: over 250 m off on a phone held upright. `flew.to`.
+  The Hub isn't a business in our list, so its name only flies you in: the Bunurong Environment Centre's name there has the card.
 - **For sale signs come first,** and with their pins on, a pin does. A double click (or Google Earth style's double tap) still zooms: with a mouse, or in that style, the card waits 0.3 s to see it isn't one, as it would be in the way of the second.
 - **The sticks:** no new listener. It's called from the map's own `pointerup` (`gest`), once every finger is up, and never with a thumb on a stick. Nothing's fetched or drawn.
 - **Moorooka's import of `inverloch-shops.mjs`** has its own `?v=`: raise it with the one in `app.html`.
@@ -10613,11 +10618,11 @@ Ash: "retake the loading image now the area has been fixed up". `node tools/inve
 
 Ash, with a picture of the wreck of the Amazon's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial". On foot nothing's changed.
 
-- **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
+- **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 20 m off its nearest side (150 for its first day), and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
   far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
 - **The three Prime signs** too, in Inverloch and Moorooka (Ash, the same day, with a picture of them from the air: "Allow tap from sky view"): either side of one, or within a fingertip, and it opens where you are, ahead of a landmark. `P.skyTap` in `inverloch-prime-signs.mjs`.
-- **The Market day and Carnival buttons** as well ("Also market and carnival btns"), from up to 100 m off, on the button or the sign over it. It said "Get out and walk" up there, so nothing went up on top of you: now that goes by where you left yourself on foot, not by the camera. When Ash presses one it's for everyone, as on foot. `P.skyTap` in `invStand`.
-- **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
+- **The Market day and Carnival buttons** as well ("Also market and carnival btns"), from up to 20 m off (100 for their first day), on the button or the sign over it. It said "Get out and walk" up there, so nothing went up on top of you: now that goes by where you left yourself on foot, not by the camera. When Ash presses one it's for everyone, as on foot. `P.skyTap` in `invStand`.
+- **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, once you're within the 20 m a tap works from (it was 100), turned square on to you, about a fifth of a phone's width. The size is ours.
 - A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
 - No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**
 
