@@ -1120,6 +1120,26 @@ def apply_binlids(b):
     return b
 
 
+BINSPOTS_MARK = "/*anBinSpots1*/"
+
+
+def apply_binspots(b):
+    """Inverloch's: the bins stand where they'd be put out, not wherever a dice said (Ash, 29 December 2026: "Check the bins are correct in Inverloch 3d, some have been randomly generated"). The
+    model gave seven homes in ten a set, at a random spot along the front. The page has a list now, one spot for each home: `globalThis.anBinSpots`, [x, z, which way the home is] (SPOTS in
+    town3d/inverloch-bins.mjs, from tools/inverloch/bin_spots.py). The ones that go out that week close up, 1.08 m apart. The dice are still thrown, as the letterboxes go by the same ones.
+    With no list it's as it was."""
+    if BINSPOTS_MARK in b:
+        return b
+    end = "}const M=P(7034692),m=P(5917242)"
+    for old, new in [("Wt(a[N],.8)),R)){let k=A-1.1;", "Wt(a[N],.8)),R&&!globalThis.anBinSpots)){let k=A-1.1;"),
+                     (end, "}" + BINSPOTS_MARK + "for(const[V,q,F]of globalThis.anBinSpots||[]){const go=h.map((I,Hi)=>[I,Hi,globalThis.anBinOut?+globalThis.anBinOut(Hi):1]).filter(w=>w[2]);"
+                           "go.forEach(([I,Hi,anW],j)=>{const X=(j-(go.length-1)/2)*1.08;stand(V,q,F,X-.28,X+.28,.33);stood[stood.length-1].push(Hi);globalThis.anBinDraw(r,X,I,{body:c,hex:P,back:anW>1,foot:-.06})})}" + end[1:])]:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the bins' spots (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, new)
+    return b
+
+
 INLET_MARK = "/*anInlet1*/"
 # Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles. tools/inverloch/inlet/lagoon.py writes both
 LAGOON = [-1003, 338, -1026, 327, -1041, 326, -1094, 344, -1109, 356, -1163, 426, -1167, 401, -1175, 394, -1191, 396, -1201, 411, -1214, 460, -1231, 463, -1261, 452, -1279, 463, -1299, 510, -1322, 530, -1341, 556, -1362, 595, -1366, 621, -1358, 631, -1336, 630, -1329, 636, -1321, 669, -1312, 683, -1293, 684, -1263, 661, -1250, 643, -1246, 621, -1219, 617, -1184, 598, -1146, 591, -1092, 540, -1083, 524, -1088, 497, -1084, 452, -1069, 432, -1058, 402, -1008, 378, -998, 369, -995, 350]
@@ -1514,7 +1534,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))))
+            out = apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

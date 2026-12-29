@@ -5539,6 +5539,16 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - **What's on each is made up**, by its own dice, the same every time. Nobody's photos show them from above.
 - `tools/test-inverloch-roof-tops.mjs`: it stays on the sheet, faces up, nothing's in the same place as anything else, and everyone has the same copy.
 
+## Explore: the buttons for what you're riding, on a computer (all three towns, 29 December 2026)
+
+Ash, with a picture of the drone's: "lay out btns nicer on pc". Each button had its own place, worked out by hand, so the gaps went from 32 to 180 px, some stood in a second row or a third, and the helicopter's Get out was half way up the screen.
+
+- **One tray along the bottom** (`.bs-ridebar`, made by `bsRideBar` as Explore opens): what the ride does, a line, then the way out. Drive for me's three have a row of their own under them. Its order is by `order` in the styles.
+- **A new button for a ride** needs its class in `RIDE_BTNS`. It's taken in as it's added to `#bsFly`, and any place of its own (left, bottom, transform) then only counts on a phone.
+- **On foot** the tray isn't there as far as the page goes (`display: contents`), so Get in and the rest go where they always did. In a window under 1,260 px wide it's over by the right, clear of the list of keys.
+- **A phone has none:** nothing's made, moved or watched there.
+- `node --test tools/test-inverloch-ride-tray.mjs`.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -7623,9 +7633,15 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
 - **One bin for both towns:** `draw` in `inverloch-bins.mjs`, 28 triangles shut and 48 with its lid back. The models ask for it as `globalThis.anBinDraw` (`apply_binlids` in `tools/lidar/model_lidar.py`, `LIDS` in `tools/moorooka/bin_model.py`).
 - **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
   the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
-- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 184 bins, and none for five days of the seven.
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 236 bins, and none for five days of the seven.
   A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
 - **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
+- **Where they stand** (29 December 2026, Ash: "Check the bins are correct in Inverloch 3d, some have been randomly generated"): they all had been. The colours and the days were right against the council's calendar, but a dice gave seven homes in ten a set,
+  at a random spot along the front, so 47 of 178 bins stood on a driveway, a path or the street and 8 stood in each other. Now `SPOTS` in `inverloch-bins.mjs` has one spot for each home: on the grass behind the kerb by its own driveway, half a metre between bins, clear of
+  letterboxes, poles, trees, parked cars and next door's. 118 of the 120 homes drawn up close have one; two have no grass free. **It's a rule, not a survey:** nobody records which homes put bins out, or where.
+  - `tools/inverloch/bin_fronts.cjs` reads the fronts off the running town (grass by its colour, from above) and `tools/inverloch/bin_spots.py --write` finds the spots. Run both after anything that moves homes, driveways, footpaths or kerbs.
+  - The model takes the list from `globalThis.anBinSpots` (`apply_binspots` in `tools/lidar/model_lidar.py`, model `?v=70`). The letterboxes are still where the dice put them.
+  - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
 ## Inverloch: animals to be, and animals about (26 December 2026)
@@ -10086,7 +10102,7 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 - **It's a proper quadcopter** (`townDroneParts` in `app.html`, made up after no make or model): a rounded body with a stripe, four arms with a motor, a leg and a light on each, white in front and red behind, two eyes and a camera under the nose. About 1,000 triangles. The remote (`townRemoteParts`) has a screen, sticks and aerials.
 - **The rotors** are still blades on the ground and a blur in the air, as the helicopter's are. The motors are at the corners of a square, so the shimmer is a quarter turn of all four about the middle.
 - **Camera** (X on a computer): what the drone's camera sees, level however it leans. The right stick or the mouse points it. With it on, the left stick flies forward and back and turns, as the keys do. The button's the pigeon's Coo, in the same place. The frame round the picture is there from the start and only fades in.
-- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It tips forward to go and back to stop, drifts a little as it hangs there, and bounces softly off what it hits, where it stopped dead.
+- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It bounces softly off what it hits, where it stopped dead. (It drifted as it hung there and rocked back to stop, till later that day: below.)
 - **It flew in circles** if you were looking off to one side: the view went round with the drone and the drone went after the view. Once you've turned the view yourself it stays put while a stick's flying, so forward is where you're looking. If you haven't, it goes round behind the drone straight away.
 - **In Inverloch it faces away from you** when you walk up to it (`away`), so you take off from behind it and see the remote's screen.
 - **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
@@ -10100,8 +10116,18 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons, names, or frame (`snapPic`): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
 - **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
 - **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
-- **Steering with the camera off:** a push on the stick swung it round at 172 degrees a second from the first moment, and the keys at 109. Now it's 92 at most and 72, it winds up to a turn, and it eases off as it comes round. It leans less too. Through the camera it steers as it did.
+- **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
+### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
+
+Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
+
+- **Turning:** full speed from the first frame, and it stops when you let go. On the stick 120 degrees a second at most, on the keys 92, by the mouse 109. It was 172 and 109 when he said "a bit aggressive", then 92 and 72 with a wind-up, so this is between the two and has no wind-up.
+- **Hovering:** dead still. It swayed a couple of centimetres. It doesn't rock back to stop now either, only tips forward the faster it goes, as it always had.
+- **Kept:** getting up to speed and climbing are as they've always been, and so is the soft bounce. Through its camera it still eases into a turn, or the picture would jerk.
+- To change it: the 2.1, 1.6 and 1.9 (radians a second) in `const by = ` under `veh === "drone"` in `app.html`.
+- No listener, timer or fetch is new, and the sticks' code isn't touched. `node --test tools/test-inverloch-drone.mjs`.
 
 ## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
 
@@ -10252,3 +10278,15 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
+
+## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
+
+Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next day: "Check for new things from Dad"). It carries on from part 1, above. `town3d/inverloch-ayr-creek.mjs`. No picture of his is in here.
+
+- **What's new:** the brick crossing on Surrey Place with its bollards, gravel between the back fences with young she-oaks on the lawn, the black shed on the lane to Golders Green, the concrete path up to Honeyeater Circuit, the bush, the
+  junction, and the timber footbridge: 15.7 m long, the middle 10 m an arch that rises 42 cm, with two ramps on the far side. You can walk over it, and so do the town's people. The town had a tan path over open lawn, 2 to 5 m out in places.
+- **Where it is:** the state's aerial photo, good to 30 cm or so west of the bush. The bridge was solved from ten of the photos, with the spacing of its boards for scale.
+- **The map:** the tracks, the lines people walk, six houses by the crossing and 366 trees in `town.json`, by `tools/inverloch/ayr_creek.py`, then the street lines, the kerbs and the ground under the streets again.
+- **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
+- **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
+- `node --test tools/test-inverloch-ayr-creek.mjs`.
