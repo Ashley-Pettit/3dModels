@@ -10272,6 +10272,10 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
 - **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
 - **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **In Sky view too**, since later that day: the box by itself. Ash, up there, pressed Enter and it said "Chat opens when another player is here" beside the note saying "Rod is here, in Sky view": "bug, a player is
+  here". It opened on foot and in anything you drive, fly or ride, but never for whoever was in Sky view themselves. What's said was always sent to everyone and shown to everyone, whichever view they're in, and still is. How far off someone is, for reading it out, goes by where
+  each of you left your player, not by the camera.
+- **The note was wrong as well.** Invite had no yellow number in his picture, so Rod had gone: the frame stops short when nobody's here, and the note was looked at after that, so it stayed up once the last of them had left. Now it's looked at first.
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
