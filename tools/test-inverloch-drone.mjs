@@ -80,7 +80,7 @@ test("a drone each: yours moves along if somebody else's is standing where it wa
   assert.doesNotMatch(app, /dr\??\.takenBy/); assert.ok(app.includes('else if (k === "drone") return;')); });
 
 test("you stay at the remote with it in your hands, for everyone to see, and that's where you are when you put it down", () => {
-  const stand = (others = [], from = [0, 3]) => new Function("others", "from", `const F = { pos: { x: from[0], z: from[1] } }, remoteAt = { x: 0, z: 0 }, ground = () => 0, inside = () => true, solid = () => false, dr = { x: 1.3, z: -.5, y: 0 }, droneHome = () => dr, T = { peers: { standing: () => others } }; ${cut("    const droneStand = () => {", "    const HOLD = ")} return droneStand();`)(others, from);
+  const stand = (others = [], from = [0, 3]) => new Function("others", "from", `const F = { pos: { x: from[0], z: from[1] } }, remoteAt = { x: 0, z: 0 }, ground = () => 0, inside = () => true, solid = () => false, dr = { x: 1.3, z: -.5, y: 0 }, inTable = () => false, droneHome = () => dr, T = { peers: { standing: () => others } }; ${cut("    const droneStand = () => {", "    const HOLD = ")} return droneStand();`)(others, from);
   const a = stand(); assert.ok(Math.hypot(a.x, a.z) < .8 && a.z > .7, "on the side you came from"); const b = stand([a]); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= .8, "not where somebody else is"); const c = stand([], [3, -1.1]); assert.ok(Math.hypot(c.x - 1.3, c.z + .5) >= 1.1, "nor under the drone");
   assert.match(app, /dr\.home = \{ x: at\.x,/); assert.match(app, /D\.home = D\.man = null; remoteDown\(\);/); assert.match(app, /man = seat \? null : T\.car\?\.droneMan\?\.\(\)/); assert.match(app, /if \(w\) a\[9\] = \[/); assert.match(app, /manOff\(q\); if \(RIDEK/, "gone from your screen when they go"); });
 
@@ -90,3 +90,15 @@ test("on a photo: the names over the players, not the ones pinned to the sides, 
   dress({ peers: { tags: () => ({ w: 500, list: [{ x: 250, y: 200, name: "Ben" }, { x: 2, y: 90, name: "Rod's drone" }] }) } }, g, 1000, 600); const by = n => drawn.find(d => d[0] === n);
   assert.ok(by("Ben")[1] > 440 && by("Ben")[1] < 520 && by("Ben")[2] < 400, "twice the size, as the picture is"); assert.ok(by("Rod's drone")[1] > 0, "all of it's on the picture"); const [, x, y] = by("Inverloch Prime"), icon = by("icon"); assert.ok(x > 600 && y < 80 && icon[1] < x && icon[1] + icon[3] < x && icon[2] < 40);
   const tags = cut("    P.tags = () =>", "    P.dispose = "); assert.ok(!tags.includes("edge")); drawn.length = 0; dress({}, g, 390, 844); assert.deepEqual(drawn.map(d => d[0]).sort(), ["Inverloch Prime", "icon"], "nobody else in town"); });
+
+// ---- "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest" (Ash, 29 December 2026)
+import { TABLES } from "../town3d/inverloch-pensioners.mjs";
+import { DECK } from "../town3d/inverloch-lookout.mjs";
+import { inside } from "../town3d/west-kit.mjs";
+test("Inverloch's two: one remote on Pensioners Point's first table, one on the deck within reach of where Eagles Nest puts you down, each with a drone of its own", () => {
+  const rides = { inv: {} }; new Function("TOWN_RIDES", cut("  TOWN_RIDES.inv.drone = [", "  TOWN_RIDES.moo.drone"))(rides); const [table, nest] = rides.inv.drone, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); assert.equal(rides.inv.drone.length, 2);
+  // on its top, which is 2.2 by 0.8 m: the whole of the remote, which is under half a metre across
+  const [x, z, b] = TABLES[0], u = [Math.sin(b * Math.PI / 180), -Math.cos(b * Math.PI / 180)], d = [table.at[0] - x, table.at[1] - z]; assert.ok(Math.abs(d[0] * u[0] + d[1] * u[1]) < 1.1 - .25 && Math.abs(d[1] * u[0] - d[0] * u[1]) < .4 - .25); assert.deepEqual(table.table, TABLES[0]);
+  const spot = app.match(/"inverloch-eagles-nest", \[(-?[\d.]+), (-?[\d.]+)/).slice(1).map(Number); assert.ok(far(nest.at, spot) < 2); for (const p of [nest.at, nest.drone, [nest.stand.x, nest.stand.z]]) assert.ok(inside(DECK, p[0], p[1]), "on the deck");
+  for (const D of rides.inv.drone) { const S = D.stand, look = [-Math.sin(S.yaw), -Math.cos(S.yaw)], to = [D.at[0] - S.x, D.at[1] - S.z]; assert.ok(far(D.at, [S.x, S.z]) < 3.5, "within reach"); assert.ok((to[0] * look[0] + to[1] * look[1]) / Math.hypot(...to) > .9, "in front of you"); assert.ok(far(D.at, D.drone) > 1.2 && far(D.at, D.drone) < 5); }
+  assert.ok(app.includes('droneKits.length < 2 || veh === "drone") return;'), "never swapped under you"); });

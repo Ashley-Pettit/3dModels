@@ -122,13 +122,13 @@ test("another player's animal is one the app knows how to show, and what they're
   for (const k of ["roo", "dolphin", "gull"]) { assert.ok(A.BE[k]); assert.ok(cut("const RIDEK = new Set([", "]);").includes(`"${k}"`), k); assert.ok(new RegExp(`KEYS_FEW\\.${k} = `).test(app), `${k}'s keys`); } assert.ok(app.includes("for (const k of Object.keys(T.animalKit.BE)) SHAPES[k] = ")); });
 
 // ---- "Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter"
-test("the helicopter and the drone are in the middle of town, a long way from 11 Norman Road, with room to take off", () => {
-  const H = app.match(/more: \{ planes: \[\{ x: (-?[\d.]+), z: (-?[\d.]+), h: [\d.-]+, heli: true, name: "The helicopter"/), D = app.match(/TOWN_RIDES\.inv\.drone = \{ at: \[(-?[\d.]+), (-?[\d.]+)/); assert.ok(H && D);
-  const clock = [-177, -359], norman = [-1592, 400]; for (const [what, p] of [["helicopter", H], ["drone", D]]) { const x = +p[1], z = +p[2]; assert.ok(Math.hypot(x - norman[0], z - norman[1]) > 1200, `${what}: away from Norman Road`); assert.ok(Math.hypot(x - clock[0], z - clock[1]) < 180, `${what}: in town, ${Math.hypot(x - clock[0], z - clock[1])} m from the clock`); }
+test("the helicopter is in the middle of town, a long way from 11 Norman Road, with room to take off", () => {
+  const H = app.match(/more: \{ planes: \[\{ x: (-?[\d.]+), z: (-?[\d.]+), h: [\d.-]+, heli: true, name: "The helicopter"/); assert.ok(H);  // (the drone was too, until 29 December 2026: test-inverloch-drone.mjs)
+  const clock = [-177, -359], norman = [-1592, 400]; for (const [what, p] of [["helicopter", H]]) { const x = +p[1], z = +p[2]; assert.ok(Math.hypot(x - norman[0], z - norman[1]) > 1200, `${what}: away from Norman Road`); assert.ok(Math.hypot(x - clock[0], z - clock[1]) < 180, `${what}: in town, ${Math.hypot(x - clock[0], z - clock[1])} m from the clock`); }
   const [x, z] = [+H[1], +H[2]], clear = Math.min(...town.buildings.map(b => { let d = 1e9; for (let i = 0; i < b.p.length; i += 2) { const j = (i + 2) % b.p.length, ax = b.p[i] / 10, az = b.p[i + 1] / 10, dx = b.p[j] / 10 - ax, dz = b.p[j + 1] / 10 - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(ax + dx * k - x, az + dz * k - z)); } return d; })); assert.ok(clear > 12, `${clear} m from a building: its blades are 6.9 m, and its tail 9.7`);
   for (let i = 0; i + 2 < T3.length; i += 3) assert.ok(Math.hypot(T3[i] / 4 - x, T3[i + 1] / 4 - z) > 12, "no tree by it"); });
 
-test("they're all in New to check", () => { const list = cut("  const INV_NEW = [", "\n  ];"); for (const w of ["Be the kangaroo", "Be the dolphin", "Be a seagull", "Seagulls about", "More koalas", "Wombats", "The helicopter's behind The Hub", "The drone's out the front of The Hub"]) assert.ok(list.includes(`["${w}", `), w); });
+test("they're all in New to check", () => { const list = cut("  const INV_NEW = [", "\n  ];"); for (const w of ["Be the kangaroo", "Be the dolphin", "Be a seagull", "Seagulls about", "More koalas", "Wombats", "The helicopter's behind The Hub"]) assert.ok(list.includes(`["${w}", `), w); });
 
 // ---- Ash, 29 December 2026: "from sky view if i click the kangaroo within 8m ask? Be the kangaroo?"
 test("in Sky view a tap on the kangaroo, or on the ground within 8 m of it, finds it, and nothing else does", () => {
