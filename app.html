@@ -14134,9 +14134,9 @@ const handle = async (m, post) => {
     // before with nothing closed. Moorooka and Logan stay at Medium on a phone: High is a different town there, and Logan's was laggy (18 December). town3d/README.md, "Inverloch on High on a phone that's up to it"
     // - an iPhone with 8 GB or more (window.anPhone's newer: the 15 Pro and since) opens straight on High: one build, not Low with Medium's or High's trees planted after it;
     // - an Android phone with 8 GB or more, where how quick it is can't be told from that, opens on Medium as before and is taken up by Auto once it's run well for half a minute. It opens on High from then on.
-    // Either comes down to Medium after 12 seconds under 40 frames a second. What one of these iPhones had settled on before is forgotten once (hz 2), as Medium was all it could get
+    // Either comes down to Medium after 12 seconds under 27 frames a second, as every level does. What one of these iPhones had settled on before is forgotten once (hz 3), as Medium was all it could get, and then 40 frames a second was asked of High
     const quick = cfg.place === "inv" && touch && (phone.level === "high" ? "iphone" : /Android/.test(navigator.userAgent) && navigator.deviceMemory >= 8 ? "android" : "");
-    if (quick === "iphone" && seen.hz !== 2) save({ hz: 2, aq: undefined });
+    if (quick === "iphone" && seen.hz !== 3) save({ hz: 3, aq: undefined });
     if (held30 && !seen.hz) save({ hz: 1, ...(seen.aq === "low" ? { aq: undefined } : {}) });
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
@@ -14580,7 +14580,7 @@ const handle = async (m, post) => {
           motion.push(sample); if (motion.length > 5) motion.shift();
         }
         const r = sharpness();
-        slow = fr < (quick && activeQuality === "high" && !heldBack(fr) ? 40 : 27) ? slow + 1 : 0;  // (a phone on High has Medium to go to, so it isn't left on a laggy one. 40 is what the opening test asks)
+        slow = fr < 27 ? slow + 1 : 0;  // (a phone on High too. It was 40 there for a morning, and Ash's came down to Medium: he chose 27, 30 December 2026)
         fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
         const i = LV.indexOf(activeQuality);
         // (with the sharpness at its lowest; Inverloch's own sharpness doesn't say where its lowest is, so there it's 10 s slow instead)

@@ -11183,9 +11183,9 @@ Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett S
 
 Ash: "I ideally want high end phones running on high". Auto stopped at Medium on every phone, from when High was a second town built beside the first. In Inverloch it hasn't been since 29 December: it's Medium with all of the trees, drawn sharper (2 pixels to 1.3) and further off.
 
-- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 2), as Medium was all it could get.
+- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 3), as Medium was all it could get.
 - **An Android phone that says it has 8 GB** opens as it did, and Auto takes it up once it's kept 51 frames a second on Medium for half a minute of moving about. From then on it opens on High. Memory alone doesn't say how quick one is.
-- **If it can't keep up it comes down to Medium,** after about 12 seconds under 40 frames a second (27 is for the other levels: a phone on High has somewhere to go), and opens there next time.
+- **If it can't keep up it comes down to Medium,** after about 12 seconds under 27 frames a second, as every level does, and opens there next time. It was 40 for High on a phone at first. Ash's came down to Medium that morning, and offered 27 (High more often, maybe choppier) he said yes.
 - **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
 - **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
 - **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
