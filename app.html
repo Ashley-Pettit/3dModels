@@ -65146,6 +65146,8 @@ float anNoise(vec2 p) {
   // another player"; the phone-to-phone links (WebRTC) never got through on mobile data). It looks like the room the code had
   // before: makeAction(name) gives [send, onReceive], onPeerJoin, onPeerLeave, leave. Only names, colours, where you are and
   // emotes go through it, and only while you're in Explore.
+  // (the beta with the Australian relay, /beta/inverloch-au/: its page says so in its head. townRelayAu and townGlide.real, below)
+  const TOWN_AU = document.querySelector('meta[name="an-relay"]')?.content === "au";
   // ---- Riding with another player, smoothly (Ash, 22 December 2026: "When one person is driving, as the passenger it is really jerky").
   // Each word of where the driver is carries their own clock (ts, ms, going round at 10,000 s). The ride is drawn a moment behind the
   // newest word, between the words either side by that clock, so words that come late or in a bunch don't show: as little behind as the
@@ -65164,6 +65166,7 @@ float anNoise(vec2 p) {
       L.push(q); while (L.length > 24) L.shift();
       if (was) { const n = townGlide.read(G, now), e = G.e ||= [0, 0, 0, 0]; ["x", "y", "z", "h"].forEach((k, i) => { e[i] += was[k] - n[k]; }); } },  // (what this word changes is eased away)
     read(G, now) { const L = G.L, n = L.length, t = now - G.lag - G.back, z = L[n - 1], out = (a, b, f) => { const o = {}; for (const k of ["x", "y", "z", "h", "p", "r"]) o[k] = a[k] + (b[k] - a[k]) * f; return o; };
+      if (t >= z.T && G.real) return { ...z };  // (hear, below)
       if (t >= z.T) { const y = L[n - 2], d = y ? z.T - y.T : 0, a = t - z.T; if (!(d > 0.03 && d < 0.45)) return { ...z };
         const go = a < 0.3 ? a : a < 1 ? 0.3 + (a - 0.3) - (a - 0.3) ** 2 / 1.4 : 0.65, o = out(y, z, 1 + go / d); o.p = z.p; o.r = z.r; o.h = z.h + Math.max(-0.5, Math.min(0.5, (z.h - y.h) / d * Math.min(go, 0.3))); return o; }
       let i = n - 2; while (i > 0 && L[i].T > t) i--; const a = L[Math.max(0, i)], b = L[Math.max(0, i) + 1]; if (!b || t <= a.T) return { ...a };
@@ -65172,6 +65175,16 @@ float anNoise(vec2 p) {
       const pa = L[i - 1], nb = L[i + 2], f2 = f * f, f3 = f2 * f; for (const k of ["x", "y", "z", "h"]) { const s0 = (b[k] - a[k]) / d, ma = pa && a.T - pa.T < 0.45 ? (b[k] - pa[k]) / (b.T - pa.T) : s0, mb = nb && nb.T - b.T < 0.45 ? (nb[k] - a[k]) / (nb.T - a.T) : s0;
         o[k] = (2 * f3 - 3 * f2 + 1) * a[k] + (f3 - 2 * f2 + f) * d * ma + (3 * f2 - 2 * f3) * b[k] + (f3 - f2) * d * mb; }
       return o; },
+    // The same with nothing guessed, for the beta with the Australian relay (Ash, 30 December 2026: "I don't want movement prediction"): only ever between two words that have come, just
+    // far enough behind for the next to be in. No word, and they stay at the last one. Someone who'd been standing still sends nothing till they move, so where they stood goes in again just before
+    // that, or they'd have slid there over the whole wait
+    hear(G, s, now) { G.real = true; const L = G.L ||= [], z = L[L.length - 1], d = z && s.ts != null && z.k === s.k ? ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, gap = G.gap || 0.1;
+      if (d > 0.3 && Math.hypot(s.x - z.x, s.z - z.z) < 4) L.push({ ...z, T: z.T + d - gap, ts: (s.ts - gap * 1000 + 1e7) % 1e7 }); else if (d > 0.03 && d <= 0.3) G.gap = d > gap ? d : gap + (d - gap) * 0.05;
+      townGlide.add(G, s, now); const q = L[L.length - 1]; if (q) q.o = now - q.T - G.lag; },  // (o: how much later than the quickest it came)
+    real(G, now) { if (!G.L?.length) return null; let late = 0; for (const q of G.L) if (q.o > late) late = q.o;  // (of the last couple of seconds' words: after a stall it's soon back, where G.late takes a minute)
+      const want = (G.gap || 0.1) + Math.min(0.3, late) + 0.01, dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
+      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.15 * dt, Math.min(0.3 * dt, want - G.back));
+      G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 8); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; },
     // where to draw it now
     at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
       if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
@@ -65213,6 +65226,24 @@ float anNoise(vec2 p) {
     return { id: me, makeAction: name => [(data, to) => send(name, data, to), cb => { acts[name] = cb; }], onPeerJoin: f => { onJoin = f; }, onPeerLeave: f => { onLeave = f; },
       count: () => socks.filter(S => S.ok).length,
       leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); for (const S of socks) { S.ok = false; clearInterval(S.ping); try { S.ws?.close(); } catch {} } } };
+  }
+  // For the beta at /beta/inverloch-au/ (TOWN_AU, above; build.py makes the page), and nowhere else yet: everyone's words go through one relay in Australia (tools/relay-worker, on Ash's Cloudflare), not
+  // the two public ones. Those took 0.29 s there and back from Brisbane (28 December 2026), and anybody can listen in on them. It's the same room to the rest of the app as townRelay's
+  function townRelayAu(room, keep) {
+    const me = keep || Math.random().toString(36).slice(2, 10).padEnd(8, "0"), acts = {}, seen = new Map(); let onJoin = () => {}, onLeave = () => {}, dead = false, ws = null, tries = 0;
+    const send = (name, data, to) => { if (ws?.readyState === 1 && !(name === "pose" && ws.bufferedAmount > 2000)) try { ws.send((to || "") + "/" + name + "/" + JSON.stringify({ d: data })); } catch {} };
+    const got = t => { const a = t.indexOf("/"), b = t.indexOf("/", a + 1), id = t.slice(0, a), name = t.slice(a + 1, b); if (dead || a < 1 || b < 0 || id === me) return;
+      if (name === "bye") { if (seen.delete(id)) onLeave(id); return; }
+      const was = seen.has(id); seen.set(id, performance.now()); if (!was) onJoin(id);
+      let data; try { data = JSON.parse(t.slice(b + 1)); } catch { return; } acts[name]?.(data?.d, id); };
+    const later = () => { if (!dead) setTimeout(open, Math.min(30000, 1000 * ++tries)); };
+    const open = () => { if (dead) return; try { ws = new WebSocket("wss://explore-relay.ashley-98e.workers.dev/" + room + "?me=" + me); } catch { return later(); }
+      ws.onopen = () => { tries = 0; send("hi", 1); }; ws.onmessage = e => got(String(e.data)); ws.onclose = e => { if (e.code !== 4001) later(); }; ws.onerror = () => {}; };  // (4001: another tab has your id now. bufferedAmount: where you were isn't worth queueing on a slow line)
+    open();
+    const hello = setInterval(() => { send("hi", 1); const now = performance.now(); for (const [id, t] of seen) if (now - t > 15000) { seen.delete(id); onLeave(id); } }, 4000);
+    const bye = () => send("bye", 1); addEventListener("pagehide", bye);
+    return { id: me, makeAction: name => [(data, to) => send(name, data, to), cb => { acts[name] = cb; }], onPeerJoin: f => { onJoin = f; }, onPeerLeave: f => { onLeave = f; }, count: () => ws?.readyState === 1 ? 1 : 0,
+      leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); try { ws?.close(1000); } catch {} } };
   }
   // Chat, with the emotes under it, behind one button (Ash, 29 December 2026: "Merge emotes under chat"). Chat, or Enter, opens the box ready to type in, with the emotes under it while you're on foot. T opens
   // it without the cursor in the box, so 1 to 7 pick an emote. Sending, picking one, Chat again, Esc, or a tap anywhere else while you're typing shuts both. The iPhone app has no typed chat (App Store guideline
@@ -66207,7 +66238,7 @@ float anNoise(vec2 p) {
     const upTop = b => !!b?.free && !/^ghost/.test(b.k), gone = b => upTop(b) && FIG.test(b.k);
     // the one you're riding with, put where they are now, before your view is worked out from it (the view had been a frame behind the car,
     // which shook it): drawn there by the same frame
-    P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
+    P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide[TOWN_AU ? "real" : "at"](q.glide ||= {}, now / 1000); if (!g) return;
       q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
     const folk = () => { let n = peers.size; for (const q of peers.values()) if (q.bot) n--; return n; };  // (how many people are here: a bot isn't one, so Chat doesn't come and go under your thumb as it runs about)
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || gone(q.b) || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" || gone(q.b) ? q.b : q.shown;
@@ -66339,7 +66370,7 @@ float anNoise(vec2 p) {
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
       // they'd been, at no speed, several times a second: 22 December 2026)
-      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide.add(q.glide ||= {}, s, now / 1000);
+      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide[TOWN_AU ? "hear" : "add"](q.glide ||= {}, s, now / 1000);
       if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
@@ -66849,7 +66880,7 @@ float anNoise(vec2 p) {
         if (solo) return void toast("Private mode is on: other people can't see you.", 3200);
         // through public message brokers, not phone to phone (Ash, 15 November 2026: "Still can't see another player": phones on
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
-        room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
+        room = TOWN_AU ? townRelayAu("beta-" + place, tagKept()?.me) : townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
         const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted); away?.back();
         const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
@@ -66977,8 +67008,8 @@ float anNoise(vec2 p) {
         const b = q.b, o = q.shown && q.shown.t && q.shown.k === q.kind ? q.shown : null, ag = (now - b.t) / 1000, age = ag < 0.3 ? ag + 0.08 : Math.max(0, 0.38 - (ag - 0.3) * 2);
         const tx = b.x + (b.vx || 0) * age, ty = b.y + (b.vy || 0) * age, tz = b.z + (b.vz || 0) * age, th = b.h + (b.vh || 0) * age;
         const e = o && Math.hypot(tx - o.x, tz - o.z) < 60 ? 1 - Math.exp(-Math.min(0.1, (now - o.t) / 1000) * 12) : 1;
-        const placed = q.placed && o; q.placed = false; if (!placed && q.glide) q.glide.on = 0;
-        const s = q.shown = placed ? o : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
+        const placed = q.placed && o; q.placed = false; const real = TOWN_AU && !placed && b.ts != null && q.glide ? townGlide.real(q.glide, now / 1000) : null; if (!placed && !real && q.glide) q.glide.on = 0;
+        const s = q.shown = placed ? o : real ? { ...real, t: now, k: q.kind } : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
           : { x: tx, y: ty, z: tz, h: th, p: b.p, r: b.r, t: now, k: q.kind };  // (a new ride: straight there, no glide from the last)
         if (b.fx) T.car?.peerFx?.(s, b.fx, Math.min(0.1, (now - (q.fxAt || now)) / 1000)); q.fxAt = now;  // (their sparks and rockets, on your screen too)
         // a possum holding on to what you're driving or flying: drawn right where it holds on (its own word of where it is comes a
