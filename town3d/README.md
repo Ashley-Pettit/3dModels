@@ -8504,6 +8504,14 @@ An iPad, an Android phone and a computer get what they always did. A level fixed
 - The town's the same: every triangle was compared with the version before, at phone size on Medium and on a computer on High.
 - Tests: `tools/test-inverloch-which-iphone.mjs` (every iPhone's size, what a sign comes to, what Settings says) and `tools/test-inverloch-lighter-load.mjs`.
 
+## Inverloch: a memory check, and what came of it (29 December 2026)
+
+Ash: "do a mem check of invernloch, look at things like draw distance, and where ideal savings are", then of the list that came back, "do this". Weighed in Chrome at iPhone 15 size on Medium: about 670 MB (shapes 212, signs and murals 103, ground pictures 69,
+shadows and the rest 12, code and data 275), and about 947 on a computer at High. Low saves only 28 MB of it. Ten stops round town and back again: it doesn't grow.
+
+- **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
+  the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
+
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
 Ash, of the list of what to do next (kerbs round the outside of the roundabouts was on it): "Keep going". The model lays each street's kerb and rounds the corners between two of them. Anywhere else it stopped, so the outside of all 13
