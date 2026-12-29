@@ -465,12 +465,14 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                      .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=3"')
                      .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=3"'))
         prime = PRIME.get(slug)
+        if prime and prime.get("every"): lhead = lhead.replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{prime["name"]}"')
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(stamped(prime_head(lhead, slug, prime, nm, b["tagline"], url, f"{url}share.png?v=2", f"{nm} app icon and name") if prime and prime.get("every") else lhead, lbody, out) + lbody.strip() + "\n</body>\n</html>\n")
         for fn in ("icon-180.png", "icon-192.png", "icon-512.png", "share.png"):
             shutil.copy(os.path.join(here, "local", slug, fn), out)
         with open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-            json.dump({"name": nm, "short_name": b["short"], "description": b["tagline"], "start_url": "./", "scope": "./", "id": "./",
+            app = {"name": prime["name"], "short_name": prime["name"], "description": prime["desc"]} if prime and prime.get("every") else {"name": nm, "short_name": b["short"], "description": b["tagline"]}
+            json.dump({**app, "start_url": "./", "scope": "./", "id": "./",
                        "display": "standalone", "background_color": "#f6f5fa", "theme_color": "#f6f5fa",
                        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
         # Its 3D model's own share page (/<dir>/explore/): a link preview with a picture of the model and "3D model of <suburb>",
@@ -480,6 +482,8 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             ex = os.path.join(out, "explore"); os.makedirs(ex, exist_ok=True)
             for fn in ("explore-share.jpg", "explore-icon.png", "explore-icon-192.png", "explore-icon-512.png"):
                 shutil.copy(os.path.join(here, "local", slug, fn), ex)
+            # what it's called under its icon on a phone's Home Screen (Ash, 29 December 2026: "update the phone icon and name 'Inverloch Prime'". It said Inverloch 3D). One that's there already keeps the name it was added with
+            on_phone = prime["name"] if prime and prime.get("every") else f"{sub} 3D"
             t, dsc, eu = f"3D model of {sub}", f"Explore {sub} in 3D: fly over it and walk its streets, right in your browser. Built from open map data.", f"{url}explore/"
             # The full app at this address (so a link preview, which runs the page, stays here), with the 3D model's own card and
             # icon, and a flag that opens Explore straight away
@@ -493,7 +497,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                           .replace(f'href="{d}/icon-192.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
                           .replace(f'href="{d}/icon-180.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
                           .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"')
-                          .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{sub} 3D"')
+                          .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{on_phone}"')
                           .replace("<head>\n", f'<head>\n<meta name="an-explore" content="{slug}">\n', 1))
             assert "explore-share.jpg" in ehead and "an-explore" in ehead and '<base href="../../">' in ehead, "explore page head"
             # straight to the loading screen from the first paint, not the app's own page showing until the script puts the loading
@@ -635,7 +639,7 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-                json.dump({"name": prime["name"] if prime else t, "short_name": f"{sub} 3D", "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
+                json.dump({"name": prime["name"] if prime else t, "short_name": on_phone, "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
                            "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
             # its front page, for people who don't know what it is yet, and for Google, which only reads the first 2 MB of a page and so never got past the town's loading screen
