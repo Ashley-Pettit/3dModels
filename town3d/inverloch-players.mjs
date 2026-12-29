@@ -9,7 +9,7 @@
 import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, at as kidSpot, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=2";
 import { FIRE, at as campSpot, camp, campShapes } from "./inverloch-campfire.mjs?v=1";
 import * as bowls from "./inverloch-bowlers.mjs?v=1";
-import * as land from "./inverloch-landing.mjs?v=2";
+import * as land from "./inverloch-landing.mjs?v=3";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
