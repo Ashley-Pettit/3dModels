@@ -12314,7 +12314,7 @@ const handle = async (m, post) => {
       // (seen: is this thumb in the event's list of fingers? If it's back in it, it was never gone)
       const seen = e => { if (!touching()) return; const mine = q => q.identifier === id;
         if ([...e.touches].some(mine)) found(); else if (![...e.changedTouches].some(mine)) lose("the phone stopped listing the thumb without saying it lifted"); };
-      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move };
+      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, waiting: () => !!lost, move };
     });
     // each thumb's moves, lift and cancel, followed on the whole page by the touch's id (passive, in the capture phase, so nothing on the
     // page can hide them); and a new touch first offered to the sticks, in case it's a thumb the phone has just given back
@@ -12496,7 +12496,7 @@ const handle = async (m, post) => {
           // (Use mouse: it's a drag once it's gone 6 px, so the view keeps still under a click, and the hand closes)
           if (D && F.simple && !D.far && (e.buttons & 3)) { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) >= 6) { D.far = true; D.x = e.clientX; D.y = e.clientY; canvas.style.cursor = "grabbing"; } return; }
           if (D && document.pointerLockElement !== canvas && (e.buttons & 3)) { look(e.clientX - D.x, e.clientY - D.y, 0.005); D.x = e.clientX; D.y = e.clientY; } return; }
-        const t = F.touches.get(e.pointerId); if (!t) return; if (!t.look && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= 10) t.look = true;  // (a drag, not a tap)
+        const t = F.touches.get(e.pointerId); if (!t) return; if (!t.look && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= 10) { t.look = true; if (F.goTo) F.goTo.keep = true; F.faceTo = null; }  // (a drag, not a tap: the view's yours from now, not from the next frame. A quick one could be over by then, and the turn to a spot you'd tapped went over the top of it)
         look(e.clientX - t.x, e.clientY - t.y, F.walk && !F.drive && BS.town?.slowWalkingLook ? 0.003 : 0.006);  // (Settings, Turn more slowly on foot: half)
         t.x = e.clientX; t.y = e.clientY; e.preventDefault(); },
       pointerup: e => { const D = F.drag; F.drag = null; F.on.hand(true);
@@ -12528,6 +12528,24 @@ const handle = async (m, post) => {
         F.touches.delete(e.pointerId); },
     };
     F.on.pointercancel = e => F.on.pointerup(e);
+    // A swipe that doesn't start on the view itself still looks round (Ash, 29 December 2026: "Occasionally a pivot swipe on mobile is still ignored"). Two did nothing at all:
+    // - one starting beside the Move stick with your other thumb on it. What counts as the stick goes 72 px over it and 52 to its right, past the middle of a phone held upright. The stick's got its thumb, so
+    //   this one's the view's: but not one that could be the stick's own thumb given back (close to where it is, or while the stick's waiting for it)
+    // - one starting on a button, like Boost or the Handbrake in the right corner. 18 px in the first 0.2 s is a swipe; a thumb that shifts while it holds the button isn't. The button still does what it does
+    // It only follows the finger as well: nothing's captured, stopped or changed on the page, and the sticks and buttons get every message they did
+    const OVER_PX = 18, OVER_MS = 200, over = new Map();
+    F.onOver = {
+      pointerdown: e => { if (e.pointerType === "mouse" || e.target === canvas) return; over.delete(e.pointerId); const at = e.target?.closest?.("#bsFly .bs-joy, #bsFly > button, #bsFly > .bs-ud button, #bsFly > .bs-tag > button"); if (!at) return;
+        const j = F.joys?.find(q => q.el === at), t = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now() };
+        if (!j) return void over.set(e.pointerId, t);
+        if (!j.move || !j.held() || F.joys.some(q => q.waiting() || q.claims(e.clientX, e.clientY))) return;
+        t.t0 = -1e9; over.set(e.pointerId, t); F.touches.set(e.pointerId, t); },
+      pointermove: e => { const t = over.get(e.pointerId); if (!t) return;
+        if (!F.touches.has(e.pointerId)) { if (performance.now() - t.t0 > OVER_MS) over.delete(e.pointerId); else if (Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= OVER_PX) { t.t0 = -1e9; F.touches.set(e.pointerId, t); } }  // (t0: long ago, so neither's ever a tap)
+        if (F.touches.has(e.pointerId)) F.on.pointermove(e); },
+      pointerup: e => { if (over.delete(e.pointerId) && F.touches.has(e.pointerId)) F.on.pointerup(e); },
+    };
+    F.onOver.pointercancel = F.onOver.pointerup;
     // (the mouse as the car's pedals and wheel: the left button full ahead, the right one back; steering from how far left or right of
     // where you pressed the mouse is, full lock at 160 px)
     // (and the plane and the possum too, with the Google Maps controls on a computer: Ash, 23 November 2026, "In Google maps style the mouse
@@ -12892,7 +12910,7 @@ const handle = async (m, post) => {
     document.addEventListener("pointerdown", F.on.lock, { capture: true, passive: true }); document.addEventListener("pointerlockchange", F.on.lockChange); document.addEventListener("pointerdown", F.on.rDown, { capture: true, passive: true }); document.addEventListener("pointerup", F.on.rUp, { capture: true, passive: true }); document.addEventListener("mousemove", F.on.rMove, { passive: true });
     addEventListener("keydown", F.on.keydown); addEventListener("keyup", F.on.keyup); addEventListener("blur", F.on.blur); addEventListener("keydown", F.on.heldDown, true); addEventListener("keyup", F.on.heldUp, true);
     document.addEventListener("mousemove", F.on.mousemove);
-    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.addEventListener(k, F.on[k], { passive: BS_PASSIVE })); canvas.addEventListener("wheel", F.on.wheel, { passive: false }); F.on.ctxmenu = e => { if (F.mix || F.simple || F.mouseRide?.()) e.preventDefault(); }; canvas.addEventListener("contextmenu", F.on.ctxmenu);
+    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.addEventListener(k, F.on[k], { passive: BS_PASSIVE })); if (BS_PASSIVE) Object.entries(F.onOver).forEach(([k, f]) => document.addEventListener(k, f, { capture: true, passive: true })); canvas.addEventListener("wheel", F.on.wheel, { passive: false }); F.on.ctxmenu = e => { if (F.mix || F.simple || F.mouseRide?.()) e.preventDefault(); }; canvas.addEventListener("contextmenu", F.on.ctxmenu);
     F.on.hand(true); if (desk) F.handT = setInterval(() => { F.on.hand(); F.on.edge(); }, 120);
     if (desk) for (const [b, way] of [[$("bsTurnL"), -1], [$("bsTurnR"), 1]]) if (b) { const go = held => { const E = F.edge?.way === way ? F.edge : null; F.edge = { way, held, left: (E?.left || 0) + EDGE_CLICK, v: E?.v || 0 }; }, off = () => { if (F.edge?.way === way) F.edge.held = false; };
       b.onpointerdown = e => { if (e.button) return; go(true); try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = off; b.onmousedown = e => e.preventDefault(); b.oncontextmenu = e => e.preventDefault(); b.onclick = e => { if (!e.detail) go(false); }; }  // (onmousedown: it never has the keyboard, or Space would press it. onclick: a screen reader's press)
@@ -12914,7 +12932,7 @@ const handle = async (m, post) => {
     F.menuWatch?.disconnect(); F.menuWatch = null; F.menuFreed = false;
     document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); document.removeEventListener("pointerdown", F.on.rDown, true); document.removeEventListener("pointerup", F.on.rUp, true); document.removeEventListener("mousemove", F.on.rMove); F.offFirst?.(); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
     document.body.classList.remove("bslocked"); $("bsLockTip").hidden = true;
-    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
+    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); if (F.onOver) Object.entries(F.onOver).forEach(([k, f]) => document.removeEventListener(k, f, true)); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
     if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     for (const j of [...(F.joys || []), ...(F.uds || [])]) { j.end("Explore closed or restarted"); Object.entries(j.h).forEach(([k, f]) => j.el.removeEventListener(k, f)); }
     if (F.stickDoc) { Object.entries(F.stickDoc).forEach(([k, f]) => document.removeEventListener(k, f, true)); F.stickSend(); }
@@ -27435,6 +27453,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", -185.6, -348.4, -0.44, 0.03],
     ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", -159.3, -346.5, 3.02, 0.05],
+    ["A swipe to look isn't missed", "On your iPhone, on foot, hold the Move stick with one thumb. With the other, swipe from beside the stick, or from the middle of the screen low down: the view turns, where it did nothing. In a car, a quick swipe that starts on Boost or the Handbrake looks round too. And see that the stick holds while you do it", -35.2, -499.2, 1.25, -0.05],
     ["No save box when you take a photo", "On a computer in Chrome or Edge, press Z. The first photo waits on a card on the left: Choose a folder, once, and it goes in there, and so does every one after it, by itself. Windows doesn't ask where to save each one any more, which is what made its error sound when you clicked back on the game", -185.6, -348.4, -0.44, 0.03],
     ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -187.65, -368.65, 0.44, -0.42],
     ["An umpire at the footy, who yells", "Walk onto the oval on foot. The whistle goes, and the umpire in orange runs over and yells at you to get off, till you do: sound on. They leave you alone while a helicopter has the oval, in a car, and in Escape Artist or a race", -276.25, -622.73, 3.066, -0.02],
@@ -28345,6 +28364,7 @@ const handle = async (m, post) => {
   const LOGAN_NEW = [
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", 5754.2, -13194.7, 0.292, -0.05],
     ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", 5816.9, -13318.1, 1.951, -0.5],
+    ["A swipe to look isn't missed", "On your iPhone, on foot, hold the Move stick with one thumb. With the other, swipe from beside the stick, or from the middle of the screen low down: the view turns, where it did nothing. In a car, a quick swipe that starts on Boost or the Handbrake looks round too. And see that the stick holds while you do it", 5754.2, -13194.7, 0.292, -0.05],
     ["No save box when you take a photo", "On a computer in Chrome or Edge, press Z. The first photo waits on a card on the left: Choose a folder, once, and it goes in there, and so does every one after it, by itself. Windows doesn't ask where to save each one any more, which is what made its error sound when you clicked back on the game", 5754.2, -13194.7, 0.292, -0.05],
     ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 5816.9, -13318.1, 1.951, -0.5],
@@ -28510,6 +28530,7 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", -221.5, -455.5, 1.754, 0.02],
     ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", 390.5, 44.5, -2.486, -0.12],
+    ["A swipe to look isn't missed", "On your iPhone, on foot, hold the Move stick with one thumb. With the other, swipe from beside the stick, or from the middle of the screen low down: the view turns, where it did nothing. In a car, a quick swipe that starts on Boost or the Handbrake looks round too. And see that the stick holds while you do it", -168.7, -278.9, 0.265, -0.05],
     ["No save box when you take a photo", "On a computer in Chrome or Edge, press Z. The first photo waits on a card on the left: Choose a folder, once, and it goes in there, and so does every one after it, by itself. Windows doesn't ask where to save each one any more, which is what made its error sound when you clicked back on the game", -221.5, -455.5, 1.754, 0.02],
     ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -221.5, -455.5, 1.754, 0.02],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 390.5, 44.5, -2.486, -0.12],
