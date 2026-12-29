@@ -10653,3 +10653,11 @@ click in Sky view got you into nothing (22 November 2026).
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
 **Guesses:** the 10 m, and counting from where you left yourself.
+
+## Inverloch: the stray strip on Venus Street (29 December 2026)
+
+Ash, with a picture of the footpath by the Abbott Street corner and a ring round a strip of concrete lying across it: "fix". It was 12.8 by 2.9 m in the ground pictures (`0_-5` in `inverloch-surface`), left from
+an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
+in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
+
+**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
