@@ -10254,7 +10254,7 @@ filling the screen there was nowhere to click, and nothing said that holding the
 - **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
 - **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
 - They need `pointer-events: auto`: what they sit in lets presses through to the town.
-- **They're curved,** ↶ on the left and ↷ on the right (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"). Drawn as shapes, not typed: the characters look different from one computer's font to the next. The right one is the left one's mirror.
+- **Each arrow is drawn as what a click does,** seen from above: it sets off straight ahead and bends round to point 45 degrees away, which is `EDGE_CLICK`. The test measures the bend, so change the two together. They were < and >, then half circles, ↶ and ↷ (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"), which looked like a U-turn ("This arrow isn't quite right. try to draw an arrow that correct indicates the turn amount"). The left one is the right one's mirror.
 - `tools/test-inverloch-turn-arrows.mjs`.
 
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
