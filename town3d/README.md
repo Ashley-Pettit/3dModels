@@ -9998,3 +9998,17 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
+
+People playing found "Mouse is a pointer" and "Mouse moves camera" confusing: the same mouse did two things. Ash took three of five suggestions ("Do simple all except 4", then "Actually don't do 2"): the pointer, dragging and the cursor.
+Not the view swinging round behind you as you walk, and not what a click does. In `app.html`:
+
+- **Moving the mouse only moves the pointer.** `F.simple` is Use mouse on a computer now (it was Google Earth style's), and the view never takes the mouse over with it: no lock on a click, a walking key, Start or a menu closing, no right click to swap, and no box saying which it's doing.
+  This undoes 3 December's "change it so the mouse does lock like the wasd mode does", for Use mouse only. **WASD is as it was.**
+- **Hold and drag to look round.** The view keeps still for the first 6 px, so a click doesn't nudge it. In a car, holding the button still drives and both buttons still look, except while it's driving itself or you've a driving key down (`F.dragLooks`): then a drag looks round, where it took the wheel off you.
+  A plane is aimed only while the button's held. It used to follow the mouse with nothing held.
+- **The cursor says which:** an open hand over the view, closed while you drag, a finger over something a click opens, gets into or walks up to (`F.on.hand`, `F.on.over`), and the crosshair in what the mouse drives. It's worked out 8 times a second at most, about 1 ms, and only when something has moved.
+- **`over` in the modules** (for sale signs, claimed houses, landmarks, Prime's signs, bins, artworks, Linda) is a click's own test without the doing: it opens, shuts and presses nothing. Something new to click needs one too, or the hand stays open over it.
+
+Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
