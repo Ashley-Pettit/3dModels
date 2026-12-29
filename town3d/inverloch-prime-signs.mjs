@@ -145,6 +145,7 @@ export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, 
     if (!on?.front || Math.hypot(on.q.at[0] - F.pos.x, on.q.at[1] - F.pos.z) > NEAR) return false; return P.open(on.q.id); };
   // a tap from further off, or on a sign's back: where to walk to, four and a half metres out the front of it
   P.tap = (eye, way, stop = Infinity) => { if (P.dead || held()) return null; const on = hit(ys, eye, way, Math.min(FAR, stop + 1), signs); return on && { prime: on.q, go: { x: on.q.at[0] + on.q.face[0] * off, z: on.q.at[1] + on.q.face[1] * off } }; };
+  P.over = (eye, way, stop = Infinity) => !P.dead && !!hit(ys, eye, way, Math.min(FAR, stop + 1), signs);  // (is there one under the pointer? Only looked at)
   P.dispose = () => { P.dead = true; clearTimeout(wait); P.leave?.(); P.tour?.end?.(); wrap.remove(); style.remove(); try { part?.remove?.(); } catch {} };
   return P;
 }

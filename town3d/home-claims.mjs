@@ -190,6 +190,7 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
 
   // ---- a click or a tap on a sign. With Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null: it missed them
   P.tap = (eye, way, stop) => { if (P.dead || held() || !P.shown.length) return null; const q = hit(P.shown, y0, eye, way, stop); if (!q) { P.close(); return null; } if (off(q.c) > CLOSE) { P.close(); return { claim: q.c, go: { x: q.c.x + Math.sin(q.c.y) * 2.2, z: q.c.z + Math.cos(q.c.y) * 2.2 } }; } P.sign(q.c); return { claim: q.c, go: null }; };
+  P.over = (eye, way, stop) => !P.dead && (!!(P.shown.length && hit(P.shown, y0, eye, way, stop)) || !!P.door(eye, way));  // (is there one, or a front door, under the pointer? Only looked at)
   // and with any controls, at a spot on the screen: only one you're close to
   const sight = (sx, sy) => { const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d); return [c, d.map(v => v / l)]; };
