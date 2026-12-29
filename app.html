@@ -27514,6 +27514,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Share links end in /prime/", "Tap Join a friend, then a Share button: the link is /inverloch/prime/ now, not /inverloch/3d/. Links sent before still open", -183.6, -352.4, -0.47, 0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
     ["A drone each", "The remote's on the lawn out the front of The Hub. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -187.65, -368.65, 0.44, -0.42],
     ["Names and the logo on drone photos", "The remote's on the lawn out the front of The Hub. Press Camera (X on a computer), then Take photo (Q) with another player in view. Their name's over them on the photo, as it is on your screen, and the Inverloch Prime logo's at the top right. The ones at the sides of the screen aren't on it", -187.65, -368.65, 0.44, -0.42],
@@ -28491,6 +28492,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Share links end in /prime/", "Tap Join a friend, then a Share button: the link is /moorooka/prime/ now, not /moorooka/3d/. Links sent before still open", -212, -445, 3.02, 0.02],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -466.4, -1537.8, -2.68, -0.05],
     ["A drone each", "The remote's on the front path of 6 Beaudesert Road. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -256, -992.9, -1.265, 0.02],
     ["Names and the logo on drone photos", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q) with another player in view. Their name's over them on the photo, as it is on your screen, and the Moorooka Prime logo's at the top right. The ones at the sides of the screen aren't on it", -256, -992.9, -1.265, 0.02],
@@ -84443,7 +84445,8 @@ float anNoise(vec2 p) {
     const [x, z, yaw, pitch = 0, up = 0] = v; return { x, z, yaw, pitch: bsClamp(pitch, -1.5, 1.2), up: up > 0 ? bsClamp(up, 1, 3000) : 0 }; }
   function townSpotNow(T, F) { const m = T.model, W = T.car?.in ? T.car.where?.() : null, x = W?.x ?? F.pos.x, z = W?.z ?? F.pos.z, up = T.walk || W ? 0 : F.pos.y - m.groundAt(x, z), n = (v, k) => String(+v.toFixed(k));
     return [n(x, 1), n(z, 1), n(Math.atan2(Math.sin(F.yaw), Math.cos(F.yaw)), 2), n(W ? 0 : F.pitch, 2), ...(up > 0 ? [n(Math.max(1, up), 0)] : [])].join(","); }
-  function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
+  // (Moorooka's and Inverloch's own link is /moorooka/prime/ and /inverloch/prime/, not /3d/, which still opens: Ash, 29 December 2026. Logan's stays as it was: "leave as is")
+  function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { if (kind === "3d" && (place === "inv" || place === "moo")) kind = "prime"; const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
     const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), live = window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname),
       // (Inverloch's always go to its own address, the one its cards show, from the copy on GitHub and the iPhone app as well: 27 December 2026)
       site = place === "inv" && (live || /\.github\.io$/.test(location.hostname)) ? "https://inverloch.prime3d.au/" : at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : live ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
