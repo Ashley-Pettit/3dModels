@@ -12341,7 +12341,13 @@ const handle = async (m, post) => {
     // - the 0.4 s is counted in short steps, each worth 60 ms at most: a page that froze hasn't used it up before the touch waiting behind the
     //   freeze is even read (1.5 s in all, whatever happens).
     // A touch on a button is never taken for the thumb.
-    const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500;
+    // And you keep going while the phone has your thumb (Ash, 29 December 2026: "charging the phone causes the joystick issue. Can you prevent that so people can charge and play at the same time?"). A noisy charger
+    // makes an iPhone cancel a thumb that's still down, and it says nothing more about that thumb until it's lifted and pressed again. A page can't stop that. In that morning's log he was back on the stick 1.0 to
+    // 1.2 s after each one, and stood still for all but the first 0.4 s of it. So a cancelled Move thumb goes on for STICK_RIDE, then slows to a stop over STICK_EASE, and pressing the stick again takes over at once:
+    // on foot the way you were going, and in a car with your foot still down and the wheels coming straight. Never after a lift, which stops you there and then. The Look stick, reversing, and anything that flies or
+    // climbs keep the 0.4 s: a view that turned by itself would be worse than one that stopped.
+    const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500, STICK_RIDE = 1500, STICK_EASE = 1000;
+    const stickRide = () => !F.walk ? "" : !F.drive ? "foot" : BS.town?.car?.onWheels?.() ? "car" : "";  // (what you're in that can carry on for a moment without a thumb)
     const onBtn = t => !!t.target?.closest?.("button, input, textarea, select, a");
     // What the sticks did, for the log only: nothing is shown (Ash: "don't notify me. Just backend logs"). It's kept in BS.stickLog, and posted
     // beside the crash notes (CRASH_NTFY, k: "stick") when the app is put away or Explore closes, never in the middle of a game. Nothing personal:
@@ -12352,11 +12358,11 @@ const handle = async (m, post) => {
       try { fetch(CRASH_NTFY, { method: "POST", body: body(), keepalive: true }).then(r => { if (!r.ok) throw 0; }).catch(() => { BS.stickOut = [...out, ...(BS.stickOut || [])].slice(-20); }); } catch {} };
     F.stickSend = stickSend;
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
-      const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0;
+      const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0, rad = 1;
       const now = () => performance.now(), touching = () => id !== null && id !== "m";
       const note = (why, clue = "") => { const n = { s: move ? "move" : "look", why, held: +((now() - heldAt) / 1000).toFixed(1), caught, at: new Date().toISOString() }; if (clue) n.clue = clue.slice(0, 160);
         for (const k of ["stickLog", "stickOut"]) { const L = (BS[k] ||= []); L.push(n); if (L.length > 20) L.shift(); } };
-      const set = p => { fx = p.clientX; fy = p.clientY; const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
+      const set = p => { fx = p.clientX; fy = p.clientY; const r = el.getBoundingClientRect(), R = rad = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
         if (far > .25 && !v.x && !v.y) note("the game centred the stick under the thumb");
         knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; far = Math.hypot(v.x, v.y); };
@@ -12369,16 +12375,19 @@ const handle = async (m, post) => {
         // (held 0.3 s)" with nothing found on a desktop. BS.pageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
         note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : ""); };
       // the phone cancelled this thumb, or stopped listing it: hold on a moment for it to come back
-      const lose = (why, sure) => { if (lost && sure) lost.why = why; if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
-        const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0 };
-        const step = () => { if (lost !== L) return; const t = now(); L.left -= Math.min(t - L.at, 60); L.at = t; if (t - L.t0 > STICK_MOST) L.left = Math.min(L.left, 50);
-          if (document.hidden) end(); else if (L.left <= 0) end(L.why); else L.t = setTimeout(step, 40); };
-        L.t = setTimeout(step, 40); };
+      const rideOn = L => { const k = move && !L.ride ? stickRide() : ""; if (k && (k === "foot" || v.y > .3)) { L.ride = k; L.left += STICK_RIDE + STICK_EASE - STICK_KEEP; } };
+      // (from what the stick says now, not what it said then, so if the game has stopped you meanwhile you stay stopped)
+      const coast = L => { const k = Math.min(1, Math.max(0, L.left / STICK_EASE)), was = L.k; L.k = k; v.x *= k / was * (L.ride === "car" && now() - L.t0 > STICK_KEEP ? .75 : 1); v.y *= k / was; knob.style.transform = `translate(${v.x * rad}px, ${-v.y * rad}px)`; };
+      const lose = (why, sure) => { if (lost && sure) { lost.why = why; rideOn(lost); } if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
+        const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0, ride: "", k: 1 };
+        const step = () => { if (lost !== L) return; const t = now(); L.left -= Math.min(t - L.at, 60); L.at = t; if (t - L.t0 > (L.ride ? STICK_RIDE + STICK_EASE + 500 : STICK_MOST)) L.left = Math.min(L.left, 50);
+          if (document.hidden) end(); else if (L.left <= 0 || L.ride && stickRide() !== L.ride) end(L.why + (L.ride ? ", and it wasn't pressed again" : "")); else { if (L.ride) coast(L); L.t = setTimeout(step, 40); } };
+        if (sure) rideOn(L); L.t = setTimeout(step, 40); };
       const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR, again = () => id === null && back && now() < back.till;
       const take = (t, why) => { const fresh = id === null; found(); back = null; id = t.identifier; caught++; if (fresh) { v.x = v.y = 0; far = 0; } set(t); note("kept: " + why); return true; };
       // a new touch: is it this stick's thumb, given back? (true: it's taken, and nothing else should have it)
       const claim = t => { if (id === "m" || onBtn(t)) return false; const at = near(t.clientX, t.clientY);
-        if (lost && (at || el.contains(t.target))) return take(t, lost.why + ", then gave it back");
+        if (lost && (at || el.contains(t.target))) { const ms = now() - lost.t0; return take(t, lost.why + (ms < STICK_KEEP ? ", then gave it back" : `, and it was pressed again ${(ms / 1000).toFixed(1)} s later, still going`)); }
         if (again() && at) return take(t, back.lift ? "the phone said it lifted, and it was still there" : "back after the stick had let go");
         return false; };
       // it ended, but is there already another touch down where it was? Then that's the thumb (the phone can send the new one first)
@@ -12405,8 +12414,10 @@ const handle = async (m, post) => {
       // (seen: is this thumb in the event's list of fingers? If it's back in it, it was never gone)
       const seen = e => { if (!touching()) return; const mine = q => q.identifier === id;
         if ([...e.touches].some(mine)) found(); else if (![...e.changedTouches].some(mine)) lose("the phone stopped listing the thumb without saying it lifted"); };
-      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move };
+      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move, rides: () => !!lost?.ride && now() - lost.t0 > STICK_KEEP, over: () => { if (lost?.ride) end(lost.why + ", and another touch took over"); } };
     });
+    // (a thumb that's really on a stick, not one the phone took a moment ago that's still carrying you along; and that ended, by something else you do)
+    const stickThumb = () => F.joys?.some(j => j.held() && !j.rides()), stickRode = () => F.joys?.forEach(j => j.over());
     // each thumb's moves, lift and cancel, followed on the whole page by the touch's id (passive, in the capture phase, so nothing on the
     // page can hide them); and a new touch first offered to the sticks, in case it's a thumb the phone has just given back
     const stickOver = (e, f) => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { f(j, t); break; } }, stickSeen = e => { for (const j of F.joys) j.seen(e); };
@@ -12569,6 +12580,7 @@ const handle = async (m, post) => {
         // right half (Ash, 23 November 2026, on his iPhone: "I use right hand to drag right - only works intermittently". A drag to the
         // right often starts left of the middle, and was taken as a second move finger and ignored)
         // Only one view touch can steer, so another finger can't overwrite or release its input.
+        if (e.pointerType !== "mouse" && e.clientX < innerWidth / 2) stickRode();  // (it takes over from a cancelled thumb that's still carrying you along)
         const move = e.clientX < innerWidth / 2 && !F.joys?.some(j => j.move && j.held())
           && ![...F.touches.values()].some(t => t.move);
         F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), move }); tip.classList.add("dim"); },
@@ -12607,6 +12619,8 @@ const handle = async (m, post) => {
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
+        // (a tap on foot, with no thumb down but one the phone cancelled that's still carrying you along: that stops, so the tap counts as any other does)
+        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.drive && !stickThumb() && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) stickRode();
         if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
         // (a tap on the ground to walk there: a finger lifted, never one the phone cancelled, and never with a thumb on a stick. A cancelled one used
         // to count, and walk you off and swing the view round)
@@ -27357,6 +27371,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Charge and play", "Playing on a charger, an iPhone can let go of both sticks while your thumbs are still down. You keep walking now, or a car keeps its foot down with the wheels straight, until you press Move again: up to a second and a half, then it slows to a stop. Lift your thumb and you still stop straight away. Plug in, hold Move and try it", -35.2, -499.2, 1.25, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop, like the jetty's", -44.6, -308.7, -1.706, -0.08],
     ["The race: somebody to race", "On your own you've three bots to race now (pick 0 to 5 as you start), close to you however you drive, and your power-ups work on them. Ash is right here: say Let's race", -1581.9, 390.8, -0.47, 0.02],
     ["The race: no turning back", "Miss a gate and it's 3 seconds on your time, and on you go. Get stuck and you're back on the course in a couple of seconds. Clip a parked car and you barely slow down. The results come up after the banner, and Race again puts you straight back on the grid", -1581.9, 390.8, -0.47, 0.02],
@@ -28133,6 +28148,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Charge and play", "Playing on a charger, an iPhone can let go of both sticks while your thumbs are still down. You keep walking now, or a car keeps its foot down with the wheels straight, until you press Move again: up to a second and a half, then it slows to a stop. Lift your thumb and you still stop straight away. Plug in, hold Move and try it", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: you face it, then go", "Tap or click anywhere and you turn to face that spot, quickly and smoothly, then walk there. The view never swings past it now: with a phone on its side it went up to 99 degrees past. Already on the move, you keep going, and only slow down for a sharp turn. It's the same on a phone and a computer", 5754.2, -13194.7, 0.292, -0.05],
@@ -28256,6 +28272,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Charge and play", "Playing on a charger, an iPhone can let go of both sticks while your thumbs are still down. You keep walking now, or a car keeps its foot down with the wheels straight, until you press Move again: up to a second and a half, then it slows to a stop. Lift your thumb and you still stop straight away. Plug in, hold Move and try it", -168.7, -278.9, 0.265, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop", -51.1, -59.2, -0.188, -0.05],
     ["The race: no turning back", "Miss a gate or a ring and it's 3 seconds on your time, and on you go. Get stuck in the car and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Moorooka, then Start the race", -169, -292, 0.46, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -168.7, -278.9, 0.265, -0.05],
@@ -82859,6 +82876,7 @@ float anNoise(vec2 p) {
     // the town's own police car goes back to its spot out the front of the station as a game starts, or it could be down the driveway where the first of the police go (you're asked to play as you get in it).
     // Not while somebody's in it. On every phone in the game, as each has its own copy of it
     C.copHome = () => { for (const G of owns) if (G.unit === "police" && !G.cop && !G.takenBy && car?.own !== G && !atHome(G)) { returns?.take({ own: G }); ownHome(G); } };
+    C.onWheels = () => veh === "car" && !!car && !C.wait;  // (a car you're driving: the Move stick keeps its foot down for a moment when a phone cancels your thumb, stickRide)
     C.copIn = () => veh === "car" && car?.own?.cop ? "car" : veh === "plane" && plane?.cop ? "jet" : "";
     C.copCar = () => copCar && !copCar.takenBy ? { x: copCar.x, z: copCar.z, h: copCar.h, civ: copCar.civ } : null;
     C.copOff = () => { if (copCar) car?.own === copCar ? copCar.goHome = true : copGone(copCar); if (copJet) plane === copJet ? copJet.goHome = true : copGone(copJet); };
