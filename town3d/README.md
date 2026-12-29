@@ -10930,6 +10930,15 @@ Ash: "in the helicopter I want a way to be able to turn the blades off", then "B
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 
+## Explore: the stick's new look (all three towns, 29 December 2026)
+
+Ash: "can you style the joystick a bit nicer". It was a flat grey disc with a flat white one on it.
+
+- **A clear dish,** darker towards its edge, with a crisp white rim, so the town shows through the middle. Four small arrows, and a rounded thumb piece with a ring on it. The word over it is a little bigger, with a shadow that reads on sand and on a dark road.
+- **Nothing about how it works changed:** same size, place and thumb piece, and the same clear edge round it for a thumb that lands a little off.
+- **No blur behind it now,** which a phone had to work out again every frame.
+- Sky view's Look stick has the same look.
+
 ## Explore: the buttons for your right thumb, on a phone (all three towns, 29 December 2026)
 
 Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", then "Like boost and handbrake etc…". They were all stacked over where the Look stick was: the lowest 192 px up on a phone held upright, and 146 px in from the edge on its side, with nothing under them or beside them.
@@ -10942,3 +10951,15 @@ Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btn
 - **To move one:** every button has `--up` (from the bottom of the corner) and `--in` (from its right), in the last block of `app.html`'s styles. `--row` is where the column starts, `--n` a button's place in it. `--tr` and `--tb` are the corner. Escape Artist's use the same corner, in `escape-artist.mjs`.
 - **A computer's not touched**, and neither is the Move stick.
 - **Checked** in Chrome at 390x797 and 844x390, on foot and in 12 rides, with the buttons of a fight, a race, Escape Artist and a passenger shown as well: nothing on top of anything else. **Not tried on an iPhone.**
+
+## Jump never lands you inside (29 December 2026)
+
+Ash: "jump to - is often taking me inside buildings, check the newly updated buildings and set the new teleport spot". Go to's Jump asked only the model's own outlines where the walls are, and those don't know a building that's been drawn again since.
+So a place whose spot on the map is the middle of its building (the RSL, the Bowls Club, the Espy, both churches, three motels, the kindergarten, five toilets and more, about 25 of them) stood you in it.
+
+- **It asks the town's walls now** (`T.clearSpot`, Inverloch's grid or Moorooka's walls). Not clear: `T.frontOf` works out the best spot nearby when you go, by `townFront`: outside, a few steps from the wall, on its street's side, facing it, with no bush in between. So a building
+  that's drawn again needs nothing changed. The J list on a computer, an address and a ride do the same, and New to check moves off a wall that's been built where it stood you.
+- **A place can still say where:** `look` in `inverloch-gps.mjs`, `inverloch-shops.mjs` and `invPlaces` (`app.html`), and `INV_PLACE_STAND` for the model's own spots. The big ones have the spot their link has (`local/inv/places.json`). Twelve more places and six shops were picked by eye, where the one worked out had a bush
+  in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
+- **Every shop** faces its own front when you land, 3.4 m out, in Moorooka too. Three shops there are on a lane narrower than that (Salina, Red Sea and Dinder Kitchen) and stood you in the wall across from them: you're closer in now.
+- **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.
