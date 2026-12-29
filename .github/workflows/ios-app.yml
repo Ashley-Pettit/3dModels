@@ -1,13 +1,15 @@
 name: Inverloch Prime iPhone app
 
-# On a pull request that touches the app: builds it for the iPhone simulator (no Apple account needed)
-# and takes App Store screenshots. Run by hand (Actions > Inverloch Prime iPhone app > Run workflow) with
+# On a pull request that changes the app's own files (app-ios/ or this file): builds it for the iPhone simulator (no Apple
+# account needed) and takes App Store screenshots. Not for app.html any more (29 December 2026): nearly every pull request
+# changes that, and a Mac for each one would be most of the bill once this repo is private. Run it by hand to try a new
+# app.html in the app before sending it to TestFlight. Run by hand (Actions > Inverloch Prime iPhone app > Run workflow) with
 # "upload" ticked to sign it and send it to TestFlight, once the Apple secrets in app-ios/README.md exist.
 
 on:
   pull_request:
     branches: [main]
-    paths: ["app-ios/**", ".github/workflows/ios-app.yml", "app.html"]
+    paths: ["app-ios/**", ".github/workflows/ios-app.yml"]
   workflow_dispatch:
     inputs:
       upload:
@@ -130,6 +132,7 @@ jobs:
         with:
           name: app-store-screenshots
           path: app-ios/screenshots/out
+          retention-days: 1  # (the newest set is also on the app-store-screenshots branch)
       - name: Save the screenshots on the app-store-screenshots branch
         if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
         run: |

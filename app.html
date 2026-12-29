@@ -249,14 +249,14 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 /* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
    screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
    recognise"): the vet's joke sign on Beaudesert Road, and the Rotary clock and the war memorial. Taken in Explore; a tall one for a phone. Everything's a set way up
-   from the bottom, the same as the page's first paint (build.py's exBoot), so nothing moves when one takes over from the other */
+   from the bottom, the same as the page's first paint (tools/pages/first_paint.py), so nothing moves when one takes over from the other */
 .ex-load.pic { --pic: none; gap: 10px; align-content: end; padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); text-shadow: 0 1px 10px rgba(6, 18, 30, 0.75);
-  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, #12324d; }
+  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, var(--soft, none) center / cover no-repeat, #12324d; }  /* (--soft: the small copy that is in the page itself, tools/pages/first_paint.py. It is there until the sharp one is) */
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
+.ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
 @media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=2db38f0c"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
@@ -800,28 +800,12 @@ body.betaon .beta-tag { display: inline-block; }
 .sk-line.short { width: 55%; height: 14px; }
 .foot { margin-top: 34px; font-size: 0.76rem; line-height: 1.55; color: var(--faint); text-align: center; text-wrap: balance; }
 
-/* ---------- Dock ---------- */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); box-shadow: 0 -1px 0 var(--line);
-  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-.dock-in { max-width: 600px; margin: 0 auto; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dock a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
-.dock a svg { width: 22px; height: 22px; }
-.dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
-.dock button svg { width: 22px; height: 22px; }
 .s-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .s-head h1 { margin: 0; }
 .s-admin { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 0.82rem var(--ui); }
 .s-admin[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dock button[aria-pressed="true"], .dock button[aria-current="page"] { color: var(--accent); }
-.dock button[aria-pressed="true"] svg path.f, .dock button[aria-current="page"] svg path.f { fill: currentColor; }
-.dock button:active svg { transform: scale(0.9); }
-.dock button[aria-current="page"] .ln { stroke: var(--surface); }
 .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface); }
-.dock .eq { display: none; position: absolute; top: 10px; left: calc(50% + 8px); gap: 2px; align-items: flex-end; height: 10px; }
-.dock .eq i { width: 2px; background: var(--accent); border-radius: 1px; animation: eq 0.9s ease-in-out infinite; }
-.dock .eq i:nth-child(2) { animation-delay: -0.3s; } .dock .eq i:nth-child(3) { animation-delay: -0.6s; }
 @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 10px; } }
-body.playing .dock .eq { display: flex; }
 
 /* ---------- Player bar ---------- */
 .player { position: fixed; z-index: 31; left: var(--gut-l); right: var(--gut-r); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 10px);
@@ -2317,7 +2301,7 @@ body.bsfly #weather { overflow: hidden !important; overscroll-behavior: none !im
    page 1005 px tall on a 664 px phone, so the phone's browser had a page to scroll, and its own scroll (pull to refresh, the toolbars
    hiding) took the thumb off the Move stick: "Move stick let go: the phone cancelled the touch (0 other fingers down)" (Ash, 29
    November 2026, on an iPhone in Edge). No long-press menu or text loupe on the game either */
-body.bsfly > #home, body.bsfly > #dock, body.bsfly > #ptr { display: none !important; }
+body.bsfly > #ptr { display: none !important; }
 html:has(body.bsfly) { height: 100%; overflow: hidden !important; }
 body.bsfly, body.bsfly * { -webkit-touch-callout: none; }
 body.bsfly { -webkit-user-select: none; user-select: none; }
@@ -3125,7 +3109,6 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
   .today-grid .brief { position: sticky; top: 70px; }
   .today-grid .hero-rail { margin: 16px 0 0; padding: 2px 0 14px; scroll-padding-left: 0; }
   .today-grid .hcard { flex-basis: 100%; aspect-ratio: 4 / 3.4; }
-  .dock { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); width: 380px; border-radius: 18px; box-shadow: 0 10px 30px var(--shade), inset 0 0 0 1px var(--line); padding: 0; }
   main { padding-bottom: 120px; }
   .player { bottom: calc(var(--dock-h) + 26px); max-width: 380px; }
   body.locked .player { bottom: 16px; }
@@ -3212,61 +3195,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
 .iab-bar a:focus-visible, .iab-bar button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 </style>
 
-<main id="home">
-  <div class="wrap">
-    <header class="head">
-      <div class="topbar">
-        <img class="brandmark" id="brandmark" alt="Awesome News">
-        <div class="hgroup">
-          <h1 class="title" id="title">Awesome News</h1>
-          <div class="hsub"><span id="eyebrow">Today</span><span class="dot" aria-hidden="true"></span><button type="button" class="stamp" id="refreshBtn" aria-label="Check for new stories"><span class="live stale" id="live"></span><span id="stamp">Loading the latest stories</span><span class="newcount" id="newCount" hidden></span><svg class="rf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button><span class="ver" id="appVer" hidden></span></div>
-        </div>
-        <button class="wx" type="button" id="wx" data-open-weather aria-label="Open the full forecast" hidden></button>
-      </div>
-      <button class="week" type="button" id="wxWeek" data-open-weather aria-label="Open the full forecast" hidden></button>
-      <div class="listenbar">
-        <button class="lb-listen" type="button" data-listen="drive" id="lbListen"><img class="lb-bg" id="lbBg" alt="" referrerpolicy="no-referrer" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>Listen to the news <i class="beta-tag" aria-label="Beta">Beta</i></b><small>About an hour, top stories first</small></span></button>
-        <button class="lb-fresh" type="button" data-listen="fresh" id="lbFresh" aria-label="Listen from the start, as if new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>From the start</button>
-        <button class="lb-tv" type="button" data-open-tv id="lbTV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Watch</button>
-      </div>
-      <div class="lb-catch" id="lbCatch" role="status" hidden></div>
-      <div class="lb-catch lb-drive" id="lbDrive" role="status" hidden></div>
-      <div class="lb-lgwrap" id="lbLgWrap"><details class="lb-apps"><summary class="lb-logan lb-appsum"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Local news apps</b><small>Moorooka, Logan and the Bass Coast</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lb-subs"><a class="lb-logan lb-sub" href="moorooka/" data-sub="moorooka/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Moorooka News</b><small>Local news first</small></span></a><a class="lb-logan lb-sub" href="logan/" data-sub="logan/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>The Logan Wire</b><small>Local news first</small></span></a><a class="lb-logan lb-sub" href="inverloch/" data-sub="inverloch/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Coastline News</b><small>Local news first</small></span></a></div></details></div>
-      <a class="lb-logan lb-home" id="lbHome" href="https://ashley-pettit.github.io/awesome-news/" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg></span><span><b>Back to Awesome&#32;News</b><small>All the news, not just the local</small></span></a>
-      <button class="lb-logan lb-explore" type="button" id="lbExplore" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span><b id="lbExploreName">Virtually explore Inverloch</b><small>Walk around the town centre in 3D</small></span></button>
-      <button class="lb-logan lb-food" type="button" id="lbFood" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg></span><span><b>Food in the area</b><small>Places to eat or drink near the Moorooka shops</small></span></button>
-      <!-- a Bureau warning for your area: under Food in the area (Ash, 15 November 2026: "Render the storm alert under the food in the area") -->
-      <a class="wxwarn" id="wxWarn" target="_blank" rel="noopener" hidden></a>
-      <button class="topsearch" type="button" data-open-search aria-label="Search all news">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <span id="topSearchHint">Search all news</span><kbd>/</kbd></button>
-    </header>
-  </div>
-  <div class="tabs-bar"><div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav></div></div>
-
-  <div id="view">
-    <div class="wrap" aria-hidden="true">
-      <div class="sk sk-hero"></div>
-      <div class="sk sk-line"></div>
-      <div class="sk sk-line short"></div>
-    </div>
-  </div>
-
-</main>
-
-<nav class="dock" id="dock" aria-label="Main">
-  <div class="dock-in">
-    <button type="button" id="dockToday" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path class="ln" d="M8 9h8M8 13h8M8 17h5" stroke-linecap="round"/></svg>Today</button>
-    <button type="button" id="dockListen" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path class="f" d="M4 15.5A1.5 1.5 0 0 1 5.5 14H7v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 15.5a1.5 1.5 0 0 0-1.5-1.5H17v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Listen</button>
-    <button type="button" id="savedBtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V4.5a1 1 0 0 1 1-1z"/></svg><span class="badge" id="savedBadge" hidden></span>Saved</button>
-    <button type="button" id="settingsBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
-  </div>
-</nav>
-
+<!-- The old news page (its title, Listen, Search, the stories and the menu along the bottom) was here until 29 December 2026. Nothing on this site opened it, but it was still drawn first, every time a
+     page opened, until the town or the list of towns covered it (Ash: "remove these things, just delete"). -->
 <div class="tvs" id="tvs" role="dialog" aria-label="TV" hidden>
   <div class="tvs-top">
     <div class="np-brand"><img id="tvsLogo" alt=""><span>TV</span></div>
@@ -3791,7 +3721,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
     const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
     d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small></small><span class="say"></span>`; exLines(d, EX_LINES[where] || EX_LINES.Logan); document.body.appendChild(d); };
-  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
+  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: tools/pages/first_paint.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
   // script finds out what it wants (three.js, then the model's script, then its data: each used to wait for the one before)
@@ -4926,30 +4856,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     const tabs = tabList();
     return tabs.some(t => t.id === state.tab) ? state.tab : "foryou";
   }
-  function renderTabs() {
-    const cur = currentTab();
-    $("tabs").innerHTML = tabList().map(t => `<button class="tab${t.topic ? " topic" : ""}" type="button" role="tab" data-tab="${esc(t.id)}" data-colour="${t.id === "foryou" ? "var(--c-foryou)" : t.topic ? "var(--c-topic)" : colourOf(t.id)}" aria-selected="${!state.showSaved && t.id === cur}">${esc(t.label)}</button>`).join("")
-      + `<button class="tab addtab" type="button" data-open-interests aria-label="Add interests" title="Add interests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
-      + `<span class="ink" id="tabInk" aria-hidden="true"></span>`;
-    placeInk();
-  }
-  let inkAt = null;
-  function placeInk() {
-    const ink = $("tabInk"), act = document.querySelector('.tab[aria-selected="true"]');
-    if (!ink) return;
-    if (!act || !act.offsetWidth) { ink.style.opacity = "0"; return; }
-    const to = { x: act.offsetLeft, w: act.offsetWidth, c: act.dataset.colour };
-    if (inkAt) {  // start where the last one was, then slide
-      ink.style.transition = "none";
-      ink.style.transform = `translateX(${inkAt.x}px)`; ink.style.width = inkAt.w + "px"; ink.style.backgroundColor = inkAt.c;
-      void ink.offsetWidth;
-      ink.style.transition = "";
-    }
-    ink.style.opacity = "1";
-    ink.style.transform = `translateX(${to.x}px)`; ink.style.width = to.w + "px"; ink.style.backgroundColor = to.c;
-    inkAt = to;
-  }
-  window.addEventListener("resize", () => { inkAt = null; placeInk(); });
   // Turning an iPhone sideways and back: Safari reports the new size late and can leave the page nudged sideways, the
   // full-screen layers (player, weather) the old height, and the player's moving picture mid-animation at the old
   // size. A few times over the next second: put the page back, make those layers lay out again, restart the picture.
@@ -4966,51 +4872,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     screen.orientation?.addEventListener?.("change", turned);
     addEventListener("resize", () => { const now = innerWidth > innerHeight; if (now !== last) { last = now; turned(); } });
   })();
-  document.fonts?.ready.then(() => { inkAt = null; placeInk(); });
-  function renderHeader() {
-    { const xb = $("lbExplore"); if (xb) { const w = exploreWhich(), moo = w === "moo", lo = w === "logan"; xb.hidden = !(moo || lo || S.region === "inv" || /^rod(ney)?$/i.test((S.name || "").trim()));  // Moorooka: the whole suburb in 3D. Logan: the whole city.
-      xb.querySelector("b").textContent = `Virtually explore ${exploreName(w)}`; xb.querySelector("small").textContent = moo ? "Walk around the suburb in 3D, and see its floods" : lo ? "Fly over the whole city in 3D, and see its floods" : "Walk around the town centre in 3D"; } }
-    { const fb = $("lbFood"); if (fb) fb.hidden = !(S.region === "moo" && MOO_FOOD.p.length); }  // Moorooka: Food in the area  // Inverloch (or Rod, who lives there): a way straight into the 3D town
-    showVersion();
-    $("eyebrow").textContent = state.showSaved ? "Saved" : greeting();
-    $("title").textContent = APP_NAME;
-    const s = state.status, live = $("live");
-    live.className = "live";
-    if (state.refreshing) { live.classList.add("busy"); $("stamp").textContent = state.mode === "claude" ? "Fetching fresh stories, about 2 to 4 minutes" : "Checking for new stories"; }
-    else if (!navigator.onLine && s?.updatedAt) {
-      live.classList.add("stale");
-      $("stamp").textContent = `Offline · saved copy from ${new Date(s.updatedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ })}`;
-    }
-    else if (!s?.updatedAt) { live.classList.add("stale"); $("stamp").textContent = state.loaded ? "Waiting for the first refresh" : "Loading the latest stories"; }
-    else {
-      if (Date.now() - Date.parse(s.updatedAt) > 8 * 3600e3) live.classList.add("stale");
-      const at = new Date(s.updatedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ });
-      $("stamp").textContent = at;
-      $("refreshBtn").setAttribute("aria-label", `Updated ${at}. Check for new stories`);
-    }
-    const fresh = state.loaded && state.prevVisit ? everything().filter(i => Date.parse(i.published) > state.prevVisit && !state.read.has(i.id)).length : 0;
-    $("newCount").textContent = fresh ? `· ${fresh} new` : "";
-    $("newCount").hidden = !fresh || state.refreshing;
-    $("savedBtn").setAttribute("aria-pressed", String(state.showSaved));
-    $("dockToday").setAttribute("aria-current", state.showSaved ? "false" : "page");
-    $("refreshBtn").classList.toggle("spin", !!state.refreshing);
-    $("savedBadge").textContent = state.saved.length;
-    $("savedBadge").hidden = !state.saved.length;
-  }
-  // The Listen card's photo: the first story the news will read.
-  // Beta: within the hour of stopping, the card offers to pick up where you left off.
-  function lbIdle() {
-    let r = null; try { r = state.loaded ? getResume() : null; } catch {}
-    const tag = `<i class="beta-tag" aria-label="Beta">Beta</i>`;
-    return r ? `<b>Carry on listening ${tag}</b><small>Pick up where you left off, ${r.queue.length} stories to go</small>` : `<b>Listen to the news ${tag}</b><small>About an hour, top stories first</small>`;
-  }
-  // "From the start" shows when Listen would otherwise carry on, or skip stories you've already heard or read.
-  function lbFresh(ids) {
-    const b = $("lbFresh"); if (!b || !state.loaded) return;
-    let show = L.on && L.kind === "drive" && L.scope !== "logan";
-    if (!show) { try { show = !!getResume() || (ids || []).some(id => seenish(id)); } catch {} }
-    b.hidden = !show;
-  }
+  // (this drew the top of the old news page. The version's what is left of it: showVersion has the one you see in a town)
+  function renderHeader() { showVersion(); }
   // New picks (an interest or an area just switched on): Emma may not have read those stories yet, so a card under
   // Listen says updates take about 2 hours to show, how far she's got, and offers "Listen now" (without them).
   const LEAD_FEEDS = ["local-qld", "headlines", "politics", "finance", "tech", "ai", "copilot"];  // read first on every update (LEAD in voice.py)
@@ -5039,77 +4902,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     if (!rows.length) { store.set("brief.newPicks", null); return null; }
     return rows;
   }
-  function catchLine() {
-    const box = $("lbCatch"); if (!box) return;
-    if (state.status && !Array.isArray(store.get("brief.picksSig", null))) notePicks();  // what you had before any change
-    let rows = null; try { rows = catchInfo(); } catch {}
-    box.hidden = !rows;
-    if (!rows) return;
-    const say = rows.map(r => r.total ? `${r.ready} of ${r.total} ${esc(r.label)} stories` : `no ${esc(r.label)} stories yet`).join(" and ");
-    box.innerHTML = `<div class="lc-t"><b>Your new picks are on their way</b><small>Updates take about 2 hours to show. So far Emma has read ${say}.</small></div>`
-      + `<div class="lc-b"><button class="lc-go" type="button" data-listen="drive">Listen now</button></div>`;
-  }
-  function loganLine() {
-    if (!$("lbLogan")) return "";  // the Logan news button has made way for the local apps
-    // Logan news is just for Ash (the name in Settings)
-    const ids = isAsh() ? driveList("logan").ids : [], n = ids.length;
-    const b = $("lbLogan"); if (b) b.hidden = !n;
-    // "From the start", as on the main card: once there's somewhere to carry on from, or stories already heard.
-    const f = $("lbLoganFresh");
-    if (f) { let show = !!n && ((L.on && L.scope === "logan") || !!getResume("logan") || ids.some(id => seenish(id))); f.hidden = !show; $("lbLgWrap").classList.toggle("has-fresh", show); }
-    if (n && !loganLine.warm) { loganLine.warm = true; afterPics("loganWx", loganWx); }  // Logan's weather ready before it's needed
-    return getResume("logan") ? "Pick up where you left off" : "News about the City of Logan";
-  }
-  function listenArt() {
-    const img = $("lbBg"); if (!img || !state.loaded) return;
-    // A Bureau warning for your area, under Food in the area (links to the Bureau's page).
-    const ww = $("wxWarn"), w0 = Date.now() - Date.parse(state.status?.updatedAt || 0) < 6 * 3600000 ? state.status?.warnings?.[S.region]?.[0] : null;
-    if (ww) { ww.hidden = !w0; if (w0) { ww.href = w0.url; ww.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg><span>${esc(w0.title)}</span>`; } }
-    if (commuteSet() && !L.on) afterPics("commute", () => commuteNow().then(driveLine));  // your drive, ready before Listen is tapped (kept 5 minutes)
-    if (!(L.on && L.scope === "logan") && $("lbLoganT")) $("lbLoganT").textContent = loganLine();
-    catchLine();
-    if (!L.on) { const sp = $("lbListen")?.querySelector("span:last-child"); if (sp) sp.innerHTML = lbIdle(); }
-    try {
-      const ids = driveList().ids; lbFresh(ids);
-      const i = ids.map(findItem).find(x => x?.image);
-      const src = i ? feedPic(i.image, false) : "";
-      if (src && img.dataset.s !== src) { img.dataset.s = src; img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; }; afterPics("lbBg", () => { img.src = img.dataset.s; }); }
-    } catch {}
-  }
-  function render(keepScroll) {
-    renderHeader(); listenArt();
-    afterPics("splits", () => ("requestIdleCallback" in window ? requestIdleCallback : setTimeout)(() => scanSplits()));  // beta: two-photo pictures
-    picRescue();
-    renderTabs();
-    if (!state.loaded) return;
-    const y = window.scrollY, cur = currentTab(), railX = $("heroRail")?.scrollLeft || 0;
-    const body = state.showSaved ? renderSaved()
-      : cur === "foryou" ? renderForYou()
-      : cur.startsWith("topic:") ? renderTopic(cur.slice(6))
-      : cur === "board" ? renderBoard()
-      : cur === "nbr" ? renderNbr()
-      : renderSection(cur);
-    const v = $("view");
-    v.innerHTML = `<div class="wrap">${body}</div>`;
-    afterPics.watch();
-    if (keepScroll) { window.scrollTo(0, y); if ($("heroRail")) $("heroRail").scrollLeft = railX; }
-    else { v.classList.remove("swap"); void v.offsetWidth; v.classList.add("swap"); }
-    const rail = $("heroRail");
-    if (rail) {
-      const sync = () => {
-        const w = (rail.firstElementChild?.offsetWidth || 1) + 12, n = Math.round(rail.scrollLeft / w);
-        [...($("heroDots")?.children || [])].forEach((d, k) => d.classList.toggle("on", k === n));
-        // Desktop: the arrows either side of the top stories (hidden on phones)
-        const pv = document.querySelector(".rail-nav.prev"), nx = document.querySelector(".rail-nav.next");
-        if (pv) pv.disabled = rail.scrollLeft < 8;
-        if (nx) nx.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
-      };
-      document.querySelectorAll("[data-rail]").forEach(b => b.onclick = () =>
-        rail.scrollBy({ left: +b.dataset.rail * rail.clientWidth * 0.9, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-      rail.addEventListener("scroll", sync, { passive: true });
-      sync();
-    }
-  }
+  // (and this the rest of the old news page)
+  function render() { showVersion(); }
   function selectTab(id) {
     state.tab = id;
     if (id === "board") boardLoad();
@@ -5118,9 +4912,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     store.set("brief.tab3", id);
     try { history.replaceState(history.state, "", "#" + (id.startsWith("topic:") ? "foryou" : id)); } catch {}
     render();
-    const bar = document.querySelector(".tabs-bar");
-    if (bar && window.scrollY > bar.offsetTop) window.scrollTo(0, bar.offsetTop);
-    document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
   }
 
   // ======================================================================
@@ -5957,7 +5748,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   function loadPre(v) {
     if (state.mode !== "static") return;
     state.preP = fetch(`data/voice/index.json?v=${encodeURIComponent(v || "")}`).then(r => r.ok ? r.json() : null)
-      .then(d => { PRE = d && d.c && Object.keys(d.c).length ? d : null; if (openSheet === "settings") renderSettings(); listenWarm(); try { catchLine(); } catch {} }).catch(() => {})
+      .then(d => { PRE = d && d.c && Object.keys(d.c).length ? d : null; if (openSheet === "settings") renderSettings(); listenWarm(); }).catch(() => {})
       .finally(() => { state.preP = null; });
   }
   // Get Listen ready in the background once the app has opened: the opening, the first story's start,
@@ -6783,13 +6574,12 @@ const handle = async (m, post) => {
     saveResume();  // beta: come back within the hour to pick up here
     wxListenOff(); $("npCust").hidden = true; $("npWk").hidden = true;
     L.on = false; L.paused = false; L.token++; L.sid++; L.aiWait = false;
-    if (state.wxHome) { state.wx = state.wxHome; state.wxHome = null; renderWxChip(); }  // back to your own weather after Logan news
+    if (state.wxHome) { state.wx = state.wxHome; state.wxHome = null; }  // back to your own weather after Logan news
     hush(); npClose();
     if ($("tvs").hidden) cmdStop();
     highlightPara(-1);
     $("player").hidden = true;
     document.body.classList.remove("playing");
-    $("dockListen").setAttribute("aria-pressed", "false");
     refreshListenBtn();
   }
   function cycleRate() {
@@ -6820,14 +6610,6 @@ const handle = async (m, post) => {
   function updatePlayer() {
     const i = findItem(L.queue[L.at]);
     $("player").hidden = !L.on;  // while Listen is on (playing or paused), its controls sit above the bottom menu once the player is closed
-    const lb = $("lbListen");
-    const lgOn = L.on && L.kind === "drive" && L.scope === "logan";
-    if (lgOn && $("lbLoganFresh")) { $("lbLoganFresh").hidden = false; $("lbLgWrap").classList.add("has-fresh"); }
-    if ($("lbLoganT")) $("lbLoganT").textContent = lgOn ? `Story ${L.at + 1} of ${L.queue.length}${L.paused ? ", paused" : ", playing now"}` : loganLine();
-    if (lb) lb.querySelector("span:last-child").innerHTML = L.on && L.kind === "drive" && !lgOn
-      ? `<b>${L.paused ? "Carry on listening" : "Back to the news"} <i class="beta-tag" aria-label="Beta">Beta</i></b><small>Story ${L.at + 1} of ${L.queue.length}${L.paused ? ", paused" : ", playing now"}</small>`
-      : lbIdle();
-    if (L.on && L.kind === "drive") lbFresh();
     $("pTitle").textContent = i ? i.title : "";
     $("pKick").textContent = `${L.kind === "brief" ? "Briefing" : L.kind === "drive" ? "The news" : "Listening"} · ${L.at + 1} of ${L.queue.length}${L.paused ? " · Paused" : L.aiWait ? (L.aiProg > 0 && L.aiProg < 100 && !AI.loaded ? ` · Downloading voice ${L.aiProg}%` : " · Getting the voice ready") : ""}`;
     $("pPlay").innerHTML = L.paused ? I.play : I.pause;
@@ -6843,7 +6625,6 @@ const handle = async (m, post) => {
         navigator.mediaSession.playbackState = !L.on ? "none" : L.paused ? "paused" : "playing";
       } catch {}
     }
-    $("dockListen").setAttribute("aria-pressed", String(L.on && !L.paused));
     document.body.classList.toggle("playing", L.on);
     refreshListenBtn();
     updateBar();
@@ -6942,7 +6723,7 @@ const handle = async (m, post) => {
     const t = e.target;
     const close = t.closest("[data-close]");
     if (close) { hideSheet(close.dataset.close); return; }
-    if (t.closest("[data-open-settings]") || t.closest("#settingsBtn")) { openSettings(); return; }
+    if (t.closest("[data-open-settings]")) { openSettings(); return; }
     if (t.closest("[data-ai-settings]")) { const m = $("aiSetMsg"); if (m) m.hidden = false; toast("AI settings aren't available yet. Coming soon."); return; }
     if (t.closest("[data-open-interests]")) { openInterests(); return; }
     if (t.closest("[data-open-weather]")) { openWeather(); return; }
@@ -6955,7 +6736,6 @@ const handle = async (m, post) => {
       S.tabs[sec.id] = on; saveSettings(); buzz();
       pk.setAttribute("aria-pressed", String(on));
       $("pickCount").firstChild.textContent = `${enabledSections().length} picked. Want something more specific? Add your own topics in Settings.`;
-      renderTabs();
       return;
     }
     const bt = t.closest("[data-beta]");
@@ -6967,11 +6747,6 @@ const handle = async (m, post) => {
     if (t.closest("#dismissWelcome")) { S.welcomed = true; saveSettings(); render(true); return; }
     const tab = t.closest("[data-tab]");
     if (tab) { selectTab(tab.dataset.tab); return; }
-    if (t.closest("#savedBtn")) {
-      state.showSaved = !state.showSaved;
-      try { history.replaceState(history.state, "", "#" + (state.showSaved ? "saved" : currentTab())); } catch {}
-      render(); window.scrollTo(0, 0); return;
-    }
     const bh = t.closest("[data-betaheads]");
     if (bh) { const on = !store.get("brief.betaHeads", false); store.set("brief.betaHeads", on); bh.setAttribute("aria-checked", String(on)); document.body.classList.toggle("beta-heads", on); return; }
     const hr = t.closest("[data-hideread]");
@@ -7000,7 +6775,6 @@ const handle = async (m, post) => {
     if (step) { readerStep(Number(step.dataset.step)); return; }
     const ls = t.closest("[data-listen]");
     if (ls) { listenToggle(ls.dataset.listen); return; }
-    if (t.closest("#dockListen")) { listenToggle("dock"); return; }
     if (t.closest("#pPlay")) { L.paused ? resumeListen() : pauseListen(); return; }
     if (t.closest("#pNext")) { skipListen(); return; }
     if (t.closest("#pStop")) { stopListen(); return; }
@@ -7057,8 +6831,6 @@ const handle = async (m, post) => {
     // Customise: the news keeps playing; Settings opens over it, and the Listen card brings the player back.
     if (t.closest("#npCust")) { npClose(); state.sTab = "news"; openSettings(); return; }  // the News tab: your interests and local area
     if (t.closest("#bsSkip")) { skipWeather(); return; }
-    if (t.closest("#lbExplore")) { exploreTown(); return; }
-    if (t.closest("#lbFood")) { openFood(); return; }
     const fdw = t.closest("[data-fd-what]"); if (fdw) { FD.what = fdw.dataset.fdWhat; renderFood(); return; }
     const fdt = t.closest("[data-fd-tab]"); if (fdt) { FD.tab = fdt.dataset.fdTab; FD.editing = null; if (!fdPlaces().some(p => fdTab(p, FD.tab) && fdIs(p, FD.what))) FD.what = "all"; renderFood(); return; }
     const fde = t.closest("[data-fd-edit]"); if (fde) { FD.editing = fde.dataset.fdEdit || null; renderFood(); return; }
@@ -7073,7 +6845,6 @@ const handle = async (m, post) => {
     const sk = t.closest("[data-prev-sky]");
     if (sk && BS.prev) { BS.prev.sky = state.prevSel.sky = sk.dataset.prevSky; document.querySelectorAll("[data-prev-sky]").forEach(b => b.setAttribute("aria-pressed", String(b === sk))); return; }
     if (t.closest("[data-tv-new]")) { if (openSheet === "settings") hideSheet("settings"); startTV(); return; }
-    if (t.closest("#appVer")) { state.sTab = "admin"; store.set("brief.sTab", "admin"); openSettings(); return; }  // the version tag opens Admin
     if (t.closest("#sAdmin")) { state.sTab = state.sTab === "admin" ? "news" : "admin"; store.set("brief.sTab", state.sTab); renderSettings(); return; }  // Admin: previews, beta, TV
     if (t.closest("#bsWeekBtn")) { weekBrief(); return; }
     if (t.closest("#bsStop") || t.closest("#bsStop2")) { stopListen(); return; }
@@ -7092,13 +6863,6 @@ const handle = async (m, post) => {
     if (sw) { state.sWhen = sw.dataset.swhen; renderSearch(); return; }
     const sq = t.closest("[data-q]");
     if (sq) { $("sInput").value = sq.dataset.q; state.sq = sq.dataset.q; state.sFilter = "all"; renderSearch(); return; }
-    if (t.closest("#refreshBtn")) { buzz(); refreshNow(); return; }
-    if (t.closest("#dockToday")) {
-      if (state.showSaved) { state.showSaved = false; try { history.replaceState(history.state, "", "#" + currentTab()); } catch {} render(); window.scrollTo(0, 0); }
-      else if (window.scrollY > 10) window.scrollTo({ top: 0, behavior: "smooth" });
-      else if (currentTab() !== "foryou") selectTab("foryou");
-      return;
-    }
     // ---- settings controls ----
     if (t.closest("#unlockConfirm")) { confirmUnlock(t.closest("#unlockConfirm")); return; }
     if (t.closest("#unlockBack")) { unlock.pass = ""; unlock.step = "pass"; renderSettings(); $("adminPass")?.focus(); return; }
@@ -7264,9 +7028,9 @@ const handle = async (m, post) => {
     return { latitude: c[1], longitude: c[2], timezone: tz, utc_offset_seconds: off, current, hourly, daily, fair: true }; };
   async function loadWeather() {
     if (NO_NEWS) { if (BS.fly && state.wx) return;  // (the 3D site's weather is always fair: nothing to redraw mid-game)
-      const c = CITY[S.region] || CITY.qld; state.wx = { at: Date.now(), d: fairWx(c), city: c[0], tuned: true }; renderWxChip(); if (openSheet === "weather") renderWeather(); return; }
+      const c = CITY[S.region] || CITY.qld; state.wx = { at: Date.now(), d: fairWx(c), city: c[0], tuned: true }; if (openSheet === "weather") renderWeather(); return; }
     const c = CITY[S.region];
-    if (!c) { state.wx = null; renderWxChip(); return; }
+    if (!c) { state.wx = null; return; }
     const key = "brief.wx3." + S.region;
     let w = store.get(key, null);
     // Fetch again after 30 minutes, or straight away once it's a new day (so the week starts from today).
@@ -7295,7 +7059,7 @@ const handle = async (m, post) => {
     if (L.on && L.scope === "logan") { state.wxHome = mine; return; }  // Logan news is playing: keep its weather until it stops
     if (BS.prev && state.wxReal !== undefined) { state.wxReal = mine; return; }  // a preview is showing another place's weather: keep that up
     state.wx = mine;
-    renderWxChip();
+   
     if (openSheet === "weather") renderWeather();
   }
   const wxIcon = (code, day) => { const [, ic] = WX(code); return WXI[ic === "sun" && !day ? "moon" : ic]; };
@@ -7341,29 +7105,6 @@ const handle = async (m, post) => {
     const g = dy.wind_gusts_10m_max?.[di];
     if (g >= 40) out.push(`Gusty, up to ${Math.round(g)} km/h`);
     return out.join(". ") + ".";
-  }
-  function renderWxChip() {
-    const box = $("wx"), w = state.wx;
-    if (!w) { box.hidden = true; $("wxWeek").hidden = true; return; }
-    const v = wxView(w), { cur, dy, di, hr, h } = v;
-    let soon = -1;
-    for (let k = h; k < Math.min(hr.time.length, h + 12); k++) if ((hr.precipitation_probability?.[k] ?? 0) >= 50) { soon = k; break; }
-    const hiLo = dy.temperature_2m_max ? `<span class="hl">${Math.round(dy.temperature_2m_max[di])}° / ${Math.round(dy.temperature_2m_min[di])}°</span>` : "";
-    // Just the temperature, and a hint that it opens the full forecast.
-    box.innerHTML = `${wxIcon(cur.weather_code, cur.is_day)}<b>${Math.round(cur.temperature_2m)}°</b><span class="wl">Forecast</span><span class="more" aria-hidden="true">›</span>`;
-    box.setAttribute("aria-label", `${Math.round(cur.temperature_2m)} degrees, ${wxLabel(cur.weather_code, cur.is_day)}. Open the full forecast`);
-    void hiLo;
-    box.hidden = false;
-    const wk = $("wxWeek"), n = dy.temperature_2m_max ? Math.min(7, dy.time.length - di) : 0;
-    wk.hidden = n < 3;
-    wk.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-    wk.innerHTML = Array.from({ length: n }, (_, k) => {
-      const x = di + k, [yy, m, dd] = dy.time[x].split("-").map(Number);
-      const name = k === 0 ? "Today" : new Date(yy, m - 1, dd).toLocaleDateString("en-AU", { weekday: "short" });
-      const p = dy.precipitation_probability_max?.[x] ?? 0;
-      return `<span class="wd${k ? "" : " today"}" aria-label="${name}: ${wxLabel(dy.weather_code[x], 1)}, high ${Math.round(dy.temperature_2m_max[x])}, low ${Math.round(dy.temperature_2m_min[x])}${p >= 20 ? `, ${p}% chance of rain` : ""}">`
-        + `<span class="dn">${name}</span>${wxIcon(dy.weather_code[x], 1)}<span class="t"><span class="hi">${Math.round(dy.temperature_2m_max[x])}°</span></span><span class="rp">${p >= 40 ? p + "%" : ""}</span></span>`;
-    }).join("");
   }
   // Next 24 hours as one strip: icon, temperature line and chance of rain, all on the same hourly scale.
   function wxChart(v) {
@@ -13718,7 +13459,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=72", assets: TOWN3D, place: "inv", pre: ["town.json?v=9c69be8f", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=9c69be8f", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21345,7 +21086,7 @@ const handle = async (m, post) => {
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=80566dc1", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
-    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
+    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the wreck of the Amazon, between the tide marks off the surf beach (Ash, 27 December 2026: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button"). Her info button is with the landmarks
     const wrecking = inv ? import(new URL("inverloch-amazon.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the wreck of the Amazon could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
@@ -21372,7 +21113,7 @@ const handle = async (m, post) => {
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
     const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -21391,7 +21132,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=131", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=132", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21423,7 +21164,10 @@ const handle = async (m, post) => {
     const serving = TOWN_RIDES[cfg.place]?.cars?.some(q => q.unit) ? import(new URL("service-vehicles.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the police car and the surf club's vehicles could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, insiding, packing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // The Hub's finer things, drawn only when you're near it or inside (Ash, 29 December 2026: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if
+    // im close or inside"). Not on the phones with the least memory, which stay on Low: The Hub's as it was there
+    const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, nearing, insiding, packing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, nearAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       T.lids = [rodAsset?.PLACES?.surfClub].filter(p => p?.lid);  // (rooms you can drive in, for the view from behind a car: the surf club's shed. By name: the Hub has a `lid` of its own that means something else, and taking every one held the view down behind every car in town)
@@ -21439,6 +21183,7 @@ const handle = async (m, post) => {
       // (and spots a piece asks the model to stand nothing on, [x, z, how far round]: a football ground's rugby posts go by the middle of the ground)
       for (const a of ownMoo) for (const [x, z, r] of a.clear || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r });
       globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); globalThis.anDeck = ownMoo.find(a => a.deck)?.deck || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      globalThis.anOwnBeach = duneAsset?.day || null;  // (its flags, tent, boat, boards and umbrellas on the surf beach: inverloch-beach-day.mjs has better ones, and where its own people keep out of)
       globalThis.anOwnClub = !!rodAsset?.PLACES?.surfClub; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
@@ -21463,6 +21208,7 @@ const handle = async (m, post) => {
       for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z) || !!own.ownSplitters?.(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      if (duneAsset?.day) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || duneAsset.day.near(x, z); }  // (nobody of the model's stands in among the towels on the surf beach)
       if (inv) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || invFewer(x, z); }  // (and about half of the rest, all over town: three in ten since 28 December, and three in ten of who was left since the 29th. Ash: "another 30% less people walking around me in inverloch plz, save on memory")
       globalThis.anFewerCars = inv ? invFewerCars : null;
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -21865,7 +21611,7 @@ const handle = async (m, post) => {
         if (inv && !globalThis.anOwnJetty) try { invTimberPier(T); } catch (e) { console.warn("Inverloch: the timber pier's deck could not be added", e); }
         if (estateAsset && m.addParts) try { T.estate = estateAsset.installEstate(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: the industrial estate could not be added", e); }  // (its yards before the cars parked in them)
         if (postAsset && m.addParts) try { const P = T.postCorner = postAsset.installPostOffice(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }), deck = T.deckAt; T.deckAt = (x, z) => P.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the Post Office corner could not be added", e); }
-        if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, homes: !!homesAsset }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
+        if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, close: !!nearAsset, homes: !!homesAsset }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
         if (wildAsset && m.addParts) try { T.wildlife = wildAsset.install(T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); /* (her van is one to drive: TOWN_RIDES, `beacon`) */ } catch (e) { console.warn("Inverloch: Linda and the wildlife van could not be added", e); }
         if (inv && T.wildlife) chatting.then(asset => { if (!asset || BS.town !== T || !T.wildlife) return; try { T.linda = asset.installLinda(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Inverloch: Linda's chat could not be added", error); } });
         if (animalAsset && m.addParts && !T.lifeOff) try { T.herd = animalAsset.install(T, m); } catch (e) { console.warn("Town model: the animals about town could not be added", e); }
@@ -23904,6 +23650,7 @@ const handle = async (m, post) => {
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
         // (and the rooms at 22 and 4/20 Williams Street: from here T.openHouse answers for all three)
         if (homesAsset && m.addParts) try { T.openHouse = homesAsset.installOpenHomes(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), first: T.openHouse }); } catch (e) { console.warn("Inverloch: the homes for sale in Williams Street could not be added", e); }
+        if (nearAsset && T.rodsList && m.addParts) try { T.hubClose = nearAsset.installHubClose(T, m, BS.B.THREE, { fly: () => BS.fly, small: BS_PASSIVE, shade: townGroundShade }); } catch (e) { console.warn("Inverloch: The Hub's finer things could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
         if (coastAsset && m.addParts) try { T.coast = coastAsset.installCoast(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: Eagles Nest could not be added", e); }
         if (lookAsset && m.addParts) try { const L = T.lookout = lookAsset.installLookout(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => L.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the lookout could not be added", e); }
@@ -23918,7 +23665,7 @@ const handle = async (m, post) => {
         if (skateAsset && m.addParts) try { T.skatePark = skateAsset.installSkatePark(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), asphalt: townGroundShade(5) }); } catch (e) { console.warn("Inverloch: the skate park could not be added", e); }
         if (topAsset && m.addParts) try { T.abeckettTop = topAsset.installABeckettTop(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade }); T.car?.settleFire?.(); } catch (e) { console.warn("Inverloch: the top of A'Beckett Street could not be added", e); }
         if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
-        if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
+        if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m, { small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (wreckAsset && m.addParts) try { T.amazon = wreckAsset.installAmazon(T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: the wreck of the Amazon could not be added", e); }
         if (estuaryAsset && m.insides) try { T.estuary = estuaryAsset.installEstuary(T, m, { small: BS_PASSIVE, held: () => !!(BS.fly?.joys?.some(j => j.held()) || BS.fly?.touches?.size) }); } catch (e) { T.estuary = null; console.warn("Inverloch: the inlet's birds and buoys could not be added", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
@@ -27618,6 +27365,10 @@ const handle = async (m, post) => {
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", -168.7, -278.9, 0.265, -0.05],
     ["Indoors, a bit quicker", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You still slow down as you go in, but not as much: The Hub and the arcades are half your pace outside, and the houses are about halfway between how they were and how slow they went today", -198.88, -389.85, -0.148, -0.02],
     ["Go to finds what you mean", "Press Go to and type pizza, piza, loo or helicopter. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", -184.5, -350.2, -0.46, 0.04],
+    ["The Hub, up close", "Walk in and look round: posters and booklets you can read, soft toys, fossils in the case, the timber from the wreck, stacked chairs, real floors and lamps. From Rod's photos. It's only drawn when you're within 14 m of The Hub or inside, so watch the front doors as you walk up from the street. The older iPhones that stay on Low don't have it", -194.54, -388.81, -2.383, -0.12],
+    ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", -159.3, -346.5, 3.02, 0.05],
+    ["A day at the surf beach", "Umbrellas, towels, shades and eskies, and people on the sand in their beach gear: lying back, reading, digging a castle, off for a surf. The patrol has a proper red and yellow tent, with lifesavers in it. They stand in for the plain umbrellas and flags that were here", -2456.5, 1111.5, -2.37, -0.06],
+    ["The surf flags move, and a rescue buggy's on the sand", "Walk up to the red and yellow flags and they ripple in the wind. The surf club's green buggy is down here by the patrol's tent now, out of the shed. Get in and take it along the beach", -2428, 1124, -2.927, -0.04],
     ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
     ["Go to a player and keep your car", "Get in a car, press Go to and pick somebody under Players in town, or press the person button, top left, then Go to them. If they're on foot you're put down beside them, still in your car, or on the nearest road if there's no room or they're indoors. A plane or a helicopter comes too, flying. If they're driving or flying you ride with them, and your car stays where you left it. It works for somebody who's a passenger as well", 39.2, 19.9, -1.72, 0.0],
     ["The flags are moving again", "The two at the war memorial and the two out the front of The Hub swing in the same wind now. The memorial's had never moved, and The Hub's stood still on a computer or phone that's set to show less motion", -172.7, -362.8, 0.814, 0.22],
@@ -27835,7 +27586,7 @@ const handle = async (m, post) => {
     ["You're in the car", "Get in any car, the police car or the surf club's ute here, and you can see yourself through the windows, at the wheel on the right, in your own clothes", -2424.6, 1026.2, 0.53, -0.14],
     ["Signs and light poles don't stop you", "Walk or drive straight at this one. Signs, street lights, bollards and any other thin post let you through now. Trees, walls and fences still stop you", -2425.6, 1026.6, 2.2, 0],
     ["Drive the surf club's white ute", "In its bay outside the shed, nose in, so back it out. Lights turns on the orange ones on its roof", -2424.6, 1026.2, 0.53, -0.14],
-    ["The buggies and the ute turn into a surf rescue boat", "Drive one into the sea and it's the red rubber boat, with a lifesaver at the tiller. Drive back onto the sand and it's itself again. They're in the shed here", -2424.8, 1025.4, 3.1416, -0.08],
+    ["The buggies and the ute turn into a surf rescue boat", "Drive one into the sea and it's the red rubber boat, with a lifesaver at the tiller. Drive back onto the sand and it's itself again. The black one's in the shed here, and the green one's on the beach", -2424.8, 1025.4, 3.1416, -0.08],
     ["A rescue boat on the sand", "By the two yellow umbrellas, with its lifesaver sat in it. Get in and take it down to the water", -2480, 1101.5, 2.485, -0.12],
     ["More trail bikes, and jet skis", "Three more trail bikes: here by the skate park, outside the Angling Club and at Eagles Nest. And three as jet skis in the shallows: by the boat ramp, off the Angling Club and off Pensioners Point. They're in Go to", -155.6, -437.4, 0.675, -0.18],
     ["The view from behind a car is back up where it was", "The surf club's update held it 1.7 m up behind every car, and let it go through buildings. Get in the police car, or any car, and look down with the right stick: the view goes up over it again", -223.58, -652.48, -0.131, -0.1],
@@ -27845,7 +27596,7 @@ const handle = async (m, post) => {
     ["Beach track 22 and its steps", "Log rails down both sides, old sleepers for steps, and what's left of a concrete landing with its steel rail. It comes out on the dunes by Pensioners Point.", -279.6, 59.2, -1.815, -0.1],
     ["The old gum beside the path", "On the lawn near Hillside Avenue. It leans over the path with a limb as thick as you are sawn off, and there are five more big ones around it, a bed of bushes and some young trees between stakes.", -255.4, -32.4, -2.321, 0.04],
     ["The dunes below Ramsey Boulevard", "The bush comes right down to the sand here, with the old path's rail along the top, long grass in clumps and grey driftwood.", -222, 17, 0.35, 0.02],
-    ["Drive what's in the surf club's shed", "Two buggies, two jet skis and two rescue boats, and you can take any of them. The buggies drive straight out. Get on a jet ski, or in a boat, and it's wheeled out the front for you. Take it down the track past the kiosk, over the sand and into the sea, and it leaves its wheels behind. Someone in the club's yellow and red is driving, and a friend can ride along in a buggy or a boat. You can only get off back at the shore. Leave one somewhere and it's back in the shed about five minutes later. The parked car that was across the way out is further along now", -2424.8, 1025.4, 3.1416, -0.08],
+    ["Drive what's in the surf club's shed", "A buggy, two jet skis and two rescue boats, and you can take any of them (the other buggy's down on the beach). The buggy drives straight out. Get on a jet ski, or in a boat, and it's wheeled out the front for you. Take it down the track past the kiosk, over the sand and into the sea, and it leaves its wheels behind. Someone in the club's yellow and red is driving, and a friend can ride along in a buggy or a boat. You can only get off back at the shore. Leave one somewhere and it's back in the shed about five minutes later. The parked car that was across the way out is further along now", -2424.8, 1025.4, 3.1416, -0.08],
     ["The house on the corner of Venus Street", "The cream one with the brown window frames, across from Pensioners Point. It's where it really is now, up by its fence and 21 m long. It was 4 m short, set back, and too far along the boulevard", -339.5, 106, 0.889, 0.035],
     ["Bolding Place, from Rod's photos", "The lane beside the Men's Shed. It had nothing along it but the hedge. Now there are two timber power poles with their wires, no stopping signs, white posts up the far end and the sign to the RSL Hall. On the corner across from the shed there's a ramp each side, the round pit, the paling fence and the agapanthus", -411.2, -470.6, -0.952, 0.08],
     ["The power line down Sandy Mount Avenue", "It stopped at Bolding Place. Now it goes on past the reserve: five tall poles, each with two arms, and seven wires that cross the road where they really do", -404.75, -512, 0.296, 0.16],
@@ -27934,7 +27685,7 @@ const handle = async (m, post) => {
     ["Inverloch Gas & Hire, and the coffee van", "The painted brick office with its red sign, the workshop's roller door, the gas cages and the banners. Go left past the coffee van and round the corner for the hire yard: trailers, the scissor lift and the big gas tank on its own trailer", -1014.5, -1018, -2.505, 0.03],
     ["The kangaroo's knees", "They bent backwards. They point forwards now, with its heels behind, so it sits, grazes and hops like a real one. Same kangaroo, same place, on The Glade", -8.2, -175.2, 2.159, -0.12],
     ["The side of L.A. Auto, from Rod's photo", "Between the workshop and the Post Office there's a shut iron shed now, with the workshop's meter box beside it, where there was an open awning. The fence runs straight back past it, where it used to cut in to the workshop's corner", -1137.1, -615.0, -0.293, 0.02],
-    ["The surf club, from Rod's photos", "The right size and shape now, with its garage open. Walk in between the two buggies: there are the jet skis on their trailer, the rubber boats on their rack and paddle boards all the way up both walls. The club's ute is in its bay behind you. The car park meets the club's concrete where it really does, and past the deck there's grass, tables and the bike hoops", -2424.7, 1025.2, -3.115, -0.03],
+    ["The surf club, from Rod's photos", "The right size and shape now, with its garage open. Walk in past the black buggy: there are the jet skis on their trailer, the rubber boats on their rack and paddle boards all the way up both walls. The club's ute is in its bay behind you. The car park meets the club's concrete where it really does, and past the deck there's grass, tables and the bike hoops", -2424.7, 1025.2, -3.115, -0.03],
     ["The surf club's kiosk", "Round the club's west end: the hatch and its menus, the members' door, picnic tables on the sand, and the water tank behind its brush fence. The deck bar is upstairs at the other end", -2453.4, 1030.2, -2.246, 0.05],
     ["The way to the surf beach", "From the kiosk's tables, between the tea-trees and the dune, down to the yellow Surf Rescue van at the top of the sand. The dune behind the club is new too: go round by the beach and you can walk up it", -2455.4, 1042.6, 1.831, -0.03],
     ["Thompson Reserve, from Rod's photos", "The oval has the bush round it now, up to 12 metres high, with white posts, the light poles and the phone tower. Along the north side: the new pavilion the way it was on Boxing Day (roof on, blue wrap, boarded windows), the builders' yard, the huts, the clubs' sheds and the practice nets. Walk round the wire screen at the nets' corner and in by the gate. You can come in from Cuttriss Street by the car park, or down the drive from the highway", 788, -1162, 0.729, 0.05],
@@ -64403,12 +64154,13 @@ float anNoise(vec2 p) {
         { x: 1012.9, z: -175.1, h: -2.4, moto: "t", name: "Jet ski: the one off the Angling Club", what: "In the shallows off the Angling Club's beach. Ride it onto land and it's a trail bike" },
         { x: -296, z: 200, h: 2.6, moto: "t", name: "Jet ski: the one off Pensioners Point", what: "In the shallows off Pensioners Point. Ride it onto land and it's a trail bike" },
         // what's in the surf club's shed (Ash, 27 December 2026: "I want to be able to drive the vehicles in the surf life saving shed"), each where inverloch-surf-club.mjs had it as part of the building. `out`: where
-        // one that's boxed in is wheeled to as you get on: out on the concrete, pointing at the gap in the parked cars and with the view from behind it between the buggies, or beside that if something's there (the last is between the buggies). `stand`: where Go to stands you by one that's behind another
+        // one that's boxed in is wheeled to as you get on: out on the concrete, pointing at the gap in the parked cars and with the view from behind it past the buggy, or beside that if something's there (the last is beside the buggy). `stand`: where Go to stands you by one that's behind another
         ...[{ x: -2422.39, z: 1032.57, h: -3.0439, unit: "buggy", name: "Surf club: the black buggy", what: "By the way in to the surf club's shed, on the right. Drive it straight out and down to the sand" },
-          { x: -2427.61, z: 1033.61, h: -3.0439, unit: "bigbuggy", name: "Surf club: the green buggy", what: "By the way in to the surf club's shed, on the left. Two rows of seats" },
+          // (down on the sand since 29 December 2026, by the patrol's tent in inverloch-beach-day.mjs, whose BUGGY this is. Ash: "Move one of the life rescue vehicles out there from the shed". It was by the way in, on the left: -2427.61, 1033.61)
+          { x: -2425, z: 1135.5, h: -0.12, unit: "bigbuggy", name: "Surf club: the green buggy", what: "Down on the surf beach by the patrol's red and yellow tent, facing the sea. Two rows of seats" },
           { x: -2424.76, z: 1039.86, h: -3.0439, unit: "rescueski", stand: [-2425.11, 1036.32], name: "Surf club: the jet ski", what: "On the trailer at the back of the surf club's shed. Get on and it's wheeled out the front on beach wheels. Take it into the water and it leaves them behind" },
           { x: -2423.49, z: 1039.73, h: -3.0439, unit: "rescueski", stand: [-2423.83, 1036.19], name: "Surf club: the other jet ski", what: "Beside the first one, on the trailer at the back of the surf club's shed" },
-          { x: -2426.71, z: 1037.68, h: -3.1039, unit: "redboat", stand: [-2424.54, 1036.26], name: "Surf club: the red rescue boat", what: "On its trolley behind the green buggy, in the surf club's shed. Get in and it's wheeled out the front. Take it into the water and it floats off" },
+          { x: -2426.71, z: 1037.68, h: -3.1039, unit: "redboat", stand: [-2424.54, 1036.26], name: "Surf club: the red rescue boat", what: "On its trolley on the left, in the surf club's shed. Get in and it's wheeled out the front. Take it into the water and it floats off" },
           { x: -2421.52, z: 1036.08, h: -2.9939, unit: "orangeboat", stand: [-2424.02, 1036.41], name: "Surf club: the orange rescue boat", what: "On its trolley behind the black buggy, in the surf club's shed" }]
           .map(q => /buggy/.test(q.unit) ? q : { ...q, out: [[-2424.51, 1027.31, 3.0293], [-2421.5, 1027.32], [-2427.49, 1027.71], [-2430.65, 1027.12], [-2424.91, 1033.99]].map(([x, z, h = -3.0439]) => [x, z, h]) })],
       // (the helicopter's on the grass behind The Hub, about 140 m from the clock, clear of the oval, the netball courts and the light towers. It was behind 11 Norman Road, 1.6 km out, until
@@ -84623,7 +84375,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.binRows?.frame(F.pos, F.joys?.some(j => j.held())); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
+    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.binRows?.frame(F.pos, F.joys?.some(j => j.held())); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.hubClose?.frame(); T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -84811,7 +84563,7 @@ float anNoise(vec2 p) {
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    T.indoors?.dispose(); T.indoors = null; if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.linda?.dispose(); T.linda = null; T.binRows?.dispose(); T.binRows = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.claims?.dispose(); T.claims = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.carnivalBtn?.dispose(); T.carnivalBtn = null; T.carnivalDay?.dispose(); T.carnivalDay = null; T.xmasDay?.dispose(); T.xmasDay = null; T.xmas?.dispose(); T.xmas = null; T.carnival?.dispose(); T.carnival = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    T.indoors?.dispose(); T.indoors = null; if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.linda?.dispose(); T.linda = null; T.binRows?.dispose(); T.binRows = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.claims?.dispose(); T.claims = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.carnivalBtn?.dispose(); T.carnivalBtn = null; T.carnivalDay?.dispose(); T.carnivalDay = null; T.xmasDay?.dispose(); T.xmasDay = null; T.xmas?.dispose(); T.xmas = null; T.carnival?.dispose(); T.carnival = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.hubClose?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
@@ -84834,7 +84586,7 @@ float anNoise(vec2 p) {
   }
   const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTownTideNow", "bsTideBtn", "bsNamesBtn", "bsTownAsk", "bsFloodWarn"];
   const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
-    "anNoPost", "anTower", "anOwnSeat", "anOwnScrub", "anOwnEspy", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinSpots", "anBinNight", "anBinOut", "anBinDraw"];
+    "anNoPost", "anTower", "anOwnSeat", "anOwnScrub", "anOwnEspy", "anOutline", "anNoPeople", "anOwnBeach", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinSpots", "anBinNight", "anBinOut", "anBinDraw"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
@@ -85126,9 +84878,6 @@ float anNoise(vec2 p) {
   // ======================================================================
   // Loading data: Claude database (private copy) or files (GitHub Pages)
   // ======================================================================
-  $("brandmark").src = APP_ICON;
-  if (LOCAL_APP && $("lbLgWrap")) $("lbLgWrap").hidden = true;
-  if (LOCAL_APP && $("lbHome")) $("lbHome").hidden = false;  // a local app's way back to the main app  // the local apps link to each other only from Awesome News
   state.prevVisit = store.get("brief.lastVisit", 0);
   const markVisit = () => store.set("brief.lastVisit", Date.now());
   document.addEventListener("visibilitychange", () => { if (document.hidden) markVisit(); });
@@ -85410,14 +85159,6 @@ float anNoise(vec2 p) {
           : `<div class="dv-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>Nothing reported on your way</div>`}
       </section>`;
   }
-  // On the home page, under Listen: the drive at a glance.
-  function driveLine(c) {
-    const box = $("lbDrive"); if (!box) return;
-    box.hidden = !c;
-    if (!c) return;
-    const hot = c.events.filter(e => ["Crash", "Congestion", "Flooding"].includes(e.type)).length;
-    box.innerHTML = `<div class="lc-t"><b>${esc(driveName(c))} · about ${c.est} min</b><small>${leaveText(c) ? leaveText(c) + ", " : ""}${c.est} min to get to ${esc(c.to || "work")}, there about ${c.arriveAt}. ${c.noInc ? "" : c.events.length ? `${c.events.length} thing${c.events.length > 1 ? "s" : ""} reported on the way${hot ? ", allow extra time" : ""}.` : "Nothing reported on the way."}</small></div>`;
-  }
   function commuteHTML() {
     const c = CM(), row = (k, label, ph) => `<div class="cm-row"><label class="lbl" for="cm-${k}">${label}</label>
         <form class="add" data-commute="${k}"><input type="text" id="cm-${k}" placeholder="${ph}" maxlength="120" value="${esc(c[k]?.q || "")}" autocomplete="off"><button type="submit">Save</button></form>
@@ -85429,9 +85170,9 @@ float anNoise(vec2 p) {
       <div class="cm-row"><label class="lbl" for="cm-leave">Leave for work at</label><form class="add" data-commute-leave><input type="time" id="cm-leave" value="${esc(c.leave || "07:45")}"><button type="submit">Save</button></form></div>
     </div><p class="hint">Weekdays, after the weather, Listen tells you about your drive: to work in the morning (leaving at this time), home after midday. Shows when your name in Settings is Ash or Rod, or on a phone unlocked with the passphrase. Addresses you enter stay on this phone.</p></div>`;
   }
-  // Saved changes show straight away: the drive is worked out again and the home page line updated.
+  // Saved changes show straight away: the drive is worked out again.
   const saveCommute = c => { const { home = null, work = null, leave } = c; store.set("brief.commute", { home, work, leave }); COMMUTE_CACHE = null; L.commute = null;
-    if (commuteSet()) commuteNow().then(driveLine); else driveLine(null); };
+    if (commuteSet()) commuteNow(); };
   document.addEventListener("submit", async e => {
     const lv = e.target.closest?.("[data-commute-leave]");
     if (lv) { e.preventDefault(); const v = lv.querySelector("input").value; if (/^\d\d:\d\d$/.test(v)) { const c = CM(); c.leave = v; saveCommute(c); toast(`Leaving at ${v}`); } return; }
@@ -85456,7 +85197,7 @@ float anNoise(vec2 p) {
     const fix = () => { pend = 0;
       if (document.activeElement?.matches?.("input, textarea, select, [contenteditable]")) return;  // the keyboard's up: leave it
       const vv = window.visualViewport, edge = vv ? vv.offsetTop + vv.height : innerHeight;
-      for (const el of [$("dock"), $("player")]) {
+      for (const el of [$("player")]) {
         if (!el || el.hidden) continue;
         el.style.translate = "";
         const want = edge - (parseFloat(getComputedStyle(el).bottom) || 0), gap = want - el.getBoundingClientRect().bottom;
@@ -85608,7 +85349,7 @@ float anNoise(vec2 p) {
   }
   function previewEnd() {
     if (!BS.prev) return; BS.prev = null;
-    if (state.wxReal !== undefined) { state.wx = state.wxReal; delete state.wxReal; renderWxChip(); }
+    if (state.wxReal !== undefined) { state.wx = state.wxReal; delete state.wxReal; }
     if (BS.drive && !L.on) { BS.drive = false; document.body.classList.remove("wxdrive"); }
     setTimeout(() => { try { bsPlace(); } catch {} }, 400);
   }
@@ -85693,7 +85434,7 @@ float anNoise(vec2 p) {
     const d = document.createElement("div"); d.id = "townPick";
     d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${BS.pickNote ? `<p class="tp-note" role="alert">${esc(BS.pickNote)}</p>` : ""}${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
       .map(([path, , name, sub]) => `<a href="${new URL(path + "/explore/", document.baseURI).href}"><img src="${path}/explore/explore-icon-192.png" alt=""><span><b>${name}</b><small>${sub}</small></span></a>`).join("")}</div>`;
-    document.body.append(d); }
+    document.body.append(d); document.getElementById("exBoot")?.remove(); }  // (exBoot hides the old news page until there's this or a town: tools/pages/first_paint.py)
   async function loadStatic(manual) {
     if (NO_NEWS) { if (pendingExplore && !BS.town) { const which = pendingExplore; pendingExplore = ""; if (!state.wx) loadWeather(); townModelOpen(true, which); } else if (!BS.town) townPicker(); return; }
     try {
@@ -85772,7 +85513,7 @@ float anNoise(vec2 p) {
     db.doc("meta/wxcams").onSnapshot(snap => { state.wxCams = snap.exists ? (snap.data().cams || {}) : {}; if (BS.B) bsPlace(); }, () => {});  // views kept for everyone
     db.doc("meta/drive").onSnapshot(snap => {  // Ash's drive, worked out on GitHub (see commuteSnap)
       state.driveSnap = snap.exists ? snap.data() : null; COMMUTE_CACHE = null;
-      if (commuteSet() && !L.on) commuteNow().then(driveLine);
+      if (commuteSet() && !L.on) commuteNow();
     }, () => {});
     db.doc("meta/status").onSnapshot(snap => {
       const prev = state.status?.updatedAt;
@@ -85813,12 +85554,6 @@ float anNoise(vec2 p) {
   });
 
   use("db").then(db => {
-    if (db) {
-      const tvBtn = $("dockTV");
-      if (tvBtn) { const a = document.createElement("a"); a.id = "dockTV"; a.href = PUBLIC_URL + "#tv"; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = tvBtn.innerHTML; a.setAttribute("aria-label", "TV (opens the website)"); tvBtn.replaceWith(a); }
-      const lbTV = $("lbTV");
-      if (lbTV) { const a = document.createElement("a"); a.className = "lb-tv"; a.href = PUBLIC_URL + "#tv"; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = lbTV.innerHTML; a.setAttribute("aria-label", "Watch TV (opens the website)"); lbTV.replaceWith(a); }
-    }
     if (db) { state.mode = "claude"; loadClaude(db); use("mcp").then(m => { state.mcp = m; bgRefresh(); }); return; }
     state.mode = "static";
     try { navigator.storage?.persist?.(); } catch {}  // ask the phone to keep this app's saved settings
