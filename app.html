@@ -27508,6 +27508,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["A drone each", "The remote's on the lawn out the front of The Hub. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -187.65, -368.65, 0.44, -0.42],
+    ["Names and the logo on drone photos", "The remote's on the lawn out the front of The Hub. Press Camera (X on a computer), then Take photo (Q) with another player in view. Their name's over them on the photo, as it is on your screen, and the Inverloch Prime logo's at the top right. The ones at the sides of the screen aren't on it", -187.65, -368.65, 0.44, -0.42],
     ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press again to circle them, and again to let go. Home (H) flies it back to its remote and lands it. The remote's on the lawn out the front of The Hub", -187.65, -368.65, 0.44, -0.42],
     ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up, over the clock, the pier and the inlet, out to Townsend Bluff and back to the strip. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: Escape Artist, the race and the T-rex are the last things on the list, under Games. Or type escape, race or games in the box", -187.65, -368.65, 0.44, -0.42],
@@ -27520,7 +27522,7 @@ const handle = async (m, post) => {
     ["More roofs with something on them", "In Sky view, over both ends of A'Beckett Street and up Williams Street: the shops across from The Hub, the bakery, the bottle shop, the fire station, the motels, the Warrawee Club, the childcare centre and Almare. Ribbed sheets, ridge caps, gutters, skylights, vents, fans and some solar. Or pick up the drone's remote here and go straight up", -187.65, -368.65, 0.44, -0.42],
     ["Signs and buttons, from Sky view", "Press Sky view here and tap any of the three Inverloch Prime signs: it opens, as it does on foot. The Market day button at the Glade and the Carnival one at the reserve work from up there too", -97.6, -353.2, -0.074, 0.02],
     ["The drone answers straight away", "On the lawn out the front of The Hub. Pick up the remote. The controls are the same. It turns the moment you push and stops when you let go, where it wound up to a turn and eased out of it, and it hangs still in the air, where it swayed. It turns quicker than it did after the last update, but not as sharply as at first", -187.65, -368.65, 0.44, -0.42],
-    ["The drone: take a photo", "On the lawn out the front of The Hub. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -187.65, -368.65, 0.44, -0.42],
+    ["The drone: take a photo", "On the lawn out the front of The Hub. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -187.65, -368.65, 0.44, -0.42],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
     ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land, or in the drone to pivot. Scroll for up and down", -253, -480.6, 2.138, -0.03],
     ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
@@ -28471,13 +28473,15 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A drone each", "The remote's on the front path of 6 Beaudesert Road. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -256, -992.9, -1.265, 0.02],
+    ["Names and the logo on drone photos", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q) with another player in view. Their name's over them on the photo, as it is on your screen, and the Moorooka Prime logo's at the top right. The ones at the sides of the screen aren't on it", -256, -992.9, -1.265, 0.02],
     ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press again to circle them, and again to let go. Home (H) flies it back to its remote and lands it. The remote's on the front path of 6 Beaudesert Road", -256, -992.9, -1.265, 0.02],
     ["The sky rings only when you ask", "They never start by themselves now. Walk up to the pilot, by the plane in Alexander Park, and say you're in: they go up there and then, and the clock starts as you leave the ground. Also at the bottom of Go to: Plane rings", -255.6, 464.6, 2.844, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: the race and the T-rex are the last things on the list, under Games. Or type race or games in the box", -221.5, -455.5, 1.754, 0.02],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -256, -992.9, -1.265, 0.02],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -256, -992.9, -1.265, 0.02],
     ["The Prime signs open from Sky view", "Press Sky view here and tap any of the Moorooka Prime signs: it opens, as it does on foot", -221.5, -455.5, 1.754, 0.02],
-    ["The drone: take a photo", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -256, -992.9, -1.265, 0.02],
+    ["The drone: take a photo", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -256, -992.9, -1.265, 0.02],
     ["The drone answers straight away", "The remote's on the front path of 6 Beaudesert Road. The controls are the same. It turns the moment you push and stops when you let go, where it wound up to a turn and eased out of it, and it hangs still in the air, where it swayed. It turns quicker than it did after the last update, but not as sharply as at first", -256, -992.9, -1.265, 0.02],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -168.7, -278.9, 0.265, -0.05],
     ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land, or in the drone to pivot. Scroll for up and down", -455.2, -1537.6, 2.052, -0.03],
@@ -65196,13 +65200,15 @@ float anNoise(vec2 p) {
     P.third = () => ((lc && townLookOf(lc).giant) || (performance.now() < showUntil && !kitRole()) || F.camOut > 0.05) && T.walk && !T.openHouse?.holds(F.pos.x, F.pos.z) && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
     P.frame = () => { const t0 = performance.now(); if (t0 - perkAt > 500) { perkAt = t0; chef = townChef(T); lc = townLookCode(); const lk = JSON.stringify(townPerks().look || {}); if (lc0 !== null && lk !== lc0) { showFrom = t0; showUntil = t0 + 7000; showYaw = F.yaw; } lc0 = lk; }
       // (in a car you're at its wheel: the same figure, sat down, its legs put away, so it's no more memory than you on foot. Ash, 28 December 2026: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem")
-      const seat = T.walk && !T.tween ? T.car?.seat?.() : null;
-      if (!P.third() && !seat) { if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
+      // (flying the drone, you're stood at its remote with it in your hands, seen from the drone or anywhere else: C.droneMan)
+      const seat = T.walk && !T.tween ? T.car?.seat?.() : null, man = seat ? null : T.car?.droneMan?.();
+      if (!P.third() && !seat && !man) { if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
       const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
       if (!parts) { kind = want; const L = townPlaneParts(role === "builder" ? "#ff7a12" : role === "chef" ? "#f6f5f0" : role === "ses" ? "#f26a1b" : TOWN_ME_TOP, role, lc, true); tall = 0; for (let i = 1; i < L[0].positions.length; i += 3) tall = Math.max(tall, L[0].positions[i]); parts = m.addParts(L.map(q => ({ ...q, matrix: NONE.slice() }))); }
       // (and no taller, hat and hair and all, than there's room for under that car's roof. Ash, 28 December 2026: "my chefs hat is through car roof!")
       if (seat) { last = null; M.compose(V.set(seat.x, seat.y, seat.z), Q.setFromEuler(E.set(-seat.p, seat.h, seat.r, "YXZ")), ONE).multiply(R.makeTranslation(...seat.at)); const fit = seat.room / tall; if (fit < 1) M.scale(V.set(fit, fit, fit)); parts.setMatrix(0, M.elements.slice()); for (const i of [1, 2]) parts.setMatrix(i, M.clone().multiply(SH[i - 1]).multiply(new THREE.Matrix4().makeRotationX(-1.15)).elements); for (const i of [3, 4]) parts.setMatrix(i, NONE.slice()); shown = true; return; }
       const big = townLookOf(lc).giant ? 3 : 1;
+      if (man) { last = null; M.compose(V.set(man.x, man.y, man.z), Q.setFromEuler(E.set(0, man.h, 0, "YXZ")), big > 1 ? new THREE.Vector3(big, big, big) : ONE); parts.setMatrix(0, M.elements.slice()); townHolds(parts, M, SH); man.hand(M); shown = true; return; }
       const now = performance.now(), g = bsGlide(F), x = F.pos.x + g[0], z = F.pos.z + g[1], y = bsFeet(F, ground), dt = last ? Math.min(0.1, (now - last[2]) / 1000) : 0, v = dt ? Math.hypot(x - last[0], z - last[1]) / dt : 0; last = [x, z, now];
       swing += Math.min(v, 9) * dt * 2.4 / big; amp += (Math.min(0.65, v * 0.22 / big) - amp) * Math.min(1, dt * 8);  // (a giant's legs are three times as long, so a third as many steps)
       let em = { up: 0, turn: 0, lean: 0, armR: 0, armL: 0, fwdR: 0, fwdL: 0 };  // an emote you've just done, if any
@@ -66005,10 +66011,13 @@ float anNoise(vec2 p) {
     // it, and when they leave it it's moved to where they left it. README "Known gaps": "a vehicle someone else is in is drawn as well as
     // your own copy of it standing where it lives; cars others drive off still stand in your copy of the town")
     const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull", "ibis", "turkey", "policeboat", "runabout", ...Object.keys(T.unitKit?.KINDS || {})]);
-    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
+    // someone flying the drone: they're stood at the remote, holding theirs, with their name over them, and the drone says whose it is
+    const FIG = /^(walk|builder|chef|sesp)(~|$)/, manOff = q => { const N = q.man; q.man = null; try { N?.parts.remove(); } catch {} N?.el.remove(); };
+    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
+      { const w = a[9]; if (s.k === "drone" && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) }; }  // (at the remote. Older copies of the app take no notice of it, and send none)
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
@@ -66022,7 +66031,7 @@ float anNoise(vec2 p) {
         if (dt < 1.2 && Math.hypot(vx, vz) < 140) { const e = 0.6; s.vx = (pv.vx || 0) + (vx - (pv.vx || 0)) * e; s.vy = (pv.vy || 0) + (vy - (pv.vy || 0)) * e; s.vz = (pv.vz || 0) + (vz - (pv.vz || 0)) * e; s.vh = bsClamp((pv.vh || 0) + (vh - (pv.vh || 0)) * e, -6, 6); } }
       q.a = q.b && now - q.b.t < 1500 ? (q.shown || q.b) : s; q.b = s; q.from = now; };
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
-      const q = peers.get(id), name = window.EXPLORE_APP ? exSay("Player ", "Visitor ") + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor");  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
+      const q = peers.get(id), name = window.EXPLORE_APP ? exSay("Player ", "Visitor ") + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor");  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; q.el.dataset.k = ""; /* (so it's looked at again: a chat, or whose drone it is) */ } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
     // a bot in Escape Artist (escape-artist.mjs), put in with the others so it's drawn, named and pointed to as they are. v: its { k, x, y, z, h, p, r }, or null when it goes. Played on this phone, it's told
     // every frame and drawn right there. Someone else's comes a few times a second with their clock (at), and glides as they do. Nobody can invite one, or slip it a love potion (q.bot)
     // (and whose name's the pink one there, the escape artist's, or null for nobody's)
@@ -66606,6 +66615,7 @@ float anNoise(vec2 p) {
     // what I am doing now, as seven small numbers
     let lastWalk = null;  // (where you last stood in Explore: mine, below)
     P.myKind = () => String(mine()[4]);  // (how others see you, on foot or in something: Escape Artist's decoys look the same)
+    const look = () => { const ghost = !!T.car?.ghost?.(), role = ghost ? "ghost" : townRole() === "builder" || townRole() === "worker" ? "builder" : townChef(T) ? "chef" : townRole() === "ses" ? "sesp" : "walk", lc = ghost ? "" : townLookCode(); return lc ? role + "~" + lc : role; };
     const mine = () => { if (T.car?.riding?.()) return [0, 0, 0, 0, "none", 0, 0];  // riding with someone: they're what shows
       const v = T.car?.in ? T.car.pose?.() : null; if (v) return [v.x, v.y, v.z, v.h, v.k, v.p, v.r, T.car.fxFlags?.() || 0];
       // (a ghost, wrecked in the T-rex fight, shows as one: townCar)
@@ -66614,8 +66624,8 @@ float anNoise(vec2 p) {
       // Keep their character in the explore thing as their location". Starting in Free view, a player was drawn at their camera when low)
       if (T.walk) lastWalk = { x: F.pos.x, z: F.pos.z, yaw: F.yaw };
       const home = T.walk ? null : BS.fly?.home || lastWalk || (() => { const w = T.firstWalk?.(); return w ? { x: w.x, z: w.z, yaw: w.yaw } : null; })();
-      if (T.walk || home) { const ghost = !!T.car?.ghost?.(), role = ghost ? "ghost" : townRole() === "builder" || townRole() === "worker" ? "builder" : townChef(T) ? "chef" : townRole() === "ses" ? "sesp" : "walk", lc = ghost ? "" : townLookCode(), H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : home;
-        return [H.x, ground(H.x, H.z) + (T.walk ? F.jumpH || 0 : 0), H.z, H.yaw + Math.PI, lc ? role + "~" + lc : role, 0, 0]; }  // (in Explore mode, where your player stands)
+      if (T.walk || home) { const H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : home;
+        return [H.x, ground(H.x, H.z) + (T.walk ? F.jumpH || 0 : 0), H.z, H.yaw + Math.PI, look(), 0, 0]; }  // (in Explore mode, where your player stands)
       // flying low (under 60 m), others see you up there where your eyes are, rather than not at all
       // higher up, nothing is drawn, but where you are still goes, so Jump to can take players to you (Ash, 15 November 2026: "The
       // jump to player doesn't feel like it's working properly. Someone joined but I can't jump to them": a new player starts up in
@@ -66640,6 +66650,7 @@ float anNoise(vec2 p) {
       if (sendName && now - (P.toldAt || 0) > 20000) { P.toldAt = now; tell(); }
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
       if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = (a[7] || 0) | (!T.walk && !T.car?.in && a[4] !== "none" ? 32 : 0); /* (32: in Free view. Older copies of the app take no notice of it) */ a[8] = Math.round(now) % 1e7;
+        { const w = T.car?.droneMan?.(); if (w) a[9] = [Math.round(w.x * 100) / 100, Math.round(w.z * 100) / 100, Math.round(w.h * 100) / 100, look()]; }  // (flying the drone: you, at the remote)
         const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
         // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
         stillN = moved ? 0 : stillN + 1;
@@ -66681,6 +66692,7 @@ float anNoise(vec2 p) {
         const dx = F.pos.x - s2.x, dz = F.pos.z - s2.z, d = Math.hypot(dx, dz); if (d > 0.01 && d < 0.7) { const k = (0.7 - d) / d; F.pos.x += dx * k; F.pos.z += dz * k; } }
       for (const [id, q] of peers) { if (!q.b) continue;
         if (now - q.b.t > 12000) { drop(id); continue; }  // not heard from: gone
+        q.at = null; if (q.man && !q.b.man) manOff(q);
         { const star = id === starId; if (q.el.classList.contains("bs-star") !== star) { q.el.classList.toggle("bs-star", star); q.el.edge?.classList.toggle("bs-star", star); } }
         { const quiet = starId ? id !== starId : !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
         const kind = q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
@@ -66723,7 +66735,7 @@ float anNoise(vec2 p) {
           const w = q.step ||= { x: s.x, z: s.z, t: now, on: 0, amp: 0 }, went = Math.hypot(s.x - w.x, s.z - w.z), sec = Math.max(0.001, (now - w.t) / 1000); w.x = s.x; w.z = s.z; w.t = now;
           if (went < 5) { w.on += Math.min(went, sec * 9) * 2.4 / big; w.amp += (Math.min(0.65, went / sec * 0.22 / big) - w.amp) * Math.min(1, sec * 8); } const a = Math.sin(w.on) * w.amp;
           q.parts.setMatrix(1, M.clone().multiply(SH[0]).multiply(R1.makeRotationZ(-armR)).multiply(R2.makeRotationX(a - fwdR)).elements); q.parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R1.makeRotationZ(armL)).multiply(R2.makeRotationX(-a - fwdL)).elements); townStride(q.parts, M, a); }
-        sayIn(q.el, q.name, q.chat, now, sign);
+        const man = q.b.man ? manAt(q, s, now) : null; sayIn(q.el, man && q.name ? `${q.name}'s drone` : q.name, man ? null : q.chat, now, sign);
         if (base === "heli" || kind === "goldheli") { const K = townHeliOf(T, kind === "goldheli"); q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(...K.mast)).multiply(new THREE.Matrix4().makeRotationY(now / 60)).elements);
           q.parts.setMatrix(2, M.elements.slice()); q.parts.setMatrix(3, M.clone().multiply(new THREE.Matrix4().makeTranslation(...K.tail)).multiply(new THREE.Matrix4().makeRotationX(now / 24)).elements); }  // (its glass, and its tail rotor)
         if (kind === "drone") { q.parts.setMatrix(1, NONE.slice()); q.parts.setMatrix(2, M.clone().multiply(new THREE.Matrix4().makeRotationY(Math.floor(now / 34) % 4 * Math.PI / 2)).elements); }  // its rotors, which are only ever a blur: nobody's in it when it's on the ground
@@ -66735,7 +66747,9 @@ float anNoise(vec2 p) {
         const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
         const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
         if (!q.name || !onScreen || depth > 1500) q.el.hidden = true;
-        else { q.el.hidden = false; q.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`; }
+        else { q.el.hidden = false; q.at = [sx, sy]; q.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`; }
+        if (man) { const L = man.el, x = q.b.man.x - cam.x, y = man.top - cam.y, z = q.b.man.z - cam.z, deep = x * fx + y * fy + z * fz, px = deep < 1 ? -99 : w / 2 + (x * rx + z * rz) / deep * f * (h / 2), py = deep < 1 ? -99 : h / 2 - (x * ux + y * uy + z * uz) / deep * f * (h / 2);
+          man.at = q.name && deep >= 1 && deep <= 1500 && px >= -40 && px <= w + 40 && py >= 0 && py <= h ? [px, py] : null; if (L.hidden === !!man.at) L.hidden = !man.at; if (man.at) { sayIn(L, q.name, q.chat, now); L.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px) translate(-50%, -100%)`; } const far = q.el.classList.contains("far"); if (L.classList.contains("far") !== far) L.classList.toggle("far", far); }
         // off the screen (or too far to name): pinned to the left or right edge, whichever way they are, with how far
         if (edge) { if (onScreen && depth <= 1500 || mine || q.b.free) edge.hidden = true;  // (in Free view: the note says they're here, freeNote)
           else { const side = dx * rx + dz * rz, right = depth < 1 ? side >= 0 : sx > w / 2, dist = Math.hypot(s.x - cam.x, s.z - cam.z),
@@ -66754,6 +66768,16 @@ float anNoise(vec2 p) {
             const [ax, az] = at(a); if (Math.hypot(ax - bx, az - bz) < 25) { b.hidden = true; break; } } }
           for (const side of ["l", "r"]) { let last = -1e9; for (const e of E) { if (e.hidden || e.dataset.side !== side) continue; const y = Math.max(+e.dataset.ey, last + 30); last = y;
             if (y !== +e.dataset.ey) e.style.transform = side === "r" ? `translate(${w - 8}px, ${y}px) translate(-100%, -50%)` : `translate(8px, ${y}px) translate(0, -50%)`; } } } } };
+    // their figure at the remote, facing their drone (s), made once and only moved as it turns
+    const HOLD = new THREE.Matrix4().makeTranslation(0, 1.06, 0.54).multiply(new THREE.Matrix4().makeRotationX(0.3)).multiply(new THREE.Matrix4().makeScale(0.7, 0.7, 0.7));
+    const manAt = (q, s, now) => { const b = q.b.man, want = b.k + q.colour; if (q.man && q.man.want !== want) manOff(q);
+      if (!q.man) { const [base, lc] = b.k.split("~"), L = SHAPES[base](q.colour, lc), el = document.createElement("div"); el.className = "bs-peer bs-player"; el.hidden = true; box.appendChild(el); q.man = { want, el, n: L.length, big: lc && townLookOf(lc).giant ? 3 : 1, h: b.h, t: now, at: null, parts: m.addParts([...L, ...townPlaneParts(undefined, "remote")].map(part => ({ ...part, matrix: NONE.slice() }))) }; }
+      const N = q.man, y = ground(b.x, b.z), d = Math.min(0.1, (now - N.t) / 1000); N.t = now; N.top = y + 2.1 * N.big; if (Math.hypot(s.x - b.x, s.z - b.z) > 0.6) N.h = wrap(N.h + bsClamp(wrap(Math.atan2(s.x - b.x, s.z - b.z) - N.h), -3 * d, 3 * d));
+      const A = new THREE.Matrix4().compose(new THREE.Vector3(b.x, y, b.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, N.h, 0, "YXZ")), new THREE.Vector3(N.big, N.big, N.big)); N.parts.setMatrix(0, A.elements.slice()); townHolds(N.parts, A, SH); N.parts.setMatrix(N.n, A.clone().multiply(HOLD).elements.slice()); return N; };
+    // everyone who's stood somewhere, on foot or at the remote (so two people don't stand in the same spot there)
+    P.standing = () => [...peers.values()].flatMap(q => q.b?.man ? [q.b.man] : q.shown && FIG.test(String(q.b?.k)) ? [q.shown] : []);
+    // the names over the players on your screen, where they are on it, for the drone's photo: not the ones pinned to its sides
+    P.tags = () => { const L = [], w = box.clientWidth, on = p => p && p[0] >= 0 && p[0] <= w; for (const [id, q] of peers) { const star = id === starId; if (on(q.at)) L.push({ x: q.at[0], y: q.at[1], star, name: q.man && q.name ? `${q.name}'s drone` : q.name }); if (on(q.man?.at)) L.push({ x: q.man.at[0], y: q.man.at[1], star, name: q.name }); } return { w, list: L }; };
     P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
@@ -74300,6 +74324,8 @@ float anNoise(vec2 p) {
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; for (let q = 0; q < 3; q++) N.set([nx / l, ny / l, nz / l], a + q * 3); }
     return { positions: P, normals: N, colors: C, color: [1, 1, 1], roughness: 0.25, opacity: 0.34, doubleSide: true }; }
   // Somebody's legs (the fourth and fifth of their parts, made with `stride`), hanging from the hips of a body at M and swinging by a: the one on an arm's own side goes the other way to it
+  // stood still with the drone's remote: both arms out in front, the hands in together on it (SH: the shoulders. M: the figure)
+  function townHolds(parts, M, SH) { const T3 = BS.B.THREE; for (const i of [0, 1]) parts.setMatrix(i + 1, M.clone().multiply(SH[i]).multiply(new T3.Matrix4().makeRotationY(i ? -0.4 : 0.4)).multiply(new T3.Matrix4().makeRotationX(-0.98)).elements.slice()); townStride(parts, M, 0); }
   function townStride(parts, M, a) { const L = townStride.l ||= new BS.B.THREE.Matrix4(), W = townStride.w ||= new BS.B.THREE.Matrix4(); for (const sd of [-1, 1]) { L.makeRotationX(sd * a).setPosition(sd * 0.13, 0.86, 0); parts.setMatrix(sd < 0 ? 3 : 4, W.multiplyMatrices(M, L).elements.slice()); } }
   // The helicopter (Ash, 27 December 2026: "Helicopter needs a little more detail"; it was 230 triangles, with no doors, seats or tail rotor): a light one, 7.9 m from nose to tail, facing +Z with its
   // skids on y = 0. Made up, after no make or model. Painted like a surf life saving one since 29 December 2026 (Ash: "Make the chopper styled like surf life saving chopper"): white nose, red cabin, yellow belly and tail, and a winch, with nobody's name or badge on it. Five parts: the body with its seats, the rotor (it turns about the mast, 2.45 m up), the blur the two rotors make at speed (about the mast too), the
@@ -78894,7 +78920,8 @@ float anNoise(vec2 p) {
       if (st) Object.assign(dr, { x: st.x, z: st.z, h: st.h, y: st.y });
       else if (top) Object.assign(dr, { x: top.x, z: top.z, h: top.h, y: top.y });
       else { Object.assign(dr, { x: remoteAt.x + Math.cos(remoteAt.h) * 1.4, z: remoteAt.z - Math.sin(remoteAt.h) * 1.4, h: remoteAt.h }); dr.y = surf(dr.x, dr.z); }
-      if (DR.away) { dr.h = wrap(dr.h + Math.PI); remoteAt.h = wrap(remoteAt.h + Math.PI); }
+      const side = [Math.cos(dr.h), -Math.sin(dr.h)]; if (DR.away) { dr.h = wrap(dr.h + Math.PI); remoteAt.h = wrap(remoteAt.h + Math.PI); }
+      dr.first = { x: dr.x, z: dr.z, y: dr.y, h: dr.h, side }; dr.waits = true;
       return remoteAt; };
     // number 6's room (townRoom6): in it, in its doorway and on the landing the drone has the room's floor under it and the room's ceiling
     // over it; everywhere else, what everything has (surf: the ground, a roof, a tree, a car)
@@ -78903,11 +78930,32 @@ float anNoise(vec2 p) {
     // it, it is the roof, not the model's own, which stands a little higher in places)
     const roof6 = (x, z) => (DR?.roof6 ? T.bal6?.roofY?.(x, z) : null) ?? null;
     const dsurf = (x, z, y) => R6()?.floorAt(x, z, y) ?? roof6(x, z) ?? surf(x, z);
+    // Everyone has a drone of their own (Ash, 29 December 2026: "I want more than one player to be able to use a drone at once, if one is using spawn an additional one"). It was one between you: while somebody flew it, yours
+    // was hidden and the remote did nothing. Now theirs is drawn where they fly it, and yours waits where it did, or the next place along if theirs is standing there. Places: along from where it first waits, then in rows in front of that,
+    // on the same level (the lawn, or the ridge of number 6's roof)
+    const theirs = (x, z) => (T.peers?.list?.() || []).some(q => q.k === "drone" && Math.hypot(q.x - x, q.z - z) < 1.4);
+    const dronePlaces = () => { const A = dr.first, L = []; if (!A) return L; for (const row of [0, 1, 2]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const x = A.x + A.side[0] * 1.6 * k + Math.sin(A.h) * 1.6 * row, z = A.z + A.side[1] * 1.6 * k + Math.cos(A.h) * 1.6 * row; if (!row && !k) { L.push(A); continue; }
+      const y = dsurf(x, z, A.y); if (inside(x, z) && Math.abs(y - A.y) < 0.35 && (DR.roof6 || Math.hypot(x - remoteAt.x, z - remoteAt.z) > 1.2)) L.push({ x, z, y }); } return L; };
+    const droneRoom = () => { if (veh === "drone" || !dr.waits || !theirs(dr.x, dr.z)) return; const q = dronePlaces().find(q => !theirs(q.x, q.z)); if (q) { Object.assign(dr, { x: q.x, z: q.z, y: q.y, h: dr.first.h, p: 0, r: 0 }); showDrone(); } };
+    // (where Home lands it: by the remote, clear of anybody else's)
+    const droneHome = () => { const R = droneSpot(); return !R ? null : DR.roof6 ? { x: R.x + Math.cos(R.h) * 1.4, z: R.z - Math.sin(R.h) * 1.4 } : dronePlaces().find(q => !theirs(q.x, q.z)) || dr.first; };
+    // And you stay at the remote, holding it, for everyone to see (Ash: "my player should pick up the remote and stay at the remote"). dr.man: where you stand, on the side of it you came from, clear of the drone and of anyone else there. You turn to
+    // face the drone as it goes. Your figure's drawn by townMe and, on everyone else's screen, by townPeers; the remote in your hands is the one off the ground
+    const droneStand = () => { const R = remoteAt, from = Math.atan2(F.pos.x - R.x, F.pos.z - R.z), y0 = ground(R.x, R.z), others = T.peers?.standing?.() || [], home = droneHome(), low = Math.abs(dr.y - y0) < 1.5;
+      for (const r of [0.75, 1.3, 1.9]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const a = from + k * Math.PI / 4, x = R.x + Math.sin(a) * r, z = R.z + Math.cos(a) * r;
+        if (!inside(x, z) || solid(x, z) || Math.abs(ground(x, z) - y0) > 0.5 || (low && Math.hypot(x - dr.x, z - dr.z) < 1.1) || (home && Math.hypot(x - home.x, z - home.z) < 1.1) || others.some(q => Math.hypot(q.x - x, q.z - z) < 0.8)) continue; return { x, z }; }
+      return { x: F.pos.x, z: F.pos.z }; };
+    const HOLD = new THREE.Matrix4().makeTranslation(0, 1.06, 0.54).multiply(new THREE.Matrix4().makeRotationX(0.3)).multiply(new THREE.Matrix4().makeScale(0.7, 0.7, 0.7));
+    const remoteDown = () => { if (!remoteMesh || !remoteAt) return; M.compose(V.set(remoteAt.x, ground(remoteAt.x, remoteAt.z), remoteAt.z), Q.setFromEuler(E.set(0, remoteAt.h, 0, "YXZ")), ONE); remoteMesh.setMatrix(0, M.elements.slice()); };
+    const droneHand = at => remoteMesh?.setMatrix(0, at.clone().multiply(HOLD).elements.slice());
+    C.droneMan = () => veh === "drone" && dr.man ? dr.man : null;  // { x, y, z, h, hand: puts the remote in the hands of the figure drawn at this matrix }
+    const droneTick = () => { if (!droneMesh) return; const n = performance.now(), q = dr.man; if (veh !== "drone" || !q) { if (n - (dr.roomAt || 0) > 250) { dr.roomAt = n; droneRoom(); } return; }
+      const d = Math.min(0.1, (n - (q.t || n)) / 1000); q.t = n; if (Math.hypot(dr.x - q.x, dr.z - q.z) > 0.6) q.h = wrap(q.h + bsClamp(wrap(Math.atan2(dr.x - q.x, dr.z - q.z) - q.h), -3 * d, 3 * d)); };
     // (rev: how fast its rotors are going, 0 to 1: the blades up to a third of that, and the blur they make from there. Seen through its own camera, it isn't drawn)
-    const showDrone = () => { if (!droneMesh) return; if (dr.takenBy || (dr.cam && veh === "drone")) return hideAll(droneMesh, 3); M.compose(V.set(dr.x, dr.y, dr.z), Q.setFromEuler(E.set(-dr.p, dr.h, dr.r, "YXZ")), ONE); const fast = dr.rev > 0.33;
+    const showDrone = () => { if (!droneMesh) return; if (dr.cam && veh === "drone") return hideAll(droneMesh, 3); M.compose(V.set(dr.x, dr.y, dr.z), Q.setFromEuler(E.set(-dr.p, dr.h, dr.r, "YXZ")), ONE); const fast = dr.rev > 0.33;
       droneMesh.setMatrix(0, M.elements.slice()); droneMesh.setMatrix(1, fast ? NONE.slice() : M.elements.slice()); droneMesh.setMatrix(2, fast ? M.clone().multiply(TURN.makeRotationY(Math.floor(dr.spin) % 4 * Math.PI / 2)).elements.slice() : NONE.slice()); };
     const wakeDrone = () => { if (droneMesh || !droneSpot()) return; droneMesh = m.addParts(townPlaneParts(undefined, "drone").map(q => ({ ...q, matrix: M.identity().elements.slice() })));
-      remoteMesh = m.addParts(townPlaneParts(undefined, "remote").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); M.compose(V.set(remoteAt.x, ground(remoteAt.x, remoteAt.z), remoteAt.z), Q.setFromEuler(E.set(0, remoteAt.h, 0, "YXZ")), ONE); remoteMesh.setMatrix(0, M.elements.slice()); showDrone(); };
+      remoteMesh = m.addParts(townPlaneParts(undefined, "remote").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); remoteDown(); showDrone(); };
     const PG = RIDES.pigeon, pg = PG ? { x: PG.x, z: PG.z, h: PG.h, y: 0, p: 0, r: 0, v: 0, vy: 0, t: 0, mode: "ground", air: false, flapped: false } : null; let pigeonMesh = null;
     const TAIL = new THREE.Matrix4(), TURN = new THREE.Matrix4();
     const showPossum = () => { if (!possumMesh) return; if (pos?.takenBy) return hideAll(possumMesh, 2); const bob = pos.mode === "ground" ? Math.min(0.06, Math.abs(pos.v) / 400) * Math.abs(Math.sin(pos.t * 16)) : 0;
@@ -79224,7 +79272,7 @@ float anNoise(vec2 p) {
       if (udName.length === 2) { udName[0].textContent = kind === "plane" ? (touch ? "Faster" : "Climb") : kind === "possum" ? "Jump" : "Up"; udName[1].textContent = kind === "plane" ? (touch ? "Slower" : "Dive") : kind === "possum" ? "Let go" : "Down";
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
     // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
-    // pigeon and the drone are one of a kind), never the one you're in
+    // pigeon are one of a kind, and a drone's always theirs, not yours: droneRoom), never the one you're in
     // one of the model's parked cars while someone else has it: your copy is put right out of sight (it can't be hidden, only moved), so
     // there's only the one they're driving. It stood where they took it from, or where you swapped seats, beside theirs (Ash, 22 December
     // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
@@ -79235,7 +79283,7 @@ float anNoise(vec2 p) {
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
       if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
-      if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
+      if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") return;
       else if (zoo.some(A => A.k === k)) obj = zoo.find(A => A.k === k && A !== an) || null;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && (G.moto || "") === (k === "moto" ? String(lc || "s")[0] : "") && (G.unit || "") === (T.unitKit?.KINDS[k] ? k : "") && !G.extra && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
@@ -79246,11 +79294,11 @@ float anNoise(vec2 p) {
         return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
         if (zoo.includes(obj)) { obj.out = true; obj.settle(worldOf(obj)); }
-        else if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
+        else if (obj === pos || obj === pg) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
         else if (planes.includes(obj)) { obj.air = false; obj.v = 0; const [y, p, r] = lie(obj, 2, 1.2); obj.y = y; obj.p = p; obj.r = r; }
         else if (obj.moto) motoPark(obj); else { obj.v = 0; obj.y = ground(obj.x, obj.z) + 0.05; obj.p = obj.r = 0; } }
       if (owns.includes(obj)) returns?.leave({own:obj}); redraw(obj); };
-    const redraw = obj => { if (zoo.includes(obj)) obj.draw(); else if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (obj === dr) showDrone(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
+    const redraw = obj => { if (zoo.includes(obj)) obj.draw(); else if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
     C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net, car: () => car, possumOn, roofOver, invSolid, fx: () => ({ rk: rkOn, ex: exOn }), startRing: () => startRingShown });  // (for checking the possum's footing in tests)
     C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : "free"); }; showKeys(T.walk ? "walk" : "free");
     C.keysRedraw = () => { if (keysKind) showKeys(keysKind); };  // (a new controls style: the list redrawn for it)
@@ -81328,7 +81376,7 @@ float anNoise(vec2 p) {
         else { A.settle(worldOf(A)); const at = landfall(A.x, A.z), S = A.home.stand; F.pos.x = at ? at[0] : S.x; F.pos.z = at ? at[1] : S.z; F.yaw = Math.atan2(F.pos.x - A.x, F.pos.z - A.z); F.pitch = -0.08;  // you stand beside it, or on the nearest bit of shore
           if (at && at[2] > 25) A.goHome(); } }  // (come ashore a long way from it: it goes back to where it lives, where you can find it again)
       else if (was === "drone") { const D = dr; droneCam(false); trkEnd(); folBtn.hidden = homBtn.hidden = true; picShow(); D.v = 0; D.vy = 0; D.rev = 0; D.flip = null; D.r = 0; D.p = 0; D.y = dsurf(D.x, D.z, D.y); showDrone();  // it lands where it is
-        if (D.home && step) { F.pos.set(D.home.x, D.home.y, D.home.z); F.yaw = D.home.yaw; F.pitch = D.home.pitch; } D.home = null; }  // and you're back where you stood
+        if (D.home && step) { F.pos.set(D.home.x, D.home.y, D.home.z); F.yaw = D.home.yaw; F.pitch = D.home.pitch; } D.home = D.man = null; remoteDown(); D.waits = !!D.first && Math.hypot(D.x - D.first.x, D.z - D.first.z) < 12; }  // and you're back where you stood, at the remote
       else if (was === "pigeon") { const P = pg; P.v = 0; P.flap = 0; poopEnd(false, "You stopped being the pigeon, so the game's over. Eat Big Boss's chips to have another go.");
         if (!step) pigeonHome();  // flying off as the camera, a jump to a place or starting again: back to the shops
         else { if (P.mode === "air") { P.y = surf(P.x, P.z); P.vy = 0; P.mode = "ground"; P.air = false; } P.p = P.r = 0; showPigeon();  // it stays where it landed
@@ -82067,7 +82115,7 @@ float anNoise(vec2 p) {
       }
       const c = G && dg < (G.bus ? 15 : G.ses || G.fire ? 8 : G.van ? 6.5 : G.moto ? 4.5 : 5.6) && (!c0 || dg < c0.distance) ? { own: G, gold: G.gold, distance: dg } : c0, [P, d] = nearPlane(), r = d < (P?.kit?.tap[1] || 11) && (!c || d - 2 < c.distance) ? { plane: P } : c;
       const dp0 = possumMesh && !pos.takenBy ? Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) : Infinity, r1 = dp0 < 6 && (!r || r.plane || (dp0 < r.distance && !pos.grip)) ? { possum: pos, distance: dp0 } : r;  // the possum, within 6 m (not the car it's gripping: E gets you into the car, with it on the roof)
-      const dd0 = remoteMesh && !dr.takenBy && !alone ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
+      const dd0 = remoteMesh && !alone ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
       const dq = pigeonMesh && !pg.takenBy ? Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z) : Infinity, r2 = dq < 4.5 && pg.y - ground(pg.x, pg.z) < 8 && (!r1 || r1.plane || dq < r1.distance) ? { pigeon: pg, distance: dq } : r0 || r1;  // the pigeon, within 4.5 m (or the drone's remote, within 3.5 m)
       // (and the animals: each from as far as its own `near`, as the dolphin's in the water off the jetty)
       const beasts = zoo.filter(A => !A.takenBy).map(A => ({ animal: A, distance: Math.hypot(A.x - F.pos.x, A.z - F.pos.z) })).filter(q => q.distance < q.animal.K.near && Math.abs(q.animal.y - ground(F.pos.x, F.pos.z)) < 8).sort((a, b) => a.distance - b.distance), r3 = beasts[0] && (!r2 || r2.plane || beasts[0].distance < r2.distance) ? beasts[0] : r2;
@@ -82973,7 +83021,7 @@ float anNoise(vec2 p) {
       if (possumMesh && pos && !pos.takenBy) test(pos.x, pos.y + 0.25, pos.z, 0.75, 6, 2, { possum: pos });
       if (pigeonMesh && pg && !pg.takenBy && pg.y - ground(pg.x, pg.z) < 8) test(pg.x, pg.y + 0.2, pg.z, 0.6, 4.5, 2, { pigeon: pg });
       for (const A of zoo) if (!A.takenBy) test(A.x, A.y + A.K.mid, A.z, A.K.hit, A.K.near, A.K.stop, { animal: A });
-      if (remoteMesh && remoteAt && !dr?.takenBy) test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
+      if (remoteMesh && remoteAt && veh !== "drone") test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
       for (const G of owns) if (G && G.x != null) test(G.x, (G.y ?? ground(G.x, G.z)) + 0.8, G.z, G.bus ? 4 : G.moto ? 1.3 : 2.4, G.bus ? 15 : G.moto ? 4.5 : 5.6, G.bus ? 5 : G.moto ? 1.7 : 2.6, { own: G, gold: G.gold });
       for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
       const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
@@ -83011,7 +83059,7 @@ float anNoise(vec2 p) {
         document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); if (!swapQuiet) toast(`You're riding with ${q.name}. Drag to look around.`, 3000); }
       else if (c.possum) { if (!townPerks().wasPossum) townPerkSet("wasPossum", true); veh = "possum"; pos.v = 0; pos.jumped = true; camYaw = pos.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "possum") toast("Ready.", 1200); }); } }  // (no Up and Down: Jump sits where Boost does, over the right stick)
-      else if (c.remote) { veh = "drone"; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; dr.rev = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0; folBtn.hidden = homBtn.hidden = false;
+      else if (c.remote) { const at = droneStand(), gy = ground(at.x, at.z); veh = "drone"; dr.home = { x: at.x, y: F.pos.y + gy - ground(F.pos.x, F.pos.z), z: at.z, yaw: F.yaw, pitch: F.pitch }; dr.man = { x: at.x, y: gy, z: at.z, h: Math.atan2(remoteAt.x - at.x, remoteAt.z - at.z), hand: droneHand }; picLogo(); dr.v = 0; dr.vy = 0; dr.yr = 0; dr.rev = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0; folBtn.hidden = homBtn.hidden = false;
         if (T.cfg?.place === "moo") loadRoofs();
         toast(touch ? "Flying the drone! Left stick to fly, Up and Down to climb and drop. Point it at a person or a car and press Follow. Camera shows what it sees." : "Flying the drone! W and S forward and back, A and D turn, Space up, C down, Shift boost, Q for a 360, X for its camera, V to follow a person or a car, H to send it home. E puts the remote down.", 5500); }
       else if (c.pigeon) { veh = "pigeon"; pg.v = 0; pg.flapped = true; pg.up = townPerks().pigeon || null; gripLook = 0; pg.qAt = 0; pg.power = null;
@@ -83063,7 +83111,7 @@ float anNoise(vec2 p) {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal" && !T.race?.active?.() && !rexRole && !copQuiet) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : car?.moto ? "Stick to ride, drag to look around. Hold Boost and the front wheel comes up." : "Stick to drive, drag to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { beaconTick(); copTick(); if (sky) C.skyMind(performance.now()); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { beaconTick(); copTick(); droneTick(); if (sky) C.skyMind(performance.now()); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -83382,7 +83430,7 @@ float anNoise(vec2 p) {
       const q = DRONE_TRACK.pick(trkAbout(), { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, q => trkSee(dr.y > dsurf(dr.x, dr.z, dr.y) + 0.4 ? dr : F.pos, q)); if (!q) return void toast("Nobody to follow there. Point it at a person or a car, within about 100 m.", 2800);
       trk = { ...DRONE_TRACK.start(q, dr), q: { ...q, v: 0, vx: 0, vz: 0 }, name: q.name }; dr.flip = null; dr.r = 0; off = [0, 0]; camSet = 0; trkShow(); toast(touch ? `Following ${q.name}. The stick goes round, nearer and further. Press Circle to go round and round.` : `Following ${q.name}. A and D go round, W and S nearer and further. V again to circle.`, 3600); };
     const trkHome = () => { if (veh !== "drone") return; if (trk?.mode === "home") return void trkEnd("You've got it."); const R = droneSpot(); if (!R) return; if (R6()?.floorAt(dr.x, dr.z, dr.y) != null) return void toast("Fly it outside first.", 2000);
-      const x = R.x + Math.cos(R.h) * 1.4, z = R.z - Math.sin(R.h) * 1.4; trk = { mode: "home", at: { x, z }, vx: 0, vz: 0 }; dr.flip = null; dr.r = 0; off = [0, 0]; camSet = 0; trkShow(); toast("Flying home to its remote, and landing there.", 2400); };
+      const { x, z } = droneHome(); trk = { mode: "home", at: { x, z }, vx: 0, vz: 0 }; dr.flip = null; dr.r = 0; off = [0, 0]; camSet = 0; trkShow(); toast("Flying home to its remote, and landing there.", 2400); };
     C.droneKey = (code, again) => { if (veh !== "drone") return false; if (!again) (code === "KeyV" ? trkNext : trkHome)(); return true; };
     C.droneOn = () => trk && { mode: trk.mode, name: trk.name, q: trk.q };  // (for checking it)
     const trkFly = (dt, put) => { const k = trk, D = dr, q = k.q; let to;
@@ -83413,7 +83461,7 @@ float anNoise(vec2 p) {
       if (dr.cam) { F.yaw = Math.atan2(-x, -z); k.aim = bsClamp(Math.atan2(y, flat), -1.45, 0.6); } else k.aim = null; const pitch = k.aim ?? F.pitch, cp = Math.cos(pitch), fx = -Math.sin(F.yaw) * cp, fy = Math.sin(pitch), fz = -Math.cos(F.yaw) * cp, rx = Math.cos(F.yaw), rz = -Math.sin(F.yaw);
       const deep = x * fx + y * fy + z * fz, w = innerWidth, h = innerHeight, f = h / 2 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), on = deep > 1; if (lockBox.classList.contains("on") !== on) lockBox.classList.toggle("on", on); if (!on) return;
       const ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx, size = bsClamp((q.car ? 4.6 : 2.3) * f / deep / 84, 0.45, 3); lockBox.style.transform = `translate(${(w / 2 + (x * rx + z * rz) / deep * f).toFixed(1)}px, ${(h / 2 - (x * ux + y * uy + z * uz) / deep * f).toFixed(1)}px) scale(${size.toFixed(3)})`; };
-    // Take photo (Q, or its button, where the 360 is while the camera's off): the town as the drone sees it, with none of the buttons, names or the frame (Ash, 29 December 2026: "in camera mode add take photo, save it to
+    // Take photo (Q, or its button, where the 360 is while the camera's off): the town as the drone sees it, with none of the buttons or the frame (Ash, 29 December 2026: "in camera mode add take photo, save it to
     // my computer or phone, removing the noise"). It's read off the town's own picture in the frame it's drawn (it's gone the moment that's on the screen), so nothing's drawn twice and it's as sharp as what you see.
     // A computer or an Android phone saves it straight away. An iPhone only lets a page save to Photos from its share sheet, which needs a tap: a small card with the photo and Save photo, which comes up once no thumb's on a stick
     const picIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), picBox = document.createElement("div"), picImg = document.createElement("img"), picSave = document.createElement("button"), picNo = document.createElement("button"), picSay = document.createElement("p");
@@ -83424,11 +83472,20 @@ float anNoise(vec2 p) {
     const picShow = () => { if (!pics.length || picURL || F.joys?.some(j => j.held())) return; const n = pics.length; picURL = URL.createObjectURL(pics[n - 1].blob); picImg.src = picURL; picSave.textContent = n > 1 ? `Save ${n} photos` : "Save photo"; picSay.textContent = n > 1 ? `Then choose Save ${n} Images.` : "Then choose Save Image."; picBox.inert = false; picBox.classList.add("on"); };
     picNo.onclick = e => { e.stopPropagation(); picShut(); };
     picSave.onclick = async e => { e.stopPropagation(); const files = pics.map(q => new File([q.blob], q.name, { type: q.blob.type })); if (!files.length) return; try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); picShut(); return; } } catch (err) { if (err?.name === "AbortError") return; } pics.forEach(picDown); picShut(); };
+    // On the photo (Ash, 29 December 2026: "Drone photos, keep player names, not the things on the sides but just above them" and "Render the Inverloch prime logo top right"): the name over each player who's in it, right where it is on
+    // your screen (T.peers.tags), but none of the ones pinned to the sides; and the town's own icon with Inverloch Prime (or Moorooka Prime) beside it, as on the share card. The icon's fetched as you pick up the remote, not as you press Take photo
+    let picIcon = null; const picLogo = () => { const at = document.querySelector('link[rel="apple-touch-icon"]')?.href; if (picIcon || !at) return; picIcon = new Image(); picIcon.src = at; };
+    const picDress = (g, W, H) => { const FONT = '"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif', round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      const T1 = T.peers?.tags?.(), k = T1?.w ? W / T1.w : 1; g.save(); g.textBaseline = "middle"; g.textAlign = "left"; g.font = `700 ${13 * k}px ${FONT}`;
+      for (const q of T1?.list || []) { const w = g.measureText(q.name).width + 20 * k, h = 24 * k, x = bsClamp(q.x * k - w / 2, 4 * k, Math.max(4 * k, W - w - 4 * k)), y = Math.max(4 * k, q.y * k - h); round(x, y, w, h, h / 2); g.fillStyle = q.star ? "#d6166e" : "rgba(20, 22, 34, 0.82)"; g.fill(); g.lineWidth = 2 * k; g.strokeStyle = q.star ? "#fff" : "#ffd166"; g.stroke(); g.fillStyle = "#fff"; g.fillText(q.name, x + 10 * k, y + h / 2 + 0.5 * k); }
+      const s = Math.sqrt(W * H) * 0.055, pad = s * 0.45, name = `${REX_TOWN.name} Prime`, icon = picIcon?.complete && picIcon.naturalWidth ? picIcon : null; g.font = `800 ${s * 0.62}px ${FONT}`; const x = W - pad - g.measureText(name).width, y = pad + s / 2;
+      g.shadowColor = "rgba(0, 0, 0, 0.5)"; g.shadowBlur = s * 0.22; g.shadowOffsetY = s * 0.03; g.fillStyle = "#fff"; g.fillText(name, x, y + s * 0.03);
+      if (icon) { const ix = x - s * 1.24; round(ix, pad, s, s, s * 0.22); g.fill(); g.shadowColor = "transparent"; g.clip(); g.drawImage(icon, ix, pad, s, s); } g.restore(); };
     const snapPic = () => { if (picBusy) return; picBusy = true; const D = new Date(), two = n => String(n).padStart(2, "0"), name = `${REX_TOWN.dir}-drone-${D.getFullYear()}-${two(D.getMonth() + 1)}-${two(D.getDate())}-${two(D.getHours())}${two(D.getMinutes())}${two(D.getSeconds())}.jpg`; let n = 0;
       const over = why => { picBusy = false; if (why) toast(why, 2200); }, sad = "That photo didn't come out. Try again.";
       const look = () => setTimeout(() => requestAnimationFrame(() => { if (BS.town !== T) return over(); let c = null;  // (setTimeout: so it's behind the town's own turn in the next frame. Some frames aren't drawn, and then there's nothing there)
         try { const from = [...($("bsTown")?.querySelectorAll("canvas") || [])].filter(q => q.width > 299 && q.clientWidth).sort((a, b) => b.width * b.height - a.width * a.height)[0], t = document.createElement("canvas"); t.width = t.height = 4; const g = t.getContext("2d"); if (from) g.drawImage(from, 0, 0, 4, 4);
-          if (g.getImageData(0, 0, 4, 4).data.some((v, i) => i % 4 === 3 && v > 200)) { c = document.createElement("canvas"); c.width = from.width; c.height = from.height; c.getContext("2d").drawImage(from, 0, 0); } } catch (err) { console.warn("The drone's photo couldn't be read", err); return over(sad); }
+          if (g.getImageData(0, 0, 4, 4).data.some((v, i) => i % 4 === 3 && v > 200)) { c = document.createElement("canvas"); c.width = from.width; c.height = from.height; const G = c.getContext("2d"); G.drawImage(from, 0, 0); try { picDress(G, c.width, c.height); } catch (err) { console.warn("The names and logo couldn't be put on the drone's photo", err); } } } catch (err) { console.warn("The drone's photo couldn't be read", err); return over(sad); }
         if (!c) return ++n < 40 ? look() : over(sad);
         camBox.classList.remove("snap"); void camBox.offsetWidth; camBox.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2200); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
