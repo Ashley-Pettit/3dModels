@@ -1,6 +1,6 @@
 // Fences don't stop anybody, on foot or driving, in Inverloch and Moorooka (Ash, 29 December 2026: "Remove collision from fences"). Walls do. Run with node --test tools/test-fences.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FENCES as INV } from "../town3d/inverloch-fences.mjs"; import { FENCES as MOO } from "../town3d/moorooka-fences.mjs";
+import { FENCES as INV, LOW as INV_LOW, BIG as INV_BIG } from "../town3d/inverloch-fences.mjs"; import { FENCES as MOO, LOW as MOO_LOW, BIG as MOO_BIG } from "../town3d/moorooka-fences.mjs";
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), source = readFileSync(new URL("../src/explore/collision.mjs", import.meta.url), "utf8");
 const grid = () => new Function(source.slice(source.indexOf("function invCivicCollision"), source.indexOf("// Native wall rings")) + "\nreturn invCivicCollision((x, z) => [x, z], () => false);")();
 const panel = (x, long = 12, thick = .1) => [[x - long / 2, 10 - thick / 2], [x + long / 2, 10 - thick / 2], [x + long / 2, 10 + thick / 2], [x - long / 2, 10 + thick / 2]];
@@ -18,11 +18,21 @@ test("one drawn by hand is found by its middle, whichever comes first, it or the
   assert.deepEqual([0, 40, 80, 120].map(x => walk(G, x)), [true, false, false, true]); assert.deepEqual([0, 40, 80, 120].map(x => drive(G, x)), [true, false, false, true]);
   const H = grid(); H.fences([0, 10]); H.polygon(panel(0)).firm = true; assert.ok(walk(H, 0), "the town's own fences too"); });
 
-test("a tree or a parked car on a fence's spot still stops you", () => { const G = grid(); G.fences([0, 10]); G.plant(0, 10, .3); assert.equal(drive(G, 0), false); assert.equal(walk(G, 0), false); });
+test("a big tree on a fence's spot still stops you", () => { const G = grid(); G.fences([0, 10]); G.plant(0, 10, .3, undefined, true); assert.equal(drive(G, 0), false); assert.equal(walk(G, 0), false); });
+
+// Ash, 29 December 2026, with a picture of the timber edging round a car park: "remove collison from these sorts of things on the ground"; of the flagpoles by the real estate; and "remove collison from small trees and bushes"
+test("a garden bed, a log or the edge of the bush on the list lets you through, however wide it is, and a wall beside it doesn't", () => {
+  const G = grid(), bed = x => [[x - 5, 9], [x + 5, 9], [x + 6, 10], [x + 5, 11], [x - 5, 11], [x - 6, 10]]; G.fences([], [0, 10, 80, 10]); G.polygon(bed(0)); G.polygon(bed(40)); G.polygon(panel(80, 6, .36));
+  assert.deepEqual([0, 40, 80].map(x => walk(G, x)), [true, false, true]); assert.deepEqual([0, 40, 80].map(x => drive(G, x)), [true, false, true]); assert.ok(G.taken(0, 10, 0, 0, .35) > 0, "nothing's put down standing in one"); });
+test("a small tree or a bush lets you through, and a big tree stops you, whether it says so or is on the list", () => {
+  const G = grid(); G.fences([], [], [40, 10, 160, 10]); G.plant(0, 10, .2); G.plant(40, 10, .2); G.plant(80, 10, .3, undefined, true); G.plant(120, 10, 1.2); G.polygon(Object.assign(panel(160, 1, 1), { tree: true })); G.polygon(Object.assign(panel(200, 1, 1), { tree: true })); G.polygon(Object.assign(panel(240, 1, 1), { tree: true, tall: true }));
+  const X = [0, 40, 80, 120, 160, 200, 240], want = [true, false, false, true, false, true, false]; assert.deepEqual(X.map(x => drive(G, x)), want); assert.deepEqual(X.map(x => { const p = { x, z: 6 }; for (let i = 0; i < 90; i++) { const z = p.z; p.z += .1; G.slide(p, x, z, .35); p.x = x; } return p.z > 12; }), want); });
+test("the bed the flagpoles stand in by the real estate, and the logs round the car park by the skate park, are on the list", () => { const on = (L, x, z) => { for (let i = 0; i < L.length; i += 2) if (Math.hypot(L[i] - x, L[i + 1] - z) < .1) return true; return false; };
+  for (const [x, z] of [[-182.31, -343.86], [-171.5, -342.7], [-210.31, -463.33]]) assert.ok(on(INV_LOW, x, z), `${x}, ${z}`); });
 
 test("both lists are pairs of numbers, with nothing twice, and each town loads its own", () => {
-  for (const [L, n] of [[INV, 900], [MOO, 150]]) { assert.equal(L.length % 2, 0); assert.ok(L.length / 2 > n && L.every(Number.isFinite)); const S = new Set(); for (let i = 0; i < L.length; i += 2) S.add(L[i] + "," + L[i + 1]); assert.equal(S.size, L.length / 2); }
-  assert.match(app, /if \(inv\) import\(new URL\("inverloch-fences\.mjs\?v=\d+"[^\n]*T\.fenceList = q\.FENCES; [^\n]*\.fences\(q\.FENCES\)/); for (const l of app.split("\n")) if (/T\.invStatic = invCivicCollision/.test(l)) assert.match(l, /if \(T\.fenceList\) collision\.fences\(T\.fenceList\)/, "a new grid gets the list too"); assert.match(app, /T\.footWalls = W; import\(new URL\("moorooka-fences\.mjs\?v=\d+"[^\n]*W\.fences\(q\.FENCES\)/); });
+  for (const [L, n] of [[INV, 900], [MOO, 150], [INV_LOW, 600], [MOO_LOW, 100], [INV_BIG, 300], [MOO_BIG, 10]]) { assert.equal(L.length % 2, 0); assert.ok(L.length / 2 > n && L.every(Number.isFinite)); const S = new Set(); for (let i = 0; i < L.length; i += 2) S.add(L[i] + "," + L[i + 1]); assert.equal(S.size, L.length / 2); }
+  assert.match(app, /if \(inv\) import\(new URL\("inverloch-fences\.mjs\?v=\d+"[^\n]*T\.fenceList = \[q\.FENCES, q\.LOW, q\.BIG\]; [^\n]*\.fences\(\.\.\.T\.fenceList\)/); for (const l of app.split("\n")) if (/T\.invStatic = invCivicCollision/.test(l)) assert.match(l, /if \(T\.fenceList\) collision\.fences\(\.\.\.T\.fenceList\)/, "a new grid gets the list too"); assert.match(app, /T\.footWalls = W; import\(new URL\("moorooka-fences\.mjs\?v=\d+"[^\n]*W\.fences\(q\.FENCES, q\.LOW, q\.BIG\)/); });
 
 test("everything the kit's `fence` draws is one, and no room you can walk round in is on the list", async () => {
   const list = readFileSync(new URL("../town3d/inverloch-rods-list.mjs", import.meta.url), "utf8"); assert.match(list, /K\.fence = \(\.\.\.q\) => G\.asFence\(\(\) => fence\(\.\.\.q\)\)/); assert.match(list, /build\(place\(name\), T, m, o\)/);

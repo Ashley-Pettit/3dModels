@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-bp-corner.mjs?v=3";
+import * as S from "../town3d/inverloch-bp-corner.mjs?v=4";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), xz = r => r.map(([x, z]) => [x, z]), loop = r => [...r, r[0]];
 const BOTH = [false, true].map(small => ({ small, ...place(["bpCorner"], { small, lend: ["reserveWayIn"] }) }));
@@ -33,4 +33,4 @@ test("number 23 stands where the shop was, clear of the street, the BP's fence a
   for (const { room } of BOTH) { assert.ok(room(-46, -573) < .01, "you can't walk into it"); assert.ok(room(-31, -570) > 1, "the grass in front's clear"); } });
 
 test("the app leaves its own give way sign off the verge there: this one's on the island", () => {
-  const m = app.match(/INV_OWN_SIGNS = \[\[(-?[\d.]+), (-?[\d.]+)\]\]/); assert.ok(m, "the list"); const p = [+m[1], +m[2]]; assert.ok(Math.hypot(p[0] - S.POLE[0], p[1] - S.POLE[1]) < 14, say(p)); assert.match(app, /townRoundabouts\(T, m, invRings\(m\)[^;]*, INV_OWN_SIGNS\)/); });
+  const m = app.match(/INV_OWN_SIGNS = \[\[(-?[\d.]+), (-?[\d.]+)\]/); assert.ok(m, "the list"); const p = [+m[1], +m[2]]; assert.ok(Math.hypot(p[0] - S.POLE[0], p[1] - S.POLE[1]) < 14, say(p)); assert.match(app, /townRoundabouts\(T, m, invRings\(m\)[^;]*, INV_OWN_SIGNS\)/); });

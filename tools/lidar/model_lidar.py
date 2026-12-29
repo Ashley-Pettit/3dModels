@@ -1443,6 +1443,42 @@ def apply_trees_on_foot(b):
     return look.sub(lambda q: "%s%sglobalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>q*%s)):f.trees)," % (q.group(1), TREES_FOOT_MARK, TREES_FOOT), b, count=1)
 
 
+ROOFS_MARK = "/*anRoofs1*/"
+
+
+def apply_roofs(b):
+    """Inverloch's: the flat roofs in the town centre have what's on a real one (Ash, 29 December 2026: "Can you add a little more detail to building roofs in the Inverloch
+    city"). The model gave each a plain slab, a parapet as thin as paper and a grey box or two. Within 420 m of the middle of town each now gets the app's `anRoofDetail` too:
+    capping, a gutter, the sheeting's ribs, skylights, vents, fans on those boxes. Into the same piece as its building, so nothing more to draw, only more triangles. It rolls
+    its own dice, so every building's colours and windows are what they were. A phone gets half as many."""
+    if ROOFS_MARK in b:
+        return b
+    loop = "const E=Math.min(6,Math.floor(f/220));for(let C=0;C<E;C++){"
+    unit = "&&i.box(z-1.1,_,G-.8,z+1.1,_+.9,G+.8,P(11120304))}}"
+    if b.count(loop) != 1 or b.count(unit) != 1:
+        raise SystemExit("Can't find what's on the flat roofs (%d and %d matches)." % (b.count(loop), b.count(unit)))
+    b = b.replace(loop, ROOFS_MARK + "const anU=[];" + loop)
+    return b.replace(unit, "&&(anU.push(z,G),i.box(z-1.1,_,G-.8,z+1.1,_+.9,G+.8,P(11120304)))}m&&globalThis.anRoofDetail?.(a,_-.05,{roof:T,wall:Wt(S,.96),rim:.5,units:anU,few:!!globalThis.anRoofFew},(...q)=>i.quad(...q))}")
+
+
+FEWER_MARK = "/*anFewer1*/"
+
+
+def apply_fewer(b):
+    """Inverloch's: fewer parked cars, and people who are left out aren't made (Ash, 29 December 2026: "another 30% less people walking around me in inverloch plz, save on
+    memory", then "remove about 25% of parked cars aswell"). Every parked car, the model's own and the app's, comes through `addParkedShape`: the ones the app's `anFewerCars`
+    names are dropped there, before anything's made for them, so they're not in the lists you walk into, get into or hide either. And somebody `anNoPeople` leaves out was
+    still made, a thousandth of the size: four shapes each, moved and sent to the graphics chip with the rest. Now they, and the umbrellas, are dropped before anyone's made."""
+    if FEWER_MARK in b:
+        return b
+    park = "addParkedShape(t,e){if(!t.length)return;"
+    folk = "const w=l.length/3,S=new ae;"
+    if b.count(park) != 1 or b.count(folk) != 1:
+        raise SystemExit("Can't find where the cars and people are made (%d and %d matches)." % (b.count(park), b.count(folk)))
+    b = b.replace(park, "addParkedShape(t,e){" + FEWER_MARK + "const anGo=globalThis.anFewerCars;anGo&&(t=t.filter(q=>!anGo(q.x,q.z)));if(!t.length)return;")
+    return b.replace(folk, "if(globalThis.anNoPeople){const no=globalThis.anNoPeople;let k=0;for(let i=0;i<l.length/3;i++)if(!no(Math.fround(l[i*3]),Math.fround(l[i*3+2]))){l[k*3]=l[i*3],l[k*3+1]=l[i*3+1],l[k*3+2]=l[i*3+2],h[k]=h[i],u[k]=u[i],k++}l.length=k*3,h.length=u.length=k;k=0;for(let i=0;i<c.length/3;i++)if(!no(Math.fround(c[i*3]),Math.fround(c[i*3+2]))){for(let j=0;j<3;j++)c[k*3+j]=c[i*3+j];k++}c.length=k*3}" + folk)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1478,7 +1514,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))
+            out = apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

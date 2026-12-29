@@ -29,6 +29,9 @@ to where the gravel from The Glade comes in (MEET), and on along the shared path
 
 Ramsey Boulevard's footpath beside the park (the same photos; town3d/inverloch-rainbow-bays.mjs): it runs right along the kerb of the parking bays, 2 to 4 m nearer the road than it was laid by the barbecue shed. BESIDE
 is that, from the shed's corner to its end by the two posts, and on over the bare earth to where the map's stopped.
+
+The roundabout by the BP (Ash, 29 December 2026: "Either footpath or concrete middle bit is out"): the footpaths round it are where the state's aerial photo has them now, up to 11 m from the map's (invCentreFootpaths,
+in app.html). BY_BP is the map's, and RING the real ones, with a way to the kerb at each crossing. People stop at the kerb: nobody walks over a street.
 """
 import hashlib
 import json
@@ -114,7 +117,19 @@ FENCE, BESIDE = [[SOUTH, CORNER], [SOUTH, TREES]], [[CORNER, (-124.2, -212.4), (
 BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7), PIES: (-166.0, -338.8)}
 # (and one that goes on a long way: the rest of it, from this spot)
 AFTER = [PORCH, SHORE]
-SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
+NW, NNW, NE, NNE, SE, SW, DRIVE = (-26.0, -623.2), (-12.7, -627.9), (11.7, -618.4), (5.1, -624.7), (8.6, -597.7), (-31.7, -600.9), (20.8, -618.0)
+BY_BP = [[(-38.0, -620.0), (-15.6, -634.0)], [(-15.6, -634.0), (-8.8, -632.0)], [(-15.6, -634.0), (-4.0, -671.2)], [(14.8, -611.6), (10.4, -630.0)], [(10.4, -630.0), (3.2, -630.8)], [(10.8, -636.8), (13.2, -665.6)],
+         [(3.6, -591.6), (13.6, -602.0)], [(3.6, -591.6), (-1.6, -593.6)], [(-25.6, -590.8), (-29.6, -597.2)], [(20.8, -612.0), (21.6, -628.0)]]
+RING = [
+    [(-40.4, -624.7), (-34.0, -624.1), NW], [NW, (-21.4, -622.8), (-18.4, -623.6), (-15.2, -625.9), NNW],
+    [NNW, (-11.2, -631.0), (-10.1, -635.0), (-9.2, -638.5), (-8.4, -642.0), (-7.7, -646.0), (-6.9, -655.0), (-5.1, -668.0), (-4.6, -670.4), (-4.0, -671.2)], [NW, (-26.3, -619.2)], [NNW, (-11.1, -627.2)],
+    [DRIVE, (14.8, -618.2), NE], [NE, (9.3, -619.0), (7.0, -620.5), (5.5, -622.4), NNE], [NE, (11.3, -613.3)], [NNE, (3.3, -624.8)],
+    [NNE, (5.6, -627.0), (6.7, -630.3), (7.5, -634.5), (8.3, -638.5), (9.1, -642.0), (10.2, -646.0), (11.4, -650.5), (12.1, -655.2), (13.6, -662.4), (13.2, -665.6)],
+    [(20.8, -612.0), DRIVE], [DRIVE, (22.0, -622.4), (21.6, -624.4), (21.6, -628.0)],
+    [(3.6, -591.6), (5.1, -594.4), (6.0, -595.6), SE], [SE, (12.0, -599.6), (18.0, -599.4), (24.3, -598.9)], [SE, (8.8, -601.0)], [(3.6, -591.6), (2.6, -590.6), (-1.0, -590.2), (-3.8, -590.2)],
+    [(-25.6, -590.8), (-25.9, -591.6), (-28.2, -594.8), (-29.6, -597.2), SW], [SW, (-30.6, -603.4), (-29.8, -605.7)], [SW, (-33.6, -603.2), (-36.4, -606.3), (-40.6, -607.2), (-45.2, -608.2)],
+]
+SETS = {"the roundabout by the BP": (BY_BP, RING, RING[1]), "Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
         "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2]),
         "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1]), "Rainbow Park's south end": (STRAIGHT, ROUND_IT, ROUND_IT[0]),
         "the bays on Ramsey Boulevard": (FENCE, BESIDE, BESIDE[0])}

@@ -1,0 +1,29 @@
+// The drone and its remote (townDroneParts and townRemoteParts in app.html), and how it's flown: node --test tools/test-inverloch-drone.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fights } from "./flicker/planes.mjs";
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), cut = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
+// (the kit both are made with: the same corner lists and boxes the planes and the pigeon have)
+const kit = cut("    const mesh = () => { const P = [], N = [], C = [];\n      const tri = (a, b, c, col)", "    const b = mesh();\n    // a rough ball");
+const make = new Function(`${cut("  function townDroneParts(", "  function townPlaneParts(")} const TYRE = [0, 0, 0]; ${kit} const lin = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); }; return { drone: townDroneParts(mesh, lin, "#e2462b"), remote: townRemoteParts(mesh, lin) };`)();
+const span = (p, k) => { let a = 1e9, b = -1e9; for (let i = k; i < p.positions.length; i += 3) { a = Math.min(a, p.positions[i]); b = Math.max(b, p.positions[i]); } return [a, b]; }, tris = L => L.reduce((n, p) => n + p.positions.length / 9, 0);
+
+test("they're whole and light, stand on the ground, and no two surfaces are in the same spot", () => {
+  for (const p of [...make.drone, ...make.remote]) for (const k of ["positions", "normals", "colors"]) { assert.ok(p[k].length && p[k].every(Number.isFinite), k); assert.equal(p[k].length, p.positions.length); }
+  assert.equal(make.drone.length, 3, "the body, the blades and the blur"); assert.ok(tris(make.drone) < 1400, `${tris(make.drone)} triangles`); assert.ok(tris(make.remote) < 400, `${tris(make.remote)} in the remote`);
+  for (const p of [make.drone[0], make.remote[0]]) assert.ok(Math.abs(span(p, 1)[0]) < .01, "its feet are on y = 0"); const [x0, x1] = span(make.drone[0], 0), [z0, z1] = span(make.drone[0], 2); assert.ok(x1 - x0 > .85 && x1 - x0 < 1.1 && z1 - z0 > .85 && z1 - z0 < 1.1);
+  assert.deepEqual(fights([make.drone[0], make.drone[1]]), []); assert.deepEqual(fights(make.remote), []); });
+
+test("a quarter turn of the blur puts each disc where the next was: every rotor stays on its motor", () => {
+  const at = (p, x, z) => { let n = 0; for (let i = 0; i < p.positions.length; i += 3) if (Math.hypot(p.positions[i] - x, p.positions[i + 2] - z) < .23) n++; return n; }, d = make.drone[2], all = d.positions.length / 3; let sum = 0; for (const [x, z] of [[.44, .44], [-.44, .44], [.44, -.44], [-.44, -.44]]) { assert.equal(at(d, x, z), all / 4); sum += at(d, x, z); assert.ok(at(make.drone[1], x, z) > 0, "blades on it too"); } assert.equal(sum, all);
+  for (const s of ["Math.floor(dr.spin) % 4 * Math.PI / 2", "Math.floor(now / 34) % 4 * Math.PI / 2"]) assert.ok(app.includes(s), s); assert.match(app, /hideAll\(droneMesh, 3\)/); });
+
+test("flying it: 35 km/h, half as fast again and more on Boost, off what it hits gently, and never in circles", () => {
+  const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'); assert.ok(fly.includes("(35 / 3.6) * (boost ? 1.6 : 1)")); assert.ok(fly.includes("-0.35 * Dr.v")); assert.ok(fly.includes("snd.set(Dr.rev"));
+  // (once you've turned the view, it holds still while a stick's flying, so where you push is a place and not something that turns with you)
+  assert.match(app, /if \(veh === "drone" && !dr\.cam && camSet >= 0\.15 && Math\.hypot\(F\.stick\.x, F\.stick\.y\) > 0\.15\) off\[0\] = wrap\(off\[0\] - wrap\(camYaw - yaw0\)\);/); });
+
+test("its camera: one button and one key, let go of when you put the remote down, and nothing on the page moves for it", () => {
+  assert.match(app, /if \(veh === "drone"\) \{ droneCam\(!dr\.cam\); return true; \}/); assert.match(app, /was === "drone"\) \{ const D = dr; droneCam\(false\);/); assert.match(app, /cooBtn\.textContent = veh === "drone" \? "Camera"/);
+  const css = cut(".bs-dronecam {", "}\n.bs-dronecam.on"); assert.ok(css.includes("pointer-events: none") && css.includes("opacity: 0")); assert.match(app, /\.bs-dronecam\.on \{ opacity: 1; \}/); });

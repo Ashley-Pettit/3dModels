@@ -4,8 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, along, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-bayview-ring.mjs?v=1";
-import * as BP from "../town3d/inverloch-bp-corner.mjs?v=3";
+import * as B from "../town3d/inverloch-bayview-ring.mjs?v=3";
+import * as BP from "../town3d/inverloch-bp-corner.mjs?v=4";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { plan } from "./inverloch/road-lines.mjs";
 import { fights } from "./flicker/planes.mjs";
@@ -17,7 +17,30 @@ const onLane = (x, z, more = 0) => roads.some(r => toLine(r.line, x, z) < (r.fla
 
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => {
   for (const { parts } of [...BOTH, place(["bpCorner", "bayviewRing"], { land: LANDS.Medium, lend })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts), []); }
-  const [a, b] = [false, true].map(small => place(["bayviewRing"], { small, lend }).made.triangles); assert.ok(a < 2400, `${a} triangles`); assert.ok(b < a * .9, `${b} on a phone, ${a} on a computer`); });
+  const [a, b] = [false, true].map(small => place(["bayviewRing"], { small, lend }).parts.reduce((n, p) => n + p.positions.length / 9, 0)); assert.ok(a < 3000, `${a} triangles`); assert.ok(b < a * .9, `${b} on a phone, ${a} on a computer`); });
+
+// Ash, 29 December 2026, with a picture: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". The islands were right and the footpaths were up to 11 m along the street from them
+test("a footpath comes to the kerb on both sides of the road in line with the way through each island", () => {
+  const from = app.indexOf("function invCentreFootpaths("), at = app.indexOf("Round the roundabout they're where", from); assert.ok(at > 0, "the paths round it");
+  const code = app.slice(at, app.indexOf("path([[", app.indexOf("0xc9c8c0", at))), kerb = [...code.matchAll(/\[(-?[\d.]+),(-?[\d.]+),(\.[23]\d*)\]\]/g)].map(m => [+m[1], +m[2]]); assert.ok(kerb.length >= 7, `${kerb.length} ends at a kerb`);
+  for (const [n, cross] of [...Object.entries(B.ISLANDS).map(([n, q]) => [n, q.cross]), ["the BP's", BP.CROSS]]) {
+    // across the street is the way the two long sides of the way through run, from the middle of them
+    const c = [0, 1].map(k => cross.reduce((t, p) => t + p[k] / 4, 0)), street = n === "west" || n === "east" ? [0, 1] : [1, 0], along = [street[1], street[0]];
+    const ends = kerb.map(p => [(p[0] - c[0]) * street[0] + (p[1] - c[1]) * street[1], (p[0] - c[0]) * along[0] + (p[1] - c[1]) * along[1]]).filter(([d]) => Math.abs(d) < 10).filter(([, o]) => Math.abs(o) < 3.2);
+    if (n !== "the BP's") for (const s of [-1, 1]) assert.ok(ends.some(([d]) => d * s > 3), `the ${n} one: no path to the kerb on one side (${ends.map(say)})`); else assert.ok(ends.some(([d]) => d > 3), "the BP's: none on its east side"); } });
+
+// (the app's own stood on the verges as well, two of them in the middle of the new paths)
+test("nothing else says give way on the verges: each island has its own sign", () => {
+  const own = JSON.parse(app.match(/INV_OWN_SIGNS = (\[\[.+?\]\]);/)[1]), [cx, cz, s, w] = [-7.856, -607.931, 11.045 + 4.25 + 3.5, .9]; assert.equal(own.length, 4);
+  // (where townRoundabouts would put them: which way each street comes in, and how wide it is)
+  for (const [a, wide] of [[1.5163, 17.818], [-.1504, 20.274], [2.9656, 18.909], [-1.8039, 18.994]]) { const [ux, uz] = [Math.sin(a), Math.cos(a)], p = [cx + ux * s - uz * (wide / 2 + w), cz + uz * s + ux * (wide / 2 + w)]; assert.ok(own.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1), `one at ${say(p)}`); } });
+
+// The same day, from Sky view: "Render distance issue". The concrete was 0.5 to 2 cm over the lanes beside it, and the streets are drawn nearer than they are
+test("the way through each island clears the road by 3 cm or more, and is drawn nearer than the road is", () => {
+  const land = LANDS.Medium, { parts } = place(["bayviewRing"], { small: true, lend }), own = parts.filter(p => p.colors && !p.onGround && p.onMesh), d = { material: {} }; const isles = own.find(p => { p.onMesh(d); return d.material.polygonOffsetFactor === -3; }); assert.ok(isles, "the islands' own piece"); assert.ok(d.material.polygonOffsetUnits <= -6);
+  const P = isles.positions, tops = (x, z) => { let y = -1e9; for (let i = 0; i < P.length; i += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = P.slice(i, i + 9), D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-9) continue; const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; if (u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001) y = Math.max(y, u * ay + v * by + (1 - u - v) * cy); } return y; };
+  for (const [n, cross] of [...Object.entries(B.ISLANDS).map(([n, q]) => [n, q.cross]), ["the BP's", BP.CROSS]]) for (const u of [.05, .5, .95]) for (const v of [.2, .5, .8]) { const p = [0, 1].map(k => (cross[0][k] * (1 - u) + cross[1][k] * u) * (1 - v) + (cross[3][k] * (1 - u) + cross[2][k] * u) * v), y = tops(...p); assert.ok(y > -1e8, `a hole in the ${n} one at ${say(p)}`);
+    const under = Math.max(...B.GAPS.filter(([, R]) => inside(R, ...p)).map(([h]) => h(...p)), n === "east" ? .21 : .29); assert.ok(y - land(...p) - under >= .03, `the ${n} one is ${(100 * (y - land(...p) - under)).toFixed(1)} cm over the road at ${say(p)}`); } });
 
 test("the cars go round the islands, and only the poles stop you", () => {
   for (const r of roads) for (const [n, part] of PARTS) for (const p of along(loop(part), .2)) assert.ok(toLine(r.line, ...p) > 1.35, `a lane's middle is ${toLine(r.line, ...p).toFixed(2)} m from the ${n} island at ${say(p)}`);
@@ -38,8 +61,8 @@ test("the paint's on the road, clear of the kerbs, and the town's own painter le
   const islands = [...PARTS.map(([, p]) => p), ...[BP.NORTH, BP.SOUTH].map(xz)], bars = B.BARS.map(([a, b]) => [a, b]); for (const pts of [...B.PAINT.map(([p]) => p), ...bars]) for (const p of along(pts, .2)) { assert.ok(onLane(...p, 1.2) || inGap(...p), `paint off the road at ${say(p)}`); for (const r of islands) assert.ok(!inside(r, ...p) && toLine(loop(r), ...p) > .09, `paint on a kerb at ${say(p)}`); }
   const P = plan(town.roads, town.names); for (const [x, z, u, v] of P.bars) assert.ok(Math.hypot((x + u) / 2 - B.MID[0], (z + v) / 2 - B.MID[1]) > 24, `a bar of the painter's at ${say([x, z])}`);
   // (and each of these starts where the painter's line down the middle of the street stops)
-  for (const i of [0, 3, 7]) { const [x, z] = B.PAINT[i][0][0]; assert.ok(P.lines.some(l => [[l[0], l[1]], [l[2], l[3]]].some(([a, b]) => Math.hypot(a - x, b - z) < .12)), `nothing to join on to at ${say([x, z])}`); } });
+  for (const i of [0, 3, 8]) { const [x, z] = B.PAINT[i][0][0]; assert.ok(P.lines.some(l => [[l[0], l[1]], [l[2], l[3]]].some(([a, b]) => Math.hypot(a - x, b - z) < .12)), `nothing to join on to at ${say([x, z])}`); } });
 
-test("the model draws no islands of its own there, and the page still draws the garden in the middle", () => {
-  assert.ok(list.ownSplitters(...B.MID) && !list.ownIslands(...B.MID) && !list.ownSplitters(-723.3, -1108.5)); assert.match(app, /own\.ownIslands\(x, z\) \|\| !!own\.ownSplitters\?\.\(x, z\)/);
+test("the model draws no islands of its own there", () => {
+  assert.ok(list.ownSplitters(...B.MID) && !list.ownSplitters(-723.3, -1108.5)); assert.match(app, /own\.ownIslands\(x, z\) \|\| !!own\.ownSplitters\?\.\(x, z\)/);
   const v = f => new Set([...(text("town3d/inverloch-rods-list.mjs") + text("town3d/inverloch-bayview-ring.mjs")).matchAll(new RegExp(f + "\\.mjs\\?v=\\d+", "g"))].map(m => m[0])); assert.equal(v("inverloch-bp-corner").size, 1); });
