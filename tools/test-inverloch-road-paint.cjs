@@ -32,16 +32,17 @@ test('every stroke is a finite, short mark on a sealed street', () => {
 });
 
 test('every way into the six roundabouts has a holding line', () => {
-  // (three of Williams Street and Bayview Avenue's: the fourth, by the BP, runs from its island to the kerb as Rod's photo has it, in town3d/inverloch-bp-corner.mjs. And Ullathornes Road's three, off his photos too, are in town3d/inverloch-ullathornes.mjs)
-  const rings = [[-8, -608, 3, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
+  // (Williams Street and Bayview Avenue's four run from their islands to the kerb, off Rod's photo and the aerial: town3d/inverloch-bp-corner.mjs and inverloch-bayview-ring.mjs. And Ullathornes Road's three, off his photos too, are in town3d/inverloch-ullathornes.mjs)
+  const rings = [[-8, -608, 0, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
     [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
   for (const [x, z, ways, name] of rings) assert.equal(near(spots('ring'), x, z, 40).length, ways, name);
-  assert.equal(spots('ring').length, 13);
+  assert.equal(spots('ring').length, 10);
   // (the sixth, by the farm on the Bass Highway, has its own from invRoundabout259 in the app, one to each way in)
   const app = readFileSync(join(__dirname, '../app.html'), 'utf8'), own = app.slice(app.indexOf('function invRoundabout259('), app.indexOf('function townRoundabouts(')); assert.ok(own.includes('// Give Way: short dashes across the lane coming in'));
   // Williams Street and Bayview Avenue: in the lane that comes in, which is the one on the left of its splitter island
   const near4 = plan.lines.filter(([a, b, c, d, w]) => w === .3 && Math.hypot((a + c) / 2 + 16.7, (b + d) / 2 + 597.8) < 3.6); assert.ok(near4.length >= 5, `${near4.length} dashes by the BP`);
-  for (const [x, z] of [[0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
+  // (and the other three ways in, with a bar beside each island and one by the kerb: tools/test-inverloch-bayview-ring.mjs has the rest)
+  const ring = readFileSync(join(__dirname, '../town3d/inverloch-bayview-ring.mjs'), 'utf8'); assert.equal((/export const BARS = \[(.*)\];/.exec(ring)[1].match(/, \d\]/g) || []).length, 3);
 });
 
 test('side streets give way to the main roads, on the left of the street', () => {
@@ -192,9 +193,9 @@ test('the lanes into a roundabout open out to the width of the street they come 
   assert.ok(n >= 8, `${n} lanes`);  // (Bayview Avenue's two on the east side were 10.7 m into 6.5: a bulge in the road. Ash, 23 December 2026)
 });
 
-test('a centre line runs up to each island at the Bayview Avenue roundabout', () => {
+test('a centre line runs up to where it opens out round each island at the Bayview Avenue roundabout', () => {
   const to = spots('to an island').filter(([x, z]) => Math.hypot(x + 7.9, z + 607.9) < 80); assert.equal(to.length, 4);
-  for (const [x, z] of to) { const d = Math.hypot(x + 7.9, z + 607.9); assert.ok(d > 17 && d < 40, `ends ${d.toFixed(1)} m from the middle`); }
+  for (const [x, z] of to) { const d = Math.hypot(x + 7.9, z + 607.9); assert.ok(d > 17 && d < 46, `ends ${d.toFixed(1)} m from the middle`); }
 });
 
 test("no unbroken line runs into a dash, and the farm's roundabout is left to paint its own", () => {
