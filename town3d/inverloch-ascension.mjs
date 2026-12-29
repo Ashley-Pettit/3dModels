@@ -6,7 +6,7 @@
 // Left out: the rector's name and number and the web address on the sign, the notices in the porch, what's on the cars, and the tents and trailers people had there that day.
 import { clear, inside, line } from "./inverloch-kit.mjs?v=13";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
-import { gums } from "./inverloch-home-parts.mjs?v=1";
+import { gums } from "./inverloch-home-parts.mjs?v=2";
 
 // a: metres across the church, towards its car park; b: along it, from the point of its roof at the street end. h, in build: over the ground at that end's far corner
 export const at = (a, b) => [-562.5 + .836 * a - .548 * b, -356.6 - .548 * a - .836 * b], P = (...q) => q.map(p => at(...p)), rect = (a0, a1, b0, b1) => P([a0, b0], [a1, b0], [a1, b1], [a0, b1]);

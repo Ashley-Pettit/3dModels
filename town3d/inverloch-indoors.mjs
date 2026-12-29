@@ -9,7 +9,7 @@
 // Which room is where, and the ways through, come from each building's own file, so they move with it. Nothing's drawn here, and it listens for nothing: app.html asks as you click (F.on.clickGo, F.on.over), and the
 // corner's looked at six times a second. On a phone it only ever changes with no finger down (the stick rules in CLAUDE.md).
 import * as one from "./inverloch-open-house.mjs?v=5";
-import * as homes from "./inverloch-open-homes.mjs?v=2";
+import * as homes from "./inverloch-open-homes.mjs?v=3";
 import * as hub from "./inverloch-hub.mjs?v=6";
 import * as hubIn from "./inverloch-hub-inside.mjs?v=6";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
