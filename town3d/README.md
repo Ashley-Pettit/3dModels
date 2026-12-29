@@ -5521,6 +5521,10 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
   Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
 - It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
 - `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
+## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
+
+- Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
+  That's still all of them from anywhere round the oval's fence or the court. Whoever's watching from the boundary stays, as past 180 m before.
 
 ## Inverloch: trees drawn a bit less far on foot (29 December 2026)
 
@@ -10036,3 +10040,12 @@ eastern one was too small for it to draw, so there was only the triangle. And it
 - **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
 - **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
 - `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
+
+Ash, with a picture of what the middle sign opens: "Polish this". It was three white boxes the same size, each with two or three lines to read.
+
+- **The video's the big one.** Its first frame (`prime/inverloch-prime.webp`, 39 KB, fetched as the card opens) with a yellow play button and how long it is. Nothing of the video itself is fetched till it's pressed, as before.
+- **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
+- Moorooka has no video, so its card is just the two rows.
+- What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**

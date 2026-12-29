@@ -166,12 +166,17 @@ if not revision:
         revision = ""
 
 
+# How many changes Patch notes goes back (Settings, About). It was 6, about an hour's worth on a busy day, so a change from that morning had already gone (Ash, 29 December 2026: "Can't see in change log", and "Yes" to more).
+# 100 is a day or two, and about 30 KB of each page
+PATCH_NOTES = 100
+
+
 def patch_notes(commit):
     if not re.fullmatch(r"[0-9a-fA-F]{7,64}", commit) or not os.path.exists(os.path.join(here, ".git")):
         return []
     try:
         log = subprocess.check_output(
-            ["git", "log", "--no-merges", "-6", "-z", "--encoding=UTF-8", "--format=%H%x00%s%x00%b%x00%cI", commit, "--"],
+            ["git", "log", "--no-merges", f"-{PATCH_NOTES}", "-z", "--encoding=UTF-8", "--format=%H%x00%s%x00%b%x00%cI", commit, "--"],
             cwd=here, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
         )
     except (OSError, subprocess.CalledProcessError):
