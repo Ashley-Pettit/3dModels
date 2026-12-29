@@ -2381,11 +2381,6 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-name-tip { font-size: 1em; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
 .bs-me input { width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
 .bs-me-tops { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-/* (three to choose from, side by side: the Christmas tree's) */
-.bs-me-three { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; }
-.bs-me-three button { min-height: 44px; padding: 8px 4px; border: 2px solid rgba(255, 255, 255, 0.08); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: inherit; font: 700 0.86rem var(--ui); cursor: pointer; }
-.bs-me-three button:hover { background: rgba(255, 255, 255, 0.13); }
-.bs-me-three button[aria-checked="true"] { border-color: #ffd166; background: rgba(255, 209, 102, 0.16); }
 .bs-me-tops button { aspect-ratio: 1; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
 .bs-me-tops button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
 .bs-me-role { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
@@ -66238,8 +66233,8 @@ float anNoise(vec2 p) {
         section.append(sw); }
       section.append(el("p", "", "On: it's there all the time, and its big on and off button goes. Off: it's packed away, and the button's back."));
       // (the Christmas tree: by the time of year, or as you say. Rod, 28 December 2026: "enabled/disabled by admin or time of year")
-      const X = T.xmasDay; if (X) { const row = el("div", "bs-me-three"), says = { season: "The tree's up from 1 December to 6 January, every year.", always: "The tree's up for everyone, all year.", never: "The tree's packed away for everyone, till you change it back." }, sync = () => { for (const b of row.children) b.setAttribute("aria-checked", String(b.dataset.mode === X.mode)); };
-        row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Christmas tree"); for (const [mode, name] of [["season", "At Christmas"], ["always", "Always"], ["never", "Never"]]) { const b = el("button", "", name); b.type = "button"; b.dataset.mode = mode; b.setAttribute("role", "radio"); b.onclick = () => { if (!X.choose(mode)) return toast("Only Ash can change this.", 2600, true); sync(); toast(says[mode], 3600, true); }; row.append(b); }
+      const X = T.xmasDay; if (X) { const row = el("div", "bs-me-role bs-me-3"), says = { season: "The tree's up from 1 December to 6 January, every year.", always: "The tree's up for everyone, all year.", never: "The tree's packed away for everyone, till you change it back." }, sync = () => { for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.mode === X.mode)); };
+        row.setAttribute("role", "group"); row.setAttribute("aria-label", "Christmas tree"); for (const [mode, name] of [["season", "At Christmas"], ["always", "Always"], ["never", "Never"]]) { const b = el("button", "", name); b.type = "button"; b.dataset.mode = mode; b.onclick = () => { if (!X.choose(mode)) return toast("Only Ash can change this.", 2600, true); sync(); toast(says[mode], 3600, true); }; row.append(b); }
         sync(); X.refresh().then(sync); section.append(el("span", "bs-me-lbl", "Christmas tree, outside The Hub"), row); } return section; };
     const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
       for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, place === "moo" ? "Trains, workshops, crossings, cafés and the birds, quietly, when you're near them." : "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
