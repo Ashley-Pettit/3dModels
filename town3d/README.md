@@ -10252,3 +10252,19 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
+
+## Private mode (29 December 2026)
+
+Ash: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration purposes] (Words to that effect)". All three towns, the website and the iPhone app.
+
+- **Where:** a tick box on the start card (over Start) and in Settings under your top's colour, both from `privateTick`. Under it: "Other players can't see you, and you can't see them. Your data may still be seen for running the game."
+  It's kept on the device (`an3d-private`), for every town. The start card only shows once, so after that it's in Settings, and a short note says it's on as you come into a town.
+- **What it does:** you never join the town's room (`solo`, in `townPeers`), so nothing about you goes out, and nothing of anyone else's comes in: where you are, your name, chat, emotes, invites, races, Escape Artist, the T-rex fight. Ticked part way through, you leave the
+  room there and then: the others are told, so you go from their screens at once. Unticked, you join as when a town opens.
+- **It works both ways on purpose.** Seeing the others while they can't see you would be watching them without their knowing.
+- **Nobody sees you while the start card's up,** private or not: the room is joined once it's gone, so ticking the box there is in time.
+- **On your own:** Escape Artist and the race play against bots, as they do with nobody else in town. It can't be changed in the middle of either. Join a friend says you're in private mode, with a button to turn it off, and an invite link you open says so too.
+- **What still goes:** the visits log (player name, town, how long: `USAGE_NTFY`), crash and stick notes, and anything you put up for everyone yourself, such as claiming a house or a note on the noticeboard.
+- The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
+- **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
+- `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.

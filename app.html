@@ -2641,6 +2641,7 @@ body:has(.bs-welcome) .bs-keys, body:has(.bs-welcome) #bsLockBtn { visibility: h
 .bs-wel-spots button[aria-checked=true]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: #ffd166 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%231b1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
 .bs-wel-tick { display: flex; gap: 10px; align-items: center; cursor: pointer; } .bs-wel-tick[hidden] { display: none; }
 .bs-wel-tick input { width: 20px; height: 20px; accent-color: #ffd166; flex: none; }
+.bs-priv { display: grid; gap: 4px; } .bs-priv-note.bs-priv-note { margin: 0 0 0 30px; font-size: 0.86rem; line-height: 1.35; color: rgba(255, 255, 255, 0.78); }
 .bs-wel-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 6px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1.05rem var(--ui); cursor: pointer; }
 /* (always in sight: with the places on it the card's longer than a phone's screen, so the rest slides under Start) */
 .bs-welcome .bs-wel-go { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 18px 0 4px #161826, 0 -8px 10px 4px #161826; } .bs-askwrap .bs-welcome { scroll-padding-bottom: 80px; }
@@ -12972,7 +12973,8 @@ const handle = async (m, post) => {
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", true) : [null, null];
           const [tutL, tutC] = needTut ? tick("Show me the controls (under a minute)", true) : [null, null];
-          if (fsL) card.append(fsL); if (tutL) card.append(tutL);
+          const [privB, privC] = privateTick(townPrivate());  // (nobody sees you till Start's pressed, so ticking it here is in time: join, in townPeers)
+          if (fsL) card.append(fsL); if (tutL) card.append(tutL); card.append(privB);
           const go = el("button", "bs-wel-go", "Start"); if (desk) { const k = el("kbd", "", "Enter"); k.setAttribute("aria-hidden", "true"); go.append(k); }  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
           go.type = "submit"; card.append(go);
           const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm; };
@@ -12992,6 +12994,7 @@ const handle = async (m, post) => {
             if (inp && !(inp.value || "").replace(/[<>]/g, "").trim()) { nameErr.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", nameErr.id); try { inp.focus({ preventScroll: true }); } catch {} return; }  // (no name yet: not without one)
             ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
             if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
+            if (privC.checked !== townPrivate()) { if (BS.town?.peers?.setPrivate) BS.town.peers.setPrivate(privC.checked); else townPrivateKeep(privC.checked); }
             if (needTut) try { if (!ls("an-tut")) localStorage.setItem("an-tut", "offered"); } catch {}
             BS.mapStyle?.(earth ? "earth" : gm, true); F.waitPlay = false;
             try { localStorage.setItem("an3d-start2", sv); } catch {} startIn(sv); if (picked) T.startAt?.(spot[2], sv !== "explore");
@@ -27460,6 +27463,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -187.65, -368.65, 0.44, -0.42],
     ["More roofs with something on them", "In Sky view, over both ends of A'Beckett Street and up Williams Street: the shops across from The Hub, the bakery, the bottle shop, the fire station, the motels, the Warrawee Club, the childcare centre and Almare. Ribbed sheets, ridge caps, gutters, skylights, vents, fans and some solar. Or pick up the drone's remote here and go straight up", -187.65, -368.65, 0.44, -0.42],
     ["Signs and buttons, from Sky view", "Press Sky view here and tap any of the three Inverloch Prime signs: it opens, as it does on foot. The Market day button at the Glade and the Carnival one at the reserve work from up there too", -97.6, -353.2, -0.074, 0.02],
     ["The drone: take a photo, and gentler steering", "On the lawn out the front of The Hub. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off. Flying it with the camera off, it turns about half as fast and eases in and out of a turn", -187.65, -368.65, 0.44, -0.42],
@@ -28275,6 +28279,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", 5754.2, -13194.7, 0.292, -0.05],
     ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the plane: they work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", 5851.8, -12979.6, 1.768, -0.03],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", 5754.2, -13194.7, 0.292, -0.05],
@@ -28410,6 +28415,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
     ["The Prime signs open from Sky view", "Press Sky view here and tap any of the Moorooka Prime signs: it opens, as it does on foot", -221.5, -455.5, 1.754, 0.02],
     ["The drone: take a photo, and gentler steering", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off. Flying it with the camera off, it turns about half as fast and eases in and out of a turn", -256, -992.9, -1.265, 0.02],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -168.7, -278.9, 0.265, -0.05],
@@ -64856,7 +64862,7 @@ float anNoise(vec2 p) {
         ws.onclose = () => { S.ok = false; clearInterval(S.ping); later(); }; ws.onerror = () => {}; };
       const later = () => { if (dead) return; S.tries++; setTimeout(open, Math.min(30000, 1500 * S.tries)); };
       open(); };
-    const got = (topic, body) => { const parts = topic.slice(base.length + 1).split("/"), id = parts[0], name = parts[1]; if (!id || id === me) return;
+    const got = (topic, body) => { if (dead) return; const parts = topic.slice(base.length + 1).split("/"), id = parts[0], name = parts[1]; if (!id || id === me) return;
       if (name === "bye") { if (seen.has(id)) { seen.delete(id); onLeave(id); } return; }
       const now = performance.now(), was = seen.get(id); seen.set(id, now); if (!was) onJoin(id);
       let data; try { data = JSON.parse(dec.decode(body)); } catch { return; } if (data && data.k && data.k !== me) return;  // sent to someone else
@@ -64870,7 +64876,7 @@ float anNoise(vec2 p) {
     const bye = () => send("bye", 1); addEventListener("pagehide", bye);
     return { id: me, makeAction: name => [(data, to) => send(name, data, to), cb => { acts[name] = cb; }], onPeerJoin: f => { onJoin = f; }, onPeerLeave: f => { onLeave = f; },
       count: () => socks.filter(S => S.ok).length,
-      leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); for (const S of socks) { clearInterval(S.ping); try { S.ws?.close(); } catch {} } } };
+      leave() { bye(); dead = true; clearInterval(hello); removeEventListener("pagehide", bye); for (const S of socks) { S.ok = false; clearInterval(S.ping); try { S.ws?.close(); } catch {} } } };
   }
   // Chat, with the emotes under it, behind one button (Ash, 29 December 2026: "Merge emotes under chat"). Chat, or Enter, opens the box ready to type in, with the emotes under it while you're on foot. T opens
   // it without the cursor in the box, so 1 to 7 pick an emote. Sending, picking one, Chat again, Esc, or a tap anywhere else while you're typing shuts both. The iPhone app has no typed chat (App Store guideline
@@ -65041,6 +65047,14 @@ float anNoise(vec2 p) {
   globalThis.anRoofDetail = roofDetail;
   // the box for your name, on the welcome card and in Settings (Ash, 29 December 2026: "Change player name to be Name - tip (shown to others inside the model)")
   function nameLabel(label) { const tip = document.createElement("small"); tip.className = "bs-name-tip"; tip.textContent = " (shown to others inside the model)"; label.append(tip); return label; }
+  // Private mode, ticked on the welcome card or in Settings (Ash, 29 December 2026: "on game start and in settings, allow players to tick 'private mode'. [Your data may still be seen for game administration
+  // purposes] (Words to that effect)"). With it on you never join the others: nothing about you goes out to them, and none of them comes in (townPeers, `solo`). It's kept on this device, for every town
+  const townPrivate = () => { try { return localStorage.getItem("an3d-private") === "1"; } catch { return false; } };
+  const townPrivateKeep = on => { try { if (on) localStorage.setItem("an3d-private", "1"); else localStorage.removeItem("an3d-private"); } catch {} };
+  function privateTick(on, change) { const box = document.createElement("div"), lab = document.createElement("label"), tick = document.createElement("input"), t = document.createElement("span"), note = document.createElement("p");
+    box.className = "bs-priv"; lab.className = "bs-wel-tick"; tick.type = "checkbox"; tick.checked = on; t.textContent = "Private mode"; note.className = "bs-priv-note"; note.id = "bsPriv" + Math.random().toString(36).slice(2, 8); tick.setAttribute("aria-describedby", note.id);
+    note.textContent = "Other players can't see you, and you can't see them. Your data may still be seen for running the game.";
+    tick.onchange = () => { if (change?.(tick.checked) === false) tick.checked = !tick.checked; }; lab.append(tick, t); box.append(lab, note); return [box, tick]; }
   // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
   // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
   // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
@@ -65763,9 +65777,9 @@ float anNoise(vec2 p) {
   const TOWN_COP_PLANE = { g: "#16296e", rg: "#c8322b" };
   function townPeers(T, m, F, ground, place, box) {
     const P = { frame() {}, dispose() {}, count: 0 };
-    // (everyone in town always shows to everyone, whatever they picked while Settings had a switch for it: Ash, 23 December 2026, with a
-    // picture of it, "remove, those settings force on", and "yes" to the iPhone app too. Its privacy and support pages say so, app-ios/pages:
-    // if there's ever a way to hide again, change them with it)
+    // (everyone in town shows to everyone, but for anyone in private mode, who isn't in the room at all: `solo`, below. There was a switch to
+    // hide until 23 December 2026, when Ash had it forced on, and private mode is his from the 29th. The iPhone app's privacy and support
+    // pages say how it works, app-ios/pages: change them with it)
     if (!m.addParts || !m.getCamera) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;
     const M2s = new THREE.Matrix4(), T1s = new THREE.Matrix4(), T2s = new THREE.Matrix4(), T3s = new THREE.Matrix4();  // (another player's SES truck's ladder, up)
@@ -65884,14 +65898,14 @@ float anNoise(vec2 p) {
       card.replaceChildren(b, sp, bar); potLeft = sp; potSec = Math.ceil(ms / 1000); potFx.hidden = false; try { T.snd?.pop?.(); } catch {} };
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
-    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
+    let solo = townPrivate(), room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     // (the iPhone app sends no name you typed and shows none that others did: its privacy page says so. Besides "name" itself (tell and named,
     // below) and a race's (townRace), some words of the T-rex fight carry one, and one of a seat swap. They're taken out here, both ways)
     const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!window.EXPLORE_APP || !Array.isArray(d) || !NAMED[d[0]]) return d; const nm = id ? P.nameOf(id) || "A player" : ""; d = d.slice(); d[2] = nm;
       if (d[0] === "lob" && Array.isArray(d[4])) d[4] = id ? [nm, ...d[4].slice(1).map(() => "Player")] : ["Host", ...d[4].slice(1)]; return d; };
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(nameless(d), to); } catch {} };  // (the T-rex fight with friends: townCar)
-    let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
+    let sendRace = null, soloId = null; P.myId = () => room?.id || (solo ? soloId ||= tagKept()?.me || Math.random().toString(36).slice(2, 10).padEnd(8, "0") : null);  /* (in private mode, an id of your own, for a game against bots) */ P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
     // (the race's words to the others. On a line of its own: from 11 December 2026 (#1098) to 23 December it sat inside the comment above, so
     // no race reached anyone else)
     P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -66161,7 +66175,7 @@ float anNoise(vec2 p) {
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
-      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row);
+      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row, privateTick(solo, on => { if (!P.setPrivate(on)) return false; toast(on ? "Private mode is on: other players can't see you." : "Private mode is off. Other players can see you now.", 3000, true); })[0]);
       if (place === "inv" && T.pair.lock === "ultra" && m.setCoastalMist) {
         const effects = el("div", "bs-me-sec"), mist = el("button", "bs-me-show");
         effects.append(el("span", "bs-me-lbl", "Ultra effects"));
@@ -66288,7 +66302,7 @@ float anNoise(vec2 p) {
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://ashley-pettit.github.io/3dModels/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
@@ -66454,10 +66468,11 @@ float anNoise(vec2 p) {
       for (const q of L) { const row = el("div", "bs-invite-who"), t = el("p"), go = el("button", "ok", "Go to them"), here = el("button", "", "Bring here"); row.setAttribute("role", "group"); row.setAttribute("aria-label", q.name); t.append(el("b", "", q.name), el("small", "", invAway(q.d)));
         go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
       if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
-      item("link", "Send a link", "Brings them to you", invLink);
+      if (solo) item("ok", "Turn off private mode", "Then you can see each other", () => { if (P.setPrivate(false)) { invClose(); toast("Private mode is off. Other players can see you now.", 3000, true); } });
+      else item("link", "Send a link", "Brings them to you", invLink);
       item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
-      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
+      invPick.replaceChildren(head, el("p", "", solo ? "You're in private mode, so you and the other players can't see each other." : L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
         ...(share.length ? [el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
@@ -66491,7 +66506,8 @@ float anNoise(vec2 p) {
     // here by an invite link: once you're in town and can see them, straight to them
     try { const qs = new URLSearchParams(location.search); if (qs.has("join")) { invArrive = { id: (qs.get("join") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16), name: (qs.get("from") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16), from: 0 };
       qs.delete("join"); qs.delete("from"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } } catch {}
-    const invLook = now => { const A = invArrive; if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
+    const invLook = now => { const A = invArrive; if (A && solo && !F.waitPlay) { invArrive = null; return toast(`Private mode is on, so you can't join ${A.name || "your friend"}. Turn it off in Settings, then open the link again.`, 6000, true); }
+      if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
       const L = P.list(), hit = L.find(v => v.id === A.id) || (A.name ? L.find(v => v.name.toLowerCase() === A.name.toLowerCase()) : null);
       if (hit && now - A.from > 1500) { invArrive = null; const how = T.joinPlayer?.(hit.id); if (how) try { sendInvite?.(["came"], hit.id); } catch {}
         return toast(how === "ride" ? `You're riding with ${hit.name}.` : how ? `You're with ${hit.name}.` : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
@@ -66500,6 +66516,8 @@ float anNoise(vec2 p) {
     // nothing is fetched or connected until the model has had a moment to itself
     let joining = null;
     const join = wait => { joining = setTimeout(async () => { try { if (dead) return;
+        if (F.waitPlay || document.querySelector(".bs-welcome")) return void join(500);  // (not while the welcome card's up: private mode's on it)
+        if (solo) return void toast("Private mode is on: other players can't see you.", 3200);
         // through public message brokers, not phone to phone (Ash, 15 November 2026: "Still can't see another player": phones on
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
         room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
@@ -66523,6 +66541,14 @@ float anNoise(vec2 p) {
       } catch (e) { console.warn("Town model: other players couldn't connect", e); } }, wait); };
     // (always in the room: everyone in town sees everyone. Ash, 15 November 2026: "I can't see the person I'm next to")
     join(2500);
+    // private mode, on or off, from Settings or the welcome card. On: you leave the room (the others are told, so you go at once) and everyone in it goes from your screen. Off: you join, as when a town opens
+    P.isPrivate = () => solo;
+    P.setPrivate = on => { on = !!on; if (on === solo) return true;
+      if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
+      solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
+      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
+      else { soloId = null; join(200); }
+      return true; };
     // what I am doing now, as seven small numbers
     let lastWalk = null;  // (where you last stood in Explore: mine, below)
     P.myKind = () => String(mine()[4]);  // (how others see you, on foot or in something: Escape Artist's decoys look the same)
