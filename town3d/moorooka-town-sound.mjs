@@ -6,7 +6,7 @@
 // or decode. What you can see is what you hear: the train's as loud as it is near and quick, and it's the same car that goes past. Nobody talks or shouts.
 //
 // Light: a few short notes at a time that let themselves go, worked out 20 times a second. Quiet: as Ash asked for Inverloch's, "Keep it lightweight and not loud".
-import { left, makeTown } from "./inverloch-town-sound.mjs?v=2";
+import { left, makeTown } from "./inverloch-town-sound.mjs?v=3";
 const clamp = v => Math.max(0, Math.min(1, v)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 
 // how far each gets: half of it left at the first, nothing at the second
