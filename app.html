@@ -2813,6 +2813,9 @@ body.bsearth #bsLockBtn { display: none !important; }
   background: rgba(10, 12, 28, 0.32); border: 1.5px solid rgba(255, 255, 255, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .bs-joy[data-joy="move"] { left: max(18px, env(safe-area-inset-left)); }
 .bs-joy[data-joy="look"] { right: max(18px, env(safe-area-inset-right)); }
+/* No Look stick on a phone, on foot or in anything you drive or fly: a drag anywhere looks round (Ash, 29 December 2026: "On mobile remove the look joystick. Make the whole screen have what is on the
+   right 50% (controls look)"). Sky view keeps its own, bottom left (above), as a drag there moves the map */
+@media (pointer: coarse) { .bs-joy[data-joy="look"] { display: none; } }
 .bs-joy i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255, 255, 255, 0.82); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
 .bs-joy span { position: absolute; left: 0; right: 0; top: -22px; text-align: center; font: 700 0.7rem var(--ui); color: var(--bs-ink); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .bs-fly-tip { top: calc(64px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100% - 200px); }
@@ -12238,7 +12241,7 @@ const handle = async (m, post) => {
 
   // ---- Explore: fly round the 3D scene with game controls ----
   // Computer: drag the scene to look, WASD or the arrow keys to move, Space up,
-  // C down, Shift to go faster, R back to the start. Phone: drag on the left half to move, the right half to look.
+  // C down, Shift to go faster, R back to the start. Phone: the Move stick to move, a drag anywhere else to look.
   // Inverloch's town: Explore starts on A'Beckett Street looking across at the clock (set when the town is built: W.invSpot)
   // Inverloch's streets, as the model draws them (ai-forge src/features/inverloch3d/roads.ts: ROAD_ASPHALT, LINE, DASH_PERIOD, roadPaint's
   // HALF_WIDTH), for the town centre's own streets to match: the asphalt, and centre lines 3 m long every 12 m, 0.32 m wide
@@ -12277,7 +12280,7 @@ const handle = async (m, post) => {
     const canvas = $("bsGl"), touch = matchMedia("(pointer: coarse)").matches;
     document.body.classList.add("bsfly"); $("bsFly").hidden = false;
     const tip = $("bsFlyTip"); tip.classList.remove("dim");
-    if (touch) tip.textContent = "Left stick to move, right stick to look. Up and Down are top right.";
+    if (touch) tip.textContent = "Stick to move, drag anywhere to look. Up and Down are top right.";
     else bsTip("Drag to look around\nW A S D or the arrows to move\nSpace to go up · C to go down\nShift to go faster\nR to start again · Esc to exit\n? to hide this list");
     $("bsFlyX").textContent = document.body.classList.contains("wxlisten") ? "Back to the news" : "Exit explore";
     // Inverloch: jump between the clock and Norman Road (about 1.6 km west), and back
@@ -12566,13 +12569,9 @@ const handle = async (m, post) => {
             else if (!k && F.mouseWalk?.() && (e.button === 0 || e.button === 2)) F.drag.gmLook = true; }
           return; }
         try { canvas.setPointerCapture(e.pointerId); } catch {}
-        // a finger on the view's left half moves you, unless you're already holding the move stick: then it looks round like one on the
-        // right half (Ash, 23 November 2026, on his iPhone: "I use right hand to drag right - only works intermittently". A drag to the
-        // right often starts left of the middle, and was taken as a second move finger and ignored)
-        // Only one view touch can steer, so another finger can't overwrite or release its input.
-        const move = e.clientX < innerWidth / 2 && !F.joys?.some(j => j.move && j.held())
-          && ![...F.touches.values()].some(t => t.move);
-        F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), move }); tip.classList.add("dim"); },
+        // a finger anywhere on the view looks round, and only the Move stick moves you (Ash, 29 December 2026: "Make the whole screen have what is on the right 50% (controls look)"). One on the left half
+        // used to move you, unless the Move stick was held
+        F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now() }); tip.classList.add("dim"); },
       pointermove: e => {
         if (e.pointerType === "mouse") { const D = F.drag;
           // (both buttons held: the view pivots round what you're in, as the mouse does with WASD, and the pedals let go. Ash, 3 December 2026,
@@ -12583,13 +12582,8 @@ const handle = async (m, post) => {
           if (D?.walk) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mwGo(D); if (D.on) mwSteer(D); return; }  // (and walking)
           if (!D && F.mouseRide?.() === "plane") { mdAim(e.clientX, e.clientY, "plane"); return; }  // (flying: the mouse aims it even with no button down)
           if (D && document.pointerLockElement !== canvas && (e.buttons & 3)) { look(e.clientX - D.x, e.clientY - D.y, 0.005); D.x = e.clientX; D.y = e.clientY; } return; }
-        const t = F.touches.get(e.pointerId); if (!t) return;
-        // a finger on the view's left half steers only while the move stick isn't held: a second finger landing there sent the
-        // stick back to the middle (Ash, 16 November 2026: "when I put two fingers on at once. The left joystick bounces back to centre")
-        const stickHeld = () => F.joys?.some(j => j.move && j.held());
-        if (t.move && stickHeld()) { t.x = e.clientX; t.y = e.clientY; return; }
-        if (t.move) { F.stick.x = bsClamp((e.clientX - t.sx) / 55, -1, 1); F.stick.y = bsClamp(-(e.clientY - t.sy) / 55, -1, 1); }
-        else look(e.clientX - t.x, e.clientY - t.y, 0.006);
+        const t = F.touches.get(e.pointerId); if (!t) return; if (!t.look && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= 10) t.look = true;  // (a drag, not a tap)
+        look(e.clientX - t.x, e.clientY - t.y, F.walk && !F.drive && BS.town?.slowWalkingLook ? 0.003 : 0.006);  // (Settings, Turn more slowly on foot: half)
         t.x = e.clientX; t.y = e.clientY; e.preventDefault(); },
       pointerup: e => { const D = F.drag; F.drag = null; canvas.style.cursor = F.simple ? "pointer" : "";
         if (D?.fire) BS.town?.car?.rexFire?.(false);
@@ -12607,7 +12601,7 @@ const handle = async (m, post) => {
         else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
-        const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
+        const t = F.touches.get(e.pointerId);
         if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
         // (a tap on the ground to walk there: a finger lifted, never one the phone cancelled, and never with a thumb on a stick. A cancelled one used
         // to count, and walk you off and swing the view round)
@@ -12646,8 +12640,8 @@ const handle = async (m, post) => {
         ["Sky view", "Press F to see the whole town from above. Press F again to come back to where you were.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and press E (E again to get out).", () => !!F.drive],
         ["That's it", "J jumps to a place, Enter chats, a right click frees the mouse for the menus, O is full screen. Have fun!", null]]
-      : [["Look around", "Drag the right stick, or the right half of the screen.", () => F.tutTurn > 1.2],
-        ["Walk", "Push the left stick the way you want to go.", () => F.tutWalk > 8],
+      : [["Look around", "Drag anywhere on the screen.", () => F.tutTurn > 1.2],
+        ["Walk", "Push the stick the way you want to go.", () => F.tutWalk > 8],
         ["Sky view", "Tap Sky view at the top to see the whole town. Tap On foot to come back.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and tap the Get in button.", () => !!F.drive],
         ["That's it", "Go to (top) shows you the way to a place. Have fun!", null]];
@@ -13124,7 +13118,7 @@ const handle = async (m, post) => {
     // "On pc make the game feel more natural when walking"); on a phone, the stick, as before
     const kb = F.walk && !pin && !F.stick.x && !F.stick.y && (F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
-    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
+    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false) || (F.touches.size > 0 && [...F.touches.values()].some(t => t.look));  // (a finger dragging the view has it, as the Look stick did: walking to where you tapped, too)
     const yawWas = F.yaw; let go = null; if (F.goTo?.via) { if (F.drag || looking) F.goTo.keep = true; if (!F.walk || kb || moving) F.goTo = null; else { F.faceTo = null; go = bsGoVia(F, F.goTo, lk); } }  // (round the walls of 1 Albatross Drive)
     else if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       // round to face it first, then off (goFace, above). It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
@@ -21982,7 +21976,7 @@ const handle = async (m, post) => {
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
           if (touch && !walk && document.body.classList.contains("bsearth")) tip.textContent = EARTH_TIP;
-          else if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Sky view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Sky view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.") + (walk || !T.shops ? "" : " Tap a business for its hours.");
+          else if (touch) tip.textContent = walk ? "Stick to walk, drag anywhere to look around." : exSay("Sky view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Sky view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.") + (walk || !T.shops ? "" : " Tap a business for its hours.");
           else bsTip("? for camera mode (hides the buttons)");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
@@ -27360,6 +27354,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -35.2, -499.2, 1.25, -0.05],
     ["Trees, a bit less far on foot", "On foot, trees change to their plainer shapes and stop being drawn a fifth nearer than they did, so there's less to draw. Look down the street and to the hills, then get in a car: they come back", -100, -342, 1.87, 0.0],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -35.2, -499.2, 1.25, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -35.2, -499.2, 1.25, -0.05],
@@ -28147,6 +28142,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", 5754.2, -13194.7, 0.292, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
@@ -28272,6 +28268,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -168.7, -278.9, 0.265, -0.05],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -168.7, -278.9, 0.265, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -168.7, -278.9, 0.265, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop", -51.1, -59.2, -0.188, -0.05],
@@ -65943,7 +65940,7 @@ float anNoise(vec2 p) {
           T.slowWalkingLook = slow.checked;
           try { localStorage.setItem("an3d-inv-slow-look", slow.checked ? "1" : "0"); } catch {}
         };
-        label.append(slow, "Turn more slowly with the Look stick");
+        label.append(slow, "Turn more slowly on foot");
         st.append(el("span", "bs-me-lbl", "Walking controls"), label);
       }
       // your height (Ash, 29 November 2026: "Add a btn in settings where the person can choose their height from 1m - 2.4m. Default to 2.2")
@@ -82417,7 +82414,7 @@ float anNoise(vec2 p) {
         ride = { local: B, id: null, name: "the bus", k: "bus", at: [B.x, B.y, B.z, performance.now()], v: 0 }; B.rider = true; veh = "ride"; camYaw = B.h + Math.PI;
         document.body.classList.add("bsdrive", "bsride"); snd.door(); toast("All aboard! The bus drives itself and stops every few hundred metres. Get off at a stop.", 4500); }
       else if (c.ride) { const q = c.ride; ride = { id: q.id, name: q.name, k: q.k, at: [q.x, q.y, q.z, performance.now()], v: 0 }; veh = "ride"; camYaw = q.h + Math.PI;
-        document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); if (!swapQuiet) toast(`You're riding with ${q.name}. Look around with the right stick.`, 3000); }
+        document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); if (!swapQuiet) toast(`You're riding with ${q.name}. Drag to look around.`, 3000); }
       else if (c.possum) { if (!townPerks().wasPossum) townPerkSet("wasPossum", true); veh = "possum"; pos.v = 0; pos.jumped = true; camYaw = pos.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "possum") toast("Ready.", 1200); }); } }  // (no Up and Down: Jump sits where Boost does, over the right stick)
       else if (c.remote) { veh = "drone"; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0;
@@ -82469,7 +82466,7 @@ float anNoise(vec2 p) {
       boostBtn.textContent = veh === "animal" ? an.K.jump : veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" || veh === "animal" ? "Space" : "Shift";
       if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal") { if (car?.moto || car?.U?.body) snd.thud(0.2); else snd.door(); engineOn(); } showKeys(veh === "animal" ? an.k : veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
-      if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal" && !T.race?.active?.() && !rexRole && !copQuiet) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : car?.moto ? "Left stick to ride, right stick to look around. Hold Boost and the front wheel comes up." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
+      if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal" && !T.race?.active?.() && !rexRole && !copQuiet) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : car?.moto ? "Stick to ride, drag to look around. Hold Boost and the front wheel comes up." : "Stick to drive, drag to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
     C.frame = () => { beaconTick(); copTick(); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
