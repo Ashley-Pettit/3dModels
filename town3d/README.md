@@ -4770,6 +4770,19 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch: the path off Mariner Place's bend (29 December 2026)
+
+Ash, with a picture from the bend, where the path to the playground starts: "fix pavement/path/driveway". Three things met there, and none of them joined.
+
+- **Two painted driveways** (`1_-11` in `inverloch-surface`), both made up by rule. One ran beside the path for 20 m and stopped on the lawn: gone. The white house's went straight to the street by the shortest way, so it crossed under the path
+  at a slant: it comes off the path's end now, square to the house. `tools/ground/inverloch/hand_drives.py` does it, and takes a list: a spot on each painted piece that goes, and the line of each that's laid instead. Then `kerbs.py`, and `under_streets.py --write`.
+- **The path** was a lane in `town.json`, so the kerb stopped dead each side of it. It's a footpath now (class 7, still 2.8 m wide), as the rest of it is, so the kerb carries on across, dropped flush, with a ramp. Its sharp corner is a curve. The first two
+  metres are straight: a ramp runs straight, and it stuck out where the path bent away from it.
+- **Every path's ramp in town** is as wide as its path now (`as_wide` in `kerbs.py`): the kerb is worked out every 25 cm, so they stuck out past it or stopped short, up to 18 cm. And each is a centimetre over the back of the kerb (`inverloch-kerbs.mjs`):
+  they were level, and where the street bent or dipped a sliver of the kerb showed through.
+
+**Guesses:** that the white house is reached by the path. Nothing here was checked against a photo.
+
 ## Inverloch's roads: how they join (23 December 2026)
 
 Ash: "Look for errors in roads. In particular line markings. Where the newly draw roundabouts meet the road. Like in this screenshot there is a dick like

@@ -154,6 +154,15 @@ def heading(x, z, ox, oz):
     return [int(round(v * 100)) for v in (w if w @ (ox, oz) > .35 else (ox, oz))]
 
 
+def as_wide(ring, a, b):
+    """a path's crossing, from one of its edges to the other (metres along the kerb). The stations are 25 cm apart, so its ramp stuck out up to 12 cm past the path, or stopped short of it"""
+    s = np.arange(a - .3, b + .3, .01); q = np.array([ring.interpolate(t % ring.length).coords[0] for t in s]); w = np.gradient(q, axis=0); w /= np.hypot(*w.T)[:, None] + 1e-9; n = np.stack([w[:, 1], -w[:, 0]], 1)
+    for o in (.02, .1):  # (.1: a path that ends just short of the kerb)
+        i, _ = path_tree.query(shapely.points(q + n * o), predicate="within"); on = s[np.unique(i)] if len(i) else s[:0]
+        if len(on) and abs(on[0] - a) < .2 and abs(on[-1] - b) < .2: return float(on[0]), float(on[-1])
+    return a, b
+
+
 def turn(ring, at): return LineString([*substring(ring, at, ring.length).coords, *substring(ring, 0, at).coords[1:]])
 
 
@@ -188,6 +197,7 @@ def plan(ring, turned=False):
         if len(free) and free[0] > 0 and (keep[0] or keep[-1]): return plan(turn(ring, (free[len(free) // 2] + .5) * d), True)
     cross = [a for a in spans(touch, d, .6, .3) if a[1] - a[0] <= 6.5]; crossing = np.zeros(n, bool)
     for a, b in cross: crossing[max(0, int(a / d) - 1):int(round(b / d)) + 1] = True
+    cross = [as_wide(ring, *a) for a in cross]
     drive = [a for a in spans(blue, d, 2.0, 1.2) if a[1] - a[0] <= 14]  # (longer than that it's paving, not a drive)
     room = np.minimum(room / 2 - .06, np.where(crossing, 9, beside - .05)); wide = np.clip(np.round(room * 100), 0, BANK); told["lanes"] += len(spans(mouth, d, 1))
     walk = np.clip(np.round((beside - .05) * 100), LEAST_WALK, 250)
