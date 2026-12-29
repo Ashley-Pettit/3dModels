@@ -10290,6 +10290,17 @@ Ash: "try to fix windows(pc OS) makes a sound error when i use take photo. It pr
 - **Full screen:** Chrome drops out of it to ask for a folder. The next click or key in the town goes back (`F.fullAgain`).
 - Phones, tablets, Firefox and Safari save as they did. `node --test tools/test-inverloch-drone.mjs`.
 
+### Photo saved, and where (all three towns, on a computer, 29 December 2026)
+
+Ash: "needs a confirmation once photo is taken, saved to X with an easy way for person to get to that spot. Also I'm still getting some windows error noises when first setting the download folder".
+
+- **Nobody saw "Photo saved to…".** It was a toast, and Explore keeps toasts back unless they're on its list (`TOAST_KEEP`). The tests didn't notice, as theirs showed everything. The photo's toasts are all forced now, and the test checks each against the real list.
+- **The card** (`picDone`): the photo, "Photo saved to" and the folder, **Show folder** and **Change folder**. It goes after 9 seconds, not while the mouse is on it, and stays a bit longer if you've just freed the mouse to click it. Click the picture to see it big and copy it (`bigShow`).
+- **Show folder** (`picSee`): a page can't open a Windows folder, so it opens the browser's own Open box in it, with the photos there and the path along the top. Pick one and it comes up big in the game.
+- **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
+  says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
+- `node --test tools/test-inverloch-drone.mjs`.
+
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
 Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
