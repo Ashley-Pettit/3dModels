@@ -30,6 +30,7 @@ export function installWinners(X) {
 body.bswins .bs-fly > :not(.bs-wins):not(.bs-joy), body.bswins:not(.bswinsheld) .bs-fly > .bs-joy, body.bswins .bs-peer, body.bswins .bs-peer-edge, body.bswins .bs-streets, body.bswins .bs-tags, body.bswins .inv-label { visibility: hidden !important; }
 .bs-wins { position: absolute; inset: 0; z-index: 40; overflow: hidden; touch-action: none; pointer-events: auto; cursor: pointer; color: #fff; font-family: var(--ui); user-select: none; -webkit-user-select: none; }
 .bs-wins h3 { position: absolute; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top)); margin: 0; padding: 0 16px; text-align: center; font: 800 clamp(1.5rem, 5vw, 2.6rem)/1.15 var(--ui); text-shadow: 0 2px 0 #1b1830, 0 3px 14px rgba(0, 0, 0, 0.55); }
+@media (max-height: 500px) { .bs-wins h3 { top: calc(5px + env(safe-area-inset-top)); font-size: 1.5rem; } }
 .bs-wins > small { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; font: 700 0.85rem/1.3 var(--ui); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
 .bs-win { position: absolute; left: 0; top: 0; width: max-content; max-width: 210px; padding: 5px 12px 6px; border-radius: 14px; background: rgba(20, 22, 34, 0.86); text-align: center; line-height: 1.2; opacity: 0; will-change: transform; }
 .bs-win.in { opacity: 1; transition: opacity 0.25s; }
