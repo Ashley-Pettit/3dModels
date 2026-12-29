@@ -10426,7 +10426,7 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 
 Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
 
-- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
+- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. On a phone it's got its own place since the 30th (below).
 - **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
 - **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
 - **In Camera mode** (?), which hides the names, they're not on the photo either.
@@ -10453,6 +10453,17 @@ Ash: "needs a confirmation once photo is taken, saved to X with an easy way for 
 - **Show folder** (`picSee`): a page can't open a Windows folder, so it opens the browser's own Open box in it, with the photos there and the path along the top. Pick one and it comes up big in the game.
 - **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
   says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
+- `node --test tools/test-inverloch-drone.mjs`.
+
+### Take photo on a phone, anywhere in town (all three towns, 30 December 2026)
+
+Ash: "Can you make it so I can take photos on phone and save to my photos". It was only in the drone there.
+
+- **The camera** is the computer's own button (`#bsPicBtn`), round, on the right under the row of icons, and under Go to with the phone on its side. The top row's full, and that row of icons goes as you go indoors. It isn't there in the race, the fight or Escape Artist.
+- **It takes one as your finger lands,** not on the click: with a thumb on the stick, an iPhone never makes a second finger's tap a click. The click that follows a tap by itself is let go by.
+- **Saving it, on an iPhone:** the card the drone has had, with the photo and Save photo, comes up once no thumb's on a stick (`picShow`, now in every frame with a photo waiting, not only the drone's). A page can't put a photo in Photos by itself: Save photo opens the share sheet, and **Save Image** there does it.
+  It says where it went after. A page isn't told what you pressed in the sheet, so it says "If you chose Save Image". An Android phone downloads it.
+- The town's icon for the photo is fetched as every town opens now, one small picture behind the loading screen.
 - `node --test tools/test-inverloch-drone.mjs`.
 
 ### An album for photos, on Ash's switch (all three towns, on a computer, 30 December 2026)
