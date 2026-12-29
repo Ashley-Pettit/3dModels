@@ -1,9 +1,10 @@
 name: Publish
 
-# The 3D models' site (a copy of Awesome News, 16 November 2026, on its way to being the 3D models' own home).
-# Builds the pages from this repo. No news (Ash: "The new sites don't need news"), so no keys and no scheduled jobs:
-# it runs on every push to main, or by hand.
-# After GitHub Pages, the "mirror" job copies the same pages to Ash's own hosting (see below).
+# The 3D towns, to https://prime3d.au/ (and so inverloch.prime3d.au and moorooka.prime3d.au), on every push to main or by hand.
+# No news (Ash: "The new sites don't need news"), so no keys and no scheduled jobs.
+#
+# One short job on GitHub's cheapest machine: a fifth of the price of the two bigger ones it took before, for when the repository is private and
+# every minute's paid for (Ash, 29 December 2026: "Prepare, then go private"). The copy on GitHub Pages has its own workflow, pages.yml, till then.
 on:
   push:
     branches: [main]
@@ -11,194 +12,55 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+# One copy at a time. The newest push waits for the copy that's going and takes the place of any other that's waiting (that one shows as cancelled: its
+# changes go with the newer one). A copy that's going is never cut off: the list of what was sent is only saved at the end.
+concurrency:
+  group: mirror-prime  # (the same line the copy stood in before this file changed, so the two can't run at once)
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    # A newer push cancels a Pages publish still in progress. This sits on the job, not the whole workflow,
-    # so a newer push can't cancel a copy to Ash's own hosting halfway through (the mirror job has its own queue).
-    concurrency:
-      group: pages
-      cancel-in-progress: true
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
+  prime:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15  # (GitHub's own limit for this machine)
+    outputs:
+      again: ${{ steps.after.outputs.again }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
-
-      - name: Build the pages
-        run: python3 build.py _site
-        env:
-          # Hey Moorooka's server (was Moorooka AI): the Cloudflare Worker that holds the API key (moorooka-ai/SETUP.md). Not a secret.
-          # Set it in Settings > Secrets and variables > Actions > Variables. Until then the page says setup is needed.
-          HEY_MOOROOKA_ENDPOINT: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-        continue-on-error: true
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      # GitHub sometimes can't see the pages it has just been handed ("Found 0 artifact(s)" ... No artifacts named
-      # "github-pages"), twice on 13 December 2026, each time fixed by a fresh run. So a failed deploy waits and tries
-      # again, twice (Ash, 13 December 2026, asked whether to add an automatic retry: "Yes").
-      - id: deployment
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-
-      - name: Wait, then try the deploy again
-        if: steps.deployment.outcome == 'failure'
-        run: sleep 30
-
-      - id: deployment2
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-
-      - name: Wait longer, then try the deploy a last time
-        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
-        run: sleep 90
-
-      - id: deployment3
-        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
-        uses: actions/deploy-pages@v4
-
-  # Copies the same built pages to Ash's own hosting (cPanel, over FTPS), so it takes every update automatically.
-  # Ash, 13 December 2026, about https://3d.bunurongwildlifecare.au/: "Working nicely. Can we set it up to auto take updates".
-  # 15 December 2026: moved from 3d.bunurongwildlifecare.au to Rod's prime3d.au (he's taking the old one down).
-  # 16 December 2026: one copy only, to https://prime3d.au/ (Ash: "push all just to one, we will route on server side"). Rod points
-  # inverloch.prime3d.au and moorooka.prime3d.au at what they need on the server.
-  #
-  # It needs three repository secrets (Settings > Secrets and variables > Actions > New repository secret):
-  #   FTP_SERVER_PRIME     the FTP server cPanel shows under FTP Accounts > Configure FTP Client
-  #   FTP_USERNAME_PRIME   an FTP account whose Directory is the site's own folder, so it can't touch anything else
-  #   FTP_PASSWORD_PRIME   that account's password
-  # Without them the copy is skipped with a note. Only changed files are sent: the action keeps a list of what it
-  # sent (.ftp-deploy-sync-state.json) on the server. A first copy has no list yet, so it sends every file (slow, once).
-  # The front page (index.html at the top) is Rod's own town picker, so it's never sent, replaced or deleted (see "exclude").
-  mirror:
-    needs: publish
-    runs-on: ubuntu-latest
-    # The first copy to 3d.bunurongwildlifecare.au sent about 75 files a minute (about 0.8 s each over FTPS from GitHub's runners),
-    # so all ~5,900 files take close to 2 hours. The list of what was sent is only saved at the end, so a copy cut off by the time
-    # limit starts again from nothing next time. 350 minutes (GitHub's limit is 360) leaves room for a whole copy.
-    timeout-minutes: 350
-    permissions:
-      contents: read
-    # One copy at a time. A newer one waits for the current copy to finish instead of cancelling it.
-    concurrency:
-      group: mirror-prime
-      cancel-in-progress: false
-    env:
-      SITE: https://prime3d.au/
-      FTP_SERVER: ${{ secrets.FTP_SERVER_PRIME }}
-      FTP_USERNAME: ${{ secrets.FTP_USERNAME_PRIME }}
-    steps:
-      - name: Check https://prime3d.au/ is set up
-        id: ready
-        run: |
-          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ]; then
-            echo "::notice::$SITE isn't set up yet (no FTP_USERNAME_PRIME or server), so it's skipped."
-            echo "go=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # Take the server however it was pasted ("ftp://ftp.example.com:21/", " ftp.example.com ", a cPanel address
-          # with a port or path) and keep just the name. The first real run failed because the secret wasn't a bare name.
-          s="$FTP_SERVER"
-          case "$s" in *[[:space:]]*) echo "::notice::FTP_SERVER_PRIME had spaces or a line break; removed.";; esac
-          case "$s" in *://*) echo "::notice::FTP_SERVER_PRIME started with something like ftp:// ; removed.";; esac
-          host=$(printf '%s' "$s" | tr -d '[:space:]' | sed -E 's#^[A-Za-z]+://##; s#[/?].*$##; s#^.*@##')
-          case "$host" in *:*) echo "::notice::FTP_SERVER_PRIME had a port on the end; removed (FTPS uses 21).";; esac
-          host="${host%%:*}"
-          user=$(printf '%s' "$FTP_USERNAME" | tr -d '[:space:]')
-          if [ "$user" != "$FTP_USERNAME" ]; then echo "::notice::FTP_USERNAME_PRIME had spaces or a line break; removed."; fi
-          echo "::add-mask::$host"
-          echo "::add-mask::$user"
-          if [ -z "$host" ] || ! getent hosts "$host" > /dev/null; then
-            echo "::error::FTP_SERVER_PRIME isn't a server name that exists. Set it to just the name, for example ftp.prime3d.au"
-            exit 1
-          fi
-          { echo "FTP_HOST=$host"; echo "FTP_USER=$user"; } >> "$GITHUB_ENV"
-          echo "go=true" >> "$GITHUB_OUTPUT"
-
-      - name: Get the pages this run built
-        if: steps.ready.outputs.go == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          path: pages
-
-      - name: Unpack them
-        if: steps.ready.outputs.go == 'true'
-        run: mkdir -p _site && tar -xf pages/artifact.tar -C _site && echo "$(find _site -type f | wc -l) files"
-
-      # The host sometimes doesn't answer ("Timeout (control socket)", 13 December 2026: a re-run a minute later went through),
-      # so a failed copy waits a minute and tries once more. (The list of what was sent is only saved at the end, so the second
-      # try sends everything that changed since the last good copy, even files the first try got across.)
-      - name: Copy the changed files to https://prime3d.au/
+        with: { fetch-depth: 0, filter: "blob:none" }
+      - name: Build, and copy what changed
         id: copy
-        if: steps.ready.outputs.go == 'true'
+        uses: ./.github/actions/to-prime
+        timeout-minutes: 11
         continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ env.FTP_HOST }}
-          username: ${{ env.FTP_USER }}
+          server: ${{ secrets.FTP_SERVER_PRIME }}
+          username: ${{ secrets.FTP_USERNAME_PRIME }}
           password: ${{ secrets.FTP_PASSWORD_PRIME }}
-          protocol: ftps
-          # Still encrypted. "loose" skips checking the certificate's name, because shared cPanel hosts often show
-          # their own server's certificate rather than one for the FTP name you connect with.
-          security: loose
-          local-dir: ./_site/
-          server-dir: ./
-          # The first three are the action's own defaults. "index.html" alone would match every index.html in every folder,
-          # so the line after it puts the ones inside folders back: only the front page is left alone.
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            index.html
-            !*/**/index.html
-
-      - name: Wait a minute, then try the copy again
-        if: steps.copy.outcome == 'failure'
-        run: sleep 60
-
-      - name: Copy the changed files to https://prime3d.au/ (second try)
-        if: steps.copy.outcome == 'failure'
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ env.FTP_HOST }}
-          username: ${{ env.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD_PRIME }}
-          protocol: ftps
-          security: loose
-          local-dir: ./_site/
-          server-dir: ./
-          # The first three are the action's own defaults. "index.html" alone would match every index.html in every folder,
-          # so the line after it puts the ones inside folders back: only the front page is left alone.
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            index.html
-            !*/**/index.html
-
-      - name: Check the live version
-        if: steps.ready.outputs.go == 'true'
+          hey-moorooka: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
+      - name: Did it all go?
+        id: after
+        if: always()
         run: |
-          want="${GITHUB_SHA::7}"
-          for i in 1 2 3 4 5 6; do
-            got=$(curl -fsS -H 'Cache-Control: no-cache' "${SITE}inverloch/explore/?v=$want" | grep -oE 'name="an-commit" content="[0-9a-f]+"' | grep -oE '[0-9a-f]{7,}' | head -1 || true)
-            if [ "$got" = "$want" ]; then echo "$SITE is on $want"; exit 0; fi
-            sleep 10
-          done
-          echo "::warning::$SITE shows ${got:-nothing} rather than $want. A cache may be holding the old page."
+          if [ "${{ steps.copy.outcome }}" = success ]; then echo "again=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::warning::The copy didn't finish, so the bigger machine tries it again."
+          echo "again=true" >> "$GITHUB_OUTPUT"
+
+  # Only when that one didn't finish: the host didn't answer ("Timeout (control socket)", 13 December 2026: a re-run a minute later went through), or there
+  # was more to send than fits in 11 minutes. The first copy to 3d.bunurongwildlifecare.au sent about 75 files a minute, so all ~6,500 files take
+  # about 90 minutes. 350 minutes (GitHub's limit is 360) leaves room for that.
+  again:
+    needs: prime
+    if: needs.prime.outputs.again == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: "blob:none" }
+      - run: sleep 45
+      - uses: ./.github/actions/to-prime
+        with:
+          server: ${{ secrets.FTP_SERVER_PRIME }}
+          username: ${{ secrets.FTP_USERNAME_PRIME }}
+          password: ${{ secrets.FTP_PASSWORD_PRIME }}
+          hey-moorooka: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
