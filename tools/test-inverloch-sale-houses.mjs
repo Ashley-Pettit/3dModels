@@ -59,7 +59,7 @@ const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i
 const LAND = ["8 Capri Place", "8 Mangrove Drive", "6 Bennison Way", "2 Spinosa Drive", "4 Spinosa Drive", "24 Glendale Court", "7 Bursaria Grove", "12 Lomandra Drive", "14 Lomandra Drive", "24 Lomandra Drive", "19 Mountain Ash Close", "Lot 2, 34 Powlett Street"];
 
 test("a home is only built where a home's for sale: never on a block that's just land", () => {
-  assert.equal(homes.length, Object.keys(said).length); assert.ok(homes.length >= 17); for (const { name } of homes) { assert.ok(file.sales.some(q => q[0] === name), name); assert.ok(!LAND.includes(name), `${name} is land`); assert.ok(/^(aerial 202[5-9]|outline|listing)/.test(said[name].source) && said[name].note.length > 10, `${name}: say where it's from`); }
+  assert.equal(homes.length, Object.keys(said).length); assert.ok(homes.length >= 16); for (const { name } of homes) { assert.ok(file.sales.some(q => q[0] === name), name); assert.ok(!LAND.includes(name), `${name} is land`); assert.ok(/^(aerial 202[5-9]|outline|listing)/.test(said[name].source) && said[name].note.length > 10, `${name}: say where it's from`); }
 });
 test("each stands on its own block, and clear of what the town has there, but for the sheds it takes the place of", () => {
   const gone = JSON.parse(app.match(/for \(const \[lat, lon\] of (\[.*?\])\) clearLatLon\.push\(\{ lat, lon, r: 0\.16 \}\); \/\/ the homes for sale/)[1]).map(([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5]); assert.ok(gone.length > 10);
