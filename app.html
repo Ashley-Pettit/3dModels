@@ -21342,7 +21342,7 @@ const handle = async (m, post) => {
     // the flags at the police station, the RSL, The Ripple, the Esplanade Hotel and the surf club, in the breeze (they never moved: Ash's list of known issues, 29 December 2026)
     const flying = inv ? import(new URL("inverloch-flags.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the flags could not be loaded", error); return null; }) : null;
     // the estate agents' windows: made-up homes for rent, and a sign over them that offers to take you to the agent's real ones (Ash, 30 December 2026: "Add some low res made up ones, add an information btn i can press")
-    const letting = inv ? import(new URL("inverloch-agent-windows.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the agents' windows could not be loaded", error); return null; }) : null;
+    const letting = inv ? import(new URL("inverloch-agent-windows.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the agents' windows could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     // The Hub's finer things, drawn only when you're near it or inside (Ash, 29 December 2026: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if
