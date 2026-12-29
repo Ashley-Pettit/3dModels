@@ -9,6 +9,9 @@ town's Explore page through here, which leaves out:
   Inverloch, `if (cfg.place === "moo" ...)` and `if (cfg.place === "logan" ...)` for the others, in townModelOn, which sets a town up. A mention anywhere else keeps it in, so new code is safe either way,
   and a new building called the usual way is left out of the other towns by itself.
 
+And it writes the few characters outside plain Latin (emoji, curly quotes, arrows) as \\u codes. The script reads the same, but a browser keeps a script holding even one of them at two bytes a
+character, not one: 422 of them made Inverloch's 6.4 MB script 12.8 MB in memory (Ash, 29 December 2026, from the memory check: "do this").
+
 PAGE_TOWN in app.html says whose page it is. Asked for another town, such a page goes to that town's own page (townModelOpen).
 
     python3 tools/pages/own_town.py [app.html]     says what each town's page leaves out
@@ -50,6 +53,14 @@ def statement(line, test):
         elif c == ";" and depth == 0 and shut: return i + 1
         i += 1
     return 0
+
+
+def latin(code):
+    """The same script with every character past U+00FF as its \\u code, two of them for an emoji. A backslash straight before one says nothing (it isn't an escape), so it goes."""
+    def to(m):
+        units = m[2].encode("utf-16-be"); slashes = m[1][:-1] if len(m[1]) % 2 else m[1]
+        return slashes + "".join(f"\\u{units[i]:02x}{units[i + 1]:02x}" for i in range(0, len(units), 2))
+    return re.sub(r"(\\*)([^\x00-\xff])", to, code)
 
 
 def own_town(body, place):
@@ -95,7 +106,7 @@ def own_town(body, place):
     for i in list(gone):
         if CALL.match(lines[i])[1] not in cut: gone.discard(i)
     for w in cut: gone.update(range(*decl[w]))
-    code = "\n".join(l for i, l in enumerate(lines) if i not in gone).replace(MARK, f'const PAGE_TOWN = "{place}";')
+    code = latin("\n".join(l for i, l in enumerate(lines) if i not in gone).replace(MARK, f'const PAGE_TOWN = "{place}";'))
     node = shutil.which("node")
     if not node: return body, set()  # (nothing here to check it with: the whole app, as it was)
     check = subprocess.run([node, "-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{new (require('vm').Script)(s)})"], input=code, text=True, encoding="utf-8", capture_output=True)
