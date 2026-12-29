@@ -10311,7 +10311,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Scroll | Faster, slower | Up, or down to land |
 | Hold both and drag | Look around | The same |
 
-- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. Only the drone draws a ring round it (Ash, later that day: "white ring not necessary in plane or helicopter"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
 - **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
@@ -10430,10 +10430,13 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
 - **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll an empty stretcher out. Once you're down they wheel it to the near side of the helicopter. When you go,
-  it's all packed up before it drives off. It waits for a helicopter or a player in its way. It's lit red and blue by turns while it's out, with no siren. You can't walk or drive through it once it's stopped.
-- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The ambulance has the helicopter's red and white slashes and blue line, with no service's name, badge or number, and the people are nobody in particular. The netball plays on.
-- **Light:** 137 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
+  (nearly 3 seconds), run back, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
+  ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
+  You can't walk or drive through it once it's stopped.
+- **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
+- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
+- **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
 
 ### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
@@ -10445,3 +10448,14 @@ In every town, in `app.html`.
 - **Go to.** Ash: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". Jump put the car on the nearest road, which for Inverloch's plane is 247 m away. Now `besideIt` puts it side on by the plane's or helicopter's left door, 7.5 m from its middle: past the
   wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
+
+### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
+
+Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
+
+- **Pensioners Point:** the remote's on the first table (`TABLES[0]`, by the bins), the drone on the grass past its end, both facing the inlet. How high the table's top is comes off the ground under it, as the table's own does (`remoteY`).
+- **Eagles Nest:** on the lookout's deck, 0.9 m from where the start card, Settings and the signs put you down, so Fly the drone comes up as you land.
+- **Two drones, not one with two remotes:** they're 6 km apart, and each remote flies the one beside it. `TOWN_RIDES.inv.drone` is a list now, and `townCar` works with whichever's remote you're nearest (`droneNear`), never changing
+  while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
+- **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
