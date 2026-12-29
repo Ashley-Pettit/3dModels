@@ -10169,6 +10169,33 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
 - Nothing's put down standing in any of them (`taken`), and going through one in Escape Artist makes its crunch.
 - `node --test tools/test-fences.mjs`.
 
+### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
+
+- **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
+  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
+- **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
+  the right of the headings. The scrollbar's thin, too.
+- `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
+
+### Flying with just the mouse, one way for all three (29 December 2026)
+
+Ash: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane". On a computer with Use mouse, in every town. The way it works is ours:
+
+| Do this | Plane | Helicopter, drone |
+|---|---|---|
+| Hold the left button | Takes off by itself, and flies where you point | The same |
+| Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
+| Hold the right button | Slows down, lands and stops | Comes straight down and lands |
+| Scroll | Faster, slower | Up, down |
+| Hold both and drag | Look around | The same |
+
+- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
+- The helicopter in the boss fight keeps its own way: the left button fires there.
+- `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
+
 ## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
 
 Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next day: "Check for new things from Dad"). It carries on from part 1, above. `town3d/inverloch-ayr-creek.mjs`. No picture of his is in here.
