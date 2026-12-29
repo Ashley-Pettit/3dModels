@@ -27,8 +27,8 @@ export function umpire(OVAL, { EDGE = 1.7, GATE = [27.7, -63.5], heads = 36 } = 
   const run = (ta, tb, top, dt, face, fa = 0, fb = 0) => { const da = ta - U.a, db = tb - U.b, d = Math.hypot(da, db), v = d < .15 ? 0 : d * 2.4; let wa = fa + (d ? da / d * v : 0), wb = fb + (d ? db / d * v : 0); const w = Math.hypot(wa, wb); if (w > top) { wa *= top / w; wb *= top / w; }
     const k = Math.min(1, dt * 6); U.va += (wa - U.va) * k; U.vb += (wb - U.vb) * k; U.a += U.va * dt; U.b += U.vb * dt; U.sp = Math.hypot(U.va, U.vb); if (U.sp > .3) U.st += (2.2 + 1.6 * Math.min(U.sp, 8)) * dt;
     const to = face && (U.sp < 2.5 || Math.hypot(face.a - U.a, face.b - U.b) < 9) ? Math.atan2(face.a - U.a, face.b - U.b) : U.sp > .5 ? Math.atan2(U.va, U.vb) : null; if (to != null) U.h += wrap(to - U.h) * Math.min(1, dt * 9); };
-  // (round the players, not through them)
-  const clear = P => { for (const p of P) { const da = U.a - p.a, db = U.b - p.b, d = Math.hypot(da, db); if (d >= 1.1) continue; const k = (1.1 - d) / (d || 1); U.a += d ? da * k : 1.1; U.b += db * k; } };
+  // (round the players, not through them, and closer by them while they're after you)
+  const clear = (P, by = 1.1) => { for (const p of P) { const da = U.a - p.a, db = U.b - p.b, d = Math.hypot(da, db); if (d >= by) continue; const k = (by - d) / (d || 1); U.a += d ? da * k : by; U.b += db * k; } };
   const yell = key => { U.say = key; U.sayT = 0; U.yells++; };
   const quiet = () => { U.say = null; on = 0; told = false; U.mode = "game"; };
   // where they stand off for a helicopter: just outside the line, in the nearest gap between two of the players (each has a place, evenly round it), and not across the gate
@@ -48,9 +48,9 @@ export function umpire(OVAL, { EDGE = 1.7, GATE = [27.7, -63.5], heads = 36 } = 
         else if (over) { if (told && d < 32) { yell("stay-off"); wait = 2.6; U.mode = "off"; } else quiet(); }
         else {
           // they pull up in front of you, where you can see them, coming round you if you've your back turned. Then it's one yell after another, less often if you just stand there
-          const from = Math.atan2(U.a - you.a, U.b - you.b), side = Math.min(1.05, (you.half ?? .6) * .62), off = you.look == null ? 0 : wrap(from - you.look), goal = Math.abs(off) > side ? wrap(clamp(off, -side, side) - off) : 0, near = d < FACE + 5, way = from + (near ? clamp(goal, -.55, .55) : 0), reach = near && Math.abs(goal) > .3 ? FACE + .6 : FACE;
-          let [ta, tb] = inside(.985, you.a + Math.sin(way) * reach, you.b + Math.cos(way) * reach); run(ta, tb, FAST, dt, you, ya, yb); clear(P);
-          if ((wait -= dt) <= 0 && d < (told ? EAR + 8 : EAR)) { const key = !turn ? U.visits > 1 ? "you-again" : "oi" : ROUND[(U.visits + turn) % ROUND.length]; yell(key); told = true; wait = LINES[key][1] + (turn > ROUND.length ? 6.4 : turn ? 2.9 : 1.9); turn++; }
+          const from = Math.atan2(U.a - you.a, U.b - you.b), side = Math.min(.4, (you.half ?? .6) * .42), off = you.look == null ? 0 : wrap(from - you.look), goal = Math.abs(off) > side ? wrap(clamp(off, -side, side) - off) : 0, near = d < FACE + 5, way = from + (near ? clamp(goal, -.55, .55) : 0), reach = near && Math.abs(goal) > .3 ? FACE + .6 : FACE;
+          let [ta, tb] = inside(.985, you.a + Math.sin(way) * reach, you.b + Math.cos(way) * reach); run(ta, tb, FAST, dt, you, ya, yb); clear(P, .8);
+          if ((wait -= dt) <= 0 && d < (told ? EAR + 8 : EAR)) { const key = !turn ? U.visits > 1 ? "you-again" : "oi" : ROUND[(U.visits + turn + 2) % ROUND.length]; yell(key); told = true; wait = LINES[key][1] + (turn > ROUND.length ? 6.4 : turn ? 2.9 : 1.9); turn++; }
           if (since < 1) up = 1; else if (d < 9) { point = 1; lean = U.say && U.sayT < LINES[U.say][1] ? 1 : .35; } } }
       else if (U.mode === "off") { if (!you || (wait -= dt) <= 0) quiet(); else { run(U.a, U.b, 2, dt, you); point = wait > 1.2 ? 1 : 0; lean = U.say && U.sayT < 1 ? 1 : 0; } }
       if (U.mode === "game") { // (a short kick off the ball, or off where it's coming down, on the side they're on already, and never in the way. They pull up when they've caught up with it, and are off again as it goes)
@@ -95,10 +95,10 @@ export function draw(U, to, put, x, y, z, h, way, t) {
 // ---- the bubble over their head. It's on the page from the start and only moved and faded, so nothing comes or goes under a thumb. None where there's no page (the tests)
 export function bubble() {
   if (typeof document === "undefined" || !document.getElementById) return null; const box = document.getElementById("bsTown") || document.body; if (!box?.append) return null;
-  const el = document.createElement("div"), who = document.createElement("b"), text = document.createElement("span"); el.className = "bs-peer said bs-umpire"; who.textContent = "Umpire"; el.append(who, text); el.style.opacity = "0"; el.setAttribute("aria-hidden", "true"); box.append(el);
+  const el = document.createElement("div"), who = document.createElement("b"), text = document.createTextNode(""); el.className = "bs-peer said bs-umpire"; who.textContent = "Umpire"; el.append(who, text); el.style.opacity = "0"; el.setAttribute("aria-hidden", "true"); box.append(el);
   let shown = false, line = "", where = "";
   return { el, hide() { if (shown) { shown = false; el.style.opacity = "0"; } }, remove() { el.remove(); },
     // (over a spot in the town, from the camera `c`, `fov` degrees tall; kept on the screen, and put away if it's behind you)
     show(words, c, fov, x, y, z) { const w = box.clientWidth, h = box.clientHeight, f = 1 / Math.tan(fov * Math.PI / 360) * h / 2, dx = x - c.x, dy = y - c.y, dz = z - c.z, sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), ahead = -dx * sn - dz * cs, far = ahead * cp + dy * sp; if (far < .6) return this.hide();
       const X = w / 2 + (dx * cs - dz * sn) / far * f, Y = h / 2 - (dy * cp - ahead * sp) / far * f; if (X < -60 || X > w + 60 || Y > h + 40) return this.hide();
-      if (words !== line) text.textContent = line = words; const half = Math.min(112, w / 2 - 6), go = `translate(${Math.round(clamp(X, half + 6, w - half - 6))}px, ${Math.round(clamp(Y, 96, h - 20))}px) translate(-50%, -100%)`; if (go !== where) el.style.transform = where = go; if (!shown) { shown = true; el.style.opacity = "1"; } } }; }
+      if (words !== line) text.data = line = words; const half = Math.min(112, w / 2 - 6), go = `translate(${Math.round(clamp(X, half + 6, w - half - 6))}px, ${Math.round(clamp(Y, 96, h - 20))}px) translate(-50%, -100%)`; if (go !== where) el.style.transform = where = go; if (!shown) { shown = true; el.style.opacity = "1"; } } }; }
