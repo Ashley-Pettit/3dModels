@@ -27540,6 +27540,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
+    ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
@@ -27552,6 +27553,7 @@ const handle = async (m, post) => {
     ["A drone each", "The remote's on the picnic table at Pensioners Point. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -320.51, 119.34, -2.042, -0.42],
     ["Names and the logo on drone photos", "The remote's on the picnic table at Pensioners Point. Press Camera (X on a computer), then Take photo (Q) with another player in view. Their name's over them on the photo, as it is on your screen, and the Inverloch Prime logo's at the top right. The ones at the sides of the screen aren't on it", -320.51, 119.34, -2.042, -0.42],
     ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press again to circle them, and again to let go. Home (H) flies it back to its remote and lands it. The remote's on the picnic table at Pensioners Point", -320.51, 119.34, -2.042, -0.42],
+    ["Noticeboard: gone at 4 m", "The Noticeboard button goes as soon as you're 4 m off, even with your thumb still on the stick. It stayed up until you let go. If the Move stick drops here, say so: this is the first thing to take out", -156.3, -370.15, -1.717, -.02],
     ["The oval clears for a helicopter", "Get in this helicopter and fly it over the footy oval, next door. The game stops, all 36 run off to the boundary, somebody in hi-vis runs out with orange wands to wave you down in the middle, and the ambulance drives on through the gate, opens its back doors and rolls a stretcher out ready. Once you're down they bring it over to you. Fly off again, it all packs up and they play on", -258.4, -480.2, 2.64, -0.05],
     ["Be the kangaroo, from Sky view", "Press Sky view here and tap the kangaroo, or the grass within 8 m of it. It asks Be the kangaroo? Press Yes and you're it, wherever you'd left yourself. If somebody else is the kangaroo, it doesn't ask", -8.2, -175.2, 2.159, -0.12],
     ["Go to takes your car right to the plane or the kangaroo", "Get in any car, press Go to, then Jump, and pick the plane, the helicopter or the kangaroo (or any animal you can be): you and the car are put down right beside it. On foot, you're by the plane's door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
@@ -33176,7 +33178,7 @@ const handle = async (m, post) => {
           li.append(rm); }
         ul.append(li); } };
     const open = on => { panel.hidden = !on; if (on) { list(); load(); } };
-    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(panel.hidden); });
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); if (!clear) open(panel.hidden); });
     $p(".x").addEventListener("click", e => { e.stopPropagation(); open(false); });
     tx.addEventListener("input", () => { left.textContent = `${240 - tx.value.length} letters left`; });
     $p(".bd-add").addEventListener("submit", async e => { e.preventDefault(); const text = tx.value.trim(), name = nm.value.replace(/[<>]/g, "").trim();
@@ -33196,7 +33198,10 @@ const handle = async (m, post) => {
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
     // thumb. A button doing that is what made an iPhone cancel the Move stick on 7 December 2026, #bsCarBtn, and it's held back the same
     // way. Ash, 14 December 2026, "This bug has happened before. Do it same way you fixed last time". It catches up once the thumbs are off)
-    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const off = T.walk && !T.car?.in && !F.drive ? Math.hypot(F.pos.x - X, F.pos.z - Z) : 1e9, near = off < 3.5;
+    // (past 4 m it goes at once, thumb down or not: Ash, 25 December 2026, "Noticeboard should disappear at 4m, much shorter". It used to stay up until you let go, however far you'd walked. Under a
+    // thumb it's only made see-through, once, which moves nothing and changes nothing a finger can land on; it comes off the page when the thumbs are off, as before)
+    let clear = false; const fade = on => { if (clear === on) return; clear = on; btn.style.opacity = panel.style.opacity = on ? "0" : ""; };
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; if (F.joys?.some(j => j.held())) { if (!btn.hidden && Math.hypot(F.pos.x - X, F.pos.z - Z) > 4) fade(true); return; } fade(false); if (P.due) { P.due = false; draw(); } const off = T.walk && !T.car?.in && !F.drive ? Math.hypot(F.pos.x - X, F.pos.z - Z) : 1e9, near = off < 3.5;
       if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (off < 7 && !loaded) load(); };
     P.load = load; P.notes = () => shown();  // (for checking in the console)
     P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
