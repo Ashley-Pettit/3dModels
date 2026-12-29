@@ -33695,14 +33695,15 @@ const handle = async (m, post) => {
       return found;
     }
     // Whether something small stands by itself: it and all it joins on to are still that small. A panel, a rail or a board (up to 25 cm thick) joins on to whatever's too near it
-    // to get between, 40 cm, so a fence with gaps at its posts is one fence. Anything else joins on only to what it touches, so a bin by a wall is still a bin
+    // to get between, 40 cm, so a fence with gaps at its posts is one fence. Anything else joins on only to what it touches, so a bin by a wall is still a bin. What you go through already (a fence, a garden bed)
+    // doesn't count: a brick pier or a short end piece used to stop you by itself, with the fence it's on letting you through either side (Ash, 30 December 2026: "Some fences around town still have collision")
     function alone(B) {
       const group = [B];
       let edges = B.edges;
       for (const A of group) {
         const [wide,long] = size(A);
         for (const C of beside(A, wide <= .25 && long > .6 ? .4 : .02)) {
-          if (group.includes(C)) continue;
+          if (group.includes(C) || through(C)) continue;
           if (C.firm || C.edges.length !== 4) return false;
           edges = edges.concat(C.edges);
           const [w,l] = boxed(edges);
@@ -33723,14 +33724,15 @@ const handle = async (m, post) => {
       return false;
     };
     const inList = B => (!B.post && size(B)[0] <= .32 && near(listed,B)) || near(lows,B);
+    const through = B => B.fence ?? (listed ? B.fence = inList(B) : false);
     const placed = list => { const M = new Map(); for (let i = 0; i+1 < list.length; i += 2) { const k = key(Math.round(list[i]),Math.round(list[i+1])); if (!M.has(k)) M.set(k,[]); M.get(k).push([list[i],list[i+1]]); } return M; };
-    const fences = (list, low = [], big = []) => { listed = placed(list); lows = placed(low); bigs = placed(big); };
+    const fences = (list, low = [], big = []) => { made++; listed = placed(list); lows = placed(low); bigs = placed(big); };
     const asFence = fn => { const was = fencing; fencing = true; try { return fn(); } finally { fencing = was; } };
     // (worked out the first time you get to it, once everything's there, and again only if something has come or gone since)
     const loose = B => {
       if (B.car) return false;
       if (B.tree) return !(B.tall ?? (bigs && (B.tall = near(bigs,B))));
-      if (B.fence ?? (listed && (B.fence = inList(B)))) return true;
+      if (through(B)) return true;
       if (B.firm) return false;
       if (B.post) return B.small;
       if (B.edges.length !== 4 || size(B)[0] > WIDE || size(B)[1] > LONG) return false;

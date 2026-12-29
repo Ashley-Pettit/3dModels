@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, place, LANDS } from "./inverloch/places-stub.mjs";
 import { fights } from "./flicker/planes.mjs";
-import * as hub from "../town3d/inverloch-hub.mjs?v=7";
-import * as ins from "../town3d/inverloch-hub-inside.mjs?v=7";
-import { EDGE, NEAR, away, installHubClose, make } from "../town3d/inverloch-hub-close.mjs?v=3";
-import { sheets } from "../town3d/inverloch-hub-close-art.mjs?v=3";
+import * as hub from "../town3d/inverloch-hub.mjs?v=8";
+import * as ins from "../town3d/inverloch-hub-inside.mjs?v=8";
+import { EDGE, NEAR, away, installHubClose, make } from "../town3d/inverloch-hub-close.mjs?v=4";
+import { sheets } from "../town3d/inverloch-hub-close-art.mjs?v=4";
 
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), SRC = text("town3d/inverloch-hub-close.mjs"), ART = text("town3d/inverloch-hub-close-art.mjs"), app = text("app.html"), { at, uv } = hub, plain = s => s.replace(/^\s*\/\/.*$/gm, "");
 const BOTH = [false, true].map(small => { const land = LANDS[small ? "Medium" : "High"]; return { q: small ? "phone" : "computer", small, land, ...make(THREE, { groundAt: land }, { small, shade: k => () => k }) }; });

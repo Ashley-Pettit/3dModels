@@ -2,7 +2,8 @@
 
 Ash, 30 December 2026: "How could we decrease multiplayer lag? ATM feels like 250ms, I don't want movement prediction", and of the answer's three steps,
 "Do 1 and 3. 2 I have memory concerns with". Step 1 is this relay, step 3 is drawing people only where they've been (`townGlide.hear` and `real` in
-`app.html`), and step 2, sending where you are more often, isn't done.
+`app.html`), and step 2 is sending where you are 20 times a second, where it's 10 driving and 5 on foot in the live towns. That came later the same morning ("Do 2"), once it was
+measured: about 0.5 MB more of 180 with 12 people about, which is no more than one go differs from the next (24 places are kept for each person, however often they come).
 
 - **Where it's used:** only https://prime3d.au/beta/inverloch-au/, till Ash has tried it. The live towns still use the two public brokers (`townRelay`), and
   people there and on the beta don't see each other. `build.py` makes the beta's page from the live one, with `an-relay` in its head (`TOWN_AU`).

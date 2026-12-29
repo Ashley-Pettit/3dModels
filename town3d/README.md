@@ -9288,6 +9288,20 @@ the next section. The ticket booth and the hedge along the avenue come after tha
 **Guesses.** The back wall, which the hedge hides in every photo; which plants they are, and how many; and the yard's heights. Bolding Place is about 2 m higher against the shed in the town than in real life (the town's hills are half as high again), so from there you look down on it.
 **Left out:** cameras, alarms, locks and keypads; the web address on the banner; the makers' and clubs' names on the bins, the dust extractor and what's stored in the lean-to; the trailer; the pumpkin patch behind the cage; and the power poles.
 
+## Inverloch: market day and the carnival are up as the town opens (30 December 2026)
+
+Rod: "For now, suggest that the glade market & carnival are on by default each time at startup. Much more interesting", and Ash: "Do all these". So the section after this one is history as far as "off by default" goes; how the button and the stand work is the same.
+
+- **Up to start with, every time,** by `INV_UP` in `app.html`: it counts as a press of Ash's, made at 8 am on 30 December 2026 (Brisbane), so it wins over every press before it. **To go back to off, take `opens: INV_UP` out of `invMarketDay` and `invCarnivalDay`.**
+- **The big yellow buttons stay.** Anybody who packs one away does it on their own screen, and it's back the next time they open the town.
+- **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
+- **If the Worker doesn't answer, they're up.**
+- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk.
+- **The carnival's calendar** goes by whether it's up, not only by "always up", so it doesn't tell you to press a button for what's already in front of you. (Its page on the Prime sign is to follow, on its own.)
+- **What it costs,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
+  computer on High: 69,000 more at the gate (2.73 to 2.80 million) and 41 more draws. How long it took to open and to draw a frame, and its memory, moved less than two openings of the same thing do, so there's no number for those.
+- **Not tried on an iPhone.** `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs tools/test-inverloch-glade-lazy.mjs`
+
 ## Inverloch: the carnival's off until you press its button (27 December 2026)
 
 Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
@@ -10297,11 +10311,16 @@ What moves you, what stops you, and how the sticks, the keys and the mouse work 
 
 Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
 
-- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop on the other side: the
-  jetties, the lookout at Eagles Nest, verandahs, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
+  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the tops of the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
 - **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
 - **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
+- **The ones that were missed** (Ash, 30 December 2026: "Some fences around town still have collision, plz remove, footy oval gates - remove collision"). 87 pieces in Inverloch, found by measuring everything thin that still stopped you, on Low, on High and on a phone, and looking at a picture of each. They were missed for four reasons:
+  - a brick pier, a post or a short end piece joined to a fence counted as part of a wall, though the fence let you through either side of it. That was the end of the fence at the reserve's gate on Reilly Street. `alone` leaves out what you go through already now (`through`), so it's so for new ones too, and in Moorooka (15 posts there);
+  - drawn or moved since the list was made, or its middle isn't the same on High (the Glade's stairs);
+  - under a roof, or on a bank or a low deck: the café's fence by the kerb, the RSL's ramp, The Ripple's deck, the angling club's toilets, three rails at 8 Williams Street;
+  - only there some of the time: the carnival's fences.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
 
@@ -11369,3 +11388,16 @@ Ash, with a picture of a red ute across the end of Alma Street at Scarborough St
 
 - **What counts as a corner:** a street's end where three or more arms of the streets in `town.json` (kinds 0 to 3, so no drives or service lanes) leave at least 35 degrees apart. A road that only changes its name isn't one.
 - **To look again:** `tools/town/corner_cars.py` says how to read the parked cars out of the open town, and lists any that are too near.
+
+## Explore: the names in Sky view and Go to's markers stand on their places (Inverloch, 30 December 2026)
+
+Ash, looking down on the tennis courts: "The icon for the tennis court doesn't take me to the tennis court. It's about 15m out. Try to place the labels more accurately".
+
+- **Why:** one name, Tennis Club & Oval, did for two places, so it stood in the bush between them, 130 m from the courts. Go to's marker was 11 m off them, by the clubhouse's car park. The rest had been put where a map has the place, before it was drawn, or on the street out the front.
+- **Every name and marker was looked at from straight above** (31 names, 79 markers). Moved onto the thing itself: 8 names (`MOVED`, `TENNIS` and the police station in `tools/town/inverloch_place_names.py`), and 23 markers (`town3d/inverloch-gps.mjs`, and two in `invPlaces`). The furthest out were Point Norman's name (190 m, in the water)
+  and the Uniting Church's marker (62 m, on the childcare's roof).
+- **Thompson Reserve** has its own name, over the oval.
+- **A new one goes on the middle of the thing as it's drawn**, never between two things or on the road. Then give it a `look`, so Jump still stands you out the front, and check the nearest street to it is the one you'd drive to (`T.gps.street(x, z)`): the middle of the four courts would have sent people to a back street.
+- **The jetty and Eagles Nest in the J list** stood you 30 m from the name, which was in the water by the jetty. They use the same spots as their links now (`INV_PLACE_STAND`).
+- Left alone: Go to's RACV marker (the resort's front), and names for a whole area, such as Anderson Inlet and the Industrial Area.
+- `node --test tools/test-inverloch-sky-names.mjs`, and `tools/jump/check.js` for where Jump stands you.
