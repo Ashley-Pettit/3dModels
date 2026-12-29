@@ -31,7 +31,7 @@ These example commands point at the production URL for each town. Substitute a b
 ### Auto Low to Medium
 
 ```sh
-node tools/playtest/input/run.mjs --port 19356 --mode auto --url https://ashley-pettit.github.io/3dModels/inverloch/explore/ --out /absolute/path/to/receipts/inverloch-auto.json
+node tools/playtest/input/run.mjs --port 19356 --mode auto --url https://prime3d.au/inverloch/explore/ --out /absolute/path/to/receipts/inverloch-auto.json
 ```
 
 The first two contacts land as soon as the walking controls are ready. The runner holds Move forward and Look right with slight alternating motion for up to 23 seconds, then lifts Look followed by Move. The gate requires fresh Auto at Low on model 1 and a natural transition to Medium during the held pair. Older releases queue model 2 and replace the canvas. A compatible renderer can upgrade model 1 in place. The receipt includes drawing-buffer dimensions on the active models and any observed buffer changes. A different buffer on the replacement canvas is distinct from resizing either canvas in place. Auto can stay Low on a slow or data-saving setup. If the transition misses the hold, keep the inconclusive receipt and report which stage was seen.
@@ -46,7 +46,7 @@ from the first idle Medium draw.
 ### Settled Medium to 11 Norman Road
 
 ```sh
-node tools/playtest/input/run.mjs --port 19356 --mode norman --url https://ashley-pettit.github.io/3dModels/inverloch/explore/ --out /absolute/path/to/receipts/inverloch-norman.json
+node tools/playtest/input/run.mjs --port 19356 --mode norman --url https://prime3d.au/inverloch/explore/ --out /absolute/path/to/receipts/inverloch-norman.json
 ```
 
 This separate context uses Medium at 60 FPS. It waits 4.7 seconds after the walking view is ready and checks that the town detail has uploaded and Norman detail has yet to be requested. The pair walks in town first. After about 2.7 seconds of held input, the harness calls the normal standing-placement method near 11 Norman Road at world X/Z `-1580.5, 388.1`, yaw `-0.47`, pitch `-0.14`. It keeps both IDs through an observed detail worker request, its reply and the correlated WebGL texture call. The 10.5-second default hold provides a window around placement and upload.
@@ -56,9 +56,9 @@ The controlled placement reproduces entry into the streaming area. For a human-l
 ### First GPS route with both sticks held
 
 ```sh
-node tools/playtest/input/run.mjs --port 19356 --mode gps --url https://ashley-pettit.github.io/3dModels/inverloch/explore/ --out /absolute/path/to/receipts/inverloch-gps.json
-node tools/playtest/input/run.mjs --port 19356 --mode gps --url https://ashley-pettit.github.io/3dModels/moorooka/explore/ --out /absolute/path/to/receipts/moorooka-gps.json
-node tools/playtest/input/run.mjs --port 19356 --mode gps --url https://ashley-pettit.github.io/3dModels/logan/explore/ --out /absolute/path/to/receipts/logan-gps.json
+node tools/playtest/input/run.mjs --port 19356 --mode gps --url https://prime3d.au/inverloch/explore/ --out /absolute/path/to/receipts/inverloch-gps.json
+node tools/playtest/input/run.mjs --port 19356 --mode gps --url https://prime3d.au/moorooka/explore/ --out /absolute/path/to/receipts/moorooka-gps.json
+node tools/playtest/input/run.mjs --port 19356 --mode gps --url https://prime3d.au/logan/explore/ --out /absolute/path/to/receipts/logan-gps.json
 ```
 
 The test waits for the GPS graph, verifies independent release, then holds a fresh pair before opening the GPS. With both IDs down it chooses a real on-page suggestion through the app's handler. Defaults are Tennis Club & Oval in Inverloch, Yeronga Park Café in Moorooka and The plane in Logan. Use `--destination` to select another named suggestion and record that change. The gate requires the first route HUD activation and route points. The hold after selection is 31 seconds in Inverloch and five seconds in the other towns. The test then checks independent release, reset and a new pair with GPS already active.

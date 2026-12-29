@@ -74,7 +74,7 @@ function menu()
     { label: "View", submenu: [{ role: "reload" }, { role: "togglefullscreen" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "toggleDevTools" }] },
     { label: "Help", submenu: [
       { label: "Check for updates", click: () => checkForUpdates(true) },
-      { label: "Open the website version", click: () => shell.openExternal("https://ashley-pettit.github.io/3dModels/logan-lidar/") },
+      { label: "Open the website version", click: () => shell.openExternal("https://prime3d.au/logan-lidar/") },
       { label: `Version ${app.getVersion()}`, enabled: false }
     ] }
   ];
