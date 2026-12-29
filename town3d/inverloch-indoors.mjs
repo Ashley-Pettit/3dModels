@@ -62,7 +62,7 @@ body.bstown.bswalk.bsindoor .bs-indoor { display: flex; } body.bstown.bsindoor .
 @media (min-width: 1000px) { .bs-indoor { top: calc(14px + env(safe-area-inset-top)); right: calc(24px + var(--bs-jumpw, 104px)); } }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .bs-indoor { top: calc(14px + env(safe-area-inset-top)); right: calc(max(16px, env(safe-area-inset-right)) + 120px); max-width: 250px; } .bs-indoor small { display: none; } }`;
 
-export function installIndoors(T, m, { root, fly, to, floor, menu = () => false }) {
+export function installIndoors(T, m, { root, fly, to, floor, menu = () => false, names = () => null }) {
   const L = places({ to }), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }, style = el("style", "", CSS), box = el("div", "bs-indoor"), words = el("span"), room = el("b"), name = el("small"), out = el("button"); document.head.append(style);
   box.setAttribute("role", "group"); box.setAttribute("aria-label", "Where you are"); out.type = "button"; words.append(room, name); box.append(words, out); root.append(box); const Q = { places: L, on: null, PACE };
   // (which building you're in, or by: within `k` metres of a room of it)
@@ -91,8 +91,11 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false 
     const via = way(P, F.pos.x, F.pos.z, x, z); if (!via?.length) return false; F.goTo = { x, z, via, look: [lx, lz], last: [F.pos.x, F.pos.z], stuck: 0 }; return true; };
   out.onclick = () => { out.blur(); Q.leave(); };
   const show = w => { Q.on = w; document.body.classList.toggle("bsindoor", !!w); if (!w) return; if (room.textContent !== w.room) room.textContent = w.room; if (name.textContent !== w.P.n) name.textContent = w.P.n; if (out.textContent !== w.P.leave) out.textContent = w.P.leave; };
+  // the names of what's out in the town ("Primary School", and "The Hub" from inside The Hub) showed through the walls, so they fade out while you're in a room. It's one number on the one box they're all in, once going in and once coming
+  // out: that moves nothing on the page, so it needn't wait for a finger to lift
+  let hushed = false; const hush = on => { if (on === hushed) return; const L = names(); if (!L) return; hushed = on; L.style.transition = "opacity .2s"; L.style.opacity = on ? "0" : ""; };
   // (in a doorway you're still in the room you came from. Two looks the same before it changes, and never with a finger down or a menu open)
-  let n = 0, was = "", next = 0; Q.frame = () => { const now = performance.now(); if (Q.dead || (++n % 10 && now < next)) return; next = now + 170; const F = fly(); if (!F) return; const at = T.walk && F.walk && !F.drive && !T.tween, w = at ? Q.where(F.pos.x, F.pos.z) || (Q.on && Q.where(F.pos.x, F.pos.z, .7) ? Q.on : null) : null, key = w ? w.P.id + w.room : ""; if (key !== was) { was = key; return; }
+  let n = 0, was = "", next = 0; Q.frame = () => { const now = performance.now(); if (Q.dead || (++n % 10 && now < next)) return; next = now + 170; const F = fly(); if (!F) return; const at = T.walk && F.walk && !F.drive && !T.tween, w = at ? Q.where(F.pos.x, F.pos.z) || (Q.on && Q.where(F.pos.x, F.pos.z, .7) ? Q.on : null) : null, key = w ? w.P.id + w.room : ""; if (key !== was) { was = key; return; } hush(!!w);
     if (key === (Q.on ? Q.on.P.id + Q.on.room : "") || F.touches?.size || F.joys?.some(j => j.held()) || menu()) return; if (w && !w.P.house) plan(w.P).planned(); show(w); };
   // The Hub or the arcade you're in, or null (a doorway counts, and so do the walls between its rooms). Asked several times a frame, so nothing's made
   const halls = L.filter(P => !P.house); Q.hall = (x, z) => { if (Q.dead) return null; for (const P of halls) { const b = bounds.get(P); if (x < b[0] - .3 || x > b[1] + .3 || z < b[2] - .3 || z > b[3] + .3) continue; const [u, w] = P.from(x, z); if (roomOf(P, u, w, .3)) return P; } return null; };
@@ -102,6 +105,6 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false 
   Q.wide = (x, z) => { const P = Q.hall(x, z); if (!P) return 0; const [u, w] = P.from(x, z); let k = 1; for (const d of P.doors) if (d.out) { const s = Math.max(0, Math.abs((u - d.c[0]) * d.t[0] + (w - d.c[1]) * d.t[1]) - d.half), n = Math.abs((u - d.c[0]) * d.n[0] + (w - d.c[1]) * d.n[1]); k = Math.min(k, Math.hypot(s, n) / LENS); } return k; };
   // a click on the floor in one, with a corner in the way: the way round it. Null if you can go straight there
   Q.way = (x0, z0, x1, z1) => { const P = Q.hall(x0, z0); if (!P || !Q.hall(x1, z1)) return null; const r = way(P, x0, z0, x1, z1); return r?.length > 1 ? r : null; };
-  Q.dispose = () => { Q.dead = true; show(null); box.remove(); style.remove(); };
+  Q.dispose = () => { Q.dead = true; hush(false); show(null); box.remove(); style.remove(); };
   return Q;
 }
