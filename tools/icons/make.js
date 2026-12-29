@@ -27,15 +27,9 @@ const ICONS = {
     s += poly([P(1.6, 3.4, 0.9), P(2.3, 3.4, 0.9), P(2.3, 3.4, 1.55), P(1.6, 3.4, 1.55)], '#3c4e63') + poly([P(2.8, 3.4, 0.9), P(3.4, 3.4, 0.9), P(3.4, 3.4, 1.55), P(2.8, 3.4, 1.55)], '#3c4e63');
     s += hip(P, 1.0, 1.0, 3.8, 3.4, 1.9, 1.3, '#c2412f') + tree(P, 4.8, 1.4, 0, 1.3, '#9a6fd1') + tree(P, 0.6, 3.9, 0, 0.75, '#4e9b3f');
     return frame('#8fd3f4', '#dff3fb', s); },
-  // Inverloch: sand and the blue inlet, a beach box with a striped roof, a Norfolk pine
-  inv: () => { const P = iso(512, 345, 80); let s = box(P, 0, 0, 6, 6, -0.9, -0.15, '#7a5a3c', '#2f8fd0');
-    s += box(P, 0, 0, 3.6, 6, -0.9, 0, '#c7a36b', '#ecd7a6') + poly([P(3.6, 0, 0), P(4.4, 2, 0), P(3.9, 4, 0), P(4.6, 6, 0), P(3.6, 6, 0)], '#ecd7a6');
-    s += poly([P(4.6, 1.2, -0.14), P(5.6, 1.6, -0.14), P(5.2, 2.2, -0.14)], '#ffffff', 'opacity=".55"') + poly([P(4.9, 3.6, -0.14), P(5.8, 4.1, -0.14), P(5.3, 4.5, -0.14)], '#ffffff', 'opacity=".5"');
-    s += box(P, 1.2, 2.2, 2.6, 3.6, 0, 1.5, '#f4f1ea'); const st = ['#d94c3d', '#f4f1ea'];
-    for (let k = 0; k < 6; k++) s += gable(P, 1.2 + k * (1.4 / 6), 2.2, 1.2 + (k + 1) * (1.4 / 6), 3.6, 1.5, 0.9, st[k % 2]);
-    s += poly([P(1.7, 3.6, 0.15), P(2.1, 3.6, 0.15), P(2.1, 3.6, 1.05), P(1.7, 3.6, 1.05)], '#2f6db5');
-    { const [x, y] = P(0.8, 0.9, 0), [tx, ty] = P(0.8, 0.9, 4.2); s += `<rect x="${x - 7}" y="${ty}" width="14" height="${y - ty}" fill="#6b4b33"/>`; for (let k = 0; k < 5; k++) { const yy = ty + k * 46 + 30, w = 46 + k * 22; s += `<path d="M${x - w} ${yy + 22} L${x} ${yy - 18} L${x + w} ${yy + 22} Z" fill="${k % 2 ? '#2f6b3a' : '#3b7d44'}"/>`; } }
-    return frame('#7cc6f2', '#e4f5fd', s); },
+  // Inverloch: a black two-master on the inlet, in front of a sun that's a clock's face. The ship and the dial are the town clock's (Ash, 29 December 2026: "try totally again to make a better icon"). Its cog's left out: that's the
+  // Rotary club's own badge. Till then it was sand, a beach box and a Norfolk pine on a tile like the others
+  inv: () => fs.readFileSync(require('path').join(__dirname, 'inverloch-prime.svg'), 'utf8'),
   // Logan: the council's purple, a glass office block with a gum tree, a footpath
   logan: () => { const P = iso(512, 350, 78); let s = ground(P, 6, '#7bbd5a', '#6e5236');
     s += poly([P(0, 4.6, 0.01), P(6, 4.6, 0.01), P(6, 5.4, 0.01), P(0, 5.4, 0.01)], '#d9d4c8');

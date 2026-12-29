@@ -6018,6 +6018,7 @@ const handle = async (m, post) => {
       get loaded() { return loaded; },
       say: (text, sid) => ask({ text, voice: aiVoice(), sid }).then(d => wavURL(d.audio, d.sr)),
       sayAs: (text, voice) => ask({ text, voice }).then(d => wavURL(d.audio, d.sr)),  // (in a voice of its own, whichever is picked for Listen)
+      ready: () => loaded ? Promise.resolve() : ask({}),  // (downloads and starts the voice, and says nothing)
       skip: sid => { start(); send({ live: sid }); },
     };
   })();
@@ -6033,13 +6034,17 @@ const handle = async (m, post) => {
   // Emma?"). On a computer, Emma herself: the voice that runs on the device, downloaded once (about 90 MB) the first time someone near you says
   // something. On a phone, the phone's own voice, an English woman's where it has one: Emma runs out of memory on phones, and downloading
   // her in the middle of a game would make it lag. One line at a time; up to three wait their turn
-  const chatVoice = (() => { const q = [], el = new Audio(); let busy = false, emmaBad = false, primed = false;
+  // While she's downloading, a computer's own voice reads (Ash, 29 December 2026: "Use the PC's built-in voice until the download finishes"):
+  // the first lines were silent for a minute or more
+  const chatVoice = (() => { const q = [], el = new Audio(); let busy = false, emmaBad = false, getting = false, primed = false;
     const phone = () => isIOS || matchMedia("(pointer: coarse)").matches;
     const device = (text, done) => { if (!canSpeak) return done(); try { const vs = tts.getVoices().filter(v => /^en/i.test(v.lang)), u = new SpeechSynthesisUtterance(text);
         const v = vs.find(v => /GB|AU/i.test(v.lang) && /emma|serena|kate|karen|catherine|libby|sonia|natasha|female/i.test(v.name)) || vs.find(v => /GB|AU/i.test(v.lang)) || vs[0];
         if (v) { u.voice = v; u.lang = v.lang; } let over = false; const end = () => { if (!over) { over = true; done(); } }; u.onend = u.onerror = end; if (tts.paused) tts.resume(); tts.speak(u); setTimeout(end, 4000 + text.length * 120); } catch { done(); } };
     const next = () => { if (busy || !q.length) return; busy = true; const text = q.shift(); let over = false; const done = () => { if (over) return; over = true; busy = false; setTimeout(next, 250); };
-      if (!phone() && aiOK && !aiBroken && !emmaBad) { AI.sayAs(text, "bf_emma").then(url => { el.onended = el.onerror = () => { URL.revokeObjectURL(url); done(); }; el.src = url; el.play().catch(done); setTimeout(done, 30000); })
+      const emma = !phone() && aiOK && !aiBroken && !emmaBad;
+      if (emma && !AI.loaded && canSpeak) { if (!getting) { getting = true; AI.ready().catch(() => { emmaBad = true; }); } device(text, done); return; }
+      if (emma) { AI.sayAs(text, "bf_emma").then(url => { el.onended = el.onerror = () => { URL.revokeObjectURL(url); done(); }; el.src = url; el.play().catch(done); setTimeout(done, 30000); })
         .catch(() => { emmaBad = true; device(text, done); }); return; }
       device(text, done); };
     // (a phone speaks only after a touch: the first one in the game says nothing, quietly, so later lines can be heard)
@@ -21239,7 +21244,7 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=40", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))
@@ -21530,7 +21535,7 @@ const handle = async (m, post) => {
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
         if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
-        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
+        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings; T.far = joinAsset?.farThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.lock === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -27523,7 +27528,9 @@ const handle = async (m, post) => {
     ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -258.4, -480.2, 2.64, -0.05],
     ["The units across from the scout hall", "On Reilly Street: six brick units under pale iron roofs, two at the front with gardens and four up the drive in pairs, their garages on to a court. They were five plain boxes. Walk up the drive between the letterboxes", -134.6, -573.6, -1.45, 0.02],
+    ["Nothing built is drawn past 1 km on foot", "On the surf beach. The resort up on its hill is still there, and so are the houses near you, but far-off streets hidden behind them aren't drawn any more, so there's less to lag. Get in a car or fly, or press Sky view, and you see all of the town, as before", -2450, 1125, 2.394, -0.02],
     ["A'Beckett Street's real homes", "From across the road: the charcoal house on the corner of Alma Street, the brick one with the verandah, the weatherboards with the stone tower, the house in the trees, the white one with the long deck, and the one with the gable and the palm. They were plain boxes", -329, -375.6, 3.0, 0.02],
+    ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", -72, -330, 0.0, -0.75],
     ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up, over the clock, the pier and the inlet, out to Townsend Bluff and back to the strip. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: Escape Artist, the race and the T-rex are the last things on the list, under Games. Or type escape, race or games in the box", -187.65, -368.65, 0.44, -0.42],
     ["The Rotary clock, put right", "It stands where it really does now, 4 m further west, square to the street and its real size (it was a fifth too big). Both sides have a gold cog of 24 teeth, the numerals don't run into each other, and the ship has its proper sails", -189.3, -355, -1.211, 0.13],
@@ -28351,6 +28358,7 @@ const handle = async (m, post) => {
     ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", 5847.4, -12979.4, 1.89, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", 5847.4, -12979.4, 1.89, -0.05],
+    ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", 5754.2, -13194.7, 0.292, -0.05],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: the race and the T-rex are the last things on the list, under Games. Or type race or games in the box", 5754.2, -13194.7, 0.292, -0.05],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", 5754.2, -13194.7, 0.292, -0.05],
     ["The buttons in a ride, on a computer", "Get in the helicopter here, or any car. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", 5851.8, -12979.6, 1.768, -0.03],
@@ -28495,6 +28503,7 @@ const handle = async (m, post) => {
     ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press again to circle them, and again to let go. Home (H) flies it back to its remote and lands it. The remote's on the front path of 6 Beaudesert Road", -256, -992.9, -1.265, 0.02],
     ["Go to takes your car right to the plane", "Get in any car, press Go to, then Jump, and pick the plane or the helicopter: you and the car are put down right beside it, clear of the wing. On foot, you're by its door. It used to be the nearest road, however far off that was", -466.4, -1537.8, -2.68, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -466.4, -1537.8, -2.68, -0.05],
+    ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", -256, -992.9, -1.265, 0.02],
     ["The sky rings only when you ask", "They never start by themselves now. Walk up to the pilot, by the plane in Alexander Park, and say you're in: they go up there and then, and the clock starts as you leave the ground. Also at the bottom of Go to: Plane rings", -255.6, 464.6, 2.844, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: the race and the T-rex are the last things on the list, under Games. Or type race or games in the box", -221.5, -455.5, 1.754, 0.02],
     ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -256, -992.9, -1.265, 0.02],
@@ -64996,6 +65005,9 @@ float anNoise(vec2 p) {
     input.onblur = () => later(() => { const on = document.activeElement; if (on !== input && !bar.contains(on) && !emotes.contains(on) && clock() - pressed > 900) K.shut(); }, 150);
     bar.onsubmit = e => { e.preventDefault(); send(); };
     return K; }
+  // Whether another player's chat is read out to you: always with fewer than 3 players in town, you among them (others: how many besides you), and always from someone riding with you, else from within 60 m (Ash, 29
+  // December 2026: "Always read out a passenger in your vehicle", "Make it 60m. Also if there are less than 3 players, always read the chat"). A passenger sends no place of their own, so theirs stayed where they'd got in
+  const townHears = ({ me, them, withYou, others }) => others < 2 || !!withYou || !!me && !!them && Math.hypot(them.x - me.x, them.z - me.z) < 60;
   const TOWN_EMOTES = [["wave", "Wave", "\ud83d\udc4b", "wave", 2.6], ["dance", "Dance", "\ud83d\udd7a", "dance", 4.5], ["jump", "Jump", "\u2b06\ufe0f", "jump", 2], ["cheer", "Cheer", "\ud83d\ude4c", "cheer", 2.8],
     ["spin", "Spin", "\ud83c\udf00", "spin", 2], ["bow", "Bow", "\ud83d\ude47", "bow", 2.2], ["heart", "Heart", "\u2764\ufe0f", "send a heart", 3],
     ["kick", "360 kick", "\ud83e\udd4b", "do a 360 kick", 1.7], ["yoga", "Yoga", "\ud83e\uddd8", "do some yoga", 5], ["disco", "Disco ball", "\ud83e\udea9", "summon a disco ball", 9]];  // (the disco ball only while you're drunk)  // (yoga once Little Village has taught it)  // (the kick takes Spin's place once Cr Steve Griffiths has taught it to you)
@@ -65904,8 +65916,10 @@ float anNoise(vec2 p) {
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
-      // and always read out, in Emma's voice, when they're within 40 m of you (it had a switch in Settings until 23 December 2026)
-      const s = q.shown || q.b, me = F.home || F.pos; if (s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
+      // and read out, in Emma's voice, if you'd hear them (townHears; it had a switch in Settings until 23 December 2026)
+      const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
+      // (their last word of where they are, not where they were last drawn: nothing's drawn while the game's behind another window)
+      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) try { chatVoice(text); } catch {} };
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
@@ -84224,7 +84238,8 @@ float anNoise(vec2 p) {
       for (const g of roots) { if (g.rest || !g.list.length) continue; const L0 = g.list[0], p = M.copy(L0.place).multiply(T.toTG).multiply(L0.o.matrixWorld).elements, far = Math.hypot((g.x = p[12]) - F.pos.x, (g.z = p[14]) - F.pos.z) > (g.far ? 850 : 900);
         if (far) { if (!g.far) for (const L of g.list) L.h.setMatrix(L.i, AWAY); } else for (const L of g.list) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); g.far = far; } }
     // (what's too small to see from here isn't drawn: looked at every 20 frames, and as soon as you've gone 25 m, so nothing's missing when you jump somewhere)
-    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); } }
+    // (and on foot nothing built is drawn past 1 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
+    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1000 : 0); } }
     if (T.glow) for (const E of T.glow) { const e = E.mat.emissive, k = E.mat.emissiveIntensity * 1e7 + e.getHex();
       if (k !== E.k) { E.k = k; E.h.setEmissive(E.i, e.r, e.g, e.b, E.mat.emissiveIntensity); } }
   }

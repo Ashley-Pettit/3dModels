@@ -109,3 +109,22 @@ export function smallThings(model, least = 1.5) {
       if (o.visible === small) o.visible = !small; q.hid = small; if (small) n++; } }
   return n;
 }
+
+// On foot, nothing that's been built is drawn past 1 km (Ash, 29 December 2026: "stop at 1 km on foot ... Leave flying and Sky view alone"). There was no limit at all: every house, street and shop in the way you
+// looked was drawn, 8 km off or not, behind the ones across the road. It's a fifth of the drawing, and at most one dot in 700 looks any different. The ground, the water, the trees and the parked cars have their
+// own ways, and the model's own landmarks (the jetty and so on) are always there.
+// What you'd miss on the skyline is drawn to 4 km: the resort up on its hill from the surf beach, The Caves and Eagles Nest along the cliffs ([x, z, how far round it]).
+// Called with smallThings, with how far to draw (0: everything), and measured to the near edge of each piece, so nothing goes that you could be standing by. It uses three.js's layers, not `visible`, which other
+// things set. What has ever moved is left alone, and so is all of it from more than 15 m up: on a phone everything went to the graphics chip behind the loading screen, so nothing's sent as it comes back.
+export const FAR_OFF = 1000, SKYLINE = [[-3850, 1340, 260], [-4350, 2825, 130], [-5107, 3795, 130]], SEEN = 4000; const BUILT = new Set(["guest", "buildings", "roads", "road-markings", "road-seams"]), UP = 15, SLACK = 40, known = new WeakMap(), gone = new WeakMap();
+export function farThings(model, most) {
+  const { scene, camera: c } = model?.insides?.() || {}; if (!scene || !c) return 0; let off = gone.get(scene); if (!off) gone.set(scene, off = new Set());
+  const show = o => { o.layers.mask = known.get(o).mask; off.delete(o); }, { x, y, z } = c.position; if (most && y - (model.groundAt?.(x, z) ?? 0) > UP) most = 0;
+  if (!most) { for (const o of off) show(o); return 0; }
+  const look = o => { for (const q of o.children) look(q); if (!o.isMesh || o.isInstancedMesh) return; let k = known.get(o); const e = o.matrixWorld.elements;
+    if (!k) { const s = o.geometry?.boundingSphere; if (!(s?.radius > 0)) return; const n = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[8], e[9], e[10])); if (!(n > 1e-6)) return;  // (no size yet, as before it's first drawn: next time)
+      known.set(o, k = { x: e[0] * s.center.x + e[4] * s.center.y + e[8] * s.center.z + e[12], z: e[2] * s.center.x + e[6] * s.center.y + e[10] * s.center.z + e[14], r: s.radius * n, at: [e[0], e[8], e[12], e[14]], mask: 0, moves: false, least: 0 }); if (SKYLINE.some(([a, b, r]) => Math.hypot(k.x - a, k.z - b) < r)) k.least = SEEN; }
+    if (k.moves) return; if (Math.abs(e[12] - k.at[2]) > .05 || Math.abs(e[14] - k.at[3]) > .05 || Math.abs(e[0] - k.at[0]) > .01 || Math.abs(e[8] - k.at[1]) > .01) { k.moves = true; if (off.has(o)) show(o); return; }
+    const d = Math.hypot(k.x - x, k.z - z) - k.r, to = Math.max(most, k.least), was = off.has(o); if (!was && d > to + SLACK) { if (!o.layers.mask) return; k.mask = o.layers.mask; o.layers.mask = 0; off.add(o); } else if (was && d < to) show(o); };
+  for (const g of scene.children) if (BUILT.has(g.name)) look(g); for (const o of off) if (!o.parent) off.delete(o); return off.size;
+}
