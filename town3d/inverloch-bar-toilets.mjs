@@ -6,8 +6,8 @@
 //
 // The town's path ran straight through it, up to 1.9 m out of place, so that stretch is taken up and laid again where the aerial has it. Guesses: the back wall, which no photo shows, and how far back the porch's
 // slab goes. Left out: what's inside, the notices, the posts and signs along the car park, and the tables on the lawn past it.
-import { inside, line, clear, four } from "./inverloch-kit.mjs?v=13";
-import { bits } from "./inverloch-bits.mjs?v=4";
+import { inside, line, clear, four } from "./inverloch-kit.mjs?v=14";
+import { bits } from "./inverloch-bits.mjs?v=5";
 
 // a: metres along the side by the path, from the porch's end; b: back from the path
 const O = [-1333.52, 505.04], W = [-.6163, .7875], V = [.7875, .6163];

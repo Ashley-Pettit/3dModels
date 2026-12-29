@@ -4789,6 +4789,19 @@ Ash, with a picture from the bend, where the path to the playground starts: "fix
 
 **Guesses:** that the white house is reached by the path. Nothing here was checked against a photo.
 
+## Inverloch: the kerb goes across the lanes too (30 December 2026)
+
+Ash: "Fix the list known issues", and one of them was that other lanes probably had the kerb that stopped dead each side, as Mariner Place's path did. They did: 94 lanes and drives turn off a street, and 50 of them had a kerb both sides that ended square at the opening.
+
+- **`kerbs.py`** carries it on across those 50, flush with the road, as a layback is. They're in the plan as `flat`, `[from, to, which way the lane runs, what it's made of]`: the first two are to the centimetre (`over_lane`), not to the 25 cm the kerb's worked out in.
+- **`inverloch-kerbs.mjs`** lays a ramp behind each, 75 cm long, down from the kerb to the lane. A lane lies lower than the back of a kerb, so without it there was a 6 cm step with a dark face, seen from the lane. Concrete and gravel ones are the
+  lane's colour. Asphalt ones go in with the town's asphalt: as part of the kerb they were a darker patch than the lane. Where somebody's laid their own cover over a lane, there's no ramp.
+- **The other 44 still have a gap,** and should: most have no kerb either side to carry on, some are gravel streets (Sarah Court, Giardini Court, Ceres Place), three near (-2413, 684) are two lanes side by side (over `ACROSS`), and two are in `OPEN` by hand: one off Cuttriss Street (950, -1129), where the town
+  draws the street narrower than the plan, and the BP's way in from Bayview Avenue, which has its own kerb.
+- **A ramp stays on its path at the end of a long kerb.** The plan counts along the kerb as it's kept, simplified and to the centimetre, and the script counted along it as drawn. With the kerbs joined up some are 7 km long, and by the end of one a ramp was 5 cm off its path.
+
+Checked in the running town from above and from standing height at all of them. Not checked against photos: that a lane's kerb is flush is how it's done here, not something seen at each one.
+
 ## Inverloch's roads: how they join (23 December 2026)
 
 Ash: "Look for errors in roads. In particular line markings. Where the newly draw roundabouts meet the road. Like in this screenshot there is a dick like
@@ -9279,7 +9292,7 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 - **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
 - **If the Worker doesn't answer, they're up.**
 - **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk.
-- **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
+- **The carnival's calendar** goes by whether it's up, not only by "always up", so it doesn't tell you to press a button for what's already in front of you. (Its page on the Prime sign is to follow, on its own.)
 - **What it costs,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
   computer on High: 69,000 more at the gate (2.73 to 2.80 million) and 41 more draws. How long it took to open and to draw a frame, and its memory, moved less than two openings of the same thing do, so there's no number for those.
 - **Not tried on an iPhone.** `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs tools/test-inverloch-glade-lazy.mjs`
@@ -11153,6 +11166,18 @@ Two more from the same list: Go to took you to toilets that weren't drawn, and t
 - **The seat** is in `inverloch-jetty-toilets.mjs` (`WISE`), with the bushes behind it: grey planks on two square posts, on bare ground beside the path, looking at the boat ramp's car park. Off Street View, December 2014, so it may have changed since. The tree and the two bushes that stood in it are moved.
 - **Guesses:** what's behind the doors (they're shut), the slab's colour, and the seat to within about half a metre.
 - Go to stands you in front of each one now. `tools/test-inverloch-bar-toilets.mjs`
+
+## Inverloch: more room for signs (30 December 2026)
+
+From Ash's list of known issues ("Fix the list known issues"). Every sign, mural and window of the places on Rod's list goes on one of two shared pictures. Both were nearly full: the first had 18 rows left of 1,024, and one more would have
+made it twice as high; the second had 11 of 3,456.
+
+- **Packed closer together** (`pack` in `inverloch-kit.mjs`). It used to hang the tallest first, wherever it'd go highest. Now the lowest gap gets the biggest sign that fits it, so 97% of the second picture is signs, not 89%. It's 3,200 rows, 256 fewer: about
+  2.8 MB less on a computer and 1 MB on a phone. The first has 33 rows spare.
+- **One more sign costs 128 rows at most,** on either picture. The first grows a bit at a time past 1,024 now, as the second does.
+- Nothing looks different: each sign's drawn as it was, at the size it was, in the order it was (the kit's dice go by that), in another spot on the picture.
+- `tools/test-inverloch-sign-room.mjs` checks that none overlap, that both are nearly all signs, and what one more costs. The second's limit in `tools/test-inverloch-rods-list.mjs` is 3,200 rows.
+- It's worked out behind the loading screen, in a few milliseconds. No listener, timer, fetch or page change.
 
 ## Inverloch: flags that move (30 December 2026)
 

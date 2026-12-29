@@ -8,8 +8,8 @@
 // Left out: everybody at the tables, the red umbrella in the arcade's mouth, the phone company's name, and the paint on the road.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, four } from "./inverloch-kit.mjs?v=13";
-import { scrub } from "./inverloch-scrub.mjs?v=2";
+import { inside, line, four } from "./inverloch-kit.mjs?v=14";
+import { scrub } from "./inverloch-scrub.mjs?v=3";
 
 // the street's middle line (INV_TOWN's, the widest one), in the town centre's own metres, and those as the town's
 const MID = [[55, 40.36], [40.3, 38.4], [31.7, 37.4], [-4.6, 33.2], [-44.5, 28.6]], town = (x, z) => [-196.78 + x * 1.0013, -387.42 + z * 1.00424];

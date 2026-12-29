@@ -9,7 +9,7 @@
 // Not here: the club's badge (a plain one hangs there), what the notices say, and the paint on the back wall.
 //
 // u: metres across the stage, east from its middle; v: metres towards the lawn from half way between the feet. Heights are over the stage's top.
-import { line, four, inside } from "./inverloch-kit.mjs?v=13";
+import { line, four, inside } from "./inverloch-kit.mjs?v=14";
 
 const X = 17.304, Z = -178.007, A = .241, C = Math.cos(A), S = Math.sin(A);
 export const at = (u, v) => [X + C * u - S * v, Z - S * u - C * v], uv = (x, z) => [(x - X) * C - (z - Z) * S, -(x - X) * S - (z - Z) * C];
