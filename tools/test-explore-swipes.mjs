@@ -42,3 +42,16 @@ test("a drag has the view at once, so the turn to a tapped spot can't go over th
 test("its listeners are passive, on phones only, and go when Explore closes", () => {
   assert.ok(app.includes("if (BS_PASSIVE) Object.entries(F.onOver).forEach(([k, f]) => document.addEventListener(k, f, { capture: true, passive: true }));")); assert.ok(app.includes("if (F.onOver) Object.entries(F.onOver).forEach(([k, f]) => document.removeEventListener(k, f, true));"));
 });
+// (Ash, 30 December 2026: "Pivot with two fingers on mobile is a bit sensitive. Dial it down by 20%")
+test("two fingers on the view turn and tilt it a fifth less, on foot and in Sky view. One finger, one with a thumb on Move, and a pinch to zoom are as they were", () => {
+  const F = { yaw: 0, pitch: 0, touches: new Map() }, bsClamp = (x, a, b) => Math.min(b, Math.max(a, x)), K = +cut("const TWO_FINGERS = ", ";").split("= ")[1], near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a}, not ${b}`); assert.equal(K, 0.8);
+  const look = new Function("F", "bsClamp", "TWO_FINGERS", cut("    const look = (dx, dy, k) =>", "\n") + "\nreturn look;")(F, bsClamp, K), go = n => { F.yaw = F.pitch = 0; F.touches = new Map([...Array(n)].map((_, i) => [i, {}])); look(100, 50, 0.006); return [F.yaw, F.pitch]; };
+  near(go(1)[0], -0.6, "one finger"); near(go(1)[1], -0.3, "one finger"); near(go(2)[0], -0.48, "two"); near(go(2)[1], -0.24, "two");
+  const g = game({ held: true }); g.F.touches.set(1, { x: 200, y: 300, sx: 200, sy: 300, t0: 0 }); assert.equal(g.F.touches.size, 1, "the thumb on Move isn't one of the view's");
+  // Sky view: a finger at 100, 300 and one at 300, 300, each moved in turn, as a phone does
+  const code = cut("            else if (ptrs.size === 2) { const [p1, p2]", "            e.preventDefault(); },").replace("else if", "if"), sky = (moves, earth = false) => { const ptrs = new Map([[1, { x: 100, y: 300 }], [2, { x: 300, y: 300 }]]), S = { yaw: 0, pitch: 0, zoom: 1 }, G = { pitch: 0 };
+    const step = new Function("ptrs", "T", "F", "zoomTurn", "orbit", "earthOn", "bsTilt2", "bsClamp", "pan", "TWO_FINGERS", `let pinch = null; return (id, dx, dy) => { const p = ptrs.get(id); p.x += dx; p.y += dy; ${code} };`)(ptrs, {}, G, (z, t) => { S.zoom *= z; S.yaw += t; }, (y, p) => { S.yaw += y; S.pitch += p; }, () => earth, () => true, bsClamp, () => assert.fail("panned"), K);
+    step(1, 0, 0); for (const m of moves) step(...m); return { yaw: S.yaw, zoom: S.zoom, pitch: S.pitch + G.pitch }; };
+  for (const earth of [false, true]) { const up = sky([[1, 0, 40], [2, 0, 40]], earth); near(up.pitch, -0.004 * 80 * K, "both down 40 px"); near(up.yaw, 0, "and no turn"); near(up.zoom * 1e3, 1e3, "or zoom");
+    const twist = sky([[1, 0, -100], [2, 0, 100]], earth); near(twist.yaw, Math.PI / 4 * K, "twisted 45 degrees"); near(twist.pitch, 0, "and no tilt");
+    const pinch = sky([[1, 50, 0], [2, -50, 0]], earth); near(pinch.zoom, 2, "a pinch to half"); near(pinch.yaw, 0, "and no turn"); } });
