@@ -8511,6 +8511,9 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 
 - **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
   the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
+- **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
+  every picture the town shares with it is on the graphics chip (`T.pair.sentAll`). Where each thing stands stays: the clock, flags and wombats still follow it. Opened again in the same page, Inverloch builds it again first (`bsAgain`). **So nothing may read `W.inv...`'s shapes or pictures once the town's open**: do it as the town's
+  set up. `tools/test-inverloch-old-centre-goes.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
