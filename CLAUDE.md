@@ -108,6 +108,20 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
+## Patch notes: your pull request's title is what players read
+
+Patch notes (Settings, About) list every change to the game from the last 7 days, one line for each pull request, by when it was merged. Nobody writes
+them: `tools/pages/patch_notes.py` reads them from the history as the pages are built. So:
+
+- **Give the pull request a title a player would understand:** what's different, and where. "Inverloch: the jetty's lights come on at dusk", not "Fix emissive flag in jetty.mjs".
+- **If it's only work behind it** (addresses, publishing, the Worker, tests) but it touches the game's files, start the title with "Behind the scenes:" and it's left out. Pull requests that only
+  touch tests, tools or notes are left out by themselves. If somebody playing could notice it, it isn't behind the scenes.
+- **Never say where something's hidden,** the golden car above all: every player can read it.
+- With several changes in one pull request, give each its own commit with a plain first line: those are listed under the title. What's under a commit's first line isn't shown.
+
+Where this comes from: on 29 December 2026 Ash said "i feel the patch notes is often missing things?", and chose "Yes, rebuild them" when shown why. The bullet points are Claude's reading of that; if Ash
+words it differently, his wording wins.
+
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
@@ -442,6 +456,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   apart, and one that came back down off the stick looked round. So the Move stick has a clear edge that counts as it, 72 px over the top and 44 to 52 round the rest (`.bs-joy[data-joy="move"]::before`): CSS only, no listener or stick code. If a tap or a drag near the stick walks him when he didn't mean it, make that smaller.
   Then "I think sometimes my pivot isnt being detected aswell": a tap held over 0.35 s, or that slipped over 10 px, did nothing. Now one that hardly moves can take 0.45 s, and a quick one (0.2 s) can slip 16 px (`tapped`, in the view's pointerup), and a tap on the open sky turns you that way. Still never with a thumb on a stick.
   **Neither is confirmed on his iPhone yet.** If the view walks him off when he only meant to look, `tapped` is the one to tighten.
+- **29 December 2026: the buttons for your right thumb are in the corner, by itself** (all three towns, phones only). Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", "Like boost and handbrake etc…". Styles only: the block at the end of `app.html`'s styles, and Escape Artist's own. The sticks' code and styles
+  aren't touched, and no listener, timer, fetch or page change is new: the same buttons come and go when they did, in other places. Boost, the Handbrake, and Up and Down when you fly are low in the right corner now, so **the heel of a right hand is nearer the bar at the bottom of the phone**, and a hand on that bar can take a thumb off a stick
+  (27 December, above). **Not confirmed on his iPhone yet: if a stick drops only while a thumb's on one of those, raise `--tb` first.**
 - **29 December 2026: a note about charging, by itself** (all three towns: `chg` by the sticks' code in `app.html`, `#bsChg`, `.bs-chg`). Asked if the game could stop the charger dropping the sticks (it can't), Ash said: "if it drops twice for a player within 30 seconds show a note. Charging your phone while playing may cause joystick
   issues. Put the message on cooldown for 2 mins once shown. If dismissed cooldown 10 minutes". A drop is the phone taking a thumb for good (both at once is one), never a lift or one given back. It goes by itself after 9 s, and the cooldown's kept on the phone (`an3d-chg`).
   - *What holds the stick isn't touched:* `chg` is only told once a stick has let go, inside a `try`. The note's always laid out, and comes up only with nothing on the glass. It fades by its own CSS animation, so nothing's written under a thumb. Its one touch listener, on its cross, is passive. No timer or fetch.
@@ -465,6 +482,7 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **29 December 2026: The Hub up close, by itself** (Inverloch only: `town3d/inverloch-hub-close.mjs`, `T.hubClose`). The sticks' code isn't touched, and there's no listener, timer, fetch or page change. It's 9 pieces, made and sent to the graphics chip behind the loading screen, and moved into
   place within 14 m of The Hub and away again past 18. At phone size, walking up and in sent the chip no picture and no shape. But it's about 34,000 more triangles and 8 MB more of pictures on a phone, as Inverloch opens. The iPhones that stay on Low don't load it. **Not confirmed on his iPhone yet: if a stick
   drops only at The Hub, or Inverloch starts closing as it opens, take the `installHubClose` line out of `app.html` first (and `close: !!nearAsset` with it, or the stacked chairs go).**
+  Later that night, the library's end of its lobby: about 4,000 more triangles on a phone and a cupboard, a board and a bin that stop you, sent behind the loading screen with the rest. Nothing new in play.
 - **29 December 2026: the oval clears for a helicopter, and an ambulance comes on** (Inverloch only: `town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, called from `inverloch-players.mjs`). No listener, timer, fetch or page change. In play it's a few small shapes, all but the ambulance only drawn while a helicopter's over the oval, and one message once a minute at most.
   The same day, Get out works when you've almost landed and Go to puts your car beside the plane: only as you press them. **Not confirmed on his iPhone yet.**
 - **29 December 2026: nothing built is drawn past 1 km on foot, by itself** (Inverloch only: `farThings` in `town3d/join-parts.mjs`, `T.far`). Less is drawn. No listener, timer, fetch or page change, and nothing's sent to the graphics chip as a piece comes back: on a phone it all went there behind the loading screen. It's worked out three times a second, in under a
