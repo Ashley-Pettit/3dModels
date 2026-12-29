@@ -10279,7 +10279,7 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
 
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
-- **Saving it:** an Android phone downloads it straight away, and a computer puts it in the folder you chose (below). An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
+- **Saving it:** an Android phone downloads it straight away, and a computer keeps it in the game (below). An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
 - **"The noise"** could be the clutter on the screen or the drone's buzz, so both went. It was the clutter: Ash, that evening, "in camera mode keep drone sounds", so it buzzes through the camera too.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
@@ -10295,27 +10295,18 @@ Ash: "allow me to take a photo on desktop, use the same logic as the drone that 
 - **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
 - Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
 
-### No save box while you play (all three towns, on a computer, 29 December 2026)
+### Photos kept in the game, and a shutter sound (all three towns, 29 December 2026)
 
-Ash: "try to fix windows(pc OS) makes a sound error when i use take photo. It prompts me where to save, i press location, I then try to play game, i hear error sound".
+Ash, through the evening: "windows makes a sound error when i use take photo", "needs a confirmation once photo is taken, saved to X with an easy way for person to get to that spot", "I'm still getting some windows error noises when first setting the download folder", "If I left click while the download box is opening or closing and for a while after I get an error sound", and "play a camera sound if picture is taken".
 
-- **Why:** Chrome can be set to ask where each file goes, and his is. So every photo opened a Save As box, and while a box is up Windows won't let you at the window behind it: click on the game and it makes that sound. **That's worked out from how Windows and Chrome behave, not seen on his PC.**
-- **Now (Chrome and Edge, `picPick`):** the first photo waits on the card, on the left. **Choose a folder**, and it's saved there, and every photo after it goes there by itself: no box (`picWrite`). The folder's kept in the browser for next time (`picKeep`). If the browser wants to be asked again, the card says Save to and the folder's name.
-- **Download**, on the same card, is how it was: straight to your downloads, from then on. If a box comes up for it (the page loses the keys straight after), the next photo's on the card again.
-- **Two in the same second** get `-2`, not one over the other. If the folder's gone, the photo's back on the card, not lost.
-- **Full screen:** Chrome drops out of it to ask for a folder. The next click or key in the town goes back (`F.fullAgain`).
-- Phones, tablets, Firefox and Safari save as they did. `node --test tools/test-inverloch-drone.mjs`.
-
-### Photo saved, and where (all three towns, on a computer, 29 December 2026)
-
-Ash: "needs a confirmation once photo is taken, saved to X with an easy way for person to get to that spot. Also I'm still getting some windows error noises when first setting the download folder".
-
-- **Nobody saw "Photo saved to…".** It was a toast, and Explore keeps toasts back unless they're on its list (`TOAST_KEEP`). The tests didn't notice, as theirs showed everything. The photo's toasts are all forced now, and the test checks each against the real list.
-- **The card** (`picDone`): the photo, "Photo saved to" and the folder, **Show folder** and **Change folder**. It goes after 9 seconds, not while the mouse is on it, and stays a bit longer if you've just freed the mouse to click it. Click the picture to see it big and copy it (`bigShow`).
-- **Show folder** (`picSee`): a page can't open a Windows folder, so it opens the browser's own Open box in it, with the photos there and the path along the top. Pick one and it comes up big in the game.
-- **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
-  says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
-- `node --test tools/test-inverloch-drone.mjs`.
+- **The noise:** Chrome locks its own window while a file box of Windows' is up, and goes on locking it after the box has shut, till the box's own program is done. A click on a locked window makes Windows' error sound, and a page can't stop that. So the cure is no box: a Save As one, a folder one, or an Open one used to show you the folder (`#2009`, `#2029`) all did it. **Not heard on a PC from here.**
+- **On a computer a photo goes in an album in the game** (`town3d/photo-album.mjs`) the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** as well (`C.photos`).
+- **The album:** newest first. One big, with Copy picture, Save to computer and Delete (two presses, and only from the game). Esc goes back, then shuts it.
+- **A folder on your computer,** if you want one: chosen once in the album, and then every photo goes there as well by itself, the ones you've already taken too. That's the only box, and you press for it. The game goes dark, says what to do, and stays that way till the browser has its window back. Pictures itself gets a folder of their own inside it, Explore photos,
+  as browsers don't take Downloads, Desktop or Documents. A folder chosen before this is kept. If the browser wants asking again, photos stay in the game till you've turned it back on, then catch up.
+- **Nobody saw the first "Photo saved to…"**: Explore keeps back a toast that isn't on its list (`TOAST_KEEP`). The tests check the photo's toasts against the real list now.
+- **The shutter** (`snd.shutter`) is four short ticks of noise and a soft knock, made as it plays: no recording. It's as the picture's really been read, on a phone's drone too, and it's off when the game's sound is.
+- Phones and tablets save as they did. The album's file is fetched with the first photo, on a computer only. `node --test tools/test-photo-album.mjs`.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
