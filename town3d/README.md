@@ -10086,7 +10086,7 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 - **It's a proper quadcopter** (`townDroneParts` in `app.html`, made up after no make or model): a rounded body with a stripe, four arms with a motor, a leg and a light on each, white in front and red behind, two eyes and a camera under the nose. About 1,000 triangles. The remote (`townRemoteParts`) has a screen, sticks and aerials.
 - **The rotors** are still blades on the ground and a blur in the air, as the helicopter's are. The motors are at the corners of a square, so the shimmer is a quarter turn of all four about the middle.
 - **Camera** (X on a computer): what the drone's camera sees, level however it leans. The right stick or the mouse points it. With it on, the left stick flies forward and back and turns, as the keys do. The button's the pigeon's Coo, in the same place. The frame round the picture is there from the start and only fades in.
-- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It tips forward to go and back to stop, drifts a little as it hangs there, and bounces softly off what it hits, where it stopped dead.
+- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It bounces softly off what it hits, where it stopped dead. (It drifted as it hung there and rocked back to stop, till later that day: below.)
 - **It flew in circles** if you were looking off to one side: the view went round with the drone and the drone went after the view. Once you've turned the view yourself it stays put while a stick's flying, so forward is where you're looking. If you haven't, it goes round behind the drone straight away.
 - **In Inverloch it faces away from you** when you walk up to it (`away`), so you take off from behind it and see the remote's screen.
 - **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
@@ -10100,8 +10100,18 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons, names, or frame (`snapPic`): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
 - **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
 - **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
-- **Steering with the camera off:** a push on the stick swung it round at 172 degrees a second from the first moment, and the keys at 109. Now it's 92 at most and 72, it winds up to a turn, and it eases off as it comes round. It leans less too. Through the camera it steers as it did.
+- **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
+### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
+
+Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
+
+- **Turning:** full speed from the first frame, and it stops when you let go. On the stick 120 degrees a second at most, on the keys 92, by the mouse 109. It was 172 and 109 when he said "a bit aggressive", then 92 and 72 with a wind-up, so this is between the two and has no wind-up.
+- **Hovering:** dead still. It swayed a couple of centimetres. It doesn't rock back to stop now either, only tips forward the faster it goes, as it always had.
+- **Kept:** getting up to speed and climbing are as they've always been, and so is the soft bounce. Through its camera it still eases into a turn, or the picture would jerk.
+- To change it: the 2.1, 1.6 and 1.9 (radians a second) in `const by = ` under `veh === "drone"` in `app.html`.
+- No listener, timer or fetch is new, and the sticks' code isn't touched. `node --test tools/test-inverloch-drone.mjs`.
 
 ## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
 
