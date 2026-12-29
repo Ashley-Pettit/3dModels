@@ -11,3 +11,6 @@ test("only on a computer, only with Use mouse, only on foot", () => { const L = 
   assert.match(app, /if \(desk\) for \(const \[b, way\] of \[\[\$\("bsTurnL"\), -1\], \[\$\("bsTurnR"\), 1\]\]\)/); assert.match(app, /\.bs-turn \{ display: none;/); assert.match(app, /@media \(hover: hover\) and \(pointer: fine\) \{ body\.bstown \.bs-turn \{ display: grid;/); });
 test("you can press them: what they sit in lets presses through to the town", () => assert.match(app, /\.bs-turn\.on \{[^}]*visibility: visible; pointer-events: auto; \}/));
 test("the controls and the tutorial say so", () => { assert.match(app, /\[\["Drag"\], "Look around, or use the arrows at the sides"\]/); assert.match(app, /push the mouse to the side of the screen and click the arrow/); });
+test("they're curved, ↶ and ↷, the right one the left one's mirror (Ash, 29 December 2026: \"Use ↶ rather than < for navigation. Same for to the right\")", () => {
+  const d = id => app.match(new RegExp(`id="${id}"[^>]*><svg viewBox="0 0 24 24" aria-hidden="true"><path d="([^"]+)"`))[1];
+  assert.equal(d("bsTurnL"), "M21.5 14.5a7 7 0 0 0-14 0v3.4M2.7 13.1l4.8 4.8 4.8-4.8"); assert.equal(d("bsTurnR"), "M2.5 14.5a7 7 0 0 1 14 0v3.4M21.3 13.1l-4.8 4.8-4.8-4.8"); });

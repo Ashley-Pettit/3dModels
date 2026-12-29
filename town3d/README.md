@@ -3875,15 +3875,14 @@ nothing listens for anything, so the sticks are untouched. There's no gas in Moo
 ## Settings: Usage, who visited and for how long (2 December 2026)
 
 Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each Explore visit (any town) posts a small note to a
-public ntfy.sh topic (`explore-3dmodels-usage-v6q3p`, no account): the player name (or none), town, phone or computer, whether
+topic of its own (`explore-3dmodels-usage-v6q3p`: ntfy.sh's at first, Ash's Worker since 21 December): the player name (or none), town, phone or computer, whether
 it's the installed app, the seconds the page was showing, a random id for the visit and one for the browser (`an-uid`), and the
 version. No address, no location; Settings, Privacy says so. A visit counts from 15 seconds showing; its note goes when the page
 is hidden or closed and every five minutes while it's open (`townUsage` in app.html, started in `townModelOn`, stopped in
-`townModelOff`). ntfy keeps notes 12 hours, so `.github/workflows/usage.yml` runs every hour (at 23 past) and
-`tools/usage/usage.py` files them in `usage/visits.json` on the `usage` branch (one commit, never main, so it never publishes),
-each visit once with its longest time, kept 400 days. Settings, Usage (Ash only) reads that file and the last 12 hours from ntfy:
+`townModelOff`). Ash's Worker (`tools/posts-worker`) files each one as it comes in, each visit once with its longest time, kept 400
+days (till 29 December 2026 an hourly job did, on the `usage` branch). Settings, Usage (Ash only) reads that, with the map edits password, as it has names in it:
 today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
-Anyone who knows the topic could read the notes, so nothing private goes in them.
+Until 29 December 2026 anyone who knew the topic, or the file, could read them. Still, nothing more private than a player name goes in them.
 
 ## Logan: buildings that look real from the air (2 December 2026)
 
@@ -4771,6 +4770,19 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch: the path off Mariner Place's bend (29 December 2026)
+
+Ash, with a picture from the bend, where the path to the playground starts: "fix pavement/path/driveway". Three things met there, and none of them joined.
+
+- **Two painted driveways** (`1_-11` in `inverloch-surface`), both made up by rule. One ran beside the path for 20 m and stopped on the lawn: gone. The white house's went straight to the street by the shortest way, so it crossed under the path
+  at a slant: it comes off the path's end now, square to the house. `tools/ground/inverloch/hand_drives.py` does it, and takes a list: a spot on each painted piece that goes, and the line of each that's laid instead. Then `kerbs.py`, and `under_streets.py --write`.
+- **The path** was a lane in `town.json`, so the kerb stopped dead each side of it. It's a footpath now (class 7, still 2.8 m wide), as the rest of it is, so the kerb carries on across, dropped flush, with a ramp. Its sharp corner is a curve. The first two
+  metres are straight: a ramp runs straight, and it stuck out where the path bent away from it.
+- **Every path's ramp in town** is as wide as its path now (`as_wide` in `kerbs.py`): the kerb is worked out every 25 cm, so they stuck out past it or stopped short, up to 18 cm. And each is a centimetre over the back of the kerb (`inverloch-kerbs.mjs`):
+  they were level, and where the street bent or dipped a sliver of the kerb showed through.
+
+**Guesses:** that the white house is reached by the path. Nothing here was checked against a photo.
+
 ## Inverloch's roads: how they join (23 December 2026)
 
 Ash: "Look for errors in roads. In particular line markings. Where the newly draw roundabouts meet the road. Like in this screenshot there is a dick like
@@ -5799,6 +5811,18 @@ anywhere else, it stays, so the page can be heavier than it needs to be, but nev
 
 This changes how Explore loads, so it went live by itself. If the stick drops on Ash's iPhone, turn it off in `build.py` (use `lbody` in place of
 `own_town(...)`) to see whether it's this.
+
+### Our notes stay here (29 December 2026)
+
+The comments say who asked for what, in their words, and name the testers. Anyone can open a page's source, so making the repository private wouldn't
+have hidden them. Step 3 of getting ready for that (Ash: "Prepare, then go private"): the last thing `build.py` does is take the comments out of every
+page, script and style it publishes (`tools/notes/strip.mjs`). The files here keep them all, so write them as before.
+
+- **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
+  by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
+- **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
+- Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
+- `node --test tools/test-inverloch-no-notes.mjs`.
 
 ## Inverloch: the Glade's lawn without the made-up paths (23 December 2026)
 
@@ -9904,8 +9928,8 @@ can put in a request for them to update their house". Inverloch and Moorooka (`h
     of them a building next door to it. Moorooka: 862 of the 877 doors tried did (the rest are below the ground out the front, where it's steep), and 450 of 454 houses on stumps; no shops did. Not on an iPhone.
 - **It puts a first name on a real home, for anyone to see, and nobody checks.** So it's one word, letters only, and a claim that comes in with anything more is never shown (`firstName`, `settle`). The swear words are the noticeboard's. The card says everyone will see it and to
   ask a parent first. There's no street address with it. And anyone can take a name off, for everyone, with two taps on the sign: whoever lives there might not be who put it there.
-- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which didn't need changing: it holds them a day. Every hour `tools/board/homes.py` files them in `board/homes.json` on the `board` branch, by the same rules, and
-  drops the ones that have been taken off, name and all. To take one off by hand: the Noticeboard workflow, `house`, with its id.
+- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which keeps them till they're taken off, by the same rules, and then drops them there and then, name and all (`/kept/homes`; an hourly job did it till 29 December 2026). To take one
+  off by hand: delete its row in `kept` (`tools/posts-worker/README.md`, "What's kept").
 - **Nothing in the middle of a game.** What's claimed is asked for as the town loads, and again as Layers opens (once in 45 s at most). The signs are made again only if that changed, and never under a thumb. No touch or pointer listener. All the signs are one shape and one picture.
 - **Asking for an update** writes an email to Ash in your own email app, as a for sale sign's high res offer does: your first name, what it looks like now, a link that opens the town at the house, and that it's your home or you have its owner's OK. None of that's kept in the game.
 - A scripted browser's claims stay on its own screen (`dry`), so testers don't put signs in the real town. `node --test tools/test-inverloch-home-claims.mjs`.
@@ -10230,6 +10254,7 @@ filling the screen there was nowhere to click, and nothing said that holding the
 - **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
 - **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
 - They need `pointer-events: auto`: what they sit in lets presses through to the town.
+- **They're curved,** ↶ on the left and ↷ on the right (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"). Drawn as shapes, not typed: the characters look different from one computer's font to the next. The right one is the left one's mirror.
 - `tools/test-inverloch-turn-arrows.mjs`.
 
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
@@ -10278,11 +10303,12 @@ Good to know:
 
   | | Stick or a tap | Keys | Shift |
   |---|---|---|---|
-  | A house | 3.0 (was 3.6) | 2.4 (2.8) | 5.2 (6.1) |
-  | The Hub, the arcades | 5.5 (11) | 3.9 (5.5) | 8.5 (12) |
+  | A house | 2.4 (was 3.6) | 1.9 (2.8) | 4.1 (6.1) |
+  | The Hub, the arcades | 4.4 (11) | 3.2 (5.5) | 6.9 (12) |
   | Outside, as it was | 11 | 5.5 | 12 |
 
   They were 2.4 and 3.1 with the stick for that afternoon (0.22 and 0.28). Then Ash, that evening: "Inside a building is now a bit too slow. Somewhere in between", so each is in the middle of its own two, as many times the slow one as the old one is of it (0.27 and 0.5).
+  And that night: "Slow down movement inside buildings by another 20%", so 0.216 and 0.4, and the keys are slowed by about as much (0.72 in `app.html`, where it was 0.82). In the houses that's the 2.4 of that afternoon again.
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in

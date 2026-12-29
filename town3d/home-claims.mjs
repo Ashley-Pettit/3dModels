@@ -6,15 +6,15 @@
 //
 // It puts a first name on a real home, where anyone can see it, and nobody checks who's who. So:
 //   - a first name is all it takes. One word, letters only: anything more typed is dropped, and a claim that comes in with more isn't shown.
-//   - anyone can take a name off, with two taps on the sign: whoever put it there, or whoever lives there and didn't. It's gone for everyone, and from the kept list within the hour.
+//   - anyone can take a name off, with two taps on the sign: whoever put it there, or whoever lives there and didn't. It's gone for everyone, and from what's kept, straight away.
 //   - there's no street address with it anywhere.
 //   - it isn't in the iPhone app, which sends nothing you type to other players.
-// Claims go to Ash's Worker with the noticeboard's posts (tools/posts-worker: it holds them a day), and tools/board/homes.py keeps them in board/homes.json on the `board` branch,
-// every hour. Two kinds of post: {k:"h", g: town, n: name, x, z, y: which way the sign looks} and {k:"hx", h: the claim's id}, which takes it off.
+// Claims go to Ash's Worker with the noticeboard's posts (tools/posts-worker), which keeps them till they're taken off (/kept/homes; a file on GitHub till 29 December 2026).
+// Two kinds of post: {k:"h", g: town, n: name, x, z, y: which way the sign looks} and {k:"hx", h: the claim's id}, which takes it off.
 // Asking for a house to be updated writes an email to Ash in your own email app, as "make this house high res" does on a for sale sign: nothing you type there is kept in the game.
 import { read, press, cleared, within } from "./front-doors.mjs?v=2";
 
-export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/homes.json";
+export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/homes";
 export const TO = "Ashley@digital380.com.au", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
 export const APART = 6;    // two signs are never closer than this (m): nearer, it's the same house
 export const SIGHT = 32;   // how far off the house in front of you can be when you claim it (m)
