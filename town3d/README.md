@@ -7623,9 +7623,15 @@ Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids 
 - **One bin for both towns:** `draw` in `inverloch-bins.mjs`, 28 triangles shut and 48 with its lid back. The models ask for it as `globalThis.anBinDraw` (`apply_binlids` in `tools/lidar/model_lidar.py`, `LIDS` in `tools/moorooka/bin_model.py`).
 - **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
   the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
-- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 184 bins, and none for five days of the seven.
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 236 bins, and none for five days of the seven.
   A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
 - **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
+- **Where they stand** (29 December 2026, Ash: "Check the bins are correct in Inverloch 3d, some have been randomly generated"): they all had been. The colours and the days were right against the council's calendar, but a dice gave seven homes in ten a set,
+  at a random spot along the front, so 47 of 178 bins stood on a driveway, a path or the street and 8 stood in each other. Now `SPOTS` in `inverloch-bins.mjs` has one spot for each home: on the grass behind the kerb by its own driveway, half a metre between bins, clear of
+  letterboxes, poles, trees, parked cars and next door's. 118 of the 120 homes drawn up close have one; two have no grass free. **It's a rule, not a survey:** nobody records which homes put bins out, or where.
+  - `tools/inverloch/bin_fronts.cjs` reads the fronts off the running town (grass by its colour, from above) and `tools/inverloch/bin_spots.py --write` finds the spots. Run both after anything that moves homes, driveways, footpaths or kerbs.
+  - The model takes the list from `globalThis.anBinSpots` (`apply_binspots` in `tools/lidar/model_lidar.py`, model `?v=70`). The letterboxes are still where the dice put them.
+  - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
 
 ## Inverloch: animals to be, and animals about (26 December 2026)

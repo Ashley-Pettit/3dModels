@@ -1,0 +1,28 @@
+// What's along the front of every home Inverloch draws up close, for tools/inverloch/bin_spots.py: read off the running town, so it has whatever the app adds (paving, cars, things you can't walk through).
+//   python3 build.py /tmp/site/3dModels && (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1)
+//   node tools/inverloch/bin_fronts.cjs fronts.json [http://localhost:8765/3dModels]
+// For each home: where it is, the nearest spot on the middle of its street, how far off that is, and 64 rows of 128 dots, 25 cm apart: out from the middle of the street, and 16 m each way along it.
+// 0 is something you can't walk through, 1 is grass, 2 isn't (the street, a kerb, a footpath, a driveway). Whether it's grass goes by its colour, looked at from straight above: the verges are lifted to meet
+// the kerbs, and a lifted verge and a footpath are the same height. No bins are out while it looks. About 5 minutes.
+const { chromium } = require("playwright"), fs = require("fs"), [out = "fronts.json", base = "http://localhost:8765/3dModels"] = process.argv.slice(2);
+const swaps = [[/\/explore\/(index\.html)?(\?.*)?$/, "const BS = { B: null", "const BS = window.BS = { B: null"], [/\/explore\/(index\.html)?(\?.*)?$/, "binsAsset?.SPOTS || null", "[]"], [/inverloch-model[^/]*\.js/, "this.raf=requestAnimationFrame(this.frame);", "this.raf=requestAnimationFrame(this.frame);window.__inv=this;"],
+  [/inverloch-model[^/]*\.js/, "if(!T||L<p&&d(w,S))continue;", "if(!T||L<p&&d(w,S))continue;(window.__homes||=[]).push([w,S,T.px,T.pz,T.dist]);"]];
+(async () => { const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), c = await b.newContext({ viewport: { width: 700, height: 450 } });
+  await c.route("**/*", async r => { const u = r.request().url(); if (!u.startsWith(new URL(base).origin)) return /cdnjs/.test(u) ? r.continue() : r.abort(); const L = swaps.filter(q => q[0].test(u)); if (!L.length) return r.continue();
+    let t = await (await r.fetch()).text(); for (const [, a, z] of L) { if (!t.includes(a)) { console.error("not there any more, put bin_fronts.cjs right:", a); process.exit(2); } t = t.replace(a, z); } r.fulfill({ body: t, contentType: /\.js/.test(u) ? "text/javascript" : "text/html" }); });
+  await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error("no sockets"); } }; localStorage.setItem("an-player", "Tom"); localStorage.setItem("an-player-asked", "1"); });
+  const p = await c.newPage(); p.setDefaultTimeout(900000); await p.goto(`${base}/inverloch/explore/?bins=out`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => window.BS && BS.town?.on && BS.town.model && BS.fly && !document.querySelector(".ex-load"), null, { polling: 1000 }); await p.waitForTimeout(12000);
+  await p.getByRole("button", { name: /^Start/ }).first().click(); await p.waitForTimeout(8000);
+  const F = await p.evaluate(() => { const letterboxes = [], homes = [], seen = new Set(); window.__inv.scene.traverse(o => { if (o.name === "street-detail" && o.userData.anStood) for (const [, , C, lid] of o.userData.anStood) if (lid == null) letterboxes.push(C[4]); });
+    for (const [x, z, px, pz, far] of window.__homes) { if (seen.has(x + "," + z)) continue; seen.add(x + "," + z); homes.push({ at: [x, z], road: [px, pz], far }); }
+    return { homes, letterboxes, poles: globalThis.anPoleSpots || [], lamps: (globalThis.anLampSpots || []).map(q => q.slice(0, 2)) }; });
+  for (const [n, h] of F.homes.entries()) { h.front = await p.evaluate(async ({ at: [x, z], road: [px, pz], far }) => { const T = BS.town, m = T.model, V = BS.fly, I = window.__inv, ux = (x - px) / far, uz = (z - pz) / far, cx = px + ux * 8, cz = pz + uz * 8, y = m.groundAt(cx, cz) + 27;
+      clearInterval(window.__hold); window.__hold = setInterval(() => { V.pos.x = cx - ux * .5; V.pos.z = cz - uz * .5; V.pos.y = y; V.yaw = Math.atan2(-ux, -uz); V.pitch = -1.55; }, 4); await new Promise(f => setTimeout(f, 1800));
+      const see = document.querySelector("#bsTown canvas"), c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); let E = null, d = null;
+      for (let k = 0; k < 60 && !d; k++) await new Promise(f => setTimeout(() => requestAnimationFrame(() => { c.width = see.width; c.height = see.height; g.drawImage(see, 0, 0); const q = g.getImageData(0, 0, c.width, c.height).data; if (q[q.length / 2 + 3] > 200) { d = q; const K = I.camera; K.updateMatrixWorld(); E = K.projectionMatrix.clone().multiply(K.matrixWorldInverse).elements; } f(); }), 0));
+      if (!d) return null; let front = "";
+      for (let i = 0; i < 64; i++) for (let j = 0; j < 128; j++) { const o = i * .25, a = (j - 64) * .25, X = px + ux * o - uz * a, Z = pz + uz * o + ux * a, Y = T.footY(X, Z), w = E[3] * X + E[7] * Y + E[11] * Z + E[15], sx = Math.round(((E[0] * X + E[4] * Y + E[8] * Z + E[12]) / w / 2 + .5) * c.width), sy = Math.round((.5 - (E[1] * X + E[5] * Y + E[9] * Z + E[13]) / w / 2) * c.height);
+        const q = (Math.min(c.height - 1, Math.max(0, sy)) * c.width + Math.min(c.width - 1, Math.max(0, sx))) * 4; front += T.invStatic.obstacle(X, Z, 0, 0, .05) ? 0 : d[q + 1] > d[q] * 1.08 && d[q + 1] > d[q + 2] * 1.25 ? 1 : 2; }
+      return front; }, h); if (!h.front) { console.error("nothing drawn at", h.at); process.exit(1); } if (n % 20 === 0) { console.log(n, h.at.map(Math.round).join(), h.front.split("1").length - 1); } }
+  fs.writeFileSync(out, JSON.stringify(F)); console.log(`${F.homes.length} homes, ${F.letterboxes.length} letterboxes`); await b.close(); })();
