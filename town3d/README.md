@@ -11167,6 +11167,30 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
 - `node --test tools/test-inverloch-high-on-phones.mjs`
 
+## Inverloch: the crash in Escape Artist, and what three.js did every frame (30 December 2026)
+
+Ash, with the crash file (`.dmp`) from Chrome on his PC: "Investigate this crash whilst playing escape artist", then "I care about making the game stable".
+
+- **Where it went.** Chrome's page process, on the main thread, in the middle of a frame: `render`, `renderObject`, `setProgram`, `getProgram`, then `getParameters`, the part of three.js that lists the 130 or so things a shader depends on. Read with Chrome's own symbols for that build (159.0.8154.113). It wasn't the
+  graphics driver or memory.
+- **Why, likely, not proven.** In V8's own code one register had the address next to the right one, and nothing in that code can put it there. His PC has an i7-14700F, one of the Intel chips with a known fault, on a BIOS from February 2025. So a game can't be sure of stopping it. What it can do is not spend its time there.
+- **What was ours.** `getParameters` is meant to run as something's first drawn. In Inverloch it ran on every frame, for good, and more so in a game of Escape Artist, which is all see-through lights, boxes and walls:
+
+  | Times a frame | Before | After |
+  |---|---|---|
+  | Low, on foot | 18 to 24 | 0 |
+  | Low, Escape Artist | 35 to 43 | 0, or once as something's first seen |
+  | High, on foot | 30 | 0 |
+  | High, Escape Artist | 44 to 46 | under 1 |
+
+- **Three things asked for it,** all put right in the model by `tools/town/steady_materials.py` (run it again after a rebuild): a see-through piece with both sides showing is drawn twice, and three.js changes its material over and back for that; one paint was shared by cars drawn by themselves, as one of many, and as one of
+  many with colours; and so was three.js's one shadow material.
+- **Looks the same.** The old way and the new were drawn in the same frozen frame and compared dot by dot, up close: the lights, boxes and panes, cars and shadows. No more than a dot or so was different. The one that is, a car's window from inside its own glass, was already drawn once before this.
+- **When you add something:** a see-through piece through `m.addParts` is looked after. In the model's own code, give it `forceSinglePass: true` if both sides show, and never share a material between a plain mesh and an instanced one, or between instanced ones with and without colours.
+- **To count it:** put a counter at the top of `getParameters` in the built model, stand still for ten seconds and divide by the frames. It should be 0.
+- **Not tried on a real PC or an iPhone,** only in Chrome without a graphics card. Moorooka's panes were done with its blocks; its cars and shadows, and Logan, haven't been counted.
+- `node --test tools/test-inverloch-steady-materials.mjs`
+
 ## Each town its own app, its own version, and Go to without the finder (30 December 2026)
 
 Ash: "Fix the list known issues". These are the panels, phones and addresses out of it.
@@ -11179,5 +11203,5 @@ Ash: "Fix the list known issues". These are the panels, phones and addresses out
   so it's right from both addresses, and in the iPhone app, which had the same fault.
 - **Go to finds what's in the model as you type.** It waited for the address finder online for everything. Addresses join underneath when they come, or go first for a house number if they're there within a second. After 10 s it stops waiting. Enter on a house number waits for the address.
 - **A message keeps clear of an open panel:** at the bottom with Settings or Join a friend open on a phone, and beside Settings where there's room.
-- **Not in this repository:** www.inverloch.prime3d.au and www.moorooka.prime3d.au go to https://prime3d.au/, the town picker. The server sends anything with www there. It's put right in the server's own settings.
+- **www.inverloch.prime3d.au opens the town picker on purpose** (Ash, 30 December 2026: "this is intended functionality"). Rod's server sends it there, and www.moorooka.prime3d.au too. Don't fix it.
 - `python3 tools/check-explore-pages.py` checks the ids and where each page's `version.json` is; `node --test tools/test-inverloch-panels-on-a-phone.mjs` the rest.
