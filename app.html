@@ -70431,10 +70431,13 @@ float anNoise(vec2 p) {
     // (Autodrive unless you pick You drive: Ash, 3 December 2026, "In gps make autodrive the default". A new name, so You drive, which was
     // the default before, isn't taken for a choice)
     const HOW_KEY = "an3d-gps-how2"; let how = "auto"; try { const v = localStorage.getItem(HOW_KEY); if (v === "you" || v === "jump") how = v; } catch {}
+    // ready to type: on a computer the cursor goes in the box as it opens and after picking one of the three. Not on a touch screen, where it brought the keyboard up over the
+    // list (Ash, 30 December 2026: "stop the autofocus on the text input on mobile. Reason it brings up keyboard blocking what I was looking at"): there you tap the box to type
+    const ready = () => { if (!matchMedia("(pointer: coarse)").matches) inp.focus(); };
     // (and Jump: straight there, on your feet, no route. Ash, 10 December 2026: "Add a 3rd option to gps called jump which takes the person
     // straight to it", when Jump to came out of the top row)
     const howShow = () => { for (const b of boxEl.querySelectorAll("[data-how]")) b.setAttribute("aria-checked", String(b.dataset.how === how)); }; howShow();
-    boxEl.querySelector(".how").onclick = e => { const b = e.target.closest("[data-how]"); if (!b) return; how = b.dataset.how; howShow(); try { localStorage.setItem(HOW_KEY, how); } catch {} inp.focus(); };
+    boxEl.querySelector(".how").onclick = e => { const b = e.target.closest("[data-how]"); if (!b) return; how = b.dataset.how; howShow(); try { localStorage.setItem(HOW_KEY, how); } catch {} ready(); };
     const card = document.createElement("div"); card.className = "bs-gps"; card.hidden = true; card.setAttribute("role", "status");
     card.innerHTML = `<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 16-7-4-7 4z" fill="#fff"/></svg><div><b></b><span></span></div><button type="button" class="go" hidden aria-label="Resume Autodrive: the car drives you there again">Autodrive</button><button type="button" class="stop" aria-label="Stop the directions">×</button>`;
     const arr = card.querySelector(".arr"), cb = card.querySelector("b"), cs = card.querySelector("span");
@@ -70740,7 +70743,7 @@ float anNoise(vec2 p) {
     // (a phone's keyboard comes up over the bottom of the page: the box ends where it starts, so the last of the list isn't behind it. Only while the box is open)
     const vv = window.visualViewport, fit = () => { const h = vv.offsetTop + vv.height; if (h < innerHeight - 80) boxEl.style.setProperty("--gps-h", Math.round(h) + "px"); else boxEl.style.removeProperty("--gps-h"); }, fitOn = on => { for (const k of ["resize", "scroll"]) vv?.[on ? "addEventListener" : "removeEventListener"](k, fit, { passive: true }); };
     G.open = () => { if (dead) return; boxEl.hidden = false; if (vv) { fit(); fitOn(true); } inp.value = ""; show(suggestions()); budget = 24;
-      say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); load().catch(() => {}); mark(); setTimeout(() => inp.focus(), 30); };
+      say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); load().catch(() => {}); mark(); setTimeout(ready, 30); };
     G.close = () => { boxEl.hidden = true; fitOn(false); ctl?.abort(); inp.blur(); };
     G.routePts = () => route && { pts: Array.from(route.pts), dest: route.dest };  // (for tests)
     G.swapped = () => { if (route && cfg.place !== "inv") draw(route.pts, route.dest); };
