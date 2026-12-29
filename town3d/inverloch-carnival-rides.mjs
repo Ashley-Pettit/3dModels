@@ -2,11 +2,10 @@
 // the dodgems. And at the end, what puts the whole carnival up and packs it away.
 //
 // Light: each kind of piece is one shape, drawn as many times as there are of it, in the townspeople's own material, so no new shader and no picture. Where a piece goes is worked out from the
-// clock alone, 30 times a second at most and only near the carnival (NEAR; the wheel, which shows over the roofs, further off). Nothing's fetched, listened for or put on the page.
+// clock alone, 30 times a second at most and only near the carnival (CLOSE). Nothing's fetched, listened for or put on the page.
 import { inside, paint, placesKit, toLine } from "./inverloch-kit.mjs?v=14";
 import { BUTTON, CUPS, DODGEM, GATOR, KRAKEN, SIZE, SIZZLER, WAVE, WHEEL, art, levels, pictures, raise, track } from "./inverloch-carnival.mjs?v=8";
 
-export const NEAR = 170, FAR = 620;   // metres: how near you are for all of it, and for the wheel
 const TAU = Math.PI * 2, lin = hex => [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
 
 // ---- shapes: triangles facing out, each with its own flat light. Colours are worked back from the town's light as the kit's are; what's underneath is lit as a wall is, or the grass turns it green
@@ -78,6 +77,15 @@ export const drive = (i, n, t) => { const [L, D] = SIZE.floor, s = (i + .5) / n 
 export const lift = (b, t, i) => .17 + .95 * Math.max(0, Math.cos(b - Math.atan2(-KRAKEN.v[1], KRAKEN.v[0]))) ** 1.4 + .035 * Math.sin(t * 1.7 + i);
 export const parked = i => { const [L, D] = SIZE.floor; return [[1, -1.35, 1.48], [1, -3.5, 1.6], [L - 1, -D + 1.35, 1.66], [L - 1, -D + 3.5, 1.52]][i]; };
 
+// how near you are when it's all put up and drawn (m): walking or driving, and from the air (Sky view, a plane), where there's nothing in the way. Past that by `slack` it's put out of sight,
+// and after `keep` (ms) out there the rides are let go of, and made again when you're back (Ash, the same morning: "Release mem if I move away", then "Maybe just release the animations? Your call"). What stands still is only hidden: it's 2 MB on a
+// phone to the rides' 0.7, but making it again takes three times as long and sends the graphics chip a picture as you walk up. move: how near the rides turn.
+// after: how long after the loading screen's gone it can first go up (ms). (Ash, 30 December 2026: "Carnival only draw/move if close. Delay load on game start". Where the town starts you is 184 m off, so it isn't there till you head that way.)
+// 420 from the air is so it's there when a click on Recreation Reserve in Sky view flies you over, on an upright phone too
+export const CLOSE = { walk: 165, air: 420, slack: 15, move: 250, after: 4000, keep: 10000 }, MIDDLE = [-172, 22, -536];
+export const awayFrom = c => c ? Math.hypot(c.x - MIDDLE[0], c.y - MIDDLE[1], c.z - MIDDLE[2]) : Infinity;
+export const isClose = (c, was = false) => awayFrom(c) < (c?.y > MIDDLE[1] + 40 ? CLOSE.air : CLOSE.walk) + (was ? CLOSE.slack : 0);
+
 export function installRides(T, m, { small = false, loading = () => false } = {}) {
   const P = { frame() {}, dispose() {} }; if (!m.insides) return P;
   let room = null, group = null, K = null, Y = null, last = 0, near = null;
@@ -99,24 +107,31 @@ export function installRides(T, m, { small = false, loading = () => false } = {}
     { const F = GATOR, s0 = -t * .052, at = s => { const [u, v, h] = track(s - Math.floor(s)), [x, z] = F(u, v); return [x, Y.gator + h, z]; }; for (let i = 0; i < 7; i++) { const s = s0 + i * .0345, p = at(s), a = at(s - .012), b = at(s + .012), turn = Math.atan2(-(a[2] - b[2]), a[0] - b[0]), tip = Math.atan2(a[1] - b[1], Math.hypot(a[0] - b[0], a[2] - b[2])), q = i === 0 ? K.head : i === 6 ? K.tail : K.barrel; put(q, i === 0 || i === 6 ? 0 : i - 1, p[0], p[1] + .5, p[2], turn, tip); } }
     { const F = DODGEM, y = Y.dodgem + .005; for (let i = 0; i < 10; i++) { const [u, v, h] = i < 6 ? drive(i, 6, t) : parked(i - 6), [x, z] = F(u, v); put(K.dodgem, i, x, y, z, -h - F.turn); put(K.paint, i, x, y, z, -h - F.turn); } } };
   const tick = () => { const scene = m.insides()?.scene; if (!scene) return; if (scene !== room || !group?.parent) { if (!build(scene)) return; room = scene; }
-    const now = performance.now(), first = loading(); if (now - last < 32 && !first) return; last = now; const c = m.getCamera?.(); if (!c) return; const [x, z] = WAVE(3, -10), d = Math.hypot(c.x - x, c.y - 22, c.z - z), close = first || d < NEAR, show = first || d < FAR;
-    // (all of it's drawn once behind the loading screen, wherever you are, so nothing's sent to the graphics chip as you walk up)
-    const want = show ? close ? 2 : 1 : 0; if (want !== near) { near = want; group.visible = show; for (const [k, q] of Object.entries(K)) { q.visible = close || k === "wheel" || k === "cage"; q.frustumCulled = !first; } } if (!first) for (const q of Object.values(K)) if (!q.frustumCulled) q.frustumCulled = true; if (!show) return;
-    const t = Date.now() / 1000 % 86400; wheel(t); K.wheel.instanceMatrix.needsUpdate = K.cage.instanceMatrix.needsUpdate = true; if (!close) return; rest(t); for (const q of Object.values(K)) q.instanceMatrix.needsUpdate = true; };
+    const now = performance.now(), first = loading(); if (now - last < 32 && !first) return; last = now; const c = m.getCamera?.(); if (!c) return; const show = first || isClose(c, near > 0), close = first || show && awayFrom(c) < CLOSE.move;
+    // (2: it's drawn and turning. 1: drawn, and too far off to see it turn, so it's put in its places the once. 0: neither)
+    const want = show ? close ? 2 : 1 : 0, came = want !== near; if (came) { near = want; group.visible = show; for (const q of Object.values(K)) q.frustumCulled = !first; } if (!first) for (const q of Object.values(K)) if (!q.frustumCulled) q.frustumCulled = true; if (!show || !close && !came) return;
+    const t = Date.now() / 1000 % 86400; wheel(t); rest(t); for (const q of Object.values(K)) q.instanceMatrix.needsUpdate = true; };
   P.frame = () => { try { tick(); } catch (e) { P.frame = () => {}; group?.parent?.remove(group); console.warn("Inverloch: the carnival's rides stopped", e); } };  // (never the whole town with them)
   P.dispose = () => { group?.parent?.remove(group); if (K) free(); }; P.near = () => near; return P; }
 
 // ---- the whole carnival, put up and packed away: C.setEnabled(on, where you are), then C.frame() does it. It's off to start with, and none of it's made until it's wanted: what stands still is shaped, then
-// painted and added with what stops you, then what turns, each in a frame of its own. Packed away, all of it's let go of. Nothing's made or taken away while `wait` says so: a thumb on a stick.
+// painted and added with what stops you, then what turns, each in a frame of its own, and only once you're near (CLOSE), a few seconds after the loading screen's gone. Packed away, all of it's let go of; and what turns is once you've left. Nothing's made or taken away while `wait` says so: a thumb on a stick.
 // It won't go up on top of you: setEnabled says false if you're where something goes, and if you've walked there since, it waits until you've moved (`pose`: { x, z, radius }).
 export function installCarnival(THREE, T, m, { grid, shade, small = false, loading = () => false, wait = () => false, pose = () => null } = {}) {
-  const C = { enabled: false, button: BUTTON, setEnabled, frame, dispose }, UP = 3; let stage = 0, kit = null, rings = null, still = null, sheets = [], walls = [], rides = null, dead = false, broken = false;
-  const shape = () => { const R = [], to = { groundAt: (x, z) => m.groundAt(x, z), addParts: parts => { sheets = parts.map(p => p.map).filter(Boolean); still = m.addParts(parts); } }, K = placesKit(THREE, T, to, { art: { ...art, ...pictures }, grid: { polygon: r => { R.push(r); }, post: (x, z, r) => { R.push(Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(i * Math.PI / 4), z + r * Math.sin(i * Math.PI / 4)])); } }, shade, small }); raise(K.place(1226, "carnival")); kit = K; rings = R; stage = 1; };
+  const C = { enabled: false, button: BUTTON, setEnabled, frame, dispose }, UP = 3; let stage = 0, kit = null, rings = null, still = null, spots = [], shown = true, sheets = [], walls = [], rides = null, dead = false, broken = false, opened = -Infinity, left = 0;
+  const shape = () => { const R = [], to = { groundAt: (x, z) => m.groundAt(x, z), addParts: parts => { sheets = parts.map(p => p.map).filter(Boolean); spots = parts.map(p => p.matrix); shown = true; still = m.addParts(parts); } }, K = placesKit(THREE, T, to, { art: { ...art, ...pictures }, grid: { polygon: r => { R.push(r); }, post: (x, z, r) => { R.push(Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(i * Math.PI / 4), z + r * Math.sin(i * Math.PI / 4)])); } }, shade, small }); raise(K.place(1226, "carnival")); kit = K; rings = R; stage = 1; };
   const clear = p => !p || !rings.some(r => inside(r, p.x, p.z) || toLine([...r, r[0]], p.x, p.z) < (p.radius ?? .35) + .1);
-  const down = () => { rides?.dispose(); try { still?.remove(); } catch {} for (const w of walls) grid?.remove(w); for (const c of sheets) if (c.width) c.width = c.height = 0; /* (Safari keeps a picture until it next clears up) */ kit = still = rides = null; sheets = []; walls = []; stage = 0; };
+  const down = () => { rides?.dispose(); try { still?.remove(); } catch {} for (const w of walls) grid?.remove(w); for (const c of sheets) if (c.width) c.width = c.height = 0; /* (Safari keeps a picture until it next clears up) */ kit = still = rides = null; rings = null; spots = []; sheets = []; walls = []; stage = left = 0; };
   const failed = e => { console.warn("Inverloch: the carnival could not be put up", e); C.enabled = false; broken = true; down(); };  // (and it isn't tried again: Ash's leaving it on asks every second)
-  function setEnabled(on, at) { if (dead) return false; if (!on === !C.enabled) return true; if (on) { if (broken) return false; if (!rings) try { shape(); } catch (e) { failed(e); return false; } if (!clear(at)) { if (!still) down(); return false; } } C.enabled = !!on; return true; }
-  function frame() { if (dead) return; rides?.frame(); if (stage === (C.enabled ? UP : 0) || wait()) return; if (!C.enabled) return down();
+  const near = () => isClose(m.getCamera?.(), shown && !!still), settled = () => !loading() && performance.now() - opened >= CLOSE.after;
+  // (wanted from further off, or as the town opens, it's only noted: it's shaped, and looks for you standing in it, once you're near)
+  function setEnabled(on, at) { if (dead) return false; if (!on === !C.enabled) return true; if (on) { if (broken) return false; if (near() && settled()) { if (!rings) try { shape(); } catch (e) { failed(e); return false; } if (!clear(at)) { if (!still) down(); return false; } } } C.enabled = !!on; return true; }
+  // out of sight, all but what's painted on the ground, once you've gone; and back
+  const look = () => { if (!still) return; const on = near(); if (on === shown) return; shown = on; spots.forEach((M, i) => { if (M) still.setMatrix?.(i, on ? Array.from(M) : new Array(16).fill(0)); }); };
+  function frame() { if (dead) return; if (loading()) { opened = performance.now(); return; } rides?.frame(); look();
+    // (gone: the rides are let go of once you've been away a bit, so walking to and fro at the edge doesn't make them over and over. Never under a thumb, as with the rest. If it was only half made, all of it is)
+    if (!near()) { if (stage && !left) left = performance.now(); if (stage && performance.now() - left >= CLOSE.keep && !wait()) { if (stage === 1) down(); else if (rides) { rides.dispose(); rides = null; stage = 2; } } if (C.enabled || !stage) return; } else left = 0;
+    if (stage === (C.enabled ? UP : 0) || wait()) return; if (!C.enabled) return down(); if (!settled()) return;
     try { if (!stage) shape(); else if (stage === 1) { if (!clear(pose())) return; kit.finish(); kit = null; walls = rings.map(r => grid?.polygon(r)); stage = 2; } else { rides = installRides(T, m, { small, loading }); stage = UP; } } catch (e) { failed(e); } }
   function dispose() { if (dead) return; dead = true; down(); }
   return C; }

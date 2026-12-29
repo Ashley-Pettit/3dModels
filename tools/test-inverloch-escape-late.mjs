@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { installEscapeArtist, newGame } from "../town3d/escape-artist.mjs";
 
 // just enough of a page for the game's cards
-class El { constructor(tag) { const has = new Set(); Object.assign(this, { tag, kids: [], style: {}, dataset: {}, hidden: false, className: "", at: {} }); this.classList = { toggle(c, on = !has.has(c)) { on ? has.add(c) : has.delete(c); }, add: c => has.add(c), remove: (...L) => L.forEach(c => has.delete(c)), contains: c => has.has(c) }; }
+class El { constructor(tag) { const has = new Set(); Object.assign(this, { tag, kids: [], style: { setProperty() {} }, dataset: {}, hidden: false, className: "", at: {} }); this.classList = { toggle(c, on = !has.has(c)) { on ? has.add(c) : has.delete(c); }, add: c => has.add(c), remove: (...L) => L.forEach(c => has.delete(c)), contains: c => has.has(c) }; }
   get textContent() { return this.kids.map(k => typeof k === "string" ? k : k.textContent).join(""); } set textContent(t) { this.kids = [String(t)]; } get children() { return this.kids.filter(k => k instanceof El); } get firstChild() { return this.kids[0] ??= new El("svg"); }
   append(...L) { for (const k of L) { if (k instanceof El) k.up = this; this.kids.push(k); } } prepend(...L) { this.kids.unshift(...L); } replaceChildren(...L) { this.kids = []; this.append(...L); } remove() {} setAttribute(k, v) { this.at[k] = v; } addEventListener() {} blur() {} animate() {}
   click() { this.onclick?.({ stopPropagation() {} }); } all(f) { return this.children.flatMap(k => [...(f(k) ? [k] : []), ...k.all(f)]); } querySelectorAll() { return this.all(k => k.tag === "button" && k.up?.tag === "div"); } }

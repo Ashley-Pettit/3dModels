@@ -13,7 +13,7 @@ const game = ({ held = false, waiting = false } = {}) => { let now = 1000; const
   F.on.pointerup = e => { const t = F.touches.get(e.pointerId); if (now - t.t0 < 450) taps.push(e); F.touches.delete(e.pointerId); };
   const on = { canvas, stick: { closest: () => stick }, button: { closest: () => ({ button: 1 }) }, label: { closest: () => null } };
   // steps of 20 px, one every `every` ms, starting on `what`
-  const swipe = (what, x, y, dx, every = 16, first = 0, slow = 0) => { let late = 0; const e = (cx, target = on[what]) => ({ pointerId: 7, pointerType: "touch", clientX: cx, clientY: y, target, timeStamp: now - late, preventDefault() {} }); F.onOver.pointerdown(e(x)); now += first + slow; late = slow; for (let i = 1; i <= Math.abs(dx) / 20; i++) { now += every; F.onOver.pointermove(e(x + Math.sign(dx) * i * 20)); } const n = F.touches.size; F.onOver.pointerup(e(x + dx)); return { turned: -F.yaw / 0.006 || 0, down: n, left: F.touches.size, taps: taps.length }; };
+  const swipe = (what, x, y, dx, every = 16, first = 0, slow = 0) => { let late = 0; const e = (cx, target = on[what]) => ({ pointerId: 7, pointerType: "touch", clientX: cx, clientY: y, target, timeStamp: now - late, preventDefault() {} }); F.onOver.pointerdown(e(x)); now += first + slow; late = slow; for (let i = 1; i <= Math.abs(dx) / 20; i++) { now += every; F.onOver.pointermove(e(x + Math.sign(dx) * i * 20)); } const n = F.touches.size; F.onOver.pointerup(e(x + dx)); return { turned: -F.yaw / 0.0075 || 0, down: n, left: F.touches.size, taps: taps.length }; };
   return { F, swipe, on }; };
 
 test("a second finger beside the Move stick looks round while a thumb's on it, all of the way, and is never a tap", () => {
@@ -55,3 +55,8 @@ test("two fingers on the view turn and tilt it a fifth less, on foot and in Sky 
   for (const earth of [false, true]) { const up = sky([[1, 0, 40], [2, 0, 40]], earth); near(up.pitch, -0.004 * 80 * K, "both down 40 px"); near(up.yaw, 0, "and no turn"); near(up.zoom * 1e3, 1e3, "or zoom");
     const twist = sky([[1, 0, -100], [2, 0, 100]], earth); near(twist.yaw, Math.PI / 4 * K, "twisted 45 degrees"); near(twist.pitch, 0, "and no tilt");
     const pinch = sky([[1, 50, 0], [2, -50, 0]], earth); near(pinch.zoom, 2, "a pinch to half"); near(pinch.yaw, 0, "and no turn"); } });
+// (Ash, 30 December 2026: "On mobile I'm not turning fast enough anymore when I drag. Needs to be about 25% more")
+test("a finger's drag turns you a quarter further than it did: 43 degrees for 100 px, half that with Turn more slowly on foot, and two fingers each as far as they did before that day", () => {
+  const [half, full] = move.match(/slowWalkingLook \? ([\d.]+) : ([\d.]+)\)/).slice(1).map(Number); assert.equal(full, 0.006 * 1.25); assert.equal(half, full / 2);
+  const K = +cut("const TWO_FINGERS = ", ";").split("= ")[1]; assert.ok(Math.abs(full * K - 0.006) < 1e-12);
+});
