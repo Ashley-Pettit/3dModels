@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-beckett-south.mjs?v=1";
-import { drops as behind } from "../town3d/inverloch-beckett-back.mjs?v=3";
+import * as B from "../town3d/inverloch-beckett-south.mjs?v=6";
+import { drops as behind } from "../town3d/inverloch-beckett-back.mjs?v=4";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
 import { line } from "../town3d/inverloch-kit.mjs?v=13";
 import { fights } from "./flicker/planes.mjs";
@@ -14,7 +14,7 @@ const { A3, PIE, AGENT, BENNY, ROW, WEST } = B, L = Object.fromEntries(Object.en
 
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => {
   for (const { parts } of [...BOTH, place(["beckettSouth"], { land: LANDS.Medium, ...LEND })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); }
-  const [a, b] = BOTH.map(q => q.made.triangles); assert.ok(a < 7500, `${a} triangles`); assert.ok(b < a, `${b} on a phone, ${a} on a computer`); });
+  const [a, b] = BOTH.map(q => q.made.triangles); assert.ok(a < 8700, `${a} triangles`); assert.ok(b < a, `${b} on a phone, ${a} on a computer`); });
 
 test("you can walk the footpath from Gigi by Nature to Alma Street, under every verandah, and up to every door", () => {
   const PATHS = { "the footpath": [at("A3", .6, 1.4), at("A3", 14.2, 1.4), at("PIE", 1, 1.3), at("PIE", 11.8, 1.3), at("AGENT", .5, 1.2), at("BENNY", .5, 1.4), at("BENNY", 8, 1.4), at("ROW", 1, 1.6), at("ROW", 30.6, 1.6), at("ROW", 42.8, 1.6), at("WEST", 1, 2.2), at("WEST", 25, 1.7), at("WEST", 36.6, 2.2)], "Gigi by Nature": [at("A3", 6.8, 1.4), at("A3", 6.8, -.9)], "salt&sand": [at("A3", 9.1, 1.4), at("A3", 9.1, -.9)], "the pie shop": [at("PIE", 10.1, 1.3), at("PIE", 10.1, .45)], "Benny's": [at("BENNY", 5.2, 1.4), at("BENNY", 5.2, -.6)],

@@ -5529,6 +5529,16 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
 - `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
 
+### The plain roofs of the places redone from photos (later that day)
+
+- Ash, with four pictures from Sky view: "The roofs are nice, extend the area you did. Around these areas. Leave unchanged if it already has decent detail".
+- `roofTop` in `inverloch-roof-tops.mjs` lays the same things on any roof given by its corners, flat or sloping: ribs down the slope, a cap on the ridge and sides, a gutter along the foot, then clear sheets, vents, air conditioners and solar panels
+  (`units`, `solar`, `busy` for what's standing there already). `topped` is the kit's `plate` with that on it. A phone gets about half.
+- **On:** the shops across A'Beckett Street from The Hub, the bakery and the store behind it, the bottle shop's row, the motor inn, the fire station, the exchange beside it, the Warrawee Club's flat roofs, 2 and 4 Williams Street and the green house behind, Ray White on the
+  corner, the childcare centre, and Almare. **Left as they were:** the tiled ones, The Hub, the church, the hotel, and whatever had solar or skylights already.
+- **What's on each is made up**, by its own dice, the same every time. Nobody's photos show them from above.
+- `tools/test-inverloch-roof-tops.mjs`: it stays on the sheet, faces up, nothing's in the same place as anything else, and everyone has the same copy.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -10057,7 +10067,7 @@ Told that the real middle is gravel with a bluestone cross and no tree, and aske
   in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
 - **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
 - **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
-- You can step up and walk across it. The posts and the bigger shrubs stop you, and a car.
+- You can step up and walk across it. Nothing on it stops you: small things don't, since later the same day.
 - `node --test tools/test-inverloch-bayview-middle.mjs`.
 
 ## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
