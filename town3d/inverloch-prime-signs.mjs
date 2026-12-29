@@ -21,7 +21,7 @@ export const SIGNS = [
   { id: "learn", at: spot(0, 0), face: turn(0), edge: 0x0c5f60, sky: ["#1d978c", "#0c6c6d"], sea: ["#0a5054", "#0e6466", "#2a938a"], say: ["Learn about", "Inverloch Prime"], title: "Learn about Inverloch Prime" },
   { id: "places", at: spot(4.45, .95), face: turn(-18), edge: 0x123a63, sky: ["#2f78b2", "#17497a"], sea: ["#e8cf9b", "#f1dfb6", "#f8edd0"], say: ["What are some", "interesting places", "around Inverloch?"], title: "What are some interesting places around Inverloch?" },
 ];
-export const W = 3.1, UP = .72, SIDE = 2.05, ARCH = .36, NEAR = 14, FAR = 45, SKY = 150;                                // a board's width, how high its foot is, its height at the sides and the rise in the middle; how near a tap opens it (m), and how far off one still counts
+export const W = 3.1, UP = .72, SIDE = 2.05, ARCH = .36, NEAR = 14, FAR = 45, SKY = 20;                                 // a board's width, how high its foot is, its height at the sides and the rise in the middle; how near a tap opens it (m), and how far off one still counts. SKY: how near from Sky view (150 till 30 December 2026. Ash: "Decrease sky view click distance", then "20m")
 // the board's outline, from its bottom left corner round: straight sides and a curved top
 const CURVE = 12; export const OUTLINE = [[0, UP], [W, UP], ...Array.from({ length: CURVE + 1 }, (_, i) => { const k = 1 - i / CURVE; return [W * k, UP + SIDE + ARCH * Math.sin(Math.PI * k)]; })];
 const ends = q => { const [nx, nz] = q.face, ux = nz, uz = -nx; return [[q.at[0] - ux * W / 2, q.at[1] - uz * W / 2], [q.at[0] + ux * W / 2, q.at[1] + uz * W / 2]]; };   // its left end and its right, as you face it
@@ -121,7 +121,7 @@ const hex = n => "#" + n.toString(16).padStart(6, "0");
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); touch: a finger or a mouse; menu: how to fetch what the signs open. (n: how many times it's failed. Some browsers
 // remember that an address didn't load and never ask again, so each new go has its own)
 // Another town's: its own signs, the middle of them, its name, how far out the front of one you're walked to, and drawn: false if it's put the faces up itself
-export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, signs = SIGNS, here = HERE, town = "Inverloch", off = 4.5, drawn = true, menu = n => import("./inverloch-prime-menu.mjs?v=24" + (n ? "&again=" + n : "")) }) {
+export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, signs = SIGNS, here = HERE, town = "Inverloch", off = 4.5, drawn = true, menu = n => import("./inverloch-prime-menu.mjs?v=25" + (n ? "&again=" + n : "")) }) {
   let missed = 0; const P = { signs, root, dead: false, sign: null, body: null }, ys = signs.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const part = drawn && m.addParts([{ ...faces(ys), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024), roughness: .85, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.56, .56, .56); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
   const style = el("style", "", CSS), wrap = el("div", "bs-prime"), card = el("div", "pr-card"); wrap.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); wrap.append(card); document.head.append(style); root.append(wrap);
