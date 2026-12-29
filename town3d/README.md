@@ -8169,7 +8169,7 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
   told, so you carry on the way you were going, and letting go puts it back in the one frame.
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
-- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
+- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Dodge (since 30 December; see "the buttons, laid out again", at the end). On a computer it's third in the bar along the bottom. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
 ### A rear-view mirror, on a computer (29 December 2026)
 
@@ -9296,9 +9296,15 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 - **The big yellow buttons stay.** Anybody who packs one away does it on their own screen, and it's back the next time they open the town.
 - **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
 - **If the Worker doesn't answer, they're up.**
-- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk.
+- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk. (Market day only: the carnival's next.)
 - **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
-- **What it costs,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
+- **The carnival waits till you're near, since later that morning.** Ash: "Carnival only draw/move if close. Delay load on game start", "Release mem if I move away", then "Maybe just release the animations? Your call". (`CLOSE` in `inverloch-carnival-rides.mjs`.)
+  - As the town opens it's only noted that it's on. It's made once you're within 165 m on foot or in a car, or 420 m from the air (so a click on Recreation Reserve in Sky view still flies you over a carnival), and never in the first 4 seconds after the loading screen. The town starts you 184 m off.
+  - Past that and 15 m more it's out of sight, all but what's painted on the ground. The big wheel used to show from 620 m. The rides turn within 250 m.
+  - After 10 seconds out there the rides are let go of, and made again when you're back. What stands still is kept, hidden: on a phone it's 2 MB (half of it a picture) to the rides' 0.7, but making it again took three times as long, and it'd send the graphics chip a picture each time you walked up.
+  - Never under a thumb, nor in a race, a game of Escape Artist or the T-rex. So **walk up without ever lifting your thumb and it isn't there till you do.**
+  - Measured at phone size on Low, on a slow machine: nothing of it at the start; 31, 140 and 23 ms over three frames the first time you're near; 16 ms for the rides when you come back.
+- **What it cost before that,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
   computer on High: 69,000 more at the gate (2.73 to 2.80 million) and 41 more draws. How long it took to open and to draw a frame, and its memory, moved less than two openings of the same thing do, so there's no number for those.
 - **Not tried on an iPhone.** `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs tools/test-inverloch-glade-lazy.mjs`
 
@@ -10561,7 +10567,7 @@ Good to know:
   And that night: "Slow down movement inside buildings by another 20%", so 0.216 and 0.4, and the keys are slowed by about as much (0.72 in `app.html`, where it was 0.82). In the houses that's the 2.4 of that afternoon again.
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
-- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot, and still is out there. A mouse's drag
+- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot. Every drag on a phone has gone a quarter further since later that morning (0.0075), so in here it's 0.009. A mouse's drag
   isn't changed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
   the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
@@ -11443,3 +11449,15 @@ Ash: "The escape artist should always spawn near a car. Escape artist remove tow
 - **The zone's gone**: `escape-zone.mjs`, its wall, its fines, its arrow, the orange edge, the radio call and what the bots, boxes and landmarks did about it. `"out"` keeps its place in `PERKS`, as they go between phones by number.
 - A phone with an older copy ends at the time, as it always did, so for the first few minutes after this went live a game between the two could finish differently on each.
 - `node --test tools/test-inverloch-escape-ending.mjs`. Both endings were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
+
+## Escape Artist: the buttons, laid out again (30 December 2026)
+
+Ash: "Polish the layout for btns for the escape artist". No picture, so it's Claude's reading: where they are and how they look, on a phone and a computer. What they do, their keys, their colours and their listeners are as they were.
+
+- **What was wrong.** On a phone they were pills and circles of different sizes, in a column that got wider and narrower as they counted down. Driving, Unstick came up on top of Gloat. On foot they hung over an empty corner. With the phone on its side a plane's power bar ran over Dodge and Boost. On a computer with a window under 1260 px wide, driving, Dodge was on the Handbrake, Gloat on Turn left, and Unstick on the power-up and Look back.
+- **On a phone:** a block of four round ones. Dodge (76 px) and Look back beside it, and over them, a size down (64 px), Gloat and what's come out of a box. In the corner on foot, over Boost and the Handbrake driving, over Up and Down flying, and beside all of those with the phone on its side. Get out and Chat line up under Look back. Unstick's round too, and has a place of its own.
+- **On a computer:** the top row of the bar along the bottom (`.bs-ridebar`), and on foot a bar of their own in the same place. Each has its key at its corner, as the rest there do.
+- **Waiting:** dark, with its name and the seconds left. On a phone a ring round it fills in its colour, on a computer the button does. Each button has its name (`word`) and the number (`count`) in it, and `--p` is how much of the wait has gone.
+- **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
+- **Nothing moves at a catch.** Get in, Chat, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
+- **Checked** in Chrome with the page's frames stopped and each state set by hand: 16 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**

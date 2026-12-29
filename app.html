@@ -3267,12 +3267,10 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
      narrow beside the Kit. Be the possum's the same, over it, and Unstick over that */
   body.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car, #bsFly .bs-possum-in { box-sizing: border-box; width: max-content; max-width: 160px; height: auto; min-height: 44px; padding: 0 16px; border: 2px solid rgba(255, 255, 255, 0.5); font: 800 0.84rem/1.12 var(--ui); white-space: normal; text-wrap: balance;
     overflow-wrap: anywhere; text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28); left: var(--mid); bottom: calc(var(--tb) + 144px); animation: bsGetIn 0.16s ease-out; }
-  body.bstag.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car { bottom: calc(var(--tb) + 140px); }  /* (Escape Artist's Look back is right over it) */
   body:has(.bs-kitb:not([hidden])) #bsFly :is(.bs-car, .bs-possum-in) { max-width: 104px; padding: 0 10px; } body:is(.bsdrive, .bsplane):has(.bs-kitb:not([hidden])) #bsFly .bs-car { padding: 0 3px; }
   #bsFly .bs-possum-in { bottom: calc(var(--tb) + 196px); } body .bs-fly-x.bs-unstick.walk { bottom: calc(var(--tb) + 196px); }
   body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { left: var(--mid); bottom: calc(var(--tb) + 144px); transform: translateX(-50%); } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(240px + env(safe-area-inset-bottom)); } body.bsdrive .bs-swap-pick { bottom: calc(212px + env(safe-area-inset-bottom)); max-height: 34vh; }
   .bs-kit { right: calc(var(--tr) + 106px); }
-  body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 106px; }  /* (Escape Artist has its own there: town3d/escape-artist.mjs) */
   #bsFly .bs-edit { --up: 138px; } body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 190px; }
   #bsFly .bs-race-item { right: calc(var(--tr) + var(--in, 0px)); bottom: calc(var(--tb) + 172px); } #bsFly .bs-race-pick { right: calc(var(--tr) + 82px + var(--in, 0px)); bottom: calc(var(--tb) + 172px); } body:has(#bsFly .bs-flip:not([hidden])) #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 106px; }
 }
@@ -3292,7 +3290,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   #bsFly .bs-spud { --up: 0px; --in: 86px; } body:not(.bsplane):has(.bs-spud:not([hidden])) { --row: 86px !important; }
   body.bsplane #bsFly :is(.bs-boost, .bs-hboost, .bs-spud) { --up: 0px; --in: 86px; } body.bsplane:has(.bs-spud:not([hidden])) #bsFly .bs-hboost { --up: 86px; }
   body.bsplane:has(:is(.bs-boost, .bs-hboost):not([hidden])) { --row: 86px !important; } body.bsplane:has(.bs-spud:not([hidden])) { --row: 0px !important; --col: 172px; }
-  body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 196px; }
   body.bsdrone #bsFly :is(.bs-dfollow, .bs-dhome, .bs-dcircle) { --in: 196px; --up: calc(var(--n) * 52px); } #bsFly .bs-dhome { --n: 0; } #bsFly .bs-dfollow { --n: 1; } #bsFly .bs-dcircle { --n: 2; }
   /* Chat and Get out side by side, not up over what you're driving, and clear of the drone's column and Escape Artist's. On foot, Get in is where Get out will be */
   body { --pair: min(50%, 100% - var(--tr) - 360px); }
@@ -7340,8 +7337,8 @@ const handle = async (m, post) => {
   // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
   // 22 December 2026: "Add back free tilt as default")
   const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") !== "0"; } catch { return true; } };
-  // how far two fingers on the view turn and tilt it, of what they did (Ash, 30 December 2026: "Pivot with two fingers on mobile is a bit sensitive. Dial it down by 20%"). Both fingers on the view: one swiping while
-  // a thumb's on the Move stick is as it was, and so is a pinch to zoom
+  // how far each of two fingers on the view turns and tilts it: in Sky view of what they did, and on foot or in a car of what one does (Ash, 30 December 2026: "Pivot with two fingers on mobile is a bit sensitive. Dial it
+  // down by 20%"). On foot that's what each did before that day, as one goes a quarter further since (the view's pointermove). A thumb on the Move stick isn't one of them, and a pinch to zoom is as it was
   const TWO_FINGERS = 0.8;
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
@@ -12544,7 +12541,7 @@ const handle = async (m, post) => {
           if (D && F.simple && !D.far && (e.buttons & 3)) { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) >= 6) { D.far = true; D.x = e.clientX; D.y = e.clientY; canvas.style.cursor = "grabbing"; } return; }
           if (D && document.pointerLockElement !== canvas && (e.buttons & 3)) { look(e.clientX - D.x, e.clientY - D.y, 0.005); D.x = e.clientX; D.y = e.clientY; } return; }
         const t = F.touches.get(e.pointerId); if (!t) return; if (!t.look && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= 10) { t.look = true; if (F.goTo) F.goTo.keep = true; F.faceTo = null; }  // (a drag, not a tap: the view's yours from now, not from the next frame. A quick one could be over by then, and the turn to a spot you'd tapped went over the top of it)
-        look(e.clientX - t.x, e.clientY - t.y, (F.walk && !F.drive && BS.town?.slowWalkingLook ? 0.003 : 0.006) * (F.walk && !F.drive && BS.town?.indoors?.swipe?.(F.pos.x, F.pos.z) || 1));  // (Settings, Turn more slowly on foot: half. Indoors a finger turns you a fifth further: Ash, 30 December 2026)
+        look(e.clientX - t.x, e.clientY - t.y, (F.walk && !F.drive && BS.town?.slowWalkingLook ? 0.00375 : 0.0075) * (F.walk && !F.drive && BS.town?.indoors?.swipe?.(F.pos.x, F.pos.z) || 1));  // (a quarter further than it was, 0.006: Ash, 30 December 2026, "On mobile I'm not turning fast enough anymore when I drag. Needs to be about 25% more". Settings, Turn more slowly on foot: half. Indoors a finger turns you a fifth further: Ash, 30 December 2026)
         t.x = e.clientX; t.y = e.clientY; e.preventDefault(); },
       pointerup: e => { const D = F.drag; F.drag = null; F.on.hand(true);
         if (D?.fire) BS.town?.car?.rexFire?.(false);
@@ -21202,7 +21199,7 @@ const handle = async (m, post) => {
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
     const playing = inv ? import(new URL("inverloch-players.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
-    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
+    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21336,7 +21333,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=1c548eee", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=31", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=32", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -21624,10 +21621,10 @@ const handle = async (m, post) => {
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = (s, ms) => { if (!T.car?.tagOn) toast(s, ms, true); }; T.players.ask = (s, ms) => { if (!T.car?.tagOn) toast(s, ms, true); };  /* (Escape Artist has no Engine stop button) */ T.players.tell = d => T.peers?.oval?.(d); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // (the umpire: where you're standing and looking, and whether you're in the middle of a game of your own, when they leave you be)
         if (inv && m.insides && !T.lifeOff) playing.then(() => { if (BS.town === T && T.players) Object.assign(T.players, { fly: () => BS.fly, game: () => !!(T.tag?.active?.() || T.race?.active?.() || T.car?.rexInfo?.()?.live) }); });
-        // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
+        // the carnival, its button, and how it stays as Ash leaves it. It's only made once you're near, and let go of once you've left. (wait: never under a thumb, or in the middle of a race, a game of Escape Artist or the T-rex)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
-            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size), pose: () => { const f = F(), H = !T.walk && !f?.drive && f?.home; return H ? { x: H.x, z: H.z, ...(H.veh ? { radius: 3 } : {}) } : f?.pos && { x: f.pos.x, z: f.pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) }; } });  // (in Sky view, where you left yourself, not the camera)
+            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size || T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live), pose: () => { const f = F(), H = !T.walk && !f?.drive && f?.home; return H ? { x: H.x, z: H.z, ...(H.veh ? { radius: 3 } : {}) } : f?.pos && { x: f.pos.x, z: f.pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) }; } });  // (in Sky view, where you left yourself, not the camera)
           T.carnivalDay = invCarnivalDay(T); T.carnivalBtn = invCarnivalButton(T, m); T.carnivalDay.early();
         } catch (error) { console.warn("Inverloch: the carnival could not be added", error); } });
         if (inv && m.addParts) { T.xmas = invXmas(T, m, cfg); T.xmasDay = invXmasDay(T); T.xmasDay.early(); }  // (the Christmas tree: only there while Ash has it always up)

@@ -6,7 +6,7 @@ import { installEscapeArtist } from "../town3d/escape-artist.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/escape-artist.mjs");
 // just enough of a page for the game's cards
-class El { constructor(tag) { Object.assign(this, { tag, kids: [], style: {}, dataset: {}, hidden: false, className: "", at: {} }); this.classList = { toggle() {}, add() {}, remove() {}, contains: () => false }; }
+class El { constructor(tag) { Object.assign(this, { tag, kids: [], style: { setProperty() {} }, dataset: {}, hidden: false, className: "", at: {} }); this.classList = { toggle() {}, add() {}, remove() {}, contains: () => false }; }
   get textContent() { return this.kids.map(k => typeof k === "string" ? k : k.textContent).join(""); } set textContent(t) { this.kids = [String(t)]; } get children() { return this.kids.filter(k => k instanceof El); } get firstChild() { return this.kids[0] ??= new El("svg"); }
   append(...L) { for (const k of L) { if (k instanceof El) k.up = this; this.kids.push(k); } } prepend(...L) { this.kids.unshift(...L); } replaceChildren(...L) { this.kids = []; this.append(...L); } remove() {} setAttribute(k, v) { this.at[k] = v; } addEventListener() {} blur() {} animate() {}
   click() { this.onclick?.({ stopPropagation() {} }); } all(f) { return this.children.flatMap(k => [...(f(k) ? [k] : []), ...k.all(f)]); } querySelectorAll() { return this.all(k => k.tag === "button" && k.up?.tag === "div"); } }
