@@ -10311,7 +10311,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Scroll | Faster, slower | Up, or down to land |
 | Hold both and drag | Look around | The same |
 
-- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. Only the drone draws a ring round it (Ash, later that day: "white ring not necessary in plane or helicopter"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
 - **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
@@ -10427,10 +10427,13 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
 - **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll an empty stretcher out. Once you're down they wheel it to the near side of the helicopter. When you go,
-  it's all packed up before it drives off. It waits for a helicopter or a player in its way. It's lit red and blue by turns while it's out, with no siren. You can't walk or drive through it once it's stopped.
-- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The ambulance has the helicopter's red and white slashes and blue line, with no service's name, badge or number, and the people are nobody in particular. The netball plays on.
-- **Light:** 137 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
+  (nearly 3 seconds), run back, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
+  ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
+  You can't walk or drive through it once it's stopped.
+- **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
+- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
+- **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
 
 ### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
