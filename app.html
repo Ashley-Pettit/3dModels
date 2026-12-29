@@ -79311,6 +79311,11 @@ float anNoise(vec2 p) {
       document.body.classList.add("bsghost"); hudK = ""; rexHudShow();  };
     // the last one out: the car goes up and over in a fireball, the view goes red then black, and you're back in town beside the hotrod
     // (Ash, 27 November 2026: "If I die and I'm the last one left show a dying animation and respawn in town")
+    // where you stand by a car of yours, facing it: [x, z, yaw, pitch], for T.standAt. Beside it, on whichever side is further from the other cars, or off its nose if there's something solid on both sides
+    // (Inverloch's hotrod is parked between a food truck and a container: you'd come back inside one of them, 29 December 2026)
+    const besideCar = G => { const [s, c] = [Math.sin(G.h), Math.cos(G.h)], side = sd => [G.x + c * 3.2 * sd, G.z - s * 3.2 * sd], away = q => Math.min(...owns.filter(o => o !== G).map(o => Math.hypot(o.x - q[0], o.z - q[1])), 1e9);
+      const free = q => !(T.invStatic?.wholeTown && T.invStatic.depth(q[0], q[1], 0, 0.35, 0.35) > 0), sides = away(side(1)) >= away(side(-1)) ? [side(1), side(-1)] : [side(-1), side(1)], [x, z] = sides.find(free) || [[G.x + s * 4.2, G.z - c * 4.2]].find(free) || sides[0];
+      return [x, z, Math.atan2(x - G.x, z - G.z), -0.1]; };
     let rexOutAt = 0; const deathRespawn = () => { if (deadEl && !deadEl.hidden) return; const q = meNow() || F.pos, gy = q.y ?? m.groundAt(q.x, q.z);
       if (veh === "car" && car) { car.v = 0; car.trick = { t: 0, len: 1.6, high: 5, spin: true, hit: true }; }
       fxBurst({ x: q.x, y: gy, z: q.z }, false); for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 10; fxAdd(q.x, gy + 1, q.z, Math.sin(a) * sp, 4 + Math.random() * 8, Math.cos(a) * sp, 1.2); }
@@ -79318,7 +79323,7 @@ float anNoise(vec2 p) {
       if (!deadEl) { deadEl = document.createElement("div"); deadEl.className = "bs-dead"; deadEl.setAttribute("aria-hidden", "true"); deadEl.innerHTML = "<b>💀 WRECKED</b><span>Back to town…</span>"; $("bsFly")?.append(deadEl); }
       deadEl.hidden = false; deadEl.classList.remove("on", "black"); void deadEl.offsetWidth; deadEl.classList.add("on"); setTimeout(() => deadEl?.classList.add("black"), 1400);
       setTimeout(() => { try { if (veh) leave(false); } catch {} ghostOff(false); ownHome(owns.find(o => o.hotrod));
-        const G = owns.find(o => o.hotrod) || owns[0]; if (G) { const x = G.x + Math.cos(G.h) * 3.2, z = G.z - Math.sin(G.h) * 3.2; T.standAt?.(x, z, Math.atan2(x - G.x, z - G.z), -0.1); }
+        const G = owns.find(o => o.hotrod) || owns[0]; if (G) T.standAt?.(...besideCar(G));
         setTimeout(() => { deadEl?.classList.remove("on", "black"); setTimeout(() => { if (deadEl) deadEl.hidden = true; }, 900);
            }, 450); }, 3000); };
     const ghostOff = back => { if (!rexGhost) return; rexGhost = false; F.pin = false; resMe.clear(); if (ghostVeil) ghostVeil.hidden = true; document.body.classList.remove("bsghost"); };
@@ -79589,7 +79594,7 @@ float anNoise(vec2 p) {
       if (t > EPI_MS / 1000 - 1.6 && !E.out) { E.out = true; epiFlash(); setTimeout(() => epiEnd(true), 800); } };
     const epiEnd = back => { const E = epi; if (!E) return; epi = null; T.floorOver = null; try { E.parts?.remove(); } catch {} document.body.classList.remove("bsepi"); const el = $("bsFly")?.querySelector(".bs-epi");
       if (el) { el.querySelector(".bs-epi-sky").classList.remove("on"); el.querySelector(".bs-epi-line").classList.remove("on"); setTimeout(() => { if (!epi) el.hidden = true; }, 1200); }
-      if (back) { try { if (veh) leave(false); } catch {} const G = owns.find(o => o.hotrod) || owns[0]; if (G) { ownHome(G); T.standAt(G.x + Math.cos(G.h) * 3.2, G.z - Math.sin(G.h) * 3.2, G.h + Math.PI / 2, -0.12); } setTimeout(shareShow, 1800); } };
+      if (back) { try { if (veh) leave(false); } catch {} const G = owns.find(o => o.hotrod) || owns[0]; if (G) { ownHome(G); T.standAt(...besideCar(G)); } setTimeout(shareShow, 1800); } };
     // the view in Dino Land: round the island once, 26 m out and 7 m up, looking at the nest
     const epiCam = () => { const E = epi; if (!E || !E.parts || E.walking) return null; const t = (rexMs() - E.t0) / 1000, a = t * Math.PI * 2 / 34 + 0.6, c = [E.x + Math.sin(a) * 26, E.y + 7 - t * 0.08, E.z + Math.cos(a) * 26], q = [E.x, E.y + 1.2, E.z];
       return [c[0], c[1], c[2], Math.atan2(-(q[0] - c[0]), -(q[2] - c[2])), Math.atan2(q[1] - c[1], Math.hypot(q[0] - c[0], q[2] - c[2]))]; };
@@ -80528,8 +80533,7 @@ float anNoise(vec2 p) {
       if (rexGhost) { rexSay("👻 A FRIEND CAN BRING YOU BACK", 1800); return true; }
       if (rex && rex.live) return true;
       // (beside it, on whichever side is further from the other cars, so it's the one you get into)
-      const side = sd => [G.x + Math.cos(G.h) * 3.2 * sd, G.z - Math.sin(G.h) * 3.2 * sd], away = q => Math.min(...owns.filter(o => o !== G).map(o => Math.hypot(o.x - q[0], o.z - q[1])), 1e9);
-      const [x, z] = away(side(1)) >= away(side(-1)) ? side(1) : side(-1); T.standAt?.(x, z, Math.atan2(x - G.x, z - G.z), -0.1);
+      T.standAt?.(...besideCar(G));
       setTimeout(() => { if (veh) return; C.enter(); if (inHotrod() && !rex) { rexArmed = rexMs() - REX_WAIT + 3500; rexStep = 0; rexLoop(); }
         else if (!inHotrod()) toast(`Couldn't get you into the hotrod. Walk up to it ${REX_TOWN.lawn} and get in.`, 3500, true); }, 350);
       return true; };
