@@ -550,6 +550,12 @@ has broken three times. Before any change that touches Explore's input, loading 
   stop you as its do. It's about 6,000 more triangles, sent behind the loading screen. **Not confirmed on his iPhone yet: if a stick drops only on those stairs, take the `T.deckAt` line out of `build` first.**
 - **30 December 2026: homes for rent in the estate agents' windows, by itself** (Inverloch only: `town3d/inverloch-agent-windows.mjs`, `T.agents`). The sticks' code isn't touched, and there's no touch or pointer listener, timer or fetch. It's one more draw (under 800 triangles) and one small picture, sent behind the loading screen. Its "i" buttons
   are in the tap a business already had, when the finger lifts, and its card doesn't open or shut under a thumb on a stick. **Not confirmed on his iPhone yet: if a stick drops only by an estate agent's, take out the `T.agents?.frame()` call first.**
+- **30 December 2026: nine known issues with other people about** (all three towns; `town3d/README.md`, "Nine known issues, with other people about"). The sticks' code isn't touched, and no listener, timer, fetch or page layout change is new. New in play:
+  - *A car somebody else takes out of their traffic* is made here too, out of sight, as they get in (`carToo`, eight at most), as their figure at the wheel is, thumbs down or not. **If a stick drops only as somebody else gets in or out of a car, take the `carToo(` call out of `C.peerTook` first.** In Moorooka and Logan now as well, another one's helicopter is made the same way (`heliToo`).
+  - *Townspeople within 25 m of you* are moved every frame, not every second or third (`smooth` in `townWalkers`, about 0.1 ms on a computer). **If a stick drops only among townspeople, take the `smooth(now, cam)` call out first.**
+  - *On Inverloch's oval*, a paramedic, the stretcher or the ambulance moves you up to 15 cm a frame out of its way if you're standing in it (`T.players.ease`), so **being nudged there isn't a dropped stick**.
+  - Get out high up says "Land first", and the oval's "They're clearing the oval for you" shows. Both were held back with Explore's other notes.
+  **Not confirmed on his iPhone yet.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
