@@ -20,7 +20,7 @@ const [W, E] = [at(0, 0), at(1, 0)]; export const YAW = Math.atan2(W[0] - E[0], 
 export const inRoom = (x, z) => { const [u, v] = uv(x, z); return u > -.4 && u < VC.e + .2 && v > VC.n - .2 && v < .1; }, inFront = (x, z) => { const [u, v] = uv(x, z); return u > -7.4 && u < VC.e + .2 && v > VC.n - .2 && v < .1; };
 
 // the top of her card, how near you are when she starts talking, and when she stops (m), and what she says: fetched when you first talk to her (n: how many times that's failed)
-export const TALK = { name: "Visitor guide", from: "The Hub, Inverloch", cls: "bs-guide", near: 4.5, stop: 2, leave: 7, says: n => import("./inverloch-visitor-guide-says.mjs?v=1" + (n ? "&again=" + n : "")) };
+export const TALK = { name: "Visitor guide", from: "The Hub, Inverloch", cls: "bs-guide", near: 4.5, stop: 2, leave: 7, says: n => import("./inverloch-visitor-guide-says.mjs?v=2" + (n ? "&again=" + n : "")) };
 
 // ---- her picture: her face, her badge, and a white corner for whatever's a plain colour. In dots of the bigger one; a phone's is half of it
 export const ART = { w: 512, h: 512, face: [4, 4, 352, 500], badge: [368, 8, 136, 96], white: [500, 500] };

@@ -26,7 +26,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 table { border-collapse: collapse; margin: 0 0 14px; } td { padding: 3px 18px 3px 0; } td + td { font-weight: 700; text-align: right; padding-right: 0; }
 </style></head><body>
 <main><h1 id="h">Stick check</h1>
-<p id="w">Just Explore's two sticks, with no game behind them. Hold both and move them about, as you would when you play. If one stops, lift that thumb and press again. It takes about a minute.</p>
+<p id="w">Just Explore's two sticks, with no town behind them. Hold both and move them about, as you would in the town. If one stops, lift that thumb and press again. It takes about a minute.</p>
 <p id="n" role="status">Press both sticks to start.</p><div id="out" hidden></div><button id="go" type="button" hidden>Go again</button></main>
 <div class="joy" data-joy="move"><b>Move</b><i></i></div><div class="joy" data-joy="look"><b>Look</b><i></i></div>
 <script>
@@ -40,7 +40,7 @@ table { border-collapse: collapse; margin: 0 0 14px; } td { padding: 3px 18px 3p
   const send = done => { const body = () => JSON.stringify({ k: "stick", p: "check", v: "2", q: done ? "done" : "part", app, w: innerWidth, h: innerHeight, sw: screen.width, sh: screen.height, back: history.length, goes: R.map(r => [r.held, r.drops, r.flick, r.lifts].map(Math.round)), log: notes, ua: navigator.userAgent.slice(0, 160) });
     while (notes.length > 1 && body().length > 3900) notes.shift(); sent = total("held"); try { fetch(LOG, { method: "POST", body: body(), keepalive: true }).catch(() => {}); } catch {} };
   const finish = () => { on = false; for (const j of J) { j.id = null; j.el.hidden = true; } send(true); const d = total("drops"), row = r => `<tr><td>${r.n}</td><td>${r.drops}</td></tr>`;
-    $("h").textContent = d ? `Dropped ${d} time${d === 1 ? "" : "s"}` : "No drops"; $("w").textContent = d ? "Your phone took a thumb off the sticks, on a page with no game on it. So it's the phone or iOS doing it, not Explore." : "Your phone held both thumbs the whole time. If Explore is dropping them right now, it's something about Explore, not the phone.";
+    $("h").textContent = d ? `Dropped ${d} time${d === 1 ? "" : "s"}` : "No drops"; $("w").textContent = d ? "Your phone took a thumb off the sticks, on a page with no town on it. So it's the phone or iOS doing it, not Explore." : "Your phone held both thumbs the whole time. If Explore is dropping them right now, it's something about Explore, not the phone.";
     say("The result has gone to Claude. Nothing to copy."); $("out").innerHTML = `<table>${R.map(row).join("")}</table>`; $("out").hidden = false; $("go").hidden = false; };
   // time is counted while a thumb's on Move or Look, so stopping for a moment costs nothing
   let last = now(); setInterval(() => { const t = now(), dt = Math.min((t - last) / 1000, .3); last = t; if (!on || resting) return; const r = R[go]; if (J.some(j => j.id !== null)) r.held += dt;

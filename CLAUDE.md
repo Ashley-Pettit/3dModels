@@ -119,6 +119,17 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 at the top of one list, they clashed, so they went a few lines down, nothing sorted them and only five showed: the newest could be 27th. The same day he had Patch notes taken out of Settings, "to avoid confusion", so New to check is the only list of what's changed. Don't
 bring Patch notes back. This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
+## A model, not a game
+
+The towns are models people look round together, a community tool. Anything a person can read or hear in one says **people, someone else or a visitor**, never player, and **the town or the model**, never the game: buttons, cards, toasts, New to check, link
+previews, what Google's told, and the iPhone app's pages. Don't say "play" for being in a town ("Role", not "Play as"). Names in the code, saved settings and notes like this one can stay as they are.
+
+- The dino, Escape Artist and the race are games, so in those, and in the Games switch and list that hold them, game and player are fine. So is a real one, like the footy on the oval.
+- `tools/test-inverloch-model-words.mjs` stops the usual ones. In Logan even the Games switch says Extras (`exSay`).
+
+Where this comes from: on 29 December 2026 Ash said "try to remove references to game and player. Use terminology for a model or community tool. Except for the game parts like the dino, the escape artist and race". It was asked in Inverloch's project; that it goes for
+Moorooka too, and the words chosen, are Claude's reading (Logan has had them since 1 December 2026: "Logan is meant to be serious (other than the dino)"). If Ash words it differently, his wording wins.
+
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
