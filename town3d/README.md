@@ -7781,7 +7781,7 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
   `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
 - **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
-- **About 0.15 MB**: one piece, and one picture at half size.
+- **About 1.8 MB**: one piece, and one picture at twice its size. (It was at half, about 0.15 MB, until 29 December 2026: the date was only 48 dots across. Ash: "make a bit sharper". Moorooka's are the same.)
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
 - **When it's old:** nothing after 29 March 2027 is in here but parkrun. The guide's list is at <https://www.visitinverloch.co/whats-on>.
