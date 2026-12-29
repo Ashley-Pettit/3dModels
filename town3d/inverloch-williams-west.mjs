@@ -11,7 +11,7 @@
 import { clear, four, line } from "./inverloch-kit.mjs?v=13";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 import { hedges } from "./inverloch-hedge.mjs?v=2";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=1";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=2";
 
 // walls, as [back, front, south, north] in the street's own measure, and how high each ground floor is
 export const H17 = { one: [-48.6, -35.5, 3.9, 13.7], two: [-75.2, -63.2, 4.2, 18.4], link: [-63.2, -48.6, 4.2, 10.9], y: 21.22 };

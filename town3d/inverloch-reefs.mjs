@@ -9,7 +9,7 @@
 import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=13";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 import { hedges } from "./inverloch-hedge.mjs?v=2";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=1";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=2";
 
 // each pair: where the wall between the two is, and how high their ground floor is. From that wall a house is 4.9 m wide, and its garage 3.5 m more, set back 6.4
 export const PAIRS = [[4.9, 22.15], [21.77, 22.55], [38.57, 22.35], [55.38, 22.08]], WIDE = 4.9, OUT = 8.4, BACK = 12.8, SET = 6.4;

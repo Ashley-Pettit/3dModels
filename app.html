@@ -21172,7 +21172,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=43", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=44", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21204,7 +21204,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=10", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=6c4fa757", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=11", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=73d7e30d", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=edf60cec", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21234,9 +21234,9 @@ const handle = async (m, post) => {
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
     const housing = inv ? import(new URL("inverloch-open-house.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
-    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
+    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -21255,7 +21255,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=137", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=138", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -61701,13 +61701,15 @@ const handle = async (m, post) => {
     };
     // Points spread evenly between two, for the back of a rounded corner.
     const spread = (a,b,n=6) => Array.from({length:n+1},(_,i) => mix(a,b,i/n));
-    // Mitred bends on the narrower paths. The end stations can drop or rise to meet a side street.
-    const path = (line,width=1.6,tone=slab) => {
+    // Mitred bends on the narrower paths. The end stations can drop or rise to meet a side street. `end`: the two corners it stops at, left and right of the way it goes, where it comes to a kerb at a slant.
+    // Cut square, one corner stuck out over the road and the other stopped short (Ash, 29 December 2026). They're 16 cm behind the kerb's face, under its back, and as high as the street is there
+    const path = (line,width=1.6,tone=slab,end) => {
       const normal = ([x,z],[u,v]) => { const l=Math.hypot(u-x,v-z); return [(z-v)/l,(u-x)/l]; };
       pave(line.map(([x,z,y=.105],i) => {
         const a=normal(line[Math.max(i-1,0)],line[Math.max(i,1)]);
         const b=normal(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
         const h=width*.5/(1+a[0]*b[0]+a[1]*b[1]);
+        if (end && i===line.length-1) return end.map(([u,v]) => [u,v,street([u+a[1]*.4,v-a[0]*.4],y-.004)+.004]);
         return [-1,1].map(s=>[x+s*(a[0]+b[0])*h,z+s*(a[1]+b[1])*h,y]);
       }),0,tone);
     };
@@ -61994,17 +61996,18 @@ const handle = async (m, post) => {
     // (this one goes round the garden in front of the BP, and on past its other way in, where Rod's photos have it: 24 December 2026)
     path([[-26.95,-592.45,.05],[-28.15,-594.6],[-29.2,-596.6],[-30.5,-598.8],[-31.9,-600.9],[-33.6,-603.2],[-36.4,-606.3]],1.4);
     path([[-36.3,-606.35,.1],[-40.6,-607.15],[-45.5,-608.3,.05]],1.3);
-    path([[-27.6,-593.6,.1],[-21.6,-592.1,.23],[-16.97,-591.6,.315]],1.65);
-    path([[3.6,-590.6,.12],[-1,-590.2,.16],[-4.55,-590.15,.312]],1.7);
+    path([[-27.3,-593.1,.1],[-21.6,-592.06,.12],[-20.4,-591.9,.14],[-18.14,-591.64,.3]],1.65,slab,[[-18.23,-592.57],[-18.05,-590.72]]);
+    // (its last 2.6 m goes up beside number 28's drive, and turns to stop at the kerb: its corner stuck out through the drive, a loose triangle)
+    path([[3.6,-590.6,.12],[-1,-590.2,.15],[-1.7,-590.19,.17],[-4.06,-590.61,.307]],1.7,slab,[[-4.28,-590.21],[-3.84,-591.01]]);
     path([[-41,-624.75],[-34,-624.1],[-26,-623.25],[-21.4,-622.75],[-18.4,-623.6],[-15.2,-625.9],[-12.6,-628.1],[-11.2,-631],[-10.1,-635],[-9.2,-638.5],[-8.4,-642],[-7.7,-646],[-6.95,-655],[-4.6,-670.7],[-4.5,-673.5,.23]]);
     path([[18.4,-618.05],[14.8,-618.2],[11.75,-618.35],[9.3,-619.05],[7,-620.5],[5.5,-622.4],[5.05,-624.7],[5.6,-627],[6.7,-630.3],[7.5,-634.5],[8.3,-638.5],[9.1,-642],[10.2,-646],[11.4,-650.5],[12.12,-655]]);
-    // (the ways over, with a pad of white dots at each kerb)
-    for (const [line,width] of [
-      [[[-31.7,-600.9,.12],[-30.6,-603.4,.15],[-29.6,-606.52,.312]],1.5], [[[-26,-623.25,.12],[-26.2,-620.9,.16],[-26.38,-618.46,.31]],2.5],
-      [[[-12.9,-627.75,.12],[-10.5,-627.03,.31]],2.4], [[[5.05,-624.65,.12],[2.6,-624.82,.302]],2.4],
-      [[[11.75,-618.35,.12],[11.5,-615.5,.13],[11.27,-612.4,.225]],1.7], [[[8.55,-597.8,.12],[8.8,-601.82,.232]],2.4]]) {
-      path(line,width); const e=line.at(-1), b=line.at(-2), l=len(e,b), u=[(b[0]-e[0])/l,(b[1]-e[1])/l], w=Math.min(width-.3,1.5)/2;
-      const spot = (d,o,up) => [e[0]+u[0]*d-u[1]*o, e[1]+u[1]*d+u[0]*o, e[2]+(b[2]-e[2])*d/l+up], dot = (d0,d1,o0,o1,up,tone) => quad(spot(d0,o0,up),spot(d0,o1,up),spot(d1,o1,up),spot(d1,o0,up),tone,false);
+    // (the ways over, with a pad of white dots along each kerb)
+    for (const [line,width,end] of [
+      [[[-31.7,-600.9,.12],[-30.6,-603.4,.15],[-29.69,-606.25,.312]],1.5,[[-30.38,-606.54],[-29,-605.95]]], [[[-26,-623.25,.12],[-26.2,-620.9,.16],[-26.37,-618.69,.31]],2.5,[[-25.11,-618.71],[-27.62,-618.68]]],
+      [[[-12.9,-627.75,.12],[-10.75,-627.11,.31]],2.4,[[-10.14,-628.18],[-11.35,-626.03]]], [[[5.05,-624.65,.12],[2.81,-624.81,.302]],2.4,[[2.84,-623.6],[2.78,-626.01]]],
+      [[[11.75,-618.35,.12],[11.5,-615.5,.13],[11.29,-612.63,.225]],1.7,[[12.12,-612.39],[10.45,-612.88]]], [[[8.55,-597.8,.12],[8.79,-601.54,.232]],2.4,[[7.55,-601.05],[10.02,-602.03]]]]) {
+      path(line,width,slab,end); const e=line.at(-1), b=line.at(-2), l=len(e,b), u=[(b[0]-e[0])/l,(b[1]-e[1])/l], w=Math.min(width-.3,1.5)/2, k=len(...end), v=[(end[1][0]-end[0][0])/k,(end[1][1]-end[0][1])/k];
+      const spot = (d,o,up) => { const x=e[0]+u[0]*d+v[0]*o, z=e[1]+u[1]*d+v[1]*o; return [x,z,on(x,z)+up]; }, dot = (d0,d1,o0,o1,up,tone) => quad(spot(d0,o0,up),spot(d0,o1,up),spot(d1,o1,up),spot(d1,o0,up),tone,false);
       dot(.3,1,-w,w,.014,0xe2e1da); for (let i=0;i<4;i++) for (let j=0;j<8;j++) { const d=.3+.7*(i+.5)/4, o=-w+2*w*(j+.5)/8; dot(d-.045,d+.045,o-.05,o+.05,.026,0xc9c8c0); }
     }
     // North of Murray, meet the service roads rather than running a second path between lanes.

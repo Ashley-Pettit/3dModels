@@ -3,7 +3,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 import { COTTAGE, HOMES, SIGN, SMALL, TOWNHOUSE, floorAt, home, inside, installOpenHomes, pick, planner, solids, world } from "../town3d/inverloch-open-homes.mjs";
 import * as list from "../town3d/inverloch-rods-list.mjs";
-import { at, from } from "../town3d/inverloch-home-parts.mjs?v=1";
+import { at, from } from "../town3d/inverloch-home-parts.mjs?v=2";
 import { fights } from "./flicker/planes.mjs";
 import { place } from "./inverloch/places-stub.mjs";
 import { press, within } from "../town3d/front-doors.mjs";

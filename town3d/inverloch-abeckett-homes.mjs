@@ -13,7 +13,7 @@
 import { clear, four, line } from "./inverloch-kit.mjs?v=13";
 import { scrub } from "./inverloch-scrub.mjs?v=2";
 import { hedges } from "./inverloch-hedge.mjs?v=2";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=1";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=2";
 import { HUES } from "./inverloch-scrub.mjs?v=2";
 
 // u metres east and v north, in the measure of Williams Street's homes (inverloch-home-parts.mjs): this street runs along it, its fronts at v -194, their fences at -187.8
