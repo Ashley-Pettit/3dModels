@@ -8,7 +8,7 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
 const hearsCode = cut("  const townHears = ", "\n  const TOWN_EMOTES"), chattedCode = cut("    const chatted = (t, id)", "\n    // a label: the name"), knownCode = cut("    const known = b =>", "\n");
 
 const town = ({ others = 2, me = { x: 0, z: 0 }, q, rider = false, riding = false }) => { const said = [], peers = new Map([["dad", { name: "Dad", ...q }]]);
-  new Function("window", "peers", "clean", "T", "toast", "F", "riders", "folk", "chatVoice", `${hearsCode}\n${knownCode}\n${chattedCode}\nreturn chatted;`)({}, peers, t => t, { car: { riding: () => riding } }, () => {}, { pos: me }, new Map(rider ? [["dad", {}]] : []), () => others, t => said.push(t))("G'day", "dad"); return said.length; };
+  new Function("window", "peers", "clean", "T", "toast", "F", "riders", "folk", "chatVoice", "away", "document", `${hearsCode}\n${knownCode}\n${chattedCode}\nreturn chatted;`)({}, peers, t => t, { car: { riding: () => riding } }, () => {}, { pos: me }, new Map(rider ? [["dad", {}]] : []), () => others, t => said.push(t), { heard: (n, s, seen, read) => { assert.deepEqual([n, s, seen], ["Dad", "G'day", true]); assert.equal(read, said.length === 1, "told if it was read out"); } }, { hidden: false })("G'day", "dad"); return said.length; };
 const at = x => ({ b: { x, y: 0, z: 0, k: "walk" }, shown: { x, y: 0, z: 0 } }), aboard = { b: { x: 0, y: 0, z: 0, k: "none" }, shown: { x: 900, y: 0, z: 0 } };
 
 test("three or more in town: within 60 m, and no further", () => { assert.equal(town({ q: at(59) }), 1); assert.equal(town({ q: at(61) }), 0); });

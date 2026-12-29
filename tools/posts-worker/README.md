@@ -30,6 +30,9 @@ each post as it comes in, and the jobs are gone (Ash: "okay do that").
   has the names players typed, which town, and how long. So does `GET /explore-3dmodels-usage-v6q3p/json`, the last day of them. Sending a visit
   needs nothing. Settings, Usage uses the password saved under "Password for removing posts", and asks for it there if there's none.
 - The shapes are the files' own, so the app only changed the addresses.
+- `GET /kept/said?ago=3600`: what's been said in Explore's Chat since that many seconds ago, a week at most, the newest 60 (Ash, 29 December 2026:
+  "if someone msgs me whilst im not in the game, store the chats and play once im back"). The app posts each line to `explore-3dmodels-said-m7c2r` as it's
+  said: the town, the name and the words, nothing about the phone. No password: everyone in town sees Chat anyway. To take one out: `POST /hide/<that topic>`.
 - `GET /kept/bring` brought in what the files had, once. It's marked done in `settings` (`kept-brought`), so asking again does nothing.
 - To take one out by hand, delete its row in `kept` (D1 console).
 

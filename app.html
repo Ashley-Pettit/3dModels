@@ -1497,9 +1497,9 @@ body.bsboss .bs-ridecard { display: none; }  /* (who's riding with you: it sat b
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.bstown .bs-fly-x.bs-dodge { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); } body.bstown .bs-fly-x.bs-dodge.bs-dodge-r { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); }  /* (one over the other: side by side, the right one met Chat) */ }
 .bs-boss { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(420px, calc(100% - 32px)); z-index: 3; pointer-events: none; color: #fff; font: 800 0.74rem var(--ui); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
 .bs-boss[hidden], .bs-boss-call[hidden] { display: none; }
-body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
+body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg, body.bsfly.bsboss .bs-away { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
 body.bsfly.bsboss .bs-gps { top: var(--bs-gps-t, calc(150px + env(safe-area-inset-top))); }  /* (and the GPS: the choppa's way. Both set to fit by townCar) */
-@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
+@media (max-width: 700px) { .bs-boss, .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } body.bsfly.bsboss .toast, body.bsfly.bsboss .bs-chg, body.bsfly.bsboss .bs-away { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 172px)); } }  /* (a phone: under the speed and the GPS) */
 .bs-boss-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
 .bs-boss-name span { color: #ffd23a; margin-left: auto; }
 /* the boss fight, uncluttered (Ash, 27 November 2026: "Clean up the clutter. Hide the car upgrade during boss fight. Hide street signs gps,
@@ -2020,6 +2020,7 @@ body.bsdrone .bs-fly-x.bs-grip { min-width: 104px; }
 .bs-dronepic { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(118px + env(safe-area-inset-top)); z-index: 30; width: 172px; box-sizing: border-box; padding: 8px; border-radius: 16px; background: rgba(20, 22, 34, 0.92); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; opacity: 0; visibility: hidden; pointer-events: none; }
 .bs-dronepic.on { opacity: 1; visibility: visible; pointer-events: auto; } .bs-dronepic img { grid-column: 1 / -1; width: 100%; max-height: 190px; object-fit: contain; border-radius: 10px; display: block; -webkit-touch-callout: default; } .bs-dronepic p { grid-column: 1 / -1; margin: 0; font: 600 0.76rem/1.35 var(--ui); opacity: 0.85; text-align: center; }
 .bs-dronepic button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #3a3f55; color: #fff; font: 700 0.88rem var(--ui); cursor: pointer; } .bs-dronepic button.ok { background: #ffd257; color: #1b1830; }
+.bs-dronepic.pc { width: 232px; } .bs-dronepic.pc button { min-height: 38px; min-width: 38px; } .bs-dronepic.pc button.ok { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bs-dronepic.pc button.dl { grid-column: 1 / -1; background: none; border: 1.5px solid rgba(255, 255, 255, 0.28); }  /* (on a computer: Choose a folder, or Download) */
 @media (orientation: landscape) and (max-height: 500px) { .bs-dronepic { left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); width: 160px; } .bs-dronepic img { max-height: 90px; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-coo { right: auto; left: calc(50% - 8px); transform: translateX(-100%); bottom: calc(116px + env(safe-area-inset-bottom)); } }
 /* on a computer: Plant and Grippy side by side over Human (Grippy sat on top of Plant: Ash, 16 November 2026, "Grippy on is over the top
@@ -2838,6 +2839,17 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 .bs-chg button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
 .bs-chg button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .bs-chg.on { animation: bsChg 9s linear both; }
+/* What was said in Chat while you were away (awayCard). Made as the note above is */
+.bs-away { position: absolute; top: calc(112px + env(safe-area-inset-top)); left: 50%; z-index: 4; box-sizing: border-box; width: min(360px, calc(100% - 32px)); max-height: 55%; overflow: hidden; padding: 10px 4px 12px 14px; border-radius: 14px; display: flex; align-items: flex-start; gap: 4px;
+  background: rgba(16, 18, 34, 0.94); color: #fff; pointer-events: none; visibility: hidden; opacity: 0; transform: translateX(-50%); }
+.bs-away > div { flex: 1; min-width: 0; }
+.bs-away strong { display: block; margin: 0 0 6px; font: 750 0.92rem/1.3 var(--ui); }
+.bs-away ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font: 500 0.88rem/1.35 var(--ui); overflow-wrap: anywhere; }
+.bs-away b { font-weight: 750; }
+.bs-away small { margin-left: 6px; font-size: 0.76rem; color: rgba(255, 255, 255, 0.75); }
+.bs-away button { flex: none; width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: 10px; background: none; color: #fff; font: 400 1.5rem/1 var(--ui); cursor: pointer; pointer-events: auto; }
+.bs-away button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.bs-away.on { animation: bsChg var(--away, 14s) linear both; }
 @keyframes bsChg { 0% { visibility: visible; opacity: 0; } 3%, 96% { visibility: visible; opacity: 1; } 100% { visibility: hidden; opacity: 0; } }
 /* Logan only: a standing note in the bottom right corner, small, under the Look stick (on a computer, under the sliders) */
 .bs-town-note { position: absolute; right: 12px; bottom: calc(5px + env(safe-area-inset-bottom)); margin: 0; padding: 1px 7px; border-radius: 999px; pointer-events: none;
@@ -2873,6 +2885,14 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 .bs-joy span { position: absolute; left: 0; right: 0; top: -22px; text-align: center; font: 700 0.7rem var(--ui); color: var(--bs-ink); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .bs-fly-tip { top: calc(64px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100% - 200px); }
 @media (max-width: 360px) { .bs-joy { width: 112px; height: 112px; } }
+/* (its looks: Ash, 29 December 2026, "can you style the joystick a bit nicer". A clear dish with a soft edge, four small arrows and a rounded thumb piece. Only paint: its size, its place, the thumb piece's 58 px and what takes a touch are as they were, and there's no blur of the town behind it any more, so it's a little less to draw) */
+.bs-joy { background: radial-gradient(circle, rgba(12, 16, 34, 0) 34%, rgba(12, 16, 34, 0.26) 62%, rgba(12, 16, 34, 0.5) 100%); border-color: rgba(255, 255, 255, 0.62); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 0 0 1px rgba(12, 16, 34, 0.22), 0 4px 18px rgba(12, 16, 34, 0.26), inset 0 0 0 5px rgba(255, 255, 255, 0.07); }
+.bs-joy::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0.8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m59.500 18.500 6.500-6.500 6.500 6.500M59.500 113.500l6.500 6.500 6.500-6.500M18.500 59.500l-6.500 6.500 6.500 6.500M113.500 59.500l6.500 6.500-6.500 6.500'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.bs-joy i { background: radial-gradient(circle at 50% 32%, #fff 0 34%, #eef1f8 62%, #cdd5e4 100%); box-shadow: 0 6px 16px rgba(12, 16, 34, 0.42), 0 1px 3px rgba(12, 16, 34, 0.4), inset 0 -3px 5px rgba(70, 84, 120, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.9); z-index: 1; }
+.bs-joy i::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(70, 84, 120, 0.2), inset 0 2px 5px rgba(70, 84, 120, 0.12); }
+.bs-joy span { top: -24px; font-size: 0.74rem; letter-spacing: 0.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 8px rgba(0, 0, 0, 0.45); }
 /* A phone on its side: the row of buttons (Arlo, street names, Flood) goes up beside Jump to, out of the way (Ash, 16 November 2026: "When I rotate my phone move the top right icons") */
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   body.bstown .bs-slides { top: calc(14px + env(safe-area-inset-top)) !important; right: calc(max(16px, env(safe-area-inset-right)) + 120px) !important; }
@@ -3398,6 +3418,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-flood-warn-go"><button type="button" data-warn="yes">Close</button></div>
     </div></div>
     <div class="bs-chg" id="bsChg" role="status"><p>Charging your phone while playing may cause joystick issues.</p><button type="button" aria-label="Dismiss">&times;</button></div>
+    <div class="bs-away" id="bsAway" role="status"><div><strong>While you were away</strong><ul></ul></div><button type="button" aria-label="Dismiss">&times;</button></div>
     <div class="bs-town-ask" id="bsTownAsk" role="alertdialog" aria-labelledby="bsTownAskText" hidden><p id="bsTownAskText"></p><div><button type="button" data-ask="yes">Yes</button><button type="button" data-ask="no">No</button></div></div>
     <div class="bs-fly-time bs-town-tide bs-town-rise" id="bsTownRise" hidden><span>Water</span><input type="range" id="bsTownRiseIn" min="0" max="1" step="0.01" value="1" aria-label="Flood water level"><output id="bsTownRiseOut" for="bsTownRiseIn"></output></div>
     <button class="bs-fly-x bs-fly-jump" type="button" id="bsFlyJump" data-key="J" hidden>Jump to Norman Rd</button>
@@ -5883,7 +5904,8 @@ const handle = async (m, post) => {
     const prime = () => { if (primed || !canSpeak) return; primed = true; unlockOn.forEach(k => document.removeEventListener(k, prime, true));
       try { if (tts.paused) tts.resume(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0.01; tts.speak(u); } catch {} };
     unlockOn.forEach(k => document.addEventListener(k, prime, { passive: true, capture: true }));
-    return text => { if (q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; })();
+    // (all: every one of them is read, however many are waiting: what was said while you were away)
+    const say = (text, all) => { if (!all && q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
   aud.preload = "auto";
@@ -6705,7 +6727,7 @@ const handle = async (m, post) => {
     const t = $("toast");
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
-    t.style.top = document.body.classList.contains("bsfly") ? underTop(Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") : "";
+    t.style.top = document.body.classList.contains("bsfly") ? underTop((Date.now() < (BS.chg?.up || 0) ? ", .bs-chg" : "") + (Date.now() < (BS.awayUp || 0) ? ", .bs-away" : "")) : "";
     t.textContent = msg; t.classList.toggle("p2", !!small);
     t.classList.add("show");
     clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
@@ -12740,7 +12762,7 @@ const handle = async (m, post) => {
       // (as the button or the key comes up again, so what you clicked still happens. Not a link, a box you type in or a list, which would shut; and not in a scripted browser, whose clicks are measured. Never on a phone)
       const firstFull = () => { if (!desk || navigator.webdriver || !fullKept() || F.offFirst) return; const go = e => { if (fsEl()) return F.offFirst?.(); if (e.target?.closest?.("a, input, select, textarea, label, #bsFullBtn") || e.type === "keyup" && !/^(Key|Digit|Arrow|Space|Enter)/.test(e.code) || e.code === "KeyO") return;
           F.offFirst?.(); F.lookAfterFs = !F.userLocked && !F.simple && !!document.pointerLockElement; goFull(true); }, ev = ["pointerup", "keyup"];
-        ev.forEach(t => document.addEventListener(t, go, { passive: true })); F.offFirst = () => { ev.forEach(t => document.removeEventListener(t, go)); F.offFirst = null; }; };
+        ev.forEach(t => document.addEventListener(t, go, { passive: true })); F.offFirst = () => { ev.forEach(t => document.removeEventListener(t, go)); F.offFirst = null; }; }; F.fullAgain = firstFull;
       F.on.fsChange = () => { fb.textContent = fsEl() ? "Exit full screen" : "Full screen"; if (F.lookAfterFs) { F.lookAfterFs = false; if (fsEl() && !document.pointerLockElement && !F.userLocked) grab(); } if (fsEl()) document.querySelector(".bs-askfull")?.parentElement?.remove(); };
       // asked once at the start of a game on a computer (Ash, 16 November 2026: "On pc at the start of the game ask the player if they
       // want to go full screen"), after the name question if there is one
@@ -21036,7 +21058,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21063,7 +21085,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=41", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=42", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21100,7 +21122,7 @@ const handle = async (m, post) => {
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=edf60cec", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
-    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
+    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the wreck of the Amazon, between the tide marks off the surf beach (Ash, 27 December 2026: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button"). Her info button is with the landmarks
     const wrecking = inv ? import(new URL("inverloch-amazon.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the wreck of the Amazon could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
@@ -21146,7 +21168,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=134", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=135", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21222,7 +21244,7 @@ const handle = async (m, post) => {
       for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z) || !!own.ownSplitters?.(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
-      if (duneAsset?.day) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || duneAsset.day.near(x, z); }  // (nobody of the model's stands in among the towels on the surf beach)
+      if (duneAsset?.day) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || duneAsset.day.near(x, z) || duneAsset.day.fewer(x, z); }  // (nobody of the model's stands in among the towels on the surf beach, and one in five of them is left there)
       if (inv) { const folk = globalThis.anNoPeople; globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || invFewer(x, z); }  // (and about half of the rest, all over town: three in ten since 28 December, and three in ten of who was left since the 29th. Ash: "another 30% less people walking around me in inverloch plz, save on memory")
       globalThis.anFewerCars = inv ? invFewerCars : null;
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -21451,7 +21473,7 @@ const handle = async (m, post) => {
         if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T), share: townShareUrl } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
-        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
+        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; T.players.tell = d => T.peers?.oval?.(d); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
@@ -27394,12 +27416,16 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", -159.3, -346.5, 3.02, 0.05],
+    ["No save box when you take a photo", "On a computer in Chrome or Edge, press Z. The first photo waits on a card on the left: Choose a folder, once, and it goes in there, and so does every one after it, by itself. Windows doesn't ask where to save each one any more, which is what made its error sound when you clicked back on the game", -185.6, -348.4, -0.44, 0.03],
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -187.65, -368.65, 0.44, -0.42],
     ["The Hub: the library's doors", "Look through the glass at the books, then at the panel, the notices on the corner cupboard, the board and the umbrella bin. It's measured off Rod's photo, and it was a flat picture before. The marks along the glass are dinosaur tracks. You walk round the cupboard, the board and the bin now", -199.12, -389.98, 1.452, -0.06],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", -159.3, -346.5, 3.02, 0.05],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
     ["Click a place's name in Sky view", "Go up to Sky view and click Rainbow Park, or tip the view up and click Tennis Club & Oval, further off. You fly there, set back a little and lower down, well off the ground and still facing the same way. Click it again to come in closer. The name lights up under the mouse. On a phone it's a tap", -159.3, -346.5, 3.02, 0.05],
     ["Artworks, from Sky view", "Press Sky view here, zoom down over the blocks by the Rotary clock and click a picture: it says what it's called and who made it, without you landing. Every mural and sculpture whose artist we credit does the same, from up to 150 m off. Fly away, or click something else, and the card goes", -173.76, -358.67, 1.456, -0.14],
     ["Tap an artwork from further back", "8 m now, where it was 6, for every mural, mosaic and sculpture whose artist we credit. You're about 7.3 m from Samuel Anderson's mosaic, the one nearest the Rotary clock: tap it", -171.78, -358.43, 1.456, -0.12],
+    ["Two helicopters on the footy oval", "Best with somebody else. Get in this helicopter and hover over the footy oval next door, then have them come into town, get in theirs from this same spot and fly over too. You're each brought down on a spot of your own, and the ambulance has a patient for each of you, one after the other. You both see the same thing now, and if one of you gets out, their helicopter stays put", -258.4, -480.2, 2.64, -0.05],
     ["Turn the helicopter's blades off", "Get in and press Blades off (R on a computer) while it's on the ground. They take about five seconds to stop, and the sound goes with them. Press Blades on, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -258.4, -480.2, 2.64, -0.05],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 11 m from a car does it now, where it was 9, and the view can be 16 m up, where it was 14. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work as they did", -159.3, -346.5, 3.02, 0.05],
     ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", -35.2, -499.2, 1.25, -0.05],
@@ -27407,8 +27433,10 @@ const handle = async (m, post) => {
     ["Escape Artist: look back", "Hold Look back, by your right thumb, or F on a keyboard, to see what's behind you. Let go and you're looking ahead again, and you carry on the way you were going all along. On foot, driving and flying, whichever side you're on. Go to, then Escape Artist, and add a bot if you're on your own", -221.2, -649.4, -0.13, -0.05],
     ["What's on calendars, sharper", "This is the one out by The Hub. The date and the month are painted at four times the size they were, so they're clear when you walk up to one. All of them, in Moorooka too", -212.30, -371.60, 0.702, 0.10],
     ["The footy's back on as you take off", "Get in this helicopter, land it in the middle of the footy oval next door, and wait for the paramedics to put the patient in. Then lift off: once you're 10 m up the players run straight back on, round the ambulance as it packs up, and the ball's in play about 11 seconds after you left the grass. It used to take 26. Come back down and they clear it for you again", -258.4, -480.2, 2.64, -0.05],
+    ["The lines at the BP's roundabout fit its concrete", "Williams Street and Bayview Avenue. The white line goes round each concrete island the same way off it on every side, and joins the give way bars at the corner. The kerbs are thinner, so there's more island. And the two lines past the far end run into one without a kink. All four ways in", -21.2, -597.6, -2.005, -0.14],
     ["Indoors, a fifth slower", "Go in The Hub's doors ahead, or either arcade or any of the three houses. You walk 20% slower in all six than you did earlier tonight: 40% of your pace outside in The Hub and the arcades, and about a fifth of it in the houses", -198.88, -389.85, -0.148, -0.02],
     ["The patient goes into the chopper", "Rod's right: it's out of the ambulance and into the chopper, not the other way. Fly this one over the footy oval next door and land in the middle. The paramedics run the patient over on a stretcher, carry them in at the door, then run back with it empty and drive off", -258.4, -480.2, 2.64, -0.05],
+    ["Fewer ordinary people on the surf beach", "Four of the town's ordinary people walk along the sand here now, where there were 22. Everybody in beach gear has stayed, with their towels and umbrellas", -2462, 1112, 2.013, -0.04],
     ["A slight over pivot, on a phone held upright", "Hold the phone upright and tap the ground off to one side. You turn to face it and carry on a touch further, about 7 degrees for a tap right at the edge, then walk to the spot. On its side, and on a computer, you still stop facing the spot", -168.7, -278.9, 0.265, -0.05],
     ["Good things take time, later on", "Reload the page and watch the messages under the name: it's the fourth one now, about 15 seconds in, where it was the second. On a quick load the town can open before it comes up", -184.5, -350.2, -0.46, 0.04],
     ["Go to finds what you mean", "Press Go to and type pizza, piza, loo or helicopter. Planes, helicopters and cars come first when you type them. It puts typing slips right, takes any order of words, says how far each place is, and offers other places to eat when there's little of what you're after", -184.5, -350.2, -0.46, 0.04],
@@ -28292,6 +28320,9 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", 5816.9, -13318.1, 1.951, -0.5],
+    ["No save box when you take a photo", "On a computer in Chrome or Edge, press Z. The first photo waits on a card on the left: Choose a folder, once, and it goes in there, and so does every one after it, by itself. Windows doesn't ask where to save each one any more, which is what made its error sound when you clicked back on the game", 5754.2, -13194.7, 0.292, -0.05],
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 5816.9, -13318.1, 1.951, -0.5],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 5816.9, -13318.1, 1.951, -0.5],
     ["Get in a car from Sky view", "One's parked just here. Go up to Sky view and zoom down: 11 m from a car does it now, where it was 9, and the view can be 16 m up, where it was 14 (or go up from standing next to one). A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work as they did", 5816.9, -13318.1, 1.951, -0.5],
@@ -28453,6 +28484,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", 390.5, 44.5, -2.486, -0.12],
+    ["No save box when you take a photo", "On a computer in Chrome or Edge, press Z. The first photo waits on a card on the left: Choose a folder, once, and it goes in there, and so does every one after it, by itself. Windows doesn't ask where to save each one any more, which is what made its error sound when you clicked back on the game", -221.5, -455.5, 1.754, 0.02],
+    ["Chat waits for you", "Have someone type in Chat while you're out of the game, or have it behind another window. When you're back it comes up under 'While you were away', with who and when, and is read out. It's kept a week. Ash gets all three towns' at once. Settings, Privacy says it's kept", -221.5, -455.5, 1.754, 0.02],
     ["Boost, the Handbrake and the rest, in the corner on a phone", "Get in a car on a phone. Boost and the Handbrake are big and round in the bottom right corner, where the Look stick used to be, with Lights, Code 1, 180 and the rest in a column over them (beside them with the phone on its side). In a plane, a helicopter or the drone, Up and Down, or Faster and Slower, are in that corner, and Get out's in the middle as it is in a car", 390.5, 44.5, -2.486, -0.12],
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", 390.5, 44.5, -2.486, -0.12],
     ["Artworks, from Sky view", "Press Sky view here, zoom down and click Cooktown Orchid, the painted box by the crossing at 139 Beaudesert Road: it says who painted it, without you landing. The other painted boxes do the same, from up to 150 m off", -162.1, -281.05, 2.143, -0.14],
@@ -65188,6 +65222,37 @@ float anNoise(vec2 p) {
   // purposes] (Words to that effect)"). With it on you never join the others: nothing about you goes out to them, and none of them comes in (townPeers, `solo`). It's kept on this device, for every town
   const townPrivate = () => { try { return localStorage.getItem("an3d-private") === "1"; } catch { return false; } };
   const townPrivateKeep = on => { try { if (on) localStorage.setItem("an3d-private", "1"); else localStorage.removeItem("an3d-private"); } catch {} };
+  // Chat for whoever's away (Ash, 29 December 2026: "if someone msgs me whilst im not in the game, store the chats and play once im back"). Each line said in Chat goes to Ash's Worker too, which keeps it a week
+  // (tools/posts-worker, /kept/said). When you're back (the town opens, or you come back to it from another window or app) what was said there since comes up on a card, oldest first, and is read out. Ash gets all
+  // three towns'. Not what you said yourself, or saw as it was said; and what was read out while the game was behind another window is shown but not read again. Nothing the first time in a town, or in private mode.
+  // `free` says when it can come up: not with a thumb on the glass or in a game. Asked for once as you come back, and each minute after that only if it didn't answer
+  const SAID = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-said-m7c2r", SAID_KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/said", SAID_TOWNS = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" };
+  function townAway({ town, all = () => false, name, get, post, store, tidy = t => t, free, show, read, clock = () => Date.now() }) {
+    const KEY = "an3d-said", WEEK = 7 * 864e5, MOST = 8, line = (n, t) => n + "\u0000" + t, aloud = new Set(); let due = null, owed = true, asking = false, asked = -1e9, marked = 0;
+    const load = () => { try { const s = JSON.parse(store.getItem(KEY)); if (s && typeof s === "object") return { left: s.left || {}, had: Array.isArray(s.had) ? s.had : [] }; } catch {} return { left: {}, had: [] }; };
+    const save = s => { try { store.setItem(KEY, JSON.stringify({ left: s.left, had: s.had.slice(-40) })); } catch {} }, towns = () => all() ? Object.keys(SAID_TOWNS) : [town];
+    // you're up to date as of now (kept on this device)
+    const mark = () => { const s = load(), t = marked = clock(); for (const g of towns()) s.left[g] = t; save(s); };
+    const last = (s, g) => s.left[g] || (all() ? Math.max(0, ...Object.values(s.left)) : 0);
+    const back = async () => { if (asking) return; const s = load(), t = clock(), from = Math.min(...towns().map(g => last(s, g) || Infinity)); if (from === Infinity || t - from < 5000) { owed = false; if (!due) mark(); return; }
+      asking = owed = true; asked = t; try { const d = await get(Math.ceil(Math.min(WEEK, Math.max(0, t - from)) / 1000) + 30), me = name().toLowerCase(), now = load(), was = new Set((due || []).map(q => q.id));
+        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, q.t) && Math.abs(at - q.time * 1000) < 120000));
+        if (L.length) due = [...(due || []), ...L]; owed = false; if (!due) mark(); } catch {} finally { asking = false; } };
+    return { back, get due() { return due?.length || 0; },
+      // said by you: kept for the others
+      keep(text) { post(JSON.stringify({ k: "c", g: town, n: name(), t: text })); },
+      // said by somebody else as you play. seen: the game's in front of you; if not, it comes up when you're back, and isn't read again if it was read out
+      heard(who, text, seen, wasRead) { if (seen) { const s = load(); s.had.push([line(who, text), clock()]); save(s); } else if (wasRead) aloud.add(line(who, text)); },
+      gone() { if (!owed && !due) mark(); },
+      frame() { const t = clock(); if (owed && asked > 0 && !asking && t - asked > 60000) back(); else if (!owed && !due && t - marked > 60000) mark();
+        if (!due || !free()) return; const s = load(), L = due.sort((a, b) => a.time - b.time), few = L.slice(-MOST); due = null; for (const q of L) s.had.push([q.id, t]); save(s);
+        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, q.t))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
+  // the card they come up on: it's on the page from the start, touches nothing but its own cross, and goes by its own animation, so nothing's written while a thumb's on a stick
+  function awayCard(L, more, hush, now = Date.now()) { const el = document.getElementById("bsAway"); if (!el) return; const ul = el.querySelector("ul"), secs = Math.min(40, 8 + L.reduce((n, q) => n + 2 + q.text.length / 15, 0));
+    const when = at => { const d = new Date(at), h = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date(now).toDateString() ? h : `${d.toLocaleDateString("en-AU", { weekday: "short" })} ${h}`; };
+    ul.replaceChildren(...L.map(q => { const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("small"); b.textContent = q.who; s.textContent = [when(q.at), q.town].filter(Boolean).join(", "); li.append(b, s, document.createElement("br"), q.text); return li; }));
+    el.querySelector("strong").textContent = more > 0 ? `While you were away (the last ${L.length} of ${L.length + more})` : "While you were away"; el.classList.remove("on"); el.style.top = underTop(document.querySelector(".toast.show") ? ", .toast" : ""); void el.offsetWidth; el.style.setProperty("--away", secs + "s"); el.classList.add("on"); BS.awayUp = now + secs * 1000;
+    const x = el.querySelector("button"), shut = () => { if (Date.now() >= BS.awayUp) return; BS.awayUp = 0; el.classList.remove("on"); el.shut?.(); }; el.shut = hush; if (!x.dataset.on) { x.dataset.on = "1"; x.addEventListener("touchend", shut, { passive: true }); x.addEventListener("click", shut); } }
   function privateTick(on, change) { const box = document.createElement("div"), lab = document.createElement("label"), tick = document.createElement("input"), t = document.createElement("span"), note = document.createElement("p");
     box.className = "bs-priv"; lab.className = "bs-wel-tick"; tick.type = "checkbox"; tick.checked = on; t.textContent = "Private mode"; note.className = "bs-priv-note"; note.id = "bsPriv" + Math.random().toString(36).slice(2, 8); tick.setAttribute("aria-describedby", note.id);
     note.textContent = "Other players can't see you, and you can't see them. Your data may still be seen for running the game.";
@@ -65947,15 +66012,20 @@ float anNoise(vec2 p) {
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
     const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    // (not in the iPhone app, which has no typed chat, nor for a scripted browser: a test's chatter isn't for anyone)
+    const away = window.EXPLORE_APP || navigator.webdriver ? null : townAway({ town: place, all: isAsh, name: playerName, store: localStorage, tidy: invBoardClean, read: s => chatVoice(s, true), show: (L, more) => { T.snd?.pop?.(); awayCard(L, more, () => chatVoice.hush()); },
+      get: s => fetch(`${SAID_KEPT}?ago=${s}`, { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }), post: body => { fetch(SAID, { method: "POST", body, keepalive: true }).catch(() => {}); },
+      free: () => !dead && !document.hidden && !F.waitPlay && !document.querySelector(".bs-welcome") && !F.touches?.size && !F.joys?.some(j => j.held()) && !T.tag?.active?.() && !T.race?.active?.() });
+    const awayVis = () => { if (solo || !room) return; document.hidden ? away.gone() : away.back(); }, awayGone = () => { if (!solo && room) away.gone(); }; if (away) { document.addEventListener("visibilitychange", awayVis); addEventListener("pagehide", awayGone); }
     P.chat = () => talk.show(true); P.menu = () => talk.menu();
     const chatSaid = said => { const t = clean(said); if (!t) return;
-      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
+      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!solo) away?.keep(t); if (!folk()) toast(solo || !away ? "Said. No one else is here right now to see it." : "Said. No one else is here right now, so it's kept for when they're back.", 3000); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and read out, in Emma's voice, if you'd hear them (townHears; it had a switch in Settings until 23 December 2026)
-      const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
+      let read = false; const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
       // (their last word of where they are, not where they were last drawn: nothing's drawn while the game's behind another window)
-      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) try { chatVoice(text); } catch {} };
+      if (townHears({ me: F.home || F.pos, them: q.b && (q.b.k !== "none" || known(q.b)) ? q.b : q.shown, withYou, others: folk() })) { read = true; try { chatVoice(text); } catch {} } if (q.name) away?.heard(q.name, text, !document.hidden, read); };
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
@@ -65994,6 +66064,7 @@ float anNoise(vec2 p) {
     // theirs are, gone after 4 s without a word
     let sendLadder = null; P.ladder = at => { try { sendLadder?.(at); } catch {} };  // (the SES ladder: [x, z, h, kind, y], or 0 when it's down)
     P.ladders = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.ladder && now - q.ladder.t < 6000 && q.b && q.b.k !== "none") L.push({ id, ...q.ladder }); return L; };
+    let sendOval = null; P.oval = d => { try { sendOval?.(d); } catch {} };  // (the helicopter, the ambulance and its patient on Inverloch's footy oval, so everybody there sees the same: together in inverloch-landing.mjs)
     // the Kit's things put down (townSiteKit): [[kind, x, z, heading, age in s], ...], every 5 s; what each player last sent
     let sendKit = null; P.kit = list => { try { sendKit?.(list); } catch {} };
     P.kits = () => { const L = []; for (const [id, q] of peers) if (q.kit) L.push({ id, ...q.kit }); return L; };
@@ -66090,7 +66161,7 @@ float anNoise(vec2 p) {
     const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull", "ibis", "turkey", "policeboat", "runabout", ...Object.keys(T.unitKit?.KINDS || {})]);
     // someone flying the drone: they're stood at the remote, holding theirs, with their name over them, and the drone says whose it is
     const FIG = /^(walk|builder|chef|sesp)(~|$)/, manOff = q => { const N = q.man; q.man = null; try { N?.parts.remove(); } catch {} N?.el.remove(); };
-    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
+    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b, true); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ still: !!((+a[7] || 0) & 64), /* (their helicopter's blades are off. Older copies of the app take no notice of it) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
@@ -66449,7 +66520,7 @@ float anNoise(vec2 p) {
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your player name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
@@ -66676,7 +66747,7 @@ float anNoise(vec2 p) {
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
         room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
-        const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
+        const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted); away?.back();
         const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
@@ -66689,6 +66760,7 @@ float anNoise(vec2 p) {
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
         room.onPeerJoin(id => { try { tell(id); if (lastSent) sendPose(lastSent, id); } catch {} }); room.onPeerLeave(drop);
         { const [sl, gl] = room.makeAction("ladder"); sendLadder = sl; gl((raw, id) => { const q = peers.get(id); if (!q) return; q.ladder = Array.isArray(raw) && raw.length >= 5 && raw.slice(0, 5).every(Number.isFinite) && (raw[3] === 1 || raw[3] === 2) ? { x: raw[0], z: raw[1], h: raw[2], k: raw[3], y: raw[4], t: performance.now() } : null; }); }
+        { const [so, go] = room.makeAction("oval"); sendOval = so; go((raw, id) => { try { T.players?.heard?.(raw, id); } catch (e) { console.warn("Town model: a word from the oval", e); } }); }
         { const [sk, gk] = room.makeAction("kit"); sendKit = sk; gk((raw, id) => { const q = peers.get(id); if (!q || !Array.isArray(raw)) return;
           q.kit = { t: performance.now(), list: raw.slice(0, 40).filter(a => Array.isArray(a) && a.length >= 5 && a.slice(0, 5).every(Number.isFinite) && a[0] >= 0 && a[0] < 6 && a[4] >= 0 && a[4] < 1800 && Math.abs(a[1]) < 2e4 && Math.abs(a[2]) < 2e4).map(a => a.slice(0, 5)) }; }); }
         const [sd, gd] = room.makeAction("arlo"); sendArlo = sd; gd((raw, id) => { const q = peers.get(id); if (!q) return; q.arlo = Array.isArray(raw) && raw.length >= 3 && raw.slice(0, 3).every(Number.isFinite) ? { x: raw[0], z: raw[1], h: raw[2], t: performance.now() } : null; });
@@ -66700,7 +66772,7 @@ float anNoise(vec2 p) {
     P.setPrivate = on => { on = !!on; if (on === solo) return true;
       if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
       solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
-      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
+      if (on) { away?.gone(); for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendOval = sendKit = sendArlo = null; P.tagSend = null; }
       else { soloId = null; join(200); }
       return true; };
     // what I am doing now, as seven small numbers
@@ -66726,7 +66798,7 @@ float anNoise(vec2 p) {
     P.here = () => { const v = mine(); return v[4] === "none" ? null : { x: v[0], y: v[1], z: v[2] }; };  // (where everyone else sees you: a ghost waiting to be brought back, townCar)
     // the Emote button: while you walk, when another player is about, or for Ash (Ash, 15 November 2026: "hide them unless name is ash or another player is near")
     let smitLast = 0;
-    P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
+    let awayAt = 0; P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now); if (away && !solo && now - awayAt > 400) { awayAt = now; away.frame(); }
       // Invite: how many others are in town on it; and here by a link, a look for them each second
       const nFolk = folk(); { if (invN !== nFolk) { invN = nFolk; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
@@ -66790,7 +66862,7 @@ float anNoise(vec2 p) {
         { const star = id === starId; if (q.el.classList.contains("bs-star") !== star) { q.el.classList.toggle("bs-star", star); q.el.edge?.classList.toggle("bs-star", star); } }
         { const quiet = starId ? id !== starId : !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
         const kind = gone(q.b) ? "none" : upTop(q.b) && /^moto~/.test(q.b.k) ? q.b.k + "u" : q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
-        if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc); } catch {}
+        if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc, !q.kind); } catch {}
           try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.rotor = null; q.kind = kind; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.n = L.length; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
         if (!q.parts) { q.el.hidden = true; if (gone(q.b)) { q.shown = null; q.el.edge.hidden = true; } continue; }  // (up in Sky view: gone from here, and back down they're put straight where they land, no glide from the old spot)
         // where they are now, as near as can be told (Ash, 3 December 2026: "Is it possible to reduce lag so that I can see another players
@@ -66873,7 +66945,7 @@ float anNoise(vec2 p) {
     P.standing = () => [...peers.values()].flatMap(q => q.b?.man ? [q.b.man] : q.shown && FIG.test(String(q.b?.k)) ? [q.shown] : []);
     // the names over the players on your screen, where they are on it, for the drone's photo: not the ones pinned to its sides
     P.tags = () => { const L = [], w = box.clientWidth, on = p => p && p[0] >= 0 && p[0] <= w; for (const [id, q] of peers) { const star = id === starId; if (on(q.at)) L.push({ x: q.at[0], y: q.at[1], star, name: q.man && q.name ? `${q.name}'s drone` : q.name }); if (on(q.man?.at)) L.push({ x: q.man.at[0], y: q.man.at[1], star, name: q.name }); } return { w, list: L }; };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { if (away) { awayGone(); document.removeEventListener("visibilitychange", awayVis); removeEventListener("pagehide", awayGone); } try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); talk.close(); meEl.remove(); noteEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
@@ -78810,7 +78882,7 @@ float anNoise(vec2 p) {
     { const near = roam.length > 1 ? [] : homes.flatMap(q => [18, -18].map(d => [q.x + Math.cos(q.h) * d, q.z - Math.sin(q.h) * d])), all = [...roam, ...near]
         .filter(([x, z]) => (!spot || Math.hypot(x - spot[0], z - spot[1]) > 40) && ground(x, z) - ground.bed(x, z) < 0.35 && inside(x, z) && fits(CAR, x, z, 0) && fits(CAR, x, z, Math.PI / 2));
       if (all.length) { const [x, z] = all[Math.floor(Math.random() * all.length)]; homes.push({ x, z, h: Math.random() * Math.PI * 2, heli: true, gold: true, name: "The golden helicopter", at: "" }); } }
-    const planes = (T.lifeOff ? [] : homes).map(home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
+    const planeAt = home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
       const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
       P.gold = !!home.gold; P.k = P.gold ? GOLD : 1;  // the golden one: a fifth more push, speed and quickness on the controls, and the only one with a boost
       P.heli = !!home.heli; if (P.heli) { P.kit = townHeliOf(T, P.gold); P.mast = new THREE.Matrix4().makeTranslation(...P.kit.mast); P.tailHub = new THREE.Matrix4().makeTranslation(...P.kit.tail); }
@@ -78818,7 +78890,8 @@ float anNoise(vec2 p) {
       // plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only"). Ash's own jump to it brings it out for that visit
       // (and the golden helicopter with it, by the same rules: the one mission brings out both. Ash, later that night: "hide the golden helicopter similar rules to the golden plane")
       P.locked = P.gold && T.cfg?.place === "inv" && !townPerks().goldPlane && !(skipGold && !P.heli);  // (or Skip gives you the plane, not the helicopter: C.skyPrize)
-      P.parts = m.addParts((P.heli ? P.kit.make(P.gold ? "#e2ad1c" : "#c8322b") : townPlaneParts(P.gold ? T.cfg?.place === "inv" ? "gold" : "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
+      P.parts = m.addParts((P.heli ? P.kit.make(P.gold ? "#e2ad1c" : "#c8322b") : townPlaneParts(P.gold ? T.cfg?.place === "inv" ? "gold" : "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; };
+    const planes = (T.lifeOff ? [] : homes).map(planeAt);
     // Linda's van, parked where she left it: its yellow lights keep flashing (Ash, 25 December 2026: "Leave the yellow lights on"), as far off as you'd see them. Get in and they're still on, and Lights (1) is yours
     const leftOn = G => !!G.beacon && atHome(G), atHome = G => !!G.home0 && G.x === G.home0[0] && G.z === G.home0[1];
     const beaconTick = () => { const at = BS.fly?.pos; if (at) for (const G of owns) { if (!G.beacon || G.takenBy || car?.own === G) continue; const ph = leftOn(G) && Math.hypot(at.x - G.x, at.z - G.z) < 700 ? Math.floor(performance.now() / 260) % 2 : -1; if (ph !== G.ph) { G.ph = ph; showOwn(G); } } };
@@ -79470,7 +79543,14 @@ float anNoise(vec2 p) {
     // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
     const carAway = id => { try { if (m.driveCar?.(id[0], id[1], 1e6, -400, 1e6, 0, 0, 0)) T.invStatic?.take?.(id); } catch {} };
     const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) { T.invStatic?.park?.(id, x, z, h, y, 0, 0); returns?.leave({ id, x, z }); } } catch {} };
-    C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id) || /g/.test(lc || "")) return;  // (g: their own police car or plane, in Escape Artist. It isn't one of the town's)
+    // Inverloch: two players can each be in the town's helicopter. Come into town while somebody's flying it and yours is still standing behind The Hub, so you get in that. There was no copy of theirs here then, so when they got
+    // out on the footy oval it vanished on your screen, and the oval's scene with it, and yours on theirs (Ash, 29 December 2026: "the helicopter scene is good but buggy if i have 2 ppl there, maybe the 2 helicopters or 2 players confused
+    // things"). So there's one more for theirs, out of sight till they get out of it, and it's put away again if they don't leave it on the ground. `first`: they were in it when we first heard of them. Otherwise it's only where one lives that
+    // they've got into, and ours is out. Never in a game of Escape Artist, which hands helicopters out, and three at most
+    const heliToo = (x, z, first) => { if (T.cfg?.place !== "inv" || T.lifeOff || T.tag?.active?.() || !(first || planes.some(P => P.heli && !P.gold && !P.extra && Math.hypot(P.home.x - x, P.home.z - z) < 25))) return null; const spare = planes.filter(P => P.extra); if (spare.length > 2) return spare.find(P => !P.takenBy && P !== plane) || null;
+      const P = planeAt({ x, z, h: 0, heli: true, name: "The helicopter", at: "" }); P.extra = true; P.takenBy = "-"; showPlane(P); P.takenBy = null; planes.push(P); return P; };
+    const heliOff = P => { const i = planes.indexOf(P); if (i < 0 || P === plane) return; planes.splice(i, 1); try { P.parts.remove(); } catch {} };
+    C.peerTook = (id, k, x, z, lc, first) => { let obj = null; if (taken.has(id) || /g/.test(lc || "")) return;  // (g: their own police car or plane, in Escape Artist. It isn't one of the town's)
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
@@ -79479,8 +79559,10 @@ float anNoise(vec2 p) {
       else if (zoo.some(A => A.k === k)) obj = zoo.find(A => A.k === k && A !== an) || null;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && (G.moto || "") === (k === "moto" ? String(lc || "s")[0] : "") && (G.unit || "") === (T.unitKit?.KINDS[k] ? k : "") && !G.extra && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
+      if (!obj && k === "heli") obj = heliToo(x, z, first);
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
-    C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
+    C.peerLeft = (id, at, gone) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
+      if (obj.extra && (gone || !(at?.y - ground(at?.x, at?.z) < 4))) return heliOff(obj);  // (they've left town, or it up in the air)
       if (obj.model) { if (!(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) { const near = at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000;
           carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
         return; }
@@ -81537,6 +81619,7 @@ float anNoise(vec2 p) {
       for (const G of owns.slice()) { if (!G || G.takenBy || car?.own === G) continue;
         if (G.trafficCar) { if (T.traffic?.rejoin?.(G)) { T.invStatic?.own?.(G, true); const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); n++; } continue; }
         if (G.home0 && Math.hypot(G.x - G.home0[0], G.z - G.home0[1]) > 1) { ownHome(G); T.invStatic?.own?.(G, false); n++; } }
+      for (const P of planes.filter(P => P.extra && !P.takenBy && P !== plane)) { heliOff(P); n++; }
       for (const P of planes) { if (P.takenBy || P === plane || !P.home || (!P.air && Math.hypot(P.x - P.home.x, P.z - P.home.z) < 1)) continue;
         P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; P.v = 0; P.vy = 0; P.spin = 0; P.ap = null; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r; showPlane(P); n++; }
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
@@ -83755,15 +83838,35 @@ float anNoise(vec2 p) {
       if (lockBox.classList.contains("on") !== on) lockBox.classList.toggle("on", on); if (on) lockBox.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px) scale(${a.k.toFixed(3)})`; };
     // Take photo (Q, or its button, where the 360 is while the camera's off): the town as the drone sees it, with none of the buttons or the frame (Ash, 29 December 2026: "in camera mode add take photo, save it to
     // my computer or phone, removing the noise"). It's read off the town's own picture in the frame it's drawn (it's gone the moment that's on the screen), so nothing's drawn twice and it's as sharp as what you see.
-    // A computer or an Android phone saves it straight away. An iPhone only lets a page save to Photos from its share sheet, which needs a tap: a small card with the photo and Save photo, which comes up once no thumb's on a stick
+    // An Android phone saves it straight away, and a computer once it knows where (picPC, below). An iPhone only lets a page save to Photos from its share sheet, which needs a tap: a small card with the photo and Save photo, which comes up once no thumb's on a stick
     const picIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), picBox = document.createElement("div"), picImg = document.createElement("img"), picSave = document.createElement("button"), picNo = document.createElement("button"), picSay = document.createElement("p");
     picBox.className = "bs-dronepic"; picBox.setAttribute("role", "dialog"); picBox.setAttribute("aria-label", "Your photo"); picSave.type = picNo.type = "button"; picSave.className = "ok"; picNo.textContent = "\u00d7"; picNo.setAttribute("aria-label", "Close"); picImg.alt = "The photo you took"; picBox.inert = true; picBox.append(picImg, picSave, picNo, picSay); $("bsFly")?.append(picBox);
+    // A computer never has a Windows box come up while you play (Ash, 29 December 2026: "windows makes a sound error when i use take photo. It prompts me where to save, i press location, I then try to play game, i hear error sound": with Chrome set
+    // to ask where each file goes, its Save As box opened on every photo, and Windows makes that sound at a click on the game while a box is still up). So the first one waits on the card. Choose a folder and that photo goes in it, and every one
+    // after that by itself, with no box (showDirectoryPicker, in Chrome and Edge; it's kept for next time, picKeep). Or Download, as it was: kept to on this computer, unless a box comes up for it (the page loses the keys straight after), and then it's the card again
+    const picPick = !picIOS && !!window.showDirectoryPicker && matchMedia("(hover: hover) and (pointer: fine)").matches, picLoad = document.createElement("button"), PIC_WAY = "an3d-photos"; picLoad.type = "button"; picLoad.className = "dl"; picLoad.textContent = "Download"; if (picPick) { picBox.classList.add("pc"); picBox.append(picLoad); }
+    let picDir = null, picWas = null, picWay = ""; try { picWay = localStorage.getItem(PIC_WAY) || ""; } catch {}
+    const picWaySet = w => { picWay = w; try { w ? localStorage.setItem(PIC_WAY, w) : localStorage.removeItem(PIC_WAY); } catch {} };
+    const picKeep = (mode, go) => new Promise(r => { try { const books = indexedDB.open("an3d-photos", 1); books.onupgradeneeded = () => books.result.createObjectStore("at"); books.onerror = () => r(null); books.onsuccess = () => { const d = books.result, q = go(d.transaction("at", mode).objectStore("at")); q.onsuccess = () => { r(q.result ?? null); d.close(); }; q.onerror = () => { r(null); d.close(); }; }; } catch { r(null); } });
+    if (picPick) picKeep("readonly", k => k.get("dir")).then(async d => { try { if (d && !picDir) { picWas = d; if (await d.queryPermission({ mode: "readwrite" }) === "granted") picDir ||= d; } } catch {} });
+    // (two in the same second get -2, -3: writing to a name that's there would go over the first)
+    const picWrite = async (dir, q) => { const dot = q.name.lastIndexOf("."); let name = q.name; for (let n = 2; n < 99; n++) { try { await dir.getFileHandle(name); } catch (err) { if (err?.name === "NotFoundError") break; throw err; } name = `${q.name.slice(0, dot)}-${n}${q.name.slice(dot)}`; }
+      const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(q.blob); await w.close(); };
+    // Chrome drops out of full screen to ask for a folder, so the next click or key in the town goes back to it (F.fullAgain)
+    const picFolder = async () => { const full = !!document.fullscreenElement; let dir = null; try { if (picWas && await picWas.requestPermission({ mode: "readwrite" }) === "granted") dir = picWas; else dir = await window.showDirectoryPicker({ id: "explore-photos", mode: "readwrite", startIn: "pictures" }); } catch (err) { if (err?.name !== "AbortError") toast("That folder can't be used. Try another, or Download.", 3200); }
+      if (full && !document.fullscreenElement) BS.fly?.fullAgain?.(); if (!dir) return; const all = pics.slice(); try { for (const q of all) await picWrite(dir, q); } catch (err) { console.warn("The photo couldn't be written there", err); picWas = null; return toast("That folder can't be used. Try another, or Download.", 3200); }
+      picDir = picWas = dir; picWaySet(""); picKeep("readwrite", k => k.put(dir, "dir")); picShut(); toast(`Saved to ${dir.name}. Your next photos go straight there`, 3600); };
+    const picLoads = L => { const box = () => picWaySet(""); addEventListener("blur", box, { once: true }); setTimeout(() => removeEventListener("blur", box), 1500); L.forEach(picDown); toast("Photo saved to your downloads", 2200); };
+    const picPC = async q => { if (picDir) try { await picWrite(picDir, q); return toast(`Photo saved to ${picDir.name}`, 2200); } catch (err) { console.warn("The photo couldn't be written there", err); picDir = null; }  // (the folder's gone, or it's been turned off in the browser: the card)
+      if (picWay === "down") return picLoads([q]);
+      pics = [...pics.slice(-9), q]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); toast(document.pointerLockElement ? "Photo taken. Right click to free the mouse, then save it from the card on the left" : "Photo taken. Save it from the card on the left", 3600); };
     let pics = [], picURL = "", picBusy = false;  // (pics: the ones not saved yet, so taking a few with a thumb down loses none)
     const picShut = () => { picBox.classList.remove("on"); picBox.inert = true; if (picURL) URL.revokeObjectURL(picURL); picURL = ""; pics = []; picImg.removeAttribute("src"); };
     const picDown = q => { const a = document.createElement("a"), u = URL.createObjectURL(q.blob); a.href = u; a.download = q.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); };
-    const picShow = () => { if (!pics.length || picURL || F.joys?.some(j => j.held())) return; const n = pics.length; picURL = URL.createObjectURL(pics[n - 1].blob); picImg.src = picURL; picSave.textContent = n > 1 ? `Save ${n} photos` : "Save photo"; picSay.textContent = n > 1 ? `Then choose Save ${n} Images.` : "Then choose Save Image."; picBox.inert = false; picBox.classList.add("on"); };
+    const picShow = () => { if (!pics.length || picURL || F.joys?.some(j => j.held())) return; const n = pics.length; picURL = URL.createObjectURL(pics[n - 1].blob); picImg.src = picURL; picSave.textContent = n > 1 ? `Save ${n} photos` : "Save photo"; picSay.textContent = n > 1 ? `Then choose Save ${n} Images.` : "Then choose Save Image."; if (picPick) { picSave.textContent = picWas ? `Save to ${picWas.name}` : "Choose a folder"; picSay.textContent = `${n > 1 ? `${n} photos waiting. ` : ""}${picWas ? "Your next photos go straight there." : "Choose once, and your next photos go straight there."}`; picLoad.hidden = n > 1; } picBox.inert = false; picBox.classList.add("on"); };
     picNo.onclick = e => { e.stopPropagation(); picShut(); };
-    picSave.onclick = async e => { e.stopPropagation(); const files = pics.map(q => new File([q.blob], q.name, { type: q.blob.type })); if (!files.length) return; try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); picShut(); return; } } catch (err) { if (err?.name === "AbortError") return; } pics.forEach(picDown); picShut(); };
+    picLoad.onclick = e => { e.stopPropagation(); picLoad.blur(); picWaySet("down"); picLoads(pics); picShut(); };
+    picSave.onclick = async e => { e.stopPropagation(); if (picPick) { picSave.blur(); return picFolder(); } const files = pics.map(q => new File([q.blob], q.name, { type: q.blob.type })); if (!files.length) return; try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); picShut(); return; } } catch (err) { if (err?.name === "AbortError") return; } pics.forEach(picDown); picShut(); };
     // On the photo (Ash, 29 December 2026: "Drone photos, keep player names, not the things on the sides but just above them" and "Render the Inverloch prime logo top right"): the name over each player who's in it, right where it is on
     // your screen (T.peers.tags), but none of the ones pinned to the sides; and the town's own icon with Inverloch Prime (or Moorooka Prime) beside it, as on the share card. The icon's fetched as you pick up the remote, not as you press Take photo
     let picIcon = null; const picName = place === "logan" ? "Explore Logan" : `${REX_TOWN.name} Prime`, picLogo = () => { const at = document.querySelector('link[rel="apple-touch-icon"]')?.href; if (picIcon || !at) return; picIcon = new Image(); picIcon.src = at; };
@@ -83783,7 +83886,7 @@ float anNoise(vec2 p) {
         if (lands && !clear) { clear = true; return look(); }  // (the next one's the first without the sign)
         shy(false);
         const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
-        c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2200); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
+        c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (picPick) return picPC({ blob, name }); if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2200); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
     // Take photo anywhere, on a computer (Ash, 29 December 2026: "allow me to take a photo on desktop, use the same logic as the drone"): the camera top left, or Z, on foot, in anything you drive or fly, and in Sky view. The same
     // photo as the drone's: the town with no buttons on it, the names over the players and the logo. In Camera mode (?), which hides the names, they're not on the photo either. (key: by Z, which fires in the boss fight, so it's the button there)
     const picFlash = document.createElement("div"); picFlash.className = "bs-picflash"; picFlash.setAttribute("aria-hidden", "true"); $("bsFly")?.append(picFlash);
