@@ -6284,7 +6284,7 @@ because it was taken as the ground behind the wall and walked at in a straight l
 - *Doorways*: some 10 to 15 cm wider where the wall had room, you can stand 18 cm from a wall in there (it was 30, and the view starts at 7 cm, not 10), and caught on a door frame you're
   taken along to the doorway if it's within half a metre (`bsToDoor`). Up against a wall in there you're no longer taken for stuck (`bsUnstick`).
 - *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
-- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
+- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift. (Slower since 29 December 2026: "getting about indoors", below.)
 - Walls that face different ways are further apart in shade, so corners and doorways show.
 
 ## Inverloch: a clear way along A'Beckett Street, from the fish and chip shop to the dentist (24 December 2026)
@@ -8521,6 +8521,9 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
+- **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
+  every picture the town shares with it is on the graphics chip (`T.pair.sentAll`). Where each thing stands stays: the clock, flags and wombats still follow it. Opened again in the same page, Inverloch builds it again first (`bsAgain`). **So nothing may read `W.inv...`'s shapes or pictures once the town's open**: do it as the town's
+  set up. `tools/test-inverloch-old-centre-goes.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -10210,7 +10213,19 @@ Good to know:
 - Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
   files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
 - The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
-- Not done: zooming out indoors still puts the camera up in the roof.
+- **You walk slowly in all six** (Ash, later that day: "When inside a building slow my movement down more. Make it easy to navigate"). `PACE`, a share of your pace outside. It comes on and goes over about a tenth of a second (`F.inPace` in `app.html`).
+  In metres a second:
+
+  | | Stick or a tap | Keys | Shift |
+  |---|---|---|---|
+  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
+  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | Outside, as it was | 11 | 5.5 | 12 |
+
+  In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
+- **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
+  the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
+  the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
 - `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
 
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
