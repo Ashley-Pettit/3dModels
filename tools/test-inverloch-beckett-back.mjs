@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, PLACES, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-beckett-back.mjs?v=3";
+import * as B from "../town3d/inverloch-beckett-back.mjs?v=4";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-beckett-back.mjs"), say = p => p.map(v => v.toFixed(1)).join(", "), gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -17,7 +17,7 @@ const WAY = [S(-2, 6), S(-2, -12), S(-2.05, -17.5), [-122.7, -313.6], [-126.6, -
 
 test("it builds whole and light with its neighbours, and no two surfaces are in the same spot at any graphics level", () => {
   for (const { parts } of [...BOTH, place(HERE, { land: LANDS.Medium, ...LEND })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); }
-  const [a, b] = ALONE.map(q => q.made.triangles); assert.ok(a < 7900, `${a} triangles`); assert.ok(b < a * .88, `${b} on a phone`); });
+  const [a, b] = ALONE.map(q => q.made.triangles); assert.ok(a < 8800, `${a} triangles`); assert.ok(b < a * .88, `${b} on a phone`); });
 
 test("it's the size the photos have it, by the blocks' courses: 13.5 m of block to meet the map's wall (13.1 in life), 10.6 of iron, 5.3 m high, and 3.9 m for the studio", () => {
   assert.ok(Math.abs(BLOCK[1] - BLOCK[0] - 13.5) < .01 && Math.abs(SHED[1] - SHED[0] - 10.58) < .01 && Math.abs(STUDIO[1] - STUDIO[0] - 5.84) < .01);

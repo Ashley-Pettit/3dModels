@@ -5529,6 +5529,16 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
 - `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
 
+### The plain roofs of the places redone from photos (later that day)
+
+- Ash, with four pictures from Sky view: "The roofs are nice, extend the area you did. Around these areas. Leave unchanged if it already has decent detail".
+- `roofTop` in `inverloch-roof-tops.mjs` lays the same things on any roof given by its corners, flat or sloping: ribs down the slope, a cap on the ridge and sides, a gutter along the foot, then clear sheets, vents, air conditioners and solar panels
+  (`units`, `solar`, `busy` for what's standing there already). `topped` is the kit's `plate` with that on it. A phone gets about half.
+- **On:** the shops across A'Beckett Street from The Hub, the bakery and the store behind it, the bottle shop's row, the motor inn, the fire station, the exchange beside it, the Warrawee Club's flat roofs, 2 and 4 Williams Street and the green house behind, Ray White on the
+  corner, the childcare centre, and Almare. **Left as they were:** the tiled ones, The Hub, the church, the hotel, and whatever had solar or skylights already.
+- **What's on each is made up**, by its own dice, the same every time. Nobody's photos show them from above.
+- `tools/test-inverloch-roof-tops.mjs`: it stays on the sheet, faces up, nothing's in the same place as anything else, and everyone has the same copy.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -10057,7 +10067,7 @@ Told that the real middle is gravel with a bluestone cross and no tree, and aske
   in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
 - **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
 - **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
-- You can step up and walk across it. The posts and the bigger shrubs stop you, and a car.
+- You can step up and walk across it. Nothing on it stops you: small things don't, since later the same day.
 - `node --test tools/test-inverloch-bayview-middle.mjs`.
 
 ## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
@@ -10082,6 +10092,17 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 - **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
 - Other players see the new one, with its blur. Beta has the old one.
 - `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
+
+### The drone: Take photo, no 360 or buzz through its camera, and gentler steering (29 December 2026)
+
+Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
+
+- **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons, names, or frame (`snapPic`): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
+- **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
+- **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
+- **Steering with the camera off:** a push on the stick swung it round at 172 degrees a second from the first moment, and the keys at 109. Now it's 92 at most and 72, it winds up to a turn, and it eases off as it comes round. It leans less too. Through the camera it steers as it did.
+- Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
 ## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
 
 People playing found "Mouse is a pointer" and "Mouse moves camera" confusing: the same mouse did two things. Ash took three of five suggestions ("Do simple all except 4", then "Actually don't do 2"): the pointer, dragging and the cursor.
@@ -10105,6 +10126,40 @@ Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, n
 - **New on it:** a winch over the back door on the right with its hook hanging, and a searchlight under the nose on the left.
 - 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
 - `node --test tools/test-inverloch-helicopter.mjs`
+
+## Inverloch: the helicopter's the air ambulance, and the surf rescue one's saved (29 December 2026)
+
+Ash, with Ambulance Victoria's page about its helicopters: "Change helicopter, save that one I might put it back". `townAmbulanceParts` in `app.html`, for both of Inverloch's helicopters (behind The Hub and at Bunurong Field) and for other players'.
+
+- **To put the surf rescue one back:** `const TOWN_HELI_INV = "ambulance";` in `app.html`, make it `"rescue"`. That's all. Everything that goes by a helicopter's size is in `TOWN_HELIS` beside it: where its rotors turn, where you get out, how far back the view is, how near you walk up to it,
+  what a possum holds on to, and Escape Artist's box round it (`T.heliBox`). The tests go by the air ambulance being in, so `test-inverloch-air-ambulance.mjs` will say so.
+- **Inverloch only.** The surf rescue one is still the one in Moorooka and Logan, as Ambulance Victoria doesn't fly in Queensland. The golden one is the small one everywhere. Both are the same to the last triangle: only the few helpers they share moved, to `TOWN_HELI_KIT`.
+- **The shape** is the AW139 they fly, by its published size: 13.6 m nose to tail, 13.8 m across the blades, on wheels. The paint is off photos taken between July and November 2026.
+- **How it's painted:** `LIVERY` is a list of outlines seen from the side (or from above, for the windscreen), the top one first. The skin is cut along them and each piece is one colour, so the windows, the slashes and the blue aren't laid over anything and can't flicker. Only the words are, 16 mm off.
+- **Left off:** the service's badge, the operator's name, the maker's and the registration. Those are theirs. AMBULANCE and HEMS are on it, as they say what it is.
+- **Guesses:** how the inside's laid out, and how far each window is along it to within about 20 cm.
+- 8,450 triangles, where it was 3,920, in the same five draws, two of them in town. The shape's worked out once for both, behind the loading screen. No listener, timer, fetch or picture is new, and the sticks' code isn't touched.
+- How it flies hasn't changed. Its blades clear the hangar at Bunurong Field by 3 m, and the trees behind The Hub by 2.
+- `node --test tools/test-inverloch-air-ambulance.mjs tools/test-inverloch-helicopter.mjs`
+
+## Inverloch: getting about indoors (29 December 2026)
+
+Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the hub and the two arcades". So in 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, and the arcades at 10 and 7 A'Beckett Street
+(`town3d/inverloch-indoors.mjs`):
+
+- **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
+  card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
+- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+  the rest, facing away. In a game you walk it.
+- **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
+
+Good to know:
+
+- Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
+  files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
+- The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
+- Not done: zooming out indoors still puts the camera up in the roof.
+- `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
 
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
@@ -10146,6 +10201,8 @@ Ash, with a picture of the wreck of the Amazon's board from the air: "I want to 
 
 - **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
   far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
+- **The three Prime signs** too, in Inverloch and Moorooka (Ash, the same day, with a picture of them from the air: "Allow tap from sky view"): either side of one, or within a fingertip, and it opens where you are, ahead of a landmark. `P.skyTap` in `inverloch-prime-signs.mjs`.
+- **The Market day and Carnival buttons** as well ("Also market and carnival btns"), from up to 100 m off, on the button or the sign over it. It said "Get out and walk" up there, so nothing went up on top of you: now that goes by where you left yourself on foot, not by the camera. When Ash presses one it's for everyone, as on foot. `P.skyTap` in `invStand`.
 - **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
 - A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
 - No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**
