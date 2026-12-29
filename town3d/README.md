@@ -3514,7 +3514,7 @@ yellow path only show the path to the next checkpoint."
   - On a phone: a tap on the view walks you to the spot. The stick walks you, and a drag anywhere else looks round (there's no Look stick since 29 December 2026, but for Sky view's own).
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
     intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
-    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
+    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot, but for a finger's tap on a phone held upright: since that evening that's half as far again, 7 degrees at the edge of the screen and 9 at most (`GO_OVER`; Ash: "Add back a slight over pivot only to mobile on portrait mode"). Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
     past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
     11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
@@ -9505,6 +9505,8 @@ butcher, the painted walls round the pub's garden, the palings, and the tree in 
 - **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
   the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
   the shed with strappy grasses round its foot.
+- **The maroon rail** runs straight along the paling fence, level and 10 cm off it, in front of the gallery's board, with a post at each end (`RAIL`: from and to along the first side of `PALING`, and how far off it). It went askew from the pier to
+  a post out on the pavers until 29 December 2026 (Ash: "this pink fence should be straight and against the wood"). The two posts on their own in the way in (`POSTS`) are from Rod's photo and haven't moved. It doesn't stop you, as no rail does.
 - **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
   here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
 - **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
@@ -10270,6 +10272,10 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
 - **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
 - **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **In Sky view too**, since later that day: the box by itself. Ash, up there, pressed Enter and it said "Chat opens when another player is here" beside the note saying "Rod is here, in Sky view": "bug, a player is
+  here". It opened on foot and in anything you drive, fly or ride, but never for whoever was in Sky view themselves. What's said was always sent to everyone and shown to everyone, whichever view they're in, and still is. How far off someone is, for reading it out, goes by where
+  each of you left your player, not by the camera.
+- **The note was wrong as well.** Invite had no yellow number in his picture, so Rod had gone: the frame stops short when nobody's here, and the note was looked at after that, so it stayed up once the last of them had left. Now it's looked at first.
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
@@ -10651,6 +10657,14 @@ click in Sky view got you into nothing (22 November 2026).
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
 **Guesses:** the 10 m, and counting from where you left yourself.
+
+## Inverloch: the stray strip on Venus Street (29 December 2026)
+
+Ash, with a picture of the footpath by the Abbott Street corner and a ring round a strip of concrete lying across it: "fix". It was 12.8 by 2.9 m in the ground pictures (`0_-5` in `inverloch-surface`), left from
+an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
+in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
+
+**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
 
 ## Another player in Sky view isn't left standing (29 December 2026)
 
