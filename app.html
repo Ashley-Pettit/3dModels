@@ -2349,6 +2349,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-patch-meta a { color: #b8d3ff; text-underline-offset: 2px; }
 .bs-me .bs-me-patch-empty { margin: 8px; }
 .bs-me-lbl { font: 650 0.74rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.7); }
+.bs-name-tip { font-size: 1em; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
 .bs-me input { width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
 .bs-me-tops { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .bs-me-tops button { aspect-ratio: 1; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
@@ -12843,7 +12844,7 @@ const handle = async (m, post) => {
           // asking me for my name. On desktop combine name with the other initial stuff")
           // (and a name is needed to start: Start won't go with the box empty, on a phone or a computer. Ash, 18 December 2026, "Make it so a
           // person must type in their name at the start")
-          let inp = null, nameErr = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.required = true; inp.setAttribute("aria-required", "true"); inp.placeholder = "Type your name to start"; inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
+          let inp = null, nameErr = null; if (needName || desk) { const lab = nameLabel(el("label", "bs-wel-lbl", "Name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.required = true; inp.setAttribute("aria-required", "true"); inp.placeholder = "Type your name to start"; inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
             nameErr = el("p", "bs-wel-err", "Type your name to start."); nameErr.id = "bsWelNameErr"; nameErr.setAttribute("role", "alert"); nameErr.hidden = true;
             inp.oninput = () => { if (inp.value.replace(/[<>]/g, "").trim()) { nameErr.hidden = true; inp.removeAttribute("aria-invalid"); inp.removeAttribute("aria-describedby"); } };
             inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp, nameErr); }
@@ -27358,6 +27359,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -35.2, -499.2, 1.25, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -35.2, -499.2, 1.25, -0.05],
     ["Escape Artist: gloat every 30 seconds", "Your first is ready 20 seconds after you take over, then every 30. It was once a minute, and not before two minutes in. With 2 of you it takes 5 seconds, with 3 it's 4.5, with 4 it's 4, and with 5 or more 3.5. Get away with it and you hear Haha, can't catch me! Catch somebody at it and it's Gotcha!", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: optional landmarks, +5 and gold", "The green arrow says Optional now, and what it's worth: 5 points, where it was 2, and you're gold for 5 seconds and twice as quick for 6 when you get there, the same as when you take over", -221.2, -649.4, -0.13, -0.05],
@@ -28143,6 +28145,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", 5754.2, -13194.7, 0.292, -0.05],
@@ -28267,6 +28270,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -168.7, -278.9, 0.265, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -168.7, -278.9, 0.265, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop", -51.1, -59.2, -0.188, -0.05],
     ["The race: no turning back", "Miss a gate or a ring and it's 3 seconds on your time, and on you go. Get stuck in the car and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Moorooka, then Start the race", -169, -292, 0.46, 0.02],
@@ -64794,6 +64798,8 @@ float anNoise(vec2 p) {
   // exSay(the usual words, Logan's) picks. (The town that's open, or before one is, the town this page is for.)
   function exSerious() { return (BS.town?.cfg?.place || document.querySelector('meta[name="an-explore"]')?.content) === "logan"; }
   function exSay(usual, serious) { return exSerious() ? serious : usual; }
+  // the box for your name, on the welcome card and in Settings (Ash, 29 December 2026: "Change player name to be Name - tip (shown to others inside the model)")
+  function nameLabel(label) { const tip = document.createElement("small"); tip.className = "bs-name-tip"; tip.textContent = " (shown to others inside the model)"; label.append(tip); return label; }
   // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
   // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
   // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
@@ -65893,9 +65899,9 @@ float anNoise(vec2 p) {
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
       // your player: the name over you and the colour of your top
-      const you = el("div", "bs-me-sec"), lab = el("label", "bs-me-lbl", exSay("Player name", "Your name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
+      const you = el("div", "bs-me-sec"), lab = nameLabel(el("label", "bs-me-lbl", "Name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
       inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); }; inp.onkeyup = e => e.stopPropagation();
-      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(exSay(`Your player name is ${playerName()}.`, `Your name is ${playerName()}.`), 2200); };
+      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(`Your name is ${playerName()}.`, 2200); };
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
