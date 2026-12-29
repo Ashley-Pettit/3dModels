@@ -27498,6 +27498,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The driftwood teepees, as they really are", "All 15 along the beach are done again from photos of the real ones: big tangled heaps of crooked silver tea-tree limbs, long ones with two peaks, and small steep ones you can get into. Forked limbs stand up out of the top, and more trail off across the sand", -616.7, 253.3, -1.400, -0.02],
     ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up, over the clock, the pier and the inlet, out to Townsend Bluff and back to the strip. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: Escape Artist, the race and the T-rex are the last things on the list, under Games. Or type escape, race or games in the box", -187.65, -368.65, 0.44, -0.42],
     ["The Rotary clock, put right", "It stands where it really does now, 4 m further west, square to the street and its real size (it was a fifth too big). Both sides have a gold cog of 24 teeth, the numerals don't run into each other, and the ship has its proper sails", -189.3, -355, -1.211, 0.13],
@@ -57121,51 +57122,58 @@ const handle = async (m, post) => {
       matrix, roughness: .85, doubleSide: true }]);
   }
 
-  // Inverloch's beach teepees: the driftwood stick huts people build on the beach, a lot of them along Inverloch's (Ash, 20 December 2026:
-  // "Add some of inverlochs specialist teapeas. The stick things they build on the beach. Add maybe 15 sporadic placed or so around the
-  // Inverloch coastline in sand"). 15 spread along the sand from the surf beach in the west to the inlet beaches in the east, each on dry,
-  // level sand above high tide (1.3 m), off any road, path or building, picked from the town seen from above and checked against the
-  // model's ground. Their places are made up, as is each one's shape: 13 to 19 weathered sticks leant together, their tops crossed
-  // above, a gap left for the way in. Their sticks stop you, the way in doesn't
-  const INV_TEEPEES = [[-3957.3, 2148.7], [-3585.3, 1576.7], [-2581.3, 1104.7], [-2069.3, 1126.7], [-1485.3, 882.7], [-1021, 412], [-608.3, 251.9], [-227.3, 22.7], [468.7, -227.3], [854.7, -215.3], [1238.7, -173.3], [1724.7, -195.3], [1962.7, -521.3], [2384.7, -117.3], [2714.7, -259.3]];
-  // Bigger and more like the real ones (Ash, 20 December 2026: "Make the teepees look a bit more like the Inverloch teepees. A bit
-  // bigger, driftwood"): Inverloch's are built from washed-up driftwood and tea-tree limbs fallen in king tides (Bass Coast Post,
-  // "The tepees of Inverloch"), weathered silver and smooth, seaweed tangled in them. So each is now 4 to 5 m round and 3.8 to 4.6 m
-  // high, 34 to 46 limbs thick and crooked (two bends each, a broken side branch on some), splaying out well past the top, with a few
-  // short pieces leant at the foot and a strand or two of dark seaweed caught low down; silver-grey, darker and browner near the sand.
-  // Open-ended five-sided pieces: about 4,000 corners a teepee
+  // Inverloch's beach teepees: the driftwood huts people build on the beach, a lot of them along Inverloch's (Ash, 20 December 2026: "Add some of inverlochs specialist teapeas. The stick things they build on the beach.
+  // Add maybe 15 sporadic placed or so around the Inverloch coastline in sand"). 15 spread along the sand from the surf beach in the west to the inlet beaches in the east, each on dry, level sand above high tide (1.3 m),
+  // off any road, path or building. Their places are made up, as is each one's shape. [x, z, kind, which way its way in or its long side faces]
+  const INV_TEEPEES = [[-3957.3, 2148.7, "heap"], [-3585.3, 1576.7, "cone"], [-2581.3, 1104.7, "ridge"], [-2069.3, 1126.7, "heap"], [-1485.3, 882.7, "heap"], [-1021, 412, "cone"], [-608.3, 251.9, "heap"], [-227.3, 22.7, "cone"], [468.7, -227.3, "heap"], [854.7, -215.3, "cone"], [1238.7, -173.3, "heap"], [1724.7, -195.3, "ridge"], [1962.7, -521.3, "cone"], [2384.7, -117.3, "heap"], [2714.7, -259.3, "cone"]];
+  // What they look like (Ash, 29 December 2026: "the wood teepees on inverloch beach arent quite right, look up what they look like"): they were tidy steep cones of nearly straight poles. The real ones, in photos put up in the
+  // last two years, are of three kinds. A heap, as wide as three of you lying down and not much over head height, of tea-tree limbs leant in every which way. A long one with a peak at each end, taller. And a small steep
+  // cone you can get into. All of crooked limbs that wander as they go, silvery where the sun gets at them and dark inside, with two or three forked ones standing up out of the top like antlers, a low dark way in, long
+  // limbs trailing off across the sand and bits lying about.
+  // The shape alone, as numbers: { P, N, C, posts }. ground: how high the sand is; rnd: 0 to 1; small: on a phone, about a third as much
+  function invTeepeeShape(kind, cx, cz, ground, rnd, small) { const P = [], N = [], C = [], posts = [], span = (a, b) => a + (b - a) * rnd(), TAU = Math.PI * 2, hex = h => [16, 8, 0].map(k => Math.pow(((h >> k) & 255) / 255, 2.2));
+    const PALE = [0xe9e1d3, 0xdcd1c0, 0xcfc2ae, 0xe4ded3].map(hex), MID = [0xc0b29e, 0xb3a38d, 0xbbae9c].map(hex), DARK = [0x84735f, 0x716152, 0x917f69].map(hex), pick = L => L[Math.floor(rnd() * L.length) % L.length], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+    // a limb along `at` (0 to 1 gives [x, y, z]), r0 thick at its foot and r1 at its tip, from one colour to another
+    const limb = (at, r0, r1, c0, c1, n) => { const sides = small || r0 < .046 ? 3 : 4, rings = []; let u = null; for (let i = 0; i <= n; i++) { const t = i / n, p = at(t), a = at(Math.max(0, t - .5 / n)), b = at(Math.min(1, t + .5 / n)), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; d.forEach((v, k) => { d[k] = v / l; });
+        if (!u) u = Math.abs(d[1]) < .9 ? [d[2], 0, -d[0]] : [1, 0, 0]; const k = u[0] * d[0] + u[1] * d[1] + u[2] * d[2]; u = u.map((v, q) => v - k * d[q]); const m = Math.hypot(...u) || 1; u = u.map(v => v / m); const w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], r = r0 + (r1 - r0) * t;
+        rings.push(Array.from({ length: sides }, (_, s) => { const g = s / sides * TAU + .4, n1 = [0, 1, 2].map(q => u[q] * Math.cos(g) + w[q] * Math.sin(g)); return [p.map((v, q) => v + n1[q] * r), n1, mix(c0, c1, t)]; })); }
+      for (let i = 0; i < n; i++) for (let s = 0; s < sides; s++) { const a = rings[i][s], b = rings[i][(s + 1) % sides], c = rings[i + 1][(s + 1) % sides], d = rings[i + 1][s]; for (const v of [a, b, c, a, c, d]) { P.push(...v[0]); N.push(...v[1]); C.push(...v[2]); } } };
+    // from a to b, wandering off the line and back twice as driftwood does. bend: by how much of its length
+    const wander = (a, b, bend) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, h = Math.hypot(d[0], d[2]) || 1, side = [-d[2] / h, 0, d[0] / h], up = [-d[0] * d[1] / (h * l), h / l, -d[2] * d[1] / (h * l)], A = span(-1, 1) * bend * l, B = span(-.6, .6) * bend * l, A2 = span(-.6, .6) * bend * l, ph = span(0, TAU);
+      return t => { const e = Math.sin(Math.PI * t), k = A * e + B * Math.sin(TAU * t + ph) * e, q = A2 * e; return [0, 1, 2].map(i => a[i] + d[i] * t + side[i] * k + up[i] * q); }; };
+    // the forks towards a limb's end, going on the way it goes and out to the side
+    const forks = (at, n, len, r, c) => { for (let i = 0; i < n; i++) { const t = span(.5, .93), o = at(t), e = at(Math.min(1, t + .08)), d = [e[0] - o[0], e[1] - o[1], e[2] - o[2]], l = Math.hypot(...d) || 1, g = span(0, TAU), k = span(.45, .9), L = len * span(.5, 1.1), to = [o[0] + (d[0] / l + Math.cos(g) * k) * L, o[1] + Math.max(-.05, d[1] / l + span(-.1, .5)) * L, o[2] + (d[2] / l + Math.sin(g) * k) * L]; limb(wander(o, to, .1), r * (1 - t * .5), .008, c, c, 2); } };
+    const sand = (x, z) => ground(x, z), segs = small ? 3 : 5;
+    // (each peak: where, how high it's piled, how far out its feet are, and how many limbs)
+    const face = span(0, TAU), K = small ? .42 : 1, peaks = kind === "cone" ? [{ x: cx, z: cz, h: span(2.7, 3.1), r: span(1.75, 2.1), n: 42, tall: 2, lay: 9 }] : kind === "heap" ? [{ x: cx, z: cz, h: span(2.2, 2.6), r: span(3, 3.5), n: 72, tall: 3, lay: 28 }]
+      : [-1, 1].map(s => ({ x: cx + Math.cos(face) * 1.9 * s, z: cz + Math.sin(face) * 1.9 * s, h: span(2.8, 3.2) + s * .2, r: span(2.2, 2.6), n: 46, tall: 2, lay: 16 }));
+    const door = kind === "ridge" ? face + Math.PI / 2 : span(0, TAU), out = (p, a, r) => [p.x + Math.cos(a) * r, p.z + Math.sin(a) * r];
+    for (const p of peaks) { const top = [p.x + span(-.2, .2), p.z + span(-.2, .2)], half = Math.asin(Math.min(.9, .62 / p.r)), wide = kind === "cone" ? .34 : kind === "heap" ? 1.15 : .8;  // (half: half the way in, 1.2 m across; wide: how far from the middle they cross)
+      const lean = (a, r, hc, over, r0, c0, c1, bend, n = segs) => { const [x, z] = out(p, a, r), g = sand(x, z), g1 = span(0, TAU), k = wide * Math.sqrt(rnd()), X = [top[0] + Math.cos(g1) * k, sand(p.x, p.z) + hc, top[1] + Math.sin(g1) * k], d = [X[0] - x, X[1] - g, X[2] - z], l = Math.hypot(...d), at = wander([x, g - .12, z], [X[0] + d[0] / l * over, X[1] + d[1] / l * over, X[2] + d[2] / l * over], bend); limb(at, r0, r0 * span(.28, .5), c0, c1, n); return at; };
+      const n = Math.round(p.n * K), way = i => { for (let q = 0; q < 9; q++) { const a = i * 2.39996 + span(-.3, .3) + q; if (Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) > half + .1) return a; } return door + Math.PI; };
+      // the dark ones underneath first, then the bleached ones over them, the higher they cross the fewer
+      for (let i = 0; i < n; i++) { const low = i < n * .35, hc = p.h * (low ? span(.62, .9) : 1 - .42 * rnd() * rnd()), r = p.r * (low ? span(.7, .95) : span(.85, 1.22)), t = span(.03, .062) * (rnd() < .12 ? 1.5 : 1) * (small ? 1.35 : 1); const at = lean(way(i), r, hc, rnd() < .2 ? span(.9, 1.5) : span(.1, .8), t, low ? pick(DARK) : pick(rnd() < .35 ? DARK : MID), low ? pick(MID) : pick(PALE), .17, low ? 3 : segs); if (!low && rnd() < .4) forks(at, 1, .8, t * .6, pick(PALE)); }
+      // thrown on after, lying round the side at any slope, so it's a tangle and not a tent
+      for (let i = 0; i < Math.round(p.lay * K); i++) { const a = way(i * 3 + 1), h0 = span(.15, 1.5), h1 = h0 + span(.3, 1.6), b = a + (rnd() < .5 ? -1 : 1) * span(.35, 1.25), at = h => p.r * Math.max(.16, 1.04 - .86 * h / p.h), A = out(p, a, at(h0)), B = out(p, b, at(Math.min(h1, p.h))), M = out(p, (a + b) / 2, at((h0 + h1) / 2) * 1.12), g = sand(p.x, p.z), w = wander([A[0], g + h0, A[1]], [B[0], g + h1, B[1]], .1), t0 = span(.03, .055) * (small ? 1.35 : 1), C1 = pick(PALE);
+        const f = t => { const v = w(t), k = 4 * t * (1 - t) * .8; return [v[0] + (M[0] - (A[0] + B[0]) / 2) * k, v[1], v[2] + (M[1] - (A[1] + B[1]) / 2) * k]; }; limb(f, t0, t0 * .4, pick(MID), C1, small ? 3 : 4); if (rnd() < .45) forks(f, 1, .7, t0 * .55, C1); }
+      // two stout ones either side of the way in, meeting over it, and one across
+      if (p === peaks[0]) { const w = [-1, 1].map(s => out(p, door + half * s, p.r * 1.02)), m = out(p, door, p.r * .58), y = sand(...m) + 1.65; w.forEach(([x, z], i) => limb(wander([x, sand(x, z) - .1, z], [m[0] + (m[0] - x) * .35, y + .45, m[1] + (m[1] - z) * .35], .06), .075, .04, pick(MID), pick(PALE), segs)); }
+      // the antlers: long forked ones standing well out of the top
+      for (let i = 0; i < p.tall; i++) { const c = pick(PALE), at = lean(way(i * 7 + 3), p.r * span(.35, .7), p.h * span(.9, 1), span(1.5, 2.3), .06, pick(MID), c, .15); forks(at, small ? 2 : 4, .85, .035, c); }
+      // what stops you: a ring of feet, open at a cone's way in. The other two are solid through
+      const ring = Math.max(6, Math.round(p.r * 9)); for (let i = 0; i < ring; i++) { const a = i / ring * TAU; if (kind !== "cone" || Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) > half + .12) posts.push([...out(p, a, p.r * (kind === "cone" ? .97 : .86)), .16]); } }
+    // the long side of a ridge: limbs laid along it, from one peak to the other
+    if (peaks[1]) for (let i = 0; i < Math.round(26 * K); i++) { const [a, b] = rnd() < .5 ? peaks : [peaks[1], peaks[0]], o = span(-.9, .9), h = span(1, 2.5), e = span(-.9, .9), f = [Math.cos(face + Math.PI / 2), Math.sin(face + Math.PI / 2)], A = [a.x - (b.x - a.x) * span(0, .35) + f[0] * o, sand(a.x, a.z) + h, a.z - (b.z - a.z) * span(0, .35) + f[1] * o], B = [b.x + (b.x - a.x) * span(0, .35) + f[0] * e, sand(b.x, b.z) + span(.8, 2.4), b.z + (b.z - a.z) * span(0, .35) + f[1] * e]; limb(wander(A, B, .08), span(.035, .06), .02, pick(MID), pick(PALE), segs); }
+    // limbs trailing off across the sand, out of one side, and bits lying about
+    const R = kind === "ridge" ? 3.4 : peaks[0].r, side = door + Math.PI + span(-.9, .9), lie = (x, z, a, L, r, h0) => { const w1 = span(.35, .7) * L * .16, w2 = span(1.2, 2), ph = span(0, TAU), at = t => { const s = Math.sin(t * TAU * .5 * w2 + ph) - Math.sin(ph), px = x + Math.cos(a) * L * t - Math.sin(a) * w1 * s, pz = z + Math.sin(a) * L * t + Math.cos(a) * w1 * s, d = Math.max(0, 1 - t / .38); return [px, sand(px, pz) + r * .8 + h0 * d * d + .1 * Math.abs(Math.sin(t * 9 + ph)) * (1 - d), pz]; }; const c = pick(PALE); limb(at, r, r * .35, pick(MID), c, small ? 4 : 8); if (!small || h0) forks(at, 2, .6, r * .55, c); };
+    const base = { x: cx, z: cz }; for (let i = 0; i < (kind === "cone" ? 2 : small ? 3 : 5); i++) { const a = side + span(-.55, .55); lie(...out(base, a, R * .75), a + span(-.35, .35), span(2.6, kind === "cone" ? 3.6 : 5.4), span(.045, .085), span(.5, 1.1)); }
+    for (let i = 0; i < (small ? 2 : 5); i++) { const a = span(0, TAU); if (Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) < .6) continue; lie(...out(base, a, R * span(1.35, 2.1)), span(0, TAU), span(.8, 2.1), span(.04, .075), 0); }
+    return { P, N, C, posts }; }
   function invBeachTeepees(T, m, THREE) {
-    const P = [], C = [], col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    const DRIFT = [0xb9b6ae, 0xa8a49b, 0xc8c4ba, 0x9a958b, 0xaea79a, 0xd2cdc2, 0x8f877a], LOW = [0x7d7264, 0x8a7e6d, 0x6f665a], WEED = [0x3d3a22, 0x4a4426, 0x2f3320];
-    const stick = (a, b, r0, r1, hex) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); if (L < .05) return;
-      const g = new THREE.CylinderGeometry(r1, r0, L, 5, 1, true).toNonIndexed(); q.setFromUnitVectors(up, v.set(dx / L, dy / L, dz / L));
-      M4.compose(v.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, one); g.applyMatrix4(M4); const pa = g.attributes.position; col.setHex(hex);
-      for (let i = 0; i < pa.count; i++) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); C.push(col.r, col.g, col.b); } g.dispose(); };
-    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    INV_TEEPEES.forEach(([cx, cz], k) => { let sd = 20261220 + k * 7919; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-      const pick = A => A[Math.floor(rnd() * A.length)];
-      const g0 = m.groundAt(cx, cz), R = 2.0 + rnd() * .5, H = 3.8 + rnd() * .8, ax = cx + (rnd() - .5) * .35, az = cz + (rnd() - .5) * .35, door = rnd() * Math.PI * 2, n = 34 + Math.floor(rnd() * 13);
-      for (let i = 0; i < n; i++) { const t = door + .5 + (i + rnd() * .7) / n * (Math.PI * 2 - 1.0);  // round the ring, all but the way in (about a metre wide)
-        const rr = R * (.85 + rnd() * .3), bx = cx + Math.cos(t) * rr, bz = cz + Math.sin(t) * rr, by = m.groundAt(bx, bz) - .2;
-        const top = [ax + (rnd() - .5) * .5, g0 + H + (rnd() - .5) * .5, az + (rnd() - .5) * .5], over = .5 + rnd() * 1.4;  // past the top, crossed with the rest
-        const end = [top[0] + (top[0] - bx) / rr * over * .5, top[1] + over, top[2] + (top[2] - bz) / rr * over * .5];
-        const r0 = .07 + rnd() * .08, hex = rnd() < .25 ? pick(LOW) : pick(DRIFT), base = [bx, by, bz];
-        // crooked: two bends, each pushed sideways a little
-        const k1 = lerp(base, end, .35 + rnd() * .1), k2 = lerp(base, end, .68 + rnd() * .1), wob = () => (rnd() - .5) * .38;
-        k1[0] += wob(); k1[2] += wob(); k2[0] += wob(); k2[2] += wob();
-        stick(base, k1, r0, r0 * .8, hex); stick(k1, k2, r0 * .8, r0 * .6, hex); stick(k2, end, r0 * .6, r0 * .35, hex);
-        if (rnd() < .3) { const o = lerp(base, end, .45 + rnd() * .35), t2 = t + (rnd() - .5) * 1.6, L2 = .35 + rnd() * .6;  // a broken side branch, out and up
-          stick(o, [o[0] + Math.cos(t2) * L2, o[1] + .2 + rnd() * .4, o[2] + Math.sin(t2) * L2], r0 * .45, r0 * .2, hex); }
-        if (i % 2 === 0) grid.post(bx, bz, .12, (x, z) => [x, z]); }
-      for (let j = 0; j < 6; j++) { const t = door + .7 + rnd() * (Math.PI * 2 - 1.4), rr = R * (1.05 + rnd() * .25), bx = cx + Math.cos(t) * rr, bz = cz + Math.sin(t) * rr;  // short pieces leant at the foot
-        const h = .8 + rnd() * 1.1, f = 1 - h / H; stick([bx, m.groundAt(bx, bz) - .1, bz], [cx + Math.cos(t) * R * f * .95, g0 + h, cz + Math.sin(t) * R * f * .95], .06 + rnd() * .05, .04, pick(LOW)); }
-      for (let j = 0; j < 3; j++) { const t = door + .9 + rnd() * 4.3, h = .8 + j * .9 + rnd() * .3, f = 1 - h / H, b = t + 1.0 + rnd() * .7;  // thinner pieces woven across
-        stick([cx + Math.cos(t) * R * f, g0 + h, cz + Math.sin(t) * R * f], [cx + Math.cos(b) * R * f, g0 + h + (rnd() - .5) * .35, cz + Math.sin(b) * R * f], .04, .03, pick(DRIFT)); }
-      for (let j = 0; j < 2; j++) { const t = door + 1 + rnd() * 4, h = .3 + rnd() * .6, f = 1 - h / H, b = t + .25 + rnd() * .3;  // seaweed caught low down
-        const a = [cx + Math.cos(t) * R * f * 1.02, g0 + h, cz + Math.sin(t) * R * f * 1.02], c = [cx + Math.cos(b) * R * f * 1.02, g0 + h - .25, cz + Math.sin(b) * R * f * 1.02];
-        const mid = lerp(a, c, .5); mid[1] -= .25; stick(a, mid, .05, .04, pick(WEED)); stick(mid, c, .04, .03, pick(WEED)); } });
-    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .95, doubleSide: true }]);
+    const P = [], N = [], C = [], grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), add = (to, L) => { for (let i = 0; i < L.length; i++) to.push(L[i]); };
+    INV_TEEPEES.forEach(([cx, cz, kind], k) => { let sd = 20261229 + k * 7919; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; for (let i = 0; i < 4; i++) rnd();
+      const S = invTeepeeShape(kind, cx, cz, (x, z) => m.groundAt(x, z), rnd, BS_PASSIVE); add(P, S.P); add(N, S.N); add(C, S.C); for (const [x, z, r] of S.posts) grid.post(x, z, r, (a, b) => [a, b]); });
+    m.addParts([{ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), color: [1.36, 1.3, 1.2], matrix: new THREE.Matrix4().elements, roughness: .95 }]);  // (over 1: as bright as they look in the sun)
     T.invTeepeeCorners = P.length / 3;  // (for checking in the console)
   }
 
