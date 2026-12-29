@@ -21042,7 +21042,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21457,7 +21457,7 @@ const handle = async (m, post) => {
         if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T), share: townShareUrl } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
-        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
+        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; T.players.tell = d => T.peers?.oval?.(d); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
@@ -27388,6 +27388,7 @@ const handle = async (m, post) => {
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
     ["Artworks, from Sky view", "Press Sky view here, zoom down over the blocks by the Rotary clock and click a picture: it says what it's called and who made it, without you landing. Every mural and sculpture whose artist we credit does the same, from up to 150 m off. Fly away, or click something else, and the card goes", -173.76, -358.67, 1.456, -0.14],
     ["Tap an artwork from further back", "8 m now, where it was 6, for every mural, mosaic and sculpture whose artist we credit. You're about 7.3 m from Samuel Anderson's mosaic, the one nearest the Rotary clock: tap it", -171.78, -358.43, 1.456, -0.12],
+    ["Two helicopters on the footy oval", "Best with somebody else. Get in this helicopter and hover over the footy oval next door, then have them come into town, get in theirs from this same spot and fly over too. You're each brought down on a spot of your own, and the ambulance has a patient for each of you, one after the other. You both see the same thing now, and if one of you gets out, their helicopter stays put", -258.4, -480.2, 2.64, -0.05],
     ["Turn the helicopter's blades off", "Get in and press Blades off (R on a computer) while it's on the ground. They take about five seconds to stop, and the sound goes with them. Press Blades on, or just go up, to start them again. It works when you're nearly down and on a roof too, and anyone else in town sees them stop. Up in the air it says to land first", -258.4, -480.2, 2.64, -0.05],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 11 m from a car does it now, where it was 9, and the view can be 16 m up, where it was 14. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work as they did", -159.3, -346.5, 3.02, 0.05],
     ["Patch notes: a whole week of them", "Settings, About, Patch notes: every change to the game from the last 7 days, one line each, folded up by day. Tap a day to open it. They were the last 100 bits of work, which on a busy day was about four hours' worth", -35.2, -499.2, 1.25, -0.05],
@@ -66022,6 +66023,7 @@ float anNoise(vec2 p) {
     // theirs are, gone after 4 s without a word
     let sendLadder = null; P.ladder = at => { try { sendLadder?.(at); } catch {} };  // (the SES ladder: [x, z, h, kind, y], or 0 when it's down)
     P.ladders = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.ladder && now - q.ladder.t < 6000 && q.b && q.b.k !== "none") L.push({ id, ...q.ladder }); return L; };
+    let sendOval = null; P.oval = d => { try { sendOval?.(d); } catch {} };  // (the helicopter, the ambulance and its patient on Inverloch's footy oval, so everybody there sees the same: together in inverloch-landing.mjs)
     // the Kit's things put down (townSiteKit): [[kind, x, z, heading, age in s], ...], every 5 s; what each player last sent
     let sendKit = null; P.kit = list => { try { sendKit?.(list); } catch {} };
     P.kits = () => { const L = []; for (const [id, q] of peers) if (q.kit) L.push({ id, ...q.kit }); return L; };
@@ -66118,7 +66120,7 @@ float anNoise(vec2 p) {
     const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull", "ibis", "turkey", "policeboat", "runabout", ...Object.keys(T.unitKit?.KINDS || {})]);
     // someone flying the drone: they're stood at the remote, holding theirs, with their name over them, and the drone says whose it is
     const FIG = /^(walk|builder|chef|sesp)(~|$)/, manOff = q => { const N = q.man; q.man = null; try { N?.parts.remove(); } catch {} N?.el.remove(); };
-    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
+    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b, true); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ still: !!((+a[7] || 0) & 64), /* (their helicopter's blades are off. Older copies of the app take no notice of it) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
@@ -66717,6 +66719,7 @@ float anNoise(vec2 p) {
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
         room.onPeerJoin(id => { try { tell(id); if (lastSent) sendPose(lastSent, id); } catch {} }); room.onPeerLeave(drop);
         { const [sl, gl] = room.makeAction("ladder"); sendLadder = sl; gl((raw, id) => { const q = peers.get(id); if (!q) return; q.ladder = Array.isArray(raw) && raw.length >= 5 && raw.slice(0, 5).every(Number.isFinite) && (raw[3] === 1 || raw[3] === 2) ? { x: raw[0], z: raw[1], h: raw[2], k: raw[3], y: raw[4], t: performance.now() } : null; }); }
+        { const [so, go] = room.makeAction("oval"); sendOval = so; go((raw, id) => { try { T.players?.heard?.(raw, id); } catch (e) { console.warn("Town model: a word from the oval", e); } }); }
         { const [sk, gk] = room.makeAction("kit"); sendKit = sk; gk((raw, id) => { const q = peers.get(id); if (!q || !Array.isArray(raw)) return;
           q.kit = { t: performance.now(), list: raw.slice(0, 40).filter(a => Array.isArray(a) && a.length >= 5 && a.slice(0, 5).every(Number.isFinite) && a[0] >= 0 && a[0] < 6 && a[4] >= 0 && a[4] < 1800 && Math.abs(a[1]) < 2e4 && Math.abs(a[2]) < 2e4).map(a => a.slice(0, 5)) }; }); }
         const [sd, gd] = room.makeAction("arlo"); sendArlo = sd; gd((raw, id) => { const q = peers.get(id); if (!q) return; q.arlo = Array.isArray(raw) && raw.length >= 3 && raw.slice(0, 3).every(Number.isFinite) ? { x: raw[0], z: raw[1], h: raw[2], t: performance.now() } : null; });
@@ -66728,7 +66731,7 @@ float anNoise(vec2 p) {
     P.setPrivate = on => { on = !!on; if (on === solo) return true;
       if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
       solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
-      if (on) { away?.gone(); for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
+      if (on) { away?.gone(); for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendOval = sendKit = sendArlo = null; P.tagSend = null; }
       else { soloId = null; join(200); }
       return true; };
     // what I am doing now, as seven small numbers
@@ -66818,7 +66821,7 @@ float anNoise(vec2 p) {
         { const star = id === starId; if (q.el.classList.contains("bs-star") !== star) { q.el.classList.toggle("bs-star", star); q.el.edge?.classList.toggle("bs-star", star); } }
         { const quiet = starId ? id !== starId : !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
         const kind = gone(q.b) ? "none" : upTop(q.b) && /^moto~/.test(q.b.k) ? q.b.k + "u" : q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
-        if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc); } catch {}
+        if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc, !q.kind); } catch {}
           try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.rotor = null; q.kind = kind; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.n = L.length; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
         if (!q.parts) { q.el.hidden = true; if (gone(q.b)) { q.shown = null; q.el.edge.hidden = true; } continue; }  // (up in Sky view: gone from here, and back down they're put straight where they land, no glide from the old spot)
         // where they are now, as near as can be told (Ash, 3 December 2026: "Is it possible to reduce lag so that I can see another players
@@ -78828,7 +78831,7 @@ float anNoise(vec2 p) {
     { const near = roam.length > 1 ? [] : homes.flatMap(q => [18, -18].map(d => [q.x + Math.cos(q.h) * d, q.z - Math.sin(q.h) * d])), all = [...roam, ...near]
         .filter(([x, z]) => (!spot || Math.hypot(x - spot[0], z - spot[1]) > 40) && ground(x, z) - ground.bed(x, z) < 0.35 && inside(x, z) && fits(CAR, x, z, 0) && fits(CAR, x, z, Math.PI / 2));
       if (all.length) { const [x, z] = all[Math.floor(Math.random() * all.length)]; homes.push({ x, z, h: Math.random() * Math.PI * 2, heli: true, gold: true, name: "The golden helicopter", at: "" }); } }
-    const planes = (T.lifeOff ? [] : homes).map(home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
+    const planeAt = home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
       const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
       P.gold = !!home.gold; P.k = P.gold ? GOLD : 1;  // the golden one: a fifth more push, speed and quickness on the controls, and the only one with a boost
       P.heli = !!home.heli; if (P.heli) { P.kit = townHeliOf(T, P.gold); P.mast = new THREE.Matrix4().makeTranslation(...P.kit.mast); P.tailHub = new THREE.Matrix4().makeTranslation(...P.kit.tail); }
@@ -78836,7 +78839,8 @@ float anNoise(vec2 p) {
       // plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only"). Ash's own jump to it brings it out for that visit
       // (and the golden helicopter with it, by the same rules: the one mission brings out both. Ash, later that night: "hide the golden helicopter similar rules to the golden plane")
       P.locked = P.gold && T.cfg?.place === "inv" && !townPerks().goldPlane && !(skipGold && !P.heli);  // (or Skip gives you the plane, not the helicopter: C.skyPrize)
-      P.parts = m.addParts((P.heli ? P.kit.make(P.gold ? "#e2ad1c" : "#c8322b") : townPlaneParts(P.gold ? T.cfg?.place === "inv" ? "gold" : "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
+      P.parts = m.addParts((P.heli ? P.kit.make(P.gold ? "#e2ad1c" : "#c8322b") : townPlaneParts(P.gold ? T.cfg?.place === "inv" ? "gold" : "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; };
+    const planes = (T.lifeOff ? [] : homes).map(planeAt);
     // Linda's van, parked where she left it: its yellow lights keep flashing (Ash, 25 December 2026: "Leave the yellow lights on"), as far off as you'd see them. Get in and they're still on, and Lights (1) is yours
     const leftOn = G => !!G.beacon && atHome(G), atHome = G => !!G.home0 && G.x === G.home0[0] && G.z === G.home0[1];
     const beaconTick = () => { const at = BS.fly?.pos; if (at) for (const G of owns) { if (!G.beacon || G.takenBy || car?.own === G) continue; const ph = leftOn(G) && Math.hypot(at.x - G.x, at.z - G.z) < 700 ? Math.floor(performance.now() / 260) % 2 : -1; if (ph !== G.ph) { G.ph = ph; showOwn(G); } } };
@@ -79488,7 +79492,14 @@ float anNoise(vec2 p) {
     // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
     const carAway = id => { try { if (m.driveCar?.(id[0], id[1], 1e6, -400, 1e6, 0, 0, 0)) T.invStatic?.take?.(id); } catch {} };
     const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) { T.invStatic?.park?.(id, x, z, h, y, 0, 0); returns?.leave({ id, x, z }); } } catch {} };
-    C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id) || /g/.test(lc || "")) return;  // (g: their own police car or plane, in Escape Artist. It isn't one of the town's)
+    // Inverloch: two players can each be in the town's helicopter. Come into town while somebody's flying it and yours is still standing behind The Hub, so you get in that. There was no copy of theirs here then, so when they got
+    // out on the footy oval it vanished on your screen, and the oval's scene with it, and yours on theirs (Ash, 29 December 2026: "the helicopter scene is good but buggy if i have 2 ppl there, maybe the 2 helicopters or 2 players confused
+    // things"). So there's one more for theirs, out of sight till they get out of it, and it's put away again if they don't leave it on the ground. `first`: they were in it when we first heard of them. Otherwise it's only where one lives that
+    // they've got into, and ours is out. Never in a game of Escape Artist, which hands helicopters out, and three at most
+    const heliToo = (x, z, first) => { if (T.cfg?.place !== "inv" || T.lifeOff || T.tag?.active?.() || !(first || planes.some(P => P.heli && !P.gold && !P.extra && Math.hypot(P.home.x - x, P.home.z - z) < 25))) return null; const spare = planes.filter(P => P.extra); if (spare.length > 2) return spare.find(P => !P.takenBy && P !== plane) || null;
+      const P = planeAt({ x, z, h: 0, heli: true, name: "The helicopter", at: "" }); P.extra = true; P.takenBy = "-"; showPlane(P); P.takenBy = null; planes.push(P); return P; };
+    const heliOff = P => { const i = planes.indexOf(P); if (i < 0 || P === plane) return; planes.splice(i, 1); try { P.parts.remove(); } catch {} };
+    C.peerTook = (id, k, x, z, lc, first) => { let obj = null; if (taken.has(id) || /g/.test(lc || "")) return;  // (g: their own police car or plane, in Escape Artist. It isn't one of the town's)
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
@@ -79497,8 +79508,10 @@ float anNoise(vec2 p) {
       else if (zoo.some(A => A.k === k)) obj = zoo.find(A => A.k === k && A !== an) || null;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && (G.moto || "") === (k === "moto" ? String(lc || "s")[0] : "") && (G.unit || "") === (T.unitKit?.KINDS[k] ? k : "") && !G.extra && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
+      if (!obj && k === "heli") obj = heliToo(x, z, first);
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
-    C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
+    C.peerLeft = (id, at, gone) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
+      if (obj.extra && (gone || !(at?.y - ground(at?.x, at?.z) < 4))) return heliOff(obj);  // (they've left town, or it up in the air)
       if (obj.model) { if (!(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) { const near = at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000;
           carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
         return; }
@@ -81555,6 +81568,7 @@ float anNoise(vec2 p) {
       for (const G of owns.slice()) { if (!G || G.takenBy || car?.own === G) continue;
         if (G.trafficCar) { if (T.traffic?.rejoin?.(G)) { T.invStatic?.own?.(G, true); const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); n++; } continue; }
         if (G.home0 && Math.hypot(G.x - G.home0[0], G.z - G.home0[1]) > 1) { ownHome(G); T.invStatic?.own?.(G, false); n++; } }
+      for (const P of planes.filter(P => P.extra && !P.takenBy && P !== plane)) { heliOff(P); n++; }
       for (const P of planes) { if (P.takenBy || P === plane || !P.home || (!P.air && Math.hypot(P.x - P.home.x, P.z - P.home.z) < 1)) continue;
         P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; P.v = 0; P.vy = 0; P.spin = 0; P.ap = null; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r; showPlane(P); n++; }
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
