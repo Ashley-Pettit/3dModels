@@ -10039,8 +10039,19 @@ eastern one was too small for it to draw, so there was only the triangle. And it
 - **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
 - **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
 - **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
-- **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
+- **The middle** is `inverloch-bayview-middle.mjs`'s, below.
 - `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Inverloch: the middle of the roundabout by the BP (29 December 2026)
+
+Told that the real middle is gravel with a bluestone cross and no tree, and asked if ours should be changed to match, Ash said "Yes".
+
+- **`inverloch-bayview-middle.mjs`** (`bayviewMiddle`, on Rod's list): a pale kerb, a band of concrete, gold gravel in four quarters, the cross with a wider middle, sixteen posts (eight round the middle, two more out along each arm), seventeen shrubs and one spiky plant
+  in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
+- **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
+- **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
+- You can step up and walk across it. The posts and the bigger shrubs stop you, and a car.
+- `node --test tools/test-inverloch-bayview-middle.mjs`.
 
 ## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
 
