@@ -47,6 +47,8 @@ export function crew() { const lines = { in: way(IN, ROAD), back: way(BACK), out
     // (one patient's away and there's another helicopter: the stretcher's back in the ambulance, and out it comes again with the next on it. Ash, 29 December 2026: "the helicopter scene is good but buggy if i have 2 ppl there")
     // (they're off on foot, over to a helicopter or on the way back from it)
     get over() { return !!V.bed && V.roll > WAIT - FROM + .5; },
+    // (stood by the ambulance with a patient for somebody)
+    get stood() { return V.phase === "there" && !!V.bed && !V.got && !V.over && V.roll > WAIT - FROM - .05; },
     next() { Object.assign(V, { got: false, picked: 0, to: null, via: null, mid: null, patient: null }); } };
   const nose = () => [Math.sin(V.h), Math.cos(V.h)], waits = f => [V.a - f[0] * WAIT, V.b - f[1] * WAIT];
   // how they'd get to a helicopter with the stretcher: to its near side, clear of its nose and its tail, and round any other that's in the way. `ok`: it's near enough, and not on the far side of the ambulance
