@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as M from "../town3d/inverloch-beckett-kerb.mjs?v=2";
-import { ROW, BENNY } from "../town3d/inverloch-beckett-south.mjs?v=1";
+import { ROW, BENNY } from "../town3d/inverloch-beckett-south.mjs?v=6";
 import { line } from "../town3d/inverloch-kit.mjs?v=13";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-beckett-kerb.mjs"), say = p => (p || []).map(v => v.toFixed(1)).join(", ");
