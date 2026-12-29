@@ -11037,6 +11037,15 @@ Ash: "in the helicopter I want a way to be able to turn the blades off", then "B
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 
+## Explore: Chat and Get out are round, on a phone (all three towns, 29 December 2026)
+
+Ash: "the new mobile btns for inverloch are nice, consider similar for chat and get out. mobile only update".
+
+- **The same look as Boost and the Handbrake:** round, a white rim, the same shadow and lettering. 64 px where those are 76, as you tap these and hold those. Get off, Human and Put the remote down are the same button.
+- **Held upright,** Get out is level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place, further off the stick than it was.
+- **On its side** they're side by side at the bottom (`--pair`), where they were one over the other in front of what you're driving. Get in comes up where Get out will be.
+- **Get in is still a long one,** as it says what you're getting in. A computer's buttons aren't changed.
+
 ## Explore: the stick's new look (all three towns, 29 December 2026)
 
 Ash: "can you style the joystick a bit nicer". It was a flat grey disc with a flat white one on it.
