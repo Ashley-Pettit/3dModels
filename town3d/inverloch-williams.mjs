@@ -172,7 +172,8 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   }
   const floorAt = (key, u, o = 1, up = .16) => { const [x, z] = lineOf(key).at(u, o); return ground(x, z) + up; };
   // walls round a ring of [x, z] (clockwise on the map), and its roof
-  const body = (R, lo, hi, hex, roof, skip = []) => { R.forEach((p, i) => { if (skip.includes(i)) return; const s = R[(i + 1) % R.length], t = rgb(hex, i % 2 ? 1 : .94); quad(solid, [p[0], lo, p[1]], [s[0], lo, s[1]], [s[0], hi, s[1]], [p[0], hi, p[1]], t); }); if (roof != null) for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(R.map(p => new THREE.Vector2(p[0], p[1])), [])) { const A = R[a], B2 = R[b], C = R[c], up = (B2[1] - A[1]) * (C[0] - A[0]) - (B2[0] - A[0]) * (C[1] - A[1]) > 0; const P = (up ? [A, B2, C] : [A, C, B2]).map(p => [p[0], hi, p[1]]); tri(solid, ...P, rgb(roof)); } };
+  const body = (R, lo, hi, hex, roof, skip = [], clear = 2.4) => { R.forEach((p, i) => { if (skip.includes(i)) return; const s = R[(i + 1) % R.length], t = rgb(hex, i % 2 ? 1 : .94); quad(solid, [p[0], lo, p[1]], [s[0], lo, s[1]], [s[0], hi, s[1]], [p[0], hi, p[1]], t); }); if (roof != null) for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(R.map(p => new THREE.Vector2(p[0], p[1])), [])) { const A = R[a], B2 = R[b], C = R[c], up = (B2[1] - A[1]) * (C[0] - A[0]) - (B2[0] - A[0]) * (C[1] - A[1]) > 0; const P = (up ? [A, B2, C] : [A, C, B2]).map(p => [p[0], hi, p[1]]); tri(solid, ...P, rgb(roof)); }
+    if (roof != null && clear) globalThis.anRoofDetail?.(R.flat(), hi, { roof: rgb(roof), clear, few: small }, (...v) => quad(solid, v.slice(0, 3), v.slice(3, 6), v.slice(6, 9), v.slice(9, 12), v[12])); };  // (ribs, gutter, skylights, vents: app.html. clear: how far in the things on it start)
   const wall = R => { let a = 0; R.forEach((p, i) => { const s = R[(i + 1) % R.length]; a += p[0] * s[1] - s[0] * p[1]; }); return a < 0 ? R : [...R].reverse(); };  // (so its walls face out)
   const at2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   // a table and two chairs, at [u, o] on a front
@@ -288,7 +289,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
 
   // ==== 1: Serious Surf Stuff. Charcoal panels, an orange wall at one end, a roof that climbs to the north over timber lining, the sign up on its frame
   { const K = on("surf", floorAt("surf", 7.7, 1, .3)), L = K.L, CHAR = 0x4d545d, ORANGE = 0xd9682c, top = u => 3.45 + .062 * u, D = DEPTH.surf, lo = K.base - 2, R = wall(BODIES.surf), hi = K.base + 3.3;
-    body(R, lo, hi, CHAR, 0xc4c7c5, []);
+    body(R, lo, hi, CHAR, 0xc4c7c5, [], 5);
     // the front, up to the slope of the roof, with a room 3.1 m deep behind it (the roof was 65 cm higher at the church's end, and 7 m deep: Rod's photo from the church, 24 December 2026)
     const P = (u, o, h) => K.X(u, o, h); quad(solid, P(0, .02, -2), P(L, .02, -2), P(L, .02, top(L)), P(0, .02, top(0)), rgb(CHAR)); quad(solid, P(L, .02, 3), P(L, -3.1, 3), P(L, -3.1, top(L)), P(L, .02, top(L)), rgb(CHAR, .9)); quad(solid, P(0, -3.1, 3), P(0, .02, 3), P(0, .02, top(0)), P(0, -3.1, top(0)), rgb(CHAR, .9)); quad(solid, P(L, -3.1, 3), P(0, -3.1, 3), P(0, -3.1, top(0)), P(L, -3.1, top(L)), rgb(CHAR, .8));
     for (const u of [.75, 6.35, 9.45]) K.face(u, u + .02, 0, top(u) - .05, .032, 0x3a4048);
@@ -386,7 +387,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
 
   // ==== 10: two storeys of white: Shade & Honey and the You Project's studio below, Blue Salt Jewellers up the stairs
   { const K = on("ten", floorAt("ten", 4, 1, .18)), L = K.L, WHITE = 0xecebe6, DARK = 0x3f4347, U1 = 12.2, X = K.X, H = 6.6, G = BODIES.ten, D = 15.8;
-    body(wall(G), K.base - 2.5, K.base + 3.25, WHITE, 0xb9bdbb);
+    body(wall(G), K.base - 2.5, K.base + 3.25, WHITE, 0xb9bdbb, [], 0);
     K.box(0, U1, -D + .3, .03, 3.2, H, WHITE); K.face(0, L, -2, 3.3, .03, WHITE);
     // upstairs: its roof with dark eaves, two dark windows and the sign between them, the balcony at the south end
     { const a = -.5, b = U1 + .75, o = .7, back = -D, y = q => H + .02 + (.7 - q) * .035; const n = 18; for (let i = 0; i < n; i++) { const c = a + (b - a) * i / n, d = a + (b - a) * (i + 1) / n; quad(solid, X(c, o, y(o) + .22), X(d, o, y(o) + .22), X(d, back, y(back) + .22), X(c, back, y(back) + .22), rgb(0xb6bbb9, i % 2 ? 1 : .95)); } K.face(a, b, y(o), y(o) + .22, o, DARK); K.under(a, b, .03, y(o), o, y(o), 0xd7d6d0); quad(solid, X(b, o, y(o)), X(b, back, y(back)), X(b, back, y(back) + .22), X(b, o, y(o) + .22), rgb(DARK, .9)); quad(solid, X(a, back, y(back)), X(a, o, y(o)), X(a, o, y(o) + .22), X(a, back, y(back) + .22), rgb(DARK, .9)); }
