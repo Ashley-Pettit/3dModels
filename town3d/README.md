@@ -10283,7 +10283,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 |---|---|---|
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
-| Hold the right button | Slows down, lands and stops | Comes straight down and lands |
+| Hold the right button | Slows down, lands and stops | The helicopter comes straight down and lands. The drone pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot"); scroll it down |
 | Scroll | Faster, slower | Up, down |
 | Hold both and drag | Look around | The same |
 
@@ -10304,3 +10304,13 @@ Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next
 - **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
 - **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
 - `node --test tools/test-inverloch-ayr-creek.mjs`.
+
+### Opens in full screen (29 December 2026)
+
+Ash: "default should be to open the app as full screen". On a computer, in every town. The welcome card always had it ticked, but nobody who's played before sees the card. A browser only allows full screen on a click or a key, so without the card your
+first one in the town does it (`firstFull` in `app.html`), as the button or key comes up, so what you clicked still happens.
+
+- Leave with the button or O, or untick it on the card, and it's kept in that browser (`an3d-full`) until you go full screen again. Esc isn't kept.
+- **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
+- Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
+- `node --test tools/test-inverloch-full-screen.mjs`.
