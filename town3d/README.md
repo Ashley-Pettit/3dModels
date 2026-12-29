@@ -10554,10 +10554,11 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 
 Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
 
-- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **Under the narrow pane:** there was a block of concrete, three-sided and 46 cm high. It stopped 6 cm short of the glass, so it was joined to it. Then Ash, with a picture of it: "what is this, consider fixing if a bug", and "remove it". It's gone, and the glass goes to the
+  ground like the rest. It was drawn from Rod's photos of 24 December 2026, so it may be there in life: don't put it back.
 - **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
-- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
-- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
+- **Under the doors:** the frames start 2 cm up, and the paving was 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. It runs straight on under the glass now, and 2.5 cm higher: what showed there was the town's own footpath, coming up through it where the land's highest.
 
 ### The golden plane's place (29 December 2026)
 
