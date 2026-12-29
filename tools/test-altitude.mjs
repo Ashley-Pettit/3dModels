@@ -1,0 +1,8 @@
+// How high you are, beside your speed, on a computer only (Ash, 29 December 2026: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change")
+import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), line = app.split("\n").find(l => l.includes("if (!touch && (veh === \"plane\" || (veh === \"ride\""));
+const says = (touch, veh, k, y) => new Function("touch", "veh", "ride", "o", "ground", "text", line + " return text;")(touch, veh, { k }, { x: 0, y, z: 0 }, () => 3, "180 km/h");
+
+test("in a plane, a jet or a helicopter, or riding in someone's", () => { assert.equal(says(false, "plane", null, 123.4), "180 km/h \u00b7 120 m up"); assert.equal(says(false, "ride", "heli", 53), "180 km/h \u00b7 50 m up"); assert.equal(says(false, "ride", "plane", 53), "180 km/h \u00b7 50 m up"); });
+test("not on the ground, not in a car or on a bus, and never on a phone", () => { assert.equal(says(false, "plane", null, 3.2), "180 km/h"); for (const [v, k] of [["car", null], ["ride", "car"], ["ride", "bus"]]) assert.equal(says(false, v, k, 50), "180 km/h"); assert.equal(says(true, "plane", null, 120), "180 km/h"); });
+test("Sky view's pill comes back on a computer, and stays away on a phone and on foot", () => { const hide = app.indexOf("body.bsme:not(.bsdrive) .bs-height { display: none; }"), show = app.indexOf("@media not all and (pointer: coarse) { body.bstown.bsme:not(.bsdrive):not(.bswalk) .bs-height:not([hidden]) { display: block; } }"); assert.ok(hide > 0 && show > hide); });
