@@ -1651,6 +1651,9 @@ the red and golden cars and the helicopter behind 11 Norman Road were all where 
 - **Make it an app, by browser** (Ash: "try to read browser so make it an app is tailored"): steps for Safari, Chrome, Edge and
   Firefox on iPhone; Chrome, Samsung Internet, Firefox, Edge and Opera on Android; Chrome, Edge, Safari, Opera and Firefox on a
   computer; and from inside another app. A line says which it's for.
+  - Since 29 December 2026 (Ash: "move make it an app higher in settings and fix instructions") it's under Your character, not last under About, and `appSteps` in `app.html` has the steps, checked that day against each browser's own help pages. **They move**: Safari's Share
+    is behind three lines in iOS 27 and was behind ••• in iOS 26. At inverloch.prime3d.au the address has no `/explore/` in it, so it thought it was the wrong page: it sent you to another copy first and never showed Install. It goes by the page's `an-explore` now.
+    Once it's an app it's back under About, as there's nothing to do.
 - **More to build** (Ash: "Add more features to be able to add or remove etc to the construction worker"): Tree, Car and Light
   tools put in a tree, a parked car (facing the way you look) or a street light with a tap. Delete takes them out (yours go; a
   published one is taken back out). They live in `edits.json` beside what is taken out (`gone.addTree`, `addCar`, `addLight`,
@@ -10380,6 +10383,10 @@ Ash: "needs a confirmation once photo is taken, saved to X with an easy way for 
 - **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
   says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
 - `node --test tools/test-inverloch-drone.mjs`.
+
+### A shutter sound (all three towns, 29 December 2026)
+
+Ash: "play a camera sound if picture is taken". `snd.shutter`: four short ticks of noise and a soft knock, open and then shut a tenth of a second on, made as it plays, so there's no recording to fetch or decode. It's played as the picture's really been read, not as you press, on a phone's drone too, and it's off when the game's sound is.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 

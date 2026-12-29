@@ -18,7 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.explore_collision import sync_preview
-from tools.pages import first_paint
+from tools.pages import first_paint, new_to_check
 from tools.pages.own_town import own_town
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
@@ -153,7 +153,7 @@ def app_body(source):
     return body
 
 
-body = app_body(app)
+body = new_to_check.put(here, app_body(app), app)
 
 # AN_COMMIT can identify the checked-out files more accurately than the original
 # workflow trigger.
