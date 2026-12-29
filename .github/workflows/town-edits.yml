@@ -33,7 +33,7 @@ jobs:
             git add town3d/*/edits.json
             if git diff --cached --quiet; then echo "no change"; exit 0; fi
             git commit -q -m "Map edits from admin mode, saved from the app"
-            if git push -q origin HEAD:main; then gh workflow run publish.yml --ref main; exit 0; fi
+            if git push -q origin HEAD:main; then gh workflow run publish.yml --ref main; gh workflow run pages.yml --ref main || true; exit 0; fi
             sleep $((i * 4))
           done
           echo "could not push after 5 tries"; exit 1

@@ -1,0 +1,71 @@
+name: Publish to GitHub Pages
+
+# The same towns at https://ashley-pettit.github.io/3dModels/, the old address, for as long as this repository is public. Once it's private GitHub Pages
+# isn't free, so this skips itself, and old links are sent on to https://prime3d.au/ instead (Ash, 29 December 2026: "Prepare, then go private").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A newer push cancels a Pages publish still in progress
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Build the pages
+        run: python3 build.py _site
+        env:
+          # (see .github/actions/to-prime/action.yml)
+          HEY_MOOROOKA_ENDPOINT: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+        continue-on-error: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      # GitHub sometimes can't see the pages it has just been handed ("Found 0 artifact(s)" ... No artifacts named
+      # "github-pages"), twice on 13 December 2026, each time fixed by a fresh run. So a failed deploy waits and tries
+      # again, twice (Ash, 13 December 2026, asked whether to add an automatic retry: "Yes").
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait, then try the deploy again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait longer, then try the deploy a last time
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: sleep 90
+
+      - id: deployment3
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
