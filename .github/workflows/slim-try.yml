@@ -1,0 +1,22 @@
+name: Slim publish, a try
+# (this branch only, never merged: does the short publish job work on ubuntu-slim? It sends nothing)
+on:
+  push:
+    branches: ["claude/slim-publish-try"]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: "blob:none" }
+      - uses: ./.github/actions/to-prime
+        timeout-minutes: 11
+        with:
+          server: ${{ secrets.FTP_SERVER_PRIME }}
+          username: ${{ secrets.FTP_USERNAME_PRIME }}
+          password: ${{ secrets.FTP_PASSWORD_PRIME }}
+          hey-moorooka: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
+          dry-run: "true"
