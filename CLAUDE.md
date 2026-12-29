@@ -509,6 +509,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   car. **Not confirmed on his iPhone yet: if a stick drops only as somebody comes back from Sky view, take the `gone(q.b) ? "none"` out of `P.frame` first.**
 - **29 December 2026: the helicopter's Blades off** (all three towns, only while you're in a helicopter). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, there from getting in to getting out, its one touch listener passive. With the blades off the stick does
   nothing **on purpose**, till you press Blades on or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
+- **29 December 2026: the old news page is gone and the town's picture is the first thing you see** ([#1988](https://github.com/Ashley-Pettit/3dModels/pull/1988), all three towns). `#home` and `#dock` are deleted, not hidden, so there's less that
+  could make the page taller than the screen; the first picture is in each page's own style. No listener, timer or fetch is new. **Not confirmed on his iPhone yet.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

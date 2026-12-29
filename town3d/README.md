@@ -10919,3 +10919,21 @@ Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btn
 - **To move one:** every button has `--up` (from the bottom of the corner) and `--in` (from its right), in the last block of `app.html`'s styles. `--row` is where the column starts, `--n` a button's place in it. `--tr` and `--tb` are the corner. Escape Artist's use the same corner, in `escape-artist.mjs`.
 - **A computer's not touched**, and neither is the Move stick.
 - **Checked** in Chrome at 390x797 and 844x390, on foot and in 12 rides, with the buttons of a fight, a race, Escape Artist and a passenger shown as well: nothing on top of anything else. **Not tried on an iPhone.**
+
+## Inverloch: Eagles Nest, from Rod's photos (29 December 2026)
+
+Rod, 28 December 2026: 82 photos of Eagles Nest, the car park, the lookouts and the stairs. The town had a plain car park there, a made-up park with a plaza behind the lookout, and a path up to 10 m out of place. It's `inverloch-eagles.mjs`
+now (`eagles` in Rod's list, last, and a piece of its own like the church: in `APART`). None of the photos is in the repo.
+
+- **Lined up:** each photo knows where it was taken to about 2 m. The shelter, its concrete, the seats and the two tall signs were worked out from six of the photos together; the asphalt, the painted bays, the grass, the paths and the rails
+  are off the state's aerial.
+- **The shelter:** three steel arches on two folded legs, 7 m apart, the front one 3.7 m up and leaning out, with 37 timber battens over them (26 on a phone), on a round of concrete with two curved seats.
+- **The car park:** one way round the scrub in the middle, 29 bays in four rows, the lane in with cars parked along it, the grass with the timber-edged pit in it, the timber rails and posts, the arrows, and the shared zone and Eagles Nest signs.
+  `inverloch-lots.mjs` doesn't have one there any more.
+- **The big lookout** (`inverloch-lookout.mjs`) is where it really is, 6 to 10 m south and west of where it was, and its walkway is straight. The wood's a darker brown, as in the photos. The drone, the drone table and the trail bike moved with it.
+- **The small lookout** over the west beach, with its rail, and **the top of the stairs** where the aerial has it, with the two grey rails and the blue board. The brown EAGLES NEST board that was there was made up, so it's gone.
+- **The bush** is crowns and flat cut-outs, thick from the path and light to draw: about 32,000 triangles for all of it, 22,000 on a phone.
+- **What stops you:** the shelter's legs, the seats, the thick bush, and the small lookout's rail, which has the drop behind it. The timber rails and posts don't.
+
+**Guesses.** How high the bush is and which bushes stand where, the small lookout's shape and spot (2 m or so), which bays have a car in them, and the lettering too small to read. **Left out:** the Bunurong artists' work and the stories on the
+signs, the pictures etched in the concrete, number plates, and the people there that day.
