@@ -10633,3 +10633,12 @@ lot. None of the photos is in the repo.
 **Guesses.** Everything west of the block building's roof and the hall's west side; what's in the stores; how far the deck is off the ground (the town's ground is about 0.3 m higher there than real life, so it's lower than it looks in the photos); the second
 bench on the deck; the kerb by the hall, which the aerial has up to a metre nearer the wall than the photos do (the photos' was kept). **Left out:** the notices in the windows, the council's name on the bins, and the makers' names.
 
+## Another player in Sky view isn't left standing (29 December 2026)
+
+Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a spot in the town: "If a player is in sky view, remove their player from that location". On 10 December he'd asked for the opposite ("Keep their character in the explore thing as their location"), and this is the newer word. In every town, in `townPeers`:
+
+- **`upTop`** says who's up there: whoever sends the Sky view mark with where they are. They've no figure, no name over it, no arrow at the edge, no dog waiting beside it, and nobody bumps into them. The drone can't follow them, and the pigeon isn't sent after them. A ghost in the T-rex fight stays, or a friend couldn't find it to bring them back.
+- **What stays:** what they were driving is parked where they left it. The note under Settings, how many are here, chat (it comes up at the top of the screen, and is read out by the same rules) and invites are as they were: they go by the last word of where they are, not by what's drawn.
+- **Go to** still has them, marked "In Sky view", and takes you to where they went up from. It says so, as there's nobody there to see.
+- **Coming down,** they're put straight where they land. What's sent while your view's still on its way there is where it's going (`mine`): it was the spot under the view, so they slid across the ground to get there.
+- `node --test tools/test-inverloch-sky-view-players.mjs`, and two and three players in the built Inverloch through a stand-in for the message brokers. **Not tried on an iPhone.**
