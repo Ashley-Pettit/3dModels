@@ -33,6 +33,8 @@ HOUSES = {
     (-1524.5, -522.75): (-1525.0, -531.5, 4, 4, 82, 1, 1, 1, 3, 2),
 }
 # the trees: x, z, which (0: low and spreading, 1: a gum), how high
+# two of the town's own trees that would stand on the tracks now they're where they really are: a few steps to the side
+MOVED = {(-1434.75, -498.5): (-1434.75, -494.75), (-1344, -417): (-1348.25, -417)}
 TREES = [
     (-1375.5, -601.75, 1, 8.7), (-1366.25, -470, 1, 9.2), (-1374, -620.75, 1, 11), (-1419.25, -525, 1, 9.9), (-1388.25, -583, 1, 11.1),
     (-1377.5, -476.5, 1, 10.6), (-1417, -627.75, 1, 9.5), (-1367.5, -565, 0, 6.2), (-1373.5, -453.75, 0, 6.4), (-1341.5, -440, 1, 9.3),
@@ -145,6 +147,7 @@ def main():
         assert row in houses, was
     trees = list(struct.iter_unpack("<3h", base64.b64decode(town["trees"]))); mine = [(round(x * 4), round(z * 4), kind << 8 | round(high * 10)) for x, z, kind, high in TREES]
     if mine[0] not in trees: trees += mine
+    aside = {(a * 4, b * 4): (round(c * 4), round(d * 4)) for (a, b), (c, d) in MOVED.items()}; trees = [(*aside.get(t[:2], t[:2]), t[2]) for t in trees]
     for name, rows, n in (("houses", houses, "<10h"), ("trees", trees, "<3h")): town[name] = base64.b64encode(b"".join(struct.pack(n, *r) for r in rows)).decode()
     town["counts"]["roads"] = len(roads); town["counts"]["trees"] = len(trees); print(len(roads), "ways and", len(trees), "trees")
     if "--write" in sys.argv: U.save(text, town)
