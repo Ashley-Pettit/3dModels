@@ -16,7 +16,7 @@ function rings(town) {
 
 async function drive(place, town, ring, minutes) {
   let now = 5000, startup; const F = { pos: { x: ring.x, y: 60, z: ring.z + ring.r + 25 }, yaw: 0 }, T = { cfg: { place }, walk: false }, { townTrafficBodies, townTrafficSweep } = await collision;
-  const cfg = { place, assets: "", pre: ["town.json"] }, ctx = vm.createContext({ BS: { B: { THREE: Object.fromEntries(["Matrix4", "Quaternion", "Euler", "Vector3"].map(k => [k, Stub])) }, town: T, fly: F }, townTrafficBodies, townTrafficSweep, setTimeout: f => { startup = f; }, performance: { now: () => now }, matchMedia: () => ({ matches: false }), Float32Array,
+  const cfg = { place, assets: "", pre: ["town.json"] }, ctx = vm.createContext({ BS: { B: { THREE: Object.fromEntries(["Matrix4", "Quaternion", "Euler", "Vector3"].map(k => [k, Stub])) }, town: T, fly: F }, townTrafficBodies, townTrafficSweep, setTimeout: f => { startup = f; }, townSoon: (T, ms, f) => { startup = f; }, performance: { now: () => now }, matchMedia: () => ({ matches: false }), Float32Array,
     bsClamp: (x, lo, hi) => Math.max(lo, Math.min(x, hi)), townPlaneParts: () => [], townCarPart: () => ({}), townCarGlass: () => ({}), townSignalCar: () => ({ setMatrix() {}, setSignal() {}, remove() {} }), townSpinner: () => null, townAsset: () => "town.json", fetch: async () => ({ ok: true, json: async () => town }) });
   vm.runInContext("let seed=41; Math.random=()=>((seed=(Math.imul(1664525, seed)+1013904223)>>>0)/4294967296)", ctx); vm.runInContext(code, ctx);
   const P = ctx.townTraffic(T, { addParts: () => ({ setMatrix() {}, remove() {} }) }, F, () => 0, cfg); await startup(); assert.ok(P.cars.length, `${place}: no cars`);
