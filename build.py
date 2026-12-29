@@ -617,13 +617,16 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             seen = prime["alt"] if prime else f"{t}, seen from the air"
             for kind, ct, cd, extra, img, alt, btn in (
                     ("3d", f"{prime['name']}: walk around {sub} in 3D" if prime else f"Explore {sub} in 3D", prime["desc"] if prime else f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", xs, seen, f"Explore {sub}"),
-                    ("join", f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", xs, seen, "Join in"),
-                    ("view", f"Have a look at this spot in {sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", xs, seen, "Take me there"),
+                    ("join", f"Come and explore {prime['name']} with me" if prime else f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", xs, seen, "Join in"),
+                    ("view", f"Have a look at this spot in {prime['name'] if prime else sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", xs, seen, "Take me there"),
                     ("race", f"Race me around {sub}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", xs, seen, "To the start line"),
                     ("help", f"🦖 HELP! A T-rex is loose in {sub}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", "../rex/rex-share.jpg?v=1" if has_rex else xs, f"A T-rex loose in {sub}", "Jump into the fight")):
-                gd = os.path.join(out, kind); os.makedirs(gd, exist_ok=True)
-                with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
-                    f.write(share_page(said, ct, cd, f"{pub}{kind}/", pub + img[3:], img, alt, btn, "../explore/", extra))
+                # (Moorooka's and Inverloch's own link is /prime/; /3d/ is the same page, for links already sent: Ash, 29 December 2026)
+                name = "prime" if kind == "3d" and prime else kind
+                for k in dict.fromkeys((name, kind)):
+                    gd = os.path.join(out, k); os.makedirs(gd, exist_ok=True)
+                    with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
+                        f.write(share_page(said, ct, cd, f"{pub}{name}/", pub + img[3:], img, alt, btn, "../explore/", extra))
             # A short address for each common place, at the top of the site (Ash, 23 December 2026: "Create a link to load at specific location
             # /view? https://inverloch.prime3d.au/lions-den. Add the common places"): local/<slug>/places.json says where to stand and which way
             # to look, and local/<slug>/places/<place>.jpg is its link preview, taken in Explore from that spot
