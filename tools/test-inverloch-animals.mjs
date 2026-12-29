@@ -129,3 +129,11 @@ test("the helicopter is in the middle of town, a long way from 11 Norman Road, w
   for (let i = 0; i + 2 < T3.length; i += 3) assert.ok(Math.hypot(T3[i] / 4 - x, T3[i + 1] / 4 - z) > 12, "no tree by it"); });
 
 test("they're all in New to check", () => { const list = cut("  const INV_NEW = [", "\n  ];"); for (const w of ["Be the kangaroo", "Be the dolphin", "Be a seagull", "Seagulls about", "More koalas", "Wombats", "The helicopter's behind The Hub"]) assert.ok(list.includes(`["${w}", `), w); });
+
+// ---- Ash, 29 December 2026: "from sky view if i click the kangaroo within 8m ask? Be the kangaroo?"
+test("in Sky view a tap on the kangaroo, or on the ground within 8 m of it, finds it, and nothing else does", () => {
+  const roo = { k: "roo", K: A.BE.roo, x: -13, y: 5, z: -172, takenBy: null }, C = {}; new Function("C", "zoo", "an", "veh", cut("    const ROO_NEAR = 8;", "    // get into the one a click picked"))(C, [{ k: "gull", K: A.BE.gull, x: 0, y: 5, z: 0 }, roo], null, "");
+  const eye = { x: -13, y: 65, z: -132 }, tap = (x, y, z, near, pad = .02, from = eye) => { const d = [x - from.x, y - from.y, z - from.z], l = Math.hypot(...d); return C.skyRoo({ ...from, dx: d[0] / l, dy: d[1] / l, dz: d[2] / l }, pad, near); };
+  assert.equal(tap(-13, 5.9, -172, false), roo, "on it"); assert.equal(tap(-6, 5, -172, false), null, "7 m off isn't on it"); for (const [x, z] of [[-5.1, -172], [-20.9, -172], [-13, -164.1], [-13, -179.9]]) assert.equal(tap(x, 5, z, true), roo, `${x}, ${z}`); for (const [x, z] of [[-4.8, -172], [-13, -180.3], [-7, -166]]) assert.equal(tap(x, 5, z, true), null, `${x}, ${z}`);
+  assert.equal(tap(-13, 5.9, -172, true, .02, { x: -13, y: 5.9, z: 100 }), null, "too far off to be drawn"); roo.takenBy = "someone"; assert.equal(tap(-13, 5.9, -172, true), null, "somebody else is it");
+  for (const w of ["T.rooAsk?.tap(R, wide, false,", "T.rooAsk?.tap(R, wide, true,", "T.rooAsk?.frame();", "T.rooAsk?.remove();", "driveHide(); T.rooAsk?.hide();"]) assert.equal(app.split(w).length, 2, w); });
