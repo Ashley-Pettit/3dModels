@@ -10222,7 +10222,7 @@ Good to know:
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
   the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
-  the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`bsHallFree`).
+  the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
 - `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
 
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)

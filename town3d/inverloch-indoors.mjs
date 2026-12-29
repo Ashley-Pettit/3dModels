@@ -95,6 +95,8 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false 
     if (key === (Q.on ? Q.on.P.id + Q.on.room : "") || F.touches?.size || F.joys?.some(j => j.held()) || menu()) return; if (w && !w.P.house) plan(w.P).planned(); show(w); };
   // The Hub or the arcade you're in, or null (a doorway counts, and so do the walls between its rooms). Asked several times a frame, so nothing's made
   const halls = L.filter(P => !P.house); Q.hall = (x, z) => { if (Q.dead) return null; for (const P of halls) { const b = bounds.get(P); if (x < b[0] - .3 || x > b[1] + .3 || z < b[2] - .3 || z > b[3] + .3) continue; const [u, w] = P.from(x, z); if (roomOf(P, u, w, .3)) return P; } return null; };
+  // in one, and not inside a wall of it: nothing to be helped out of, however close you are to one
+  Q.clear = (x, z) => !!Q.hall(x, z) && !(T.invStatic?.depth(x, z, 0, 0, .02) > 0);
   // how far the view's opened out, 0 at the way out to 1 a step or two in: nothing changes out on the footpath
   Q.wide = (x, z) => { const P = Q.hall(x, z); if (!P) return 0; const [u, w] = P.from(x, z); let k = 1; for (const d of P.doors) if (d.out) { const s = Math.max(0, Math.abs((u - d.c[0]) * d.t[0] + (w - d.c[1]) * d.t[1]) - d.half), n = Math.abs((u - d.c[0]) * d.n[0] + (w - d.c[1]) * d.n[1]); k = Math.min(k, Math.hypot(s, n) / LENS); } return k; };
   // a click on the floor in one, with a corner in the way: the way round it. Null if you can go straight there
