@@ -8875,8 +8875,13 @@ Ash: "if i step near or inside the inverloch hub, i want it to be more detailed.
 - **How it keeps to the rooms:** it runs the rooms' own `build` again with `close` in the kit, which is told where each door, window, picture, lamp, bin and chair goes (`told`, in `tools`). Move a door in `inverloch-hub-inside.mjs` and its handle moves too. Everything lies at least 1 cm off what's under it.
 - **Swapped, not added:** the stacked chairs by the foyer's glass. From further off they're three flat pictures (`stacks`), as before; up close those go and real ones come.
 - **What stops you hasn't changed.** What's new stands where something stood, or by a wall. The two office chairs behind the counter you walk through.
-- **What it costs:** about 54,000 triangles on a computer and 34,000 on a phone, in 9 pieces, and two pictures (2048 x 2176 and 2048 x 896; 1228 x 845 and 1228 x 384 on a phone), with three small tiles for the floors. Nothing at all from further off. It's all made and sent to the graphics chip behind the loading screen: at
+- **What it costs:** about 60,000 triangles on a computer and 38,000 on a phone, in 9 pieces, and two pictures (2048 x 2176 and 2048 x 1152; 1228 x 845 and 1228 x 461 on a phone), with three small tiles for the floors. Nothing at all from further off. It's all made and sent to the graphics chip behind the loading screen: at
   phone size, walking up and in sent no picture and no shape. The iPhones with the least memory (`anPhone.level` "low") don't load it.
+- **The library's end of the lobby (later that night).** Ash: "can you do more detail on this part of the hub? Got any photos?" Rod's photo 94 is of just that, and 95 to 97 have the walls beside it. Where he stood was worked out from the door frame, so it's measured: 2.95 m from the corner cupboard's doors to the
+  cupboards by the passage, 1.77 m of doors and .95 of panel (`LIB` in `inverloch-hub-inside.mjs`). That put the library's doors half a metre too far south, and there was no cupboard in the corner at all. Now there's the cupboard, with the notices on its end; two glass doors with their stickers and a room to look into behind them
+  (a stand of booklets, shelves of real books, an easel, a desk), where there was one flat picture; the panel with the library's name; the black board; the umbrella bin; and the film on the front windows with the words the wrong way round. You can't walk through the cupboard, the board or the bin (`THINGS`). The marks along the
+  glass doors are a dinosaur's tracks, not gulls. Left out of what's in the photo: the camera, the fire hose reel's sign, the extinguisher and its signs, the security gates, the locks, the screen on the cupboard, the phone number and the hours. The room behind the glass is ours, not a copy. **Guessed:** what's in it.
+- **No keyholes:** every door up close had one, and Ash's rule for all the towns is no locks (25 December 2026). They've gone. The desks behind the visitor centre's counter are plain ones of ours, and a card on the counter says so.
 - **Not here,** as in the rooms: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. The posters, the booklets, the shirts and the dinosaurs are ours, not copies. **Guessed:** what's on the desks, and the pipes and wires in the roof.
 - `node --test tools/test-inverloch-hub-close.mjs`.
 
@@ -10580,8 +10585,11 @@ red cordyline.
 Ash: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then "at the oval when the footy players get off the field, put an ambulence there ready to take the patient. No H in the middle".
 `town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, drawn by `inverloch-players.mjs`.
 
-- **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
-- **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
+- **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone, or until you're 10 m up if you've landed (below). A plane or the drone doesn't do it.
+- **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again as you take off (below).
+- **As you take off** (Ash, that night: "as i take off, let the footy restart a bit faster"). Once you've been down, they're called back when you're 10 m up (`RISE`), wherever you go from there. They used to wait till you were 18 m past the line or 110 m up, then 6 seconds more, then for the ambulance to be out through the gate. They run back on quicker than they
+  play (`G.back`), and go round the ambulance and the two with the stretcher (`S.about`, `round`). The ball's bounced after 3 seconds, not 6, but never till the ambulance is driving off (`S.hold`). Away the moment the patient's in, somebody has the ball in about 11 seconds, where it was 26. Come back down (under 40 m, and under 0.6 of how high
+  you went) and they clear it again. Fly over without landing and it's the 6 seconds, as before. Called off before it's at the gate, the ambulance pulls up on the drive: it used to come on in after the footy had restarted, and send them all off again.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
 - **The ambulance** waits on the gravel outside the fence by the light tower (below). It drives round behind the goals and in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out with the patient on it. Once you're down they run it over to the near side of the helicopter, carry the patient
   across and in at the door (`carry`, about 6 seconds with getting back to the stretcher), run back with it empty, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
@@ -10835,6 +10843,16 @@ differently). None of the photos is in the repo.
 **Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
 notices in the porch, number plates, and the tents and trailers people had there that day.
 
+## The helicopter's blades, off and on (29 December 2026)
+
+Ash: "in the helicopter I want a way to be able to turn the blades off". Every helicopter in all three towns has a **Blades off** button, and R does it on a computer.
+
+- **Off:** on the ground, on a roof, or as near to down as you can get out from (`almostDown`), when it settles by itself. They coast for about five and a half seconds (`townRotor`), and the sound goes with them. Any higher and it says to land first.
+- **Off, it stays put:** the stick, the 180 and Gold rush do nothing. **On again:** the button, or going up (Up, Space, the mouse, Autodrive), so nobody's stuck. Getting in always starts them, as it did.
+- **Other players** see them stop: 64 in the last number of where you are (`fxFlags`, `still`). Older copies of the app take no notice. Swapping seats hands them over as they are (`off` in `swapTo`).
+- The button's there the whole time you're in one, so it never comes or goes under a thumb. It isn't in the boss fight or Escape Artist, where R does nothing. R in a helicopter used to put you back where the town opened.
+- **Guesses:** all of the above but the button itself: only once you're down, how long they take, and that going up starts them.
+
 ## Further off, and how high you are (29 December 2026)
 
 - Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` is 6 m (it was 4), for every credited mural, mosaic, sculpture and painted box in both towns, and the card stays until you're 9 m off.
@@ -10842,6 +10860,19 @@ notices in the porch, number plates, and the tents and trailers people had there
   that it's 4 m more as well is our guess. On foot nothing's changed.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
+
+## Explore: the buttons for your right thumb, on a phone (all three towns, 29 December 2026)
+
+Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", then "Like boost and handbrake etc…". They were all stacked over where the Look stick was: the lowest 192 px up on a phone held upright, and 146 px in from the edge on its side, with nothing under them or beside them.
+
+- **In the corner, big and round** (76 px): the Handbrake with Boost over it, and Sprint, Jump, Flap, Dive, Spuds, Rockets and the like. The ones you hold.
+- **In a column over them** (beside them on its side), 44 px high: Lights, Code 1, the Radio, the Ladder, 180, Roll, Grippy, Coo, the drone's Camera, Follow, Home and Circle. It starts lower when there's no Handbrake.
+- **Flying,** Up and Down (Faster and Slower in a plane) are in the corner, where Sky view has had them since 6 December, with Boost over them (beside them on its side). They were in the middle, by the Move stick.
+- **The middle** (Get out, Chat, Swap seats) is the same in everything now, one over another. Upright, it's halfway between the stick and the corner, not up against the stick.
+- **Put right on the way:** on its side, a race's power-up was off the top of the screen, and the golden car's 180 was over Go to. Swap seats sat on Chat.
+- **To move one:** every button has `--up` (from the bottom of the corner) and `--in` (from its right), in the last block of `app.html`'s styles. `--row` is where the column starts, `--n` a button's place in it. `--tr` and `--tb` are the corner. Escape Artist's use the same corner, in `escape-artist.mjs`.
+- **A computer's not touched**, and neither is the Move stick.
+- **Checked** in Chrome at 390x797 and 844x390, on foot and in 12 rides, with the buttons of a fight, a race, Escape Artist and a passenger shown as well: nothing on top of anything else. **Not tried on an iPhone.**
 
 ## Jump never lands you inside (29 December 2026)
 
