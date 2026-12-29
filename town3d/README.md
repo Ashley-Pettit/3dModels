@@ -11003,6 +11003,25 @@ may be meant as patios." There were 157 pieces of concrete that met no house, st
 Checked in the running game from above, before and after, at 10 of the places and at every new driveway. Two of those led to houses that are only in `town.json` (the game has something else there), so they came out again.
 **A house in `town.json` isn't always standing:** ask the running game (`T.invStatic.obstacle` at its middle) before giving it anything.
 
+## Inverloch: the long strips on corner blocks (30 December 2026)
+
+Ash: "Fix the list known issues". Four of them were these, all on the ground:
+
+- **93 long strips on corner blocks are gone** (11,700 m2, lawn now). Each came off one street, ran along the other and past the house, to nothing, as at Pymble Avenue (537, -518) and Ebor Avenue (-1561, 621). They touch a
+  street, so `scraps.py` took them for driveways. Every one was looked for in the state's aerial photo, and none is there. `tools/ground/inverloch/corner-strips.json` lists them, and
+  `scraps.py --strips=@tools/ground/inverloch/corner-strips.json` takes the concrete out of just those, half a metre over all round.
+- **66 of those houses got a driveway of their own,** as they'd nothing else within 6 m: 3 m wide, straight to the street (`house_yards.py`, `homes` in the same list). They're made up, as the others were. Six more are only in `town.json`,
+  and the town has something else there, so they've none.
+- **20 driveways in the eastern estate are gone,** the one that ended on grass (2461, -868) with 19 like it: the houses they led to aren't in the town, and they aren't in the photo. Two near there, at (2481, -725) and (2500, -713), are
+  real ones on to empty blocks, so they stay.
+- **Two front paths go on to the street** where they'd only met a strip (`hand_drives.py`), and nine parked cars that stood on a strip, or across a new driveway, moved on to a driveway (`cars` in the list).
+- **The path past Mariner Place** looked pink because `outrigger-public-path.mjs` laid its own colour over it. It's the grey of the path it joins.
+- **The house over the lane** at (527, -828): only its porch was. It's turned round, and so is the one at (535.5, -911), so their porches are over their own yards. The one near (-2476, 724) is a caravan park cabin with 1.1 m to spare
+  (about 1.6 in the photo), so it stays as it is.
+- **The kerbs** drop at the new driveways, and no longer at the strips. Six pieces of driveway over the path on Surrey Place were up to 2 m off that path, from before it was moved: laid again where it is.
+
+Checked in the running town from above at all 113 strips and all 66 driveways, and from standing height at ten of them.
+
 ## Another player in Sky view isn't left standing (29 December 2026)
 
 Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a spot in the town: "If a player is in sky view, remove their player from that location". On 10 December he'd asked for the opposite ("Keep their character in the explore thing as their location"), and this is the newer word. In every town, in `townPeers`:
