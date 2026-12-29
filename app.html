@@ -249,14 +249,14 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 /* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
    screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
    recognise"): the vet's joke sign on Beaudesert Road, and the Rotary clock and the war memorial. Taken in Explore; a tall one for a phone. Everything's a set way up
-   from the bottom, the same as the page's first paint (build.py's exBoot), so nothing moves when one takes over from the other */
+   from the bottom, the same as the page's first paint (tools/pages/first_paint.py), so nothing moves when one takes over from the other */
 .ex-load.pic { --pic: none; gap: 10px; align-content: end; padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); text-shadow: 0 1px 10px rgba(6, 18, 30, 0.75);
-  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, #12324d; }
+  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, var(--soft, none) center / cover no-repeat, #12324d; }  /* (--soft: the small copy that is in the page itself, tools/pages/first_paint.py. It is there until the sharp one is) */
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
+.ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
 @media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=2db38f0c"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
@@ -800,28 +800,12 @@ body.betaon .beta-tag { display: inline-block; }
 .sk-line.short { width: 55%; height: 14px; }
 .foot { margin-top: 34px; font-size: 0.76rem; line-height: 1.55; color: var(--faint); text-align: center; text-wrap: balance; }
 
-/* ---------- Dock ---------- */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); box-shadow: 0 -1px 0 var(--line);
-  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-.dock-in { max-width: 600px; margin: 0 auto; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dock a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
-.dock a svg { width: 22px; height: 22px; }
-.dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
-.dock button svg { width: 22px; height: 22px; }
 .s-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .s-head h1 { margin: 0; }
 .s-admin { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 0.82rem var(--ui); }
 .s-admin[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dock button[aria-pressed="true"], .dock button[aria-current="page"] { color: var(--accent); }
-.dock button[aria-pressed="true"] svg path.f, .dock button[aria-current="page"] svg path.f { fill: currentColor; }
-.dock button:active svg { transform: scale(0.9); }
-.dock button[aria-current="page"] .ln { stroke: var(--surface); }
 .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface); }
-.dock .eq { display: none; position: absolute; top: 10px; left: calc(50% + 8px); gap: 2px; align-items: flex-end; height: 10px; }
-.dock .eq i { width: 2px; background: var(--accent); border-radius: 1px; animation: eq 0.9s ease-in-out infinite; }
-.dock .eq i:nth-child(2) { animation-delay: -0.3s; } .dock .eq i:nth-child(3) { animation-delay: -0.6s; }
 @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 10px; } }
-body.playing .dock .eq { display: flex; }
 
 /* ---------- Player bar ---------- */
 .player { position: fixed; z-index: 31; left: var(--gut-l); right: var(--gut-r); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 10px);
@@ -2317,7 +2301,7 @@ body.bsfly #weather { overflow: hidden !important; overscroll-behavior: none !im
    page 1005 px tall on a 664 px phone, so the phone's browser had a page to scroll, and its own scroll (pull to refresh, the toolbars
    hiding) took the thumb off the Move stick: "Move stick let go: the phone cancelled the touch (0 other fingers down)" (Ash, 29
    November 2026, on an iPhone in Edge). No long-press menu or text loupe on the game either */
-body.bsfly > #home, body.bsfly > #dock, body.bsfly > #ptr { display: none !important; }
+body.bsfly > #ptr { display: none !important; }
 html:has(body.bsfly) { height: 100%; overflow: hidden !important; }
 body.bsfly, body.bsfly * { -webkit-touch-callout: none; }
 body.bsfly { -webkit-user-select: none; user-select: none; }
@@ -3123,7 +3107,6 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
   .today-grid .brief { position: sticky; top: 70px; }
   .today-grid .hero-rail { margin: 16px 0 0; padding: 2px 0 14px; scroll-padding-left: 0; }
   .today-grid .hcard { flex-basis: 100%; aspect-ratio: 4 / 3.4; }
-  .dock { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); width: 380px; border-radius: 18px; box-shadow: 0 10px 30px var(--shade), inset 0 0 0 1px var(--line); padding: 0; }
   main { padding-bottom: 120px; }
   .player { bottom: calc(var(--dock-h) + 26px); max-width: 380px; }
   body.locked .player { bottom: 16px; }
@@ -3210,61 +3193,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
 .iab-bar a:focus-visible, .iab-bar button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 </style>
 
-<main id="home">
-  <div class="wrap">
-    <header class="head">
-      <div class="topbar">
-        <img class="brandmark" id="brandmark" alt="Awesome News">
-        <div class="hgroup">
-          <h1 class="title" id="title">Awesome News</h1>
-          <div class="hsub"><span id="eyebrow">Today</span><span class="dot" aria-hidden="true"></span><button type="button" class="stamp" id="refreshBtn" aria-label="Check for new stories"><span class="live stale" id="live"></span><span id="stamp">Loading the latest stories</span><span class="newcount" id="newCount" hidden></span><svg class="rf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button><span class="ver" id="appVer" hidden></span></div>
-        </div>
-        <button class="wx" type="button" id="wx" data-open-weather aria-label="Open the full forecast" hidden></button>
-      </div>
-      <button class="week" type="button" id="wxWeek" data-open-weather aria-label="Open the full forecast" hidden></button>
-      <div class="listenbar">
-        <button class="lb-listen" type="button" data-listen="drive" id="lbListen"><img class="lb-bg" id="lbBg" alt="" referrerpolicy="no-referrer" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>Listen to the news <i class="beta-tag" aria-label="Beta">Beta</i></b><small>About an hour, top stories first</small></span></button>
-        <button class="lb-fresh" type="button" data-listen="fresh" id="lbFresh" aria-label="Listen from the start, as if new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>From the start</button>
-        <button class="lb-tv" type="button" data-open-tv id="lbTV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Watch</button>
-      </div>
-      <div class="lb-catch" id="lbCatch" role="status" hidden></div>
-      <div class="lb-catch lb-drive" id="lbDrive" role="status" hidden></div>
-      <div class="lb-lgwrap" id="lbLgWrap"><details class="lb-apps"><summary class="lb-logan lb-appsum"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Local news apps</b><small>Moorooka, Logan and the Bass Coast</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lb-subs"><a class="lb-logan lb-sub" href="moorooka/" data-sub="moorooka/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Moorooka News</b><small>Local news first</small></span></a><a class="lb-logan lb-sub" href="logan/" data-sub="logan/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>The Logan Wire</b><small>Local news first</small></span></a><a class="lb-logan lb-sub" href="inverloch/" data-sub="inverloch/"><span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg></span><span><b>Coastline News</b><small>Local news first</small></span></a></div></details></div>
-      <a class="lb-logan lb-home" id="lbHome" href="https://ashley-pettit.github.io/awesome-news/" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg></span><span><b>Back to Awesome&#32;News</b><small>All the news, not just the local</small></span></a>
-      <button class="lb-logan lb-explore" type="button" id="lbExplore" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span><b id="lbExploreName">Virtually explore Inverloch</b><small>Walk around the town centre in 3D</small></span></button>
-      <button class="lb-logan lb-food" type="button" id="lbFood" hidden><span class="lb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg></span><span><b>Food in the area</b><small>Places to eat or drink near the Moorooka shops</small></span></button>
-      <!-- a Bureau warning for your area: under Food in the area (Ash, 15 November 2026: "Render the storm alert under the food in the area") -->
-      <a class="wxwarn" id="wxWarn" target="_blank" rel="noopener" hidden></a>
-      <button class="topsearch" type="button" data-open-search aria-label="Search all news">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <span id="topSearchHint">Search all news</span><kbd>/</kbd></button>
-    </header>
-  </div>
-  <div class="tabs-bar"><div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav></div></div>
-
-  <div id="view">
-    <div class="wrap" aria-hidden="true">
-      <div class="sk sk-hero"></div>
-      <div class="sk sk-line"></div>
-      <div class="sk sk-line short"></div>
-    </div>
-  </div>
-
-</main>
-
-<nav class="dock" id="dock" aria-label="Main">
-  <div class="dock-in">
-    <button type="button" id="dockToday" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path class="ln" d="M8 9h8M8 13h8M8 17h5" stroke-linecap="round"/></svg>Today</button>
-    <button type="button" id="dockListen" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path class="f" d="M4 15.5A1.5 1.5 0 0 1 5.5 14H7v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 15.5a1.5 1.5 0 0 0-1.5-1.5H17v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Listen</button>
-    <button type="button" id="savedBtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V4.5a1 1 0 0 1 1-1z"/></svg><span class="badge" id="savedBadge" hidden></span>Saved</button>
-    <button type="button" id="settingsBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
-  </div>
-</nav>
-
+<!-- The old news page (its title, Listen, Search, the stories and the menu along the bottom) was here until 29 December 2026. Nothing on this site opened it, but it was still drawn first, every time a
+     page opened, until the town or the list of towns covered it (Ash: "remove these things, just delete"). -->
 <div class="tvs" id="tvs" role="dialog" aria-label="TV" hidden>
   <div class="tvs-top">
     <div class="np-brand"><img id="tvsLogo" alt=""><span>TV</span></div>
@@ -3789,7 +3719,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
     const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
     d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small></small><span class="say"></span>`; exLines(d, EX_LINES[where] || EX_LINES.Logan); document.body.appendChild(d); };
-  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
+  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: tools/pages/first_paint.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
   // script finds out what it wants (three.js, then the model's script, then its data: each used to wait for the one before)
@@ -4924,30 +4854,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     const tabs = tabList();
     return tabs.some(t => t.id === state.tab) ? state.tab : "foryou";
   }
-  function renderTabs() {
-    const cur = currentTab();
-    $("tabs").innerHTML = tabList().map(t => `<button class="tab${t.topic ? " topic" : ""}" type="button" role="tab" data-tab="${esc(t.id)}" data-colour="${t.id === "foryou" ? "var(--c-foryou)" : t.topic ? "var(--c-topic)" : colourOf(t.id)}" aria-selected="${!state.showSaved && t.id === cur}">${esc(t.label)}</button>`).join("")
-      + `<button class="tab addtab" type="button" data-open-interests aria-label="Add interests" title="Add interests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
-      + `<span class="ink" id="tabInk" aria-hidden="true"></span>`;
-    placeInk();
-  }
-  let inkAt = null;
-  function placeInk() {
-    const ink = $("tabInk"), act = document.querySelector('.tab[aria-selected="true"]');
-    if (!ink) return;
-    if (!act || !act.offsetWidth) { ink.style.opacity = "0"; return; }
-    const to = { x: act.offsetLeft, w: act.offsetWidth, c: act.dataset.colour };
-    if (inkAt) {  // start where the last one was, then slide
-      ink.style.transition = "none";
-      ink.style.transform = `translateX(${inkAt.x}px)`; ink.style.width = inkAt.w + "px"; ink.style.backgroundColor = inkAt.c;
-      void ink.offsetWidth;
-      ink.style.transition = "";
-    }
-    ink.style.opacity = "1";
-    ink.style.transform = `translateX(${to.x}px)`; ink.style.width = to.w + "px"; ink.style.backgroundColor = to.c;
-    inkAt = to;
-  }
-  window.addEventListener("resize", () => { inkAt = null; placeInk(); });
   // Turning an iPhone sideways and back: Safari reports the new size late and can leave the page nudged sideways, the
   // full-screen layers (player, weather) the old height, and the player's moving picture mid-animation at the old
   // size. A few times over the next second: put the page back, make those layers lay out again, restart the picture.
@@ -4964,51 +4870,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     screen.orientation?.addEventListener?.("change", turned);
     addEventListener("resize", () => { const now = innerWidth > innerHeight; if (now !== last) { last = now; turned(); } });
   })();
-  document.fonts?.ready.then(() => { inkAt = null; placeInk(); });
-  function renderHeader() {
-    { const xb = $("lbExplore"); if (xb) { const w = exploreWhich(), moo = w === "moo", lo = w === "logan"; xb.hidden = !(moo || lo || S.region === "inv" || /^rod(ney)?$/i.test((S.name || "").trim()));  // Moorooka: the whole suburb in 3D. Logan: the whole city.
-      xb.querySelector("b").textContent = `Virtually explore ${exploreName(w)}`; xb.querySelector("small").textContent = moo ? "Walk around the suburb in 3D, and see its floods" : lo ? "Fly over the whole city in 3D, and see its floods" : "Walk around the town centre in 3D"; } }
-    { const fb = $("lbFood"); if (fb) fb.hidden = !(S.region === "moo" && MOO_FOOD.p.length); }  // Moorooka: Food in the area  // Inverloch (or Rod, who lives there): a way straight into the 3D town
-    showVersion();
-    $("eyebrow").textContent = state.showSaved ? "Saved" : greeting();
-    $("title").textContent = APP_NAME;
-    const s = state.status, live = $("live");
-    live.className = "live";
-    if (state.refreshing) { live.classList.add("busy"); $("stamp").textContent = state.mode === "claude" ? "Fetching fresh stories, about 2 to 4 minutes" : "Checking for new stories"; }
-    else if (!navigator.onLine && s?.updatedAt) {
-      live.classList.add("stale");
-      $("stamp").textContent = `Offline · saved copy from ${new Date(s.updatedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ })}`;
-    }
-    else if (!s?.updatedAt) { live.classList.add("stale"); $("stamp").textContent = state.loaded ? "Waiting for the first refresh" : "Loading the latest stories"; }
-    else {
-      if (Date.now() - Date.parse(s.updatedAt) > 8 * 3600e3) live.classList.add("stale");
-      const at = new Date(s.updatedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ });
-      $("stamp").textContent = at;
-      $("refreshBtn").setAttribute("aria-label", `Updated ${at}. Check for new stories`);
-    }
-    const fresh = state.loaded && state.prevVisit ? everything().filter(i => Date.parse(i.published) > state.prevVisit && !state.read.has(i.id)).length : 0;
-    $("newCount").textContent = fresh ? `· ${fresh} new` : "";
-    $("newCount").hidden = !fresh || state.refreshing;
-    $("savedBtn").setAttribute("aria-pressed", String(state.showSaved));
-    $("dockToday").setAttribute("aria-current", state.showSaved ? "false" : "page");
-    $("refreshBtn").classList.toggle("spin", !!state.refreshing);
-    $("savedBadge").textContent = state.saved.length;
-    $("savedBadge").hidden = !state.saved.length;
-  }
-  // The Listen card's photo: the first story the news will read.
-  // Beta: within the hour of stopping, the card offers to pick up where you left off.
-  function lbIdle() {
-    let r = null; try { r = state.loaded ? getResume() : null; } catch {}
-    const tag = `<i class="beta-tag" aria-label="Beta">Beta</i>`;
-    return r ? `<b>Carry on listening ${tag}</b><small>Pick up where you left off, ${r.queue.length} stories to go</small>` : `<b>Listen to the news ${tag}</b><small>About an hour, top stories first</small>`;
-  }
-  // "From the start" shows when Listen would otherwise carry on, or skip stories you've already heard or read.
-  function lbFresh(ids) {
-    const b = $("lbFresh"); if (!b || !state.loaded) return;
-    let show = L.on && L.kind === "drive" && L.scope !== "logan";
-    if (!show) { try { show = !!getResume() || (ids || []).some(id => seenish(id)); } catch {} }
-    b.hidden = !show;
-  }
+  // (this drew the top of the old news page. The version's what is left of it: showVersion has the one you see in a town)
+  function renderHeader() { showVersion(); }
   // New picks (an interest or an area just switched on): Emma may not have read those stories yet, so a card under
   // Listen says updates take about 2 hours to show, how far she's got, and offers "Listen now" (without them).
   const LEAD_FEEDS = ["local-qld", "headlines", "politics", "finance", "tech", "ai", "copilot"];  // read first on every update (LEAD in voice.py)
@@ -5037,77 +4900,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     if (!rows.length) { store.set("brief.newPicks", null); return null; }
     return rows;
   }
-  function catchLine() {
-    const box = $("lbCatch"); if (!box) return;
-    if (state.status && !Array.isArray(store.get("brief.picksSig", null))) notePicks();  // what you had before any change
-    let rows = null; try { rows = catchInfo(); } catch {}
-    box.hidden = !rows;
-    if (!rows) return;
-    const say = rows.map(r => r.total ? `${r.ready} of ${r.total} ${esc(r.label)} stories` : `no ${esc(r.label)} stories yet`).join(" and ");
-    box.innerHTML = `<div class="lc-t"><b>Your new picks are on their way</b><small>Updates take about 2 hours to show. So far Emma has read ${say}.</small></div>`
-      + `<div class="lc-b"><button class="lc-go" type="button" data-listen="drive">Listen now</button></div>`;
-  }
-  function loganLine() {
-    if (!$("lbLogan")) return "";  // the Logan news button has made way for the local apps
-    // Logan news is just for Ash (the name in Settings)
-    const ids = isAsh() ? driveList("logan").ids : [], n = ids.length;
-    const b = $("lbLogan"); if (b) b.hidden = !n;
-    // "From the start", as on the main card: once there's somewhere to carry on from, or stories already heard.
-    const f = $("lbLoganFresh");
-    if (f) { let show = !!n && ((L.on && L.scope === "logan") || !!getResume("logan") || ids.some(id => seenish(id))); f.hidden = !show; $("lbLgWrap").classList.toggle("has-fresh", show); }
-    if (n && !loganLine.warm) { loganLine.warm = true; afterPics("loganWx", loganWx); }  // Logan's weather ready before it's needed
-    return getResume("logan") ? "Pick up where you left off" : "News about the City of Logan";
-  }
-  function listenArt() {
-    const img = $("lbBg"); if (!img || !state.loaded) return;
-    // A Bureau warning for your area, under Food in the area (links to the Bureau's page).
-    const ww = $("wxWarn"), w0 = Date.now() - Date.parse(state.status?.updatedAt || 0) < 6 * 3600000 ? state.status?.warnings?.[S.region]?.[0] : null;
-    if (ww) { ww.hidden = !w0; if (w0) { ww.href = w0.url; ww.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg><span>${esc(w0.title)}</span>`; } }
-    if (commuteSet() && !L.on) afterPics("commute", () => commuteNow().then(driveLine));  // your drive, ready before Listen is tapped (kept 5 minutes)
-    if (!(L.on && L.scope === "logan") && $("lbLoganT")) $("lbLoganT").textContent = loganLine();
-    catchLine();
-    if (!L.on) { const sp = $("lbListen")?.querySelector("span:last-child"); if (sp) sp.innerHTML = lbIdle(); }
-    try {
-      const ids = driveList().ids; lbFresh(ids);
-      const i = ids.map(findItem).find(x => x?.image);
-      const src = i ? feedPic(i.image, false) : "";
-      if (src && img.dataset.s !== src) { img.dataset.s = src; img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; }; afterPics("lbBg", () => { img.src = img.dataset.s; }); }
-    } catch {}
-  }
-  function render(keepScroll) {
-    renderHeader(); listenArt();
-    afterPics("splits", () => ("requestIdleCallback" in window ? requestIdleCallback : setTimeout)(() => scanSplits()));  // beta: two-photo pictures
-    picRescue();
-    renderTabs();
-    if (!state.loaded) return;
-    const y = window.scrollY, cur = currentTab(), railX = $("heroRail")?.scrollLeft || 0;
-    const body = state.showSaved ? renderSaved()
-      : cur === "foryou" ? renderForYou()
-      : cur.startsWith("topic:") ? renderTopic(cur.slice(6))
-      : cur === "board" ? renderBoard()
-      : cur === "nbr" ? renderNbr()
-      : renderSection(cur);
-    const v = $("view");
-    v.innerHTML = `<div class="wrap">${body}</div>`;
-    afterPics.watch();
-    if (keepScroll) { window.scrollTo(0, y); if ($("heroRail")) $("heroRail").scrollLeft = railX; }
-    else { v.classList.remove("swap"); void v.offsetWidth; v.classList.add("swap"); }
-    const rail = $("heroRail");
-    if (rail) {
-      const sync = () => {
-        const w = (rail.firstElementChild?.offsetWidth || 1) + 12, n = Math.round(rail.scrollLeft / w);
-        [...($("heroDots")?.children || [])].forEach((d, k) => d.classList.toggle("on", k === n));
-        // Desktop: the arrows either side of the top stories (hidden on phones)
-        const pv = document.querySelector(".rail-nav.prev"), nx = document.querySelector(".rail-nav.next");
-        if (pv) pv.disabled = rail.scrollLeft < 8;
-        if (nx) nx.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
-      };
-      document.querySelectorAll("[data-rail]").forEach(b => b.onclick = () =>
-        rail.scrollBy({ left: +b.dataset.rail * rail.clientWidth * 0.9, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-      rail.addEventListener("scroll", sync, { passive: true });
-      sync();
-    }
-  }
+  // (and this the rest of the old news page)
+  function render() { showVersion(); }
   function selectTab(id) {
     state.tab = id;
     if (id === "board") boardLoad();
@@ -5116,9 +4910,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     store.set("brief.tab3", id);
     try { history.replaceState(history.state, "", "#" + (id.startsWith("topic:") ? "foryou" : id)); } catch {}
     render();
-    const bar = document.querySelector(".tabs-bar");
-    if (bar && window.scrollY > bar.offsetTop) window.scrollTo(0, bar.offsetTop);
-    document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
   }
 
   // ======================================================================
@@ -5955,7 +5746,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   function loadPre(v) {
     if (state.mode !== "static") return;
     state.preP = fetch(`data/voice/index.json?v=${encodeURIComponent(v || "")}`).then(r => r.ok ? r.json() : null)
-      .then(d => { PRE = d && d.c && Object.keys(d.c).length ? d : null; if (openSheet === "settings") renderSettings(); listenWarm(); try { catchLine(); } catch {} }).catch(() => {})
+      .then(d => { PRE = d && d.c && Object.keys(d.c).length ? d : null; if (openSheet === "settings") renderSettings(); listenWarm(); }).catch(() => {})
       .finally(() => { state.preP = null; });
   }
   // Get Listen ready in the background once the app has opened: the opening, the first story's start,
@@ -6781,13 +6572,12 @@ const handle = async (m, post) => {
     saveResume();  // beta: come back within the hour to pick up here
     wxListenOff(); $("npCust").hidden = true; $("npWk").hidden = true;
     L.on = false; L.paused = false; L.token++; L.sid++; L.aiWait = false;
-    if (state.wxHome) { state.wx = state.wxHome; state.wxHome = null; renderWxChip(); }  // back to your own weather after Logan news
+    if (state.wxHome) { state.wx = state.wxHome; state.wxHome = null; }  // back to your own weather after Logan news
     hush(); npClose();
     if ($("tvs").hidden) cmdStop();
     highlightPara(-1);
     $("player").hidden = true;
     document.body.classList.remove("playing");
-    $("dockListen").setAttribute("aria-pressed", "false");
     refreshListenBtn();
   }
   function cycleRate() {
@@ -6818,14 +6608,6 @@ const handle = async (m, post) => {
   function updatePlayer() {
     const i = findItem(L.queue[L.at]);
     $("player").hidden = !L.on;  // while Listen is on (playing or paused), its controls sit above the bottom menu once the player is closed
-    const lb = $("lbListen");
-    const lgOn = L.on && L.kind === "drive" && L.scope === "logan";
-    if (lgOn && $("lbLoganFresh")) { $("lbLoganFresh").hidden = false; $("lbLgWrap").classList.add("has-fresh"); }
-    if ($("lbLoganT")) $("lbLoganT").textContent = lgOn ? `Story ${L.at + 1} of ${L.queue.length}${L.paused ? ", paused" : ", playing now"}` : loganLine();
-    if (lb) lb.querySelector("span:last-child").innerHTML = L.on && L.kind === "drive" && !lgOn
-      ? `<b>${L.paused ? "Carry on listening" : "Back to the news"} <i class="beta-tag" aria-label="Beta">Beta</i></b><small>Story ${L.at + 1} of ${L.queue.length}${L.paused ? ", paused" : ", playing now"}</small>`
-      : lbIdle();
-    if (L.on && L.kind === "drive") lbFresh();
     $("pTitle").textContent = i ? i.title : "";
     $("pKick").textContent = `${L.kind === "brief" ? "Briefing" : L.kind === "drive" ? "The news" : "Listening"} · ${L.at + 1} of ${L.queue.length}${L.paused ? " · Paused" : L.aiWait ? (L.aiProg > 0 && L.aiProg < 100 && !AI.loaded ? ` · Downloading voice ${L.aiProg}%` : " · Getting the voice ready") : ""}`;
     $("pPlay").innerHTML = L.paused ? I.play : I.pause;
@@ -6841,7 +6623,6 @@ const handle = async (m, post) => {
         navigator.mediaSession.playbackState = !L.on ? "none" : L.paused ? "paused" : "playing";
       } catch {}
     }
-    $("dockListen").setAttribute("aria-pressed", String(L.on && !L.paused));
     document.body.classList.toggle("playing", L.on);
     refreshListenBtn();
     updateBar();
@@ -6940,7 +6721,7 @@ const handle = async (m, post) => {
     const t = e.target;
     const close = t.closest("[data-close]");
     if (close) { hideSheet(close.dataset.close); return; }
-    if (t.closest("[data-open-settings]") || t.closest("#settingsBtn")) { openSettings(); return; }
+    if (t.closest("[data-open-settings]")) { openSettings(); return; }
     if (t.closest("[data-ai-settings]")) { const m = $("aiSetMsg"); if (m) m.hidden = false; toast("AI settings aren't available yet. Coming soon."); return; }
     if (t.closest("[data-open-interests]")) { openInterests(); return; }
     if (t.closest("[data-open-weather]")) { openWeather(); return; }
@@ -6953,7 +6734,6 @@ const handle = async (m, post) => {
       S.tabs[sec.id] = on; saveSettings(); buzz();
       pk.setAttribute("aria-pressed", String(on));
       $("pickCount").firstChild.textContent = `${enabledSections().length} picked. Want something more specific? Add your own topics in Settings.`;
-      renderTabs();
       return;
     }
     const bt = t.closest("[data-beta]");
@@ -6965,11 +6745,6 @@ const handle = async (m, post) => {
     if (t.closest("#dismissWelcome")) { S.welcomed = true; saveSettings(); render(true); return; }
     const tab = t.closest("[data-tab]");
     if (tab) { selectTab(tab.dataset.tab); return; }
-    if (t.closest("#savedBtn")) {
-      state.showSaved = !state.showSaved;
-      try { history.replaceState(history.state, "", "#" + (state.showSaved ? "saved" : currentTab())); } catch {}
-      render(); window.scrollTo(0, 0); return;
-    }
     const bh = t.closest("[data-betaheads]");
     if (bh) { const on = !store.get("brief.betaHeads", false); store.set("brief.betaHeads", on); bh.setAttribute("aria-checked", String(on)); document.body.classList.toggle("beta-heads", on); return; }
     const hr = t.closest("[data-hideread]");
@@ -6998,7 +6773,6 @@ const handle = async (m, post) => {
     if (step) { readerStep(Number(step.dataset.step)); return; }
     const ls = t.closest("[data-listen]");
     if (ls) { listenToggle(ls.dataset.listen); return; }
-    if (t.closest("#dockListen")) { listenToggle("dock"); return; }
     if (t.closest("#pPlay")) { L.paused ? resumeListen() : pauseListen(); return; }
     if (t.closest("#pNext")) { skipListen(); return; }
     if (t.closest("#pStop")) { stopListen(); return; }
@@ -7055,8 +6829,6 @@ const handle = async (m, post) => {
     // Customise: the news keeps playing; Settings opens over it, and the Listen card brings the player back.
     if (t.closest("#npCust")) { npClose(); state.sTab = "news"; openSettings(); return; }  // the News tab: your interests and local area
     if (t.closest("#bsSkip")) { skipWeather(); return; }
-    if (t.closest("#lbExplore")) { exploreTown(); return; }
-    if (t.closest("#lbFood")) { openFood(); return; }
     const fdw = t.closest("[data-fd-what]"); if (fdw) { FD.what = fdw.dataset.fdWhat; renderFood(); return; }
     const fdt = t.closest("[data-fd-tab]"); if (fdt) { FD.tab = fdt.dataset.fdTab; FD.editing = null; if (!fdPlaces().some(p => fdTab(p, FD.tab) && fdIs(p, FD.what))) FD.what = "all"; renderFood(); return; }
     const fde = t.closest("[data-fd-edit]"); if (fde) { FD.editing = fde.dataset.fdEdit || null; renderFood(); return; }
@@ -7071,7 +6843,6 @@ const handle = async (m, post) => {
     const sk = t.closest("[data-prev-sky]");
     if (sk && BS.prev) { BS.prev.sky = state.prevSel.sky = sk.dataset.prevSky; document.querySelectorAll("[data-prev-sky]").forEach(b => b.setAttribute("aria-pressed", String(b === sk))); return; }
     if (t.closest("[data-tv-new]")) { if (openSheet === "settings") hideSheet("settings"); startTV(); return; }
-    if (t.closest("#appVer")) { state.sTab = "admin"; store.set("brief.sTab", "admin"); openSettings(); return; }  // the version tag opens Admin
     if (t.closest("#sAdmin")) { state.sTab = state.sTab === "admin" ? "news" : "admin"; store.set("brief.sTab", state.sTab); renderSettings(); return; }  // Admin: previews, beta, TV
     if (t.closest("#bsWeekBtn")) { weekBrief(); return; }
     if (t.closest("#bsStop") || t.closest("#bsStop2")) { stopListen(); return; }
@@ -7090,13 +6861,6 @@ const handle = async (m, post) => {
     if (sw) { state.sWhen = sw.dataset.swhen; renderSearch(); return; }
     const sq = t.closest("[data-q]");
     if (sq) { $("sInput").value = sq.dataset.q; state.sq = sq.dataset.q; state.sFilter = "all"; renderSearch(); return; }
-    if (t.closest("#refreshBtn")) { buzz(); refreshNow(); return; }
-    if (t.closest("#dockToday")) {
-      if (state.showSaved) { state.showSaved = false; try { history.replaceState(history.state, "", "#" + currentTab()); } catch {} render(); window.scrollTo(0, 0); }
-      else if (window.scrollY > 10) window.scrollTo({ top: 0, behavior: "smooth" });
-      else if (currentTab() !== "foryou") selectTab("foryou");
-      return;
-    }
     // ---- settings controls ----
     if (t.closest("#unlockConfirm")) { confirmUnlock(t.closest("#unlockConfirm")); return; }
     if (t.closest("#unlockBack")) { unlock.pass = ""; unlock.step = "pass"; renderSettings(); $("adminPass")?.focus(); return; }
@@ -7262,9 +7026,9 @@ const handle = async (m, post) => {
     return { latitude: c[1], longitude: c[2], timezone: tz, utc_offset_seconds: off, current, hourly, daily, fair: true }; };
   async function loadWeather() {
     if (NO_NEWS) { if (BS.fly && state.wx) return;  // (the 3D site's weather is always fair: nothing to redraw mid-game)
-      const c = CITY[S.region] || CITY.qld; state.wx = { at: Date.now(), d: fairWx(c), city: c[0], tuned: true }; renderWxChip(); if (openSheet === "weather") renderWeather(); return; }
+      const c = CITY[S.region] || CITY.qld; state.wx = { at: Date.now(), d: fairWx(c), city: c[0], tuned: true }; if (openSheet === "weather") renderWeather(); return; }
     const c = CITY[S.region];
-    if (!c) { state.wx = null; renderWxChip(); return; }
+    if (!c) { state.wx = null; return; }
     const key = "brief.wx3." + S.region;
     let w = store.get(key, null);
     // Fetch again after 30 minutes, or straight away once it's a new day (so the week starts from today).
@@ -7293,7 +7057,7 @@ const handle = async (m, post) => {
     if (L.on && L.scope === "logan") { state.wxHome = mine; return; }  // Logan news is playing: keep its weather until it stops
     if (BS.prev && state.wxReal !== undefined) { state.wxReal = mine; return; }  // a preview is showing another place's weather: keep that up
     state.wx = mine;
-    renderWxChip();
+   
     if (openSheet === "weather") renderWeather();
   }
   const wxIcon = (code, day) => { const [, ic] = WX(code); return WXI[ic === "sun" && !day ? "moon" : ic]; };
@@ -7339,29 +7103,6 @@ const handle = async (m, post) => {
     const g = dy.wind_gusts_10m_max?.[di];
     if (g >= 40) out.push(`Gusty, up to ${Math.round(g)} km/h`);
     return out.join(". ") + ".";
-  }
-  function renderWxChip() {
-    const box = $("wx"), w = state.wx;
-    if (!w) { box.hidden = true; $("wxWeek").hidden = true; return; }
-    const v = wxView(w), { cur, dy, di, hr, h } = v;
-    let soon = -1;
-    for (let k = h; k < Math.min(hr.time.length, h + 12); k++) if ((hr.precipitation_probability?.[k] ?? 0) >= 50) { soon = k; break; }
-    const hiLo = dy.temperature_2m_max ? `<span class="hl">${Math.round(dy.temperature_2m_max[di])}° / ${Math.round(dy.temperature_2m_min[di])}°</span>` : "";
-    // Just the temperature, and a hint that it opens the full forecast.
-    box.innerHTML = `${wxIcon(cur.weather_code, cur.is_day)}<b>${Math.round(cur.temperature_2m)}°</b><span class="wl">Forecast</span><span class="more" aria-hidden="true">›</span>`;
-    box.setAttribute("aria-label", `${Math.round(cur.temperature_2m)} degrees, ${wxLabel(cur.weather_code, cur.is_day)}. Open the full forecast`);
-    void hiLo;
-    box.hidden = false;
-    const wk = $("wxWeek"), n = dy.temperature_2m_max ? Math.min(7, dy.time.length - di) : 0;
-    wk.hidden = n < 3;
-    wk.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-    wk.innerHTML = Array.from({ length: n }, (_, k) => {
-      const x = di + k, [yy, m, dd] = dy.time[x].split("-").map(Number);
-      const name = k === 0 ? "Today" : new Date(yy, m - 1, dd).toLocaleDateString("en-AU", { weekday: "short" });
-      const p = dy.precipitation_probability_max?.[x] ?? 0;
-      return `<span class="wd${k ? "" : " today"}" aria-label="${name}: ${wxLabel(dy.weather_code[x], 1)}, high ${Math.round(dy.temperature_2m_max[x])}, low ${Math.round(dy.temperature_2m_min[x])}${p >= 20 ? `, ${p}% chance of rain` : ""}">`
-        + `<span class="dn">${name}</span>${wxIcon(dy.weather_code[x], 1)}<span class="t"><span class="hi">${Math.round(dy.temperature_2m_max[x])}°</span></span><span class="rp">${p >= 40 ? p + "%" : ""}</span></span>`;
-    }).join("");
   }
   // Next 24 hours as one strip: icon, temperature line and chance of rain, all on the same hourly scale.
   function wxChart(v) {
@@ -85117,9 +84858,6 @@ float anNoise(vec2 p) {
   // ======================================================================
   // Loading data: Claude database (private copy) or files (GitHub Pages)
   // ======================================================================
-  $("brandmark").src = APP_ICON;
-  if (LOCAL_APP && $("lbLgWrap")) $("lbLgWrap").hidden = true;
-  if (LOCAL_APP && $("lbHome")) $("lbHome").hidden = false;  // a local app's way back to the main app  // the local apps link to each other only from Awesome News
   state.prevVisit = store.get("brief.lastVisit", 0);
   const markVisit = () => store.set("brief.lastVisit", Date.now());
   document.addEventListener("visibilitychange", () => { if (document.hidden) markVisit(); });
@@ -85401,14 +85139,6 @@ float anNoise(vec2 p) {
           : `<div class="dv-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>Nothing reported on your way</div>`}
       </section>`;
   }
-  // On the home page, under Listen: the drive at a glance.
-  function driveLine(c) {
-    const box = $("lbDrive"); if (!box) return;
-    box.hidden = !c;
-    if (!c) return;
-    const hot = c.events.filter(e => ["Crash", "Congestion", "Flooding"].includes(e.type)).length;
-    box.innerHTML = `<div class="lc-t"><b>${esc(driveName(c))} · about ${c.est} min</b><small>${leaveText(c) ? leaveText(c) + ", " : ""}${c.est} min to get to ${esc(c.to || "work")}, there about ${c.arriveAt}. ${c.noInc ? "" : c.events.length ? `${c.events.length} thing${c.events.length > 1 ? "s" : ""} reported on the way${hot ? ", allow extra time" : ""}.` : "Nothing reported on the way."}</small></div>`;
-  }
   function commuteHTML() {
     const c = CM(), row = (k, label, ph) => `<div class="cm-row"><label class="lbl" for="cm-${k}">${label}</label>
         <form class="add" data-commute="${k}"><input type="text" id="cm-${k}" placeholder="${ph}" maxlength="120" value="${esc(c[k]?.q || "")}" autocomplete="off"><button type="submit">Save</button></form>
@@ -85420,9 +85150,9 @@ float anNoise(vec2 p) {
       <div class="cm-row"><label class="lbl" for="cm-leave">Leave for work at</label><form class="add" data-commute-leave><input type="time" id="cm-leave" value="${esc(c.leave || "07:45")}"><button type="submit">Save</button></form></div>
     </div><p class="hint">Weekdays, after the weather, Listen tells you about your drive: to work in the morning (leaving at this time), home after midday. Shows when your name in Settings is Ash or Rod, or on a phone unlocked with the passphrase. Addresses you enter stay on this phone.</p></div>`;
   }
-  // Saved changes show straight away: the drive is worked out again and the home page line updated.
+  // Saved changes show straight away: the drive is worked out again.
   const saveCommute = c => { const { home = null, work = null, leave } = c; store.set("brief.commute", { home, work, leave }); COMMUTE_CACHE = null; L.commute = null;
-    if (commuteSet()) commuteNow().then(driveLine); else driveLine(null); };
+    if (commuteSet()) commuteNow(); };
   document.addEventListener("submit", async e => {
     const lv = e.target.closest?.("[data-commute-leave]");
     if (lv) { e.preventDefault(); const v = lv.querySelector("input").value; if (/^\d\d:\d\d$/.test(v)) { const c = CM(); c.leave = v; saveCommute(c); toast(`Leaving at ${v}`); } return; }
@@ -85447,7 +85177,7 @@ float anNoise(vec2 p) {
     const fix = () => { pend = 0;
       if (document.activeElement?.matches?.("input, textarea, select, [contenteditable]")) return;  // the keyboard's up: leave it
       const vv = window.visualViewport, edge = vv ? vv.offsetTop + vv.height : innerHeight;
-      for (const el of [$("dock"), $("player")]) {
+      for (const el of [$("player")]) {
         if (!el || el.hidden) continue;
         el.style.translate = "";
         const want = edge - (parseFloat(getComputedStyle(el).bottom) || 0), gap = want - el.getBoundingClientRect().bottom;
@@ -85599,7 +85329,7 @@ float anNoise(vec2 p) {
   }
   function previewEnd() {
     if (!BS.prev) return; BS.prev = null;
-    if (state.wxReal !== undefined) { state.wx = state.wxReal; delete state.wxReal; renderWxChip(); }
+    if (state.wxReal !== undefined) { state.wx = state.wxReal; delete state.wxReal; }
     if (BS.drive && !L.on) { BS.drive = false; document.body.classList.remove("wxdrive"); }
     setTimeout(() => { try { bsPlace(); } catch {} }, 400);
   }
@@ -85684,7 +85414,7 @@ float anNoise(vec2 p) {
     const d = document.createElement("div"); d.id = "townPick";
     d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${BS.pickNote ? `<p class="tp-note" role="alert">${esc(BS.pickNote)}</p>` : ""}${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
       .map(([path, , name, sub]) => `<a href="${new URL(path + "/explore/", document.baseURI).href}"><img src="${path}/explore/explore-icon-192.png" alt=""><span><b>${name}</b><small>${sub}</small></span></a>`).join("")}</div>`;
-    document.body.append(d); }
+    document.body.append(d); document.getElementById("exBoot")?.remove(); }  // (exBoot hides the old news page until there's this or a town: tools/pages/first_paint.py)
   async function loadStatic(manual) {
     if (NO_NEWS) { if (pendingExplore && !BS.town) { const which = pendingExplore; pendingExplore = ""; if (!state.wx) loadWeather(); townModelOpen(true, which); } else if (!BS.town) townPicker(); return; }
     try {
@@ -85763,7 +85493,7 @@ float anNoise(vec2 p) {
     db.doc("meta/wxcams").onSnapshot(snap => { state.wxCams = snap.exists ? (snap.data().cams || {}) : {}; if (BS.B) bsPlace(); }, () => {});  // views kept for everyone
     db.doc("meta/drive").onSnapshot(snap => {  // Ash's drive, worked out on GitHub (see commuteSnap)
       state.driveSnap = snap.exists ? snap.data() : null; COMMUTE_CACHE = null;
-      if (commuteSet() && !L.on) commuteNow().then(driveLine);
+      if (commuteSet() && !L.on) commuteNow();
     }, () => {});
     db.doc("meta/status").onSnapshot(snap => {
       const prev = state.status?.updatedAt;
@@ -85804,12 +85534,6 @@ float anNoise(vec2 p) {
   });
 
   use("db").then(db => {
-    if (db) {
-      const tvBtn = $("dockTV");
-      if (tvBtn) { const a = document.createElement("a"); a.id = "dockTV"; a.href = PUBLIC_URL + "#tv"; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = tvBtn.innerHTML; a.setAttribute("aria-label", "TV (opens the website)"); tvBtn.replaceWith(a); }
-      const lbTV = $("lbTV");
-      if (lbTV) { const a = document.createElement("a"); a.className = "lb-tv"; a.href = PUBLIC_URL + "#tv"; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = lbTV.innerHTML; a.setAttribute("aria-label", "Watch TV (opens the website)"); lbTV.replaceWith(a); }
-    }
     if (db) { state.mode = "claude"; loadClaude(db); use("mcp").then(m => { state.mcp = m; bgRefresh(); }); return; }
     state.mode = "static";
     try { navigator.storage?.persist?.(); } catch {}  // ask the phone to keep this app's saved settings

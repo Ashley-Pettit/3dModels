@@ -10711,3 +10711,18 @@ came first was what came first in the list. The chicken shop still had "pizza" b
 - **Food** (`EATS`) is everywhere that feeds you, nearest first; dinner's only the ones for that. A dish with little to show (`DISH`) has other places to eat under it, with a heading of its own.
 - Each result says how far it is. An address that starts with a number is looked up as typed.
 - `node --test tools/test-inverloch-search.mjs`. To see what a few words find: `SHOW="pizza,loo,plane" node --test tools/test-inverloch-search.mjs`.
+
+## The town's picture is the first thing you see (29 December 2026)
+
+Ash: "when i click the hyperlink, i get a quick flash of a messy screen. Fix that. The first thing I see should be the image." Then, with a picture of the old news page (Listen to the news, Search all news, Local news apps, the grey
+boxes and the menu along the bottom): "remove these things, just delete".
+
+- **What it was.** `/inverloch/explore/` has opened on the loading picture since 2 December. The address the towns are mostly linked by (`/inverloch/#explore`), the plain ones and the front page didn't: they drew the old news page
+  first, until the script put the loading screen over it. The short links (`/clock/`, `/inverloch/join/`) showed their white card on the way through.
+- **Now** `tools/pages/first_paint.py` has what every one of them starts with, in the page's own style, so it's there before any script: the picture, the name and the ring. A small soft copy of the picture (`town3d/loading/*-soft.webp`,
+  6 to 10 KB) is in the page itself, and the sharp one goes over it as it arrives. `.ex-load` has the soft one behind its own as well, so nothing goes blank as the script's loading screen takes over. Logan's is as plain as it was.
+  A new loading picture needs a new soft one: 560 x 350 and 320 x 569, WebP at 30.
+- **The old news page is deleted** from `app.html`: what it was made of, what drew it and the buttons' code. `render()` and `renderHeader()` are still there because a lot calls them, and all they do is show the version. Settings, Search and
+  the rest of the news app's code is still in the file.
+- **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
+- `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
