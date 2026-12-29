@@ -1651,6 +1651,9 @@ the red and golden cars and the helicopter behind 11 Norman Road were all where 
 - **Make it an app, by browser** (Ash: "try to read browser so make it an app is tailored"): steps for Safari, Chrome, Edge and
   Firefox on iPhone; Chrome, Samsung Internet, Firefox, Edge and Opera on Android; Chrome, Edge, Safari, Opera and Firefox on a
   computer; and from inside another app. A line says which it's for.
+  - Since 29 December 2026 (Ash: "move make it an app higher in settings and fix instructions") it's under Your character, not last under About, and `appSteps` in `app.html` has the steps, checked that day against each browser's own help pages. **They move**: Safari's Share
+    is behind three lines in iOS 27 and was behind ••• in iOS 26. At inverloch.prime3d.au the address has no `/explore/` in it, so it thought it was the wrong page: it sent you to another copy first and never showed Install. It goes by the page's `an-explore` now.
+    Once it's an app it's back under About, as there's nothing to do. `window.anAlone` asks as the page opens: a computer's app stops saying it's one when it's in full screen.
 - **More to build** (Ash: "Add more features to be able to add or remove etc to the construction worker"): Tree, Car and Light
   tools put in a tree, a parked car (facing the way you look) or a street light with a tap. Delete takes them out (yours go; a
   published one is taken back out). They live in `edits.json` beside what is taken out (`gone.addTree`, `addCar`, `addLight`,
