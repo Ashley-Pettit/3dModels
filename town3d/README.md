@@ -6284,7 +6284,7 @@ because it was taken as the ground behind the wall and walked at in a straight l
 - *Doorways*: some 10 to 15 cm wider where the wall had room, you can stand 18 cm from a wall in there (it was 30, and the view starts at 7 cm, not 10), and caught on a door frame you're
   taken along to the doorway if it's within half a metre (`bsToDoor`). Up against a wall in there you're no longer taken for stuck (`bsUnstick`).
 - *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
-- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
+- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift. (Slower since 29 December 2026: "getting about indoors", below.)
 - Walls that face different ways are further apart in shade, so corners and doorways show.
 
 ## Inverloch: a clear way along A'Beckett Street, from the fish and chip shop to the dentist (24 December 2026)
@@ -8526,8 +8526,8 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
   set up. `tools/test-inverloch-old-centre-goes.mjs`.
 - **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
   through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
-- **Where each tree stands is kept once** (`apply_trees_once` in `tools/lidar/model_lidar.py`). Each tree has a near, a middle and a far shape, and each kept its own list of the same places and colours. Now the three read one: 11 MB down to 5.5 on a phone and 18.3 to 9.1 on a computer, in the page and
-  again on the graphics chip. Every tree's where it was. `s.trees.settle()` sends the list again after a tree's taken out (`edit-things.mjs`), or its other shapes would stay behind. `tools/test-inverloch-trees-once.mjs`.
+- **Where each tree stands is kept once** (`apply_trees_once` in `tools/lidar/model_lidar.py`). Each tree has a near, a middle and a far shape, and each kept its own list of the same places and colours. Now the three read one: 11 MB down to 5.5 on a phone and 18.3 to 9.1 on a
+  computer, in the page. The graphics chip saves next to nothing (0.3 MB after ten stops round town): it's only sent a shape's list once that shape's drawn, and rarely needs all three. Every tree's where it was. `s.trees.settle()` sends the list again after a tree's taken out (`edit-things.mjs`), or its other shapes would stay behind. `tools/test-inverloch-trees-once.mjs`.
 - **The ground pictures are packed for the graphics chip** (`town3d/ground-pack.mjs`, asked for by the model: `apply_ground_pack` in `tools/lidar/model_lidar.py`): the whole-town picture, the coast's two and the town centre's close-up. 35 MB less on a phone
   (185 MB of pictures down to 150) and 90 on a computer at High (384 to 294). The files are the same ones: a thread of its own packs each as it arrives, in about a sixth of a second for the phone's and half a second for the computer's, BC7 on computers and ASTC on phones. A chip or browser that can't
   gets them as before. Drawn the same moment both ways from eight spots, 0.1% of the dots at most were more than 12 of 255 out, but for one spot on a computer at 0.5%. **An eighth-size copy comes along unpacked** (`anTone`): the shader reads it to say what's lawn, what's paved and what's sand, and packed, those edges
@@ -10180,6 +10180,18 @@ Not the view swinging round behind you as you walk, and not what a click does. I
 
 Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
 
+## Explore: arrows to turn, at the sides of the screen (all three towns, on a computer, 29 December 2026)
+
+Ash, on foot with Use mouse, hard up against a wall: "with the mouse only i have no way to turn. To fix this if i move my cursor hard right I want to see a right arrow button to pivot me right. same for left". With a wall
+filling the screen there was nowhere to click, and nothing said that holding the left button and dragging looks round. The rest is ours:
+
+- **`F.on.edge`** shows `#bsTurnL` or `#bsTurnR` while the mouse is over the view and within 110 to 180 px of that side, at any height. It's looked at with the pointer, eight times a second. Only with Use mouse, on foot: not in Sky
+  view, a car, a plane or a map tool, nor while you're dragging. A press right out at the edge of the screen counts.
+- **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
+- **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
+- They need `pointer-events: auto`: what they sit in lets presses through to the town.
+- `tools/test-inverloch-turn-arrows.mjs`.
+
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
@@ -10221,7 +10233,19 @@ Good to know:
 - Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
   files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
 - The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
-- Not done: zooming out indoors still puts the camera up in the roof.
+- **You walk slowly in all six** (Ash, later that day: "When inside a building slow my movement down more. Make it easy to navigate"). `PACE`, a share of your pace outside. It comes on and goes over about a tenth of a second (`F.inPace` in `app.html`).
+  In metres a second:
+
+  | | Stick or a tap | Keys | Shift |
+  |---|---|---|---|
+  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
+  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | Outside, as it was | 11 | 5.5 | 12 |
+
+  In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
+- **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
+  the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
+  the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
 - `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
 
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
