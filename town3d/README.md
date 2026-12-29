@@ -10548,3 +10548,17 @@ Ash: "on game start and in settings, allow players to tick 'private mode'. [Your
 - The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
 - **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
 - `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
+
+## Inverloch: Beaton Place, from Rod's photos (29 December 2026)
+
+Rod's 25 photos of 28 December 2026, "Thirsty Camel, Espy hotel, car park and laundrette". Most of what's in them was built already from his earlier ones (`inverloch-beckett-back.mjs`, `inverloch-bottle-shop.mjs`, `inverloch-espy.mjs`). This is what was missing or a guess:
+
+- **`inverloch-beaton-place.mjs`**, a place on Rod's list: the two pale two-storey units across the car park, with the mauve bay and the round window, their fence, bushes and street lights; the brick unit on the other corner with its banksias and flax; the zebra stripes and three arrows on the asphalt;
+  the paling fence and mulch along the gravel; the kegs on their pallets behind brown slats, the green skips; the bins, bollards and fence beside the art studio; the lean-to marked NO PARKING; and three bins and a pallet of kegs by the cool room.
+- **In `inverloch-beckett-back.mjs`:** the long store was a cream shed with three doors, a guess off the aerial. It's grey iron, higher, with one big door to the yard and stock inside. The art studio's side is bare concrete with the gallery's poster (plain colours stand in for the painting). The way in from the
+  car park is sealed, and the gravel starts at a low kerb.
+- **Where it is:** outlines off the state's aerial, and the units' windows off one photo, lined up on the corners the aerial gives: they come out in two halves, one the mirror of the other. Guesses: the units' backs, most of the second one, the brick unit but for its end, and the parked cars.
+- **The car park's planted island** by the stripes was made up, and is gone (`tools/inverloch/lots.py`). So is the house that stood in for 8/1 Beaton Place, which is for sale: it's the end of the first unit, and its board's on the grass there.
+- You can claim the units and the brick one. You can't walk into the store or the keg yard.
+- **Light:** about 11,700 triangles (8,100 on a phone), in the pieces the places on Rod's list are drawn in already, sent behind the loading screen. No picture, listener, timer or fetch of its own.
+- `node --test tools/test-inverloch-beaton-place.mjs tools/test-inverloch-beckett-back.mjs`. **Not tried on an iPhone.**
