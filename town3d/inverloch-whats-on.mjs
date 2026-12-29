@@ -91,8 +91,8 @@ export const brief = (o, now) => { const n = Math.round((day(o.from) - day(now))
 // what a calendar shows: the day, and under it the month (or, on the day, the time)
 export const page = (o, now) => day(o.from) <= day(now) ? ["TODAY", o.given.includes("a") ? time(o.from).toUpperCase() : ""] : [String(D(o.from).getUTCDate()), MONTH[month(o.from)].toUpperCase()];
 
-// ---- the calendars: a white block on a post, its head in purple with WHAT'S ON across it, the same on all four sides and on top. One picture: the head, then a page for each day that's needed, made at half this size (sharp), which reads as well from 5 m off
-export const SHEET = { w: 384, head: [288, 66], page: [96, 74], cols: 4, sharp: .5 }, BLOCK = { w: .41, low: 2.15, head: 2.77, high: 2.96, post: .035 };
+// ---- the calendars: a white block on a post, its head in purple with WHAT'S ON across it, the same on all four sides and on top. One picture: the head, then a page for each day that's needed, made at twice this size (sharp): at half of it, as it was until 29 December 2026, the date was only 48 dots across (Ash: "make a bit sharper")
+export const SHEET = { w: 384, head: [288, 66], page: [96, 74], cols: 4, sharp: 2 }, BLOCK = { w: .41, low: 2.15, head: 2.77, high: 2.96, post: .035 };
 export const tall = n => SHEET.head[1] + Math.ceil(n / SHEET.cols) * SHEET.page[1];
 const PURPLE = "#6a2bb8";
 export const paint = pages => { const c = document.createElement("canvas"), H = tall(pages.length); c.width = SHEET.w * SHEET.sharp; c.height = Math.round(H * SHEET.sharp); const g = c.getContext("2d"), [hw, hh] = SHEET.head, [pw, ph] = SHEET.page, face = "Arial, Helvetica, sans-serif";

@@ -62,12 +62,19 @@ comes in by pull request.
 Any agent can merge. When you merge others' pull requests too, take ready ones oldest first. Skip drafts and any PR with an explicit hold in its description, reviews or comments.
 Resume when the PR is ready and the person responsible for the hold records its clearance on the PR.
 This applies to Inverloch contributions from Bangerz too. Record device acceptance separately from browser checks.
-Wait for the Explore PR check to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
+**Run the check yourself first:** `node tools/check.mjs --record`, once your pull request is open. It brings in the latest `main`, runs every test, builds the
+site and checks its pages (about 5 minutes in a cloud thread), and puts "Explore check (in a thread)" on the pull request as a comment. For somebody else's pull request,
+fetch its branch and add `--at <its newest commit>`. After a failure it lists the tests to run again: fix those, push, then run it once more.
+Wait for that, and for the Explore PR check on GitHub, to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
 to date, sort out the clashes (keeping both sides' work), then build it (`python3 build.py`), check the scripts
 still parse and try the changed pages at phone and desktop sizes before merging. A clean pull request needs no
 testing (Ash, 12 November 2026: "no need to test merge unless fixing conflict"). Then wait for the publish and tell
 Ash what went live with the linked pull request, the linked commit and the page to open. If a pull request plainly
 breaks something, don't merge it: say what's wrong on the pull request and tell Ash.
+
+Both checks run for a week from 29 December 2026, to see that they agree. **If they ever don't, say so on the pull request and tell Ash.** Once the repository is
+private, GitHub's stops running for pull requests (it would be most of the bill) and does the whole lot once a night on `main` instead, so then yours is the only
+one there is: never merge without it. This is step 4 of Ash's plan to go private (Ash, 29 December 2026: "Prepare, then go private").
 
 Where this comes from: on 12 November 2026 Ash said "There are issues with multiple agents pushing. What I'll do is
 you just send PRs and another agent will push in", and made the Awesome News chat the only one that merged. On 3

@@ -16,6 +16,9 @@ within FAR, or in KEEP and SHOPS.
 
 Writes the blocks, and where a new driveway crosses a footpath adds the piece that lies over it to town3d/inverloch-driveways.json, as straight_drives.py does. Then run
 tools/inverloch/kerbs.py, so the kerbs drop at them. A second run finds next to nothing.
+
+`--homes=@file` gives a driveway to just the houses whose middles are listed there under `homes`, and leaves the yards alone; `--clear=file` is more to keep a driveway off, as a
+tree is: a list of [x, z] (bins, poles, letterboxes). That's how the houses that had only a loose strip of concrete beside them got one (29 December 2026: stray-strips.json).
 """
 import hashlib, json, os, re, sys
 from pathlib import Path
@@ -68,9 +71,9 @@ def yards(every):
     return lo, lab, st, out
 
 
-def drives(sealed, built):
+def drives(sealed, built, homes=None, clear=()):
     """a way in for each house that has none"""
-    roofs = [Polygon(p).buffer(0) for p in sd.HOUSES]; tree = shapely.STRtree(roofs); sealed = [g for g in sealed if not g.is_empty]; ways = shapely.STRtree(sealed); trunks = shapely.STRtree(shapely.points(sd.TREES)); have = {}; plan, none = [], []
+    roofs = [Polygon(p).buffer(0) for p in sd.HOUSES]; tree = shapely.STRtree(roofs); sealed = [g for g in sealed if not g.is_empty]; ways = shapely.STRtree(sealed); trunks = shapely.STRtree(shapely.points(np.vstack([sd.TREES, np.reshape(clear, (-1, 2))]))); have = {}; plan, none = [], []
     real = shapely.STRtree([Polygon(q.reshape(3, 2) / 100) for q in built[built[:, 6] <= 30, :6]]); inside = lambda q, x, z: any(a <= x <= c and b <= z <= d for a, b, c, d in q)
 
     def concrete(p):
@@ -79,6 +82,7 @@ def drives(sealed, built):
         return have[k] is not None and bool(have[k][int(p.y % sd.BS / M), int(p.x % sd.BS / M)])
     for k, r in enumerate(roofs):
         c = r.centroid
+        if homes is not None and not any(abs(c.x - x) < 1 and abs(c.y - z) < 1 for x, z in homes): continue
         if r.area < HOUSE or f'{int(c.y // sd.BS)}_{int(c.x // sd.BS)}' not in sd.have or inside(KEEP + SHOPS, c.x, c.y): continue
         if len(real.query(r.buffer(REAL), predicate='intersects')) or sum(concrete(e.interpolate(t)) for w in (1.2, 2.6, 4.2, BESIDE) for e in [r.buffer(w).exterior] for t in np.arange(0, e.length, .8)) >= 3: continue
         edge = r.exterior; corners = shapely.points(np.array(edge.coords)[:-1]); best = None
@@ -124,8 +128,9 @@ def save(new):
 
 
 def main():
-    built = np.array(json.load(open(sys.argv[sys.argv.index('--built') + 1]))).reshape(-1, 10); write = '--write' in sys.argv; every, sealed = streets(); sealed = [g for g in sealed if not g.is_empty]; tree = shapely.STRtree(sealed); app = Path(sd.ROOT) / 'app.html'
-    lo, lab, st, out = yards(every); bad = np.zeros(lab.max() + 1, bool); bad[[o[0] for o in out]] = True; print(len(out), 'yards,', sum(o[1] for o in out), 'm2')
+    built = np.array(json.load(open(sys.argv[sys.argv.index('--built') + 1]))).reshape(-1, 10); write = '--write' in sys.argv; arg = lambda k: next((a[len(k):] for a in sys.argv if a.startswith(k)), None); homes, clear = arg('--homes=@'), arg('--clear='); every, sealed = streets(); sealed = [g for g in sealed if not g.is_empty]; tree = shapely.STRtree(sealed); app = Path(sd.ROOT) / 'app.html'
+    homes, clear = json.loads(Path(homes).read_text())['homes'] if homes else None, json.loads(Path(clear).read_text()) if clear else ()
+    lo, lab, st, out = yards(every); out = [] if homes else out; bad = np.zeros(lab.max() + 1, bool); bad[[o[0] for o in out]] = True; print(len(out), 'yards,', sum(o[1] for o in out), 'm2')
     if '--list' in sys.argv: print(json.dumps([o[1:] for o in sorted(out, key=lambda o: -o[1])]))
     new = {}
     for name in sorted(sd.have) if out else ():
@@ -134,7 +139,7 @@ def main():
     print(len(new), 'blocks')
     if write and new: save(new)
     # (the driveways are worked out on the ground as it is without the yards: a dry run with yards still to go finds fewer than there'll be)
-    plan, none = drives(sealed, built); ptree = shapely.STRtree(plan) if plan else None; bad[:] = False; new = {}; print(len(plan), 'driveways,', round(sum(p.area for p in plan)), 'm2;', len(none), 'houses with no clear way out')
+    plan, none = drives(sealed, built, homes, clear); ptree = shapely.STRtree(plan) if plan else None; bad[:] = False; new = {}; print(len(plan), 'driveways,', round(sum(p.area for p in plan)), 'm2;', len(none), 'houses with no clear way out')
     for name in sorted(sd.have) if plan else ():
         got = redo(name, sealed, tree, lo, lab, bad, plan, ptree)
         if got: new[name] = got[0]
