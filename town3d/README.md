@@ -10028,6 +10028,15 @@ eastern one was too small for it to draw, so there was only the triangle. And it
 - **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
 - `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
 
+## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
+
+Ash, with a picture of what the middle sign opens: "Polish this". It was three white boxes the same size, each with two or three lines to read.
+
+- **The video's the big one.** Its first frame (`prime/inverloch-prime.webp`, 39 KB, fetched as the card opens) with a yellow play button and how long it is. Nothing of the video itself is fetched till it's pressed, as before.
+- **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
+- Moorooka has no video, so its card is just the two rows.
+- What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
+
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
