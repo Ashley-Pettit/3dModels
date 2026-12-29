@@ -10221,6 +10221,16 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
 
+### Chat is read out more often (all three towns, 29 December 2026)
+
+Ash, on a computer: "my dad is typing but it's not reading out what he is saying". Chat was only read out from within 40 m, though its words show from anywhere. Then: "Always read out a passenger in your vehicle", "Use the PC's built-in voice until
+the download finishes", "Make it 60m. Also if there are less than 3 players, always read the chat". `townHears`, `chatted` and `chatVoice` in `app.html`.
+
+- **Fewer than 3 players in town, you among them:** always read out. Bots aren't counted. With 3 or more, it's anyone within 60 m.
+- **Someone riding with you:** always. A passenger sends no place of their own, so theirs stayed where they'd got in, and they went quiet 40 m down the road. If you're a passenger too, anyone else who's a passenger is read out, as nothing says whose car they're in.
+- **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
+- `node --test tools/test-inverloch-chat-read-out.mjs`.
+
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
 Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
