@@ -33,12 +33,12 @@ test("held to 30 frames a second, in Low Power Mode or inside Claude, it's still
   const free = await open(); await free.run(3); assert.deepEqual(free.models[0].frames, [30, 60]); const chose = await open({ target: 30 }); await chose.run(5); assert.ok(chose.models[0].frames.every(f => f === 30), "30 picked in Settings stays 30"); });
 
 test("Medium was all Auto gave one before, so that's forgotten, once. What it settles on from now is kept, and so is a level that's fixed", async () => {
-  for (const saved of [{ gv: 2, aq: "medium" }, { gv: 2, aq: "medium", hz: 1, q: "medium", ms: 9000 }, { gv: 2, aq: "low", hz: 1 }]) { const t = await open({ saved }); assert.equal(t.models[0].made, "high"); assert.equal(t.kept.hz, 2); }
-  const kept = await open({ saved: { gv: 2, aq: "medium", hz: 2 } }); assert.equal(kept.models[0].made, "low"); await kept.run(8); assert.equal(kept.T.pair.quality, "medium"); const fixed = await open({ lock: "low" }); assert.equal(fixed.models[0].made, "low"); });
+  for (const saved of [{ gv: 2, aq: "medium" }, { gv: 2, aq: "medium", hz: 1, q: "medium", ms: 9000 }, { gv: 2, aq: "low", hz: 1 }, { gv: 2, aq: "medium", hz: 2 }]) { const t = await open({ saved }); assert.equal(t.models[0].made, "high"); assert.equal(t.kept.hz, 3); }
+  const kept = await open({ saved: { gv: 2, aq: "medium", hz: 3 } }); assert.equal(kept.models[0].made, "low"); await kept.run(8); assert.equal(kept.T.pair.quality, "medium"); const fixed = await open({ lock: "low" }); assert.equal(fixed.models[0].made, "low"); });
 
 test("one that can't keep High up comes down to Medium, and opens there next time", async () => {
-  const t = await open({ fps: q => q === "high" ? 35 : 60 }); await t.run(30); assert.equal(t.T.pair.quality, "medium"); assert.equal(t.kept.aq, "medium"); assert.deepEqual(t.models[0].asked, ["medium"]); assert.equal(t.models.length, 1);
-  const fine = await open({ fps: 45 }); await fine.run(60); assert.equal(fine.T.pair.quality, "high"); });
+  const t = await open({ fps: q => q === "high" ? 24 : 60 }); await t.run(30); assert.equal(t.T.pair.quality, "medium"); assert.equal(t.kept.aq, "medium"); assert.deepEqual(t.models[0].asked, ["medium"]); assert.equal(t.models.length, 1);
+  for (const fps of [28, 35, 45]) { const fine = await open({ fps }); await fine.run(60); assert.equal(fine.T.pair.quality, "high", fps + " is enough to stay (Ash, 30 December 2026)"); } });
 
 test("an Android phone with 8 GB opens as it did and is taken up to High once it's run well. The next visit opens there", async () => {
   const android = { kind: "", ua: ANDROID, memory: 8 }, t = await open(android); assert.equal(t.models[0].made, "low"); await t.run(12); assert.equal(t.T.pair.quality, "medium"); await t.run(60); assert.equal(t.T.pair.quality, "high"); assert.equal(t.kept.aq, "high"); assert.deepEqual(t.models[0].asked, ["medium", "high"]); assert.equal(t.models.length, 1);

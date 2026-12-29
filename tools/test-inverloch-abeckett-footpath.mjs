@@ -1,5 +1,6 @@
 // A'Beckett Street's footpath outside Inlet Fish & Chips: always a clear way past (Ash, 24 December 2026). Run with node --test tools/test-inverloch-abeckett-footpath.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
+import { place, inside } from "./inverloch/places-stub.mjs"; import { fights } from "./flicker/planes.mjs"; import * as inlet from "../town3d/inverloch-inlet.mjs?v=16";
 const app = fs.readFileSync(new URL("../app.html", import.meta.url), "utf8"), walks = JSON.parse(fs.readFileSync(new URL("../town3d/inverloch-walks.json", import.meta.url), "utf8"));
 const num = re => { const m = app.match(re); assert.ok(m, `not found: ${re}`); return m.slice(1).map(Number); };
 
@@ -19,3 +20,10 @@ test("the town's people walk past the shop: one line, unbroken, from the fenced 
 // (only when inverloch-beckett-south.mjs can't load: it has the table that's in Rod's photo, by the garden bed, and its own test walks past that)
 test("Paul the Pieman's tables stand by his glass, with room to walk past", () => {
   const [out] = num(/if \(pie && !globalThis\.anSouth\) \[[\d., ]+\]\.forEach\(t => table\(pie, t, ([\d.]+), 0xc8202a\)\)/); assert.ok(out - .38 >= .55 && out + .38 <= 1.4, `${out} m out`); });  // (the window's sill is 0.55 m out, the garden bed 3.3)
+
+// (the known issues of 29 December 2026: "A thin green line shows along the front of the paving at Inlet Fish and Chips from some angles")
+test("the shop's paving has no gap under its front edge or beside the red wall, where the grass showed", () => { const { YARD, LIP, RED } = inlet, [, a, b, c] = YARD, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], out = p => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1];
+  for (const p of LIP) { const front = out(p) + .1; assert.ok(front < -.005 && front > -.02, `the lip's face is ${(-front * 100).toFixed(1)} cm back from the edge`); } assert.ok(Math.hypot(LIP[0][0] - a[0], LIP[0][1] - a[1]) < .16 && Math.hypot(LIP[1][0] - b[0], LIP[1][1] - b[1]) < .16, "all the way along");
+  for (let k = .02; k < 1; k += .05) { const p = [0, 1].map(j => RED[0][j] + (RED[1][j] - RED[0][j]) * k), q = [p[0] - .1, p[1]]; assert.ok(inside(YARD, ...q), `bare ground at the foot of the red wall, at ${q.map(v => v.toFixed(1))}`); }
+  for (const small of [false, true]) { const { parts, floor, land } = place(["inlet"], { small }), C = LIP.map((p, i) => [p[0] + (LIP[1 - i][0] - p[0]) * .02, p[1] + (LIP[1 - i][1] - p[1]) * .02]); assert.deepEqual(fights(parts).filter(f => String(f.at).split(",").at(-1) > -365).map(f => `${f.area} at ${f.at}: ${f.of}`), []);
+    for (const p of C) assert.ok(floor(...p) - land(...p) > .27); } });
