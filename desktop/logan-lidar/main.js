@@ -4,7 +4,7 @@
   shows all of Logan offline; close up it streams Queensland's 1 m LiDAR as the website does, keeps far more of it on the PC, and
   draws sharper photos further out.
 
-  It updates itself: a few seconds after opening, and every three hours, it asks the "logan-lidar-latest" release on GitHub
+  It updates itself: a few seconds after opening, and every three hours, it asks https://prime3d.au/logan-lidar/app/
   whether there's a newer version; if so it downloads it in the background and the viewer offers "Restart to update" (or it goes
   in when the app is next closed). Built and published by .github/workflows/logan-lidar-desktop.yml.
 */
@@ -81,7 +81,7 @@ function menu()
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-// ---- updates (electron-updater, from the fixed "logan-lidar-latest" release: package.json "publish")
+// ---- updates (electron-updater, from https://prime3d.au/logan-lidar/app/: package.json "publish")
 let updater = null;
 function send(state, info)
 {
