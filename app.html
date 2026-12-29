@@ -13514,7 +13514,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=67", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=67", assets: TOWN3D, place: "inv", pre: ["town.json?v=130239f7", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -27360,6 +27360,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The bush track goes on to the bridge", "From Rod's 39 photos. Over the brick crossing on Surrey Place, between the back fences, past the black shed and into the bush, to the arched timber bridge over Ayr Creek. Walk over it: the tracks go on to Diane Place, down the creek and up through the reserve", -1376.2, -499.6, -1.98, -0.05],
     ["Learn about Inverloch Prime: a tidier card", "Tap the middle sign. The video's up top now, with its picture and a play button, and Show me the buttons and Tell the team are short rows under it. On a computer they sit side by side", -97.6, -353.2, -0.074, 0.02],
     ["The islands into the roundabout by the BP", "All four ways in have their real island now, off the state's aerial photo: a low kerb with gravel in it, a way through with white dots, give way and keep left on a pole, and the white lines round it. Two were a wedge in a triangle of grass, one was only the grass, and the BP's had an old grey wedge on top of it. The give way dashes slant across to the kerb, as they do there", -34.5, -609.2, -1.3, -0.14],
     ["Escape Artist: you pick how long", "On the card you start it from: 3, 5, 10 or 15 minutes. Everyone who's said yes sees it, and it's kept for next time. Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],

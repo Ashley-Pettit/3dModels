@@ -10036,3 +10036,15 @@ Ash, with a picture of what the middle sign opens: "Polish this". It was three w
 - **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
 - Moorooka has no video, so its card is just the two rows.
 - What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
+
+## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
+
+Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next day: "Check for new things from Dad"). It carries on from part 1, above. `town3d/inverloch-ayr-creek.mjs`. No picture of his is in here.
+
+- **What's new:** the brick crossing on Surrey Place with its bollards, gravel between the back fences with young she-oaks on the lawn, the black shed on the lane to Golders Green, the concrete path up to Honeyeater Circuit, the bush, the
+  junction, and the timber footbridge: 15.7 m long, the middle 10 m an arch that rises 42 cm, with two ramps on the far side. You can walk over it, and so do the town's people. The town had a tan path over open lawn, 2 to 5 m out in places.
+- **Where it is:** the state's aerial photo, good to 30 cm or so west of the bush. The bridge was solved from ten of the photos, with the spacing of its boards for scale.
+- **The map:** the tracks, the lines people walk, six houses by the crossing and 366 trees in `town.json`, by `tools/inverloch/ayr_creek.py`, then the street lines, the kerbs and the ground under the streets again.
+- **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
+- **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
+- `node --test tools/test-inverloch-ayr-creek.mjs`.
