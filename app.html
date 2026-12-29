@@ -13567,7 +13567,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=74", assets: TOWN3D, place: "inv", pre: ["town.json?v=72c80e33", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=75", assets: TOWN3D, place: "inv", pre: ["town.json?v=72c80e33", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -14134,9 +14134,9 @@ const handle = async (m, post) => {
     // before with nothing closed. Moorooka and Logan stay at Medium on a phone: High is a different town there, and Logan's was laggy (18 December). town3d/README.md, "Inverloch on High on a phone that's up to it"
     // - an iPhone with 8 GB or more (window.anPhone's newer: the 15 Pro and since) opens straight on High: one build, not Low with Medium's or High's trees planted after it;
     // - an Android phone with 8 GB or more, where how quick it is can't be told from that, opens on Medium as before and is taken up by Auto once it's run well for half a minute. It opens on High from then on.
-    // Either comes down to Medium after 12 seconds under 40 frames a second. What one of these iPhones had settled on before is forgotten once (hz 2), as Medium was all it could get
+    // Either comes down to Medium after 12 seconds under 27 frames a second, as every level does. What one of these iPhones had settled on before is forgotten once (hz 3), as Medium was all it could get, and then 40 frames a second was asked of High
     const quick = cfg.place === "inv" && touch && (phone.level === "high" ? "iphone" : /Android/.test(navigator.userAgent) && navigator.deviceMemory >= 8 ? "android" : "");
-    if (quick === "iphone" && seen.hz !== 2) save({ hz: 2, aq: undefined });
+    if (quick === "iphone" && seen.hz !== 3) save({ hz: 3, aq: undefined });
     if (held30 && !seen.hz) save({ hz: 1, ...(seen.aq === "low" ? { aq: undefined } : {}) });
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
@@ -14580,7 +14580,7 @@ const handle = async (m, post) => {
           motion.push(sample); if (motion.length > 5) motion.shift();
         }
         const r = sharpness();
-        slow = fr < (quick && activeQuality === "high" && !heldBack(fr) ? 40 : 27) ? slow + 1 : 0;  // (a phone on High has Medium to go to, so it isn't left on a laggy one. 40 is what the opening test asks)
+        slow = fr < 27 ? slow + 1 : 0;  // (a phone on High too. It was 40 there for a morning, and Ash's came down to Medium: he chose 27, 30 December 2026)
         fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
         const i = LV.indexOf(activeQuality);
         // (with the sharpness at its lowest; Inverloch's own sharpness doesn't say where its lowest is, so there it's 10 s slow instead)
@@ -21280,7 +21280,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=21" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=22" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21288,7 +21288,7 @@ const handle = async (m, post) => {
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
     const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -21307,13 +21307,13 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=16", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=142", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=143", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=7", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
-    const chatting = inv ? import(new URL("inverloch-linda.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
+    const chatting = inv ? import(new URL("inverloch-linda.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the guide behind the counter in The Hub's visitor centre, talked to the same way (Ash, 29 December 2026: "a person i can talk to about inverloch, she should offer to take me to their website outside of the game")
     const guiding = inv ? import(new URL("inverloch-visitor-guide.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the visitor centre's guide could not be loaded", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
@@ -23875,7 +23875,7 @@ const handle = async (m, post) => {
         if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
         if (arcadeAsset && m.addParts && T.block) try { const A = T.arcade = arcadeAsset.installArcade(BS.B.THREE, m, { to: (x, z) => m.fromLatLon(...townLL(x, z)), small: BS_PASSIVE, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => A.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the inside of the arcade could not be added", e); }
         // doorways to click, which room you're in, a way out and a step back from the walls, in the houses, The Hub and both arcades (Ash, 29 December 2026: "Do 2 3 5. Also do this for inside the hub and the two arcades")
-        if (insideAsset) try { T.indoors = insideAsset.installIndoors(T, m, { root: $("bsFly") || box, fly: () => BS.fly, to: (x, z) => m.fromLatLon(...townLL(x, z)), floor: (x, z) => ground(x, z), menu: () => !!BS.fly?.menuOpen?.() }); } catch (e) { T.indoors = null; console.warn("Inverloch: getting about indoors could not be added", e); }
+        if (insideAsset) try { T.indoors = insideAsset.installIndoors(T, m, { root: $("bsFly") || box, fly: () => BS.fly, to: (x, z) => m.fromLatLon(...townLL(x, z)), floor: (x, z) => ground(x, z), menu: () => !!BS.fly?.menuOpen?.(), names: () => box.querySelector(".inv-embed-labels") }); } catch (e) { T.indoors = null; console.warn("Inverloch: getting about indoors could not be added", e); }
         if (willAsset && m.addParts) try { T.williams = willAsset.installWilliams(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), windows: BS.W?.invShopWin?.map?.image, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Williams Street's shops could not be added", e); }
         // (the agents' windows, once every building's said where its own is)
         if (letting && m.addParts) letting.then(asset => { const windows = T.agentWindows; T.agentWindows = null; if (!asset || !windows || BS.town !== T) return; try { T.agents = asset.installAgentWindows(T, m, { root: $("bsFly") || box, fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, windows }); } catch (error) { console.warn("Inverloch: the agents' windows could not be filled", error); } });
@@ -27662,7 +27662,6 @@ const handle = async (m, post) => {
     ["The oval clears for a helicopter", "Get in this helicopter and fly it over the footy oval, next door. The game stops, all 36 run off to the boundary, somebody in hi-vis runs out with orange wands to wave you down in the middle, and the ambulance, got up as Victoria's are, drives on through the gate and has the patient out ready on a stretcher. Once you're down the paramedics run them over, carry them into the helicopter, run back and drive off round Albert Ruttle Drive. Fly off again and they play on", -258.4, -480.2, 2.64, -0.05],
     ["The drone's remote, at Pensioners Point", "On the picnic table by the bins, with the drone on the grass past it. Pick up the remote and fly out over the inlet. It was out the front of The Hub", -320.51, 119.34, -2.042, -0.42],
     ["Share links end in /prime/", "Tap Join a friend, then a Share button: the link is /inverloch/prime/ now, not /inverloch/3d/. Links sent before still open", -183.6, -352.4, -0.47, 0.03],
-    ["Another drone, at Eagles Nest", "On the lookout's deck, right by where Eagles Nest puts you down. It has a drone of its own. Pick up the remote and fly out over the rock stack", -5174.13, 3696.84, -2.69, -0.42],
     ["A drone each", "The remote's on the picnic table at Pensioners Point. Pick it up and you stay there with the remote in your hands, for everyone to see, turning to watch it go. If somebody else is already flying one, there's another drone waiting beside where theirs was. Your name's over you, and the drone says whose it is", -320.51, 119.34, -2.042, -0.42],
     ["Names and the logo on drone photos", "The remote's on the picnic table at Pensioners Point. Press Camera (X on a computer), then Take photo (Q) with someone else in view. Their name's over them on the photo, as it is on your screen, and the Inverloch Prime logo's at the top right. The ones at the sides of the screen aren't on it", -320.51, 119.34, -2.042, -0.42],
     ["The drone follows people and cars", "Fly the drone, press Follow (V on a computer), then click or tap someone walking or a car on the road. It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press Stop following (V again) to end it, or Circle (G) to go round them. Home (H) flies it back to its remote and lands it. The remote's on the picnic table at Pensioners Point", -320.51, 119.34, -2.042, -0.42],
@@ -64330,7 +64329,9 @@ float anNoise(vec2 p) {
   // where Jump to stands you for a place in Inverloch's own list (model metres), looking at it: the Environment Centre from the lawn on its
   // north side, by the Esplanade, its deck and glass doors in front of you and the Qantassaurus on the grass to the right
   // (the Glade, the hotel and the bowls club: where the links to them stand you, local/inv/places.json. A few steps back from the middle of each was in the bushes or in the bottle shop: Ash, 29 December 2026)
-  const INV_PLACE_STAND = { bunurong: [-60, -298], glade: [13.9, -198.8, -2.91], espy: [-64, -340.6, 2.32], bowls: [213, -184, Math.PI], racv: [-3728, 1330, 1.15] };
+  // (and the names Rod asked for on 30 December 2026, each where Go to already stands you for it: tools/town/inverloch_place_names.py)
+  const INV_PLACE_STAND = { bunurong: [-60, -298], glade: [13.9, -198.8, -2.91], espy: [-64, -340.6, 2.32], bowls: [213, -184, Math.PI], racv: [-3728, 1330, 1.15],
+    yacht: [118.5, -155.8, 1.839], angling: [1003.4, -265.7, -.267], rsl: [-338.8, -462.5, 2.815], cornerstore: [920.44, -312.16, -1.074], industrial: [-984.2, -972.2, 2.7], transfer: [1845, -600, .412], police: [-214, -645, .71], flatrocks: [-3835, 2075, -2.944] };
   // Inverloch's possum and pigeon (Ash, 13 December 2026: "Add the possum to Inverloch with a golden possum mission ... Add the pigeon
   // aswell to Inverloch"). The possum is on the front lawn across Norman Road from number 11, a few steps from the street tree it can
   // climb; no street lights of its own here, so it climbs the trees and the houses (invRoofs). `ring`: the gold ring on the lawn beside
@@ -64461,13 +64462,11 @@ float anNoise(vec2 p) {
   // walk into the house. Now (Ash, 24 November 2026: "Move the drone outside of 6 Beaudesert rd, maybe on the roof") it waits up on number
   // 6's roof, in the middle of the ridge and facing the street (`roof6`: T.bal6.roofTop), the remote still on the front path
   // (Inverloch's is on the lawn out the front of The Hub since 26 December 2026, a few steps from the clock: Ash, "Move the drone away from 11 Norman Rd, somewhere near city")
-  // Now (Ash, 29 December 2026: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest") there are two, each with a drone of its own: one on the
-  // first picnic table at Pensioners Point (`table`: that one of TABLES in inverloch-pensioners.mjs, by the bins), and one on the deck at Eagles Nest, within reach of where you're put down there (START_SPOTS).
-  // `drone` is where the drone itself waits: x, z, heading. It and the remote both face the water, as you do, so the screen's towards you and you take off from behind the drone
+  // Now (Ash, 29 December 2026: "move the drone remote control to the penisoners point pinic table") it's on the first picnic table at Pensioners Point (`table`: that one of TABLES in inverloch-pensioners.mjs, by the bins).
+  // There was a second on the deck at Eagles Nest for a day. Rod, 30 December 2026: "Drones are banned at Eagles Nest. Rather not have it there. Sends the wrong message & will get some offside". Don't put one back there.
+  // (A list, as a town can have more than one: droneKits.) `drone` is where the drone itself waits: x, z, heading. It and the remote both face the water, as you do, so the screen's towards you and you take off from behind the drone
   TOWN_RIDES.inv.drone = [{ at: [-318.481, 120.378, 1.1], table: [-317.75, 120.75, 117], drone: [-314.4, 121, 1.1], name: "Pensioners Point: the drone", what: "A remote control on the picnic table at Pensioners Point, the drone on the grass past it. Pick up the remote to fly it",
-    stand: { x: -320.51, z: 119.34, yaw: -2.042 } },
-  { at: [-5173.2, 3699.54, 0.61], drone: [-5171.2, 3698.62, 0.61], name: "Eagles Nest: the drone", what: "A remote control on the deck of the lookout at Eagles Nest, the drone beside it. Pick up the remote to fly out over the rock stack",
-    stand: { x: -5174.13, z: 3696.84, yaw: -2.69 } }];
+    stand: { x: -320.51, z: 119.34, yaw: -2.042 } }];
   TOWN_RIDES.moo.drone = { at: [-251.0, -994.7, 1.9], roof6: true, name: "6 Beaudesert Road: the drone", what: "A remote control on the front path of 6 Beaudesert Road. The drone is up on the roof" };
   for (const t of Object.values(TOWN_RIDES)) if (t.more) { t.planes = [...t.planes, ...t.more.planes]; t.cars = [...t.cars, ...t.more.cars]; }
   // Other players (Ash, 15 November 2026: "making this multiplayer so I can see other people walking around and their names",
