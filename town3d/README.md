@@ -5539,6 +5539,16 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - **What's on each is made up**, by its own dice, the same every time. Nobody's photos show them from above.
 - `tools/test-inverloch-roof-tops.mjs`: it stays on the sheet, faces up, nothing's in the same place as anything else, and everyone has the same copy.
 
+## Explore: the buttons for what you're riding, on a computer (all three towns, 29 December 2026)
+
+Ash, with a picture of the drone's: "lay out btns nicer on pc". Each button had its own place, worked out by hand, so the gaps went from 32 to 180 px, some stood in a second row or a third, and the helicopter's Get out was half way up the screen.
+
+- **One tray along the bottom** (`.bs-ridebar`, made by `bsRideBar` as Explore opens): what the ride does, a line, then the way out. Drive for me's three have a row of their own under them. Its order is by `order` in the styles.
+- **A new button for a ride** needs its class in `RIDE_BTNS`. It's taken in as it's added to `#bsFly`, and any place of its own (left, bottom, transform) then only counts on a phone.
+- **On foot** the tray isn't there as far as the page goes (`display: contents`), so Get in and the rest go where they always did. In a window under 1,260 px wide it's over by the right, clear of the list of keys.
+- **A phone has none:** nothing's made, moved or watched there.
+- `node --test tools/test-inverloch-ride-tray.mjs`.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -10259,7 +10269,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 |---|---|---|
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
-| Hold the right button | Slows down, lands and stops | Comes straight down and lands |
+| Hold the right button | Slows down, lands and stops | The helicopter comes straight down and lands. The drone pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot"); scroll it down |
 | Scroll | Faster, slower | Up, down |
 | Hold both and drag | Look around | The same |
 
@@ -10280,6 +10290,16 @@ Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next
 - **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
 - **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
 - `node --test tools/test-inverloch-ayr-creek.mjs`.
+
+### Opens in full screen (29 December 2026)
+
+Ash: "default should be to open the app as full screen". On a computer, in every town. The welcome card always had it ticked, but nobody who's played before sees the card. A browser only allows full screen on a click or a key, so without the card your
+first one in the town does it (`firstFull` in `app.html`), as the button or key comes up, so what you clicked still happens.
+
+- Leave with the button or O, or untick it on the card, and it's kept in that browser (`an3d-full`) until you go full screen again. Esc isn't kept.
+- **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
+- Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
+- `node --test tools/test-inverloch-full-screen.mjs`.
 
 ### A'Beckett Street's homes (29 December 2026)
 
