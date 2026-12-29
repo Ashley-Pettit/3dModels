@@ -14,12 +14,12 @@ test("wherever you tap or click, you end up facing the spot itself, and the view
   for (const [name, wide] of Object.entries(SCREENS)) for (const s of sides) for (const k of [1, -1]) { const t = k * round(s, wide), Q = { y0: 1, ...goFace(t) }; assert.equal(Q.turn, t); assert.equal(goYaw(Q, 0), 1); assert.ok(Math.abs(goYaw(Q, 1) - 1 - t) < 1e-12, `${name}, ${s}`);
     let last = 0; for (let p = 0; p <= 1.0001; p += 0.02) { const y = k * (goYaw(Q, Math.min(1, p)) - 1); assert.ok(y >= last - 1e-9 && y <= Math.abs(t) + 1e-9, `${name}, ${s}, ${p}`); last = y; } }
 });
-test("very fast, but no jump: under half a second across any screen, and it starts and stops gently", () => {
-  for (const [name, wide] of Object.entries(SCREENS)) for (const s of sides.filter(s => s > 0.1)) { const t = round(s, wide), Q = { y0: 0, ...goFace(t) }; assert.ok(Q.secs >= 0.18 && Q.secs < 0.46, `${name}, ${s}: ${Q.secs} s`);
+test("quite fast, but soft: a bit over half a second at most across any screen, and it starts and stops gently", () => {
+  for (const [name, wide] of Object.entries(SCREENS)) for (const s of sides.filter(s => s > 0.1)) { const t = round(s, wide), Q = { y0: 0, ...goFace(t) }; assert.ok(Q.secs >= 0.22 && Q.secs < 0.56, `${name}, ${s}: ${Q.secs} s`);
     // (60 frames a second: how far the view turns in each, in degrees. It was 5 in every one of them at first, and stopped dead)
-    const at = i => goYaw(Q, Math.min(1, i / 60 / Q.secs)) * D, step = Array.from({ length: Math.ceil(Q.secs * 60) }, (_, i) => at(i + 1) - at(i)), most = Math.max(...step); assert.ok(most < 4, `${name}, ${s}: ${most}`); assert.ok(step[0] < most * 0.65 && step.at(-1) < most * 0.35, `${name}, ${s}: gently in, and gently out`); }
+    const at = i => goYaw(Q, Math.min(1, i / 60 / Q.secs)) * D, step = Array.from({ length: Math.ceil(Q.secs * 60) }, (_, i) => at(i + 1) - at(i)), most = Math.max(...step); assert.ok(most < 3.2, `${name}, ${s}: ${most}`); assert.ok(step[0] < most * 0.5 && step.at(-1) < most * 0.35, `${name}, ${s}: gently in, and gently out`); }
   // (right behind you, looking down at your feet: longer, so it's no whip)
-  assert.equal(goFace(Math.PI).secs, 0.42 * Math.sqrt(Math.PI)); assert.ok(goFace(-0.001).secs === 0.18 && goFace(0).secs === 0.18);
+  assert.equal(goFace(Math.PI).secs, 0.5 * Math.sqrt(Math.PI)); assert.ok(goFace(-0.001).secs === 0.22 && goFace(0).secs === 0.22);
 });
 test("a finger's tap and a mouse's click turn you just the same", () => {
   assert.ok(app.includes("Object.assign(G, goFace(t));")); assert.ok(app.includes("F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t))) }; return; }"), "with nowhere to walk to, you still turn to face it"); for (const gone of ["goGain", "GO_PAST", "GO_MID"]) assert.ok(!app.includes(gone), gone);
@@ -38,9 +38,9 @@ test("a click a long way off is 30% faster, and back to the walk before you get 
   assert.ok(app.includes("G.far = !!G.mouse && gd >= GO_FAR;"), "a mouse's click only"); assert.ok(/const dash = G\.far && [^;]*!BS\.town\?\.tag\?\.active\?\.\(\) \? goDash\(gd\) : 1;/.test(app), "and not in Escape Artist");
 });
 test("clicked again part way round, the turn carries on from the speed it was going, and never past the spot", () => {
-  assert.ok(app.includes("G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -1, 1.6);")); const ps = Array.from({ length: 201 }, (_, i) => i / 200);
+  assert.ok(app.includes("G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -0.7, 1.6);")); const ps = Array.from({ length: 201 }, (_, i) => i / 200);
   for (const m of [0, 0.5, 1, 1.6]) { let last = 0; for (const p of ps) { const y = goSwing(p, m); assert.ok(y >= last - 1e-9 && y <= 1 + 1e-9, `${m} at ${p}: ${y}`); last = y; } assert.ok(Math.abs(goSwing(1e-6, m) / 1e-6 - m) < 0.01, "from the speed it had"); }
-  for (const p of ps) assert.ok(goSwing(p, -1) > -0.02, "turning the other way, it's hardly carried on the wrong way at all"); assert.equal(goSwing(1, -1), 1);
+  for (const p of ps) assert.ok(goSwing(p, -0.7) > -0.02, "turning the other way, it's hardly carried on the wrong way at all"); assert.equal(goSwing(1, -0.7), 1);
 });
 // (Ash, the same night: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car")
 const { goSpot } = new Function(`const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)); ${between("  const GO_TURN = 1.2", "  // on foot where a town makes its walls solid")} return { goSpot };`)(), { invCivicCollision } = await import("../src/explore/collision.mjs");
