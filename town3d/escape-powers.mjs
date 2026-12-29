@@ -3,7 +3,8 @@
 // city radius 2km. If they get there plus 2 bonus points. Use key Inverloch landmarks").
 //
 // A box turns up on a road ahead of you, on your own screen only, and you go through it to get what's in it. What everyone has to know (points, a decoy, a magnet) goes by g.perk and g.hit in escape-artist.mjs, which has the rules for them.
-import { newBot } from "./escape-bot.mjs?v=13";
+import { newBot } from "./escape-bot.mjs?v=14";
+import { ZONE, beyond, zoneFrom } from "./escape-zone.mjs?v=1";
 
 // what's in the box: its picture, its name, what it does, and how likely it is
 export const POWERS = { decoy: ["\u{1F697}", "Decoy", "Three more of you, for 5 seconds. +1 for every cop who catches one", 28], magnet: ["\u{1F9F2}", "Magnet", "Drags the best cop away, and the nearest", 24], jump: ["\u{1F680}", "Rocket jump", "50 m straight up, at double speed", 22],
@@ -13,8 +14,8 @@ export const findWait = (rows, id, rnd = Math.random) => { const L = rows.filter
 export const pickPower = (rnd = Math.random, not = []) => { const L = Object.entries(POWERS).filter(([k, v]) => v[3] && !not.includes(k)); let n = rnd() * L.reduce((a, [, v]) => a + v[3], 0); for (const [k, v] of L) if ((n -= v[3]) <= 0) return k; return L[0][0]; };
 // key places, all within 2 km of the middle of town: what it's called after "Get to", x, z
 export const LANDMARKS = [["the Rotary clock", -174, -362], ["The Glade", 18.6, -178.6], ["the jetty", 329, -144], ["The Hub", -199.7, -383.3], ["FoodWorks", -119, -455], ["the skate park", -153, -441], ["the RSL", -346, -437], ["the Bowls Club", 221, -151], ["the Angling Club", 1004, -277], ["Mitre 10", -1092.9, -998.6], ["the SES shed", -996, -876.5], ["Pensioners Point", -322.9, 124.2], ["the footy oval", -262, -512], ["the primary school", -335, -653]];
-// one that's a fair way off (m) and wasn't the last. p: where you are
-export const pickLandmark = (p, last = "", rnd = Math.random, near = 260, far = 1500) => { const L = LANDMARKS.filter(q => q[0] !== last).map(q => [q, Math.hypot(q[1] - p.x, q[2] - p.z)]).filter(q => q[1] >= near && q[1] <= far); return L.length ? L[Math.floor(rnd() * L.length)][0] : null; };
+// one that's a fair way off (m) and wasn't the last. p: where you are. ends: it's nearly over, so one that'll still be inside the zone when it stops closing in (escape-zone.mjs), and those are all in the middle of town, so it can be nearer
+export const pickLandmark = (p, last = "", rnd = Math.random, near = 260, far = 1500, ends = false) => { if (ends) near = Math.min(near, 110); const L = LANDMARKS.filter(q => q[0] !== last && (!ends || beyond({ x: q[1], z: q[2] }, ZONE) < -20)).map(q => [q, Math.hypot(q[1] - p.x, q[2] - p.z)]).filter(q => q[1] >= near && q[1] <= far); return L.length ? L[Math.floor(rnd() * L.length)][0] : null; };
 // who a magnet's for: whoever has the most points among the police for 2 seconds, and the nearest of them for 1 if that's somebody else. cops: [{ id, pts, d }]
 export const magnetFor = (cops, secs = [2, 1]) => { if (!cops.length) return []; const top = cops.slice().sort((a, b) => b.pts - a.pts || a.d - b.d)[0], near = cops.slice().sort((a, b) => a.d - b.d)[0]; return near.id === top.id ? [[top.id, secs[0]]] : [[top.id, secs[0]], [near.id, secs[1]]]; };
 
@@ -37,16 +38,18 @@ export function installPowers(X) {
 
   // ---- finding one: on a road ahead of the way you're going, 45 to 120 m off
   const spot = p => { const s = onRoad(p.x, p.z, 45, 120, -Math.sin(p.h) * 9, -Math.cos(p.h) * 9) || onRoad(p.x, p.z, 25, 160); return s ? { x: s.x, z: s.z } : null; };
-  const wait = g => findWait(g.rows || g.table(), me()) * 1000;
+  const wait = g => findWait(g.rows || g.table(), me()) * (g.zone && g.it() !== me() ? 350 : 1000);
   const take = (g, k, t) => { boxOff(); nextAt = t + wait(g); const [em, name, does] = POWERS[k]; if (k === "bonus") { if (g.perk("bonus")) { say(`${em} +1!`, "A bonus point", 1500, "go"); tune([880, 1109, 1319]); } return; } if (k === "auto") return void autoGo(g, t); has = k; say(`${em} ${name}!`, `${does}. ${desk ? "Press 3" : "Tap its button"}`, 2300, "go"); tune([660, 880, 1109]); };
+  // (at the end the escape artist's boxes are inside the zone, and the police further off than Autodrive takes them get theirs sooner, so everybody's in on it)
+  const ends = g => g.secs() > zoneFrom(g.len) - ZONE.soon;
   const find = (g, t, p, it) => { const car = riding(p.k), air = isUp(p), A = it ? null : body(g.it()), dA = A ? Math.hypot(A.x - p.x, A.z - p.z) : 0;
-    if (!box) { if (has || auto || t < nextAt || air) return; if (it ? false : !(car && dA > RULES.autoFrom && !/boat|runabout/.test(p.k))) { nextAt = Math.max(nextAt, t + 4000); return; } const s = spot(p); if (!s) { nextAt = t + 3000; return; }
-      box = { ...s, y: W.y(s.x, s.z), t0: t, k: it ? pickPower(Math.random, g.secs() > RULES.secs - 15 ? ["fast"] : []) : "auto" }; }
+    if (!box) { if (has || auto || t < nextAt || air) return; if (it ? false : !(car && dA > RULES.autoFrom && !/boat|runabout/.test(p.k))) { nextAt = Math.max(nextAt, t + 4000); return; } const s = spot(p); if (!s || (it && g.zone && beyond(s, g.zone) > -15)) { nextAt = t + (s ? 700 : 3000); return; }
+      box = { ...s, y: W.y(s.x, s.z), t0: t, k: it ? pickPower(Math.random, g.secs() > g.len - 15 ? ["fast"] : []) : "auto" }; }
     const d = Math.hypot(box.x - p.x, box.z - p.z); if (d < (car ? 4.6 : 3.2) && Math.abs(p.y - box.y) < 6) return take(g, box.k, t); if (t - box.t0 > 26000 || d > 260 || air) { boxOff(); nextAt = t + wait(g) * 0.4; return; }
     const a = t / 700, S = Math.sin(a), C = Math.cos(a), y = box.y + 1.35 + Math.sin(t / 420) * 0.18; at(0, [C, 0, -S, 0, 0, 1, 0, 0, S, 0, C, 0, box.x, y, box.z, 1]); at(1, post(0.55 + d * 0.006, 60, box.x, box.y, box.z)); };
 
   // ---- somewhere to get to
-  const lands = (g, t, p) => { if (!land) { if (t < landAt || g.secs() > RULES.secs - 25) return; const q = pickLandmark(p, lastLand); if (!q) { landAt = t + 8000; return; } const s = onRoad(q[1], q[2], 0, 60) || { x: q[1], z: q[2] }, d = Math.hypot(s.x - p.x, s.z - p.z); lastLand = q[0]; land = { name: q[0], x: s.x, y: W.y(s.x, s.z), z: s.z, til: t + 25000 + d * 90 }; tell(`Optional: get to ${q[0]} for +${RULES.land} and gold`); tone(660, 990, 0.2, 0.06, "triangle"); }
+  const lands = (g, t, p) => { if (land && ends(g) && beyond(land, ZONE) > 0) { tell(`${land.name[0].toUpperCase() + land.name.slice(1)}'s outside the zone now`); landOff(); landAt = t + 3000; } if (!land) { if (t < landAt || g.secs() > g.len - 25) return; const q = pickLandmark(p, lastLand, Math.random, 260, 1500, ends(g)); if (!q) { landAt = t + 8000; return; } const s = onRoad(q[1], q[2], 0, 60) || { x: q[1], z: q[2] }, d = Math.hypot(s.x - p.x, s.z - p.z); lastLand = q[0]; land = { name: q[0], x: s.x, y: W.y(s.x, s.z), z: s.z, til: t + 25000 + d * 90 }; tell(`Optional: get to ${q[0]} for +${RULES.land} and gold`); tone(660, 990, 0.2, 0.06, "triangle"); }
     const d = Math.hypot(land.x - p.x, land.z - p.z); if (d < 13 && p.y - land.y < 25) { const n = land.name; landOff(); landAt = t + 22000 + Math.random() * 16000; if (g.perk("land")) { say(`+${RULES.land}!`, `You made it to ${n}. Gold for ${RULES.grace} seconds, and twice as quick for ${RULES.rush}`, 2200, "go"); tune([784, 988, 1175, 1568]); } return; }
     if (t > land.til) { tell(`Too late for ${land.name}`); landOff(); landAt = t + 15000 + Math.random() * 12000; return; }
     at(2, post(Math.max(1.5, Math.min(8, d * 0.014)), 220, land.x, land.y, land.z)); at(3, post(13, 1.1, land.x, land.y + 0.1, land.z)); };
@@ -93,7 +96,7 @@ export function installPowers(X) {
   const botEvade = o => { const g = game(), t = X.now(), p = body(o.id); if (!g || !p || o.powFor !== g.chain.length || t < o.powAt || o.g.gloating() || o.B.mode === "air" || Math.random() < 0.4) return false; o.powAt = t + findWait(g.rows || g.table(), o.id) * 1500; const k = Math.random() < 0.55 ? "decoy" : "magnet";
     if (k === "decoy") o.g.perk("decoy", [p.x, p.z, p.h, Math.abs(o.B.v) || 6, p.k, Math.floor(Math.random() * 1e6)].map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v)); else o.g.perk("magnet", drag(g, g.rows || g.table(), o.id, p)); return true; };
 
-  let was = 0; const frame = (g, t) => { const dt = Math.min(0.1, Math.max(0, t - was) / 1000), it = g.it() === me(); was = t; if (side !== it) { const first = side == null; side = it; lose(); nextAt = t + (first ? 12000 : 5000) + wait(g) * 0.4; landAt = t + 12000 + Math.random() * 9000; }
+  let was = 0; const frame = (g, t) => { const dt = Math.min(0.1, Math.max(0, t - was) / 1000), it = g.it() === me(); was = t; if (g.zoned) { g.zoned = false; if (!it) nextAt = Math.min(nextAt, t + 1000); } if (side !== it) { const first = side == null; side = it; lose(); nextAt = t + (first ? 12000 : 5000) + wait(g) * 0.4; landAt = t + 12000 + Math.random() * 9000; }
     decoyTick(g, t, dt); pullTick(t); if (g.state !== "on") { if (g.state !== "wait") lose(); return draw(g); } botsTick(g, t); jumpTick(t); autoTick(g, t, dt); const p = body(me()); if (p && t >= g.stunTil && g.secs() > RULES.head && !g.gloating()) { find(g, t, p, it); if (it) lands(g, t, p); } draw(g); };
   const draw = g => { const [em, name] = POWERS[has] || ["", ""], on = !!has && g.state === "on", text = on ? `${em} ${name}` : ""; button.classList.toggle("off", !on); if (on && shown[0] !== text) { shown[0] = text; button.textContent = text; if (desk) { const k = document.createElement("kbd"); k.textContent = "3"; button.append(k); } } };
   return { make, frame, event, fooled, botEvade, use: () => P_use(), start: () => { side = null; has = ""; shown[0] = ""; nextAt = landAt = 0; pulls.clear(); decoysOff(); }, stop: () => { lose(); decoysOff(); pulls.clear(); off(); side = null; button.classList.add("off"); },
