@@ -8514,6 +8514,9 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 
 - **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
   the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
+- **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
+  and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
+  it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -10214,6 +10217,16 @@ Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat
 - **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
 - On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
 - `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
+
+### Chat is read out more often (all three towns, 29 December 2026)
+
+Ash, on a computer: "my dad is typing but it's not reading out what he is saying". Chat was only read out from within 40 m, though its words show from anywhere. Then: "Always read out a passenger in your vehicle", "Use the PC's built-in voice until
+the download finishes", "Make it 60m. Also if there are less than 3 players, always read the chat". `townHears`, `chatted` and `chatVoice` in `app.html`.
+
+- **Fewer than 3 players in town, you among them:** always read out. Bots aren't counted. With 3 or more, it's anyone within 60 m.
+- **Someone riding with you:** always. A passenger sends no place of their own, so theirs stayed where they'd got in, and they went quiet 40 m down the road. If you're a passenger too, anyone else who's a passenger is read out, as nothing says whose car they're in.
+- **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
+- `node --test tools/test-inverloch-chat-read-out.mjs`.
 
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
