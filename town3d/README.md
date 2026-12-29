@@ -10291,8 +10291,8 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 |---|---|---|
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
-| Hold the right button | Slows down, lands and stops | The helicopter comes straight down and lands. The drone pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot"); scroll it down |
-| Scroll | Faster, slower | Up, down |
+| Hold the right button | Slows down, lands and stops | Pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot") |
+| Scroll | Faster, slower | Up, or down to land |
 | Hold both and drag | Look around | The same |
 
 - **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
