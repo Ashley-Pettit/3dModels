@@ -10649,3 +10649,20 @@ click in Sky view got you into nothing (22 November 2026).
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
 **Guesses:** the 10 m, and counting from where you left yourself.
+
+## Inverloch: the Church of the Ascension, The Crescent (29 December 2026)
+
+Rod, 28 December 2026, with twenty photos: "Church of the Ascension, 4-6 The Crescent". The town had seven made-up houses and sheds on its land. It's `inverloch-ascension.mjs` now (`ascension` in Rod's list, last, so nothing before it grows
+differently). None of the photos is in the repo.
+
+- **Lined up:** three photos together (1, 6 and 10), nearly all of it within 4 px in 1600, on a building set out from the state's aerial. `at(a, b)` is metres across the church, towards the car park, and along it from the street end. The gravel, the
+  grass, the logs, the sign and the fences are off the aerial, which has tall things leaning about 0.3 m east for each metre up.
+- **The church:** pale brick, a render gable over the street with a three-light window, a cream iron roof that turns grey for the last 8 m, small pointed windows, the cupola, the porch (raked brick feet, glass, olive doors, the cross), the flat
+  brick wing, and the clipped hedge.
+- **Outside:** the gravel loop with grass in the middle and log rails round it, the red sign, two tables on bark, a lattice screen by the wing, paling fences, nine gums and five smaller trees, and ten parked cars.
+- **What went:** the seven buildings, four sets of bins along the north side of The Crescent (`HOMES` in `inverloch-bin-streets.mjs`, 4,368 homes to 4,364), and two concrete drives. Those are painted in the ground's pictures, so grass is laid over them.
+- **What stops you:** the walls, the lattice and the trunks. The logs, the tables' bark and the bushes don't.
+
+**Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
+notices in the porch, number plates, and the tents and trailers people had there that day.
+
