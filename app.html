@@ -14385,7 +14385,7 @@ const handle = async (m, post) => {
           if (applied) {
             if (!currentTown()) return false;
             activeQuality = target;
-            await T.ready?.programs(exLoad ? undefined : 1500);  // (its shadows change every program there is: made together before it's drawn, not one by one in the first frame)
+            if (exLoad) await T.ready?.programs();  // (its shadows change every program there is: made together before it's drawn, not one by one in the first frame. Only behind the loading screen: held back while you play, the view stood still for a second and then jumped 9 to 13 m, if a thumb came down on the stick meanwhile)
             if (!currentTown()) return false;
             // Count both pieces of initialization, excluding time the player spent in Low.
             if (target !== "low") save({ q: target, ms: Math.round(initialLoadMs + performance.now() - start) });
