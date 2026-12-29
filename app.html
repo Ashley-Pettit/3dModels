@@ -33202,7 +33202,7 @@ const handle = async (m, post) => {
       const list = shown().slice(0, GAPS.length);
       const card = (x, y, col, pin, tilt, text, by) => { const w = 142, h = y > 400 ? 184 : 198; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); g.fillStyle = "rgba(30,40,50,0.25)"; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
         disc(g, 0, -h / 2 + 9, 6, pin); words(g, text, -w / 2 + 8, -h / 2 + 20, w - 16, h - (by ? 48 : 28), 40, 14, "#222", 600); if (by) words(g, "— " + by, -w / 2 + 8, h / 2 - 26, w - 16, 20, 16, 10, "#5a4630", 700); g.restore(); };
-      if (!list.length && loaded && !window.EXPLORE_APP) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
+      if (!list.length && loaded) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
       list.forEach((q, i) => card(...GAPS[i], PAPER[q.c], ["#d33", "#36c", "#2a2", "#e90"][i % 4], ((i * 37) % 7 - 3) * 0.006, q.t, q.n));
       // the glass: two sliding panes that overlap in the middle, the lock, and a pale streak of the street across it
       g.fillStyle = "rgba(70,90,100,0.14)"; g.fillRect(618, 0, 7, 640); g.fillStyle = "rgba(255,255,255,0.30)"; g.fillRect(625, 0, 3, 640); g.fillStyle = "#6d7479"; g.fillRect(580, 618, 34, 18);
@@ -33233,6 +33233,9 @@ const handle = async (m, post) => {
       g.fillStyle = "#f5cf10"; g.fillRect(0, 524, 1024, 150); words(g, "INVERLOCH & DISTRICT LIONS CLUB", 134, 530, 756, 72, 60, 30, "#1a1a1a", 700, "Georgia, 'Times New Roman', serif"); words(g, "Community  Notice  Board", 134, 604, 756, 64, 56, 30, "#8e1b1b", 900, "italic Georgia, serif".replace("italic ", ""));
       for (const x of [72, 952]) { disc(g, x, 600, 46, "#24407a"); disc(g, x, 600, 37, "#f0c23a"); disc(g, x, 600, 26, "#24407a"); }
       faces([[-4.5, -1.02, 0.03, 3.07, 0.033, 0, 0, 592, 517], [1.02, 4.15, 0.57, 2.97, 0.033, 598, 0, 1130, 408], [-0.615, 0.615, 1.99, 2.17, 0.033, 0, 524, 1024, 674]], cv); }
+    // (the iPhone app has the board and the notices that are always up, and nobody's notes: none fetched, no button, nothing to open. Apple wants a way
+    // to block people in an app that shows what they write. Ash, 29 December 2026: "Turn it off for the app, leave on for web if possible")
+    if (window.EXPLORE_APP) { draw(); P.load = P.frame = () => {}; P.notes = () => []; P.dispose = () => { P.dead = true; try { part?.remove(); } catch {} }; return P; }
     const load = async force => { if (P.dead || (!force && Date.now() - loaded < 60000)) return; loaded = Date.now();
       try { const r = await fetch(B.file + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); for (const q of d.m || []) add(q); for (const [id, by] of Object.entries(d.r || {})) for (const x of by) (reports[id] ||= new Set()).add(x); for (const h of d.h || []) gone.add(h); } } catch {}
       try { const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" }); if (r.ok) for (const l of (await r.text()).split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") add(ev, true); } catch {} } } catch {}
@@ -33278,9 +33281,6 @@ const handle = async (m, post) => {
         notes.set(ev.id, { id: ev.id, time: ev.time, n: body.n, t: body.t, c: body.c }); mine.push(ev.id); try { localStorage.setItem("an-board-mine", JSON.stringify(mine.slice(-50))); } catch {}
         tx.value = ""; left.textContent = "240 letters"; msg.textContent = clean !== text ? "Pinned, with the swear words taken out." : "Pinned. It's on the board for 30 days."; list(); draw(); }
       catch { msg.textContent = "That didn't pin. Check your connection and try again."; } finally { $p(".pin").disabled = false; } });
-    // (in the iPhone app the notes are there to read, and to report, but not to pin: a pinned one carried the name and words you typed, and its
-    // privacy page says the app sends neither. Ash, 23 December 2026, asked if pinning should come out of the app: "yes")
-    if (window.EXPLORE_APP) $p(".bd-add").remove();
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
     // a few reads a frame: on foot within 3.5 m of it, the button (it was 7: Ash, 25 December 2026, "Halve the noticeboard distance to post things"); the notes
     // fetched the first time you come within 7 m, so they're up by the time you can read them (and each minute after, while open)
