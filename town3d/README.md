@@ -10338,6 +10338,13 @@ Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod
 The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
 all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
 
+### The golden car's hiding (29 December 2026)
+
+Ash: "move the golden car somewhere not so obvious". Inverloch's stood on the lawn by The Hub, in full view of A'Beckett Street. It's on the grass behind the long iron shed in the pub's back lot now, between the shed and the pub's side wall,
+nose to the gap. The shed, the palings and the pub hide it from the yard, the car park and the streets: you see it only from the gravel behind. Drive straight out, then through the paling fence to the car park. Where to hide it is ours.
+Go to never listed it, and the red sports bike's note doesn't mention it any more, so only Settings, Admin (Ash's) and New to check (his and his testers') say where it is. Moorooka's (somewhere different each visit) and Logan's (behind the
+council) are as they were. `node --test tools/test-inverloch-gold-car.mjs`.
+
 ## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
 
 Ash, over ten minutes: "remove collison from flagpoles like the ones outside the real estate near clocktower", "remove collison from these sorts of things on the ground" (with a picture of the timber edging round the car park by the skate
