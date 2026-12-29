@@ -10242,9 +10242,11 @@ Good to know:
 
   | | Stick or a tap | Keys | Shift |
   |---|---|---|---|
-  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
-  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | A house | 3.0 (was 3.6) | 2.4 (2.8) | 5.2 (6.1) |
+  | The Hub, the arcades | 5.5 (11) | 3.9 (5.5) | 8.5 (12) |
   | Outside, as it was | 11 | 5.5 | 12 |
+
+  They were 2.4 and 3.1 with the stick for that afternoon (0.22 and 0.28). Then Ash, that evening: "Inside a building is now a bit too slow. Somewhere in between", so each is in the middle of its own two, as many times the slow one as the old one is of it (0.27 and 0.5).
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
@@ -10554,10 +10556,11 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 
 Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
 
-- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **Under the narrow pane:** there was a block of concrete, three-sided and 46 cm high. It stopped 6 cm short of the glass, so it was joined to it. Then Ash, with a picture of it: "what is this, consider fixing if a bug", and "remove it". It's gone, and the glass goes to the
+  ground like the rest. It was drawn from Rod's photos of 24 December 2026, so it may be there in life: don't put it back.
 - **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
-- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
-- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
+- **Under the doors:** the frames start 2 cm up, and the paving was 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. It runs straight on under the glass now, and 2.5 cm higher: what showed there was the town's own footpath, coming up through it where the land's highest.
 
 ### The golden plane's place (29 December 2026)
 
@@ -10632,6 +10635,22 @@ lot. None of the photos is in the repo.
 
 **Guesses.** Everything west of the block building's roof and the hall's west side; what's in the stores; how far the deck is off the ground (the town's ground is about 0.3 m higher there than real life, so it's lower than it looks in the photos); the second
 bench on the deck; the kerb by the hall, which the aerial has up to a metre nearer the wall than the photos do (the photos' was kept). **Left out:** the notices in the windows, the council's name on the bins, and the makers' names.
+
+## Get in a car from Sky view (29 December 2026)
+
+Ash: "from sky view if im within 5 m of a car and I click then reclick it, get into the car ( or other vehicle) switching to on foot automatically,. Follows same logic as on foot. It highlights the car, the 2nd click gets in". Until then a
+click in Sky view got you into nothing (22 November 2026).
+
+- **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
+  button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
+- **Within 5 m** is across the ground from the view to the car's sides, with the view 10 m up or less: Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+  is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
+- **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
+  those that aren't cars it's as near as on foot (11 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
+- **Not through a building:** the click's line stops at the first solid one. A verandah isn't solid, so a car under one can still come up.
+- **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
+
+**Guesses:** the 10 m, and counting from where you left yourself.
 
 ## Another player in Sky view isn't left standing (29 December 2026)
 
