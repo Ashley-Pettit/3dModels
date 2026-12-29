@@ -3788,7 +3788,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   //   newer: the 15 Pro and everything since (8 GB or more)    middle: 14 Pro, 14 Plus, 15, the 12 and 13 Pro Max (6 GB)    older: the rest (4 GB or less, and the 14, whose screen is a 13's)
   // `level` is the most Auto goes to there, where that isn't what any phone gets. `pics` is how big Inverloch's signs are painted, each way (`lighter`, in townModelPair), and `least` as coarse as that can make
   // one, in pixels to the metre: what's coarse already stays as it is. A phone that isn't an iPhone isn't in here and gets what it always did. ?phone=older on a town's address shows you what another gets
-  const PHONES = { newer: { pics: 0.75, least: 80 }, middle: { pics: 0.6, least: 60 }, older: { pics: 0.5, least: 50, level: "low" } };
+  const PHONES = { newer: { pics: 0.75, least: 80, level: "high" }, middle: { pics: 0.6, least: 60 }, older: { pics: 0.5, least: 50, level: "low" } };
   const phoneKind = ({ ua, w, h, av1 }) => { if (!/iPhone|iPod/.test(ua)) return ""; const across = Math.min(w, h);
     return av1 || [402, 420, 440].includes(across) || across > 440 ? "newer" : [393, 428, 430].includes(across) ? "middle" : "older"; };  // (402, 420 and 440: no phone before the 16 Pro has a screen that size)
   window.anPhone = (() => { let kind = ""; try { const asked = new URLSearchParams(location.search).get("phone");
@@ -14157,6 +14157,13 @@ const handle = async (m, post) => {
     // Which: an iPhone with 6 GB or more (window.anPhone), or any Safari inside another site. The rest are timed as they were. A Low kept from before this is forgotten once (hz)
     const held30 = cfg.place === "inv" && (["newer", "middle"].includes(phone.kind) || (() => { try { const ua = navigator.userAgent; return window.top !== window && /AppleWebKit/.test(ua) && !/Chrom|Edg|Android/.test(ua); } catch { return false; } })());
     const heldBack = f => held30 && f >= 28 && f < 33;
+    // ---- High on a phone that's up to it, in Inverloch (Ash, 30 December 2026: "I ideally want high end phones running on high"). High goes on and off in place here now, and an iPhone 17 had been on it for two hours the day
+    // before with nothing closed. Moorooka and Logan stay at Medium on a phone: High is a different town there, and Logan's was laggy (18 December). town3d/README.md, "Inverloch on High on a phone that's up to it"
+    // - an iPhone with 8 GB or more (window.anPhone's newer: the 15 Pro and since) opens straight on High: one build, not Low with Medium's or High's trees planted after it;
+    // - an Android phone with 8 GB or more, where how quick it is can't be told from that, opens on Medium as before and is taken up by Auto once it's run well for half a minute. It opens on High from then on.
+    // Either comes down to Medium after 12 seconds under 40 frames a second. What one of these iPhones had settled on before is forgotten once (hz 2), as Medium was all it could get
+    const quick = cfg.place === "inv" && touch && (phone.level === "high" ? "iphone" : /Android/.test(navigator.userAgent) && navigator.deviceMemory >= 8 ? "android" : "");
+    if (quick === "iphone" && seen.hz !== 2) save({ hz: 2, aq: undefined });
     if (held30 && !seen.hz) save({ hz: 1, ...(seen.aq === "low" ? { aq: undefined } : {}) });
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
@@ -14171,15 +14178,15 @@ const handle = async (m, post) => {
     }
     const caps = {}, downs = {};
     const holdOff = q => { downs[q] = (downs[q] || 0) + 1; caps[q] = Date.now() + 2 * 60000 * 2 ** (downs[q] - 1); };
-    // the most Auto goes to on this device: High on a computer, Medium on a phone (Logan's too); Low with data saver on or under 4 GB. Below
+    // the most Auto goes to on this device: High on a computer, and in Inverloch on a phone that's up to it (quick, above); Medium on any other phone (Logan's too); Low with data saver on or under 4 GB. Below
     // any level that was too slow. (Logan on a phone went to High for its lighter phone High, tools/logan/phone_tune.py, #1172. That came
     // out on 14 December 2026 with the other memory updates, which left a phone on Logan's full computer High: Ash, 18 December 2026,
     // "Logan feels a bit laggy". Fixed High in Settings still works)
     // (an iPhone doesn't say how much memory it has: window.anPhone knows the ones with 4 GB or less)
-    const top = navigator.connection?.saveData || mem < 4 || phone.level === "low" ? "low" : touch || mem <= 4 ? "medium" : "high";
+    const top = navigator.connection?.saveData || mem < 4 || phone.level === "low" ? "low" : touch && !quick || mem <= 4 ? "medium" : "high";
     const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
-    const best = ceiling();
+    const best = quick === "android" ? clamp("medium") : ceiling();  // (what a first visit opens on: it hasn't shown it's quick yet)
     const graphics = cfg.place === "inv" ? invGraphics : null;
     // Two Ultras (Ash, 25 December 2026: "I want a new graphics setting. Ultra with high quality shadows. This should be what it is today ... A mobile should not be
     // able to select this. Then create ultra standard. On ultra standard, I want the shadows to use the lighter shadows from medium/high"). To the model both are its
@@ -14213,7 +14220,8 @@ const handle = async (m, post) => {
     // (Inverloch on a computer opens straight on the level Auto settled on here last time, however long it takes to build. High takes about 7 s there now, so it was never under the 5: every visit built Low, showed it, then stopped
     // for 5 s with the town on the screen while High was built beside it (Ash's PC, 28 December 2026). If it's too slow after all, Auto brings it down as it always has)
     const settledHere = !!graphics && !touch && known === target;
-    const direct = manual || target === "low" || loganPhone || mooPhone || settledHere || (seen.q === target && seen.ms < 5000);
+    // (and so does a phone that's headed for High: High's trees planted after Low's would be about 5 s more behind the loading screen, and both lots in memory at once)
+    const direct = manual || target === "low" || loganPhone || mooPhone || settledHere || !!graphics && touch && target === "high" || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
     // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
     // what the app had laid by then (kerbs, driveways, asphalt, everything with a height of its own) stayed at Low's heights: the ground came up over the
@@ -14291,9 +14299,9 @@ const handle = async (m, post) => {
       globalThis.anRoofFew = touch;  // (half the detail on the town centre's flat roofs)
       globalThis.anOnFoot = () => !!BS.town?.walk && !BS.town.car?.in;  // (Inverloch's trees are drawn a fifth less far while you're on foot: apply_trees_on_foot in tools/lidar/model_lidar.py)
       globalThis.anPlant = () => exLoad && !touch ? 12 : 3;  // (how much of a frame goes to replanting Inverloch's trees as it changes level, in ms: more behind a computer's loading screen, where there's nothing to see. tools/town/inverloch_high_in_place.py)
-      globalThis.anHighShadow = light() || graphics && !touch ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High on a computer)
+      globalThis.anHighShadow = light() || graphics ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High: a phone's too since 30 December 2026, 24 MB less)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
-      mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
+      mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: quick === "iphone" ? 30 : graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
         onError: msg => { if (mm === cur) cb.onError(msg); else if (mm === next) drop(); } });
@@ -14599,7 +14607,7 @@ const handle = async (m, post) => {
           motion.push(sample); if (motion.length > 5) motion.shift();
         }
         const r = sharpness();
-        slow = fr < 27 ? slow + 1 : 0;
+        slow = fr < (quick && activeQuality === "high" && !heldBack(fr) ? 40 : 27) ? slow + 1 : 0;  // (a phone on High has Medium to go to, so it isn't left on a laggy one. 40 is what the opening test asks)
         fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
         const i = LV.indexOf(activeQuality);
         // (with the sharpness at its lowest; Inverloch's own sharpness doesn't say where its lowest is, so there it's 10 s slow instead)
@@ -14614,6 +14622,10 @@ const handle = async (m, post) => {
           await autoStep(to);
         }
       } })().catch(() => {});
+    // An iPhone that's held to 30 frames a second (heldBack, above) can't show the 60 the model aims for, and it took that for being slow: it cut the sharpness, 2 pixels to 1 in about 8 seconds, so High looked softer than
+    // Medium. So one that opens on High aims for 30 till the loading screen's gone and it's shown it can do more, which takes under half a second. In Low Power Mode it stays at 30, and sharp
+    if (quick === "iphone") (async () => { while (currentTown() && (!T.on || exLoad || document.hidden)) await new Promise(ok => setTimeout(ok, 100));
+      while (currentTown()) { if (await fps(400) > 40) { if (currentTown()) cur?.setFrameTarget?.(graphics.frameTarget); return; } await new Promise(ok => setTimeout(ok, 500)); } })().catch(() => {});
     // Graphics in Settings: "auto", or a level to hold. A level other than the one showing is built now and swapped in, except in Logan on a
     // phone, where it's from the next time Logan opens (Settings offers to reopen it). Returns "next" then
     // (from the one High to the other there and then: all that changes is the size of the picture its shadows are drawn on)
@@ -14658,7 +14670,7 @@ const handle = async (m, post) => {
       if (warming) return s + " Its shadows come on once it's been running well for a few seconds.";
       const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
       if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
-      if (touch && lock && LV.indexOf(lock === "ultra" ? "high" : lock) > LV.indexOf(top)) s += " It takes more memory than Auto would use on this phone: if the town closes by itself, go back to Auto.";
+      if (touch && lock && (lock === "ultra" || LV.indexOf(lock) > LV.indexOf(top))) s += " It takes more memory than Auto would use on this phone: if the town closes by itself, go back to Auto.";
       if (softer) s += " Signs are drawn a little softer on this iPhone, so the town doesn't run out of memory.";
       if (loganPhone && !lock) s += motionText();
       return s;

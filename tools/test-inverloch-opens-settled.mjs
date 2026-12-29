@@ -15,5 +15,6 @@ test("a computer Auto settled on High opens on High, however long High took to b
 test("a first visit, and one that closed before High had kept up, still open light", () => { assert.deepEqual(opens({}), ["low", "high"]); assert.deepEqual(opens({ seen: { q: "high", ms: 7073 } }), ["low", "high"]); });
 test("a fixed level, a phone and the other towns are as they were", () => {
   assert.deepEqual(opens({ lock: "ultra" }), ["ultra", "ultra"]); assert.deepEqual(opens({ touch: true, seen: { q: "medium", ms: 7000, aq: "medium" } }), ["low", "medium"]); assert.deepEqual(opens({ touch: true, seen: { q: "medium", ms: 3000, aq: "medium" } }), ["medium", "medium"]);
+  assert.deepEqual(opens({ touch: true, best: "high" }), ["high", "high"], "a phone headed for High is built there, once"); assert.deepEqual(opens({ touch: true, best: "high", seen: { q: "high", ms: 30000, aq: "medium" } }), ["low", "medium"]);
   for (const place of ["moo", "logan"]) { assert.deepEqual(opens({ place, seen: { q: "high", ms: 7000, aq: "high" } }), ["low", "high"]); assert.deepEqual(opens({ place, seen: { q: "high", ms: 3000, aq: "high" } }), ["high", "high"]); }
 });
