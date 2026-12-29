@@ -13000,15 +13000,16 @@ const handle = async (m, post) => {
   // purpose, more the further out you tapped: 29 degrees past at the edge of a phone held upright and 99 on its side ("way too high"). It had been on trial on a computer since the night before, in the
   // middle 40% of the screen ("do an immediate rotate then walk or sprint there", then "maybe the word immediately was wrong, do a very fast rotate, check that it feels nice, make changes accordingly").
   // How it got to be what it was is in CLAUDE.md, under the sticks.
-  // Three tenths of a second for a spot 30 degrees round and four for 54, the edge of a 21:9 screen: by its square root, so a small one's no twitch and a big one's no whip. It's under way in two or
-  // three frames and eases to a stop (goSwing), and you set off as it settles, with 10 degrees to go, building up over a quarter of a second, so the one runs into the other. On the move already you don't
+  // A bit over a third of a second for a spot 30 degrees round and half for 54, the edge of a 21:9 screen: by its square root, so a small one's no twitch and a big one's no whip. A sixth softer since later that
+  // day (Ash: "Do a slightly softer turn when I click to move. Still quite fast"): it was 0.3 and 0.4 s, and got going quicker (0.42 and 0.18 below, and 0.75 in goSwing). It's under way in three
+  // or four frames and eases to a stop (goSwing), and you set off as it settles, with 10 degrees to go, building up over a quarter of a second, so the one runs into the other. On the move already you don't
   // stop for it: you only slow for a sharp one, as you'd plant a foot (goPace: off, how far there is still to turn).
   // Tap again part way round and it carries on from the speed it was turning at (m: that, against this turn's own, held to what can't take it past the spot), or the view hiccupped.
   // goFace: how far round, and how long it takes. goYaw: the way you face, p of the way through. (Without secs it's the slow turn, over 1.2 s: to face somebody who's talking to you, or what you tapped at the end of
   // a walk through a house)
   const GO_TURN = 1.2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
-  const GO_NEAR = 10 * Math.PI / 180, GO_EASE = 0.25, goSwing = (p, m = 0) => { const q = p ** 0.75; return q * q * (3 - 2 * q) + m * p * (1 - p) ** 2; };
-  const goFace = t => ({ turn: t, secs: bsClamp(0.42 * Math.sqrt(Math.abs(t)), 0.18, 0.75) }), goYaw = (Q, p) => Q.y0 + Q.turn * (Q.secs ? goSwing(p, Q.m) : goEase(p));
+  const GO_NEAR = 10 * Math.PI / 180, GO_EASE = 0.25, goSwing = (p, m = 0) => { const q = p ** 0.85; return q * q * (3 - 2 * q) + m * p * (1 - p) ** 2; };
+  const goFace = t => ({ turn: t, secs: bsClamp(0.5 * Math.sqrt(Math.abs(t)), 0.22, 0.9) }), goYaw = (Q, p) => Q.y0 + Q.turn * (Q.secs ? goSwing(p, Q.m) : goEase(p));
   const goPace = off => bsClamp(1 - (off - 0.7) / 1.5, 0.2, 1);
   // a click far off, 30 m or more, and you sprint there: 30% faster than the walk, easing back to it from 10 m out so you stop where you always have (Ash, 28 December 2026: "Regarding auto
   // walking. If I click far into the distance, plz auto sprint"; it was 50% faster, as Pandy's cordial is, until "sprint is a little bit too fast" that night). A mouse's only: he'd just asked for
@@ -13129,7 +13130,7 @@ const handle = async (m, post) => {
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
         G.y0 = F.yaw; G.t = 0; Object.assign(G, goFace(t)); G.face = F.yaw + G.turn; G.far = !!G.mouse && gd >= GO_FAR;
-        G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -1, 1.6); G.wait = Math.hypot(...(F.wv || [0, 0])) < 2; }  // (standing still: round to face it first, all but the last of it, then off. On the move already, you turn without stopping)
+        G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -0.7, 1.6); G.wait = Math.hypot(...(F.wv || [0, 0])) < 2; }  // (standing still: round to face it first, all but the last of it, then off. On the move already, you turn without stopping)
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       const turnP = () => G.p = Math.min(1, G.t / G.secs);
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP(), secs: G.secs, m: G.m }; F.goTo = null; }
@@ -27355,6 +27356,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -35.2, -499.2, 1.25, -0.05],
     ["The race: somebody to race", "On your own you've three bots to race now (pick 0 to 5 as you start), close to you however you drive, and your power-ups work on them. Ash is right here: say Let's race", -1581.9, 390.8, -0.47, 0.02],
     ["The race: no turning back", "Miss a gate and it's 3 seconds on your time, and on you go. Get stuck and you're back on the course in a couple of seconds. Clip a parked car and you barely slow down. The results come up after the banner, and Race again puts you straight back on the grid", -1581.9, 390.8, -0.47, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -35.2, -499.2, 1.25, -0.05],
@@ -28130,6 +28132,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: you face it, then go", "Tap or click anywhere and you turn to face that spot, quickly and smoothly, then walk there. The view never swings past it now: with a phone on its side it went up to 99 degrees past. Already on the move, you keep going, and only slow down for a sharp turn. It's the same on a phone and a computer", 5754.2, -13194.7, 0.292, -0.05],
@@ -28253,6 +28256,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -168.7, -278.9, 0.265, -0.05],
     ["The race: no turning back", "Miss a gate or a ring and it's 3 seconds on your time, and on you go. Get stuck in the car and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Moorooka, then Start the race", -169, -292, 0.46, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: you face it, then go", "Tap or click anywhere and you turn to face that spot, quickly and smoothly, then walk there. The view never swings past it now: with a phone on its side it went up to 99 degrees past. Already on the move, you keep going, and only slow down for a sharp turn. It's the same on a phone and a computer", -168.7, -278.9, 0.265, -0.05],
