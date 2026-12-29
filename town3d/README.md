@@ -5539,6 +5539,16 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - **What's on each is made up**, by its own dice, the same every time. Nobody's photos show them from above.
 - `tools/test-inverloch-roof-tops.mjs`: it stays on the sheet, faces up, nothing's in the same place as anything else, and everyone has the same copy.
 
+## Explore: the buttons for what you're riding, on a computer (all three towns, 29 December 2026)
+
+Ash, with a picture of the drone's: "lay out btns nicer on pc". Each button had its own place, worked out by hand, so the gaps went from 32 to 180 px, some stood in a second row or a third, and the helicopter's Get out was half way up the screen.
+
+- **One tray along the bottom** (`.bs-ridebar`, made by `bsRideBar` as Explore opens): what the ride does, a line, then the way out. Drive for me's three have a row of their own under them. Its order is by `order` in the styles.
+- **A new button for a ride** needs its class in `RIDE_BTNS`. It's taken in as it's added to `#bsFly`, and any place of its own (left, bottom, transform) then only counts on a phone.
+- **On foot** the tray isn't there as far as the page goes (`display: contents`), so Get in and the rest go where they always did. In a window under 1,260 px wide it's over by the right, clear of the list of keys.
+- **A phone has none:** nothing's made, moved or watched there.
+- `node --test tools/test-inverloch-ride-tray.mjs`.
+
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
