@@ -8,7 +8,8 @@
 //
 // u: metres east and v: metres north, as in inverloch-cfa.mjs.
 import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
-import { at } from "./inverloch-cfa.mjs?v=14";
+import { at } from "./inverloch-cfa.mjs?v=15";
+import { topped } from "./inverloch-roof-tops.mjs?v=1";
 export { at };
 
 const P = (...q) => q.map(p => at(...p)), rect = (a, b, c, d) => P([a, c], [b, c], [b, d], [a, d]);
@@ -60,7 +61,7 @@ export function build(K, T, m) {
     K.gable(E, { u0: 0, u1: L, o0: a - b, o1: 0, he0: h + .05, hr: r + .07, over: [.1, .08, .08], hex: 0x7b8d7f, trim: 0x6f8173, under: 0x59695d, t: .05 }); K.wallIn(rect(a, b, c, d)); }
 
   // ==== the back of the club. Pale brick on a grey block base; its flat roofs all fall away to the south. The big room, the lower room beside it, a tin store, and the way in with its ramp
-  { const y = high([82, 46], [87, 46.2]) + .03, roofed = ([a, b, c, d], hn, hs, over) => { K.plate([X(b + over, d + over, y + hn + .16), X(b + over, c, y + hs + .16), X(a - over, c, y + hs + .16), X(a - over, d + over, y + hn + .16)], WHITE, { eave: N, t: .2, edge: 0xbcbeb9, under: 0x9c9d97 }); };
+  { const y = high([82, 46], [87, 46.2]) + .03, roofed = ([a, b, c, d], hn, hs, over) => { topped(K, [X(b + over, d + over, y + hn + .16), X(b + over, c, y + hs + .16), X(a - over, c, y + hs + .16), X(a - over, d + over, y + hn + .16)], WHITE, { eave: N, t: .2, edge: 0xbcbeb9, under: 0x9c9d97 }, { units: 1, clear: .7 }); };
     const room = (R, hn, hs, keys, opens = {}) => { const S = sides(...R), lo = lowest([R[0], R[2]], [R[1], R[3]], [R[0], R[3]], [R[1], R[2]]) - y - .4; for (const k of keys) { const F = on(...S[k], y), L = F.L, [h0, h1] = k === "n" ? [hn, hn] : k === "s" ? [hs, hs] : k === "e" ? [hs, hn] : [hn, hs]; F.skin("plain", PLINTH, [[0, lo], [L, lo], [L, .66], [0, .66]], [], { o: .012 }); for (const q of [.22, .44]) F.flat(0x474b4f, 0, L, q, q + .012, .024); F.wall("brick", BRICK, [[0, .6], [L, .6], [L, h1], [0, h0]], (opens[k] || []).map(q => ({ d: .08, jamb: 0x8d806a, ...q }))); for (const q of (opens[k] || []).filter(q => q.boards)) for (let i = 1; i < 4; i++) F.flat(0x6f7463, q.at[0], q.at[1], q.at[2] + (q.at[3] - q.at[2]) * i / 4, q.at[2] + (q.at[3] - q.at[2]) * i / 4 + .015, -.06); } K.wallIn(rect(...R)); };
     const hatch = (a, b, c, d) => ({ at: [a, b, c, d], gap: OLIVE, boards: true, sill: 0x857552 });
     room(HALL, 4.45, 4, ["n", "e", "w"], { n: [hatch(2.0, 4, 3.4, 4.38), hatch(4.95, 7, 3.4, 4.38)] }); roofed(HALL, 4.45, 4, .5);

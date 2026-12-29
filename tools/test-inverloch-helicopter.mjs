@@ -1,10 +1,10 @@
-// The helicopter you fly in every town (townHeliParts in app.html): node --test tools/test-inverloch-helicopter.mjs
+// The small helicopter: the surf rescue one in Moorooka and Logan, saved for Inverloch, and the golden one everywhere (townHeliParts in app.html. Inverloch's own is in test-inverloch-air-ambulance.mjs): node --test tools/test-inverloch-helicopter.mjs
 // (that no two of its surfaces share a spot is in test-inverloch-no-flicker.mjs, with the other things you drive)
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), i = app.indexOf("  const TOWN_HELI_TAIL = "), src = app.slice(i, app.indexOf("\n  }\n", i) + 4), { townHeliParts, TOWN_HELI_TAIL } = Function(src + "\nreturn { townHeliParts, TOWN_HELI_TAIL };")();
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), i = app.indexOf("  const TOWN_HELI_TAIL = "), src = app.slice(i, app.indexOf("\n  }\n", app.indexOf("  function townHeliParts(")) + 4), { townHeliParts, TOWN_HELI_TAIL } = Function(src + "\nreturn { townHeliParts, TOWN_HELI_TAIL };")();
 const RED = townHeliParts("#c8322b"), GOLD = townHeliParts("#e2ad1c"), count = L => L.reduce((n, p) => n + p.positions.length / 9, 0), box = p => { const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let k = 0; k < p.positions.length; k++) { lo[k % 3] = Math.min(lo[k % 3], p.positions[k]); hi[k % 3] = Math.max(hi[k % 3], p.positions[k]); } return { lo, hi }; };
 
 test("it's five parts, sound and light enough: the body, the rotor, the blur, the glass and the tail rotor", () => {
@@ -32,11 +32,11 @@ test("it's painted like a surf life saving one: white nose, red cabin, yellow ta
   const A = side(1), B = side(-1); assert.ok(A[1] - A[0] > 1 && A.every((v, i) => Math.abs(v - B[i]) < .01), `${A} and ${B}`); });
 
 test("the game moves all five: hidden together, the glass with the body, the blur for both rotors, and other players' too", () => {
-  assert.match(app, /if \(car === "heli"\) return townHeliParts\(stripe\);/); assert.match(app, /hideAll\(P\.parts, P\.heli \? 5 : 3\)/); assert.match(app, /if \(P\.heli\) \{ P\.parts\.setMatrix\(3, M\.elements\.slice\(\)\); P\.parts\.setMatrix\(4, fast \? NONE\.slice\(\) : M\.clone\(\)\.multiply\(tailHub\)/);
-  for (const [k, c] of [["heli", "#c8322b"], ["goldheli", "#e2ad1c"]]) assert.ok(app.includes(`${k}: () => townPlaneParts("${c}", "heli").filter((q, i) => i !== 2)`), k);  // (the body, the rotor, the glass and the tail rotor: four, and each is placed)
+  assert.match(app, /if \(car === "heli"\) return townHeliParts\(stripe\);/); assert.match(app, /hideAll\(P\.parts, P\.heli \? 5 : 3\)/); assert.match(app, /if \(P\.heli\) \{ P\.parts\.setMatrix\(3, M\.elements\.slice\(\)\); P\.parts\.setMatrix\(4, fast \? NONE\.slice\(\) : M\.clone\(\)\.multiply\(P\.tailHub\)/);
+  assert.ok(app.includes(`heli: () => townHeliOf(T).make("#c8322b").filter((q, i) => i !== 2)`)); assert.ok(app.includes(`goldheli: () => townPlaneParts("#e2ad1c", "heli").filter((q, i) => i !== 2)`));  // (the body, the rotor, the glass and the tail rotor: four, and each is placed)
   const a = app.indexOf('if (base === "heli" || kind === "goldheli") {'), put = app.slice(a, app.indexOf("\n        if (kind", a)); for (const n of [1, 2, 3]) assert.ok(put.includes(`q.parts.setMatrix(${n},`), `part ${n} of another player's`); });
 
-test("New to check has its new colours too, from the same spot", () => { for (const k of ["INV_NEW", "LOGAN_NEW", "MOO_NEW"]) { const L = app.slice(app.indexOf(`const ${k} = [`)), at = n => L.match(new RegExp(`\\["${n}", "[^"]*", (.*?)\\]`))[1]; assert.equal(at("The helicopter's a surf rescue one"), at("The helicopter has more to look at"), k); } });
+test("New to check has its new colours too, from the same spot", () => { for (const k of ["LOGAN_NEW", "MOO_NEW"]) { const L = app.slice(app.indexOf(`const ${k} = [`)), at = n => L.match(new RegExp(`\\["${n}", "[^"]*", (.*?)\\]`))[1]; assert.equal(at("The helicopter's a surf rescue one"), at("The helicopter has more to look at"), k); } });
 
-test("New to check shows it in every town, from close by", () => {
-  const at = { INV_NEW: [-261, -475.5], LOGAN_NEW: [5842.3, -12977.7], MOO_NEW: [-464, -1533] }; for (const [k, [x, z]] of Object.entries(at)) { assert.ok(app.includes(`x: ${x}, z: ${z}, h:`), `${k}: the helicopter isn't there any more`); const m = app.slice(app.indexOf(`const ${k} = [`)).match(/\["The helicopter has more to look at", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(Number), d = Math.hypot(m[0] - x, m[1] - z); assert.ok(d > 7 && d < 13, `${k}: ${d.toFixed(1)} m off`); assert.ok(Math.abs(Math.atan2(m[0] - x, m[1] - z) - m[2]) < .02, `${k} looks at it`); } });
+test("New to check shows it where it still is, from close by", () => {
+  const at = { LOGAN_NEW: [5842.3, -12977.7], MOO_NEW: [-464, -1533] }; for (const [k, [x, z]] of Object.entries(at)) { assert.ok(app.includes(`x: ${x}, z: ${z}, h:`), `${k}: the helicopter isn't there any more`); const m = app.slice(app.indexOf(`const ${k} = [`)).match(/\["The helicopter has more to look at", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(Number), d = Math.hypot(m[0] - x, m[1] - z); assert.ok(d > 7 && d < 13, `${k}: ${d.toFixed(1)} m off`); assert.ok(Math.abs(Math.atan2(m[0] - x, m[1] - z) - m[2]) < .02, `${k} looks at it`); } });

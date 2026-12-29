@@ -13,6 +13,7 @@
 //
 // u: metres west of the shop's north-east corner (so the drive is under 0). o: out towards the street. h: over the footpath at that corner.
 import { line, four } from "./inverloch-kit.mjs?v=13";
+import { roofTop } from "./inverloch-roof-tops.mjs?v=1";
 
 const WAY = [-.9967, -.0815], HOTEL = [-114.45, -332.28], DRIVE = 7.4, SHOP = 7.2, BARRY = 12.51, ROW = 25.8 - DRIVE, BACK = -17.9, BAY = [-15, -9.9];
 export const CORNER = [HOTEL[0] + WAY[0] * DRIVE, HOTEL[1] + WAY[1] * DRIVE];
@@ -162,7 +163,7 @@ export function build(K, T) {
     S.skin("brick", BRICK, [[0, -.5], [a, -.5], [a, 3.02], [0, 3.02]]); S.flat(0x4b4742, 1, 1.95, over(0, -16.4) + .02, over(0, -16.4) + 2.1, .02); S.box(-.12, a + .05, -.25, .12, 2.99, 3.36, ZINC); }
 
   // ==== the roofs behind the parapets, and the row's back
-  { const lid = (u0, u1, o0, o1, y, hex) => { const q = [P(u0, o1, y), P(u1, o1, y), P(u1, o0, y), P(u0, o0, y)]; quad(solid, ...q, rgb(hex)); }; lid(.2, ROW, BAY[1], -.18, 4.35, 0x8f9596); lid(0, ROW, BACK, BAY[1], 3.3, 0x9aa0a1);
+  { const lid = (u0, u1, o0, o1, y, hex, on) => { const q = [P(u0, o1, y), P(u1, o1, y), P(u1, o0, y), P(u0, o0, y)]; quad(solid, ...q, rgb(hex)); roofTop(K, q, hex, on); }; lid(.2, ROW, BAY[1], -.18, 4.35, 0x8f9596, { units: 1, solar: [5, 2], busy: [[-130.5, -331.6, 1.9]] }); lid(0, ROW, BACK, BAY[1], 3.3, 0x9aa0a1, { clear: .6, busy: [[4.5, BACK + 1.7, 1.3], [1.8, BACK + 2.6, 2.1], [9, -13, .9], [15.5, -12.4, .9]].map(([u, o, r]) => [...at(u, o), r]) });
     const step = K.on(at(ROW, BAY[1]), at(0, BAY[1]), B); step.skin("brick", 0x57524b, [[0, 3.25], [ROW, 3.25], [ROW, TOP], [0, 4.62]]); const R = K.on(at(ROW, BACK), at(0, BACK), B), g = over(6, BACK); R.wall("brick", BRICK, [[0, -.5], [ROW, -.5], [ROW, 3.02], [0, 3.02]], [{ at: [3, 3.95, g + .35, g + 2.4], d: .06, door: 0x5d6468 }, { at: [6.5, 8, g + 1.3, g + 2.3], d: .08, sill: 0xa39d90 }, { at: [10.4, 11.35, g + .3, g + 2.35], d: .06, door: 0x5d6468 }, { at: [ROW - 1.31, ROW - .49, over(.9, BACK) + .02, over(.9, BACK) + 2.04], d: .07, door: 0x8d99a2 }]);
     // (from the corner: its zinc gutter and the pipe down from it, the grey door, a dark red panel, and the duct boxed in along the top past that)
     R.box(ROW - 4.26, ROW + .1, -.25, .14, 2.99, 3.335, ZINC); R.box(ROW - 4.24, ROW + .14, .02, .23, 3.29, 3.385, 0xd6dbdc); R.box(-.02, ROW - 5.92, -.25, .05, 2.99, 3.34, 0xb4babc); R.box(ROW - 5.9, ROW - 4.28, -.3, .34, 2.78, 3.53, 0x9ba6ac); { const u = ROW - .26, y = over(.3, BACK); R.box(u - .055, u + .055, .01, .1, y + .02, 2.72, 0xb3c0ca); R.box(u - .1, u + .1, .01, .135, 2.72, 2.985, 0xb3c0ca); } R.box(ROW - 5.3, ROW - 2.4, .004, .04, over(3.5, BACK) + .06, over(3.5, BACK) + 2.6, 0x742631);
