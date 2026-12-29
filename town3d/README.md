@@ -10137,3 +10137,16 @@ Ash, with a picture of the wreck of the Amazon's board from the air: "I want to 
 Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod stood on the corner of A'Beckett Street, by the golden car. It's in the gap between the green food truck and the blue container now, up the drive beside
 The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
 all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
+
+## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash, over ten minutes: "remove collison from flagpoles like the ones outside the real estate near clocktower", "remove collison from these sorts of things on the ground" (with a picture of the timber edging round the car park by the skate
+park), and "remove collison from small trees and bushes". On foot and driving. It takes over from "Not trees" the day before.
+
+- **Lets you through now:** logs, low walls, edging, planters, garden beds, long tables, hedges, the edge of the bush, every bush, and trees up to about 8 m. The flagpoles never stopped anybody: the garden bed they stand in did.
+- **Still stops you:** a building, a parked car or boat trailer, a tree over about 8 m, a pool, a shed or a container, and a rail or a low wall with a drop of 75 cm or more beside it. Where to draw those lines is ours.
+- **How:** everything solid in the finished town was measured (how high it is along its edge and inside it, whether there's anything over it, the drop beside it). `LOW` in `inverloch-fences.mjs` (636) and `moorooka-fences.mjs` (124) has the middles of
+  what lets you through, and `BIG` (336 and 17) those of the big trees, which are all of `plant` that stops you. `fences` in `src/explore/collision.mjs` goes by them.
+- **A new one:** something low or a bed, `fence: true` on its corners. A bush or a small tree, `plant` as ever. A big tree, `grid.plant(x, z, r, undefined, true)`, or `tall: true` beside `tree` on its corners.
+- Nothing's put down standing in any of them (`taken`), and going through one in Escape Artist makes its crunch.
+- `node --test tools/test-fences.mjs`.
