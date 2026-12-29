@@ -21261,7 +21261,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -22310,7 +22310,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invUllathornesRoad5357(T, m, BS.B.THREE);
         const gmDesk = () => document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches && !T.admin?.tool;
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
-        const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only: Free view gets you into no car you tap)
+        const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only. A car within 5 m of you: C.skyClick)
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinWarehouse70(T, m, BS.B.THREE);
         if (inv && m.addParts && !rodAsset?.PLACES?.dirtyThree) invCashinCellar64(T, m, BS.B.THREE);  // (inverloch-dirty-three.mjs has it now)
@@ -22436,6 +22436,8 @@ const handle = async (m, post) => {
             // (Inverloch: a click or short tap on a for sale sign within 30 m of the view opens its card in Free view too. Ash, 24 December 2026. Explore's own taps on them, and their 8 m, are as they were)
             // (and a business: its front, its roof or its floating name opens its card, with its hours, phone number and booking link. Ash, 26 December 2026: "On sky view I want to be able to click businesses for hours and bookings". inverloch-shops.mjs, P.under)
             if (p?.one && !p.dz && !ptrs.size && e.type === "pointerup" && p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (e.pointerType === "mouse" ? 6 : 10) && e.timeStamp - p.t < 450) {
+              // (a car or something else to ride within 5 m: the first click puts the ring round it, the second gets you in, on foot from there. C.skyClick. Before the double click below, so the second one doesn't zoom)
+              if (!driveTap && T.car?.skyClick?.(townRayAt(m, F, e.clientX, e.clientY, 60), e.pointerType !== "mouse")) { lastTap = null; clearTimeout(shopT); T.shops?.close(); T.lands?.close(); T.rooAsk?.hide(); return; }
               const on = !driveTap && !!T.whatson?.tapAt(e.clientX, e.clientY), sale = on || (T.sales?.on ? !!T.sales.sale : !!T.sales?.tapAt(e.clientX, e.clientY)), R = !sale && !driveTap && (T.shops || T.lands || T.prime) && townRayAt(m, F, e.clientX, e.clientY, 60); if (sale) { T.shops?.close(); T.lands?.close(); }  // (a what's on calendar first: it stands in front of whatever's behind it)
               if (R) { const name = [...box.querySelectorAll(".inv-label")].find(b => { if (b.style.visibility === "hidden") return false; const c = b.getBoundingClientRect(); return c.width && e.clientX > c.left - 4 && e.clientX < c.right + 4 && e.clientY > c.top - 4 && e.clientY < c.bottom + 10; })?.textContent;
                 // (and a landmark first: its Tap to read sign, a board of ours or the thing itself opens its story. Ash, 29 December 2026, "I want to be able to press this from sky view". A fingertip's about 20 px either way, a mouse's half that)
@@ -27589,11 +27591,15 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", -159.3, -346.5, 3.02, 0.05],
     ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
     ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
+    ["The golden car's hiding", "It was out on the lawn by The Hub, in full view of A'Beckett Street. Now it's on the grass behind the grey iron shed in the pub's back lot, nose out. You can't see it from the street, the car park or the yard, and nothing in the game tells players where it went", -128.2, -281.6, -0.580, -0.08],
     ["Beaton Place, from Rod's photos", "Behind the A'Beckett Street shops. The Hub end of the car park has the two pale units with the round window behind their fence, zebra stripes and arrows on the asphalt, and the brick unit under its banksias on the corner", -157.5, -291.5, 2.477, 0.04],
+    ["The ambulance waits by the light tower at the footy", "Right where it was drawn: on the gravel outside the fence, between the nets behind the goals and the timekeepers' building, for as long as the footy's on. It used to wait round the far side, by the sheds. Fly a helicopter over the oval and it drives round behind the goals and in through the gate, and it comes back here if you fly off again", -362.6, -544.6, -0.657, -0.1],
     ["The yard behind the pub", "The long store's a grey iron shed with its big door open, kegs stacked on red pallets behind the brown slats, green skips, a paling fence along the gravel, and the gallery's poster on the art studio's bare concrete side", -133.6, -307.2, 3.044, 0.0],
+    ["The lump by the primary school's doors is gone", "Bayview Avenue. The three-sided block of concrete at the foot of the yellow glass is gone, the narrow pane goes to the ground like the rest, and the paving's clean right up to it", -154.9, -647.6, 0.05, -0.2],
     ["The stray strip on Venus Street", "By the Abbott Street corner, outside the pale-roofed house with the verandah. A strip of old concrete lay across the footpath at an angle, joined to nothing. It's lawn now, and the footpath runs through to the corner", -955.6, 39.6, 2.085, -0.18],
     ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -320.51, 119.34, -2.042, -0.42],
@@ -27609,9 +27615,8 @@ const handle = async (m, post) => {
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -320.51, 119.34, -2.042, -0.42],
     ["The clock's pictures open every time", "Click one, then the next, as fast as you like: each opens straight away. After you shut a card, none would open for 15 seconds, and that's gone. A click on the bricks in front of one walks you there", -180.7, -360.3, -1.686, -0.3],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -320.51, 119.34, -2.042, -0.42],
-    ["The writing on the ambulance", "It's parked on the gravel by the sheds at the footy oval. The bonnet says AMBULANCE, to be read from in front: each letter was back to front, and they ran into each other. The words on its sides and over the back doors are spaced out a bit more too", -206, -606.23, -1.751, -0.12],
+    ["The writing on the ambulance", "It's parked outside the footy oval's fence, by the light tower. The bonnet says AMBULANCE, to be read from in front: each letter was back to front, and they ran into each other. The words on its sides and over the back doors are spaced out a bit more too", -360.6, -560.6, -2.601, -0.14],
     ["The picture on the links you share, taken again", "Tap Join a friend and send yourself a link: the card has the Rotary clock's corner as it is now, with the new clock and gardens. This is where it was taken from. A chat you've already sent a link in may go on showing the old one there", -191.5, -352.5, -0.82, 0],
-    ["The primary school's way in, with no gaps", "Bayview Avenue. The concrete block under the narrow pane meets the glass, the ramp's white wall runs on to the yellow frame, and there's a sill under every door. There was grass showing through all three", -154.9, -647.6, 0.05, -0.2],
     ["The loading picture, taken again", "Reload the page: the picture behind the name has the Rotary clock's corner as it is now, with the new clock, gardens and picture blocks, the war memorial and The Hub. This is where it was taken from", -191.5, -354, -0.83, 0.02],
     ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Just you, Always up.", -183.6, -375.4, 2.36, 0.1],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
@@ -28456,6 +28461,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Get in a car from Sky view", "One's parked just here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 5816.9, -13318.1, 1.951, -0.5],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
     ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
@@ -28604,6 +28610,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Get in a car from Sky view", "There are some parked near here. Go up to Sky view, zoom right down beside a parked car (or go up from standing next to one) and click it: a yellow ring and a Drive button come up. Click it again, or Drive, and you're on foot and in it. It works on motorbikes, boats, the bus, the planes and the helicopters too, and with two taps on a phone", 390.5, 44.5, -2.486, -0.12],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -168.7, -278.9, 0.265, -0.05],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -256, -992.9, -1.265, 0.02],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -221.5, -455.5, 1.754, 0.02],
@@ -64298,7 +64305,11 @@ float anNoise(vec2 p) {
     // (the plane at the old Inverloch Airfield, on the strip where the hangar's track meets it, pointing west down it with 900 m to take off: Rod's idea, 25 December 2026, and Ash's yes.
     // The strip is town3d/inverloch-airfield.mjs. It was in the paddock across Bass Highway from 24 December, and on the oval behind The Hub and the lawn in front of it before that)
     inv: { planes: [{ x: 668, z: -2703.5, h: -1.5708, name: "The plane", at: "at the old airfield", what: "At the old Inverloch Airfield north of town, on the grass strip by the hangar, pointing down it with room to take off. Walk up to it and get in" }],
-      cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" }, { x: -232.5, z: -375.5, h: Math.PI, gold: true, name: "The golden car", what: "On the lawn by The Hub. A fifth faster than the red one" },
+      cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" },
+        // the golden car: out on the lawn by The Hub, in full view of A'Beckett Street, until 29 December 2026 (Ash: "move the golden car somewhere not so obvious"). Now it's on the grass behind the long iron shed in
+        // the pub's back lot, between that and the pub's side wall, nose to the only gap: the shed and the palings hide it from the yard, the car park and the streets, so you see it only once you've gone in behind.
+        // Nothing in the game says where it is, bar Ash's own Admin and New to check (tools/test-inverloch-gold-car.mjs)
+        { x: -120.2, z: -293.8, h: -0.5616, gold: true, name: "The golden car", what: "Behind the iron shed in the pub's back lot. A fifth faster than the red one" },
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
         // It was right on the corner of A'Beckett Street, by the golden car, until 29 December 2026 (Ash: "Move the spud car to be somewhere a bit hidden"). Now it's in the gap between the green food truck and the
         // blue container, 60 m up the drive beside The Hub, nose out: the truck hides it from the street and the container from the oval, so you see it only from the drive beside it
@@ -64319,9 +64330,9 @@ float anNoise(vec2 p) {
         // the unit's second truck, out the front of its headquarters, nose to Bear Street: the same in every way (Ash, 25 December 2026: "Make 2nd ses truck the same as the first. So I can
         // drive it"). It was a copy of the truck standing there since 10 December. After Rescue 31 in this list, as whatever wants "the" SES vehicle takes the first
         { x: -1007.24, z: -878.14, h: 1.5708, ses: true, hq: true, name: "The SES truck", what: "Inverloch SES's second truck, out the front of its headquarters, 23 Bear Street. The same as Rescue 31: Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water" },
-        // the motorbikes (Ash, 26 December 2026: "Add motorbikes that I can ride"), each where you might find one: beside the golden car, at the kerb by the pub with its back wheel in, and in the surf beach car
+        // the motorbikes (Ash, 26 December 2026: "Add motorbikes that I can ride"), each where you might find one: on the lawn by The Hub, at the kerb by the pub with its back wheel in, and in the surf beach car
         // park, nose out. `moto`: which of the three in town3d/motorbikes.mjs it is
-        { x: -227.6, z: -375.3, h: 0.2, moto: "s", name: "Motorbike: the red sports bike", what: "On the lawn by The Hub, beside the golden car. The quickest of the three" },
+        { x: -227.6, z: -375.3, h: 0.2, moto: "s", name: "Motorbike: the red sports bike", what: "On the lawn by The Hub. The quickest of the three" },
         { x: -125.9, z: -337.7, h: 3.8, moto: "c", name: "Motorbike: the blue cruiser", what: "At the kerb in A'Beckett Street outside Thirsty Camel, by the pub. Low, long and loud" },
         { x: -2436.4, z: 1027.3, h: -3.06, moto: "t", name: "Motorbike: the yellow trail bike", what: "In the surf beach car park, by the surf club. The sharpest turner, and the one for the sand" },
         // the surf club's ute, in the bay outside its shed, where inverloch-surf-club.mjs had it as part of the building (28 December 2026)
@@ -83082,39 +83093,39 @@ float anNoise(vec2 p) {
     // though some like it): the first puts a yellow ring round the car and a Drive button over it, and clicking the car again, or Drive,
     // gets you in. It lets go after 3 seconds, or when you click elsewhere or walk off. E still gets you straight in. A phone's tap is as
     // it was: one tap, and nothing new comes up under a thumb (the stick rules)
-    const PICK_MS = 3000, PICK_AWAY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1e5, 0, 1], pick = { c: null, til: 0, key: "", ring: null, was: null, wasAt: 0 };
+    const PICK_MS = 3000, PICK_AWAY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1e5, 0, 1], pick = { c: null, til: 0, key: "", ring: null, was: null, wasAt: 0, sky: false };
     const pickBtn = document.createElement("button"); pickBtn.type = "button"; pickBtn.className = "bs-drive-me bs-car-pick"; pickBtn.hidden = true; $("bsTown")?.append(pickBtn);
     const pickId = c => c.own || (c.id ? String(c.id) : null), pickSame = (a, b) => { const i = pickId(a), j = pickId(b); return i && j ? i === j : Math.hypot(a.x - b.x, a.z - b.z) < 1; };
-    const pickOff = () => { if (!pick.c) return; pick.c = null; pick.key = ""; pickBtn.hidden = true; try { pick.ring?.setMatrix(0, PICK_AWAY.slice()); } catch {} };
+    const pickOff = () => { if (!pick.c) return; pick.c = null; pick.sky = false; pick.key = ""; pickBtn.hidden = true; try { pick.ring?.setMatrix(0, PICK_AWAY.slice()); } catch {} };
     // (the ring: a flat band 1 m by 1 m round the middle, its corners rounded, stretched to the car; made once, the first time it's wanted)
     const pickRing = () => { if (pick.ring || !m.addParts) return pick.ring; const P = [], N = 48, at = (i, r) => { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [Math.sign(c) * Math.abs(c) ** 0.25 * r, 0, Math.sign(s) * Math.abs(s) ** 0.25 * r]; };
       for (let i = 0; i < N; i++) { const a = at(i, 0.5), b = at(i, 0.45), c = at(i + 1, 0.5), d = at(i + 1, 0.45); P.push(...a, ...b, ...c, ...c, ...b, ...d); }
       try { pick.ring = m.addParts([{ positions: new Float32Array(P), normals: new Float32Array(P.length).map((v, i) => i % 3 === 1 ? 1 : 0), color: [1, 0.65, 0.15], unlit: true, doubleSide: true, matrix: PICK_AWAY.slice() }]); } catch (e) { console.warn("Town model: the ring round the car", e); } return pick.ring; };
     const pickAt = c => c.own ? { x: c.own.x, z: c.own.z, h: c.own.h } : { x: c.x, z: c.z, h: c.heading };
-    const pickOn = c => { pickOff(); pick.c = c; pick.til = performance.now() + PICK_MS; pickRing(); pickTick(); };
+    const pickOn = c => { const up = pick.sky; pickOff(); pick.sky = up; pick.c = c; pick.til = performance.now() + PICK_MS; pickRing(); pickTick(); };
     // (each frame: the ring lies on the road under the car, moving with it, and the button stays over its roof)
     const pickTick = () => { const c = pick.c; if (!c) return; const now = performance.now(), { x, z, h } = pickAt(c);
       if (pickBtn.matches(":hover, :focus-visible")) pick.til = Math.max(pick.til, now + 600);
-      if (veh || !T.walk || T.tween || now > pick.til || c.own?.takenBy || c.own?.away || document.body.classList.contains("bsracing") || !(Math.hypot(x - F.pos.x, z - F.pos.z) < (c.bus || c.own?.bus ? 17 : 8))) { pickOff(); return; }
+      if ((pick.sky ? T.walk || !skyNear(c, 2) : veh || !T.walk || !(Math.hypot(x - F.pos.x, z - F.pos.z) < (c.bus || c.own?.bus ? 17 : 8))) || T.tween || now > pick.til || c.own?.takenBy || c.own?.away || document.body.classList.contains("bsracing")) { pickOff(); return; }
       const key = [x, z, h].map(v => (v ?? 0).toFixed(2)).join(), g0 = Math.max(m.groundAt?.(x, z) ?? -Infinity, ground(x, z));  // (Inverloch's roads lie a little above its ground)
-      if (key !== pick.key && pick.ring) { pick.key = key; const [L, W] = c.bus || c.own?.bus ? [12.6, 3.6] : c.own?.ses ? [7.4, 3.4] : c.own?.moto ? [3, 1.7] : [5.6, 2.9], a = h ?? 0, sn = Math.sin(a), cs = Math.cos(a), gy = (u, v) => m.groundAt?.(x + u, z + v) ?? g0;
+      if (key !== pick.key && pick.ring) { pick.key = key; const [L, W] = c.go ? c.ring : c.bus || c.own?.bus ? [12.6, 3.6] : c.own?.ses ? [7.4, 3.4] : c.own?.moto ? [3, 1.7] : [5.6, 2.9], a = h ?? 0, sn = Math.sin(a), cs = Math.cos(a), gy = (u, v) => m.groundAt?.(x + u, z + v) ?? g0;
         const lift = (u, v) => bsClamp(gy(u, v) - gy(-u, -v), -2, 2);
         pick.ring.setMatrix(0, [cs * W, lift(cs * W / 2, -sn * W / 2), -sn * W, 0, 0, 1, 0, 0, sn * L, lift(sn * L / 2, cs * L / 2), cs * L, 0, x, g0 + 0.07, z, 1]); }
-      const go = c.own?.moto ? "ride" : "drive", say = document.pointerLockElement ? `Click again to ${go}` : go[0].toUpperCase() + go.slice(1); if (pickBtn.textContent !== say) pickBtn.textContent = say;
+      const go = c.go ? c.say : c.own?.moto ? "ride" : "drive", say = document.pointerLockElement ? `Click again to ${go}` : go[0].toUpperCase() + go.slice(1); if (pickBtn.textContent !== say) pickBtn.textContent = say;
       // where the top of the car is on the screen (townRayAt the other way round), kept on it
       const r0 = townRayAt(m, F, 0, 0), bx = $("bsTown"), w = bx.clientWidth, hh = bx.clientHeight; if (!r0) return;
-      const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, dx = x - cam.x, dy = g0 + (c.bus || c.own?.bus ? 3.2 : 1.6) - cam.y, dz = z - cam.z;
+      const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, dx = x - cam.x, dy = g0 + (c.go ? c.tall : c.bus || c.own?.bus ? 3.2 : 1.6) - cam.y, dz = z - cam.z;
       const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), fwd = -sy * cp * dx + sp * dy - cy * cp * dz;
       const right = cy * dx - sy * dz, up = sy * sp * dx + cp * dy + cy * sp * dz;
       if (pick.touch || fwd < 0.3) { if (!pickBtn.hidden) pickBtn.hidden = true; return; }
       pickBtn.style.left = bsClamp(w / 2 + right / fwd * r0.f * hh / 2, 70, w - 70).toFixed(1) + "px"; pickBtn.style.top = bsClamp(hh / 2 - up / fwd * r0.f * hh / 2, 130, hh - 180).toFixed(1) + "px"; pickBtn.hidden = false; };
     pickBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });
-    pickBtn.onclick = e => { e.stopPropagation(); const c = pick.c; pickBtn.blur(); pickOff(); if (c) C.enterCar(c); };
+    pickBtn.onclick = e => { e.stopPropagation(); const c = pick.c, up = pick.sky; pickBtn.blur(); pickOff(); if (c) up ? skyIn(c) : C.enterCar(c); };
     // (with a mouse, the click has to be on the car itself: stood beside one, the start of the click's line is within 2 m of its middle
     // whichever way you click, so a click on the road past it got you in. The car as a box on the ground, facing its heading)
-    const onCar = (k, q) => { const h = k.heading ?? k.h; if (!Number.isFinite(h)) return true; const sn = Math.sin(h), cs = Math.cos(h), ox = q.x - k.x, oz = q.z - k.z, g = m.groundAt?.(k.x, k.z) ?? 0;
-      const [A, B, H] = k.bus || k.own?.bus ? [6.2, 1.5, 3.3] : k.own?.ses ? [3.6, 1.4, 2.9] : k.own?.moto ? [1.4, 0.75, 1.6] : [2.5, 1.1, 1.7]; let lo = 0, hi = 14;
-      for (const [o, v, a, b] of [[ox * sn + oz * cs, q.dx * sn + q.dz * cs, -A, A], [ox * cs - oz * sn, q.dx * cs - q.dz * sn, -B, B], [q.y - g, q.dy, -0.3, H]]) {
+    const onCar = (k, q, far = 14, pad = 0, box = [2.5, 1.1, 1.7]) => { const h = k.heading ?? k.h; if (!Number.isFinite(h)) return true; const sn = Math.sin(h), cs = Math.cos(h), ox = q.x - k.x, oz = q.z - k.z, g = m.groundAt?.(k.x, k.z) ?? 0;
+      const [A, B, H] = k.bus || k.own?.bus ? [6.2, 1.5, 3.3] : k.own?.ses ? [3.6, 1.4, 2.9] : k.own?.moto ? [1.4, 0.75, 1.6] : box; let lo = 0, hi = far;
+      for (const [o, v, a, b] of [[ox * sn + oz * cs, q.dx * sn + q.dz * cs, -A - pad, A + pad], [ox * cs - oz * sn, q.dx * cs - q.dz * sn, -B - pad, B + pad], [q.y - g, q.dy, -0.3, H]]) {
         if (Math.abs(v) < 1e-6) { if (o < a || o > b) return false; continue; } const t1 = (a - o) / v, t2 = (b - o) / v; lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2)); }
       return lo <= hi; };
     // (and for Simple's click to walk: whether the click's line meets car c, or the model's own parked car at x, z)
@@ -83146,6 +83157,33 @@ float anNoise(vec2 p) {
         const k = C.carNear(x, z, 2); if (k && gap(k) <= 2 && (d.touch || onCar(k, ray))) c = k; }
       if (c) { C.clickCar(c, null, null, d.touch); F.ate = e.timeStamp; } };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
     addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
+    // ---- the same from Sky view (Ash, 29 December 2026: "from sky view if im within 5 m of a car and I click then reclick it, get into the car ( or other vehicle) switching to on foot automatically,. Follows same logic
+    // as on foot. It highlights the car, the 2nd click gets in"). Within 5 m: across the ground from the view to the car's sides, once you've zoomed down to 10 m up or less, or from where you left yourself standing (F.home). A plane, a
+    // helicopter, a bus, the drone's remote or another player's ride: as near as you'd have to be to get in on foot. The ring, the 3 seconds and the button are the ones above. It's asked by the click's own pointerup in Sky view
+    // (gest.pointerup), before the double click that zooms, so it adds no listener; and never with a thumb on a stick
+    const SKY_NEAR = 5, SKY_LOW = 10, skyKind = w => w.plane ? { of: w.plane, ring: w.plane.kit ? [6, 4] : w.plane.heli ? [12, 5] : [9.5, 11], tall: 3, say: "fly" } : w.bus ? { of: w.bus, ring: [12.6, 3.6], tall: 3.2, say: "get on" } : w.ride ? { of: w.ride, ring: /plane|heli/.test(w.ride.k) ? [10, 8] : /bus/.test(w.ride.k) ? [12.6, 3.6] : w.ride.k === "possum" ? [1.4, 1.4] : [5.6, 2.9], tall: 2, say: "ride with them" }
+      : w.remote ? { of: remoteAt, ring: [1.6, 1.6], tall: 1.4, say: "fly the drone" } : w.possum ? { of: w.possum, ring: [1.5, 1.5], tall: 0.9, say: "be the possum" } : w.pigeon ? { of: w.pigeon, ring: [1.2, 1.2], tall: 0.8, say: "be the pigeon" } : null;
+    const skyGap = (k, px, pz) => { const h = k.heading ?? k.h, dx = px - k.x, dz = pz - k.z; if (k.go || !Number.isFinite(h)) return Math.max(0, Math.hypot(dx, dz) - (k.go ? 0 : 1.5)); const [A, B] = k.bus || k.own?.bus ? [6.2, 1.5] : k.own?.ses ? [3.6, 1.4] : k.own?.moto ? [1.4, 0.75] : [2.3, 0.95];
+      return Math.hypot(Math.max(0, Math.abs(dx * Math.sin(h) + dz * Math.cos(h)) - A), Math.max(0, Math.abs(dx * Math.cos(h) - dz * Math.sin(h)) - B)); };
+    const skyNear = (c, more = 0) => { if (c.mine) return true; const k = c.go ? c : { ...c, ...pickAt(c), heading: undefined }, r = (c.go ? Math.max(SKY_NEAR, c.near) : SKY_NEAR) + more; return (F.pos.y - ground(k.x, k.z) < SKY_LOW + more && skyGap(k, F.pos.x, F.pos.z) <= r) || (!!F.home && skyGap(k, F.home.x, F.home.z) <= r); };
+    // into it: stood beside it on foot first (out of whatever you'd left yourself in, where it is), as getting in the kangaroo from up there does. Already yours: back in it
+    const skyIn = c => { if (T.race?.locked?.()) { toast("You're racing: leave the race with \u00d7 on the race card first.", 2600); return; } if (T.walk) return;
+      if (c.mine) { T.toMode?.(true, true); return; }
+      const { x: kx, z: kz } = c.go ? c : pickAt(c), a = Math.atan2(F.pos.x - kx, F.pos.z - kz), x = kx + Math.sin(a) * 2, z = kz + Math.cos(a) * 2, s = C.walkSpotNear?.(x, z, a) || { x, z }; T.standAt(s.x, s.z, Math.atan2(s.x - kx, s.z - kz));
+      if (c.go) C.getIn(c.go); else C.enterCar(c); };
+    C.skyClick = (R, touch) => { const was = pick.sky ? pick.c : null, til = pick.til; pickOff(); if (T.walk || !R || (veh && !held) || document.body.classList.contains("bsracing") || F.joys?.some(j => j.held())) return false;
+      const over = (k, t) => onCar(k, R, 400, slack(t), [2.35, 1, 0.95]) || onCar(k, R, 400, slack(t), [1.4, 0.85, 1.45]);  // (its body, or its cabin: from up here the click on the next car goes over this one's bonnet)
+      const pad = touch ? 40 : 14, slack = t => Math.min(1.5, pad / (R.h * R.f) * t); let c = null, tc = Infinity, wall = Infinity;
+      // (along the click's line to the ground, the first car it goes through, and none behind a building)
+      for (let t = 0.5; t < 400; ) { const x = R.x + R.dx * t, y = R.y + R.dy * t, z = R.z + R.dz * t, g = m.groundAt?.(x, z) ?? y; if (y < g - 0.3) break; const top = y > g + 9 || C.carNear(x, z, 3) ? null : place === "inv" ? invSolid(x, z) : solid(x, z) ? roofAt(x, z) ?? g + 4 : null; /* (a parked car turned on an angle looks as big as a shed to it) */ if (top != null && y < top) { wall = t; break; } if (y > g + 2.2) { t += Math.max(0.3, (y - g - 9) * 0.8); continue; }
+        const k = C.carNear(x, z, 2 + slack(t)); if (k && over(k, t)) { c = k; tc = t; break; } t += 0.3; }
+      const v = [C.pickRay(R, [R.dx, R.dy, R.dz], true)].find(q => q && q.t < wall + 3), K = v && !v.want.animal ? v.want.own ? null : skyKind(v.want) : null; if (v?.want.own && !c) { const G = v.want.own; if (!G.takenBy && onCar({ own: G, x: G.x, z: G.z, h: G.h, bus: G.bus }, R, 400, slack(v.t))) c = { own: G, gold: G.gold, distance: 0, x: G.x, z: G.z, heading: G.h }; }
+      if (K && v.t < tc) c = { id: "go:" + (Object.keys(v.want)[0]) + ":" + (K.of.id ?? K.of.name ?? ""), go: v.want, x: v.x, z: v.z, heading: K.of.h ?? 0, ring: K.ring, tall: K.tall, say: K.say, near: v.reach };
+      // (what you left yourself in, held where it is: back in it)
+      { const me = held && veh !== "drone" ? C.pose?.() : null; if (me && Number.isFinite(me.x) && onCar({ x: me.x, z: me.z, h: me.h ?? 0, bus: veh === "plane" || car?.bus }, R, 400, slack(Math.hypot(me.x - R.x, me.z - R.z)))) c = { id: "mine", mine: true, go: {}, x: me.x, z: me.z, heading: me.h ?? 0, ring: veh === "plane" ? [11, 8] : [5.6, 2.9], tall: 2.2, say: "get back in", near: 9 }; }
+      if (!c || c.own?.away || c.own?.takenBy || !skyNear(c)) return false;
+      if (was && performance.now() < til && pickSame(was, c)) { skyIn(c); return true; }
+      pick.touch = touch; pick.sky = true; const q = c; pickOn(q); if (!pick.c) return false; if (touch) toast(c.go ? `Tap it again to ${c.say}.` : c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 1800); return true; };
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
     // stood beside it, then in as a passenger, up in the air too
@@ -83268,7 +83306,7 @@ float anNoise(vec2 p) {
     // left click again on the plane when close get in the plane"). Explore's click to move asks with the ray from the eye through the
     // mouse (cam, and d, of length 1): the nearest of them the ray passes through, how far along it, where it is, how close you must be
     // to get in (as for E), where to stop walking short of it, and what to get into. Parked cars are the model's own (pickThing)
-    C.pickRay = (cam, d) => { if (veh || !T.walk) return null; let best = null;
+    C.pickRay = (cam, d, up = false) => { if (up ? T.walk : veh || !T.walk) return null; let best = null;
       const test = (x, y, z, r, reach, stop, w) => { const vx = x - cam.x, vy = y - cam.y, vz = z - cam.z, t = vx * d[0] + vy * d[1] + vz * d[2]; if (t < 0.5 || t > 300) return;
         if (Math.hypot(vx - d[0] * t, vy - d[1] * t, vz - d[2] * t) > r || (best && best.t < t)) return; best = { t, x, z, reach, stop, want: w }; };
       for (const P of planes) if (!P.takenBy && !P.locked) test(P.x, P.y + 1.1, P.z, ...(P.kit?.tap || [4.6, 11, 7]), { plane: P });
