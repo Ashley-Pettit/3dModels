@@ -13,7 +13,7 @@
 // checked: the day its words were checked, if that's not CHECKED.
 //
 // Light: one picture (512 x 1152), made and sent as the town opens, two draws, and nothing new on the page while a thumb's on a stick.
-export const CHECKED = "25 December 2026", CLOSE = 5, SHOW = 25;  // (how near you have to be to read one, and to see its sign, in metres from its edge)
+export const CHECKED = "25 December 2026", CLOSE = 5, SHOW = 25, SKY = 150, HANG = 100;  // (how near you have to be to read one, and to see its sign, in metres from its edge. In Sky view: how far off you can tap one, and see its sign)
 const IHS = ["Inverloch Historical Society", "https://inverlochhistory.com/rocket-shed-the-ripple/"], EATON = ["The Eaton family's Ripple page", "https://eatonfamily.au/the-ripple-ketch/"];
 export const LANDMARKS = [
   { n: "The Ripple", k: "Replica of the ketch that served early Inverloch", x: 116.67, z: -183.94, box: [8.36, 2.4, .1018], h: 4,
@@ -84,8 +84,8 @@ export function installLandmarks(T, m, { root, fly, grid, touch, list = LANDMARK
   const style = el("style", "", CSS), card = el("div", "bs-shop bs-land"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   const link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); return a; };
-  P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = null; return true; };
-  P.open = at => { P.at = at; const q = at.of || at, hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); }); who.append(el("h2", "", q.n), el("p", "", q.k)); hd.append(who, x); card.setAttribute("aria-label", q.n);
+  P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = P.sky = null; return true; };
+  P.open = at => { P.at = at; P.sky = null; const q = at.of || at, hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); }); who.append(el("h2", "", q.n), el("p", "", q.k)); hd.append(who, x); card.setAttribute("aria-label", q.n);
     const body = [hd, ...q.t.map(t => el("p", "rd", t))]; if (q.go) { const go = el("div", "go"); go.append(link("call", ...q.go)); body.push(go); } const ck = el("p", "ck", "From "); q.src.forEach(([n, u], i) => { if (i) ck.append(el("span", "", i === q.src.length - 1 ? " and " : ", ")); ck.append(link("", n, u)); }); ck.append(el("span", "", `. Checked ${q.checked || checked}.`)); body.push(ck); card.replaceChildren(...body); card.scrollTop = 0; card.hidden = false; };
   const here = new Float64Array(4);  // (where the hanging sign is, and its size, so a tap on it counts)
   // a tap, as a shop's: near enough and the card opens, further off it says where to walk to. null if it wasn't on one
@@ -93,12 +93,27 @@ export function installLandmarks(T, m, { root, fly, grid, touch, list = LANDMARK
     if (P.show) { const t = (here[0] - eye.x) * dx + (here[1] - eye.y) * dy + (here[2] - eye.z) * dz; if (t > 0 && t < far && Math.hypot(eye.x + dx * t - here[0], eye.z + dz * t - here[2]) < here[3] * .65 && Math.abs(eye.y + dy * t - here[1]) < here[3] * .3) best = P.show; }
     if (!best) for (const q of all) { if (Math.hypot(q.x - eye.x, q.z - eye.z) > 60) continue; const t = hit(q, foot(q.x, q.z), eye, [dx, dy, dz]); if (t != null && t < far) { far = t; best = q; } }
     if (!best) { P.close(); return null; } const F = fly(), n = nearest(best, F.pos.x, F.pos.z); if (n.d > CLOSE) { P.close(); const k = (CLOSE - 2) / n.d; return { land: best, go: { x: n.x + (F.pos.x - n.x) * k, z: n.z + (F.pos.z - n.z) * k } }; } P.open(best); return { land: best, go: null }; };
+  // a tap in Sky view (Ash, 29 December 2026, of the wreck's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial"): on its hanging sign, on a board or on the
+  // thing itself, or within a fingertip of one, as they're small from up there. It opens where you are, and shuts once you've gone half as far again. pad: how wide a fingertip is, a metre off
+  P.skyTap = (eye, [dx, dy, dz], pad = .03) => { if (P.dead || T.walk || held()) return false; let best = null, least = Infinity;
+    if (P.show && on) { const t = (here[0] - eye.x) * dx + (here[1] - eye.y) * dy + (here[2] - eye.z) * dz; if (t > 0 && Math.hypot(eye.x + dx * t - here[0], eye.y + dy * t - here[1], eye.z + dz * t - here[2]) < here[3] * .5 + t * pad * .3) best = P.show; }
+    if (!best) for (const q of all) { const g = foot(q.x, q.z), high = q.h || (q.up ?? SIGN.up) + SIGN.h, t = (q.x - eye.x) * dx + (g + high / 2 - eye.y) * dy + (q.z - eye.z) * dz; if (!(t > 0 && t < SKY)) continue;
+      const y = eye.y + dy * t - g, off = hit(q, g, eye, [dx, dy, dz]) != null ? t * 1e-6 : Math.hypot(nearest(q, eye.x + dx * t, eye.z + dz * t).d, Math.max(0, y - high, -y)) / t; if (off < pad && off < least) { least = off; best = q; } }  // (how far outside its edge)
+    if (!best) { P.close(); return false; } P.open(best); P.sky = { x: eye.x, y: eye.y, z: eye.z, far: Math.max(12, Math.hypot(eye.x - best.x, eye.y - foot(best.x, best.z), eye.z - best.z) * .5) }; return true; };
   // the hanging sign: beside whichever's nearest, turned to you, at head height, and it bobs once you're near enough to read. Only its place is changed, never the page.
   // About a third of a phone's width once you're within 3.5 m, never more, and smaller the further off you are, as a real sign is: a quarter at 5 m, an eighth at 12 m (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial",
   // then, of one size from any distance, "still too large from far but is too small from close"). One hung high comes down as you step in, so it stays in view
+  // In Sky view it hangs over whichever's nearest the middle of the view, square on to you and about a fifth of a phone's width, smaller from over 45 m off
   let n = 0; const M = GONE.slice(); let on = false;
-  P.frame = () => { if (P.dead) return; const F = fly(); if (!F) return; if (n++ % 12 === 0) { let best = null, d = SHOW; if (walking()) for (const q of L) { if (q.sign || Math.abs(q.x - F.pos.x) > 60 || Math.abs(q.z - F.pos.z) > 60) continue; const e = nearest(q, F.pos.x, F.pos.z).d; if (e < d && !(q.board && Math.hypot(q.board.x - F.pos.x, q.board.z - F.pos.z) < e)) { d = e; best = q; } } P.show = best;  // (not while its own button's nearer)
-      if (P.at && !held() && (!walking() || Math.min(...[P.at, P.at.of].map(q => q ? nearest(q, F.pos.x, F.pos.z).d : Infinity)) > CLOSE + 4)) P.close(); }
+  const fromSky = F => { const sy = Math.sin(F.yaw), cy = Math.cos(F.yaw), sp = Math.sin(F.pitch), cp = Math.cos(F.pitch), f = [-sy * cp, sp, -cy * cp];
+    if (n++ % 12 === 0) { let best = null, least = .5; for (const q of L) { if (q.sign || Math.abs(q.x - F.pos.x) > HANG || Math.abs(q.z - F.pos.z) > HANG) continue; const vx = q.x - F.pos.x, vy = foot(q.x, q.z) + 2 - F.pos.y, vz = q.z - F.pos.z, d = Math.hypot(vx, vy, vz) || 1, off = Math.acos(Math.max(-1, Math.min(1, (vx * f[0] + vy * f[1] + vz * f[2]) / d))); if (d < HANG && off < least) { least = off; best = q; } } P.show = best; }
+    const q = P.show; if (!q) { if (on) { on = false; part.setMatrix(PILL_IS, GONE.slice()); } return; }
+    const g = foot(q.x, q.z), top = Math.min(q.h || 2, 8), D = Math.hypot(q.x - F.pos.x, g + top - F.pos.y, q.z - F.pos.z), k = Math.min(D, 45) * .086, y = g + top + k * .3, r = [cy, 0, -sy], u = [sy * sp, cp, cy * sp];
+    M[0] = r[0] * k; M[1] = 0; M[2] = r[2] * k; M[4] = u[0] * k; M[5] = u[1] * k; M[6] = u[2] * k; M[8] = -f[0] * k; M[9] = -f[1] * k; M[10] = -f[2] * k; M[12] = here[0] = q.x; M[13] = here[1] = y; M[14] = here[2] = q.z; M[15] = 1; here[3] = k * PILL[0]; on = true; part.setMatrix(PILL_IS, M.slice()); };
+  P.frame = () => { if (P.dead) return; const F = fly(); if (!F) return;
+    if (P.sky && !held() && (T.walk || T.car?.in || Math.hypot(F.pos.x - P.sky.x, F.pos.y - P.sky.y, F.pos.z - P.sky.z) > P.sky.far)) P.close();
+    if (T.walk === false && !T.car?.in && !F.drive) { M[4] = M[6] = M[9] = 0; fromSky(F); return; } M[4] = M[6] = M[9] = 0; if (n++ % 12 === 0) { let best = null, d = SHOW; if (walking()) for (const q of L) { if (q.sign || Math.abs(q.x - F.pos.x) > 60 || Math.abs(q.z - F.pos.z) > 60) continue; const e = nearest(q, F.pos.x, F.pos.z).d; if (e < d && !(q.board && Math.hypot(q.board.x - F.pos.x, q.board.z - F.pos.z) < e)) { d = e; best = q; } } P.show = best;  // (not while its own button's nearer)
+      if (P.at && !P.sky && !held() && (!walking() || Math.min(...[P.at, P.at.of].map(q => q ? nearest(q, F.pos.x, F.pos.z).d : Infinity)) > CLOSE + 4)) P.close(); }
     if (!P.show) { if (on) { on = false; part.setMatrix(PILL_IS, GONE.slice()); } return; }
     const q = P.show, e = nearest(q, F.pos.x, F.pos.z), dx = F.pos.x - e.x, dz = F.pos.z - e.z, l = Math.hypot(dx, dz) || 1, o = Math.min(.5, l * .3), x = e.x + dx / l * o, z = e.z + dz / l * o, D = l - o, eye = F.eye || 1.9, high = q.tag ? Math.min(q.tag, eye + D * .28) : 1.72, k = Math.max(.1, Math.min(D * .17, .5 + D * .025)), near = e.d <= CLOSE, y = Math.max(foot(e.x, e.z), F.pos.y - eye) + high + (near ? Math.sin(performance.now() / 260) * .035 : 0) * k, c = dz / l, s = dx / l;
     M[0] = c * k; M[1] = 0; M[2] = -s * k; M[5] = k; M[8] = s * k; M[10] = c * k; M[12] = here[0] = x; M[13] = here[1] = y; M[14] = here[2] = z; M[15] = 1; here[3] = Math.max(k, D * .125) * PILL[0] * .85; on = true; part.setMatrix(PILL_IS, M.slice()); };
