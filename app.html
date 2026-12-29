@@ -13514,7 +13514,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=66", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=67", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -14152,6 +14152,7 @@ const handle = async (m, post) => {
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
       globalThis.anUltraShadow = lock !== "ultra" ? 0 : initialPreset === "ultra-standard" ? 1024 : 2048;  // (tools/town/shadows.py)
+      globalThis.anOnFoot = () => !!BS.town?.walk && !BS.town.car?.in;  // (Inverloch's trees are drawn a fifth less far while you're on foot: apply_trees_on_foot in tools/lidar/model_lidar.py)
       globalThis.anPlant = () => exLoad && !touch ? 12 : 3;  // (how much of a frame goes to replanting Inverloch's trees as it changes level, in ms: more behind a computer's loading screen, where there's nothing to see. tools/town/inverloch_high_in_place.py)
       globalThis.anHighShadow = light() || graphics && !touch ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High on a computer)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
@@ -27360,6 +27361,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The helicopter's a surf rescue one", "On the grass behind The Hub, by the footy oval. Red, with a white nose and a yellow belly and tail, like the surf life saving ones. RESCUE across the doors, SURF RESCUE along the tail, a winch over the back door on the right, a searchlight under the nose and a red and white tail rotor. The golden one's still gold", -253, -480.6, 2.138, -0.03],
+    ["Trees, a bit less far on foot", "On foot, trees change to their plainer shapes and stop being drawn a fifth nearer than they did, so there's less to draw. Look down the street and to the hills, then get in a car: they come back", -100, -342, 1.87, 0.0],
     ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -35.2, -499.2, 1.25, -0.05],
     ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -35.2, -499.2, 1.25, -0.05],
     ["Escape Artist: gloat every 30 seconds", "Your first is ready 20 seconds after you take over, then every 30. It was once a minute, and not before two minutes in. With 2 of you it takes 5 seconds, with 3 it's 4.5, with 4 it's 4, and with 5 or more 3.5. Get away with it and you hear Haha, can't catch me! Catch somebody at it and it's Gotcha!", -221.2, -649.4, -0.13, -0.05],
