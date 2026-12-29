@@ -5764,6 +5764,8 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
     high. The awning, bay and path to Reilly Street are level with the park, then fall to the street (`AWNING`, `SIDE`, `WAY`, `wayOut`), and you can walk it. The block wall has its ledge, blue kerb and square-post mesh fence (`BLOCK`, `TOPS`), and a timber edge holds the
     garden up west of the slab, with grass below it (`SLEEPERS`). `inverloch-skate-corner.mjs`, one of the places in `inverloch-rods-list.mjs`, draws the rest: the toilets' wall with its doors, gates and signs, the seat, the steel fence and the bushes
     behind it, the rules, the mesh behind the letters, the tussocks, brick edge, bin and concrete out to the footpath.
+  - *The invisible wall* (Ash, 30 December 2026, from the path behind the park, facing the paintings: "Invisible wall"). The 9 cm kerb between the garden and the raised slab, and the timber sleepers west of it, were in `SOLID` as walls. Neither's in it now, so you walk
+    and drive in from the path and back out: about 10 cm down at the slab, half a metre at the sleepers. `SOLID` is only for what looks as if it would stop you.
   - *The big letters* stand on the street side of the fence, 1.5 cm in front of its posts, so a post only shows between two of them (Ash, 25 December 2026: "Fix fence blocking skate park sign": they had been 22 cm further in, behind the posts). They're drawn by `app.html` for the weather view as well. In the town they stand on the park's own wall (`T.skateBase`), and what the weather view has round them (its wall, bed, bin and fence) is marked `weatherOnly` and left out.
   - *The kindergarten* next door was part of the hall's two-storey outline. It's a one-storey wing of its own in `INV_TOWN` now, as the photos show it.
   - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: the shape of the bushes, and the garden's edge to about 30 cm. (How the playground's fence goes on past these photos was a guess too, and so were a low wall and a shed behind the bay. Photos from inside the playground, 26 December 2026, showed otherwise: `inverloch-hub.mjs` has it now.) The rules are in fewer words of our own,
@@ -6148,7 +6150,11 @@ Ash: "make more lines about loading, almost there etc", then the same day "the l
 - **"Nearly there" waits its turn.** It used to replace the line you were reading part way through, with no fade: the jump. Now that line has its time out and fades, and the new ones start after it. On a
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
-- The fades are the browser's own (`q.animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
+- The fades are the browser's own (`animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
+- **One at a time, whatever happens** (Ash, 30 December 2026: "There is an issue with the loading messages appearing over the top of each other"). Every line had an animation of its own, all in the same spot, and only their timing kept them
+  apart. When the town started itself again while it loaded (the phone or the computer took back the graphics), "Nearly there" was asked for a second time, the line that was up was worked out wrong, and two were up at once for 5 seconds. Now they're a strip
+  behind a window one line high, and one animation fades it and moves it along (`EX_ROW`), so there's never a second to be up. Asked for the lines that are up already, it leaves them be. It also ended a gap of up to a few seconds with nothing up, when the page was busy
+  just as "Nearly there" was due. `tools/test-loading-messages.mjs`.
 
 ### When the loading screen lifts (23 December 2026)
 
@@ -11228,3 +11234,10 @@ Ash: "Fix the list known issues". These are the panels, phones and addresses out
 - **A message keeps clear of an open panel:** at the bottom with Settings or Join a friend open on a phone, and beside Settings where there's room.
 - **www.inverloch.prime3d.au opens the town picker on purpose** (Ash, 30 December 2026: "this is intended functionality"). Rod's server sends it there, and www.moorooka.prime3d.au too. Don't fix it.
 - `python3 tools/check-explore-pages.py` checks the ids and where each page's `version.json` is; `node --test tools/test-inverloch-panels-on-a-phone.mjs` the rest.
+
+## Inverloch: 41 more cars off the corners (30 December 2026)
+
+Ash, with a picture of a red ute across the end of Alma Street at Scarborough Street: "Remove - incorrect car placement". The 127 taken out on 15 December were meant to leave none within 20 m of a corner. This one was left, so every parked car was checked again: 1,347 were still in, and 41 of them were on a street within 20 m of one. They're in `INV_CAR_TIDY`.
+
+- **What counts as a corner:** a street's end where three or more arms of the streets in `town.json` (kinds 0 to 3, so no drives or service lanes) leave at least 35 degrees apart. A road that only changes its name isn't one.
+- **To look again:** `tools/town/corner_cars.py` says how to read the parked cars out of the open town, and lists any that are too near.
