@@ -10509,6 +10509,18 @@ Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a f
 - 1,860 triangles, where it was 750, in the same three draws. Its size, its wheels, what it bumps into and how it flies haven't changed.
 - `node --test tools/test-inverloch-scenic-plane.mjs`
 
+### Scenic Flights is for entertainment only (Inverloch, 30 December 2026)
+
+Ash: "'Scenic Flights' - Indicate it's for entertainment purposes only. Scenic Flights are not really available from this private airstrip."
+
+- **A board by Skip** at the old airfield (`BOARD`, `SAYS` and `art` in `inverloch-airfield.mjs`), the same on both sides: SCENIC FLIGHTS, FOR ENTERTAINMENT ONLY, and that real ones aren't available from this private airstrip. It faces between the track in and where the airfield's own link stands you. The real strip has no sign. It's a sign, so you walk and roll
+  through it, and it's at 125 pixels to the metre because at that it goes in a gap on the kit's second picture, which is no taller for it.
+- **Skip says it first,** before he offers the rings. His card is one line longer than it was, so what he says about the course is shorter (it has to fit a phone on its side).
+- **As you get in a plane,** once a visit (`C.notReal` in `getIn`), at either airfield: not in Escape Artist, a race or the T-rex's fight, nor with Skip's rings up, as he's just said it.
+- **In the lists:** the plane in Go to, Fly the plane and The old airfield on the Inverloch Prime signs, and the airfield's own link.
+- Moorooka's and Logan's planes have the same paint and don't say any of it: they're in a park, and he asked about the airstrip.
+- `node --test tools/test-inverloch-airfield.mjs`
+
 ## Explore: the emotes are under Chat (all three towns, 29 December 2026)
 
 Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat was in Emote's menu as well. Now there's Chat, where Emote was: just under Get in the car on a phone, top left on a computer. `townTalk` in `app.html`.
