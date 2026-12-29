@@ -953,7 +953,7 @@ standard plane", and of Logan's corner note "remove the bottom right disclaimer"
 - **Inverloch:** a plane, a red car and the golden car on the lawn by The Hub, off A'Beckett Street. **Logan:** the
   same on the lawn out the front of the council, where you start. All are in Jump to. Get in shows when walking.
 - **The golden plane** in those two stands on open ground from the town's `roam` list (parks, ovals, a point), a
-  different one each visit, skipping any under water. It is not in Jump to.
+  different one each visit, skipping any under water. It is not in Jump to. (Since 29 December 2026 it has a place of its own: "The golden plane's place", at the end.)
 - **Logan's model** gained `addParts` (ai-forge branch `claude/logan-drive`, on top of `claude/logan-no-704-pin`);
   `logan-model.js` is rebuilt from it (`?v=30`), the data files unchanged.
 - **Golden car and plane:** now a fifth better than the standard ones (`GOLD = 1.2`): top speed, push, turn and boost.
@@ -5760,7 +5760,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only".
 
 - **Unlocking it** is the golden possum mission by Norman Road (Claude's choice: Ash didn't say how, and it's the one Inverloch mission that already ends in gold). It's kept on
-  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. Each player unlocks their own, as each player's stands somewhere different.
+  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. (Since 29 December 2026 Skip gives you the plane too: "The plane rings: only when you ask".) Each player unlocks their own, as each player's stands somewhere different.
 - **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
@@ -9810,10 +9810,7 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
 - **How it's kept:** in the same layers as a press (`invKept`: `inverloch-market`, `inverloch-carnival`), as a 2 where a press is a 1. A page from before this reads a 2 as on, so it shows it, with its button. The Worker didn't change.
 - **As with a press,** it goes up behind the loading screen if the answer's in time. After that it's asked for every 30 s within 400 m, and nothing goes up, comes down or goes under a thumb on a stick, or in a race, a T-rex fight or
   Escape Artist. The stand waits till what it switches is up, so if you're standing where a stall goes there's still a button.
-- **The Christmas tree** (`inverloch-xmas-tree.mjs`) is on the flat of the lawn at The Glade, clear of every stall: there's 1.7 m or more to walk round its fence on market day. It has no button: it's there while that switch is on
-  and not otherwise (`inverloch-xmas`), and nothing of it's fetched or made till then. 8.5 m to the top of its star, about 4,900 triangles (3,300 on a phone) in five draws, and one small picture for its sign. Its two strings of lights
-  take turns, about once a second, within 160 m. You can't walk through the fence, and it won't go up on top of you.
-- **It's made up.** Inverloch's carols are sung at The Glade each December, but there's no photo of a tree to go by.
+- **The Christmas tree** (`inverloch-xmas-tree.mjs`) was a made-up one at The Glade for a day. Rod's photos of the real one came that afternoon: see "Inverloch: the Christmas tree out the front of The Hub", at the end.
 - `post` in `src/explore/collision.mjs` hands back what it put up now, so the stand's can be switched off (`hidden`).
 - Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
@@ -10308,11 +10305,11 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
 | Hold the right button | Slows down, lands and stops | Pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot") |
-| Scroll | Faster, slower | Up, or down to land |
+| Scroll | Faster, slower | Up, or down to land (the helicopter lands with the left button too, pointed down) |
 | Hold both and drag | Look around | The same |
 
 - **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
-- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up rather than hitting the ground. The helicopter does till you've aimed level once, or let go: after that, aimed down, it comes right down, slows and lands (Ash, that evening: "allow left click to land the helicopter if i aim down"), and it stays down while you hold (`mayLand`, `sat`). The drone lifts to 2 m off the ground, then goes as low as you point it, down to 40 cm (it was 2 m. Ash, later that day: "the drone should be able to go a bit lower even when using just the left click mouse. It seems to have a min height"). Scroll down or C still lands it.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
@@ -10335,9 +10332,12 @@ Ash: "don't autostart the plane rings quest. It should start if I speak with the
   track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
 - **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
   starts, and they come down.
-- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
-  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
-- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 10.5 km: the BMX track, the Angling Club, the jetty, the Rotary clock, Pensioners Point, Ayr Creek's lagoon, the surf club, the wreck of the Amazon, The Caves and Eagles Nest, where it ends. (For its first day it went over paddocks and hills to get back to the strip. Ash,
+  29 December 2026: "keep the rings over more interesting things, no need to end back at skip".) Each ring says what the next one's over. 4:10 (4:40 on a phone), against about 2:50 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device (`skyBest2`), and Skip tells you it. And if you go back to Skip, then or any other day, he gives you the golden plane (`C.skyPrize`, `skyGold`; Ash: "if i do go back to skip give me the golden plane. Same thing just make it golden, 20% faster, with a boost, 360"): talk to him, or
+  pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane, there too since that evening, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
+- **It's Skip's plane in gold** from nose to tail, name and all (`townPlaneParts("gold")`, Inverloch only). It was white with gold trim, as Moorooka's and Logan's still are.
+- **The golden plane's 360** (X, or the button Boost sits with; `canRoll`, Inverloch only, not in Escape Artist): a roll right round, every 3 seconds. Only how it's drawn rolls. The fifth faster and the boost it already had.
 - **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
 - **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
 - **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
@@ -10369,7 +10369,8 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 
 Ash: "add to drone some drone like features like auto track a person or car".
 
-- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
+  You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
 - **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
 - **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
@@ -10456,6 +10457,41 @@ Ash: "move the drone remote control to the penisoners point pinic table. Add ano
   while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
 - **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
+
+## Inverloch: the Christmas tree out the front of The Hub (29 December 2026)
+
+Rod, with four photos he took on 28 December: "Create model of the Christmas tree that can be enabled/disabled by admin or time of year". Ash: "render the inverloch xmas tree from rods photos on whatsapp" and "There should be an admin control to turn
+it on or off". It takes over from the made-up one at The Glade, on the same switch.
+
+- **What it is** (`town3d/inverloch-xmas-tree.mjs`): a slim tree 5.15 m tall on a red drum with a gold rim, red and gold baubles, small warm lights, no star, inside a white picket fence two metres square. Its top leans 20 cm to the east, as the real one's does.
+- **How it was measured.** The four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner post and flagpoles, which were measured already. The memorial's own flagpoles and stones were left free, and came out
+  up to 4 m further north than the town has them, so they're worth another look one day. The outline (`OUT`) is read off the closest photo.
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Just you, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
+  his switch wins until the next of those days: packed away on 29 December, it's back the next 1 December. If the Worker doesn't answer it goes by the date.
+- **Nothing of it's fetched while it's away.** Up, it's one small file and four draws, behind the loading screen if the answer's in time and otherwise as Market day is: within 400 m, with no thumb on a stick. About 11,600 triangles, 8,300 on a phone, made in about 30 ms. No picture, listener or
+  timer. Its two strings of lights take turns, about once a second, within 160 m.
+- **You can walk through the fence, not the tree,** and it won't go up on top of you.
+- **Guessed:** the side nobody photographed, where each bauble hangs, and that the lights twinkle.
+- Tests: `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-always-up.mjs`. **Not tried on his iPhone yet: if a stick drops only near The Hub, have him switch the tree off before taking any code out.**
+
+## Inverloch: the primary school's way in, with no gaps (29 December 2026)
+
+Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
+
+- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
+- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
+
+### The golden plane's place (29 December 2026)
+
+Ash: "move the golden plane when it spawns to somewhere that makes sense". It stood on one of six lawns, a different one each visit and facing any way, which was as often as not in the middle of town with no room to take off. Which place is ours to say:
+
+- **Inverloch:** the old airfield, across the strip from the scenic flights plane and pointing the same way with 900 m to go: where Skip hands it over (`INV_SKY.gold`). So it's in the one place however you unlocked it, by his rings or the possum's mission, and it's hidden till then, as before.
+- **Logan** has no airfield: beside the plane on the big lawn in Civic Centre Park, pointing the same way.
+- **Moorooka's** hasn't moved. It already had its own, on a sports ground.
+- It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
+- `node --test tools/test-inverloch-airfield.mjs`.
 
 ## Inverloch: the driftwood teepees, as they really are (29 December 2026)
 
