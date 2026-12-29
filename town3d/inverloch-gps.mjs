@@ -39,7 +39,7 @@ export const PLACES = [
   p(SEA, "Inverloch Surf Life Saving Club", "Surf Parade", -2449.5, 1006.5, "surf club lifesavers", { is: ["surf beach & life saving club"], look: [-2449.5, 1006.5, -2.65] }),
   p(SEA, "Point Norman", "The beach where the inlet meets the sea", -1602, 1030, "headland beach", { is: ["point norman"] }),
   p(SEA, "Ayr Creek's lagoon", "Behind the sand bar, below Surf Parade", -1085, 600, "lagoon birds water swamp"),
-  p(SEA, "Eagles Nest lookout", "Above the rock stack", -5169, 3703, "viewpoint view stairs", { is: ["eagles nest"] }),
+  p(SEA, "Eagles Nest lookout", "Above the rock stack", -5172.7, 3698.8, "viewpoint view stairs", { is: ["eagles nest"], look: [-5172.7, 3698.8, -2.54] }),
   p(SEA, "Wreck Creek", "Behind the surf beach, named after the Amazon", -2866, 1146, "creek"),
   p(SEA, "Ayr Creek footbridge", "The inland bridge", -1137, 188, "bridge walk creek", { is: ["ayr creek inland footbridge"] }),
   p(SEA, "Screw Creek and Townsend Bluff", "The walk at the east end of town", 1960, -277, "nature reserve bluff circuit walking track lookout", { is: ["screw creek & townsend bluff"] }),
