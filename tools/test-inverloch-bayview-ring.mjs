@@ -4,8 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, along, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-bayview-ring.mjs?v=3";
-import * as BP from "../town3d/inverloch-bp-corner.mjs?v=4";
+import * as B from "../town3d/inverloch-bayview-ring.mjs?v=4";
+import * as BP from "../town3d/inverloch-bp-corner.mjs?v=5";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { plan } from "./inverloch/road-lines.mjs";
 import { fights } from "./flicker/planes.mjs";
@@ -58,10 +58,29 @@ test("there's asphalt under every gap between the lanes, so no grass shows round
     for (const p of along(a.line, .5)) { if (Math.hypot(p[0] - B.MID[0], p[1] - B.MID[1]) < 15) continue; const q = along(b.line, .5).reduce((m, v) => Math.hypot(v[0] - p[0], v[1] - p[1]) < Math.hypot(m[0] - p[0], m[1] - p[1]) ? v : m); for (let t = 0; t <= 1; t += .05) { const v = [0, 1].map(k => p[k] + (q[k] - p[k]) * t); n++; assert.ok(onLane(...v, .02) || inGap(...v), `grass at ${say(v)}`); } } } assert.ok(n > 500, `${n} spots`); });
 
 test("the paint's on the road, clear of the kerbs, and the town's own painter leaves it to this", () => {
-  const islands = [...PARTS.map(([, p]) => p), ...[BP.NORTH, BP.SOUTH].map(xz)], bars = B.BARS.map(([a, b]) => [a, b]); for (const pts of [...B.PAINT.map(([p]) => p), ...bars]) for (const p of along(pts, .2)) { assert.ok(onLane(...p, 1.2) || inGap(...p), `paint off the road at ${say(p)}`); for (const r of islands) assert.ok(!inside(r, ...p) && toLine(loop(r), ...p) > .09, `paint on a kerb at ${say(p)}`); }
+  const islands = [...PARTS.map(([, p]) => p), ...[BP.NORTH, BP.SOUTH].map(xz)], bars = B.BARS.map(([a, b]) => [a, b]); for (const pts of [...B.PAINT.map(([p]) => p), ...bars]) for (const p of along(pts, .2)) { assert.ok(onLane(...p, 1.2) || inGap(...p), `paint off the road at ${say(p)}`); for (const r of islands) assert.ok(!inside(r, ...p) && toLine(loop(r), ...p) > .14, `paint on a kerb at ${say(p)}`); }
   const P = plan(town.roads, town.names); for (const [x, z, u, v] of P.bars) assert.ok(Math.hypot((x + u) / 2 - B.MID[0], (z + v) / 2 - B.MID[1]) > 24, `a bar of the painter's at ${say([x, z])}`);
-  // (and each of these starts where the painter's line down the middle of the street stops)
-  for (const i of [0, 3, 8]) { const [x, z] = B.PAINT[i][0][0]; assert.ok(P.lines.some(l => [[l[0], l[1]], [l[2], l[3]]].some(([a, b]) => Math.hypot(a - x, b - z) < .12)), `nothing to join on to at ${say([x, z])}`); } });
+  // (each way in, the painter's line down the middle of the street stops where this one's lines start)
+  for (const [x, z] of ENDS) assert.ok(P.lines.some(l => [[l[0], l[1]], [l[2], l[3]]].some(([a, b]) => Math.hypot(a - x, b - z) < .12)), `nothing to join on to at ${say([x, z])}`); });
+
+// Ash, 29 December 2026, of the same view again: "this still doesn't feel quite right. Look at the lines with the concrete blocks". The line round each was thin, .3 to 1.2 m off its concrete, and stopped short of the give way
+// bars; and where the two past the other end ran into one they'd a kink in them, or crossed
+const ENDS = [[-58.89, -617.83], [.71, -644.77], [31.4, -606.03], [-12.6, -579.96]], ALL = [...Object.values(B.ISLANDS).map(q => q.parts[0]), BP.NORTH], turn = (a, b, c) => { const d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) * 180 / Math.PI; };
+test("the line round each island is the same way off its concrete on all three sides, and the give way bars start at its corner", () => {
+  const near = []; for (const part of ALL) { const pts = B.hug(part), ring = loop(xz(part)); assert.equal(pts.length, 4); near.push(pts);
+    for (let i = 0; i < 3; i++) for (let t = .1; t <= .9; t += .1) { const p = [0, 1].map(k => pts[i][k] + (pts[i + 1][k] - pts[i][k]) * t), d = toLine(ring, ...p); assert.ok(d > B.OFF - .02 && d < B.OFF + .06, `${d.toFixed(2)} m off at ${say(p)}`); }
+    // (the side that's left open is the way through, away from the ring)
+    const far = p => Math.hypot(p[0] - B.MID[0], p[1] - B.MID[1]); assert.ok(Math.max(far(pts[1]), far(pts[2])) < Math.min(far(pts[0]), far(pts[3]))); }
+  assert.equal(B.BARS.length, 4); for (const [i, [a, b, n]] of B.BARS.entries()) { const Q = Math.hypot(b[0] - a[0], b[1] - a[1]), gap = Math.min(...near[i].map(p => Math.hypot(p[0] - a[0], p[1] - a[1]))); assert.ok(gap < .5, `the first bar's ${gap.toFixed(2)} m from the corner at ${say(a)}`); assert.ok(Q / (n - 1) > 1 && Q / (n - 1) < 1.3, `a bar every ${(Q / (n - 1)).toFixed(2)} m`); } });
+
+test("the lines out from each island run into one, and on into the town's, with no kink and no gap", () => {
+  const T = [...B.LEADS, ...B.TAPERS], P = plan(town.roads, town.names), same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .02;
+  for (const p of T) for (let i = 1; i + 1 < p.length; i++) assert.ok(turn(p[i - 1], p[i], p[i + 1]) < 9, `it turns ${turn(p[i - 1], p[i], p[i + 1]).toFixed(0)} degrees at ${say(p[i])}`);
+  // (each starts at the end of the town's own, or on another of these, and carries on nearly the way that was going)
+  for (const p of T) { const end = ENDS.some(e => same(e, p[0])), on = T.find(q => q !== p && q.slice(1).some(v => same(v, p[0]))); assert.ok(end || on, `it starts at nothing, at ${say(p[0])}`);
+    const from = end ? P.lines.flatMap(l => [[[l[0], l[1]], [l[2], l[3]]], [[l[2], l[3]], [l[0], l[1]]]]).find(([, b]) => Math.hypot(b[0] - p[0][0], b[1] - p[0][1]) < .12)[0] : on[on.findIndex(v => same(v, p[0])) - 1]; assert.ok(turn(from, p[0], p[1]) < 14, `${turn(from, p[0], p[1]).toFixed(0)} degrees where it joins on at ${say(p[0])}`); }
+  // two of them end level with each way through, one each side
+  for (const cross of [...Object.values(B.ISLANDS).map(q => q.cross), BP.CROSS]) { const c = [0, 1].map(k => cross.reduce((t, p) => t + p[k] / 4, 0)); assert.equal(T.filter(p => Math.hypot(p.at(-1)[0] - c[0], p.at(-1)[1] - c[1]) < 2.6).length, 2, `past the way through at ${say(c)}`); } });
 
 test("the model draws no islands of its own there", () => {
   assert.ok(list.ownSplitters(...B.MID) && !list.ownSplitters(-723.3, -1108.5)); assert.match(app, /own\.ownIslands\(x, z\) \|\| !!own\.ownSplitters\?\.\(x, z\)/);

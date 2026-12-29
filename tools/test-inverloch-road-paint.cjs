@@ -16,6 +16,7 @@ const lane = (name, x, z, u, v) => streets.find(s => s.name === name && Math.hyp
 const spots = kind => plan.spots.filter(s => s[3] === kind);
 // the big roundabout's edge lines (tools/inverloch/approaches.py), its segments strung together end to end, and the road north
 const approach = JSON.parse(readFileSync(join(__dirname, 'inverloch/approach-edges.json'), 'utf8')).reduce((all, [x0, z0, x1, z1]) => { const l = all.at(-1); if (l && Math.hypot(l.at(-1)[0] - x0, l.at(-1)[1] - z0) < .05) l.push([x1, z1]); else all.push([[x0, z0], [x1, z1]]); return all; }, []);
+const ring = readFileSync(join(__dirname, '../town3d/inverloch-bayview-ring.mjs'), 'utf8');
 const kongwak = streets.filter(s => s.name === 'Inverloch-Kongwak Road');
 const near = (list, x, z, d) => list.filter(s => Math.hypot(s[0] - x, s[1] - z) < d);
 
@@ -32,17 +33,16 @@ test('every stroke is a finite, short mark on a sealed street', () => {
 });
 
 test('every way into the six roundabouts has a holding line', () => {
-  // (Williams Street and Bayview Avenue's four run from their islands to the kerb, off Rod's photo and the aerial: town3d/inverloch-bp-corner.mjs and inverloch-bayview-ring.mjs. And Ullathornes Road's three, off his photos too, are in town3d/inverloch-ullathornes.mjs)
+  // (Williams Street and Bayview Avenue's four run from their islands to the kerb, off the aerial: town3d/inverloch-bayview-ring.mjs. And Ullathornes Road's three, off Rod's photos, are in town3d/inverloch-ullathornes.mjs)
   const rings = [[-8, -608, 0, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
     [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
   for (const [x, z, ways, name] of rings) assert.equal(near(spots('ring'), x, z, 40).length, ways, name);
   assert.equal(spots('ring').length, 10);
   // (the sixth, by the farm on the Bass Highway, has its own from invRoundabout259 in the app, one to each way in)
   const app = readFileSync(join(__dirname, '../app.html'), 'utf8'), own = app.slice(app.indexOf('function invRoundabout259('), app.indexOf('function townRoundabouts(')); assert.ok(own.includes('// Give Way: short dashes across the lane coming in'));
-  // Williams Street and Bayview Avenue: in the lane that comes in, which is the one on the left of its splitter island
-  const near4 = plan.lines.filter(([a, b, c, d, w]) => w === .3 && Math.hypot((a + c) / 2 + 16.7, (b + d) / 2 + 597.8) < 3.6); assert.ok(near4.length >= 5, `${near4.length} dashes by the BP`);
-  // (and the other three ways in, with a bar beside each island and one by the kerb: tools/test-inverloch-bayview-ring.mjs has the rest)
-  const ring = readFileSync(join(__dirname, '../town3d/inverloch-bayview-ring.mjs'), 'utf8'); assert.equal((/export const BARS = \[(.*)\];/.exec(ring)[1].match(/, \d\]/g) || []).length, 3);
+  // Williams Street and Bayview Avenue: none of the painter's own, as each way in has the ring's, from the corner of its island's outline to the kerb (tools/test-inverloch-bayview-ring.mjs has the rest)
+  assert.equal(plan.lines.filter(([a, b, c, d, w]) => w === .3 && Math.hypot((a + c) / 2 + 7.9, (b + d) / 2 + 607.9) < 20).length, 0, 'drawn twice');
+  assert.equal((/export const BARS = \[(.*)\];/.exec(ring)[1].match(/, \d\]/g) || []).length, 4);
 });
 
 test('side streets give way to the main roads, on the left of the street', () => {
@@ -195,7 +195,9 @@ test('the lanes into a roundabout open out to the width of the street they come 
 
 test('a centre line runs up to where it opens out round each island at the Bayview Avenue roundabout', () => {
   const to = spots('to an island').filter(([x, z]) => Math.hypot(x + 7.9, z + 607.9) < 80); assert.equal(to.length, 4);
-  for (const [x, z] of to) { const d = Math.hypot(x + 7.9, z + 607.9); assert.ok(d > 17 && d < 46, `ends ${d.toFixed(1)} m from the middle`); }
+  // (which is where the ring's own lines start: LEADS, in town3d/inverloch-bayview-ring.mjs)
+  const from = [.../export const LEADS = (.*);/.exec(ring)[1].matchAll(/\[\[(-?[\d.]+), (-?[\d.]+)\], \[/g)].map(m => [+m[1], +m[2]]); assert.equal(from.length, 4);
+  for (const [x, z] of to) assert.ok(from.some(p => Math.hypot(p[0] - x, p[1] - z) < 1), `one stops at ${x.toFixed(1)}, ${z.toFixed(1)}, where nothing of the ring's starts`);
 });
 
 test("no unbroken line runs into a dash, and the farm's roundabout is left to paint its own", () => {
