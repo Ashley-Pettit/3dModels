@@ -9600,8 +9600,8 @@ looking the same way (his phone keeps where it was and which way it faced; the b
 - **A clearing with a dent in it clears nothing**, and says nothing: the model only takes convex rings. The rock wall's was dented, so made-up trees stood in the rocks. `clearings` there is a quad a length now.
 - **The surf shop's wall by the church** (`inverloch-lane.mjs`, `inverloch-williams.mjs`): carried up past the roof at its street end, with the name in light blue. The letters are ours, cut out with straight
   sides, not the shop's own drawing of them. The roof there is lower and flatter as well, and the board on it is blank on the church's side.
-- **The corner in front of the BP** (`inverloch-bp-corner.mjs`, `bpCorner`): Williams Street's island in two parts with a way through, its signs, the paint round it (`strokes()`, which
-  `tools/inverloch/road-lines.mjs` puts in with the rest), the green sign, the street light, a drain and its post, and number 23. The town's two lanes leave a gap there, so it lays its own asphalt (`GAP`); what
+- **The corner in front of the BP** (`inverloch-bp-corner.mjs`, `bpCorner`): Williams Street's island in two parts with a way through, its signs, the dashes past the BP's drive (`strokes()`, which
+  `tools/inverloch/road-lines.mjs` puts in with the rest: the island's own paint is `inverloch-bayview-ring.mjs`'s), the green sign, the street light, a drain and its post, and number 23. The town's two lanes leave a gap there, so it lays its own asphalt (`GAP`); what
   takes the old wedge out (`WEDGE`, `roads: true`) has to stay inside that. The app's own give way sign on the verge is off (`INV_OWN_SIGNS` in `app.html`): this one's on the island. Number 23 stands on the
   town's outline of it. From the street it's a wall and a window over the bushes, so the rest is a guess.
 - **No centre dashes on the 4.5 m lanes** in the town centre (`w > 5` where `app.html` paints them): Bolding Place has none in any of the photos.
@@ -10171,14 +10171,25 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
 Ash, with a picture from above of the roundabout at Williams Street and Bayview Avenue: "Fix the blocks that lead into this roundabout". The model's own splitter islands are set in 45 cm from the lanes, with nothing under them, so each stood in a green triangle. The
 eastern one was too small for it to draw, so there was only the triangle. And its old wedge still showed on top of the island in front of the BP, which `inverloch-bp-corner.mjs` was meant to have cut out.
 
-- **`inverloch-bayview-ring.mjs`** (`bayviewRing`, on Rod's list) has the other three islands, the asphalt between the lanes under all four (`GAPS`, in the streets' own colour, as at Ullathornes Road) and the paint round the three.
+- **`inverloch-bayview-ring.mjs`** (`bayviewRing`, on Rod's list) has the other three islands, the asphalt between the lanes under all four (`GAPS`, in the streets' own colour, as at Ullathornes Road) and the paint round all four.
 - **Where things are** is off the state's aerial photo (Vicmap), laid over the model's own asphalt: the two agree to about a quarter of a metre. Each island's in two parts with a way through between them. How they're made is the BP's, which is off Rod's photos.
   **A guess:** that each has the BP's two signs on its pole. The aerial shows a pole's shadow at each, not what's on it.
 - **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
 - **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
-- **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
+- **The paint:** the town's painter leaves these ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's (`LEADS`) starts. More in the next section.
 - **The middle** is `inverloch-bayview-middle.mjs`'s, below.
 - `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Inverloch: the lines round those islands (29 December 2026)
+
+Ash, with the same view from above once the islands were in: "this still doesn't feel quite right. Look at the lines with the concrete blocks", and "it could be the concrete or the lines that are out". Mostly it was the lines. Held up against the state's aerial photo
+(Vicmap, 12 cm to a pixel), they were 15 cm wide where they're 20 to 30, 0.3 to 1.2 m off the concrete where they're 0.25 to 0.4, stopped short of the give way bars, and had a kink, or crossed, where the two past the far end run into one.
+
+- **All in `inverloch-bayview-ring.mjs` now,** the BP's as well: `hug` draws one line round the end of an island nearest the ring, `OFF` (30 cm) off its concrete on all three sides, off the island's own corners, so moving an island moves its line. `BARS` start at that line's corner. `TAPERS` are the two past the far end, and `LEADS` the one they run into.
+- **The concrete:** the kerbs were drawn 32 cm wide, which left little island inside them: 24 now (`isle`). The north one was 25 cm too narrow on its west side, and the east one's end by the ring was a little off square.
+- **Not as in the photo, on purpose:** the north island's line is about 80 cm off its west side there. It's evened up to match the rest.
+- **How high the lines lie:** the town's own paint is 7 cm off the road and this is 2, so a lead starts as high as that and comes down over 1.2 m: seen from low down, the two didn't meet. And the ring's asphalt is 8 cm over Bayview Avenue's lanes on the east side, so a line comes up to it over a metre.
+- `node --test tools/test-inverloch-bayview-ring.mjs`: the line's the same way off on three sides, the bars start at its corner, and nothing turns more than 9 degrees within a line, or 14 where one joins another. Looked at in the built town at Low, from Ash's view and close up. **Not tried on an iPhone.**
 
 ## Inverloch: the middle of the roundabout by the BP (29 December 2026)
 
