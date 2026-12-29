@@ -1,5 +1,5 @@
 // Hey Moorooka server (Cloudflare Worker). Keeps the Anthropic API key secret.
-// Setup: add a secret named ANTHROPIC_API_KEY. Optional variable ALLOWED_ORIGIN (e.g. https://ashley-pettit.github.io).
+// Setup: add a secret named ANTHROPIC_API_KEY. Optional variable ALLOWED_ORIGIN (e.g. https://moorooka.prime3d.au,https://prime3d.au).
 // Optional variables LIMIT_PER_HOUR, LIMIT_PER_DAY and DAILY_CAP_USD change the limits below without touching this code.
 // The overall daily spend cap needs the KV namespace bound as LOCALS (the same one Meet locals uses).
 // Build BUILD_ID

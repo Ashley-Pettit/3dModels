@@ -1116,7 +1116,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
   move you.
 - **Handbrake button** (touch screens only): above the Look stick while you drive a car or bus. Hold it for the same slide as
   Space. Boost moves up a row to make room.
-- **Loading screen**: after 5 seconds its small line changes to "Good things take time".
+- **Loading screen**: its small line changes every 5 seconds ("The loading messages", below).
 - **Quicker opening**: when the page opens straight into a town, three.js, the model script and the model's first data files
   (`pre:` in `TOWNS`) are asked for at once with preload hints, instead of one after the other. Files a model reads as data
   (`height.png`, and everything in Logan, which loads from a worker) are hinted as `fetch`; pictures as `image`. The loading
@@ -5821,6 +5821,18 @@ page, script and style it publishes (`tools/notes/strip.mjs`). The files here ke
 - **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
   by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
 - **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
+
+### Straight to prime3d.au (29 December 2026)
+
+Once the repository is private, GitHub charges for its machines and takes the github.io copy of the towns down. Step 5 of getting ready for that (Ash: "Prepare,
+then go private"):
+
+- **One short job.** `publish.yml` builds the site and copies what changed to prime3d.au, on GitHub's cheapest machine (`ubuntu-slim`: one processor, and a job
+  can't go past 15 minutes). It took two jobs on a bigger one before, with the pages kept on GitHub in between. The steps are in `.github/actions/to-prime`. If the
+  copy doesn't finish there, because the host didn't answer or there's too much to send, the bigger machine takes over (`again`).
+- **The copy on GitHub Pages has its own workflow,** `pages.yml`. It runs while the repository is public and skips itself once it isn't.
+- **Every page's own address, and the picture its link shows, are on prime3d.au now** (`site_url` in `build.py`). Moorooka's and Logan's plain pages, their T-rex pages,
+  AR, Hey Moorooka and the LiDAR viewer still said github.io. So did the iPhone app's Privacy and Help links, Mumma T-rex's victory picture and a few links in the game.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
@@ -6120,7 +6132,7 @@ It's the watcher in `townModelOpen`. What loads, when, and every input are as th
 
 Ash: "make more lines about loading, almost there etc", then the same day "the loading messages feel jittery and change too fast". `EX_LINES`, `EX_NEARLY` and `exLines` in `app.html`.
 
-- **A new line every 5 s** (`EX_SAY`, was 2.8 s), fading out and in over 0.7 s each (`EX_FADE`, was 0.25 to 0.3). So "Good things take time" is second, at the 5 s Ash asked for on 15 November.
+- **A new line every 5 s** (`EX_SAY`, was 2.8 s), fading out and in over 0.7 s each (`EX_FADE`, was 0.25 to 0.3). "Good things take time" is fourth, 15 s in, in all three towns (Ash, 29 December 2026: "It should show as like maybe the 4th or 5th msg or so"). It was second, at the 5 s Ash asked for on 15 November.
 - **"Nearly there" waits its turn.** It used to replace the line you were reading part way through, with no fade: the jump. Now that line has its time out and fades, and the new ones start after it. On a
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
@@ -7781,7 +7793,7 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
   `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
 - **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
-- **About 0.15 MB**: one piece, and one picture at half size.
+- **About 1.8 MB**: one piece, and one picture at twice its size. (It was at half, about 0.15 MB, until 29 December 2026: the date was only 48 dots across. Ash: "make a bit sharper". Moorooka's are the same.)
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
 - **When it's old:** nothing after 29 March 2027 is in here but parkrun. The guide's list is at <https://www.visitinverloch.co/whats-on>.
@@ -10254,7 +10266,7 @@ filling the screen there was nowhere to click, and nothing said that holding the
 - **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
 - **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
 - They need `pointer-events: auto`: what they sit in lets presses through to the town.
-- **They're curved,** ↶ on the left and ↷ on the right (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"). Drawn as shapes, not typed: the characters look different from one computer's font to the next. The right one is the left one's mirror.
+- **Each arrow is drawn as what a click does,** seen from above: it sets off straight ahead and bends round to point 45 degrees away, which is `EDGE_CLICK`. The test measures the bend, so change the two together. They were < and >, then half circles, ↶ and ↷ (Ash, later that day: "Use ↶ rather than < for navigation. Same for to the right"), which looked like a U-turn ("This arrow isn't quite right. try to draw an arrow that correct indicates the turn amount"). The left one is the right one's mirror.
 - `tools/test-inverloch-turn-arrows.mjs`.
 
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
@@ -10744,7 +10756,22 @@ Ash, with a picture of the footpath by the Abbott Street corner and a ring round
 an old driveway: it met neither the house nor the street. `scraps.py` leaves a square-cornered strip alone, in case it's a patio, so it has a new way to be told: `--at=x,z` takes out just the piece lying there. The lawn's
 in its place, and nothing else changed: the house's real driveway, the footpath and the kerb are as they were.
 
-**There are about 150 more** strips and slabs of concrete that meet no house, street or paving, found the same way and not touched: about a dozen lie on or against a footpath as this one did (one at -1203, -501), and the rest are on lawns and verges.
+## Inverloch: the rest of the loose strips (29 December 2026)
+
+Ash, told there were about 150 more like it: "try to fix About 150 similar loose concrete strips are around town. About a dozen lie on footpaths, such as at Diane Place and Cashin Street. Some small ones
+may be meant as patios." There were 157 pieces of concrete that met no house, street or paving. `tools/ground/inverloch/stray-strips.json` lists them all, by what became of them:
+
+- **132 are gone** (5,052 m2, lawn now): strips along verges and lawns, bits on or against a footpath, dashes of old footpath 1.2 m wide, and slivers. `scraps.py --at=@tools/ground/inverloch/stray-strips.json`.
+- **7 stay, as they're real footpaths:** along a street, or under one of the town's own paths.
+- **18 stay, as they could be patios or a shed's floor:** square-cornered, 30 m2 at most, no more than about three times as long as they're wide, and beside or behind a building, away from the street. That's a rule and
+  not a survey.
+- **22 houses got a driveway.** A house with no concrete within 6 m of it was given one on 26 December, and at these the loose strip had counted. Same tool, same 3 m wide, straight to the street, and this time clear of the
+  bins, parked cars, letterboxes and poles as well as the trees (`house_yards.py --homes=@... --clear=...`). They're made up, as those were. Three more have no short, clear way to the street and have none.
+- **The kerbs** (`tools/inverloch/kerbs.py`) drop at the new driveways, and no longer where a strip had come near the street. Only the runs that changed were taken: a different version of the maths libraries moves the
+  drops on one long run by 25 cm, for nothing.
+
+Checked in the running game from above, before and after, at 10 of the places and at every new driveway. Two of those led to houses that are only in `town.json` (the game has something else there), so they came out again.
+**A house in `town.json` isn't always standing:** ask the running game (`T.invStatic.obstacle` at its middle) before giving it anything.
 
 ## Another player in Sky view isn't left standing (29 December 2026)
 
@@ -10784,3 +10811,20 @@ boxes and the menu along the bottom): "remove these things, just delete".
   the rest of the news app's code is still in the file.
 - **A shared link's card** is still there for whatever makes its preview, and comes up for a person if the town hasn't opened after 8 seconds.
 - `check_first_paint` in `tools/check-explore-pages.py` looks at the built pages, on every pull request. No touch, stick, timer or fetch changed. Not tried on an iPhone.
+
+## Inverloch: the Church of the Ascension, The Crescent (29 December 2026)
+
+Rod, 28 December 2026, with twenty photos: "Church of the Ascension, 4-6 The Crescent". The town had seven made-up houses and sheds on its land. It's `inverloch-ascension.mjs` now (`ascension` in Rod's list, last, so nothing before it grows
+differently). None of the photos is in the repo.
+
+- **Lined up:** three photos together (1, 6 and 10), nearly all of it within 4 px in 1600, on a building set out from the state's aerial. `at(a, b)` is metres across the church, towards the car park, and along it from the street end. The gravel, the
+  grass, the logs, the sign and the fences are off the aerial, which has tall things leaning about 0.3 m east for each metre up.
+- **The church:** pale brick, a render gable over the street with a three-light window, a cream iron roof that turns grey for the last 8 m, small pointed windows, the cupola, the porch (raked brick feet, glass, olive doors, the cross), the flat
+  brick wing, and the clipped hedge.
+- **Outside:** the gravel loop with grass in the middle and log rails round it, the red sign, two tables on bark, a lattice screen by the wing, paling fences, nine gums and five smaller trees, and ten parked cars.
+- **What went:** the seven buildings, four sets of bins along the north side of The Crescent (`HOMES` in `inverloch-bin-streets.mjs`, 4,368 homes to 4,364), and two concrete drives. Those are painted in the ground's pictures, so grass is laid over them.
+- **What stops you:** the walls, the lattice and the trunks. The logs, the tables' bark and the bushes don't.
+
+**Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
+notices in the porch, number plates, and the tents and trailers people had there that day.
+

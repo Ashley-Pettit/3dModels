@@ -3,7 +3,9 @@
 This repo (Ashley-Pettit/3dModels) is a copy of Awesome News made on 16 November 2026, to become the home of Explore (the 3D
 models of Moorooka, Logan and Inverloch). Ash's plan: copy it here, test it here, point the news app's links here, redirect the old
 Explore links here, then take Explore out of Awesome News. Until that's done, Awesome News is still where people play, so a fix
-made here must also go to Awesome News (or wait until the move is finished). The site is https://ashley-pettit.github.io/3dModels/.
+made here must also go to Awesome News (or wait until the move is finished). The site is https://prime3d.au/ (Inverloch's own address is
+https://inverloch.prime3d.au/, Moorooka's https://moorooka.prime3d.au/), published by `.github/workflows/publish.yml`. **Give Ash those links, and put them in
+anything new:** https://ashley-pettit.github.io/3dModels/ still has the same pages (`pages.yml`), but it goes when this repository is made private.
 It has no news (Ash, 16 November 2026: "The new sites don't need news"): town pages open straight into Explore, the home page is a
 picker of the three towns, and the publish workflow runs no news jobs.
 
@@ -21,7 +23,7 @@ version number a link they can tap:
   beside its title, so they can check their phone has that version.
 - **Pull requests:** linked, for example [#9](https://github.com/Ashley-Pettit/awesome-news/pull/9).
 - **After a publish:** say which version is now live, with that link, and link the page to open
-  (for example <https://ashley-pettit.github.io/awesome-news/logan/#explore>).
+  (for example <https://prime3d.au/logan/explore/>).
 
 Never write a bare commit id or pull request number.
 
@@ -62,12 +64,19 @@ comes in by pull request.
 Any agent can merge. When you merge others' pull requests too, take ready ones oldest first. Skip drafts and any PR with an explicit hold in its description, reviews or comments.
 Resume when the PR is ready and the person responsible for the hold records its clearance on the PR.
 This applies to Inverloch contributions from Bangerz too. Record device acceptance separately from browser checks.
-Wait for the Explore PR check to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
+**Run the check yourself first:** `node tools/check.mjs --record`, once your pull request is open. It brings in the latest `main`, runs every test, builds the
+site and checks its pages (about 5 minutes in a cloud thread), and puts "Explore check (in a thread)" on the pull request as a comment. For somebody else's pull request,
+fetch its branch and add `--at <its newest commit>`. After a failure it lists the tests to run again: fix those, push, then run it once more.
+Wait for that, and for the Explore PR check on GitHub, to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
 to date, sort out the clashes (keeping both sides' work), then build it (`python3 build.py`), check the scripts
 still parse and try the changed pages at phone and desktop sizes before merging. A clean pull request needs no
 testing (Ash, 12 November 2026: "no need to test merge unless fixing conflict"). Then wait for the publish and tell
 Ash what went live with the linked pull request, the linked commit and the page to open. If a pull request plainly
 breaks something, don't merge it: say what's wrong on the pull request and tell Ash.
+
+Both checks run for a week from 29 December 2026, to see that they agree. **If they ever don't, say so on the pull request and tell Ash.** Once the repository is
+private, GitHub's stops running for pull requests (it would be most of the bill) and does the whole lot once a night on `main` instead, so then yours is the only
+one there is: never merge without it. This is step 4 of Ash's plan to go private (Ash, 29 December 2026: "Prepare, then go private").
 
 Where this comes from: on 12 November 2026 Ash said "There are issues with multiple agents pushing. What I'll do is
 you just send PRs and another agent will push in", and made the Awesome News chat the only one that merged. On 3
@@ -347,7 +356,7 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **A crash note isn't always a crash** (27 December 2026). Ash's iPhone sent four for Moorooka between 6 pm and 2:43 am, all `s: "open"`, 4.2 to 4.3 s in, with nothing drawn yet. His next visit was 8 to 17 minutes after each, and three
   times he was playing Inverloch in between. A page the phone closes is opened again within seconds (the ones at 11:08 am the same day, from another iPhone, were). It looks like he'd put the app away while the town was still being built, when the page is too busy to
   note it. Moorooka fixed on High was weighed on a simulated iPhone to be sure: 830 to 905 MB at most, and it never closed. So read `gap` in the note first (seconds from the end to the next visit): under about 20 is a crash, minutes probably isn't.
-- **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://ashley-pettit.github.io/3dModels/stick-check/> is Explore's
+- **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://prime3d.au/stick-check/> is Explore's
   two sticks with no game behind them (`tools/sticks/check/page.html`). When a stick is dropping, ask Ash to hold both there for a minute, in the browser or the Home Screen app, whichever is dropping.
   Its four goes, 12 seconds each: just the sticks; with a page to go back to, as Explore has; the sticks 70 px higher and 14 px further in; the page claiming the touch. The result is in the stick log
   with `"p": "check"`, `goes` being `[seconds, drops, flickers, lifts]` for each. Drops there mean the phone or iOS, not Explore, and which go has fewest says what would help. In each drop's line `xy` is
