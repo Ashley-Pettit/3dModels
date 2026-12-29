@@ -15,8 +15,8 @@ const TOP = line(LINE[0], LINE[1]), [TOP_L, TOP_R] = [TOP.at(0, -1.07), TOP.at(0
 export const GRAVEL = [[-6331.6, 3921.2], TOP_L, TOP_R, [-6325.5, 3927], [-6330.8, 3925.8]];
 
 export const gone = () => false, noPeople = () => false;
-// (the model scatters its trees anywhere it's green: none on the stairs, or in the way at the top)
-export const clearings = [...LINE.slice(1).map((b, i) => { const Q = line(LINE[i], b); return four(Q, -1.5, Q.L + 1.5, -3, 3); }), [[-6334, 3917], [-6318, 3920], [-6318, 3929], [-6333, 3930]]].flatMap(r => clear(r));
+// (the model scatters its trees anywhere it's green: none on the stairs, with its leaves over the rails, or in the way at the top)
+export const clearings = [...LINE.slice(1).map((b, i) => { const Q = line(LINE[i], b); return four(Q, -1.5, Q.L + 1.5, -4.2, 4.2); }), [[-6334, 3917], [-6318, 3920], [-6318, 3929], [-6333, 3930]]].flatMap(r => clear(r));
 
 export function build(K, T) {
   K.lay("sand", GRAVEL);

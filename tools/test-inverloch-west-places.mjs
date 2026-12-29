@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as look from "../town3d/inverloch-lookout.mjs?v=3";
-import * as eagles from "../town3d/inverloch-eagles.mjs?v=3";
+import * as eagles from "../town3d/inverloch-eagles.mjs?v=4";
 import * as racv from "../town3d/inverloch-racv.mjs";
 import * as camp from "../town3d/inverloch-caravan-park.mjs";
 import { LOTS } from "../town3d/inverloch-lots.mjs";

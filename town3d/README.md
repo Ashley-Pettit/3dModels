@@ -6863,6 +6863,9 @@ Ash: "inlet fish and chips could be a touch better". Held up against Google Stre
 - **Also:** three units on the roof, and brick with a black board over it where there was a metre and a half of bare wall between the red wall and Inverloch Palace.
 - **What it costs:** about 2,400 triangles, and 128 more rows of the second shared picture (3,456 now): 1 MB on a computer, less on a phone. No listener, timer or fetch.
 
+**The green line along the front of the paving (30 December 2026,** from Ash's list of known issues). The paving lies 1.5 cm over the footpath and is a sheet with nothing under its edge, so from over the road you saw the grass below through the gap. `LIP` fills it: a strip of the kerb's colour, 1 cm back from the edge and just lower than the footpath, so nothing's
+in the same space. The paving also stopped 12 cm short of the red wall, with bare grass at its foot: it reaches the wall now. `tools/test-inverloch-abeckett-footpath.mjs`
+
 ## Moorooka: Woolworths' front, up close (24 December 2026)
 
 Ash, with a picture from his phone: "Do here. Near post office, there is maybe a bws here?" Between the post office's car park and the clinics, Moorooka Square was a long pale wall with signs stuck on it. It's in `moorooka-strip.mjs`
@@ -10481,7 +10484,7 @@ Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the h
 
 - **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
   card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
-- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+- **The top right corner says which room you're in, with Leave beside it on a computer.** (Not on a phone since 30 December 2026: Ash, "Remove the leave now btn on mobile whilst inside a structure".) It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
   the rest, facing away. In a game you walk it.
 - **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
 
@@ -10503,10 +10506,14 @@ Good to know:
   And that night: "Slow down movement inside buildings by another 20%", so 0.216 and 0.4, and the keys are slowed by about as much (0.72 in `app.html`, where it was 0.82). In the houses that's the 2.4 of that afternoon again.
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
+- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot, and still is out there. A mouse's drag
+  isn't changed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
   the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
   the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
 - `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
+
+**The names out in the town (30 December 2026).** "Primary School", and "The Hub" from inside The Hub, showed through the walls (Ash's list of known issues). They fade while you're in a room of any of the six buildings, and come back as you leave, or go up to Sky view (`hush`). A doorway counts as the room you came from.
 
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
@@ -10831,6 +10838,8 @@ Ash: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they 
 
 ### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
 
+**The one at Eagles Nest came out on 30 December 2026.** Rod: "Drones are banned at Eagles Nest. Rather not have it there. Sends the wrong message & will get some offside". Don't put one back there. What's below about it is history; the list, and `droneNear`, still take more than one.
+
 Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
 
 - **Pensioners Point:** the remote's on the first table (`TABLES[0]`, by the bins), the drone on the grass past its end, both facing the inlet. How high the table's top is comes off the ground under it, as the table's own does (`remoteY`).
@@ -10839,6 +10848,21 @@ Ash: "move the drone remote control to the penisoners point pinic table. Add ano
   while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
 - **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
+
+## Inverloch: more names in Sky view, and two small things of Rod's (30 December 2026)
+
+Rod, on WhatsApp that morning, and Ash: "Do all these".
+
+- **The names you can click.** "Clicking on black Destinations signs & then zooming in working really well! Could you add 'Yacht Club' & 'Angling Club', 'RSL', 'Inlet Hotel', 'Corner Store' & 'Industrial area'. Maybe reword 'ABeckett St' to 'Town Centre' ?", then Transfer station, Police Station and Flat rocks. They're the model's own floating names, so
+  `tools/town/inverloch_place_names.py` patches the nine into `inverloch-model-v78-13cee243.js` (`?v=75`) and renames the main street's. **A rebuild from source loses them: run it again after one.**
+- **Where each is** comes from Go to's own lists. The Industrial Area's is the middle of the estate's streets, and Flat Rocks is where Wikipedia has the Dinosaur Dreaming site, 740 m along the shore from The Caves (it's flat rock between the tides in the model as well). It's in Go to now too.
+- **Names that would overlap:** the one with the lower `priority` shows, and the other comes up as you go in. The new ones are never ahead of an older name right beside them, but for the Yacht Club over the Bowls Club.
+- **Go to** has most of them already, under names of its own, so those aren't listed twice (`is` and `SAME` in `inverloch-gps.mjs`). `INV_PLACE_STAND` stands you where it already did.
+- **A'Beckett Street** itself is still named along the road, by the street names.
+- **"Click to chat"** (or Tap) over Linda and the visitor guide, where it said talk. Rod sent a picture with "should that be 'Click to chat?'", which wasn't seen: this is the only label that fits.
+- **The drone at Eagles Nest is gone** (its own section, above).
+- **On a phone:** no listener, timer, fetch or page change. Nine more names, moved as the other 22 are. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-sky-names.mjs tools/test-inverloch-drone.mjs`
 
 ## Inverloch: the Christmas tree out the front of The Hub (29 December 2026)
 
@@ -11094,6 +11118,8 @@ a strip of grass. All the way down they were loose boards at whatever slope the 
 - **Where they go** is off the state's aerial: `LINE`, 106 m from the end of the gravel to the sand, with a landing part way down the first flight, one at the foot of it and one at the last bend. The last leg ran 11 m further out over the beach.
 - **The steps:** `stairs(ground)` works them out, and is only sums, so a test can walk it. Each is 18.5 cm, never under the ground and never climbing on the way down: a flight where the hill's steep, a few long boards where it isn't. 201 on a computer, 199 on a phone.
 - **What you stand on:** `T.deckAt`, flat on each step and eased from one to the next. **What stops you:** both rails, top to bottom, with the drop behind them. The two grey fences on the lawn don't, like every fence.
+- **No trees in them.** Ash, later that day: "Remove tree inside of stairs at flat rocks". The model scatters its trees anywhere it's green, and one came up through the first landing. The place clears them 4.2 m each side now (`clearings`), so no leaves hang over the rails either; Shack Bay's went from 3 m to the same, as one there did.
+  There are no stairs at Flat Rocks itself, or at The Caves: these were the only ones on that coast with a tree in them.
 - **The top:** the gravel's built up to the first step (the ground falls 32 cm from one side of it to the other), each grey fence starts at the stairs' own corner post, and the board carries the right-hand one on, with nothing in front of it.
 - **Tests:** `tools/test-inverloch-beach-stairs.mjs` walks them on the ground that's really there: `WEST` in `tools/inverloch/land.mjs`, as `town3d/wider/` has it. `LANDS` is the town's own ground and is wrong this far west.
 
@@ -11215,9 +11241,9 @@ Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett S
 
 Ash: "I ideally want high end phones running on high". Auto stopped at Medium on every phone, from when High was a second town built beside the first. In Inverloch it hasn't been since 29 December: it's Medium with all of the trees, drawn sharper (2 pixels to 1.3) and further off.
 
-- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 2), as Medium was all it could get.
+- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 3), as Medium was all it could get.
 - **An Android phone that says it has 8 GB** opens as it did, and Auto takes it up once it's kept 51 frames a second on Medium for half a minute of moving about. From then on it opens on High. Memory alone doesn't say how quick one is.
-- **If it can't keep up it comes down to Medium,** after about 12 seconds under 40 frames a second (27 is for the other levels: a phone on High has somewhere to go), and opens there next time.
+- **If it can't keep up it comes down to Medium,** after about 12 seconds under 27 frames a second, as every level does, and opens there next time. It was 40 for High on a phone at first. Ash's came down to Medium that morning, and offered 27 (High more often, maybe choppier) he said yes.
 - **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
 - **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
 - **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
