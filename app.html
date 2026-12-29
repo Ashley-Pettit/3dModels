@@ -1310,6 +1310,7 @@ body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(
   body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-hires { top: calc(150px + env(safe-area-inset-top)); }
 }
 /* and on a narrower computer window Explore and Free view move left, so the longer row (Arlo's, or the Qantassaurus's) doesn't sit on them */
+@media (min-width: 1000px) { body.bstown:has(.bs-slides > [id="bsLidBtn"]:not([hidden])) .bs-town-mode { left: min(50%, calc(100% - 522px)); } }  /* (Moorooka's row, with LiDAR in it. Sky view was over the names button) */
 @media (min-width: 1000px) { body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-town-mode { left: min(50%, calc(100% - 575px)); } }
 .bs-upchip[hidden], body.bsheld .bs-upchip { display: none; }
 #bsMeBtn.bsteal { animation: bsTealFlash 0.6s ease-in-out 4; }  /* getting into a car: Settings flashes teal four times */
@@ -3126,6 +3127,10 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 /* Explore fills the bottom of the screen with its sticks, sliders and buttons: there, a message shows under the top buttons instead */
 body.bsfly .toast { top: calc(env(safe-area-inset-top, 0px) + 112px); bottom: auto !important; transform: translate(-50%, -12px); }
 body.bsfly .toast.show { transform: translate(-50%, 0); }
+/* With Settings or Join a friend open, clear of the title and the x: at the bottom where the panel's most of the screen, and in what's left of the screen beside Settings where there's room (30 December 2026: on a phone they sat on Settings' title for a few seconds) */
+@media (max-width: 699px) { body.bsfly:has(.bs-me:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; } }
+@media (max-width: 699px), (max-height: 520px) { body.bsfly:has(.bs-invite-pick:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; } }
+@media (min-width: 700px) and (max-width: 1160px) { body.bsfly:has(.bs-me:not([hidden])) .toast { left: calc(50% + 178px); max-width: min(420px, calc(100vw - 396px)); } }
 /* a P2 Qantassaurus fact: a small strip, so it covers less of the game (Ash, 20 December 2026, TOWN_QANTY_FACT_P) */
 body.bsfly .toast.p2 { max-width: min(70vw, 340px); padding: 6px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 560; }
 body.bsfly .toast.p2.show { opacity: 0.94; }
@@ -13594,7 +13599,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=72c80e33", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=74", assets: TOWN3D, place: "inv", pre: ["town.json?v=72c80e33", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21276,7 +21281,7 @@ const handle = async (m, post) => {
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
     const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=7", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 10 m (Ash, 25 December 2026; it was 2 m until the next day, 4 m until 29 December, then 6 and 8 that day), or in Sky view (A.skyTap)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=13", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -70590,7 +70595,8 @@ float anNoise(vec2 p) {
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
         const kind = q.k === "roo" ? "roo" : R.planes?.includes(q) || R.more?.planes?.includes(q) ? (q.heli ? "heli" : "plane") : "";
         if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ kind, text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q, near: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
-        out.push({ kind, text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
+        // (its place isn't said twice: "The plane in Alexander Park")
+        out.push({ kind, text, sub: where || (typeof q.at === "string" && !q.name.toLowerCase().includes(q.at.toLowerCase()) ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, near: q, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
     // (one go at exactly what was typed: the places, then the games and streets. local, below, has the say over what's shown)
@@ -70648,20 +70654,27 @@ float anNoise(vec2 p) {
       const road = tail.filter(p => !p.act && / (st|street|rd|road|ave?|avenue|bvd|blvd|boulevard|dr|drive|pde|parade|cres|crescent|cl|close|ct|court|tce|terrace|hwy|highway)$/.test(w) && plain(p.text).startsWith(w));  // (a street by its name: the street first)
       const rows = [...road, ...out, ...tail.filter(p => !road.includes(p))]; return rows.map(p => p.head || p.act || !Number.isFinite(p.x) ? p : { ...p, sub: [tell(far(p)), p.sub].filter(Boolean).join(" \u00b7 ") }); };
     const QLD = cfg.place !== "inv";
-    const suggest = async q => { ctl?.abort(); ctl = new AbortController(); const sig = ctl.signal, loc = local(q); let more = [];
+    // (what's on this map is up as you type, and addresses join it as the finder online gives them: the lot used to wait for the finder, which is slow on a poor connection and gives nothing with none. It has 10 s)
+    const suggest = async (q, loc = local(q)) => { ctl?.abort(); ctl = new AbortController(); asking = true; const sig = ctl.signal, t0 = performance.now(), ask = u => Promise.race([fetch(u, { signal: sig }).then(r => r.json()), new Promise((_, no) => setTimeout(no, 10000))]); let more = [], lost = false;
       try { const [lat, lon] = toLL(F.pos.x, F.pos.z);
         // only addresses inside this map (before the streets are ready, within 4 km of you): the finder's "near here" barely counts
         if (QLD) { const b = net ? net.bb : [F.pos.x - 4000, F.pos.z - 4000, F.pos.x + 4000, F.pos.z + 4000], [la0, lo0] = toLL(b[0], b[1]), [la1, lo1] = toLL(b[2], b[3]);
           const ext = JSON.stringify({ xmin: +Math.min(lo0, lo1).toFixed(5), ymin: +Math.min(la0, la1).toFixed(5), xmax: +Math.max(lo0, lo1).toFixed(5), ymax: +Math.max(la0, la1).toFixed(5), spatialReference: { wkid: 4326 } });
           const u = `https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Location/QldLocator/GeocodeServer/suggest?f=json&maxSuggestions=6&location=${lon.toFixed(5)},${lat.toFixed(5)}&searchExtent=${encodeURIComponent(ext)}&text=${encodeURIComponent(q)}`;
-          const j = await fetch(u, { signal: sig }).then(r => r.json()); more = (j.suggestions || []).filter(s => !s.isCollection).map(s => ({ text: s.text.replace(/, Queensland$/, ""), key: s.magicKey, full: s.text })); }
+          const j = await ask(u); more = (j.suggestions || []).filter(s => !s.isCollection).map(s => ({ text: s.text.replace(/, Queensland$/, ""), key: s.magicKey, full: s.text })); }
         else { const [la0, lo0] = toLL(net ? net.bb[0] : -2000, net ? net.bb[1] : -2000), [la1, lo1] = toLL(net ? net.bb[2] : 2000, net ? net.bb[3] : 2000);
           const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=au&bounded=1&viewbox=${Math.min(lo0, lo1)},${Math.max(la0, la1)},${Math.max(lo0, lo1)},${Math.min(la0, la1)}&q=${encodeURIComponent(q)}`;
-          const j = await fetch(u, { signal: sig }).then(r => r.json()); more = j.map(s => ({ text: s.display_name.split(", ").slice(0, 3).join(", "), lat: +s.lat, lon: +s.lon })); } }
-      catch (e) { if (sig.aborted) return; if (!loc.length) say("Couldn't look that up just now. Check you're online and try again."); }
-      if (sig.aborted || dead) return; show(/^\d/.test(q) ? [...more, ...loc] : [...loc, ...more]);  /* a house number: the addresses first */ if (loc.length || more.length) say(""); else say("Nothing found here by that name. Try the street number and name."); };
-    inp.addEventListener("input", () => { clearTimeout(sugT); const q = inp.value.trim(); if (!q) { show(suggestions()); say(""); return; } if (q.length < 3) { show(local(q)); say(""); return; } sugT = setTimeout(() => suggest(q), 300); });
-    inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") G.close(); else if (e.key === "Enter") { e.preventDefault(); const k = items.findIndex(s => !s.head); if (k >= 0) pick(k); else if (inp.value.trim().length >= 3) suggest(inp.value.trim()); } };
+          const j = await ask(u); more = j.map(s => ({ text: s.display_name.split(", ").slice(0, 3).join(", "), lat: +s.lat, lon: +s.lon })); } }
+      catch (e) { lost = true; }
+      if (sig.aborted || dead) return; asking = false;
+      // (a house number: the addresses first, unless you've had a second to go for what's there. Otherwise they go under it, and nothing moves)
+      if (more.length) { const top = /^\d/.test(q) && (!loc.length || performance.now() - t0 < 1000), at = ul.scrollTop; show(top ? [...more, ...loc] : [...loc, ...more]); if (!top) ul.scrollTop = at; }
+      say(loc.length || more.length ? "" : lost ? "Couldn't look that up just now. Check you're online and try again." : "Nothing found here by that name. Try the street number and name.");
+      if (entered) { entered = false; const k = items.findIndex(s => !s.head); if (k >= 0) pick(k); } };
+    let asking = false, entered = false;  // (waiting on the finder; and Enter pressed on a house number meanwhile, which waits for it too: what's on the map by then may only be its street)
+    inp.addEventListener("input", () => { clearTimeout(sugT); ctl?.abort(); asking = entered = false; const q = inp.value.trim(); if (!q) { show(suggestions()); say(""); return; } const loc = local(q); show(loc); if (q.length < 3) { say(""); return; }
+      say(loc.length ? "" : "Looking for an address\u2026"); asking = true; sugT = setTimeout(() => suggest(q, loc), 300); });
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") G.close(); else if (e.key === "Enter") { e.preventDefault(); const q = inp.value.trim(), k = items.findIndex(s => !s.head); if (asking && /^\d/.test(q)) { entered = true; say("Finding it\u2026"); } else if (k >= 0) pick(k); else if (q.length >= 3 && !asking) suggest(q); } };
     inp.onkeyup = e => e.stopPropagation();
     boxEl.querySelector(".x").onclick = () => G.close();
     ul.onclick = e => { const b = e.target.closest("button[data-i]"); if (b) pick(+b.dataset.i); };
@@ -70788,7 +70801,7 @@ float anNoise(vec2 p) {
     const vv = window.visualViewport, fit = () => { const h = vv.offsetTop + vv.height; if (h < innerHeight - 80) boxEl.style.setProperty("--gps-h", Math.round(h) + "px"); else boxEl.style.removeProperty("--gps-h"); }, fitOn = on => { for (const k of ["resize", "scroll"]) vv?.[on ? "addEventListener" : "removeEventListener"](k, fit, { passive: true }); };
     G.open = () => { if (dead) return; boxEl.hidden = false; if (vv) { fit(); fitOn(true); } inp.value = ""; show(suggestions()); budget = 24;
       say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); load().catch(() => {}); mark(); setTimeout(ready, 30); };
-    G.close = () => { boxEl.hidden = true; fitOn(false); ctl?.abort(); inp.blur(); };
+    G.close = () => { boxEl.hidden = true; fitOn(false); clearTimeout(sugT); ctl?.abort(); asking = entered = false; inp.blur(); };
     G.routePts = () => route && { pts: Array.from(route.pts), dest: route.dest };  // (for tests)
     G.swapped = () => { if (route && cfg.place !== "inv") draw(route.pts, route.dest); };
     G.netInfo = () => net && { nodes: net.X.length, pieces: net.SA.length, ms: net.ms };  // (for tests: how big, and how long it took to build)
@@ -83359,10 +83372,11 @@ float anNoise(vec2 p) {
     // a computer's click on car c: the second one on the same car gets you in, the first only picks it. Simple's click to walk asks this too
     // (clickGo), for a car it finds near enough to get into, c as C.getIn has it, or the model's own parked car at x, z
     // (a phone's taps too: Ash, 23 December 2026, "It's getting in cars with a single click in moorooka. That's not right". The ring, and a line to
-    // say so, but no Drive button there: it would come and go over the view with a thumb on a stick. Get in the car is there already)
+    // say so, but no Drive button there: it would come and go over the view with a thumb on a stick. Get in the car is there already. The line has to be forced: it isn't on TOAST_KEEP's
+    // list, so until 30 December 2026 all you got was the ring)
     C.clickCar = (c, x, z, touch = false) => { if (veh || !T.walk) return; if (!c) { const q = parked(x, z, 2.5); if (!q) return; c = q; }
       const was = pick.was && performance.now() - pick.wasAt < 250 ? pick.was : null; pick.was = null;
-      if (was && pickSame(was, c)) { pickOff(); C.enterCar(c); } else { pick.touch = touch; pickOn(c); if (touch) toast(c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 1800); } };
+      if (was && pickSame(was, c)) { pickOff(); C.enterCar(c); } else { pick.touch = touch; pickOn(c); if (touch) toast(c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 2600, true); } };
     const clickIn = { down: null };
     const clickDown = e => { if (e.target === pickBtn) { clickIn.down = null; return; } const touch = e.pointerType === "touch" || e.pointerType === "pen";
       clickIn.down = (touch || (e.pointerType === "mouse" && e.button === 0)) && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target))
@@ -83415,7 +83429,7 @@ float anNoise(vec2 p) {
       { const me = held && veh !== "drone" ? C.pose?.() : null; if (me && Number.isFinite(me.x) && onCar({ x: me.x, z: me.z, h: me.h ?? 0, bus: veh === "plane" || car?.bus }, R, 400, slack(Math.hypot(me.x - R.x, me.z - R.z)))) c = { id: "mine", mine: true, go: {}, x: me.x, z: me.z, heading: me.h ?? 0, ring: veh === "plane" ? [11, 8] : [5.6, 2.9], tall: 2.2, say: "get back in", near: 9 }; }
       if (!c || c.own?.away || c.own?.takenBy || !skyNear(c)) return false;
       if (was && performance.now() < til && pickSame(was, c)) { skyIn(c); return true; }
-      pick.touch = touch; pick.sky = true; const q = c; pickOn(q); if (!pick.c) return false; if (touch) toast(c.go ? `Tap it again to ${c.say}.` : c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 1800); return true; };
+      pick.touch = touch; pick.sky = true; const q = c; pickOn(q); if (!pick.c) return false; if (touch) toast(c.go ? `Tap it again to ${c.say}.` : c.own?.moto ? "Tap the motorbike again to ride." : "Tap the car again to drive.", 2600, true); return true; };
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
     // stood beside it, then in as a passenger, up in the air too
@@ -85851,7 +85865,7 @@ float anNoise(vec2 p) {
     // app is updating, can you show a player. Sorry the map just updated, one second whilst we reload. And spawn them back where they were")
     if (BS.fly && !townQuiet()) return;
     if (!newBuild) try {
-      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
+      const v = await (await fetch(new URL(document.querySelector('meta[name="an-version"]')?.content || "version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
     // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming
