@@ -21251,7 +21251,7 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4ed04dc0", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=76a50bda", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
@@ -27533,6 +27533,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Beaton Place, from Rod's photos", "Behind the A'Beckett Street shops. The Hub end of the car park has the two pale units with the round window behind their fence, zebra stripes and arrows on the asphalt, and the brick unit under its banksias on the corner", -157.5, -291.5, 2.477, 0.04],
+    ["The yard behind the pub", "The long store's a grey iron shed with its big door open, kegs stacked on red pallets behind the brown slats, green skips, a paling fence along the gravel, and the gallery's poster on the art studio's bare concrete side", -133.6, -307.2, 3.044, 0.0],
     ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],

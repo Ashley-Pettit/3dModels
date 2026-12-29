@@ -29,7 +29,8 @@ from shapely.ops import unary_union
 CHECKED = "2026-12-23"
 LATER = {a: "2026-12-25" for a in ("8 Capri Place", "8 Mangrove Drive", "27A Pier Road", "30 A'Beckett Street", "44 Lomandra Drive", "48 Cashin Street")}  # read after CHECKED: their cards say so
 STANDS = {"30 A'Beckett Street": (-378.3, -386.5, -0.132),  # where a fence shuts off the whole front: against its street side, as an agent would (inverloch-abeckett-top.mjs, FENCES.lot30)
-          "22 Williams Street": (-7.4, -531.3, -1.7), "4/20 Williams Street": (-12.9, -511.8, -1.7)}  # these two stood on the footpath: up against 22's front fence, and on the grass by the kerb in front of number 20
+          "22 Williams Street": (-7.4, -531.3, -1.7), "4/20 Williams Street": (-12.9, -511.8, -1.7),
+          "8/1 Beaton Place": (-170.4, -263.4, 1.435)}  # these two stood on the footpath: up against 22's front fence, and on the grass by the kerb in front of number 20
 VACANT = {"8 Capri Place", "8 Mangrove Drive"}  # land for sale where the town has made up a house: it comes out (their listings, 25 December 2026; 8 Mangrove Drive is bare grass in the aerial of 13 May 2025 too)
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; T3 = ROOT / "town3d"; OUT = T3 / "inverloch-sales.json"; PLACES = HERE / "sales-places.json"; DRIVES = T3 / "inverloch-driveways.json"
 TOWN = json.loads((T3 / "town.json").read_text(encoding="utf8")); SURF = T3 / "inverloch-surface"; INDEX = json.loads((SURF / "index.json").read_text()); blocks = {}
