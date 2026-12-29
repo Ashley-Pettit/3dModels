@@ -85,6 +85,7 @@ export function install(T, m, place, { root, canvas, fly }) {
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = hit(list, floor, F.pos, c, d.map(v => v / l));
     if (!art) { A.close(); return false; } A.open(art); return true; };
+  A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && list.some(art => far(art) <= NEAR) && !!hit(list, floor, F.pos, eye, way); };  // (is there one under the pointer? Only looked at)
   let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; if (!foot() || far(A.art) > LEAVE) A.close(); };
   A.dispose = () => { A.dead = true; card.remove(); style.remove(); };
   return A;

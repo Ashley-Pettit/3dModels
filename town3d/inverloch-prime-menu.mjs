@@ -6,7 +6,7 @@
 // so there's one place to change them. What's only about the town in here, and not the real one, has no page to list. No phone numbers.
 //
 // Moorooka's signs open this too, with its own lists (moorooka-prime-menu.mjs): HERE, further down, is what a town has to say for itself.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=8";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=9";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (17 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
@@ -116,7 +116,7 @@ export function toFun(T, f, fly) { if (busy(T)) return false; const F = fly?.();
 const see = e => e && !e.hidden && e.getClientRects().length ? e : null, by = id => see(document.getElementById(id)), how = k => see(document.querySelector(`.bs-gps-box [data-how="${k}"]`));
 export const steps = touch => [
   ...(touch ? [{ n: "Move", t: "Push it with your left thumb to walk. The further you push, the faster you go.", at: () => see(document.querySelectorAll(".bs-joy")[0]) }, { n: "Look", t: "Turns your view. Dragging the right half of the screen does the same.", at: () => see(document.querySelectorAll(".bs-joy")[1]) }]
-    : [{ n: "Your keys", t: "W, A, S and D walk you about, and Space jumps. This box changes to suit whatever you're in.", at: () => by("bsKeys") }, { n: "Your mouse", t: "Right click swaps the mouse between looking around and being a pointer for the menus.", at: () => by("bsLockBtn") }]),
+    : [{ n: "Your keys", t: "W, A, S and D walk you about, and Space jumps. This box changes to suit whatever you're in.", at: () => by("bsKeys") }, !globalThis.document?.body.classList.contains("bsgmap") ? { n: "Your mouse", t: "Right click swaps the mouse between looking around and being a pointer for the menus.", at: () => by("bsLockBtn") } : { n: "Your mouse", t: "Click where you want to walk. Hold the button and drag to look around.", at: () => by("bsKeys") }]),
   { n: "On foot and Sky view", key: "F", t: "Sky view lifts you up over the whole town. On foot puts you back down where you were.", at: () => by("bsTownMode") },
   { n: "Go to", key: "I", t: "This is your GPS. Type an address or a shop, or pick a popular place. You can get there three ways.", at: () => by("bsGpsBtn") },
   { n: "You drive", t: "You take the wheel, and a line along the road shows you the way.", at: () => how("you"), panel: true },

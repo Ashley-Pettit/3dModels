@@ -71,6 +71,7 @@ export function installBins(T, m, { root, fly, now = () => new Date() }) {
   // a tap, as a shop's: near enough and the card opens, further off it says where to walk to. null if it wasn't on one
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(read(), eye, way, stop), F = fly(); if (!q || !F) { P.close(); return null; }
     const { b } = q, dx = F.pos.x - b.x, dz = F.pos.z - b.z, d = Math.hypot(dx, dz) || 1; if (d > CLOSE) { P.close(); return { bin: b, go: { x: b.x + dx / d * 2, z: b.z + dz / d * 2 } }; } P.open(b); return { bin: b, go: null }; };
+  P.over = (eye, way, stop) => !P.dead && !!hit(read(), eye, way, stop);  // (is there one under the pointer? Only looked at)
   // twice a second, and never while a thumb is on a stick: the card goes once you've walked off, or got into something
   let n = 0; P.frame = () => { if (P.dead || !P.at || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || Math.hypot(F.pos.x - P.at.x, F.pos.z - P.at.z) > CLOSE + 4)) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
