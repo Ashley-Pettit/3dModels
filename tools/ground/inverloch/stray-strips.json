@@ -1,5 +1,5 @@
 {
-"about": "Inverloch's loose strips of concrete, 29 December 2026: joined to no house, street, driveway or paving. Metres, x east and z south, the middle of each. `gone`: taken out of inverloch-surface with scraps.py --at=@this file. `left`: small square-cornered slabs behind or beside a building, which could be patios or a shed's floor. `paths`: real footpaths along a street or under one of the town's own paths. `homes`: the houses (their middles) that had only one of those strips within 6 m, so house_yards.py had never given them a driveway: they have one now, with --homes=@this file. Three more have no short, clear way to the street and still have none: (-655.5, -418), (-1923.7, 548), (-1905.5, 175.8).",
+"about": "Inverloch's loose strips of concrete, 29 December 2026: joined to no house, street, driveway or paving. Metres, x east and z south, the middle of each. `gone`: taken out of inverloch-surface with scraps.py --at=@this file. `left`: small square-cornered slabs behind or beside a building, which could be patios or a shed's floor. `paths`: real footpaths along a street or under one of the town's own paths. `homes`: the houses (their middles) that had only one of those strips within 6 m, so house_yards.py had never given them a driveway: they have one now, with --homes=@this file. Three more have no short, clear way to the street and still have none: (-655.5, -418), (-1923.7, 548), (-1905.5, 175.8). Two more are only in town.json, and the game has something else there: (2436.7, -823.2), (2473.5, -848.8).",
 "gone": [
  [-2934.9, 676.8], [-2801.3, 958.8], [-2744.6, 734.9], [-2635.3, 792.3], [-2461.5, 908.1], [-2434.4, 793.9], [-2343.8, 840.5], [-2253.7, 811.8],
  [-2227.2, 771.5], [-2220.8, -43.6], [-2203.7, -198.1], [-2191.4, 680.3], [-2180.6, 176.9], [-2170.7, -438.3], [-2147.0, 570.4], [-2134.3, 601.5],
@@ -27,5 +27,5 @@
 "homes": [
  [-947.8, -406.8], [-376.8, -988.2], [506.0, -369.5], [550.2, -380.8], [508.8, -385.8], [553.0, -397.8], [-882.8, -651.2], [-1470.7, -570.0],
  [-2146.8, 557.5], [-2148.3, 603.5], [742.8, -556.3], [747.0, -572.5], [671.8, -451.8], [814.5, -340.5], [812.5, -358.0], [-2.0, -903.5],
- [13.8, -900.7], [-2257.5, 800.0], [2702.5, -644.0], [2436.7, -823.2], [2433.7, -805.7], [2473.5, -848.8], [2406.0, -727.3], [2399.2, -684.0]]
+ [13.8, -900.7], [-2257.5, 800.0], [2702.5, -644.0], [2433.7, -805.7], [2406.0, -727.3], [2399.2, -684.0]]
 }
