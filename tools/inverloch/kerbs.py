@@ -137,7 +137,7 @@ def spans(on, step, least=0.0, bridge=0.0):
 # 4. round each edge, with the verge on the left: where there's a kerb, and what crosses it
 lane_shape = [ribbon(r, .35) for r in lane]; lane_tree = STRtree(lane_shape); path_shape = [ribbon(r) for r in path]; path_tree = STRtree(path_shape); hard_tree = STRtree([ribbon(r) for r in lane] + laid); hard = hard_tree.geometries
 STEP = .25; walk_line = shapely.union_all([LineString(q) for q in WALKS])
-run_list, ramp_list, told = [], [], {"kerb": 0.0, "drives": 0, "ramps": 0, "lanes": 0}
+run_list, ramp_list, told = [], [], {"kerb": 0.0, "drives": 0, "ramps": 0, "lanes": 0, "flat": 0}
 
 
 def stations(ring, n):
@@ -147,9 +147,9 @@ def stations(ring, n):
     return spot(s), np.stack([w[:, 1], -w[:, 0]], 1)
 
 
-def heading(x, z, ox, oz):
-    """the way the path runs that meets the kerb here, going out (hundredths): its ramp goes that way, not square to the kerb"""
-    at = shapely.Point(x + ox * .7, z + oz * .7); k = int(path_tree.nearest(at)); q = np.array(path[k][5]).reshape(-1, 2) / 10; line = LineString(q); s = line.project(at); a, b = line.interpolate(max(0, s - .6)), line.interpolate(min(line.length, s + .6)); w = np.array([b.x - a.x, b.y - a.y]); w /= np.hypot(*w) + 1e-9
+def heading(x, z, ox, oz, lanes=None):
+    """the way the path runs that meets the kerb here (or which of these lanes does), going out (hundredths): its ramp goes that way, not square to the kerb"""
+    at = shapely.Point(x + ox * .7, z + oz * .7); r = min(lanes, key=lambda r: ribbon(r).distance(at)) if lanes else path[int(path_tree.nearest(at))]; q = np.array(r[5]).reshape(-1, 2) / 10; line = LineString(q); s = line.project(at); a, b = line.interpolate(max(0, s - .6)), line.interpolate(min(line.length, s + .6)); w = np.array([b.x - a.x, b.y - a.y]); w /= np.hypot(*w) + 1e-9
     if w @ (ox, oz) < 0: w = -w
     return [int(round(v * 100)) for v in (w if w @ (ox, oz) > .35 else (ox, oz))]
 
@@ -161,6 +161,16 @@ def as_wide(ring, a, b):
         i, _ = path_tree.query(shapely.points(q + n * o), predicate="within"); on = s[np.unique(i)] if len(i) else s[:0]
         if len(on) and abs(on[0] - a) < .2 and abs(on[-1] - b) < .2: return float(on[0]), float(on[-1])
     return a, b
+
+
+ACROSS = 9.5  # metres: the widest way in the kerb goes across. (Wider than that it's where two meet, or a lane running along beside the street)
+OPEN = [(950.5, -1128.8), (-54.9, -611.3)]  # two it stays out of: one off Cuttriss Street, which the town draws narrower than the plan has it, and the BP's from Bayview Avenue, which has a kerb of its own
+
+
+def over_lane(ring, a, b, by):
+    """a lane's opening, from one of its edges to the other (metres along the kerb), to the centimetre: the stations are 25 cm apart, and count what's within 35 cm of it"""
+    s = np.arange(a - .3, b + .3, .02); q = np.array([ring.interpolate(t % ring.length).coords[0] for t in s]); w = np.gradient(q, axis=0); w /= np.hypot(*w.T)[:, None] + 1e-9
+    on = s[shapely.intersects(shapely.union_all([ribbon(lane[k]) for k in by]), shapely.points(q + np.stack([w[:, 1], -w[:, 0]], 1) * .15))]; return (float(on[0]), float(on[-1])) if len(on) else (a, b)
 
 
 def turn(ring, at): return LineString([*substring(ring, at, ring.length).coords, *substring(ring, 0, at).coords[1:]])
@@ -183,17 +193,21 @@ def plan(ring, turned=False):
     for a, b in spans(shapely.distance(shapely.points(c), bare) > .04, d, 0, .5):
         i0, i1 = max(0, int((a - 1) / d)), int(round((b + 1) / d)); keep[i0:i1] |= keep[i0:i1].any()
     keep &= ok
-    # lanes, drives and gravel streets turning off: no kerb across them
-    mouth = np.zeros(n, bool); i, j = lane_tree.query(shapely.points(c + out * .15), predicate="intersects"); mouth[i] = True; keep &= ~mouth
+    # lanes, drives and gravel streets turning off. Across a lane or a drive that has a kerb both sides of it, the kerb carries on, flush with the road. Across the rest there's none
+    mouth = np.zeros(n, bool); i, j = lane_tree.query(shapely.points(c + out * .15), predicate="intersects"); mouth[i] = True; flat, shut = [], mouth.copy()
+    for a, b in spans(mouth, d, 0, .6):
+        i0, i1 = int(round(a / d)), int(round(b / d)); by = {int(q) for q in j[(i >= i0) & (i < i1)]}; beside_it = np.r_[i0 - 4:i0, i1:i1 + 4] % n
+        if b - a <= ACROSS and all(lane[q][0] > 3 for q in by) and min(np.hypot(*(c[(i0 + i1) // 2 % n] - q)) for q in OPEN) > 4 and (keep & ~mouth)[beside_it].all(): flat.append([*over_lane(ring, a, b, by), [lane[q] for q in by]]); shut[i0:i1] = False; mouth[i0:i1] = True
+    keep &= ~shut
     # another street's edge too close for grass: a strip between two carriageways
     ray = shapely.linestrings(np.stack([c + out * .05, c + out * 3], 1)); room = np.full(n, 9.0); i, j = hard_tree.query(ray, predicate="intersects")
     if len(i): np.minimum.at(room, i, shapely.distance(shapely.points(c[i]), shapely.intersection(ray[i], hard[j])))
     # paths: ones that cross it get a ramp, ones that run beside it take some of the grass
     i, j = path_tree.query(ray, predicate="intersects"); beside = np.full(n, 9.0)
     if len(i): np.minimum.at(beside, i, shapely.distance(shapely.points(c[i]), shapely.intersection(ray[i], path_tree.geometries[j])))
-    touch = beside < .12; blue = ((np.stack([ground.concrete(c + out * o) for o in (1.0, 1.5, 2.2)]) > 105).sum(0) >= 2) & ~along
+    touch = beside < .12; blue = ((np.stack([ground.concrete(c + out * o) for o in (1.0, 1.5, 2.2)]) > 105).sum(0) >= 2) & ~along & ~mouth; room[mouth & keep] = 9
     if not turned:  # it has to start where there's nothing going on, or whatever's there would be cut in two
-        free = np.nonzero(~keep)[0] if not keep.all() else np.nonzero(~touch & ~blue & (np.minimum(room / 2, beside) > 1.4))[0]
+        free = np.nonzero(~keep)[0] if not keep.all() else np.nonzero(~touch & ~blue & ~mouth & (np.minimum(room / 2, beside) > 1.4))[0]
         if len(free) and free[0] > 0 and (keep[0] or keep[-1]): return plan(turn(ring, (free[len(free) // 2] + .5) * d), True)
     cross = [a for a in spans(touch, d, .6, .3) if a[1] - a[0] <= 6.5]; crossing = np.zeros(n, bool)
     for a, b in cross: crossing[max(0, int(a / d) - 1):int(round(b / d)) + 1] = True
@@ -202,16 +216,20 @@ def plan(ring, turned=False):
     room = np.minimum(room / 2 - .06, np.where(crossing, 9, beside - .05)); wide = np.clip(np.round(room * 100), 0, BANK); told["lanes"] += len(spans(mouth, d, 1))
     walk = np.clip(np.round((beside - .05) * 100), LEAST_WALK, 250)
     for a, b in spans(keep, d, 3):
-        i0, i1 = int(round(a / d)), int(round(b / d)); p = np.array(substring(ring, a, b).simplify(.012).coords); told["kerb"] += b - a; cm = lambda v: int(round((v - a) * 100)); inside = lambda q: q[1] > a + .3 and q[0] < b - .3
+        i0, i1 = int(round(a / d)), int(round(b / d)); whole = np.array(substring(ring, a, b).coords); p = np.array(LineString(whole).simplify(.012).coords); told["kerb"] += b - a
+        # (how far along the line as it's kept: it's a touch shorter than it was, and its points are to the centimetre, so a ramp by the end of a long one was 5 cm off its path)
+        long = lambda q: np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); at = [0]
+        for q in p[1:]: at.append(at[-1] + 1 + int(np.argmax((whole[at[-1] + 1:] == q).all(1))))
+        was, now = long(whole)[at], long(np.round(p, 2)); kept = lambda v: float(np.interp(v, was, now)); cm = lambda v: int(round(kept(v - a) * 100)); inside = lambda q: q[1] > a + .3 and q[0] < b - .3
         r = {"p": np.round(p * 100).astype(int)}
         if keep.all(): r["round"] = 1
-        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v)), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n])] for u, v in cross if inside((u, v))]; told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
+        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v)), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n])] for u, v in cross if inside((u, v))]; r["flat"] = [[cm(u), cm(v), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n], of), of[0][1]] for u, v, of in flat if inside((u, v))]; told["flat"] += len(r["flat"]); told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
         # how wide the grass is where it's less than the whole 1.15 m: [distance, width] points, joined up with straight lines
         z = wide[i0:i1]; r["grass"] = []
         line = lambda m, z: LineString(np.stack([(m + .5) * d * 100, z[m]], 1)).simplify(9).coords if len(m) > 1 else [((m[0] + .5) * d * 100, z[m[0]])]
-        for u, v in spans(z < BANK - 6, d, 0, 1.0): r["grass"].append([[int(round(x)), int(round(y))] for x, y in line(np.arange(int(round(u / d)), int(round(v / d))), z)])
+        for u, v in spans(z < BANK - 6, d, 0, 1.0): r["grass"].append([[int(round(kept(x / 100) * 100)), int(round(y))] for x, y in line(np.arange(int(round(u / d)), int(round(v / d))), z)])
         # and how wide the concrete is where the footpath's right behind the kerb, the same way
-        r["walk"] = [[[int(round(x)), int(round(y))] for x, y in line(np.arange(int(round(u / d)), int(round(v / d))), walk[i0:i1])] for u, v in spans(along[i0:i1], d, 2, .6)]
+        r["walk"] = [[[int(round(kept(x / 100) * 100)), int(round(y))] for x, y in line(np.arange(int(round(u / d)), int(round(v / d))), walk[i0:i1])] for u, v in spans(along[i0:i1], d, 2, .6)]
         run_list.append(r)
 
 

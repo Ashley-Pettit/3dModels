@@ -24,10 +24,33 @@ test("the plan was made from this street list, and the app asks for this plan", 
   assert.ok(read("app.html").includes(`"inverloch-kerbs-plan.json?v=${sha(planFile)}"`), `app.html should load inverloch-kerbs-plan.json?v=${sha(planFile)}`);
 });
 
-test("they go through the town, and never across a street or a lane", () => {
+// each place a kerb goes across one of the town's own lanes: its middle, half how wide it is, the way the lane runs and what it's made of, and the run it's on
+const openings = plan.runs.flatMap((r, k) => { const p = [], far = [0]; let x = 0, z = 0; for (let i = 0; i < r.p.length; i += 2) { x += r.p[i]; z += r.p[i + 1]; p.push([x / 100, z / 100]); if (i) far.push(far.at(-1) + Math.hypot(r.p[i], r.p[i + 1]) / 100); }
+  const at = s => { let i = 1; while (i < far.length - 1 && far[i] < s) i++; const L = far[i] - far[i - 1], t = (s - far[i - 1]) / L, [a, b] = [p[i - 1], p[i]], n = [(b[1] - a[1]) / L, (a[0] - b[0]) / L]; return o => [a[0] + (b[0] - a[0]) * t + n[0] * o, a[1] + (b[1] - a[1]) * t + n[1] * o]; };
+  return (r.flat || []).filter(q => q.length > 2).map(([a, b, dx, dz, of]) => Object.assign([...at((a + b) / 200)(0), (b - a) / 200], { a: a / 100, b: b / 100, long: far.at(-1), at, way: [dx / 100, dz / 100], of })); });
+
+test("they go through the town, never across a street, and across a lane only where they're flush with the road", () => {
   const k = makeKerbs(plan, { road, ground: flat }); k.cornerParts(); const { stats } = k.build(); assert.ok(stats.metres > 100000, `${Math.round(stats.metres)} m laid`);
-  const across = new Set(); for (const r of town.roads) { if (r[0] > 5 || r[2] & 1) continue; for (let i = 2; i < r[5].length; i += 2) { const ax = r[5][i - 2] / 10, az = r[5][i - 1] / 10, dx = r[5][i] / 10 - ax, dz = r[5][i + 1] / 10 - az, n = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.5)); for (let q = 0; q <= n; q++) if (k.top(ax + dx * q / n, az + dz * q / n) != null) across.add(`${town.names[r[4]] || "a lane"} at ${Math.round(ax + dx * q / n)}, ${Math.round(az + dz * q / n)}`); } }
+  const across = new Set(), FLUSH = new Set(HIGH.slice(0, 4)); for (const r of town.roads) { if (r[0] > 5 || r[2] & 1) continue; for (let i = 2; i < r[5].length; i += 2) { const ax = r[5][i - 2] / 10, az = r[5][i - 1] / 10, dx = r[5][i] / 10 - ax, dz = r[5][i + 1] / 10 - az, n = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.5)); for (let q = 0; q <= n; q++) { const h = k.top(ax + dx * q / n, az + dz * q / n); if (h != null && !(r[0] > 3 && FLUSH.has(+(h - .014).toFixed(3)) && openings.some(([x, z, half]) => Math.hypot(ax + dx * q / n - x, az + dz * q / n - z) < half + .3))) across.add(`${town.names[r[4]] || "a lane"} at ${Math.round(ax + dx * q / n)}, ${Math.round(az + dz * q / n)}`); } } }
   assert.deepEqual([...across], []);
+});
+
+// Ash, 29 December 2026, "Fix the list known issues": the kerb stopped dead each side of a lane, with bare ground between its end and the lane
+test("where a lane or a drive turns off, the kerb goes right across it, flush, and is up again each side", () => {
+  assert.ok(openings.length > 45, `${openings.length} of them`); const k = makeKerbs(plan, { road, ground: flat }); k.build(); let up = 0;
+  const lanes = town.roads.filter(r => (r[0] === 4 || r[0] === 5) && !(r[2] & 1)).map(r => ({ of: r[1], half: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })), off = (l, x, z) => Math.min(...l.p.slice(1).map((b, i) => { const a = l.p[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }));
+  for (const q of openings) { const say = `${q[0].toFixed(1)}, ${q[1].toFixed(1)}`, [x, z] = q.at((q.a + q.b) / 2)(.1); assert.ok(q[2] > 1.2 && q[2] < 4.8, `${q[2] * 2} m wide at ${say}`); assert.ok(q.a > 1 && q.b < q.long - 1, `there's kerb each side at ${say}`);
+    assert.ok(lanes.some(l => l.of === q.of && off(l, x, z) < l.half + .1), `there's a lane at ${say}`); assert.ok(q.way[0] * (x - q[0]) + q.way[1] * (z - q[1]) > 0, `its ramp goes away from the street at ${say}`);
+    const y = k.top(x, z), was = road(...q.at((q.a + q.b) / 2)(-.35)); if (y == null || was == null) continue; assert.ok(Math.abs(y - was - .014) < .0125, `${((y - was) * 100).toFixed(1)} cm up at ${say}`); if (k.top(...q.at(q.a - .9)(.1)) - was > .05 && k.top(...q.at(q.b + .9)(.1)) - was > .05) up++; }
+  assert.ok(up > 35, `up again both sides at ${up}`);
+});
+
+test("and there's a ramp from it down to the lane, as wide as the lane and its colour, but none where somebody's paved it", () => {
+  const lane = (x, z) => tar(x, z) ?? (x >= 20 && x <= 23 && z < 0 ? .15 : null), k = makeKerbs(street({ flat: [[2000, 2300, 0, -100, 1]] }), { road: lane, ground: flat }), ramp = made => made.tiles.flatMap(t => { const v = []; for (let i = 0; i < t.kerb.pos.length; i += 3) if (Math.abs(t.kerb.col[i] - .438) < 1e-6) v.push(t.kerb.pos.slice(i, i + 3)); return v; });
+  const v = ramp(k.build()); assert.ok(v.length > 8); for (const [x, y, z] of v) { assert.ok(x > 19.95 && x < 23.05, `${x} m`); assert.ok(z < .03 && z > -1.4 && y < .245 && y > .155, `${y} m up, ${z} m out`); } assert.ok(Math.min(...v.map(p => p[1])) < .165, "it gets down to the lane");
+  const dark = makeKerbs(street({ flat: [[2000, 2300, 0, -100, 0]] }), { road: lane, ground: flat }).build(), low = [...dark.tar].filter((_, i) => i % 3 === 1); assert.ok(low.length > 20 && Math.min(...low) < .165 && Math.max(...low) < .245, "an asphalt one's laid with the asphalt"); for (let t = 0; t < dark.tar.length; t += 9) { const [ax, , az, bx, , bz, cx, , cz] = dark.tar.slice(t, t + 9); assert.ok((bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 0, "and faces up"); }
+  assert.equal(up(k, 21.5), .014); assert.equal(up(k, 10), .084); assert.equal(up(k, 30), .084);
+  const own = makeKerbs(street({ flat: [[2000, 2300, 0, -100, 1]] }), { road: lane, ground: flat }); own.seen(slab(19.5, 23.5, -6, 0, .3)); assert.equal(ramp(own.build()).length, 0);
 });
 
 test("the corners are filled in at the height of the streets they join", () => {
