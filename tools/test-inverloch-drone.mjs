@@ -27,3 +27,20 @@ test("flying it: 35 km/h, half as fast again and more on Boost, off what it hits
 test("its camera: one button and one key, let go of when you put the remote down, and nothing on the page moves for it", () => {
   assert.match(app, /if \(veh === "drone"\) \{ droneCam\(!dr\.cam\); return true; \}/); assert.match(app, /was === "drone"\) \{ const D = dr; droneCam\(false\);/); assert.match(app, /cooBtn\.textContent = veh === "drone" \? "Camera"/);
   const css = cut(".bs-dronecam {", "}\n.bs-dronecam.on"); assert.ok(css.includes("pointer-events: none") && css.includes("opacity: 0")); assert.match(app, /\.bs-dronecam\.on \{ opacity: 1; \}/); });
+
+// how fast it turns, from the page's own lines, at 60 frames a second
+const turner = new Function("mag", "ang", "swing", "eye", "n", `const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)), dt = 1 / 60, Dr = { h: 0, yr: 0 }; let peak = 0, past = 0, there = null;
+  for (let i = 0; i < n; i++) { const turn = wrap(ang - Dr.h), was = Dr.h; ${cut("const by = mag > 0.15 ?", " let want = 0, bank = 0;")} peak = Math.max(peak, Math.abs(Dr.h - was) / dt); past = Math.max(past, Dr.h - ang); if (there == null && Math.abs(wrap(ang - Dr.h)) < .05) there = i / 60; } return { peak: peak * 180 / Math.PI, past: past * 180 / Math.PI, there };`);
+test("with the camera off it steers gently: about half what it was, easing into a turn and out of it; through the camera it's as it was", () => {
+  const stick = turner(1, Math.PI / 2, 0, false, 400), keys = turner(0, 0, 1, false, 200), eye = turner(0, 0, 1, true, 200);
+  assert.ok(stick.peak < 95, `${stick.peak} degrees a second on the stick (it was 172)`); assert.ok(stick.past < 1, "it doesn't swing past where you point it"); assert.ok(stick.there < 1.6); assert.ok(turner(1, Math.PI / 2, 0, false, 6).peak < 60, "it winds up to it");
+  assert.ok(keys.peak > 65 && keys.peak < 75, `${keys.peak} on the keys (109)`); assert.ok(Math.abs(eye.peak - 109) < 1.5, `${eye.peak} through the camera`); });
+
+test("Take photo: only through the camera, where the 360 only is without it, with nothing of the page in it and no buzz", () => {
+  const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'), pic = cut("    const picIOS = ", "    C.coo = () =>");
+  assert.ok(fly.indexOf("if (nestAsk && eye) { nestAsk = false; snapPic(); }") > 0 && fly.indexOf("if (nestAsk && eye)") < fly.indexOf("Dr.flip = 0;")); assert.ok(fly.includes('eye ? "Take photo" : "360"')); assert.ok(fly.includes("snd.set(eye ? 0 : Dr.rev,") && fly.includes("eye ? 0 : Math.abs(Dr.v), boost"));
+  assert.ok(app.includes("if (on) { dr.flip = null; dr.r = 0; }"), "a 360 stops when the camera comes on"); assert.match(app, /KEYS\.dronecam = .*"Take a photo"/);
+  // off the town's own canvas, in the frame it's drawn; saved by the browser, or an iPhone's share sheet with the pictures and nothing else (with words or a link in it there's no Save Image)
+  assert.ok(pic.includes('$("bsTown")?.querySelectorAll("canvas")') && pic.includes("setTimeout(() => requestAnimationFrame(")); assert.ok(pic.includes("navigator.share({ files })") && pic.includes("a.download = q.name")); assert.doesNotMatch(pic, /addEventListener|fetch\(|setInterval|snd\./);
+  assert.ok(pic.includes("if (!pics.length || picURL || F.joys?.some(j => j.held())) return;"), "its card never comes up under a thumb"); assert.match(app, /picShut\(\); picBox\.remove\(\);/);
+  assert.match(readFileSync(new URL("../app-ios/ios/App/App/Info.plist", import.meta.url), "utf8"), /NSPhotoLibraryAddUsageDescription/); });
