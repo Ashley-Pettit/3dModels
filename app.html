@@ -2838,14 +2838,17 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
    Never on a phone or tablet: only with a mouse */
 .bs-protobtn { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .bs-protobtn:not([hidden]) { pointer-events: auto; position: absolute; z-index: 2; top: calc(17px + env(safe-area-inset-top)); left: 114px; display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
+  .bs-protobtn:not([hidden]) { pointer-events: auto; position: absolute; z-index: 2; top: calc(17px + env(safe-area-inset-top)); left: 160px; display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
     padding: 0 12px 0 9px; border: 0; border-radius: 999px; background: rgba(14, 18, 34, 0.88); color: #fff; font: 650 0.76rem/1 var(--ui); white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
   .bs-protobtn svg { flex: none; width: 16px; height: 16px; color: #ffd36b; }
   .bs-protobtn:hover { background: #2b3047; }
   .bs-protobtn:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
   body.bstown:not(.bsme) .bs-protobtn { top: calc(106px + env(safe-area-inset-top)); left: 16px; }  /* (no gear: Exit and the height are along the top instead) */
 }
-@media (max-width: 779px) { .bs-protobtn:not([hidden]) { width: 32px; padding: 0; justify-content: center; } .bs-protobtn span { display: none; } }  /* (a narrow window: the i alone, clear of Explore and Free view) */
+@media (max-width: 999px) { .bs-protobtn:not([hidden]) { width: 32px; padding: 0; justify-content: center; } .bs-protobtn span { display: none; } }  /* (a narrow window: the i alone, clear of Explore and Free view) */
+/* (it's right of Take photo now, 29 December 2026, and Chat's right of it: Chat used to open on top of it) */
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) and (max-width: 999px) { body:not(.bsracing):has(#bsProtoBtn:not([hidden])) .bs-fly-x.bs-chat { left: 204px !important; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) { body:has(#bsProtoBtn:not([hidden])) .bs-fly-x.bs-chat { left: 344px !important; } }
 .bs-proto-info > div { width: min(440px, 100%); outline: none; }
 .bs-proto-info .bs-proto-more { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #dddbe6; color: #4a4760; font-size: 0.8rem; }
 .bs-proto-info .bs-proto-more a { color: #1b4fb8; font-weight: 650; }
@@ -28479,7 +28482,7 @@ const handle = async (m, post) => {
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", 390.5, 44.5, -2.486, -0.12],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", 5754.2, -13194.7, 0.292, -0.05],
     ["Chat from Sky view", "Have someone in town with you and press Sky view. Chat opens up there now (Enter on a computer), the box by itself with no emotes: it used to say nobody was here. And when they've gone, the note under Settings, 'Rod is here, in Sky view', goes too: it stayed up", 5754.2, -13194.7, 0.292, -0.05],
-    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
+    ["Take photo: the camera, top left", "On a computer, Take photo is a camera icon now, top left beside Settings and Invite. It was a button bottom right, by Full screen. Prototype information moved along to make room. Z still does the same, and nothing's changed on a phone. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. No buttons are on it. The town's icon and Explore Logan are at the top right, and the name over any other player who's in it. Try it on the council building", 5754.2, -13194.7, 0.292, -0.05],
     ["Land the helicopter with the left button", "On a computer with Use mouse. Get in the helicopter here, hold the left button and fly, then point below the middle: it comes down, slows and lands, and stays there while you hold. Point up and it lifts off again. It used to stop 5 m up", 5851.8, -12979.6, 1.768, -0.03],
     ["The golden plane has a place of its own", "On the big lawn in Civic Centre Park, beside the other plane and pointing the same way, with room to take off. It was somewhere different each visit", 5736.2, -13011.5, -2.21, -0.05],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane's the same", 5851.8, -12979.6, 1.768, -0.03],
