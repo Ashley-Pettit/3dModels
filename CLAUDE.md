@@ -148,9 +148,9 @@ for all occurrences of this and try not to do in future". This section is Claude
 
 ## Fences don't stop anybody
 
-You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a tree, thick bush, and a rail with a drop behind it (a deck, a jetty, a lookout) do stop you.
+You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a big tree, thick bush, and a rail with a drop of 75 cm or more behind it (a high deck, a jetty, a lookout, the beach stairs) do stop you.
 
-Where this comes from: on 29 December 2026 Ash said "Remove collision from fences". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
+Where this comes from: on 29 December 2026 Ash said "Remove collision from fences", and on 30 December "Some fences around town still have collision, plz remove, footy oval gates - remove collision". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
 
 ## Inverloch's 3D model: build it from the full source only
 
@@ -464,6 +464,7 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **29 December 2026: the view doesn't hop, by itself** (all three towns: `bsGlide`, `bsFeet` and `bsSettle` in `app.html`). Only where the view and your own figure are drawn: the half metre you're helped along a fence glides, zoomed out goes by your eyes' smoothed height, and a car's view goes back behind it gently. What moves you, what stops you, and
   the sticks' code are untouched, and no listener, timer, fetch or page change is new. **Not confirmed on his iPhone yet.** It can't let go of a stick, but if walking feels loose or behind your thumb, take out `bsGlide` first.
 - **29 December 2026: fences don't stop you, by itself** (Inverloch and Moorooka: `fence`, `fences` and `asFence` in `src/explore/collision.mjs`). It touches what stops you, and nothing else: no listener, timer or page change. Each town fetches its list of fences as it opens, behind the loading screen. **Not confirmed on his iPhone yet.**
+  The ones that were missed went the same way on 30 December: 87 more pieces in Inverloch and 15 posts in Moorooka, by the same code. Nothing else about walking changed.
 - **29 December 2026: no Look stick on a phone, by itself.** Ash: "On mobile remove the look joystick. Make the whole screen have what is on the right 50% (controls look)". The Look stick isn't shown on foot, driving or flying (Sky view keeps its own, as a drag
   there moves the map), and a finger anywhere on the view looks round: one on the left half used to move you. The Move stick's code, how it keeps a thumb and every listener are untouched, and nothing's fetched, timed or redrawn. A thumb that lands beside the Move stick, not on it, looks round
   now where it used to walk you, so **"it isn't walking" may only be that**: no drop in the stick log. **Not confirmed on his iPhone yet: if a stick drops, take this out first.**
@@ -565,8 +566,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   stop you as its do. It's about 6,000 more triangles, sent behind the loading screen. **Not confirmed on his iPhone yet: if a stick drops only on those stairs, take the `T.deckAt` line out of `build` first.**
 - **30 December 2026: Shack Bay's stairs hold you up as well, by itself** (Inverloch only: `town3d/inverloch-shack-bay.mjs`, by the same code). The same again: no listener, timer, fetch, picture or page change, and about 3,800 triangles sent behind the loading screen. The toilets on Surf Parade and the seat at Meeting Place of
   Wise Men went in with it: a few shapes, and nothing in play. **Not confirmed on his iPhone yet: if a stick drops only on those stairs, take `T.deckAt` out of the Eagles Nest stairs' `build`, which both use.**
-- **30 December 2026: homes for rent in the estate agents' windows, by itself** (Inverloch only: `town3d/inverloch-agent-windows.mjs`, `T.agents`). The sticks' code isn't touched, and there's no touch or pointer listener, timer or fetch. It's one more draw (under 800 triangles) and one small picture, sent behind the loading screen. Its "i" buttons
-  are in the tap a business already had, when the finger lifts, and its card doesn't open or shut under a thumb on a stick. **Not confirmed on his iPhone yet: if a stick drops only by an estate agent's, take out the `T.agents?.frame()` call first.**
+- **30 December 2026: homes for rent in the estate agents' windows, by itself** (Inverloch only: `town3d/inverloch-agent-windows.mjs`, `T.agents`). The sticks' code isn't touched, and there's no touch or pointer listener or fetch, and one timer of 0.4 s as its card opens, as a business's has. It's two more draws (under 800 triangles) and one small picture, sent behind the loading screen. In play, a yellow
+  "Tap for rentals" sign is moved each frame, as the war memorial's is. A tap on it or the homes is in the tap a business already had, when the finger lifts, and its card doesn't open or shut under a thumb on a stick. **Not confirmed on his iPhone yet: if a stick drops only by an estate agent's, take out the `T.agents?.frame()` call first.**
 - **30 December 2026: the multiplayer relay in Australia, on a beta of its own** (Inverloch only, https://prime3d.au/beta/inverloch-au/: `TOWN_AU`, `townRelayAu`, `townGlide.hear` and `real` in `app.html`, `tools/relay-worker`). The live towns' multiplayer isn't touched. The sticks' code isn't either, and there's no touch or
   pointer listener, fetch or page change. On the beta there's one websocket where there were two, and other people are drawn between the places they've really been, never ahead of them.
   Later that morning it says where you are 20 times a second, from 10 driving and 5 on foot. **Not confirmed on his iPhone yet: if a stick drops only on that beta, compare it with the live Inverloch first, then put `TOWN_AU ? 45 : ` back out.**

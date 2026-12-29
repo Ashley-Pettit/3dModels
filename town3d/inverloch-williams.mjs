@@ -229,7 +229,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
       { const u = 3.55, [x, z] = S.at(u, 1.15); picnic(S, u, 1.15, walk(x, z) - K.base); const [a, b] = S.at(u + 1.15, 1.05); folded(S, u + 1.15, 1.05, walk(a, b) - K.base); }
       picnic(K, 18.95, -8.3, g(18.95, -8.3)); opened(K, 18.95, -8.0, g(18.95, -8), 1.5, 0x222326);
       for (const [u, lid] of [[19.6, 0x6b2430], [20.3, 0x2f7a3a], [21.0, 0x6b2430]]) { const w = -5.6, h = g(u, w); K.box(u - .29, u + .29, w - .33, w + .33, h, h + .95, 0x2c3330); K.box(u - .32, u + .32, w - .37, w + .37, h + .95, h + 1.03, lid); } grid?.polygon([[19.3, -5.25], [21.3, -5.25], [21.3, -5.95], [19.3, -5.95]].map(p => K.at(...p)));
-      { const h = K.gh(19.7, -10), n = 38; for (let i = 0; i < n; i++) { const a = Y0 - .1 + (Y1 + .3 - Y0) * i / n, b = Y0 - .1 + (Y1 + .3 - Y0) * (i + 1) / n - .01; K.face(a, b, h - .4, h + 1.85, -10, rgb([0x8d8577, 0x978f80, 0x837b6e][i * 7 % 3])); } grid?.polygon(plan("bakery", Y0, Y1, -10.1, -9.95)); } } }
+      { const h = K.gh(19.7, -10), n = 38; for (let i = 0; i < n; i++) { const a = Y0 - .1 + (Y1 + .3 - Y0) * i / n, b = Y0 - .1 + (Y1 + .3 - Y0) * (i + 1) / n - .01; K.face(a, b, h - .4, h + 1.85, -10, rgb([0x8d8577, 0x978f80, 0x837b6e][i * 7 % 3])); } grid?.polygon(Object.assign(plan("bakery", Y0, Y1, -10.1, -9.95), { fence: true })); } } }
 
   // ==== 1A: The Nest, off Rod's photos of 27 December 2026. Timber boards below, set back in the middle with a glass door across each corner; a deep white awning; and over it white
   // sheeting between two balconies, each behind one timber band and under another, both curling round into the wall. The path climbs along the front, so the bakery's end has a step up and a rail
@@ -341,7 +341,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
       const S = on("ray", K.base, [K.at(L, 0), K.at(L, back)]); S.weather(0, 7.5, -1.3, EAVE - .02, .02, NAVY); S.window(1.2, 2.6, .4, 2.2, .07, { frame: 0xe4e6e6 }); K.box(mid + .7, mid + .95, -3.2, -2.95, APEX - .6, APEX + .75, 0xb4b9ba); }
     // white frames: a tall window, the doors with glass each side, the big window of listings; the yellow sign
     const WF = 0xe8eaea; K.window(.95, 1.95, .35, 2.25, .09, { frame: WF, rail: [1.3] }); K.window(W0 + .55, W0 + 1.15, .02, 2.35, .09, { frame: WF }); K.door(W0 + 1.15, W0 + 2.75, 2.35, .09, { pair: true, frame: WF, pic: null }); K.window(W0 + 2.75, W0 + 3.35, .02, 2.35, .09, { frame: WF, rail: [.8] }); K.window(W0 + 4.1, L - .55, .3, 2.5, .09, { frame: WF, pic: "agent" }); K.box(W0 + 3.52, W0 + 3.86, .03, .07, 1.0, 1.55, 0xf0d44a);
-    (T.agentWindows ??= []).push({ who: "ray", X, o: .13, at: [W0 + 4.19, (W0 + 4.1 + L - .55) / 2, .38, 2.42], cols: 4, back: 1 });   // (homes for rent, in the half by the doors: inverloch-agent-windows.mjs)
+    (T.agentWindows ??= []).push({ who: "ray", X, o: .13, at: [W0 + 4.19, (W0 + 4.1 + L - .55) / 2, .38, 2.42], cols: 4, back: 1, hedge: 4 });   // (homes for rent, in the half by the doors: inverloch-agent-windows.mjs)
     K.box(mid - .72, mid + .72, .03, .14, 2.98, 4.42, 0xe0bf18); K.sign("ray", mid - .69, mid + .69, 3.01, 4.39, .155);
     // the deck, its rail, the steps at the south end, then the bed of hedges behind sleepers
     const { out, u0, u1 } = DECK6, WD = [0x6b4534, 0x744c39, 0x64402f]; for (let o = .02; o < out - .01; o += .14) { const b = Math.min(out, o + .135); quad(solid, X(u0, b, 0), X(u1, b, 0), X(u1, o, 0), X(u0, o, 0), rgb(WD[Math.round(o / .14) % 3])); } for (const [a, b] of [[u0, u1]]) K.face(a, b, -2.2, 0, out, 0x4a3127); for (const u of [u0, u1]) { const s = u === u0; quad(solid, ...(s ? [X(u, 0, -2.2), X(u, out, -2.2), X(u, out, 0), X(u, 0, 0)] : [X(u, out, -2.2), X(u, 0, -2.2), X(u, 0, 0), X(u, out, 0)]), rgb(0x4a3127, .9)); }
@@ -385,7 +385,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     // three feather flags, plain
     const flag = (u, o, h, hex) => { K.bar([u, o, h], [u, o, h + 3.5], .02, 0x8d9396); const E = [[.0, 3.5], [.28, 3.42], [.5, 3.1], [.56, 2.6], [.5, 1.3], [.36, .95], [0, 1.0]]; for (const s of [1, -1]) for (let i = 1; i + 1 < E.length; i++) { const p = [E[0], E[i], E[i + 1]].map(([a, b]) => X(u + a, o + s * .004, h + b)); tri(solid, ...(s > 0 ? [p[0], p[2], p[1]] : p), rgb(hex, i % 2 ? 1 : .93)); } }; flag(.3, o1 + .16, foot(.3, o1 + .2), 0x5d4f78); flag(r1 + .5, o1 + .16, foot(r1 + .5, o1 + .2), 0x2f6fb8); flag(S - .8, o1 + .16, foot(S - .8, o1 + .2), 0x595d66);
     (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const [u, o] = K.from(x, z); if (o < 0 || o > o1 + .5 || u < 0 || u > L + .9) return g; if (o > o1 && !(u > r0 && u < r1) && !(u > s0)) return g; return Math.max(g, base + top(u, o)); } });
-    grid?.polygon(BODIES.eight); for (const R of THINGS.eight) grid?.polygon(R); }
+    grid?.polygon(BODIES.eight); for (const R of THINGS.eight) grid?.polygon(Object.assign([...R], { fence: true })); }
 
   // ==== 10: two storeys of white: Shade & Honey and the You Project's studio below, Blue Salt Jewellers up the stairs
   { const K = on("ten", floorAt("ten", 4, 1, .18)), L = K.L, WHITE = 0xecebe6, DARK = 0x3f4347, U1 = 12.2, X = K.X, H = 6.6, G = BODIES.ten, D = 15.8;

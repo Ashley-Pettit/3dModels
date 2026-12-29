@@ -10311,11 +10311,16 @@ What moves you, what stops you, and how the sticks, the keys and the mouse work 
 
 Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
 
-- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop on the other side: the
-  jetties, the lookout at Eagles Nest, verandahs, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
+  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the tops of the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
 - **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
 - **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
+- **The ones that were missed** (Ash, 30 December 2026: "Some fences around town still have collision, plz remove, footy oval gates - remove collision"). 87 pieces in Inverloch, found by measuring everything thin that still stopped you, on Low, on High and on a phone, and looking at a picture of each. They were missed for four reasons:
+  - a brick pier, a post or a short end piece joined to a fence counted as part of a wall, though the fence let you through either side of it. That was the end of the fence at the reserve's gate on Reilly Street. `alone` leaves out what you go through already now (`through`), so it's so for new ones too, and in Moorooka (15 posts there);
+  - drawn or moved since the list was made, or its middle isn't the same on High (the Glade's stairs);
+  - under a roof, or on a bank or a low deck: the café's fence by the kerb, the RSL's ramp, The Ripple's deck, the angling club's toilets, three rails at 8 Williams Street;
+  - only there some of the time: the carnival's fences.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
 
@@ -11275,11 +11280,13 @@ Ash, with a picture of the panel: "polish this". It does what it did, laid out l
 
 ## Inverloch: homes for rent in the agents' windows (30 December 2026)
 
-Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett Street: "Add some low res made up ones, add an information btn i can press. That btn should offer to take me to their rental listings. Do similar for the other estate agents".
+Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett Street: "Add some low res made up ones, add an information btn i can press. That btn should offer to take me to their rental listings. Do similar for the other estate agents". Later that morning, of the "i": "Rather than the I icon in the arcade for listings. Use a similar thing to what you used on war memorial, right onto of the lease listings".
 
-- **`inverloch-agent-windows.mjs`** has all of it, for the five agents: Alex Scott & Staff, Barry Plant, Homes & Acreage, Ray White and Stockdale & Leggo. Each building says where its glass is (`T.agentWindows`: how far along it, how high, and where the button goes), and `installAgentWindows` fills them once they're all up. It's one draw and one 512 x 352 picture, painted on the page.
+- **`inverloch-agent-windows.mjs`** has all of it, for the five agents: Alex Scott & Staff, Barry Plant, Homes & Acreage, Ray White and Stockdale & Leggo. Each building says where its glass is (`T.agentWindows`: how far along it, how high, and where its sign hangs if that's not the middle), and `installAgentWindows` fills them once they're all up. It's two draws (the homes, and the sign) and one 512 x 420 picture, painted on the page.
 - **The homes are made up.** Eight little pictures with grey lines where the words would be, so there's no address, price, photo or name on any of them. Don't put a real listing in one.
-- **The "i":** within 8 m it opens a card, and from further off a tap walks you up to it. The card says they're made up and asks. Only its yellow button leaves the model, in a new tab, and the card says which site it opens. From Sky view it opens within 20 m, as an artwork does. Tapping the homes themselves still opens the agent's own business card.
+- **The sign:** yellow, "Tap for rentals" ("Click" with a mouse), hung right over the homes as the war memorial's "Tap to read" is (`inverloch-landmarks.mjs`): it turns to you, and bobs once you're near enough. There's one sign, at the nearest window you're facing, from up to 25 m (20 in Sky view). Side on it stops turning at 46 degrees, so it stays over the homes and doesn't stick out into the arcade. Photos leave it out.
+- **Press the sign, or the homes under it:** within 8 m a card opens, and from further off you walk up to it. The card says they're made up and asks. Only its yellow button leaves the model, in a new tab, and the card says which site it opens. From Sky view it opens within 20 m, as an artwork does. The rest of the shop front still opens the agent's own business card. The card can't be pressed for its first 0.4 s, as a business's can't: a phone sends the tap that opened it again as a click, and held upright that landed on Stay here.
+- **Alex Scott's are under the arcade's roof** (`inside`), so there's no sign for those in Sky view. Ray White's has a hedge in front that the walls' list has as high as a building (`hedge: 4`): from Sky view, what's in the last 4 m doesn't count as in the way.
 - **Where each one goes, looked at on 29 December 2026:**
   - Alex Scott & Staff: alexscott.com.au/rent-residential. It's all of their offices, with none in Inverloch that day, so the card says to look for the ones in Inverloch.
   - Barry Plant: its Inverloch office's homes for lease.
@@ -11371,3 +11378,16 @@ Ash, with a picture of a red ute across the end of Alma Street at Scarborough St
 
 - **What counts as a corner:** a street's end where three or more arms of the streets in `town.json` (kinds 0 to 3, so no drives or service lanes) leave at least 35 degrees apart. A road that only changes its name isn't one.
 - **To look again:** `tools/town/corner_cars.py` says how to read the parked cars out of the open town, and lists any that are too near.
+
+## Explore: the names in Sky view and Go to's markers stand on their places (Inverloch, 30 December 2026)
+
+Ash, looking down on the tennis courts: "The icon for the tennis court doesn't take me to the tennis court. It's about 15m out. Try to place the labels more accurately".
+
+- **Why:** one name, Tennis Club & Oval, did for two places, so it stood in the bush between them, 130 m from the courts. Go to's marker was 11 m off them, by the clubhouse's car park. The rest had been put where a map has the place, before it was drawn, or on the street out the front.
+- **Every name and marker was looked at from straight above** (31 names, 79 markers). Moved onto the thing itself: 8 names (`MOVED`, `TENNIS` and the police station in `tools/town/inverloch_place_names.py`), and 23 markers (`town3d/inverloch-gps.mjs`, and two in `invPlaces`). The furthest out were Point Norman's name (190 m, in the water)
+  and the Uniting Church's marker (62 m, on the childcare's roof).
+- **Thompson Reserve** has its own name, over the oval.
+- **A new one goes on the middle of the thing as it's drawn**, never between two things or on the road. Then give it a `look`, so Jump still stands you out the front, and check the nearest street to it is the one you'd drive to (`T.gps.street(x, z)`): the middle of the four courts would have sent people to a back street.
+- **The jetty and Eagles Nest in the J list** stood you 30 m from the name, which was in the water by the jetty. They use the same spots as their links now (`INV_PLACE_STAND`).
+- Left alone: Go to's RACV marker (the resort's front), and names for a whole area, such as Anderson Inlet and the Industrial Area.
+- `node --test tools/test-inverloch-sky-names.mjs`, and `tools/jump/check.js` for where Jump stands you.

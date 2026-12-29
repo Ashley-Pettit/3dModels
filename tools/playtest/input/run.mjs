@@ -33,7 +33,7 @@ if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password 
   throw Error('Pass a canonical HTTP(S) Explore URL without credentials or a fragment');
 const town = url.pathname.split('/').findLast(segment => ['inverloch', 'moorooka', 'logan'].includes(segment));
 if (['auto', 'norman'].includes(mode) && town !== 'inverloch') throw Error('Auto and Norman fixtures use Inverloch');
-const destinations = { inverloch: 'Tennis Club & Oval', moorooka: 'Yeronga Park Caf', logan: 'The plane' };
+const destinations = { inverloch: 'The tennis courts', moorooka: 'Yeronga Park Caf', logan: 'The plane' };
 const destination = options.destination || destinations[town];
 if (options.destination && mode !== 'gps') throw Error('--destination requires --mode gps');
 if (mode === 'gps' && !destination) throw Error('Supply --destination for this URL');
