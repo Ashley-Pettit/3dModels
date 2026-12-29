@@ -66678,8 +66678,7 @@ float anNoise(vec2 p) {
         return sec; };
       // Usage (Ash only; Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): read when Settings opens
       const usageSec = () => { const sec = el("div", "bs-me-sec bs-me-usage"), body = el("div", "bs-me-usebox"); sec.append(el("span", "bs-me-lbl", "Usage (just you)"), body);
-        body.append(el("p", "bs-me-mem", "Loading the visits…"));
-        usageLoad().then(vs => {
+        const load = usageAgain = () => { body.replaceChildren(el("p", "bs-me-mem", "Loading the visits…")); usageLoad().then(vs => {
           const day = new Date(); day.setHours(0, 0, 0, 0); const today = day.getTime() / 1000, week = Date.now() / 1000 - 7 * 86400, yday = today - 86400;
           const TOWN = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }, who = v => v.n || "Guest " + String(v.u || v.i).slice(0, 4), key = v => v.u || v.n || v.i;
           const span = t => t < 60 ? t + " s" : t < 3600 ? Math.round(t / 60) + " min" : (t / 3600).toFixed(1).replace(/\.0$/, "") + " h";
@@ -66703,8 +66702,8 @@ float anNoise(vec2 p) {
             ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
             el("span", "bs-me-lbl", "Latest visits"),
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
-        }).catch(() => body.replaceChildren(el("p", "bs-me-mem", "Couldn't load the visits. Check your connection, then open Settings again.")));
-        return sec; };
+        }).catch(e => body.replaceChildren(el("p", "bs-me-mem", { none: "Save your map edits password below, under Password for removing posts and seeing visits, and they show here. They have people's names in them, so only you can see them.", wrong: "The password saved below isn't the map edits password, so the visits didn't load. Type it again there.", wait: "Too many wrong passwords. Try again in an hour." }[e?.why] || "Couldn't load the visits. Check your connection, then open Settings again."))); };
+        load(); return sec; };
       // Graphics: Auto or a level held (Moorooka and Logan; Inverloch's is graphicsSection), and what it's on now (townModelPair)
       const sg = place !== "inv" && T.pair?.setGraphics ? graphicsLive() : null;
       // Logan's cars, people, planes and helicopters, one switch (Ash, 12 December 2026). Off lets them go now; on brings them back when
@@ -85155,7 +85154,7 @@ float anNoise(vec2 p) {
   // ---- Usage: who visits Explore and for how long (Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"). Each
   // visit posts a small note to a public ntfy.sh topic (no account; ntfy keeps it 12 hours): its player name (or none), town, phone or
   // computer, whether it's the installed app, the seconds the page was showing, a random id for the visit and one for this browser,
-  // the version, and one word for how they found it (google, facebook, poster: usageFrom). No address, no location. Ash's Worker keeps them 400 days (tools/posts-worker, /kept/usage); Ash reads them in
+  // the version, and one word for how they found it (google, facebook, poster: usageFrom). No address, no location. Ash's Worker keeps them 400 days (tools/posts-worker, /kept/usage), behind his password; Ash reads them in
   // Settings. A visit counts from 15 seconds showing; its note goes when it's hidden or closed, and every five minutes while open.
   // Nothing here listens for touches. ----
   const USAGE_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-usage-v6q3p", USAGE_FILE = "https://explore-posts.ashley-98e.workers.dev/kept/usage";
@@ -85182,15 +85181,14 @@ float anNoise(vec2 p) {
     return { stop() { if (dead) return; dead = true; if (shown) { spent += performance.now() - shown; shown = 0; } send(); clearInterval(timer);
       document.removeEventListener("visibilitychange", vis); removeEventListener("pagehide", send); } };
   }
-  // the visits so far: what's been kept, and the last 12 hours' posts, the same visit once with its longest time
+  // the visits so far, each once with its longest time. They have players' names in them, so the Worker wants the map edits password (since 29 December 2026). One it's turned down isn't sent again:
+  // ten wrong ones in an hour and it stops listening
+  const usageNo = why => Object.assign(new Error("usage: " + why), { why }); let usageBad = "", usageAgain = null;
   async function usageLoad() {
-    const all = new Map(), add = v => { if (v && v.i && v.d > 0 && (!all.has(v.i) || v.d >= all.get(v.i).d)) all.set(v.i, v); };
-    const [kept, live] = await Promise.allSettled([fetch(USAGE_FILE + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { v: [] }),
-      fetch(USAGE_NTFY + "/json?poll=1&since=12h", { cache: "no-store" }).then(r => r.ok ? r.text() : "")]);
-    if (kept.status === "fulfilled") for (const v of kept.value?.v || []) add(v);
-    if (live.status === "fulfilled") for (const line of live.value.split("\n")) { try { const ev = JSON.parse(line); if (ev.event !== "message") continue; const b = JSON.parse(ev.message); if (b?.k === "v") add(b); } catch {} }
-    if (kept.status !== "fulfilled" && live.status !== "fulfilled") throw new Error("usage: nothing loaded");
-    return [...all.values()].sort((a, b) => b.s - a.s); }
+    const pass = editsPass(); if (!pass) throw usageNo("none"); if (pass === usageBad) throw usageNo("wrong");
+    const r = await fetch(USAGE_FILE, { cache: "no-store", headers: { "X-Edits-Pass": pass } });
+    if (r.status === 401) { usageBad = pass; throw usageNo("wrong"); } if (r.status === 429) throw usageNo("wait"); if (!r.ok) throw usageNo(r.status);
+    return ((await r.json()).v || []).filter(v => v && v.i && v.d > 0).sort((a, b) => b.s - a.s); }
   function isAsh() { const now = Date.now();
     if (now - (isAsh.at || 0) > 1000) { isAsh.at = now; let p = ""; try { p = (localStorage.getItem("an-player") || "").trim(); } catch {}
       isAsh.v = p ? /^ash(ley)?$/i.test(p) : /^ash(ley)?$/i.test((S.name || "").trim()); }
@@ -85562,13 +85560,13 @@ float anNoise(vec2 p) {
     // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
     // use the map edits password below, through his Worker)
     // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
-    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Password for removing posts (just you)"));
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone. (Map edits don't need it.)" : "Your map edits password. It's only for taking down noticeboard notes and chat posts now: map edits just save.");
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Password for removing posts and seeing visits (just you)"));
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone, and Usage shows who's visited. (Map edits don't need it.)" : "Your map edits password. It's for taking down noticeboard notes and chat posts, and for seeing who's visited: map edits just save.");
     pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
     pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
       pb.disabled = true; pm.textContent = "Checking\u2026";
       try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
-        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Remove on a note now takes it down for everyone."; }
+        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} usageBad = ""; usageAgain?.(); pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Remove on a note now takes it down for everyone, and Usage shows who's visited."; }
         else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
       catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
     ep.append(pf, pm);

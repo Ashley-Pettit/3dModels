@@ -3875,14 +3875,14 @@ nothing listens for anything, so the sticks are untouched. There's no gas in Moo
 ## Settings: Usage, who visited and for how long (2 December 2026)
 
 Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each Explore visit (any town) posts a small note to a
-public ntfy.sh topic (`explore-3dmodels-usage-v6q3p`, no account): the player name (or none), town, phone or computer, whether
+topic of its own (`explore-3dmodels-usage-v6q3p`: ntfy.sh's at first, Ash's Worker since 21 December): the player name (or none), town, phone or computer, whether
 it's the installed app, the seconds the page was showing, a random id for the visit and one for the browser (`an-uid`), and the
 version. No address, no location; Settings, Privacy says so. A visit counts from 15 seconds showing; its note goes when the page
 is hidden or closed and every five minutes while it's open (`townUsage` in app.html, started in `townModelOn`, stopped in
 `townModelOff`). Ash's Worker (`tools/posts-worker`) files each one as it comes in, each visit once with its longest time, kept 400
-days (till 29 December 2026 an hourly job did, on the `usage` branch). Settings, Usage (Ash only) reads that and the last 12 hours' notes:
+days (till 29 December 2026 an hourly job did, on the `usage` branch). Settings, Usage (Ash only) reads that, with the map edits password, as it has names in it:
 today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
-Anyone who knows the topic could read the notes, so nothing private goes in them.
+Until 29 December 2026 anyone who knew the topic, or the file, could read them. Still, nothing more private than a player name goes in them.
 
 ## Logan: buildings that look real from the air (2 December 2026)
 

@@ -27,8 +27,10 @@
 // give the same shapes those files had:
 //   GET  /kept/board   ->  {at, m: [notes, 30 days], r: {note: [reports]}, h: [ids taken down]}
 //   GET  /kept/homes   ->  {at, h: [claimed houses, till they're taken off], x: []}
-//   GET  /kept/usage   ->  {at, v: [visits, 400 days, each once with its longest time]}
+//   GET  /kept/usage   header X-Edits-Pass  ->  {at, v: [visits, 400 days, each once with its longest time]}
 //   GET  /kept/bring   ->  brought in what those files had, once
+// Who's visited is only for Ash (his choice, 29 December 2026: "Prepare, then go private"): it has the names players typed. So that list, and
+// the last day's visits (/<the visits' topic>/json), need the map edits password. Sending a visit doesn't.
 // Table: kept(kind, id, time, n, j), kind being note, report, home or visit. n: a visit's length in seconds.
 // Deployed by hand in the Cloudflare dashboard; this file is the copy of record (tools/posts-worker/README.md).
 
@@ -48,12 +50,13 @@ const rid = () => { const a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVW
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("explore-posts:" + s)))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
 
 // The map edits password, for a save or a take-down: {res} (a refusal to send back) or {set} (true if this one just became it)
-async function password(req, env, now) {
+// look: only reading, so it can't be what sets the password
+async function password(req, env, now, look) {
   const who = await hash(req.headers.get("CF-Connecting-IP") || ""), pass = req.headers.get("X-Edits-Pass") || "";
   if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM fails WHERE who = ? AND time > ?").bind(who, now - 3600).first("n")) >= 10) return { res: json({ error: "too many wrong tries, wait an hour" }, 429) };
   if (pass.length < 6) return { res: json({ error: "password too short" }, 401) };
   const salt = (await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-salt'").first("v")) || rid(), key = await hash(salt + ":" + pass);
-  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v");
+  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v"); if (!have && look) return { res: json({ error: "no password set yet" }, 401) };
   if (!have) await env.DB.batch([env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-salt', ?)").bind(salt), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-pass', ?)").bind(key)]);
   else if (have !== key) { await env.DB.prepare("INSERT INTO fails (who, time) VALUES (?, ?)").bind(who, now).run(); return { res: json({ error: "wrong password" }, 401) }; }
   return { set: !have };
@@ -152,8 +155,9 @@ async function bring(env, now) {
   await env.DB.batch([env.DB.prepare(BULK).bind(JSON.stringify(list)), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('kept-brought', ?)").bind(String(now))]);
   return json({ ok: true, brought: list.reduce((n, k) => ({ ...n, [k.kind]: (n[k.kind] || 0) + 1 }), {}) });
 }
-async function kept(env, what, now) {
+async function kept(req, env, what, now) {
   if (what === "bring") return bring(env, now);
+  if (what === "usage") { const pw = await password(req, env, now, true); if (pw.res) return pw.res; }
   const all = async kind => (await env.DB.prepare(`SELECT id, time, n, j FROM kept WHERE kind = ? AND time >= ? ORDER BY time ${kind === "home" ? "ASC" : "DESC"}, id LIMIT ${MOST[kind]}`).bind(kind, LONG[kind] ? now - LONG[kind] : 0).all()).results.flatMap(r => { try { return [{ ...r, j: JSON.parse(r.j) }]; } catch { return []; } });
   let out = null;
   if (what === "board") {
@@ -163,8 +167,10 @@ async function kept(env, what, now) {
     out = { at: now, m, r: Object.fromEntries(m.filter(q => by[q.id]).map(q => [q.id, by[q.id].sort()])), h };
   }
   if (what === "homes") out = { at: now, h: (await all("home")).map(q => ({ id: q.id, time: q.time, ...q.j })), x: [] };
-  if (what === "usage") out = { at: now, v: (await all("visit")).reverse().map(q => ({ i: q.id, ...q.j, s: q.time, d: q.n })) };
-  return out ? new Response(JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } }) : json({ error: "not found" }, 404);
+  // (put together as they're kept, not unpacked and packed again: 400 days of them is a lot for the 10 ms a Worker gets)
+  if (what === "usage") { const { results } = await env.DB.prepare("SELECT id, time, n, j FROM kept WHERE kind = 'visit' AND time >= ? ORDER BY time DESC LIMIT ?").bind(now - LONG.visit, MOST.visit).all();
+    out = `{"at":${now},"v":[${results.reverse().map(r => `{"i":"${r.id}",${r.j.slice(1, -1)},"s":${r.time},"d":${r.n}}`).join(",")}]}`; }
+  return out ? new Response(typeof out === "string" ? out : JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } }) : json({ error: "not found" }, 404);
 }
 
 export default {
@@ -173,7 +179,7 @@ export default {
     const url = new URL(req.url), parts = url.pathname.split("/").filter(Boolean), topic = parts[0] || "";
     if (!parts.length) return new Response("Explore's message box.", { headers: CORS });
     if (topic === "edits") return edits(req, env, parts, Math.floor(Date.now() / 1000));
-    if (topic === "kept") return req.method === "GET" && parts.length === 2 ? kept(env, parts[1], Math.floor(Date.now() / 1000)) : json({ error: "not found" }, 404);
+    if (topic === "kept") return req.method === "GET" && parts.length === 2 ? kept(req, env, parts[1], Math.floor(Date.now() / 1000)) : json({ error: "not found" }, 404);
     if (topic === "hide") return hide(req, env, parts, Math.floor(Date.now() / 1000));
     if (!TOPICS.has(topic)) return json({ error: "unknown topic" }, 404);
     const now = Math.floor(Date.now() / 1000);
@@ -194,6 +200,7 @@ export default {
     }
 
     if (req.method === "GET" && parts[1] === "json") {
+      if (topic === USAGE) { const pw = await password(req, env, now, true); if (pw.res) return pw.res; }
       const s = url.searchParams.get("since") || "all";
       let since = 0; const m = /^(\d+)([smhd])$/.exec(s);
       if (m) since = now - Number(m[1]) * { s: 1, m: 60, h: 3600, d: 86400 }[m[2]]; else if (/^\d+$/.test(s)) since = Number(s);

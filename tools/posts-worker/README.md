@@ -25,8 +25,9 @@ each post as it comes in, and the jobs are gone (Ash: "okay do that").
 
 - `GET /kept/board`: the noticeboard's notes, 30 days, the newest 600, without the ones with three reports or that Ash took down.
 - `GET /kept/homes`: the houses people have claimed, till the name's taken off. Then it's gone from here and from the last day's posts at once.
-- `GET /kept/usage`: the visits, 400 days, each once with its longest time. **Anyone with the address can read it**, as they could the file: it has
-  the names players typed, which town, and how long.
+- `GET /kept/usage`: the visits, 400 days, each once with its longest time. **It needs the map edits password** (header `X-Edits-Pass`), because it
+  has the names players typed, which town, and how long. So does `GET /explore-3dmodels-usage-v6q3p/json`, the last day of them. Sending a visit
+  needs nothing. Settings, Usage uses the password saved under "Password for removing posts", and asks for it there if there's none.
 - The shapes are the files' own, so the app only changed the addresses.
 - `GET /kept/bring` brought in what the files had, once. It's marked done in `settings` (`kept-brought`), so asking again does nothing.
 - To take one out by hand, delete its row in `kept` (D1 console).
