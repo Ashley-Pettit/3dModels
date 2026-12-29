@@ -16,7 +16,7 @@ const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647, TAU 
 
 export const MID = [-2436, 1130], SEEN = { tall: 420, low: 170 }, FLUTTER = 70;                 // how far off each piece is drawn, and how near you are when the flags move
 export const LANE = [-2457, -2449];                                                          // the way down from the club's track to the water: kept clear, to drive the buggy and walk
-export const BUGGY = [-2427.4, 1134.8];                                                        // the surf club's green one, by the patrol's tent (app.html, TOWN_RIDES)
+export const BUGGY = [-2425, 1135.5];                                                        // the surf club's green one, by the patrol's tent (app.html, TOWN_RIDES)
 export const FLAGS = [[-2470, 1156.5], [-2414, 1155]], POLE = 3, CLOTH = [1.2, .86], WIND = unit([.93, 0, -.37]);  // the patrol flags' poles, and which way the cloth streams
 
 const RED = 0xd42a20, YELLOW = 0xf6c51b, WHITE = 0xf4f2ea, NAVY = 0x20365c, BLUE = 0x2f78b7, TEAL = 0x2a9c97, GREEN = 0x3f8a55, CORAL = 0xe8735a, PINK = 0xdc7fa2, SKY = 0x8fc4de, BLACK = 0x23262b, STEEL = 0xc9ccd0, SAND = 0xb79f78, WOOD = 0xb08a5c;
@@ -100,7 +100,7 @@ export function person(k, pose, o, size = 1, flip = false) {
     k.ball(add(hand, unit(sub(hand, elbow)), .04), [.032, .05, .022], skin, { up: unit(sub(hand, elbow)), front: [.3, .2, 1], n: k.small ? 4 : 6, m: 3 });
     // the legs, and shorts looser than they are
     const hip = add(on(-.02), side, s * .078), ankle = P.feet[i], knee = joint(hip, ankle, .425, .42, P.knees[i]), leg = o.legs ? low : skin;
-    k.tube([[...hip, .078 * w], [...mix(hip, knee, .5), .068 * w], [...knee, .049], [...mix(knee, ankle, .3), .053], [...ankle, .032]], leg, { ends: 0 });
+    k.tube([[...hip, .078 * w], [...mix(hip, knee, .5), .068 * w], [...knee, .049], [...mix(knee, ankle, .3), .053], [...ankle, .032]], [o.shorts == null ? leg : low, leg], { ends: 0 });
     if (o.shorts != null && !o.legs) k.tube([[...hip, .088], [...mix(hip, knee, .3), .092], [...mix(hip, knee, .62), .09]], low, { ends: 2 });
     const toe = unit(P.toes[i]); k.tube([[...add(ankle, toe, -.045), .03, .032], [...add(ankle, toe, .07), .042, .028], [...add(ankle, toe, .165), .036, .017]], skin, { side, ends: k.small ? 2 : 3 });
   }
@@ -248,8 +248,8 @@ export function flagCloth() {
 export function wave(cloth, tops, t) {
   const P = cloth.positions, N = cloth.normals, [L, H] = CLOTH, d = WIND, q = [-d[2], 0, d[0]]; let k = 0;
   for (let f = 0; f < tops.length; f++) { const [x, y, z] = tops[f], s = t * 6.4 + f * 2.1, gust = 1 + .25 * Math.sin(t * .7 + f * 1.3) + .12 * Math.sin(t * 1.9 + f);
-    for (const v of ROWS) for (let i = 0; i <= NU; i++, k += 3) { const u = i / NU, a = 7.6 * u - s + v * .8, b = 13.1 * u - s * 1.7 - v * 1.5, big = .125 * gust * u ** .8, small = .026 * u, off = big * Math.sin(a) + small * Math.sin(b);
-      const du = (.1 * gust * Math.max(u, .04) ** -.2 * Math.sin(a) + big * 7.6 * Math.cos(a) + .026 * Math.sin(b) + small * 13.1 * Math.cos(b)) / L, dv = -(big * .8 * Math.cos(a) - small * 1.5 * Math.cos(b)) / H, sag = .13 * u * u / gust, out = L * u * (1 - .05 * gust), l = Math.hypot(du, 1, dv);
+    for (const v of ROWS) for (let i = 0; i <= NU; i++, k += 3) { const u = i / NU, a = 7.6 * u - s + v * .8, b = 13.1 * u - s * 1.7 - v * 1.5, big = .16 * gust * u ** .8, small = .026 * u, off = big * Math.sin(a) + small * Math.sin(b);
+      const du = (.128 * gust * Math.max(u, .04) ** -.2 * Math.sin(a) + big * 7.6 * Math.cos(a) + .026 * Math.sin(b) + small * 13.1 * Math.cos(b)) / L, dv = -(big * .8 * Math.cos(a) - small * 1.5 * Math.cos(b)) / H, sag = .13 * u * u / gust + .035 * u * u * Math.sin(s * .55 - u * 2), out = L * u * (1 - .05 * gust), l = Math.hypot(du, 1, dv);
       P[k] = x + d[0] * out + q[0] * off; P[k + 1] = y - H * v * (1 - .03 * u) - sag; P[k + 2] = z + d[2] * out + q[2] * off; N[k] = (q[0] - d[0] * du) / l; N[k + 1] = -dv / l; N[k + 2] = (q[2] - d[2] * du) / l; } }
 }
 
