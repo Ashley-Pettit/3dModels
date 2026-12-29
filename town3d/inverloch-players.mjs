@@ -9,7 +9,7 @@
 import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, at as kidSpot, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=2";
 import { FIRE, at as campSpot, camp, campShapes } from "./inverloch-campfire.mjs?v=1";
 import * as bowls from "./inverloch-bowlers.mjs?v=1";
-import * as land from "./inverloch-landing.mjs?v=4";
+import * as land from "./inverloch-landing.mjs?v=5";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
@@ -176,7 +176,7 @@ export function installPlayers(T, m) {
   const free = (a, b) => { if (!F.P.every(p => p.sp < .3 || Math.hypot(p.a - a, p.b - b) > 3.2)) return false; if (Math.hypot(a / OVAL.a, b / OVAL.b) < 1.3) return true; const [x, z] = oval.out(a, b); return !(T.traffic?.cars || []).some(q => Math.hypot(q.x - x, q.z - z) < 5); };
   const unseen = c => (a, b) => { const [x, z] = oval.out(a, b), dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); return d > 140 || Number.isFinite(c.yaw) && d > 12 && dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw) > .1 * d; };
   const landing = (now, step, c) => { let mine = null; try { mine = T.car?.where?.() || null; } catch {} const was = L.on, busy = L.see(choppers(now, mine), step, free, unseen(c)), V = L.van; F.clear(L.clear); F.look = L.heli; if (post.visible !== busy) post.visible = busy;
-    if (!was && L.on && L.heli.own && !L.heli.down && now - told > 60000) { told = now; P.say?.("They're clearing the oval for you. Follow the signals in. The ambulance is on its way.", 5200); }
+    if (!was && L.on && L.heli.own && !L.heli.down && now - told > 60000) { told = now; P.say?.("They're clearing the oval for you. Follow the signals in. The ambulance is bringing your patient.", 5200); }
     if (busy) { land.draw(L, K.landTo, oval.out, oval.turn, foot); for (const n in land.COUNT) K.land[n].instanceMatrix.needsUpdate = true; } if (busy || laid !== V.phase) { laid = V.phase; land.park(V, K.landTo, oval.out, oval.turn, foot); for (const n in land.VAN) K.land[n].instanceMatrix.needsUpdate = true; }
     // (you can't walk or drive through it once it's stopped, if there's nobody where it stopped)
     const W = T.invStatic; if (!W?.worldBox || !W.remove) return; const still = V.phase === "away" || V.phase === "there"; if (box && !still) { W.remove(box); box = null; } else if (!box && still) { const [x, z] = oval.out(V.a, V.b); if (Math.hypot(c.x - x, c.z - z) > 4.5 && (mine?.x == null || Math.hypot(mine.x - x, mine.z - z) > 7)) box = W.worldBox(x, z, oval.turn(Math.sin(V.h), Math.cos(V.h)), land.SIZE[0], land.SIZE[1]); } };
