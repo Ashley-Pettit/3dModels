@@ -12648,7 +12648,7 @@ const handle = async (m, post) => {
           // to control a car using only the mouse"): hold the left button to go, the mouse left or right of where you pressed steers; hold
           // the right button to brake, then reverse. A quick click still drives you to the spot (clickDrive)
           // (but while it drives itself, or you're driving with the keys, a drag looks round, as it does everywhere else: it used to take the wheel off you)
-          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, 180); else mdGo(D); }
+          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, 180); else if (k === "drone" && e.button === 2) { D.pivot = true; canvas.style.cursor = "grabbing"; } else mdGo(D); }
             // (and on foot the same: held, you walk, the mouse left or right of the middle turning you; the right button walks you back; a
             // quick click walks you to the spot)
             // (Simple on foot now: the mouse looks round only while a button is held and dragged, and a quick left click walks you to the
@@ -12666,6 +12666,8 @@ const handle = async (m, post) => {
           // "allow me to hold both mouse keys to pivot my camera just like on wasd")
           if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; if (flies(D.car)) flyStop(); } }
             if (e.buttons & 3) look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); D.x = e.clientX; D.y = e.clientY; return; }
+          // (the drone's right button: it hovers and turns on the spot as you drag, the view with it, so the left button then goes the way you've turned it. Ash, 29 December 2026: "drone right click shouldnt go down, instead make that pivot")
+          if (D?.pivot) { const was = F.yaw; look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); F.turnBy = (F.turnBy || 0) + F.yaw - was; F.yaw = was; D.x = e.clientX; D.y = e.clientY; return; }
           if (D?.car) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mdGo(D); if (D.on) mdSteer(D); return; }  // (driving with the mouse: no looking round)
           if (D?.walk) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mwGo(D); if (D.on) mwSteer(D); return; }  // (and walking)
           // (flying, the mouse used to aim the plane with no button down as well. It takes the left button now, as a car does: moving the mouse only ever moves the pointer. 29 December 2026)
@@ -12929,7 +12931,15 @@ const handle = async (m, post) => {
       if (!matchMedia("(pointer: coarse)").matches) { F.on.boxSize = () => requestAnimationFrame(place); addEventListener("resize", F.on.boxSize); F.boxT = setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
-      fb.onclick = () => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} fb.blur(); };
+      const goFull = on => { try { if (!on) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} };
+      // Full screen's how it opens on a computer (Ash, 29 December 2026: "default should be to open the app as full screen"). A browser only allows it on a click or a key, so when there's no welcome card to press Start on, the first one in the
+      // town does it (firstFull). Leave it with the button or O, or untick it on the card, and that's kept in this browser until you go full screen again. Esc isn't: it's how you'd get out for a moment
+      const FULL = "an3d-full", fullKept = () => { try { return localStorage.getItem(FULL) !== "0"; } catch { return true; } }, keepFull = on => { try { on ? localStorage.removeItem(FULL) : localStorage.setItem(FULL, "0"); } catch {} };
+      fb.onclick = () => { const on = !fsEl(); keepFull(on); F.offFirst?.(); goFull(on); fb.blur(); };
+      // (as the button or the key comes up again, so what you clicked still happens. Not a link, a box you type in or a list, which would shut; and not in a scripted browser, whose clicks are measured. Never on a phone)
+      const firstFull = () => { if (!desk || navigator.webdriver || !fullKept() || F.offFirst) return; const go = e => { if (fsEl()) return F.offFirst?.(); if (e.target?.closest?.("a, input, select, textarea, label, #bsFullBtn") || e.type === "keyup" && !/^(Key|Digit|Arrow|Space|Enter)/.test(e.code) || e.code === "KeyO") return;
+          F.offFirst?.(); F.lookAfterFs = !F.userLocked && !F.simple && !!document.pointerLockElement; goFull(true); }, ev = ["pointerup", "keyup"];
+        ev.forEach(t => document.addEventListener(t, go, { passive: true })); F.offFirst = () => { ev.forEach(t => document.removeEventListener(t, go)); F.offFirst = null; }; };
       F.on.fsChange = () => { fb.textContent = fsEl() ? "Exit full screen" : "Full screen"; if (F.lookAfterFs) { F.lookAfterFs = false; if (fsEl() && !document.pointerLockElement && !F.userLocked) grab(); } if (fsEl()) document.querySelector(".bs-askfull")?.parentElement?.remove(); };
       // asked once at the start of a game on a computer (Ash, 16 November 2026: "On pc at the start of the game ask the player if they
       // want to go full screen"), after the name question if there is one
@@ -12953,7 +12963,7 @@ const handle = async (m, post) => {
           // (once you've given a name and picked your controls, the card doesn't come up again, in any town: not for full screen (O, any time)
           // or the controls tutorial (Settings) either. Ash, 23 December 2026: "Can you remember the player name and key selection. If already
           // selected skip the intro page". A phone has one controls style, so there the name is enough)
-          if (!needName && (touch || !!ls("an3d-ctl"))) { F.waitPlay = false; BS.mapStyle?.(bsEarthCtl() ? "earth" : bsSimpleCtl(), true); startIn(startPref()); return; }  // nothing to ask: straight in, in your style and where you like to start
+          if (!needName && (touch || !!ls("an3d-ctl"))) { F.waitPlay = false; BS.mapStyle?.(bsEarthCtl() ? "earth" : bsSimpleCtl(), true); startIn(startPref()); if (needFs) firstFull(); return; }  // nothing to ask: straight in, in your style and where you like to start
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
@@ -12997,7 +13007,7 @@ const handle = async (m, post) => {
           for (const g of [seg, seg3, seg2]) g?.addEventListener("keydown", e => { if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; const bs = [...g.querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
             e.preventDefault(); e.stopPropagation(); const n = bs[(i + (/Left|Up/.test(e.key) ? -1 : 1) + bs.length) % bs.length]; n.click(); n.focus(); });
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
-          const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", true) : [null, null];
+          const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", fullKept()) : [null, null];
           const [tutL, tutC] = needTut ? tick("Show me the controls (under a minute)", true) : [null, null];
           if (fsL) card.append(fsL); if (tutL) card.append(tutL);
           const go = el("button", "bs-wel-go", "Start"); if (desk) { const k = el("kbd", "", "Enter"); k.setAttribute("aria-hidden", "true"); go.append(k); }  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
@@ -13026,7 +13036,7 @@ const handle = async (m, post) => {
             // press play unlock the mouse if I'm on standard controls"). Asked before full screen, which uses up the click (and again once
             // full screen is on, in case going full screen let it go)
             F.lookAfterFs = desk && !F.userLocked && !F.simple; if (F.lookAfterFs) grab();  // (not with Use mouse, where it's always a pointer)
-            if (fsC?.checked && !fsEl()) fb.click(); else F.lookAfterFs = false;
+            if (fsC) keepFull(fsC.checked); if (fsC?.checked && !fsEl()) goFull(true); else F.lookAfterFs = false;
             const tut = tutC?.checked && !tutL.hidden;
             if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
@@ -13070,7 +13080,7 @@ const handle = async (m, post) => {
     const canvas = $("bsGl");
     removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); clearInterval(F.boxT); if (F.on.boxSize) removeEventListener("resize", F.on.boxSize); clearInterval(F.handT); F.on.tutEnd?.();
     F.menuWatch?.disconnect(); F.menuWatch = null; F.menuFreed = false;
-    document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); document.removeEventListener("pointerdown", F.on.rDown, true); document.removeEventListener("pointerup", F.on.rUp, true); document.removeEventListener("mousemove", F.on.rMove); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
+    document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); document.removeEventListener("pointerdown", F.on.rDown, true); document.removeEventListener("pointerup", F.on.rUp, true); document.removeEventListener("mousemove", F.on.rMove); F.offFirst?.(); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
     document.body.classList.remove("bslocked"); $("bsLockTip").hidden = true;
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
     if (document.pointerLockElement === canvas) document.exitPointerLock?.();
@@ -27488,6 +27498,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -72, -330, 0.0, -0.75],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -187.65, -368.65, 0.44, -0.42],
     ["The bins stand where you'd put them out", "They're out all Tuesday and Wednesday (any other day, put ?bins=out on the end of the address). They'd been put at random: some stood on driveways or in each other. Now each home up close has its own, on the grass by its own driveway with a gap between them. The colours and days were right already", -340, -250, 1.45, -0.06],
     ["The bush track goes on to the bridge", "From Rod's 39 photos. Over the brick crossing on Surrey Place, between the back fences, past the black shed and into the bush, to the arched timber bridge over Ayr Creek. Walk over it: the tracks go on to Diane Place, down the creek and up through the reserve", -1376.2, -499.6, -1.98, -0.05],
@@ -27496,7 +27507,7 @@ const handle = async (m, post) => {
     ["The drone answers straight away", "On the lawn out the front of The Hub. Pick up the remote. The controls are the same. It turns the moment you push and stops when you let go, where it wound up to a turn and eased out of it, and it hangs still in the air, where it swayed. It turns quicker than it did after the last update, but not as sharply as at first", -187.65, -368.65, 0.44, -0.42],
     ["The drone: take a photo", "On the lawn out the front of The Hub. Pick up the remote. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -187.65, -368.65, 0.44, -0.42],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
-    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", -253, -480.6, 2.138, -0.03],
+    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land, or in the drone to pivot. Scroll for up and down", -253, -480.6, 2.138, -0.03],
     ["Artwork cards leave your clicks alone", "Click the painted wall by The Hub and its card opens. Shut it, and no artwork card opens for 15 seconds, so you can click to walk on. This one's no longer over the front doors beside it, either", -174.6, -401.6, 1.413, 0.05],
     ["The helicopter's the air ambulance", "On the grass behind The Hub, by the footy oval, and out at Bunurong Field. The size and shape of the real one: 13.6 m long, on wheels, with five blades. Red, white and blue, with AMBULANCE along the tail, HEMS up the fin, a winch over the big door on the right, and two seats, a bed and the instrument panel inside. The surf rescue one is saved, and it's still the one in Moorooka and Logan. The golden one's still gold", -248.8, -469.6, 1.181, 0.03],
     ["Fewer people, fewer parked cars", "Three in ten of the people about town are gone, and a quarter of the parked cars. This is the FoodWorks car park: there are spare bays now", -105, -405, 0.0, -0.05],
@@ -28307,9 +28318,10 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", 5754.2, -13194.7, 0.292, -0.05],
     ["The buttons in a ride, on a computer", "Get in the helicopter here, or any car. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", 5851.8, -12979.6, 1.768, -0.03],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", 5754.2, -13194.7, 0.292, -0.05],
-    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the plane: they work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", 5851.8, -12979.6, 1.768, -0.03],
+    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the plane: they work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land, or in the drone to pivot. Scroll for up and down", 5851.8, -12979.6, 1.768, -0.03],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", 5754.2, -13194.7, 0.292, -0.05],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 5754.2, -13194.7, 0.292, -0.05],
     ["The plane's a scenic flights one", "On the big lawn in Civic Centre Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 5740.9, -12989.9, 1.672, -0.03],
@@ -28443,12 +28455,13 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Opens in full screen", "On a computer. Reload the page: your first click or key makes it full screen. Leave with O or the button and it stays that way next time; go full screen again and it's back", -256, -992.9, -1.265, 0.02],
     ["The buttons in a ride, on a computer", "Pick up the drone's remote here, or get in anything. The buttons stand in one tray along the bottom of the screen, evenly spaced: what it does, then a line, then the way out. It's the same in every car, boat, plane, helicopter and animal. A phone's haven't moved", -256, -992.9, -1.265, 0.02],
     ["The Prime signs open from Sky view", "Press Sky view here and tap any of the Moorooka Prime signs: it opens, as it does on foot", -221.5, -455.5, 1.754, 0.02],
     ["The drone: take a photo", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off", -256, -992.9, -1.265, 0.02],
     ["The drone answers straight away", "The remote's on the front path of 6 Beaudesert Road. The controls are the same. It turns the moment you push and stops when you let go, where it wound up to a turn and eased out of it, and it hangs still in the air, where it swayed. It turns quicker than it did after the last update, but not as sharply as at first", -256, -992.9, -1.265, 0.02],
     ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -168.7, -278.9, 0.265, -0.05],
-    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land. Scroll for up and down", -455.2, -1537.6, 2.052, -0.03],
+    ["Fly with just the mouse", "On a computer with Use mouse. Get in this helicopter, then try the drone and the plane: all three work the same way. Hold the left button and it takes off and flies where you point: inside the ring is straight ahead. Let go to hover (the plane flies on, level). Hold the right button to land, or in the drone to pivot. Scroll for up and down", -455.2, -1537.6, 2.052, -0.03],
     ["Nothing small stops you now", "Walk or drive straight through low walls, garden beds, bushes and small trees all over town, like the edging in the skate park. Buildings, parked cars, big trees and rails at a drop still stop you", -318.1, -953.5, 0.0, -0.15],
     ["Tap to read signs, from Sky view", "Press Sky view here and tap the memorial, or the yellow sign over it: its story opens without you landing. Every other one does the same", -378.9, -933.2, -2.337, 0.02],
     ["The drone: a better one, and its own camera", "On the roof of 6 Beaudesert Road, with its remote on the front path. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with the right stick and forward is the way you're looking: it used to fly in circles", -256, -992.9, -1.265, 0.02],
@@ -79070,7 +79083,7 @@ float anNoise(vec2 p) {
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
-    const KEYS_FLY = k => [[["Hold left"], "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], "Come down and land"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, down"],
+    const KEYS_FLY = k => [[["Hold left"], "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "drone" ? "Drag to pivot" : "Come down and land"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, down"],
       [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
     // Free view with WASD, the keys first (Ash, 22 December 2026: "make sure it changes based on simple or wasd"). The mouse does the same in
     // both styles, but R only resets the view in Simple: with WASD it goes back to where the town opened (F.hot.r). Ctrl and drag turns and
@@ -81642,8 +81655,9 @@ float anNoise(vec2 p) {
         const [y, back, up] = K.view(A), high = A.K.flies ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
         o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: !!A.K.flies && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
       } else if (veh === "drone") { const Dr = dr, hand = F.flyHand; let vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
-        // (the mouse: F.flyHand. Going, it lifts off by itself and stays 2 m up. Landing, it comes down quicker from high up, and gently at the end)
-        if (hand) { const low = Dr.y - dsurf(Dr.x, Dr.z, Dr.y); if (hand === "land") vin = -bsClamp(low / 4, 0.35, 2.5); else if (R6()?.floorAt(Dr.x, Dr.z, Dr.y) == null) vin = Math.max(vin, bsClamp((2.2 - low) / 1.2, -1, 1)); }
+        // (the mouse: F.flyHand. Going, it lifts off by itself and stays 2 m up. The right button turns it on the spot, F.turnBy)
+        if (F.turnBy) { Dr.h += F.turnBy; camYaw += F.turnBy; F.turnBy = 0; }
+        if (hand) { const low = Dr.y - dsurf(Dr.x, Dr.z, Dr.y); if (R6()?.floorAt(Dr.x, Dr.z, Dr.y) == null) vin = Math.max(vin, bsClamp((2.2 - low) / 1.2, -1, 1)); }
         // the stick (a phone): it flies the way you push it from where you're looking, 35 km/h, half as fast again on Boost; Up and Down
         // (Space and C) climb and drop. The keys (a computer), as the helicopter's (Ash, 24 November 2026: "Make the controls for the drone
         // better. Mobile they are fine"): W and S forward and back, A and D turn it on the spot (the arrows too). They flew it the way you
