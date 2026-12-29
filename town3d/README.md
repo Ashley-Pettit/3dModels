@@ -8517,6 +8517,8 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
+- **Where each tree stands is kept once** (`apply_trees_once` in `tools/lidar/model_lidar.py`). Each tree has a near, a middle and a far shape, and each kept its own list of the same places and colours. Now the three read one: 11 MB down to 5.5 on a phone and 18.3 to 9.1 on a computer, in the page and
+  again on the graphics chip. Every tree's where it was. `s.trees.settle()` sends the list again after a tree's taken out (`edit-things.mjs`), or its other shapes would stay behind. `tools/test-inverloch-trees-once.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
