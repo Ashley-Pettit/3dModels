@@ -4,7 +4,7 @@
 // take me to their rental listings. Do similar for the other estate agents".
 //
 // - The homes in the windows are nobody's: eight little drawings that every agent shares, with grey lines where the words would be. No prices, addresses, photos or people, and nothing's taken from anyone's listings.
-// - The sign's card has two choices (Ash, the same day: "On the tap for rentals I should have two options, go to website or see them here"; asked which homes "here" is, he chose "Real ones: address, rent, link").
+// - The sign's card has two choices (Ash, the same day: "On the tap for rentals I should have two options, go to website or see them here"; asked which homes "here" is, Ash chose "Real ones: address, rent, link").
 //   See them here lists that agent's real homes for rent in Inverloch, on the card (RENTALS). Go to their website opens the agent's own page, in a tab of its own. Nothing opens until you press one of those.
 //   Each page was opened on the day in CHECKED: what it showed is in town3d/README.md, "homes for rent in the agents' windows".
 // - Each building says where its window is as it's built, as only it knows how high its floor is (T.agentWindows: inverloch-scott-arcade.mjs, inverloch-bottle-shop.mjs, inverloch-arcade-front.mjs,
