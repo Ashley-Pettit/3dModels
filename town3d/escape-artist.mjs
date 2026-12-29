@@ -490,7 +490,7 @@ export function installEscapeArtist(T, m, { root, view, fly, toast, myName, word
   const powers = installPowers({ T, m, W, RULES, AWAY, me, body, nameOf, say, tell, tune, tone, fly, numb, bots, gap, riding, isUp, onRoad, now, desk, button: powB, game: () => game, gloat: () => doMove("gloat"), fastOk: () => !!game && !flying() && game.until("gloat") <= 0 && !game.rolling() && !game.gloating(), look: k => k === "walk" ? T.peers?.myKind?.() || k : k });
   // the zone, closing in on town at the end (Ash, 29 December 2026)
   // (the look behind you, for everyone in the game: held. G.look is each frame's, from townModelFrame, once the view's where it goes)
-  backB.type = "button"; backB.setAttribute("aria-label", "Look behind you: hold it"); if (desk) backB.append(el("kbd", "", "F")); const mirror = installMirror({ T, m, button: backB, fly, you: () => body(me()), box: k => riding(k) ? boxes(k) : null, ground, desk, now }); G.look = mirror.frame;
+  backB.type = "button"; backB.setAttribute("aria-label", "Look back: hold it to see what's behind you"); if (desk) backB.append(el("kbd", "", "F")); const mirror = installMirror({ T, m, button: backB, fly, you: () => body(me()), box: k => riding(k) ? boxes(k) : null, ground, desk, now }); G.look = mirror.frame;
   const zone = installZone({ m, AWAY, me, body, nameOf, bots, say, tell, tune, tone, now, gold: (g, s) => gold(g.chain, s, g.perks) > 0 });
   // each frame of a game: the words five times a second, the arrow and the diamond every time
   let drawn = 0; const fmtD = d => d < 1000 ? `${Math.max(1, Math.round(d))} m` : `${(d / 1000).toFixed(1)} km`;
