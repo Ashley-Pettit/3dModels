@@ -13563,6 +13563,17 @@ const handle = async (m, post) => {
 
   // The 3D site builds only what the town being opened needs (bsBuild), so opening another town afterwards loads its own page: this is which one it was.
   function bsLite() { if (NO_NEWS && BS.B && BS.exploreOnly && !BS.liteFor) BS.liteFor = BS.exploreOnly; }
+  // The town centre Inverloch's was copied from (bsBuild's) goes once the town's open: 17 MB of shapes and 22 MB of painted signs on a phone, kept since the weather screen that drew it went blank (Ash, 29 December
+  // 2026, of the memory check: "Clear the old weather town centre"). What's left is where everything stands and how it turns, as the town's clock, flags, wombats and the rest still follow it (bsGuests). It goes
+  // behind the loading screen, with every picture it shares with the town on the graphics chip first (T.pair.sentAll). Opened again in the same page, Inverloch needs it back: bsAgain builds it, behind the next one.
+  // Only on a site with no weather screen, and only where this is the one town for the visit: a second one would be made from the same pictures
+  function bsSpent(T) { const W = BS.W; if (!NO_NEWS || W.spent || T.cfg?.place !== "inv" || !T.on || !W.invTG || !T.pair?.sentAll) return; const seen = new Set(), pics = new Set(), none = new Map(); let shapes = 0, painted = 0;
+    const look = t => { const c = t?.isTexture ? t.image : t; if (c instanceof HTMLCanvasElement) pics.add(c); }, empty = a => { const K = a.array.constructor; if (!none.has(K)) none.set(K, new K(0)); shapes += a.array.byteLength; a.array = none.get(K); };
+    W.inv.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture) look(m[k]); const g = o.geometry; if (!g?.attributes || seen.has(g)) return; seen.add(g); if (!g.boundingSphere) g.computeBoundingSphere(); for (const k in g.attributes) empty(g.attributes[k]); if (g.index) empty(g.index); });
+    look(W.invArt); look(W.invAustr); if (!T.pair.sentAll(pics)) { console.warn("Inverloch: the old town centre's pictures stay"); pics.clear(); } for (const c of pics) { painted += c.width * c.height * 4; c.anGone = `${c.width} x ${c.height}`; c.width = c.height = 0; }
+    W.spent = { shapes, painted }; }
+  // (the page keeps its camera and the rest: only the town centre is new)
+  function bsAgain() { const B = BS.B, W = BS.W; if (!W.spent) return; B.scene.remove(W.inv); W.spent = null; bsBuild(B.THREE); BS.B = B; B.scene.add(W.inv); }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
   // ---- The whole-town models (Admin > 3D scenes > Inverloch 3D model, Moorooka 3D model, Logan 3D model) ----
@@ -13887,7 +13898,7 @@ const handle = async (m, post) => {
         else { BS.wxWait = null; exLoadDone(); toast("The 3D model couldn't load. Check your connection and try again."); } };
       BS.wxWait(); return; }
     openWeather(); if ($("weather").hidden) return;
-    BS.invBeach = false; BS.mooAlt = false; BS.exploreOnly = cfg.place; if (BS.B) { bsPlace(); bsLite(); }  // Inverloch's town, not its beach; Moorooka's streets, not its bowls club
+    BS.invBeach = false; BS.mooAlt = false; BS.exploreOnly = cfg.place; if (BS.B) { if (cfg.place === "inv") bsAgain(); bsPlace(); bsLite(); }  // Inverloch's town, not its beach; Moorooka's streets, not its bowls club
     const T = BS.town = { on: false, model: null, dead: false, keep: !!viaExplore, cfg, which: TOWNS[which] ? which : "inv" };
     exCrumb("open");
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
@@ -13924,7 +13935,7 @@ const handle = async (m, post) => {
         else { if (prev) { ft.push(t - prev); if (ft.length > FRAMES) ft.shift(); } prev = t; }
         raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < FRAMES) return false; const s = [...ft].sort((a, b) => a - b), med = s[FRAMES / 2]; return med < 70 && s[FRAMES - 1] < Math.max(60, med * 2); };
-      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
+      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; if (exLoad) try { bsSpent(T); } catch (e) { console.warn("Inverloch: the old town centre stays", e); } exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
         // (no toast about the last visit closing by itself any more, Ash, 20 December 2026: "The crash note shows all the time, remove it".
         // The note itself still goes quietly to ntfy, CRASH_NTFY)
       };
@@ -14271,6 +14282,9 @@ const handle = async (m, post) => {
       if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
       try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
+    // every picture the town has from one of these canvases is put on the graphics chip, and only its size kept, so the canvases can be emptied (bsSpent). False: this isn't the one town of the visit, so another may want them
+    const sentAll = pics => { const { scene, renderer } = cur?.insides?.() || {}; if (!single() || log.length || !scene || !renderer?.initTexture) return false; const all = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture && pics.has(m[k].source?.data)) all.add(m[k]); });
+      for (const t of all) { const c = t.source.data; renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; t.anSent = true; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); } return true; };
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
     const driven = cfg.place === "inv" ? new Map() : null;
     let replaying = null;
@@ -14675,7 +14689,7 @@ const handle = async (m, post) => {
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, join, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
+    T.pair = { initialPreset, join, sentAll, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
@@ -21251,10 +21265,10 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=40", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=41", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))
@@ -21265,7 +21279,7 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4ed04dc0", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=94f4ec2f", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=20", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
@@ -21331,7 +21345,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=126", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=127", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -27549,6 +27563,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Beaton Place, from Rod's photos", "Behind the A'Beckett Street shops. The Hub end of the car park has the two pale units with the round window behind their fence, zebra stripes and arrows on the asphalt, and the brick unit under its banksias on the corner", -157.5, -291.5, 2.477, 0.04],
+    ["The yard behind the pub", "The long store's a grey iron shed with its big door open, kegs stacked on red pallets behind the brown slats, green skips, a paling fence along the gravel, and the gallery's poster on the art studio's bare concrete side", -133.6, -307.2, 3.044, 0.0],
+    ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
     ["The drone: Stop following, and its sound through the camera", "Fly the drone, press Follow (V) and pick somebody. The button turns red and says Stop following: press it, or V, and you're flying again. Circle (G) is a button of its own beside it. And with Camera on it still buzzes", -320.51, 119.34, -2.042, -0.42],
     ["Private mode", "Tick it on the start card, or in Settings under your top's colour. Other players can't see you, chat to you or invite you, and you can't see them. The visits log still counts you, and the note under it says so. Untick it and you're back with everyone", -187.65, -368.65, 0.44, -0.42],
     ["Take photo on a computer", "On a computer there's a Take photo button beside Full screen, bottom right, and Z does the same. It works on foot, in a car, in anything that flies and from Sky view, and saves straight to your downloads. It's the drone's photo: no buttons, the Inverloch Prime logo at the top right, and the name over any other player who's in it. The yellow Click to read sign isn't on it. Try it on the clock", -185.6, -348.4, -0.44, 0.03],
@@ -27561,6 +27578,7 @@ const handle = async (m, post) => {
     ["The clock's pictures open every time", "Click one, then the next, as fast as you like: each opens straight away. After you shut a card, none would open for 15 seconds, and that's gone. A click on the bricks in front of one walks you there", -180.7, -360.3, -1.686, -0.3],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -320.51, 119.34, -2.042, -0.42],
     ["The writing on the ambulance", "It's parked on the gravel by the sheds at the footy oval. The bonnet says AMBULANCE, to be read from in front: each letter was back to front, and they ran into each other. The words on its sides and over the back doors are spaced out a bit more too", -206, -606.23, -1.751, -0.12],
+    ["The picture on the links you share, taken again", "Tap Join a friend and send yourself a link: the card has the Rotary clock's corner as it is now, with the new clock and gardens. This is where it was taken from. A chat you've already sent a link in may go on showing the old one there", -191.5, -352.5, -0.82, 0],
     ["The primary school's way in, with no gaps", "Bayview Avenue. The concrete block under the narrow pane meets the glass, the ramp's white wall runs on to the yellow frame, and there's a sill under every door. There was grass showing through all three", -154.9, -647.6, 0.05, -0.2],
     ["The loading picture, taken again", "Reload the page: the picture behind the name has the Rotary clock's corner as it is now, with the new clock, gardens and picture blocks, the war memorial and The Hub. This is where it was taken from", -191.5, -354, -0.83, 0.02],
     ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Just you, Always up.", -183.6, -375.4, 2.36, 0.1],
@@ -27824,7 +27842,7 @@ const handle = async (m, post) => {
     ["The carnival's gravel drive, round the oval", "It was a narrow tan track over grass. Now it's dark gravel from the oval's edge to the netball pavilion, from the football club round to the scout hall, as the aerial photo has it", -232, -498, -1.11, 0],
     ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
-    ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, over a picture taken from here, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -185.6, -348.4, -0.44, 0.03],
+    ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -191.5, -352.5, -0.82, 0],
     ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
     ["The Lions' volunteers", "Eight of them, in the club's blue shirts, once the Market Day button's been pressed. Two are cooking, and one out the front waves when you walk up. They're nobody in particular: no names, and no real faces", -13.2, -187.8, -0.45, 0],
     ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
