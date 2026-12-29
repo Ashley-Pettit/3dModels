@@ -10248,7 +10248,7 @@ Ash: "Improve the drone". It was eleven boxes with a silent rotor that went roun
 Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
 
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
-- **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
+- **Saving it:** an Android phone downloads it straight away, and a computer puts it in the folder you chose (below). An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
 - **"The noise"** could be the clutter on the screen or the drone's buzz, so both went. It was the clutter: Ash, that evening, "in camera mode keep drone sounds", so it buzzes through the camera too.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
@@ -10258,11 +10258,22 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
 
 - **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
-- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right, and straight to your downloads. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
+- **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
 - **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
 - **In Camera mode** (?), which hides the names, they're not on the photo either.
 - **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
 - Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
+
+### No save box while you play (all three towns, on a computer, 29 December 2026)
+
+Ash: "try to fix windows(pc OS) makes a sound error when i use take photo. It prompts me where to save, i press location, I then try to play game, i hear error sound".
+
+- **Why:** Chrome can be set to ask where each file goes, and his is. So every photo opened a Save As box, and while a box is up Windows won't let you at the window behind it: click on the game and it makes that sound. **That's worked out from how Windows and Chrome behave, not seen on his PC.**
+- **Now (Chrome and Edge, `picPick`):** the first photo waits on the card, on the left. **Choose a folder**, and it's saved there, and every photo after it goes there by itself: no box (`picWrite`). The folder's kept in the browser for next time (`picKeep`). If the browser wants to be asked again, the card says Save to and the folder's name.
+- **Download**, on the same card, is how it was: straight to your downloads, from then on. If a box comes up for it (the page loses the keys straight after), the next photo's on the card again.
+- **Two in the same second** get `-2`, not one over the other. If the folder's gone, the photo's back on the card, not lost.
+- **Full screen:** Chrome drops out of it to ask for a folder. The next click or key in the town goes back (`F.fullAgain`).
+- Phones, tablets, Firefox and Safari save as they did. `node --test tools/test-inverloch-drone.mjs`.
 
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
@@ -10622,7 +10633,7 @@ red cordyline.
 Ash: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then "at the oval when the footy players get off the field, put an ambulence there ready to take the patient. No H in the middle".
 `town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, drawn by `inverloch-players.mjs`.
 
-- **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone, or until you're 10 m up if you've landed (below). A plane or the drone doesn't do it.
+- **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there. It goes on until 6 seconds after it's gone, or until you're 10 m up if you've landed (below). A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again as you take off (below).
 - **As you take off** (Ash, that night: "as i take off, let the footy restart a bit faster"). Once you've been down, they're called back when you're 10 m up (`RISE`), wherever you go from there. They used to wait till you were 18 m past the line or 110 m up, then 6 seconds more, then for the ambulance to be out through the gate. They run back on quicker than they
   play (`G.back`), and go round the ambulance and the two with the stretcher (`S.about`, `round`). The ball's bounced after 3 seconds, not 6, but never till the ambulance is driving off (`S.hold`). Away the moment the patient's in, somebody has the ball in about 11 seconds, where it was 26. Come back down (under 40 m, and under 0.6 of how high
@@ -10632,6 +10643,15 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
   across and in at the door (`carry`, about 6 seconds with getting back to the stretcher), run back with it empty, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
   ambulance and drive away. Keep it fairly low res". It was built that way round, the patient coming out of the helicopter, until his dad, Rod, said that evening: "Patient goes out of the ambulance & into the chopper, not the other way".) Take off while they're lifting and the patient's brought back to the stretcher. It's back where it waits once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
   You can't walk or drive through it once it's stopped.
+- **Two helicopters or more, and two players or more** (Ash, that night: "the helicopter scene is good but buggy if i have 2 ppl there, maybe the 2 helicopters or 2 players confused things"). He was right on both counts:
+  - *Two helicopters.* The crew went for whichever was nearest, worked out afresh every look, so with two they swapped between them many times a second. There was only the one patient, and only the one spot to land on. Now each helicopter's kept track of by itself (`S.all`). Whoever brings them in stays with one till it's been down 2.5 seconds, then turns to
+    the next (`look`). Each has a spot of its own: the middle, or 18 m to either side of it (`PADS`, `spare`). Each gets a patient, off the one ambulance: first down, first served (`serve`, `V.next`). The stretcher goes round one that's in between (`round`), and the ambulance waits for any that's in its way.
+  - *Two players.* Each phone ran a show of its own, so the ambulance was in a different place on each, for a different helicopter: five sixths of the time, with one of them turning up 45 seconds after the other. Now whoever's there first tells the rest how it's going twice a second (`together`, under 700 characters), and theirs speed up or slow down a little to
+    keep level. Whoever comes later joins in where it's up to. If that one goes, the next carries on after 2 seconds. `hear` checks every word, as they come through a public broker. An older copy of the game shows its own, as it did.
+  - *A helicopter that wasn't there.* Your copy of one another player's in stays, out of sight, where they took it from. It was counted as standing there, so the footy could stay off. It isn't now, nor is the golden one while it's hidden.
+  - *One that vanished.* Come into town while somebody's flying the helicopter and yours is still behind The Hub, so you can both be in it, which is the usual way to have two. Then when either got out, theirs vanished from the other's screen, and the scene with it. Now there's one more made for theirs (`heliToo`, in `app.html`), out of sight till they get out of it, and either of you
+    can get in it. It's put away again if they leave town, or leave it in the air. Inverloch only, three at most, and never in a game of Escape Artist.
+  - Tried in the game with two players joined by a made-up broker. **Not tried with two real phones.** `node --test tools/test-inverloch-two-helicopters.mjs`.
 - **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. Its front is off a photo of Ash's (below). About 2,400 triangles, the two in the cab included.
 - **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. It read AMBULANCE from in front for a few hours, and is proper mirror writing since that evening (next). Every word on it has a gap between its letters and cut corners on B, C, U and D.
 - **The front, and more detail** (Ash, that evening, with a photo of one of Victoria's from in front: "Add a bit more detail to the ambulance in inverloch, correct the letters on the front so they read backwards"). The word on the bonnet is mirror writing: the letters and their order both back to front, so a driver ahead reads it the right way round in
@@ -10907,6 +10927,15 @@ Ash: "in the helicopter I want a way to be able to turn the blades off". Every h
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 
+## Explore: the stick's new look (all three towns, 29 December 2026)
+
+Ash: "can you style the joystick a bit nicer". It was a flat grey disc with a flat white one on it.
+
+- **A clear dish,** darker towards its edge, with a crisp white rim, so the town shows through the middle. Four small arrows, and a rounded thumb piece with a ring on it. The word over it is a little bigger, with a shadow that reads on sand and on a dark road.
+- **Nothing about how it works changed:** same size, place and thumb piece, and the same clear edge round it for a thumb that lands a little off.
+- **No blur behind it now,** which a phone had to work out again every frame.
+- Sky view's Look stick has the same look.
+
 ## Explore: the buttons for your right thumb, on a phone (all three towns, 29 December 2026)
 
 Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btns", then "Like boost and handbrake etc…". They were all stacked over where the Look stick was: the lowest 192 px up on a phone held upright, and 146 px in from the edge on its side, with nothing under them or beside them.
@@ -10919,3 +10948,15 @@ Ash: "Now that we've removed the right joystick. Reconsider mobile layout of btn
 - **To move one:** every button has `--up` (from the bottom of the corner) and `--in` (from its right), in the last block of `app.html`'s styles. `--row` is where the column starts, `--n` a button's place in it. `--tr` and `--tb` are the corner. Escape Artist's use the same corner, in `escape-artist.mjs`.
 - **A computer's not touched**, and neither is the Move stick.
 - **Checked** in Chrome at 390x797 and 844x390, on foot and in 12 rides, with the buttons of a fight, a race, Escape Artist and a passenger shown as well: nothing on top of anything else. **Not tried on an iPhone.**
+
+## Jump never lands you inside (29 December 2026)
+
+Ash: "jump to - is often taking me inside buildings, check the newly updated buildings and set the new teleport spot". Go to's Jump asked only the model's own outlines where the walls are, and those don't know a building that's been drawn again since.
+So a place whose spot on the map is the middle of its building (the RSL, the Bowls Club, the Espy, both churches, three motels, the kindergarten, five toilets and more, about 25 of them) stood you in it.
+
+- **It asks the town's walls now** (`T.clearSpot`, Inverloch's grid or Moorooka's walls). Not clear: `T.frontOf` works out the best spot nearby when you go, by `townFront`: outside, a few steps from the wall, on its street's side, facing it, with no bush in between. So a building
+  that's drawn again needs nothing changed. The J list on a computer, an address and a ride do the same, and New to check moves off a wall that's been built where it stood you.
+- **A place can still say where:** `look` in `inverloch-gps.mjs`, `inverloch-shops.mjs` and `invPlaces` (`app.html`), and `INV_PLACE_STAND` for the model's own spots. The big ones have the spot their link has (`local/inv/places.json`). Twelve more places and six shops were picked by eye, where the one worked out had a bush
+  in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
+- **Every shop** faces its own front when you land, 3.4 m out, in Moorooka too. Three shops there are on a lane narrower than that (Salina, Red Sea and Dinder Kitchen) and stood you in the wall across from them: you're closer in now.
+- **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.
