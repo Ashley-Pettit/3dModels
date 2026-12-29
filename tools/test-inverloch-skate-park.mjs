@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ART, AWNING, FLOOR, HALL, RAMPS, SERVICES, SOLID, STREET, TOILETS, WALK, at, clearings, installSkatePark, uv } from "../town3d/inverloch-skate-park.mjs";
 import { uv as court } from "../town3d/inverloch-netball.mjs";
+import { invCivicCollision } from "../src/explore/collision.mjs";
 
 const root = new URL("../", import.meta.url), read = p => readFileSync(new URL(p, root), "utf8"), app = read("app.html"), model = read("town3d/inverloch-model-v78-13cee243.js");
 const ctx = new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : /^create/.test(k) ? () => ({ addColorStop() {} }) : t[k] ?? (() => {}), set: (t, k, v) => (t[k] = v, true) });
@@ -25,6 +26,13 @@ test("the floor joins it all up, and nothing solid stands in the way along the h
   const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
   for (let u = -40; u < 9; u += .5) { assert.equal(h(u, 1.4), 0, `along the hall at ${u}`); assert.ok(!SOLID.some(P => inside(P, u, 1.4))); }
   for (let t = 0; t <= 1; t += .05) assert.ok(!SOLID.some(P => inside(P, 10.8, 16 - 8 * t)) && h(10.8, 16 - 8 * t) != null, "down the bank from the path, west of the low fence"); assert.ok(FLOOR.length > 10);
+});
+test("nothing you can't see stops you between the path and the paintings: over the garden's kerb and the timber edge, both ways", () => {
+  // (Ash, 30 December 2026: "Invisible wall". As the town's walls have it, 48 cm clear of anything, as on a phone held upright)
+  const W = invCivicCollision((x, z) => [x, z], () => false); for (const P of polys) W.polygon(P);
+  const walk = (a, b) => { const e = at(...b), p = { x: at(...a)[0], z: at(...a)[1] }, l = Math.hypot(e[0] - p.x, e[1] - p.z), dx = (e[0] - p.x) / l * .06, dz = (e[1] - p.z) / l * .06; for (let i = Math.round(l / .06); i--;) { const x = p.x, z = p.z; p.x += dx; p.z += dz; W.slide(p, x, z, .48); } return Math.hypot(p.x - e[0], p.z - e[1]); };
+  for (let u = -16.5; u <= 0; u += .5) for (const [a, b] of [[[u, 17.5], [u, 10.1]], [[u, 10.1], [u, 17.5]]]) assert.ok(walk(a, b) < .1, `stopped at ${u}, going ${a[1] > b[1] ? "in" : "out"}`);
+  assert.ok(walk([-7.6, 18], [-9.5, 1.2]) < .1, "from where Ash stood to the big painting"); assert.ok(walk([-8, 1.5], [-8, -3]) > 1, "and the hall's wall still stops you");
 });
 test("the way through by the toilets is level with the park, then runs down to Reilly Street with no step in it", () => {
   for (let v = 1; v > -11.5; v -= .5) assert.equal(h(8.9, v), 0, `under the awning at ${v}`); let last = 0; for (let u = 8.9; u < STREET - .05; u += .3) { const y = h(u, -9.2); assert.ok(y != null && Math.abs(last - y) < .03 && (u > 22 || y < .001), `${y} after ${last} at ${u.toFixed(1)}`); last = y; } assert.ok(AWNING.under > 2.2 && AWNING.u1 - TOILETS.u1 > 1.9);
