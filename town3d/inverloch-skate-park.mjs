@@ -40,7 +40,7 @@ const TOE = [[8.8, 11.65], [15.6, 9.7], [21.65, 6.5]], TOP = [[9.2, 13.1], [16.1
 export const FENCES = [[[12.9, 12.15], [16.25, 11.2], .95], [[16.25, 11.2], [22.45, 7.95], .95]];
 const thin = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * w / 2, y = (b[0] - a[0]) / l * w / 2; return [[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]]; };
 // What stops you. Not the garden's edges: the 9 cm kerb behind the raised slab and the timber sleepers west of it were in here, so walking in from the path to the paintings you were stopped by nothing you could see (Ash, 30 December 2026: "Invisible wall")
-export const SOLID = [box4(HALL.u0, 0, HALL.v0, 0), box4(0, TOILETS.u1, TOILETS.v0, TOILETS.v1), ...FENCES.map(([a, b]) => thin(a, b, .12)),
+export const SOLID = [box4(HALL.u0, 0, HALL.v0, 0), box4(0, TOILETS.u1, TOILETS.v0, TOILETS.v1), ...FENCES.map(([a, b]) => Object.assign(thin(a, b, .12), { fence: true })),
   ...[[[1.3, 3.1], [5, 3.1]], [[0, 9.42], [4.6, 9.42]], [[-17.2, 2.85], [-28, 2.85]], [[-20.6, 9.7], [-28, 9.7]], [[-35.2, 2.55], [-37.9, 2.55]], [[-37.9, 2.55], [-37.9, 9.7]], [[-37.9, 9.75], [-35, 9.75]], [[10.05, 0], [13.4, 0]], [[23.4, 6.5], [25.6, 6.5]]].map(([a, b]) => thin(a, b, .14)),
   box4(BLOCK.w, BLOCK.w + .2, BLOCK.s, .1), box4(BLOCK.w, BLOCK.e, BLOCK.s, BLOCK.s + .3), box4(BLOCK.e - .4, BLOCK.e, BLOCK.s, BLOCK.n)];
 // (west of the raised slab the garden stops at an edge of timber sleepers, and it's grass from there down to the floor)
@@ -165,7 +165,7 @@ export function installSkatePark(THREE, T, m, { grid, asphalt } = {}) {
   const cells = new Map(); walk.forEach(t => { const u = t.map(p => p[0]), v = t.map(p => p[1]); for (let i = Math.floor(Math.min(...u) / 4); i <= Math.floor(Math.max(...u) / 4); i++) for (let j = Math.floor(Math.min(...v) / 4); j <= Math.floor(Math.max(...v) / 4); j++) { const k = i * 1000 + j; (cells.get(k) || cells.set(k, []).get(k)).push(t); } });
   const over = (u, v) => { let best = null; for (const [a, b, c] of cells.get(Math.floor(u / 4) * 1000 + Math.floor(v / 4)) || []) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue; const p = ((b[1] - c[1]) * (u - c[0]) + (c[0] - b[0]) * (v - c[1])) / d, q = ((c[1] - a[1]) * (u - c[0]) + (a[0] - c[0]) * (v - c[1])) / d; if (p < -1e-6 || q < -1e-6 || p + q > 1.000001) continue; const h = p * a[2] + q * b[2] + (1 - p - q) * c[2]; if (best == null || h > best) best = h; } return best; };
   const topAt = (x, z) => { const [u, v] = uv(x, z); if (u < -42 || u > 29 || v < -24.8 || v > 18.4) return null; const h = over(u, v); return h == null ? null : base + h; };
-  (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const t = topAt(x, z); return t == null ? g : Math.max(g, t); } }); for (const R of SOLID) grid?.polygon(R.map(p => at(...p)));
+  (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const t = topAt(x, z); return t == null ? g : Math.max(g, t); } }); for (const R of SOLID) grid?.polygon(Object.assign(R.map(p => at(...p)), { fence: R.fence }));
 
   // ---- the pictures, all drawn here
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }, pick = L => L[Math.floor(rnd() * L.length)];

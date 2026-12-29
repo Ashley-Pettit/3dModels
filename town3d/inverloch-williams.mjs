@@ -229,7 +229,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
       { const u = 3.55, [x, z] = S.at(u, 1.15); picnic(S, u, 1.15, walk(x, z) - K.base); const [a, b] = S.at(u + 1.15, 1.05); folded(S, u + 1.15, 1.05, walk(a, b) - K.base); }
       picnic(K, 18.95, -8.3, g(18.95, -8.3)); opened(K, 18.95, -8.0, g(18.95, -8), 1.5, 0x222326);
       for (const [u, lid] of [[19.6, 0x6b2430], [20.3, 0x2f7a3a], [21.0, 0x6b2430]]) { const w = -5.6, h = g(u, w); K.box(u - .29, u + .29, w - .33, w + .33, h, h + .95, 0x2c3330); K.box(u - .32, u + .32, w - .37, w + .37, h + .95, h + 1.03, lid); } grid?.polygon([[19.3, -5.25], [21.3, -5.25], [21.3, -5.95], [19.3, -5.95]].map(p => K.at(...p)));
-      { const h = K.gh(19.7, -10), n = 38; for (let i = 0; i < n; i++) { const a = Y0 - .1 + (Y1 + .3 - Y0) * i / n, b = Y0 - .1 + (Y1 + .3 - Y0) * (i + 1) / n - .01; K.face(a, b, h - .4, h + 1.85, -10, rgb([0x8d8577, 0x978f80, 0x837b6e][i * 7 % 3])); } grid?.polygon(plan("bakery", Y0, Y1, -10.1, -9.95)); } } }
+      { const h = K.gh(19.7, -10), n = 38; for (let i = 0; i < n; i++) { const a = Y0 - .1 + (Y1 + .3 - Y0) * i / n, b = Y0 - .1 + (Y1 + .3 - Y0) * (i + 1) / n - .01; K.face(a, b, h - .4, h + 1.85, -10, rgb([0x8d8577, 0x978f80, 0x837b6e][i * 7 % 3])); } grid?.polygon(Object.assign(plan("bakery", Y0, Y1, -10.1, -9.95), { fence: true })); } } }
 
   // ==== 1A: The Nest, off Rod's photos of 27 December 2026. Timber boards below, set back in the middle with a glass door across each corner; a deep white awning; and over it white
   // sheeting between two balconies, each behind one timber band and under another, both curling round into the wall. The path climbs along the front, so the bakery's end has a step up and a rail
@@ -385,7 +385,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     // three feather flags, plain
     const flag = (u, o, h, hex) => { K.bar([u, o, h], [u, o, h + 3.5], .02, 0x8d9396); const E = [[.0, 3.5], [.28, 3.42], [.5, 3.1], [.56, 2.6], [.5, 1.3], [.36, .95], [0, 1.0]]; for (const s of [1, -1]) for (let i = 1; i + 1 < E.length; i++) { const p = [E[0], E[i], E[i + 1]].map(([a, b]) => X(u + a, o + s * .004, h + b)); tri(solid, ...(s > 0 ? [p[0], p[2], p[1]] : p), rgb(hex, i % 2 ? 1 : .93)); } }; flag(.3, o1 + .16, foot(.3, o1 + .2), 0x5d4f78); flag(r1 + .5, o1 + .16, foot(r1 + .5, o1 + .2), 0x2f6fb8); flag(S - .8, o1 + .16, foot(S - .8, o1 + .2), 0x595d66);
     (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const [u, o] = K.from(x, z); if (o < 0 || o > o1 + .5 || u < 0 || u > L + .9) return g; if (o > o1 && !(u > r0 && u < r1) && !(u > s0)) return g; return Math.max(g, base + top(u, o)); } });
-    grid?.polygon(BODIES.eight); for (const R of THINGS.eight) grid?.polygon(R); }
+    grid?.polygon(BODIES.eight); for (const R of THINGS.eight) grid?.polygon(Object.assign([...R], { fence: true })); }
 
   // ==== 10: two storeys of white: Shade & Honey and the You Project's studio below, Blue Salt Jewellers up the stairs
   { const K = on("ten", floorAt("ten", 4, 1, .18)), L = K.L, WHITE = 0xecebe6, DARK = 0x3f4347, U1 = 12.2, X = K.X, H = 6.6, G = BODIES.ten, D = 15.8;

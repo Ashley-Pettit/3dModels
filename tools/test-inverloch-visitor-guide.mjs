@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, LANDS } from "./inverloch/places-stub.mjs";
 import { fights } from "./flicker/planes.mjs";
-import * as hub from "../town3d/inverloch-hub.mjs?v=7";
-import * as ins from "../town3d/inverloch-hub-inside.mjs?v=7";
+import * as hub from "../town3d/inverloch-hub.mjs?v=8";
+import * as ins from "../town3d/inverloch-hub-inside.mjs?v=8";
 const { parts } = place(["hub", "hubInside"], { small: false });   // (the rooms round her, before the page below: they bring their own)
 // (just enough of a page for her card and her name to be made on)
 class El { constructor(tag) { this.tag = tag; this.kids = []; this.at = {}; this.on = {}; this.style = {}; this.dataset = {}; this.hidden = false; this.clientWidth = 1280; this.clientHeight = 720; } append(...k) { for (const c of k) if (c instanceof El) c.up = this; this.kids.push(...k); } remove() { if (this.up) this.up.kids = this.up.kids.filter(k => k !== this); } replaceChildren(...k) { this.kids = []; this.append(...k); } setAttribute(k, v) { this.at[k] = String(v); } addEventListener(k, f) { this.on[k] = f; } blur() {}
