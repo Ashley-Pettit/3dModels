@@ -22,15 +22,26 @@
 //   GET  /hide/<topic>                                               ->  ["id", ...] every post taken down (the app and the
 //                                                                        hourly jobs skip these in their kept files too)
 // Table: hidden(topic, id, time). To put one back: delete its row in the D1 console.
-// Deployed by hand in the Cloudflare dashboard; this file is the copy of record (tools/posts-worker/README.md).
+// What's kept for longer than a day (Ash, 29 December 2026, moving it off GitHub so the repo can go private: "okay do that"). GitHub's
+// hourly jobs used to copy it into files on the repo's `board` and `usage` branches; now each post is filed as it comes in, and these
+// give the same shapes those files had:
+//   GET  /kept/board   ->  {at, m: [notes, 30 days], r: {note: [reports]}, h: [ids taken down]}
+//   GET  /kept/homes   ->  {at, h: [claimed houses, till they're taken off], x: []}
+//   GET  /kept/usage   header X-Edits-Pass  ->  {at, v: [visits, 400 days, each once with its longest time]}
+//   GET  /kept/bring   ->  brought in what those files had, once
+// Who's visited is only for Ash (his choice, 29 December 2026: "Prepare, then go private"): it has the names players typed. So that list, and
+// the last day's visits (/<the visits' topic>/json), need the map edits password. Sending a visit doesn't.
+// Table: kept(kind, id, time, n, j), kind being note, report, home or visit. n: a visit's length in seconds.
+// This file is the copy of record; README.md beside it says how to put it live.
 
+const BOARD = "explore-inverloch-board-v7k3q", USAGE = "explore-3dmodels-usage-v6q3p";
 const TOPICS = new Set([
-  "explore-inverloch-board-v7k3q",     // Inverloch noticeboard (townBoard, tools/board/board.py)
+  BOARD,                               // Inverloch noticeboard (townBoard) and the houses people claim (town3d/home-claims.mjs)
   "awesome-news-moorooka-chat-q7m2",   // chat (tools/chat.py)
   "awesome-news-town-mail-k4p9",       // Moorooka Post Office letters (tools/mail.py)
   "awesome-news-town-plans-r8k3",      // suggested map changes (tools/plans.py)
   "explore-3dmodels-crash-k8w3t",      // crash notes
-  "explore-3dmodels-usage-v6q3p",      // visits (tools/usage/usage.py)
+  USAGE,                               // visits (townUsage in app.html)
 ]);
 const KEEP = 24 * 3600, MAX = 4096, PER_MIN = 20;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Max-Age": "86400" };
@@ -39,12 +50,13 @@ const rid = () => { const a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVW
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("explore-posts:" + s)))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
 
 // The map edits password, for a save or a take-down: {res} (a refusal to send back) or {set} (true if this one just became it)
-async function password(req, env, now) {
+// look: only reading, so it can't be what sets the password
+async function password(req, env, now, look) {
   const who = await hash(req.headers.get("CF-Connecting-IP") || ""), pass = req.headers.get("X-Edits-Pass") || "";
   if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM fails WHERE who = ? AND time > ?").bind(who, now - 3600).first("n")) >= 10) return { res: json({ error: "too many wrong tries, wait an hour" }, 429) };
   if (pass.length < 6) return { res: json({ error: "password too short" }, 401) };
   const salt = (await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-salt'").first("v")) || rid(), key = await hash(salt + ":" + pass);
-  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v");
+  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v"); if (!have && look) return { res: json({ error: "no password set yet" }, 401) };
   if (!have) await env.DB.batch([env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-salt', ?)").bind(salt), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-pass', ?)").bind(key)]);
   else if (have !== key) { await env.DB.prepare("INSERT INTO fails (who, time) VALUES (?, ?)").bind(who, now).run(); return { res: json({ error: "wrong password" }, 401) }; }
   return { set: !have };
@@ -90,8 +102,75 @@ async function hide(req, env, parts, now) {
   await env.DB.batch([
     env.DB.prepare("INSERT OR IGNORE INTO hidden (topic, id, time) VALUES (?, ?, ?)").bind(topic, id, now),
     env.DB.prepare("DELETE FROM posts WHERE topic = ? AND id = ?").bind(topic, id),
+    ...(topic === BOARD ? [env.DB.prepare("DELETE FROM kept WHERE kind IN ('note', 'home') AND id = ?").bind(id)] : []),
   ]);
   return json({ ok: true });
+}
+
+// ---- what's kept
+const DAY = 86400, LONG = { note: 30 * DAY, report: 30 * DAY, visit: 400 * DAY }, MOST = { note: 600, report: 3000, home: 2000, visit: 40000 };
+const text = (v, n) => String(v ?? "").trim().slice(0, n), num = v => typeof v === "number" && Number.isFinite(v);
+const at2 = (v, k) => Math.round(v * 10 ** k) / 10 ** k;
+// a post, as what's kept of it: {kind, id, n, j}, {off: a claim's id} to take a name off a house, or null. Only these fields, each checked and
+// cut to size. (Swear words are taken out by the app as it shows a note, and it won't show a name with one)
+function filed(topic, id, time, msg) {
+  let b; try { b = JSON.parse(msg); } catch { return null; } if (!b || typeof b !== "object" || Array.isArray(b)) return null;
+  if (topic === BOARD) {
+    if (b.k === "r" && text(b.r, 20)) return { kind: "report", id, time, n: 0, j: { r: text(b.r, 20) } };
+    if (b.k === "n" && text(b.t, 240)) return { kind: "note", id, time, n: 0, j: { n: text(b.n, 20) || "A local", t: text(b.t, 240), c: (Math.trunc(Number(b.c)) || 0) % 5 } };
+    if (b.k === "hx") return typeof b.h === "string" && /^[\w-]{4,40}$/.test(b.h) ? { off: b.h } : null;
+    if (b.k === "h") return ["inv", "moo"].includes(b.g) && typeof b.n === "string" && /^\p{L}[\p{L}\p{M}'-]{0,13}$/u.test(b.n) && num(b.x) && num(b.z) && num(b.y) && Math.max(Math.abs(b.x), Math.abs(b.z)) <= 9000
+      ? { kind: "home", id, time, n: 0, j: { g: b.g, n: b.n, x: at2(b.x, 2), z: at2(b.z, 2), y: at2(b.y, 3) } } : null;
+  }
+  if (topic === USAGE && b.k === "v") {
+    const i = String(b.i ?? ""), u = String(b.u ?? ""), s = Math.trunc(Number(b.s)), d = Math.trunc(Number(b.d)), from = String(b.r ?? "").replace(/[^a-z]/g, "").slice(0, 12);
+    if (!/^[a-z0-9]{6,12}$/.test(i) || (u && !/^[a-z0-9]{4,12}$/.test(u)) || !(s > time - 2 * DAY && s <= time + 60) || !(d > 0 && d <= DAY)) return null;
+    return { kind: "visit", id: i, time: s, n: d, j: { u, n: String(b.n ?? "").replace(/[<>]/g, "").trim().slice(0, 16), p: ["moo", "logan", "inv"].includes(b.p) ? b.p : "", m: b.m ? 1 : 0, a: b.a ? 1 : 0, v: String(b.v ?? "").replace(/[^0-9a-f]/g, "").slice(0, 7), ...(from ? { r: from } : {}) } };
+  }
+  return null;
+}
+// what filing it takes, to go in with the post itself. A visit sends its note again as it goes on, so the longest one counts; and
+// taking a name off a house takes it out of the last day's posts too, so the name's nowhere
+function filing(env, topic, id, time, msg) {
+  const k = filed(topic, id, time, msg); if (!k) return [];
+  if (k.off) return [env.DB.prepare("DELETE FROM kept WHERE kind = 'home' AND id = ?").bind(k.off), env.DB.prepare("DELETE FROM posts WHERE topic = ? AND id = ? AND msg LIKE '{\"k\":\"h\",%'").bind(topic, k.off)];
+  const out = [env.DB.prepare("INSERT INTO kept (kind, id, time, n, j) VALUES (?, ?, ?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET n = excluded.n, j = excluded.j WHERE excluded.n > kept.n").bind(k.kind, k.id, k.time, k.n, JSON.stringify(k.j))];
+  if (LONG[k.kind]) out.push(env.DB.prepare("DELETE FROM kept WHERE kind = ? AND time < ?").bind(k.kind, time - LONG[k.kind]));
+  return out;
+}
+// Once, on 29 December 2026: what GitHub's hourly jobs had kept, and the last day's posts, brought in. It marks itself done, so asking again
+// does nothing (a name taken off a house since can't come back). All of a kind goes in as one statement: a Worker only gets 50 a go
+const BULK = "INSERT INTO kept (kind, id, time, n, j) SELECT value ->> 'kind', value ->> 'id', value ->> 'time', value ->> 'n', value -> 'j' FROM json_each(?) WHERE true ON CONFLICT (kind, id) DO UPDATE SET n = excluded.n, j = excluded.j WHERE excluded.n > kept.n";
+async function bring(env, now) {
+  if (await env.DB.prepare("SELECT v FROM settings WHERE k = 'kept-brought'").first("v")) return json({ ok: true, done: "already" });
+  const file = async f => { const q = await fetch(`https://raw.githubusercontent.com/Ashley-Pettit/3dModels/${f}`, { headers: { "User-Agent": "explore-posts" } }); if (!q.ok) throw new Error(f + " " + q.status); return q.json(); };
+  let board, homes, usage; try { [board, homes, usage] = await Promise.all([file("board/board/inv.json"), file("board/board/homes.json"), file("usage/usage/visits.json")]); } catch (e) { return json({ error: String(e.message || e) }, 502); }
+  const all = [], off = new Set(homes.x || []), long = new Map(), put = k => { if (k.kind !== "visit") return void all.push(k); const was = long.get(k.id); if (!was || k.n > was.n) long.set(k.id, k); };
+  for (const { id, time, n, t, c } of board.m || []) put({ kind: "note", id, time, n: 0, j: { n, t, c } });
+  for (const [r, by] of Object.entries(board.r || {})) for (const id of by) put({ kind: "report", id, time: now, n: 0, j: { r } });
+  for (const { id, time, ...j } of homes.h || []) put({ kind: "home", id, time, n: 0, j });
+  for (const { i, s, d, ...j } of usage.v || []) put({ kind: "visit", id: i, time: s, n: d, j });
+  for (const q of (await env.DB.prepare("SELECT id, topic, time, msg FROM posts WHERE topic IN (?, ?) ORDER BY time").bind(BOARD, USAGE).all()).results) { const k = filed(q.topic, q.id, q.time, q.msg); if (k?.off) off.add(k.off); else if (k) put(k); }
+  const down = new Set([...(board.h || []), ...(await env.DB.prepare("SELECT id FROM hidden WHERE topic = ?").bind(BOARD).all()).results.map(q => q.id)]), list = [...all.filter(k => !(k.kind === "home" && off.has(k.id)) && !(k.kind !== "report" && down.has(k.id))), ...long.values()];
+  await env.DB.batch([env.DB.prepare(BULK).bind(JSON.stringify(list)), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('kept-brought', ?)").bind(String(now))]);
+  return json({ ok: true, brought: list.reduce((n, k) => ({ ...n, [k.kind]: (n[k.kind] || 0) + 1 }), {}) });
+}
+async function kept(req, env, what, now) {
+  if (what === "bring") return bring(env, now);
+  if (what === "usage") { const pw = await password(req, env, now, true); if (pw.res) return pw.res; }
+  const all = async kind => (await env.DB.prepare(`SELECT id, time, n, j FROM kept WHERE kind = ? AND time >= ? ORDER BY time ${kind === "home" ? "ASC" : "DESC"}, id LIMIT ${MOST[kind]}`).bind(kind, LONG[kind] ? now - LONG[kind] : 0).all()).results.flatMap(r => { try { return [{ ...r, j: JSON.parse(r.j) }]; } catch { return []; } });
+  let out = null;
+  if (what === "board") {
+    const [notes, reports, down] = await Promise.all([all("note"), all("report"), env.DB.prepare("SELECT id FROM hidden WHERE topic = ? ORDER BY time").bind(BOARD).all()]), h = down.results.map(q => q.id), by = {};
+    for (const q of reports) (by[q.j.r] ||= []).push(q.id);
+    const m = notes.filter(q => !h.includes(q.id) && (by[q.id]?.length || 0) < 3).reverse().map(q => ({ id: q.id, time: q.time, k: "n", ...q.j }));
+    out = { at: now, m, r: Object.fromEntries(m.filter(q => by[q.id]).map(q => [q.id, by[q.id].sort()])), h };
+  }
+  if (what === "homes") out = { at: now, h: (await all("home")).map(q => ({ id: q.id, time: q.time, ...q.j })), x: [] };
+  // (put together as they're kept, not unpacked and packed again: 400 days of them is a lot for the 10 ms a Worker gets)
+  if (what === "usage") { const { results } = await env.DB.prepare("SELECT id, time, n, j FROM kept WHERE kind = 'visit' AND time >= ? ORDER BY time DESC LIMIT ?").bind(now - LONG.visit, MOST.visit).all();
+    out = `{"at":${now},"v":[${results.reverse().map(r => `{"i":"${r.id}",${r.j.slice(1, -1)},"s":${r.time},"d":${r.n}}`).join(",")}]}`; }
+  return out ? new Response(typeof out === "string" ? out : JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } }) : json({ error: "not found" }, 404);
 }
 
 export default {
@@ -100,6 +179,7 @@ export default {
     const url = new URL(req.url), parts = url.pathname.split("/").filter(Boolean), topic = parts[0] || "";
     if (!parts.length) return new Response("Explore's message box.", { headers: CORS });
     if (topic === "edits") return edits(req, env, parts, Math.floor(Date.now() / 1000));
+    if (topic === "kept") return req.method === "GET" && parts.length === 2 ? kept(req, env, parts[1], Math.floor(Date.now() / 1000)) : json({ error: "not found" }, 404);
     if (topic === "hide") return hide(req, env, parts, Math.floor(Date.now() / 1000));
     if (!TOPICS.has(topic)) return json({ error: "unknown topic" }, 404);
     const now = Math.floor(Date.now() / 1000);
@@ -114,11 +194,13 @@ export default {
       await env.DB.batch([
         env.DB.prepare("INSERT INTO posts (id, topic, time, exp, msg, who) VALUES (?, ?, ?, ?, ?, ?)").bind(id, topic, now, exp, msg, who),
         env.DB.prepare("DELETE FROM posts WHERE exp < ?").bind(now),
+        ...filing(env, topic, id, now, msg),
       ]);
       return json({ id, time: now, expires: exp, event: "message", topic, message: msg });
     }
 
     if (req.method === "GET" && parts[1] === "json") {
+      if (topic === USAGE) { const pw = await password(req, env, now, true); if (pw.res) return pw.res; }
       const s = url.searchParams.get("since") || "all";
       let since = 0; const m = /^(\d+)([smhd])$/.exec(s);
       if (m) since = now - Number(m[1]) * { s: 1, m: 60, h: 3600, d: 86400 }[m[2]]; else if (/^\d+$/.test(s)) since = Number(s);
