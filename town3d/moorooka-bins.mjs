@@ -10,7 +10,7 @@
 // 0 is a street where the data has two days and can't say which house is which: those bins stay in, and the card says to look it up.
 //
 // The model asks globalThis.anBinNight(day) as it draws each yard. Nothing's looked up while you play, and there's nothing to listen for but the taps that Explore already hands on.
-import { hit, iso, state, draw, CLOSE } from "./inverloch-bins.mjs?v=2";
+import { hit, iso, state, draw, CLOSE } from "./inverloch-bins.mjs?v=3";
 export { draw };  // (a bin's shape is the same in both towns)
 
 export const SOURCE = "https://www.brisbane.qld.gov.au/bins-waste-and-recycling/waste-and-recycling-bins/bin-collections";
@@ -65,6 +65,7 @@ export function installBins(T, m, { root, fly, now = () => new Date(), show = ""
   // a tap, as a shop's: near enough and the card opens, further off it says where to walk to. null if it wasn't on one
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const F = fly(), q = F && hit(P.bins(eye.x, eye.z), eye, way, stop); if (!q) { P.close(); return null; }
     const { b } = q, dx = F.pos.x - b.x, dz = F.pos.z - b.z, d = Math.hypot(dx, dz) || 1; if (d > CLOSE) { P.close(); return { bin: b, go: { x: b.x + dx / d * 2, z: b.z + dz / d * 2 } }; } P.open(b); return { bin: b, go: null }; };
+  P.over = (eye, way, stop) => !P.dead && !!hit(P.bins(eye.x, eye.z), eye, way, stop);  // (is there one under the pointer? Only looked at)
   // everyone's bins out, or emptied, or as they really are now. The yards that are drawn already are drawn again one at a time, the nearest first, a frame each: the work that walking up to them is
   let stale = []; P.show = all => { P.all = all; globalThis.anBinNight = night(now(), all); const Y = yards(), F = fly(); if (!Y) return; const d = Y.data, far = k => { const [i, j] = k.split(":").map(Number); return F ? Math.hypot((i + .5) * 90 - F.pos.x, (j + .5) * 90 - F.pos.z) : 0; };
     stale = [...Y.built.keys()].filter(k => Y.cells.get(k).some(c => d[c + 5] & 1 && (d[c] === 10 || d[c] === 15))).sort((a, b) => far(a) - far(b)); };

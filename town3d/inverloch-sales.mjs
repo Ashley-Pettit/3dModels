@@ -235,6 +235,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
+  P.over = (eye, way, stop) => !P.dead && !!hit(list, y0, eye, way, stop);  // (is there one under the pointer? Only looked at)
   // Free view (tapAt, below): the board under a tap, if the view is within FREE of it and no building is in the way (its walls, from the town's own map of them, taken as 3 m high with the roof rising in from there)
   const away = s => { const c = m.getCamera?.(); return c && c.x != null ? Math.hypot(c.x - s.x, c.y - y0[list.indexOf(s)] - 1.35, c.z - s.z) : Infinity; };
   P.boardAt = (sx, sy) => { const c = m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
