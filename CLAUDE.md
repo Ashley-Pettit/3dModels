@@ -507,6 +507,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   car. **Not confirmed on his iPhone yet: if a stick drops only as somebody comes back from Sky view, take the `gone(q.b) ? "none"` out of `P.frame` first.**
 - **29 December 2026: the helicopter's Blades off** (all three towns, only while you're in a helicopter). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, there from getting in to getting out, its one touch listener passive. With the blades off the stick does
   nothing **on purpose**, till you press Blades on or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
+- **29 December 2026: a tap on a place's name in Sky view flies you there** (all three towns: `flyToName` and `skyPlaceView` in `app.html`). It's in the tap Sky view already had for businesses, when the finger lifts, never with a thumb on a stick. The sticks' code isn't touched, and no
+  listener, timer, fetch or page change is new. In play it's one glide of 1 to 3 seconds, as going up to Sky view is, and a push on a stick, Up or Down ends it. **Not confirmed on his iPhone yet: if a stick drops only in Sky view just after a tap on a name, take the `flyToName(e)` line out of `gest.pointerup` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
