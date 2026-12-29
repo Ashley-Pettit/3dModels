@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { INVERLOCH, MOOROOKA, NEAR, LEAVE, away, hit, install } from "../town3d/artworks.mjs"; import { at } from "../town3d/inverloch-hub.mjs";
+import { INVERLOCH, MOOROOKA, NEAR, LEAVE, SKY, away, hit, skyHit, install } from "../town3d/artworks.mjs"; import { at } from "../town3d/inverloch-hub.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), all = [...INVERLOCH, ...MOOROOKA], flat = () => 10;
 // standing d metres out from the middle of a side, looking at it
@@ -14,9 +14,9 @@ test("the clock's eight pictures are eight different ones, each by its own artis
   const tiles = INVERLOCH.slice(0, 8); assert.equal(new Set(tiles.map(t => t.title)).size, 8);
   assert.deepEqual(tiles.map(t => t.by), ["Kathy Everitt", "Ted Smythe", "Jill Hill", "Janice Orchard", "Ivan Fell", "John Mutsaers", "Janice Orchard", "Valda Cooper"]);
 });
-test("a click from within 6 m finds the artwork in front of you, and not from further off or from behind it", () => {
-  assert.equal(NEAR, 6); assert.ok(LEAVE > NEAR + 2);
-  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.equal(hit([a], flat, ...look(s, 5.9)), a, a.title + " from 5.9 m"); assert.notEqual(hit([a], flat, ...look(s, 6.2)), a, a.title + " from 6.2 m");
+test("a click from within 8 m finds the artwork in front of you, and not from further off or from behind it", () => {
+  assert.equal(NEAR, 8); assert.ok(LEAVE > NEAR + 2);
+  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.equal(hit([a], flat, ...look(s, 7.9)), a, a.title + " from 7.9 m"); assert.notEqual(hit([a], flat, ...look(s, 8.2)), a, a.title + " from 8.2 m");
     assert.equal(hit([a], flat, ...look(s, 1.2, 3.5)), a, a.title + ", seen from behind you"); }
   const s = INVERLOCH[8].sides[0], [you, eye, way] = look(s, 1.2); assert.equal(hit(INVERLOCH, flat, you, eye, way.map(v => -v)), null); assert.equal(hit(INVERLOCH, flat, you, eye, [0, 1, 0]), null);
   assert.ok(away(INVERLOCH[8], you.x, you.z) < 1.3);
@@ -49,3 +49,20 @@ test("Explore asks it on a click or a tap, and it listens for nothing itself", (
   const src = readFileSync(new URL("../town3d/artworks.mjs", import.meta.url), "utf8"); assert.equal((src.match(/addEventListener/g) || []).length, 1);
   assert.ok(app.includes("BS.town.art?.tapAt(x, y)") && app.includes("T.art = artsAsset.install(") && app.includes("T.art?.frame()") && app.includes("T.art?.dispose()") && app.includes("artworks.mjs?v="));
 });
+// Ash, 29 December 2026, with a picture of the clock's four blocks from the air: "allow click from sky view"
+const aim = (eye, x, y, z) => { const v = [x - eye.x, y - eye.y, z - eye.z], l = Math.hypot(...v); return v.map(q => q / l); }, mid = s => [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
+test("in Sky view a click on any artwork from the air finds it, and a block's top is the picture on the side you see", () => { for (const a of all) for (const s of a.sides) { const [x, z] = mid(s), h = 10 + (s.lo + s.hi) / 2;
+    for (const [up, back] of [[8, 10], [40, 45]]) { const eye = { x: x + s.n[0] * back, y: 10 + up, z: z + s.n[1] * back }; assert.equal(skyHit([a], flat, eye, aim(eye, x, h, z))?.art, a, a.title); } }
+  for (const a of INVERLOCH.slice(0, 8)) { const s = a.sides[0], [x, z] = mid(s), eye = { x: x + s.n[0] * 12, y: 24, z: z + s.n[1] * 12 }, top = aim(eye, x - s.n[0] * .16, 11, z - s.n[1] * .16); assert.equal(skyHit(all, flat, eye, top, .0128).art, a, a.title); }
+  const s = INVERLOCH[8].sides[0], [x, z] = mid(s), eye = { x: x - s.n[0] * 20, y: 40, z: z - s.n[1] * 20 }; assert.equal(skyHit([INVERLOCH[8]], flat, eye, aim(eye, x, 12, z), .03), null, "not a wall's from behind it"); });
+test("and a fingertip beside one, not further off, nor from over 150 m", () => { const a = INVERLOCH[7], s = a.sides[0], [x, z] = mid(s), from = d => ({ x: x + s.n[0] * d * .7, y: 10 + d * .7, z: z + s.n[1] * d * .7 }), eye = from(40), beside = k => aim(eye, x + s.X[0] * (s.l / 2 + k), 10.3, z + s.X[1] * (s.l / 2 + k));
+  assert.equal(SKY, 150); assert.equal(skyHit([a], flat, eye, beside(1)), null, "it isn't on it"); assert.equal(skyHit([a], flat, eye, beside(1), .03).art, a); assert.equal(skyHit([a], flat, eye, beside(2.5), .03), null);
+  const far = from(170); assert.equal(skyHit([a], flat, far, aim(far, x, 10.5, z), .03), null); });
+test("it opens where you are, and shuts as you fly off or land; not behind a building, on foot, or under a thumb", () => { class El { constructor() { this.kids = []; this.hidden = false; } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute() {} remove() {} addEventListener() {} }
+  const was = globalThis.document, clock = performance.now; let now = 1000, thumb = false; globalThis.document = { createElement: () => new El(), head: new El() }; performance.now = () => now;
+  try { const a = INVERLOCH[5], s = a.sides[0], [x, z] = mid(s), at = { x: x + s.n[0] * 20, y: 20, z: z + s.n[1] * 20 }, F = { pos: { ...at }, joys: [{ held: () => thumb }] }, T = { walk: false }, root = new El(), A = install(T, { groundAt: () => 0 }, "inv", { root, canvas: null, fly: () => F }), card = root.kids[0], tick = () => { now += 300; A.frame(); }, way = aim(at, x, .55, z), tap = (pad, clear) => A.skyTap(F.pos, way, pad, clear);
+    let asked = 0; assert.equal(tap(0, d => { asked = d; return false; }), false, "a building's in the way"); assert.ok(asked > 20 && asked < 29); assert.ok(card.hidden); assert.equal(tap(), true); assert.equal(A.art, a); tick(); assert.equal(card.hidden, false, "it stays up, 28 m off");
+    F.pos.x += 5; tick(); assert.equal(card.hidden, false); F.pos.x += 30; thumb = true; tick(); assert.equal(card.hidden, false, "nothing changes under a thumb"); assert.equal(tap(), false); thumb = false; tick(); assert.ok(card.hidden, "flown off");
+    Object.assign(F.pos, at); assert.equal(tap(), true); assert.equal(A.skyTap(F.pos, [0, 1, 0]), false); assert.ok(card.hidden, "a click on something else"); assert.equal(tap(), true); T.walk = true; tick(); assert.ok(card.hidden, "landed"); assert.equal(tap(), false, "on foot it's as it was");
+  } finally { globalThis.document = was; performance.now = clock; } });
+test("Sky view's own click asks it, straight on first and a fingertip off last, and never with a listener of its own", () => { const i = app.indexOf("const open = () => { if (BS.town !== T) return; const wide"), up = app.slice(i, app.indexOf("shopT = setTimeout(open, 300)", i)); assert.ok(i > 0); const order = ["if (art(0))", "T.prime?.skyTap(", "T.lands?.skyTap(", "T.shops?.skyTap(", "!art(wide)", "T.rooAsk?.tap(R, wide, true"].map(q => up.indexOf(q)); assert.ok(order.every((n, k) => n > 0 && (!k || n > order[k - 1])), order.join()); });
