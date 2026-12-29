@@ -4789,6 +4789,19 @@ Ash, with a picture from the bend, where the path to the playground starts: "fix
 
 **Guesses:** that the white house is reached by the path. Nothing here was checked against a photo.
 
+## Inverloch: the kerb goes across the lanes too (30 December 2026)
+
+Ash: "Fix the list known issues", and one of them was that other lanes probably had the kerb that stopped dead each side, as Mariner Place's path did. They did: 94 lanes and drives turn off a street, and 50 of them had a kerb both sides that ended square at the opening.
+
+- **`kerbs.py`** carries it on across those 50, flush with the road, as a layback is. They're in the plan as `flat`, `[from, to, which way the lane runs, what it's made of]`: the first two are to the centimetre (`over_lane`), not to the 25 cm the kerb's worked out in.
+- **`inverloch-kerbs.mjs`** lays a ramp behind each, 75 cm long, down from the kerb to the lane. A lane lies lower than the back of a kerb, so without it there was a 6 cm step with a dark face, seen from the lane. Concrete and gravel ones are the
+  lane's colour. Asphalt ones go in with the town's asphalt: as part of the kerb they were a darker patch than the lane. Where somebody's laid their own cover over a lane, there's no ramp.
+- **The other 44 still have a gap,** and should: most have no kerb either side to carry on, some are gravel streets (Sarah Court, Giardini Court, Ceres Place), three near (-2413, 684) are two lanes side by side (over `ACROSS`), and two are in `OPEN` by hand: one off Cuttriss Street (950, -1129), where the town
+  draws the street narrower than the plan, and the BP's way in from Bayview Avenue, which has its own kerb.
+- **A ramp stays on its path at the end of a long kerb.** The plan counts along the kerb as it's kept, simplified and to the centimetre, and the script counted along it as drawn. With the kerbs joined up some are 7 km long, and by the end of one a ramp was 5 cm off its path.
+
+Checked in the running town from above and from standing height at all of them. Not checked against photos: that a lane's kerb is flush is how it's done here, not something seen at each one.
+
 ## Inverloch's roads: how they join (23 December 2026)
 
 Ash: "Look for errors in roads. In particular line markings. Where the newly draw roundabouts meet the road. Like in this screenshot there is a dick like
