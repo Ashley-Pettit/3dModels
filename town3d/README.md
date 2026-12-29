@@ -10046,8 +10046,19 @@ eastern one was too small for it to draw, so there was only the triangle. And it
 - **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
 - **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
 - **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
-- **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
+- **The middle** is `inverloch-bayview-middle.mjs`'s, below.
 - `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Inverloch: the middle of the roundabout by the BP (29 December 2026)
+
+Told that the real middle is gravel with a bluestone cross and no tree, and asked if ours should be changed to match, Ash said "Yes".
+
+- **`inverloch-bayview-middle.mjs`** (`bayviewMiddle`, on Rod's list): a pale kerb, a band of concrete, gold gravel in four quarters, the cross with a wider middle, sixteen posts (eight round the middle, two more out along each arm), seventeen shrubs and one spiky plant
+  in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
+- **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
+- **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
+- You can step up and walk across it. The posts and the bigger shrubs stop you, and a car.
+- `node --test tools/test-inverloch-bayview-middle.mjs`.
 
 ## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
 
@@ -10144,3 +10155,16 @@ Ash, with a picture of the wreck of the Amazon's board from the air: "I want to 
 Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod stood on the corner of A'Beckett Street, by the golden car. It's in the gap between the green food truck and the blue container now, up the drive beside
 The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
 all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
+
+## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash, over ten minutes: "remove collison from flagpoles like the ones outside the real estate near clocktower", "remove collison from these sorts of things on the ground" (with a picture of the timber edging round the car park by the skate
+park), and "remove collison from small trees and bushes". On foot and driving. It takes over from "Not trees" the day before.
+
+- **Lets you through now:** logs, low walls, edging, planters, garden beds, long tables, hedges, the edge of the bush, every bush, and trees up to about 8 m. The flagpoles never stopped anybody: the garden bed they stand in did.
+- **Still stops you:** a building, a parked car or boat trailer, a tree over about 8 m, a pool, a shed or a container, and a rail or a low wall with a drop of 75 cm or more beside it. Where to draw those lines is ours.
+- **How:** everything solid in the finished town was measured (how high it is along its edge and inside it, whether there's anything over it, the drop beside it). `LOW` in `inverloch-fences.mjs` (636) and `moorooka-fences.mjs` (124) has the middles of
+  what lets you through, and `BIG` (336 and 17) those of the big trees, which are all of `plant` that stops you. `fences` in `src/explore/collision.mjs` goes by them.
+- **A new one:** something low or a bed, `fence: true` on its corners. A bush or a small tree, `plant` as ever. A big tree, `grid.plant(x, z, r, undefined, true)`, or `tall: true` beside `tree` on its corners.
+- Nothing's put down standing in any of them (`taken`), and going through one in Escape Artist makes its crunch.
+- `node --test tools/test-fences.mjs`.
