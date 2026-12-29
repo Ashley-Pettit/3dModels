@@ -109,20 +109,6 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
-## Patch notes: your pull request's title is what players read
-
-Patch notes (Settings, About) list every change to the game from the last 7 days, one line for each pull request, by when it was merged. Nobody writes
-them: `tools/pages/patch_notes.py` reads them from the history as the pages are built. So:
-
-- **Give the pull request a title a player would understand:** what's different, and where. "Inverloch: the jetty's lights come on at dusk", not "Fix emissive flag in jetty.mjs".
-- **If it's only work behind it** (addresses, publishing, the Worker, tests) but it touches the game's files, start the title with "Behind the scenes:" and it's left out. Pull requests that only
-  touch tests, tools or notes are left out by themselves. If somebody playing could notice it, it isn't behind the scenes.
-- **Never say where something's hidden,** the golden car above all: every player can read it.
-- With several changes in one pull request, give each its own commit with a plain first line: those are listed under the title. What's under a commit's first line isn't shown.
-
-Where this comes from: on 29 December 2026 Ash said "i feel the patch notes is often missing things?", and chose "Yes, rebuild them" when shown why. The bullet points are Claude's reading of that; if Ash
-words it differently, his wording wins.
-
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
@@ -472,6 +458,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   (27 December, above). **Not confirmed on his iPhone yet: if a stick drops only while a thumb's on one of those, raise `--tb` first.**
 - **29 December 2026: the stick's new look, by itself** (all three towns). Ash: "can you style the joystick a bit nicer". Paint only, in the lines after `.bs-joy span` in `app.html`: its size, its place, the thumb piece's 58 px, the clear edge that counts as the stick and every line of its code are as they were. The blur of the town behind it is gone,
   which was worked out again every frame, so there's a little less to do under a held thumb. **Not confirmed on his iPhone yet.** It has nothing in it that could let go of a thumb, and it's one block to take out if you want it out of the question.
+- **29 December 2026: Chat and Get out are round, by itself** (all three towns, phones only). Ash: "the new mobile btns for inverloch are nice, consider similar for chat and get out". Styles only, in the block at the end of `app.html`'s styles. The sticks' code and styles aren't touched, and no listener, timer, fetch or page change is
+  new: the same two buttons come and go when they did. Held upright, Get out is 46 px lower than it was, level with the Handbrake. **Not confirmed on his iPhone yet.**
 - **29 December 2026: a note about charging, by itself** (all three towns: `chg` by the sticks' code in `app.html`, `#bsChg`, `.bs-chg`). Asked if the game could stop the charger dropping the sticks (it can't), Ash said: "if it drops twice for a player within 30 seconds show a note. Charging your phone while playing may cause joystick
   issues. Put the message on cooldown for 2 mins once shown. If dismissed cooldown 10 minutes". A drop is the phone taking a thumb for good (both at once is one), never a lift or one given back. It goes by itself after 9 s, and the cooldown's kept on the phone (`an3d-chg`).
   - *What holds the stick isn't touched:* `chg` is only told once a stick has let go, inside a `try`. The note's always laid out, and comes up only with nothing on the glass. It fades by its own CSS animation, so nothing's written under a thumb. Its one touch listener, on its cross, is passive. No timer or fetch.

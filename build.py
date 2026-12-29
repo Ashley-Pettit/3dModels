@@ -20,7 +20,6 @@ from tempfile import TemporaryDirectory
 from tools.explore_collision import sync_preview
 from tools.pages import first_paint
 from tools.pages.own_town import own_town
-from tools.pages.patch_notes import patch_notes
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
 here = os.path.dirname(os.path.abspath(__file__))
@@ -157,7 +156,7 @@ def app_body(source):
 body = app_body(app)
 
 # AN_COMMIT can identify the checked-out files more accurately than the original
-# workflow trigger. Resolve it once for both the version label and patch notes.
+# workflow trigger.
 revision = os.environ.get("AN_COMMIT") or os.environ.get("GITHUB_SHA")
 if not revision:
     try:
@@ -165,13 +164,6 @@ if not revision:
     except (OSError, subprocess.CalledProcessError):
         revision = ""
 
-
-patch_notes_marker = "<!-- EXPLORE_PATCH_NOTES -->"
-patch_notes_script = ""
-if patch_notes_marker in body:
-    # Prevent a commit message from closing the script element inside the HTML parser.
-    notes = json.dumps(patch_notes(revision, here), separators=(",", ":")).replace("<", "\\u003c")
-    patch_notes_script = f'<script type="application/json" id="explore-patch-notes">{notes}</script>'
 
 head = f"""<!doctype html>
 <html lang="en-AU">
@@ -300,10 +292,9 @@ def stamped(hd, bd, folder):
 
 
 os.makedirs(site, exist_ok=True)
-index_body = body.replace(patch_notes_marker, patch_notes_script, 1)
 with open(os.path.join(site, "index.html"), "w", encoding="utf-8") as f:
     fhead = head.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + first_paint.plain_page("", app), 1)  # (never the old news page, not even for a moment: Ash, 29 December 2026)
-    f.write(stamped(fhead, index_body, site) + index_body.strip() + "\n</body>\n</html>\n")
+    f.write(stamped(fhead, body, site) + body.strip() + "\n</body>\n</html>\n")
 
 # The beta: beta/app.html, at /beta/, sharing the same news, voice and icons (everything resolves from the main folder).
 beta_src = os.path.join(here, "beta", "app.html")
@@ -385,7 +376,7 @@ def local_app_body(body, brand, icon):
         assert body.count(original) == 1, original
         body = body.replace(original, replacement)
     body = re.sub(r'const APP_ICON = "data:image/png;base64,[^"]+";', lambda m: f'const APP_ICON = "{icon}";', body, count=1)
-    return body.replace(patch_notes_marker, patch_notes_script, 1)
+    return body
 
 
 def write_florida_review_pages(explore_head, brand, icon):

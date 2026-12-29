@@ -5822,7 +5822,7 @@ have hidden them. Step 3 of getting ready for that (Ash: "Prepare, then go priva
 page, script and style it publishes (`tools/notes/strip.mjs`). The files here keep them all, so write them as before.
 
 - **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
-  by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
+  by piece, on the same lines, or the build stops. Words the game shows and licences stay.
 - **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
 
 ### Straight to prime3d.au (29 December 2026)
@@ -11039,6 +11039,15 @@ Ash: "in the helicopter I want a way to be able to turn the blades off", then "B
   from their middles, so their noses and wings used up most of it). The view can be 20 m up: the same 4 m more, and still our guess.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
+
+## Explore: Chat and Get out are round, on a phone (all three towns, 29 December 2026)
+
+Ash: "the new mobile btns for inverloch are nice, consider similar for chat and get out. mobile only update".
+
+- **The same look as Boost and the Handbrake:** round, a white rim, the same shadow and lettering. 64 px where those are 76, as you tap these and hold those. Get off, Human and Put the remote down are the same button.
+- **Held upright,** Get out is level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place, further off the stick than it was.
+- **On its side** they're side by side at the bottom (`--pair`), where they were one over the other in front of what you're driving. Get in comes up where Get out will be.
+- **Get in is still a long one,** as it says what you're getting in. A computer's buttons aren't changed.
 
 ## Explore: the stick's new look (all three towns, 29 December 2026)
 
