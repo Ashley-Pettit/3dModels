@@ -3788,8 +3788,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       if (cfg.place === "inv" && document.getElementById("inv-model-preload")) return;
       const hint = (href, as) => { const l = document.createElement("link"); l.rel = "preload"; l.as = as; l.href = href; if (as !== "script") l.crossOrigin = "anonymous"; document.head.appendChild(l); };
       hint("https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js", "script"); hint(cfg.src, "script");
-      if (cfg.wider) { hint(cfg.assets + cfg.wider.town, "fetch"); hint(cfg.assets + cfg.wider.height, "fetch"); hint(cfg.assets + (window.anSmallGround ? cfg.wider.west2k : cfg.wider.west), "image"); hint(cfg.assets + cfg.wider.south, "image"); }
-      for (const f of cfg.pre || []) hint(cfg.assets + (/^ground\.webp/.test(f) && window.anSmallGround ? cfg.ground2k || cfg.ground1k || "ground-1k.webp" : f), /\.webp(\?|$)/.test(f) && cfg.place !== "logan" ? "image" : "fetch"); } catch {} }, 0);
+      if (cfg.wider) { hint(cfg.assets + cfg.wider.town, "fetch"); hint(cfg.assets + cfg.wider.height, "fetch"); hint(cfg.assets + (window.anSmallGround ? cfg.wider.west2k : cfg.wider.west), "fetch"); hint(cfg.assets + cfg.wider.south, "fetch"); }
+      for (const f of cfg.pre || []) hint(cfg.assets + (/^ground\.webp/.test(f) && window.anSmallGround ? cfg.ground2k || cfg.ground1k || "ground-1k.webp" : f), /\.webp(\?|$)/.test(f) && cfg.place === "moo" ? "image" : "fetch"); } catch {} }, 0);  // (Inverloch's ground pictures are fetched, not shown: town3d/ground-pack.mjs packs them)
   const hash = pendingStory || pendingTV || pendingExplore ? "" : rawHash;
   const state = {
     tab: hash || store.get("brief.tab3", "foryou"),
@@ -13698,7 +13698,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=70", assets: TOWN3D, place: "inv", pre: ["town.json?v=9c69be8f", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=72", assets: TOWN3D, place: "inv", pre: ["town.json?v=9c69be8f", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21261,7 +21261,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21291,7 +21291,10 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=41", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    // Inverloch's ground pictures, packed for the graphics chip as they arrive (Ash, 29 December 2026, of the memory check: "Compress the ground pictures"): the model asks it for each. Without it, or on a chip that can't read
+    // them, they load as they always have. Waited for, as the model asks for its ground first thing
+    const packing = inv ? import(new URL("ground-pack.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(m => { window.anGroundPack ??= m.groundPack(); }).catch(() => {}) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))
@@ -21349,13 +21352,13 @@ const handle = async (m, post) => {
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
     const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
-    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
+    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
@@ -21368,7 +21371,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=127", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=130", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21400,7 +21403,7 @@ const handle = async (m, post) => {
     const serving = TOWN_RIDES[cfg.place]?.cars?.some(q => q.unit) ? import(new URL("service-vehicles.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the police car and the surf club's vehicles could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, insiding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, insideAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, insiding, packing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       T.lids = [rodAsset?.PLACES?.surfClub].filter(p => p?.lid);  // (rooms you can drive in, for the view from behind a car: the surf club's shed. By name: the Hub has a `lid` of its own that means something else, and taking every one held the view down behind every car in town)
@@ -27586,8 +27589,12 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Community House, sharper", "The painted wall on Reilly Street is done again from Rod's photo: crisp waves, a shell and the name in full (INVERLOCH was cut off), at two and a half times the detail. The downpipe is round the corner where it really is, out of the way of the painting. The window has its sill of bricks on edge and its card, and the grasses, the bark and the bike hoops are where the photo has them. The painting is still our own, not a copy of the children's", -170.99, -400.95, 1.484, 0.06],
+    ["The yard behind the RSL", "From Rod's photos of the back of it. Behind the shed there's a concrete yard with tables, a timber deck with a rail and red posts, bamboo, the iron stores and the grey block building. The roof is two roofs now, and round the side the ramp has its steel rails, yellow strips and blue signs, with a third accessible bay", -338.87, -429.37, 2.546, -0.08],
     ["Arrows to turn, at the sides of the screen", "On a computer with Use mouse, on foot. Push the mouse to the left or right side of the screen and an arrow comes up, halfway down. Click it and you turn an eighth of the way round; hold it and you keep turning. For when you're hard up against a wall and there's nowhere to click. Holding the left button and dragging still looks round, too", -174.6, -401.6, 1.413, 0.05],
+    ["The golden car's hiding", "It was out on the lawn by The Hub, in full view of A'Beckett Street. Now it's on the grass behind the grey iron shed in the pub's back lot, nose out. You can't see it from the street, the car park or the yard, and nothing in the game tells players where it went", -128.2, -281.6, -0.580, -0.08],
     ["Beaton Place, from Rod's photos", "Behind the A'Beckett Street shops. The Hub end of the car park has the two pale units with the round window behind their fence, zebra stripes and arrows on the asphalt, and the brick unit under its banksias on the corner", -157.5, -291.5, 2.477, 0.04],
+    ["The ambulance waits by the light tower at the footy", "Right where it was drawn: on the gravel outside the fence, between the nets behind the goals and the timekeepers' building, for as long as the footy's on. It used to wait round the far side, by the sheds. Fly a helicopter over the oval and it drives round behind the goals and in through the gate, and it comes back here if you fly off again", -362.6, -544.6, -0.657, -0.1],
     ["The driftwood teepees: taller, and you can walk in", "All 16 along the beach are huts now, 4.5 to 5 m up to where the limbs cross, more to the tips. Each has a way in on the side facing the water, room to stand and walk about inside, and shade on the sand. Three kinds: a steep one, a wide tangled one, and a long one", -612.2, 260.0, -0.444, 0.08],
     ["The yard behind the pub", "The long store's a grey iron shed with its big door open, kegs stacked on red pallets behind the brown slats, green skips, a paling fence along the gravel, and the gallery's poster on the art studio's bare concrete side", -133.6, -307.2, 3.044, 0.0],
     ["No white ring in the plane or helicopter", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white ring in the middle of the view. The plane's the same. The drone keeps its ring", -253, -480.6, 2.138, -0.03],
@@ -27603,7 +27610,7 @@ const handle = async (m, post) => {
     ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -320.51, 119.34, -2.042, -0.42],
     ["The clock's pictures open every time", "Click one, then the next, as fast as you like: each opens straight away. After you shut a card, none would open for 15 seconds, and that's gone. A click on the bricks in front of one walks you there", -180.7, -360.3, -1.686, -0.3],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -320.51, 119.34, -2.042, -0.42],
-    ["The writing on the ambulance", "It's parked on the gravel by the sheds at the footy oval. The bonnet says AMBULANCE, to be read from in front: each letter was back to front, and they ran into each other. The words on its sides and over the back doors are spaced out a bit more too", -206, -606.23, -1.751, -0.12],
+    ["The writing on the ambulance", "It's parked outside the footy oval's fence, by the light tower. The bonnet says AMBULANCE, to be read from in front: each letter was back to front, and they ran into each other. The words on its sides and over the back doors are spaced out a bit more too", -360.6, -560.6, -2.601, -0.14],
     ["The picture on the links you share, taken again", "Tap Join a friend and send yourself a link: the card has the Rotary clock's corner as it is now, with the new clock and gardens. This is where it was taken from. A chat you've already sent a link in may go on showing the old one there", -191.5, -352.5, -0.82, 0],
     ["The primary school's way in, with no gaps", "Bayview Avenue. The concrete block under the narrow pane meets the glass, the ramp's white wall runs on to the yellow frame, and there's a sill under every door. There was grass showing through all three", -154.9, -647.6, 0.05, -0.2],
     ["The loading picture, taken again", "Reload the page: the picture behind the name has the Rotary clock's corner as it is now, with the new clock, gardens and picture blocks, the war memorial and The Hub. This is where it was taken from", -191.5, -354, -0.83, 0.02],
@@ -63710,7 +63717,7 @@ float anNoise(vec2 p) {
     let addMesh = [], addKey = "";
     // the things themselves, and taking out Inverloch's own trees, street lights and power poles: a file of its own, fetched when the bar's opened or when an
     // edit needs it. What it brings goes in once no thumb's on a stick (applyStill)
-    let kit = null, own = null, kitting = null; const kitLoad = () => kitting ||= import(new URL("edit-things.mjs?v=1", new URL(TOWN3D, document.baseURI))).then(k => { if (T.dead) return; kit = k; if (cfg.place === "inv" && window.__inv?.scene) own = k.invOwn(window.__inv, (x, z) => m.groundAt(x, z)); thingRow(); applyStill(); }).catch(e => { console.warn("The edit menu's things couldn't be loaded", e); kitting = null; });
+    let kit = null, own = null, kitting = null; const kitLoad = () => kitting ||= import(new URL("edit-things.mjs?v=2", new URL(TOWN3D, document.baseURI))).then(k => { if (T.dead) return; kit = k; if (cfg.place === "inv" && window.__inv?.scene) own = k.invOwn(window.__inv, (x, z) => m.groundAt(x, z)); thingRow(); applyStill(); }).catch(e => { console.warn("The edit menu's things couldn't be loaded", e); kitting = null; });
     let thingRow = () => {};
     const drawAdds = L => { const no = L.flatMap(e => e.gone.noAdd), keep = g => !no.some(q => Math.hypot(q[0] - g[0], q[1] - g[1]) < 1.2);
       const items = [...L.flatMap(e => e.gone.addTree).filter(keep).map(g => ["tree", g]), ...L.flatMap(e => e.gone.addCar).filter(keep).map(g => ["car", g]), ...L.flatMap(e => e.gone.addLight).filter(keep).map(g => ["light", g]),
@@ -64308,7 +64315,11 @@ float anNoise(vec2 p) {
     // (the plane at the old Inverloch Airfield, on the strip where the hangar's track meets it, pointing west down it with 900 m to take off: Rod's idea, 25 December 2026, and Ash's yes.
     // The strip is town3d/inverloch-airfield.mjs. It was in the paddock across Bass Highway from 24 December, and on the oval behind The Hub and the lawn in front of it before that)
     inv: { planes: [{ x: 668, z: -2703.5, h: -1.5708, name: "The plane", at: "at the old airfield", what: "At the old Inverloch Airfield north of town, on the grass strip by the hangar, pointing down it with room to take off. Walk up to it and get in" }],
-      cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" }, { x: -232.5, z: -375.5, h: Math.PI, gold: true, name: "The golden car", what: "On the lawn by The Hub. A fifth faster than the red one" },
+      cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" },
+        // the golden car: out on the lawn by The Hub, in full view of A'Beckett Street, until 29 December 2026 (Ash: "move the golden car somewhere not so obvious"). Now it's on the grass behind the long iron shed in
+        // the pub's back lot, between that and the pub's side wall, nose to the only gap: the shed and the palings hide it from the yard, the car park and the streets, so you see it only once you've gone in behind.
+        // Nothing in the game says where it is, bar Ash's own Admin and New to check (tools/test-inverloch-gold-car.mjs)
+        { x: -120.2, z: -293.8, h: -0.5616, gold: true, name: "The golden car", what: "Behind the iron shed in the pub's back lot. A fifth faster than the red one" },
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
         // It was right on the corner of A'Beckett Street, by the golden car, until 29 December 2026 (Ash: "Move the spud car to be somewhere a bit hidden"). Now it's in the gap between the green food truck and the
         // blue container, 60 m up the drive beside The Hub, nose out: the truck hides it from the street and the container from the oval, so you see it only from the drive beside it
@@ -64329,9 +64340,9 @@ float anNoise(vec2 p) {
         // the unit's second truck, out the front of its headquarters, nose to Bear Street: the same in every way (Ash, 25 December 2026: "Make 2nd ses truck the same as the first. So I can
         // drive it"). It was a copy of the truck standing there since 10 December. After Rescue 31 in this list, as whatever wants "the" SES vehicle takes the first
         { x: -1007.24, z: -878.14, h: 1.5708, ses: true, hq: true, name: "The SES truck", what: "Inverloch SES's second truck, out the front of its headquarters, 23 Bear Street. The same as Rescue 31: Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water" },
-        // the motorbikes (Ash, 26 December 2026: "Add motorbikes that I can ride"), each where you might find one: beside the golden car, at the kerb by the pub with its back wheel in, and in the surf beach car
+        // the motorbikes (Ash, 26 December 2026: "Add motorbikes that I can ride"), each where you might find one: on the lawn by The Hub, at the kerb by the pub with its back wheel in, and in the surf beach car
         // park, nose out. `moto`: which of the three in town3d/motorbikes.mjs it is
-        { x: -227.6, z: -375.3, h: 0.2, moto: "s", name: "Motorbike: the red sports bike", what: "On the lawn by The Hub, beside the golden car. The quickest of the three" },
+        { x: -227.6, z: -375.3, h: 0.2, moto: "s", name: "Motorbike: the red sports bike", what: "On the lawn by The Hub. The quickest of the three" },
         { x: -125.9, z: -337.7, h: 3.8, moto: "c", name: "Motorbike: the blue cruiser", what: "At the kerb in A'Beckett Street outside Thirsty Camel, by the pub. Low, long and loud" },
         { x: -2436.4, z: 1027.3, h: -3.06, moto: "t", name: "Motorbike: the yellow trail bike", what: "In the surf beach car park, by the surf club. The sharpest turner, and the one for the sand" },
         // the surf club's ute, in the bay outside its shed, where inverloch-surf-club.mjs had it as part of the building (28 December 2026)
