@@ -11105,3 +11105,15 @@ So a place whose spot on the map is the middle of its building (the RSL, the Bow
   in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
 - **Every shop** faces its own front when you land, 3.4 m out, in Moorooka too. Three shops there are on a lane narrower than that (Salina, Red Sea and Dinder Kitchen) and stood you in the wall across from them: you're closer in now.
 - **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.
+
+## Explore: Join a friend, tidied up (all three towns, 29 December 2026)
+
+Ash, with a picture of the panel: "polish this". It does what it did, laid out like Settings.
+
+- **One yellow button.** With nobody else in town it's Send an invite link, in private mode it's Turn off private mode, and with people about it's Go to them, beside each name. Every other button is grey. The two links were both white, side by side, and hard to tell apart.
+- **What a button does is under its name,** with a line icon on the left (`invRow`, `LINE_ICONS`). It was small and grey at the right.
+- **Share has its link on show,** with Copied beside it. It's still copied as the panel opens (Ash, 15 November 2026), and Copied copies it again. If the browser won't copy it, the whole address is there with Copy. Email, WhatsApp, Facebook and More are one size.
+- **On a phone on its side** the sharing goes on the right (`.two`), so all of it fits with nobody or one person in town. With more, it scrolls.
+- **The panel's solid.** The town's names showed through the words.
+- **The words** say people, not players (Ash, the same day: "try to remove references to game and player").
+- The yellow line round a button picked with the keyboard never showed: `#weather :focus-visible` won. The rule for these starts with `#weather` now.
