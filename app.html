@@ -21291,7 +21291,7 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=41", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))

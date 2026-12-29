@@ -8524,6 +8524,8 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
   every picture the town shares with it is on the graphics chip (`T.pair.sentAll`). Where each thing stands stays: the clock, flags and wombats still follow it. Opened again in the same page, Inverloch builds it again first (`bsAgain`). **So nothing may read `W.inv...`'s shapes or pictures once the town's open**: do it as the town's
   set up. `tools/test-inverloch-old-centre-goes.mjs`.
+- **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
+  through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
