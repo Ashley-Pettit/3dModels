@@ -40,7 +40,7 @@ test("it hangs still in the air", () => { assert.doesNotMatch(cut('      } else 
 
 test("Take photo: only through the camera, where the 360 only is without it, with nothing of the page in it and no buzz", () => {
   const fly = cut('      } else if (veh === "drone") { const Dr = dr', '      } else if (veh === "pigeon") { const P = pg'), pic = cut("    const picIOS = ", "    C.coo = () =>");
-  assert.ok(fly.indexOf("if (nestAsk && Dr.cam) { nestAsk = false; snapPic(); }") > 0 && fly.indexOf("if (nestAsk && Dr.cam)") < fly.indexOf("Dr.flip = 0;")); assert.ok(fly.includes('eye ? "Take photo" : "360"')); assert.ok(fly.includes("snd.set(Dr.cam ? 0 : Dr.rev,") && fly.includes("eye ? 0 : Math.abs(Dr.v), boost"));
+  assert.ok(fly.indexOf("if (nestAsk && Dr.cam) { nestAsk = false; snapPic(); }") > 0 && fly.indexOf("if (nestAsk && Dr.cam)") < fly.indexOf("Dr.flip = 0;")); assert.ok(fly.includes('Dr.cam ? "Take photo" : "360"')); assert.ok(fly.includes("snd.set(Dr.cam ? 0 : Dr.rev,") && fly.includes("eye ? 0 : Math.abs(Dr.v), boost"));
   assert.ok(app.includes("if (on) { dr.flip = null; dr.r = 0; }"), "a 360 stops when the camera comes on"); assert.match(app, /KEYS\.dronecam = .*"Take a photo"/);
   // off the town's own canvas, in the frame it's drawn; saved by the browser, or an iPhone's share sheet with the pictures and nothing else (with words or a link in it there's no Save Image)
   assert.ok(pic.includes('$("bsTown")?.querySelectorAll("canvas")') && pic.includes("setTimeout(() => requestAnimationFrame(")); assert.ok(pic.includes("navigator.share({ files })") && pic.includes("a.download = q.name")); assert.doesNotMatch(pic, /addEventListener|fetch\(|setInterval|snd\./);
