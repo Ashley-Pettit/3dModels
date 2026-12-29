@@ -7340,8 +7340,8 @@ const handle = async (m, post) => {
   // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
   // 22 December 2026: "Add back free tilt as default")
   const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") !== "0"; } catch { return true; } };
-  // how far two fingers on the view turn and tilt it, of what they did (Ash, 30 December 2026: "Pivot with two fingers on mobile is a bit sensitive. Dial it down by 20%"). Both fingers on the view: one swiping while
-  // a thumb's on the Move stick is as it was, and so is a pinch to zoom
+  // how far each of two fingers on the view turns and tilts it: in Sky view of what they did, and on foot or in a car of what one does (Ash, 30 December 2026: "Pivot with two fingers on mobile is a bit sensitive. Dial it
+  // down by 20%"). On foot that's what each did before that day, as one goes a quarter further since (the view's pointermove). A thumb on the Move stick isn't one of them, and a pinch to zoom is as it was
   const TWO_FINGERS = 0.8;
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
@@ -12544,7 +12544,7 @@ const handle = async (m, post) => {
           if (D && F.simple && !D.far && (e.buttons & 3)) { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) >= 6) { D.far = true; D.x = e.clientX; D.y = e.clientY; canvas.style.cursor = "grabbing"; } return; }
           if (D && document.pointerLockElement !== canvas && (e.buttons & 3)) { look(e.clientX - D.x, e.clientY - D.y, 0.005); D.x = e.clientX; D.y = e.clientY; } return; }
         const t = F.touches.get(e.pointerId); if (!t) return; if (!t.look && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) >= 10) { t.look = true; if (F.goTo) F.goTo.keep = true; F.faceTo = null; }  // (a drag, not a tap: the view's yours from now, not from the next frame. A quick one could be over by then, and the turn to a spot you'd tapped went over the top of it)
-        look(e.clientX - t.x, e.clientY - t.y, (F.walk && !F.drive && BS.town?.slowWalkingLook ? 0.003 : 0.006) * (F.walk && !F.drive && BS.town?.indoors?.swipe?.(F.pos.x, F.pos.z) || 1));  // (Settings, Turn more slowly on foot: half. Indoors a finger turns you a fifth further: Ash, 30 December 2026)
+        look(e.clientX - t.x, e.clientY - t.y, (F.walk && !F.drive && BS.town?.slowWalkingLook ? 0.00375 : 0.0075) * (F.walk && !F.drive && BS.town?.indoors?.swipe?.(F.pos.x, F.pos.z) || 1));  // (a quarter further than it was, 0.006: Ash, 30 December 2026, "On mobile I'm not turning fast enough anymore when I drag. Needs to be about 25% more". Settings, Turn more slowly on foot: half. Indoors a finger turns you a fifth further: Ash, 30 December 2026)
         t.x = e.clientX; t.y = e.clientY; e.preventDefault(); },
       pointerup: e => { const D = F.drag; F.drag = null; F.on.hand(true);
         if (D?.fire) BS.town?.car?.rexFire?.(false);
