@@ -8159,6 +8159,10 @@ made-up playground: part of the clock block (`townModelBlock` in `app.html`), wh
 - **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
 - **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`, from `plants(K)`, which the inside uses as well.
 - **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **The Community House's wall was done again on 29 December 2026** (Ash, with a picture of it: "render a bit sharper, use rods photos"), from Rod's photo of 26 December that looks along it. Where he stood was worked out from the window's corners and the boards' (8 pixels out in 2,000), and
+  the model was photographed from the same spot. The painting's at 104 pixels to the metre, where it was 40 (`paintSea`: its boards' shape and its colours are off the photo, the waves and the shell are ours), and INVERLOCH isn't cut off. The downpipe is round the corner (it stood across the
+  painting's end), and the bed, the hoops and their slab are 1.2 m nearer the wall. New: the sill of bricks on edge, the thick bar and the card in the window, the plate and the pale joint. The drawn tuft of grass is finer, at 150, everywhere it's used. What it costs: 171 triangles, no new
+  draws, and 128 more rows of the second picture (1 MB on a computer, a third of that on a phone).
 - **Guessed:** the walls along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyard behind the library. **Ours, not copies:** the sea on the
   Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
   for in a game.
@@ -9501,6 +9505,8 @@ butcher, the painted walls round the pub's garden, the palings, and the tree in 
 - **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
   the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
   the shed with strappy grasses round its foot.
+- **The maroon rail** runs straight along the paling fence, level and 10 cm off it, in front of the gallery's board, with a post at each end (`RAIL`: from and to along the first side of `PALING`, and how far off it). It went askew from the pier to
+  a post out on the pavers until 29 December 2026 (Ash: "this pink fence should be straight and against the wood"). The two posts on their own in the way in (`POSTS`) are from Rod's photo and haven't moved. It doesn't stop you, as no rail does.
 - **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
   here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
 - **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
@@ -10238,9 +10244,11 @@ Good to know:
 
   | | Stick or a tap | Keys | Shift |
   |---|---|---|---|
-  | A house | 2.4 (was 3.6) | 2.0 (2.8) | 4.3 (6.1) |
-  | The Hub, the arcades | 3.1 (11) | 2.5 (5.5) | 5.3 (12) |
+  | A house | 3.0 (was 3.6) | 2.4 (2.8) | 5.2 (6.1) |
+  | The Hub, the arcades | 5.5 (11) | 3.9 (5.5) | 8.5 (12) |
   | Outside, as it was | 11 | 5.5 | 12 |
+
+  They were 2.4 and 3.1 with the stick for that afternoon (0.22 and 0.28). Then Ash, that evening: "Inside a building is now a bit too slow. Somewhere in between", so each is in the middle of its own two, as many times the slow one as the old one is of it (0.27 and 0.5).
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
@@ -10333,6 +10341,13 @@ Ash, with a picture of the wreck of the Amazon's board from the air: "I want to 
 Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod stood on the corner of A'Beckett Street, by the golden car. It's in the gap between the green food truck and the blue container now, up the drive beside
 The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
 all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
+
+### The golden car's hiding (29 December 2026)
+
+Ash: "move the golden car somewhere not so obvious". Inverloch's stood on the lawn by The Hub, in full view of A'Beckett Street. It's on the grass behind the long iron shed in the pub's back lot now, between the shed and the pub's side wall,
+nose to the gap. The shed, the palings and the pub hide it from the yard, the car park and the streets: you see it only from the gravel behind. Drive straight out, then through the paling fence to the car park. Where to hide it is ours.
+Go to never listed it, and the red sports bike's note doesn't mention it any more, so only Settings, Admin (Ash's) and New to check (his and his testers') say where it is. Moorooka's (somewhere different each visit) and Logan's (behind the
+council) are as they were. `node --test tools/test-inverloch-gold-car.mjs`.
 
 ## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
 
@@ -10489,13 +10504,16 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
 - **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
+- **The ambulance** waits on the gravel outside the fence by the light tower (below). It drives round behind the goals and in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
   (nearly 3 seconds), run back, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
-  ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
+  ambulance and drive away. Keep it fairly low res".) It's back where it waits once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
   You can't walk or drive through it once it's stopped.
 - **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
 - **The writing** (Ash, later that day, with a picture of the bonnet: "fix writing on ambulance"). On the bonnet each letter was back to front with the word still in order, and they ran into each other. It was meant to be mirror writing, as some ambulances have. Now it reads AMBULANCE from in front, and every word on it has a gap between its letters and cut corners on B, C, U and D.
-- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
+- **Where it waits** (Ash, later that day, with a picture of the oval and the ambulance drawn on it in red, for when a big match is on): on the gravel at the west end, side on to the fence, between the nets behind the goals and the light tower by the timekeepers' building. The view in his picture
+  was worked out from the tower, the nets' poles and the building in it (to half a pixel), and the outline laid on the ground: its middle comes out within a metre of `IN[0]`. The town has the one match, on whenever you're near enough to see it, so the ambulance is always there. It used to wait round the far side by the sheds.
+  It's further to come, so it's there about 30 seconds after you turn up, where it was 17. Flown off without landing, it comes back past where it waits, turns round on the open gravel past the building and pulls in facing the goals again. **A guess:** which way it faces.
+- **Guesses:** who does it in Inverloch, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
 - **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
 
@@ -10554,10 +10572,11 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 
 Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
 
-- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **Under the narrow pane:** there was a block of concrete, three-sided and 46 cm high. It stopped 6 cm short of the glass, so it was joined to it. Then Ash, with a picture of it: "what is this, consider fixing if a bug", and "remove it". It's gone, and the glass goes to the
+  ground like the rest. It was drawn from Rod's photos of 24 December 2026, so it may be there in life: don't put it back.
 - **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
-- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
-- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
+- **Under the doors:** the frames start 2 cm up, and the paving was 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. It runs straight on under the glass now, and 2.5 cm higher: what showed there was the town's own footpath, coming up through it where the land's highest.
 
 ### The golden plane's place (29 December 2026)
 
@@ -10633,3 +10652,18 @@ lot. None of the photos is in the repo.
 **Guesses.** Everything west of the block building's roof and the hall's west side; what's in the stores; how far the deck is off the ground (the town's ground is about 0.3 m higher there than real life, so it's lower than it looks in the photos); the second
 bench on the deck; the kerb by the hall, which the aerial has up to a metre nearer the wall than the photos do (the photos' was kept). **Left out:** the notices in the windows, the council's name on the bins, and the makers' names.
 
+## Get in a car from Sky view (29 December 2026)
+
+Ash: "from sky view if im within 5 m of a car and I click then reclick it, get into the car ( or other vehicle) switching to on foot automatically,. Follows same logic as on foot. It highlights the car, the 2nd click gets in". Until then a
+click in Sky view got you into nothing (22 November 2026).
+
+- **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
+  button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
+- **Within 5 m** is across the ground from the view to the car's sides, with the view 10 m up or less: Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+  is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
+- **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
+  those that aren't cars it's as near as on foot (11 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
+- **Not through a building:** the click's line stops at the first solid one. A verandah isn't solid, so a car under one can still come up.
+- **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
+
+**Guesses:** the 10 m, and counting from where you left yourself.
