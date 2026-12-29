@@ -446,6 +446,8 @@ has broken three times. Before any change that touches Explore's input, loading 
 
 - **29 December 2026: nothing built is drawn past 1 km on foot, by itself** (Inverloch only: `farThings` in `town3d/join-parts.mjs`, `T.far`). Less is drawn. No listener, timer, fetch or page change, and nothing's sent to the graphics chip as a piece comes back: on a phone it all went there behind the loading screen. It's worked out three times a second, in under a
   millisecond. **Not confirmed on his iPhone yet: if a stick drops in Inverloch only on foot, take the `T.far?.(` call out first.**
+- **29 December 2026: Inverloch's ground pictures packed for the graphics chip, by itself** (Inverloch only: `town3d/ground-pack.mjs`). It's memory on a phone, as 14 December's were, but less of it: 35 MB. No listener, timer under a thumb or page change. The big three are packed on a thread of their own and sent behind the loading
+  screen. The town centre's close-up can still arrive as you walk in, as it always has, a quarter of the size and with nothing for the chip to work out. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take the `packing` line out of `townModelOpen` in `app.html` first** (the pictures then load as they did).
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

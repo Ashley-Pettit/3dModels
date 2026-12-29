@@ -262,9 +262,10 @@ def inverloch_preloads(page_body):
     if (performance.getEntriesByType("navigation")[0]?.type === "reload" &&
         ["moo", "logan"].includes(sessionStorage.getItem("an-ex-town"))) return;
   } catch {}
+  // (the ground pictures are fetched, not shown as they are: town3d/ground-pack.mjs packs them for the graphics chip)
   const ground = matchMedia("(pointer: coarse)").matches ? GROUND_2K : GROUND;
   const wider = WIDER, west = matchMedia("(pointer: coarse)").matches ? wider.west2k : wider.west;
-  for (const [file, type] of [[MODEL, "script"], [TOWN_MAP, "fetch"], [HEIGHT, "fetch"], [ground, "image"], [wider.town, "fetch"], [wider.height, "fetch"], [west, "image"], [wider.south, "image"]]) {
+  for (const [file, type] of [[MODEL, "script"], [TOWN_MAP, "fetch"], [HEIGHT, "fetch"], [ground, "fetch"], [wider.town, "fetch"], [wider.height, "fetch"], [west, "fetch"], [wider.south, "fetch"]]) {
     if (!file) continue;
     const hint = document.createElement("link");
     hint.rel = "preload"; hint.as = type; hint.href = "town3d/" + file;
