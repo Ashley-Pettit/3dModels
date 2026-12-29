@@ -11243,3 +11243,10 @@ Ash: "Fix the list known issues". These are the panels, phones and addresses out
 - **A message keeps clear of an open panel:** at the bottom with Settings or Join a friend open on a phone, and beside Settings where there's room.
 - **www.inverloch.prime3d.au opens the town picker on purpose** (Ash, 30 December 2026: "this is intended functionality"). Rod's server sends it there, and www.moorooka.prime3d.au too. Don't fix it.
 - `python3 tools/check-explore-pages.py` checks the ids and where each page's `version.json` is; `node --test tools/test-inverloch-panels-on-a-phone.mjs` the rest.
+
+## Inverloch: 41 more cars off the corners (30 December 2026)
+
+Ash, with a picture of a red ute across the end of Alma Street at Scarborough Street: "Remove - incorrect car placement". The 127 taken out on 15 December were meant to leave none within 20 m of a corner. This one was left, so every parked car was checked again: 1,347 were still in, and 41 of them were on a street within 20 m of one. They're in `INV_CAR_TIDY`.
+
+- **What counts as a corner:** a street's end where three or more arms of the streets in `town.json` (kinds 0 to 3, so no drives or service lanes) leave at least 35 degrees apart. A road that only changes its name isn't one.
+- **To look again:** `tools/town/corner_cars.py` says how to read the parked cars out of the open town, and lists any that are too near.
