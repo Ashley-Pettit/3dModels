@@ -23796,6 +23796,9 @@ const handle = async (m, post) => {
             if (T.race) games.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
             if (T.tag) games.push(it("Escape Artist", T.tag.sub(), () => T.tag?.open()));
             if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) games.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
+            // (the plane rings: in front of whoever puts them up, close enough that he says g'day)
+            if (T.gamesOn && T.car?.skyGo && T.standAt) { const [who, at] = T.cfg?.place === "inv" ? ["Skip at the old airfield", [664.1, -2690.8, 0.35, -0.03]] : T.cfg?.place === "moo" ? ["the pilot in Alexander Park", [-254, 468.1, Math.PI, -0.03]] : [];
+              if (who) games.push(it("Plane rings", `Talk to ${who}: ten gold rings, against the clock`, () => { if (T.car?.in) return toast("Hop out first.", 2200, true); T.standAt(...at); })); }
             return games.length ? [{ head: exSay("Games", "Things to do") }, ...games] : []; };
           T.gps.extras = () => { const out = [];
             if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
@@ -27464,6 +27467,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up, over the clock, the pier and the inlet, out to Townsend Bluff and back to the strip. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: Escape Artist, the race and the T-rex are the last things on the list, under Games. Or type escape, race or games in the box", -187.65, -368.65, 0.44, -0.42],
     ["More roofs with something on them", "In Sky view, over both ends of A'Beckett Street and up Williams Street: the shops across from The Hub, the bakery, the bottle shop, the fire station, the motels, the Warrawee Club, the childcare centre and Almare. Ribbed sheets, ridge caps, gutters, skylights, vents, fans and some solar. Or pick up the drone's remote here and go straight up", -187.65, -368.65, 0.44, -0.42],
     ["Signs and buttons, from Sky view", "Press Sky view here and tap any of the three Inverloch Prime signs: it opens, as it does on foot. The Market day button at the Glade and the Carnival one at the reserve work from up there too", -97.6, -353.2, -0.074, 0.02],
@@ -28416,6 +28420,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The sky rings only when you ask", "They never start by themselves now. Walk up to the pilot, by the plane in Alexander Park, and say you're in: they go up there and then, and the clock starts as you leave the ground. Also at the bottom of Go to: Plane rings", -255.6, 464.6, 2.844, -0.02],
     ["The games, at the bottom of Go to", "Open Go to and scroll right down: the race and the T-rex are the last things on the list, under Games. Or type race or games in the box", -221.5, -455.5, 1.754, 0.02],
     ["The Prime signs open from Sky view", "Press Sky view here and tap any of the Moorooka Prime signs: it opens, as it does on foot", -221.5, -455.5, 1.754, 0.02],
     ["The drone: take a photo, and gentler steering", "The remote's on the front path of 6 Beaudesert Road. Press Camera (X on a computer), then Take photo (Q). It saves the view with no buttons, names or frame on it: straight to your downloads on a computer, or press Save photo and then Save Image on an iPhone. The buzz stops while its camera's on, and the 360's only there with the camera off. Flying it with the camera off, it turns about half as fast and eases in and out of a turn", -256, -992.9, -1.265, 0.02],
@@ -64018,6 +64023,10 @@ float anNoise(vec2 p) {
   // aswell to Inverloch"). The possum is on the front lawn across Norman Road from number 11, a few steps from the street tree it can
   // climb; no street lights of its own here, so it climbs the trees and the houses (invRoofs). `ring`: the gold ring on the lawn beside
   // it (x, z and the way it faces) that starts the golden possum mission. The pigeon is on the grass at The Glade, by the soundshell
+  // The plane rings in Inverloch: ten, always the same, a scenic flight from the old airfield down over the town, out along the inlet and back up to the strip. [x, z, metres over the ground or the water, what's
+  // under it]. SKIP stands by the plane there, clear of its wing and its way out (Ash, 29 December 2026: "don't autostart the plane rings quest. It should start if I speak with the air guy near the airfield (new dude)")
+  const INV_SKY = { secs: 210, n: [[-330, -2700, 45, "the end of the strip"], [-640, -2050, 60, "the paddocks"], [-440, -1180, 55, "the Bass Highway"], [-130, -430, 45, "the Rotary clock"], [420, -40, 28, "the pier"], [1180, 60, 22, "the inlet"], [1900, -330, 60, "Townsend Bluff"], [2130, -1230, 60, "Screw Creek"], [1780, -2180, 55, "the hills"], [980, -2690, 24, "the strip"]] };
+  const SKIP = { id: "skip", name: "Skip", kind: "skip", top: "#e6ecf1", look: "-.beard.grey", x: 663.5, z: -2692.5, yaw: 0.35 };
   const INV_POSSUM = { x: -1592, z: 377, h: -2.54, name: "Norman Road: the possum", what: "A brushtail possum on the front lawn across Norman Road from number 11. Be the possum to run three times as fast as walking and climb the trees and roofs. Run through the gold ring beside it for the golden possum mission",
     stand: { x: -1589, z: 380, yaw: Math.atan2(3, 3) }, poles: [], arm: 0, ring: [-1584, 375, 0.5], ringAt: "across Norman Road from number 11" };
   const INV_PIGEON = { x: 22, z: -206, h: 2.3, name: "The Glade: the pigeon", what: "A pigeon on the grass at The Glade, by the soundshell. Be the pigeon to fly over Inverloch",
@@ -67547,8 +67556,8 @@ float anNoise(vec2 p) {
     { id: "anna", name: "Anna", kind: "anna", top: "#c8a2d6", x: -134.6, z: -268.3, yaw: -1.024, scale: 0.92 },
     { id: "flick", name: "Flick", kind: "flick", top: "#e9a3b8", x: -309, z: -962, yaw: 0, loop: [[-309, -962], [-311, -933], [-330, -933], [-318.4, -946.1]], feedAt: 3, possum: 6, pigeon: 7 },  // (and as the possum or the pigeon)
     { id: "post", name: "Postie", kind: "person", top: "#d71920", x: -206.3, z: -323.3, yaw: 1.705 },
-    // the pilot, beside the plane in Alexander Park: tells you about the sky rings, and if you like, has them go up every time you take
-    // off (Ash, 25 November 2026: "Add a vendor talking about it which if accepted will always start the sky rings on takeoff except during race")
+    // the pilot, beside the plane in Alexander Park: ask him, and the sky rings go up (Ash, 25 November 2026: "Add a vendor talking about it". Till 29 December 2026 one take-off in twenty had
+    // them by itself, or every one if you'd asked him for that: "don't autostart the plane rings quest"). Inverloch's is SKIP
     { id: "pilot", name: "Pilot", kind: "person", top: "#2b4c8c", x: -254.0, z: 469.8, yaw: Math.PI },
     // number 6's letterbox pier, on the footpath in front of it: Ash reads his letters here too (Ash, 23 November 2026: "Allow me to also
     // read mail at my letterbox at 6 Beaudesert"). Nobody stands there: walk up to it
@@ -71293,7 +71302,7 @@ float anNoise(vec2 p) {
       return [{ ...POSTIE, x: s.tx + dx * 2.7 - dz * 4, z: s.tz + dz * 2.7 + dx * 4, yaw: Math.atan2(dx, dz) }]; };  // (the Mayor stands 1.4 m the other way)
     const LOCALS = T.cfg?.place === "inv" ? [...(T.invChemist ? [{ id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", ...T.invChemist }] : []), ...(T.invPostie ? [{ ...POSTIE, ...T.invPostie }] : []),
         // (Moorooka's mechanic by another name: the same id, so the same upgrades, and he talks to you in a car too)
-        ...(T.invMechanic ? [{ ...MOO_LOCALS.find(q => q.id === "mech"), name: "Andy the mechanic", shop: T.invWorkshop, ...T.invMechanic }] : [])]
+        ...(T.invMechanic ? [{ ...MOO_LOCALS.find(q => q.id === "mech"), name: "Andy the mechanic", shop: T.invWorkshop, ...T.invMechanic }] : []), SKIP]
       : T.cfg?.place === "logan" ? loganPostie() : MOO_LOCALS;
     // (wear: their hair and clothes, "top.hair.colour", which is `look` in the list. In here `look` is the way they face, and it was written over the other, so Shirley never had her grey bun:
     // Ash, 25 December 2026, "Yes fix those things")
@@ -71392,9 +71401,11 @@ float anNoise(vec2 p) {
         [["Yes please", () => { townPerkSet("cordial", Date.now() + 600000); BS.fly.cordial = true; cordialSaid = false; toast("Ahh, refreshing! Sprint for the next 10 minutes: hold Shift, or the Sprint button, for half as fast again.", 4500); }, "ok"], ["No thanks", () => {}]]); }
       if (q.id === "steve") return k.kick ? show(q, "Good to see you again! How's the 360 kick coming along?", [["Show me again", () => { T.peers?.emote?.("kick") || T.me && (T.me.emote = { e: TOWN_EMOTES.find(e => e[0] === "kick"), t0: performance.now() }); }, "ok"], ["See you, Steve", () => {}]])
         : show(q, "G'day, welcome to Moorooka! Want to learn a move? I'll teach you my 360 kick.", [["Teach me", () => { townPerkSet("kick", true); T.me && (T.me.emote = { e: TOWN_EMOTES.find(e => e[0] === "kick"), t0: performance.now() }); toast("🥋 You learnt the 360 kick! It's in Emotes (T), in place of Spin.", 4500); }, "ok"], ["Maybe later", () => {}]]);
-      if (q.id === "pilot") return k.skyRings
-        ? show(q, "Sky rings are on for you: every time you take off, ten gold rings go up round Moorooka (not in a race). Want them only now and then again?", [["Only now and then", () => { townPerkSet("skyRings", false); toast("Sky rings now only turn up now and then.", 3000); }, "ok"], ["Keep them on", () => {}]])
-        : show(q, "G'day! Ever flown the sky rings? Ten gold rings round Moorooka, through them all in order against the clock, and there's a secret if you get them all. They only turn up now and then. Want them every time you take off?", [["Yes, every time", () => { townPerkSet("skyRings", true); toast("\u2708\ufe0f Sky rings on: take off in any plane and they'll go up (not in a race).", 4200); }, "ok"], ["No thanks", () => {}]]);
+      // the plane rings, in Moorooka and Inverloch: they only ever go up when you ask for them here (Ash, 29 December 2026: "don't autostart the plane rings quest. It should start if I speak with the air guy")
+      if (q.id === "pilot" || q.id === "skip") { const inv = q.id === "skip", W = T.car?.skyWord?.() || {}, go = [W.on ? "Start again" : "I'm in", () => { const why = T.car?.skyGo?.(q); if (why) toast(why, 3400, true); }, "ok"];
+        if (W.on) return show(q, "The rings are up and waiting. Hop in the plane: the clock starts when your wheels leave the grass.", [["Righto", () => {}, "ok"], ["Take them down", () => { T.car?.skyStop?.(); }]]);
+        return show(q, inv ? `G'day, I'm Skip. I run the scenic flights here. Fancy the scenic route? Ten gold rings: over the town, out along the inlet and back to this strip, against the clock.${W.best ? ` Your best is ${W.best}.` : " Eleven hundred metres of grass, so plenty of room to get up."}`
+          : "G'day! Fancy the sky rings? Ten gold rings round Moorooka, through them all in order against the clock, and there's a secret if you get them all.", [go, ["Not today", () => {}]]); }
       // (Andy's a real mechanic: he says where he works first, then offers. Moorooka's goes straight to the list)
       if (q.id === "mech" && q.shop && !q.offered) { const S = q.shop, has = CAR_UPS.find(u => u[0] === k.car), ask = document.createElement("p"); ask.textContent = has ? `How's the ${has[1].toLowerCase()} going? I can swap it for something else.` : "While you're here, want an upgrade for your car in the game?";
         return show(q, `G'day! I'm a real mechanic, right here in Inverloch. You'll find me at ${S.name}, ${S.at}, for ${S.does}. If your real car needs a hand, ring ${S.phone.replace(/ /g, "\u00a0")}.`,
@@ -74671,7 +74682,7 @@ float anNoise(vec2 p) {
         for (const sx of [-1, 1]) { b.box(sx * 0.13 - 0.04, sx * 0.13 + 0.03, 0.42, 0.5, 0.48, 0.54, B); for (const z of [-0.3, 0.3]) b.box(sx * 0.2 - 0.06, sx * 0.2 + 0.06, 0, 0.12, z - 0.07, z + 0.07, B); } }
       return [b.part({ roughness: 0.85 })];
     }
-    if (car === "person" || car === "builder" || car === "chef" || car === "ses") { const lk = look ? townLookOf(look) : null, OUT = lk && TOWN_OUTFITS[lk.top];  // someone walking: 1.75 m tall, feet on y = 0, facing +Z, their top in the colour given
+    if (car === "person" || car === "builder" || car === "chef" || car === "ses" || car === "skip") { const lk = look ? townLookOf(look) : null, OUT = lk && TOWN_OUTFITS[lk.top];  // someone walking: 1.75 m tall, feet on y = 0, facing +Z, their top in the colour given
       // (a construction worker: a hi-vis orange top with silver bands and a yellow hard hat, whatever colour is given)
       // (a pizza chef from Big Boss Pizzas' best chips ever: whites, a tall chef's hat, a red neckerchief and a big dark moustache.
       // Ash, 16 November 2026: "order the best chips ever that then turns your player into an Italian man")
@@ -74688,6 +74699,10 @@ float anNoise(vec2 p) {
       if (se) { const BAND = lin("#d8dde2"), NAVY = lin("#1b2747"); b.box(-0.245, 0.245, 1.0, 1.045, -0.135, 0.135, BAND); b.box(-0.245, 0.245, 1.17, 1.215, -0.135, 0.135, BAND);
         b.box(-0.13, 0.13, 1.25, 1.4, -0.142, -0.13, NAVY); b.box(-0.08, 0.08, 1.3, 1.35, -0.146, -0.14, lin("#f2f2ee"));  // the SES patch on the back
         b.box(-0.13, 0.13, 1.7, 1.79, -0.13, 0.13, NAVY); b.box(-0.12, 0.12, 1.7, 1.73, 0.12, 0.25, NAVY); b.box(-0.03, 0.03, 1.73, 1.77, 0.13, 0.14, lin("#f26a1b")); }  // the cap, its peak and a badge
+      // (Skip, who runs the scenic flights at Inverloch's old airfield: a pilot's shirt with gold bars on the shoulders, sunnies, a straw hat and a headset round his neck)
+      if (car === "skip") { const STRAW = lin("#d9bf83"), DARK = lin("#20242b"), GOLD = lin("#e8b93c"); b.box(-0.25, 0.25, 1.735, 1.765, -0.25, 0.25, STRAW); b.box(-0.14, 0.14, 1.765, 1.89, -0.14, 0.14, STRAW); b.box(-0.146, 0.146, 1.768, 1.8, -0.146, 0.146, DARK);
+        b.box(-0.108, 0.108, 1.615, 1.665, 0.12, 0.138, DARK); for (const sx of [-1, 1]) { const o = (a, c) => [Math.min(sx * a, sx * c), Math.max(sx * a, sx * c)]; b.box(...o(0.12, 0.23), 1.46, 1.474, -0.06, 0.06, DARK); for (const z of [-0.035, 0, 0.035]) b.box(...o(0.14, 0.21), 1.474, 1.48, z - 0.009, z + 0.009, GOLD); b.box(...o(0.075, 0.13), 1.475, 1.54, 0.03, 0.12, DARK); }
+        b.box(-0.022, 0.022, 1.08, 1.45, 0.13, 0.142, lin("#1f3557")); }  // (and a navy tie)
       if (hv) { const BAND = lin("#d8dde2"), HAT = lin("#f5c518"); b.box(-0.245, 0.245, 1.0, 1.05, -0.135, 0.135, BAND); b.box(-0.245, 0.245, 1.18, 1.23, -0.135, 0.135, BAND);
         b.box(-0.15, 0.15, 1.74, 1.86, -0.15, 0.15, HAT); b.box(-0.17, 0.17, 1.72, 1.75, -0.17, 0.22, HAT); }
       const SHOE = lin(ch ? "#1a1a1a" : "#23242a"), leg = (B, x, y) => { B.box(x - 0.09, x + 0.09, y + 0.07, y + 0.86, -0.1, 0.1, LEG); if (se) { B.box(x - 0.095, x + 0.095, y + 0.28, y + 0.32, -0.105, 0.105, lin("#d8dde2")); B.box(x - 0.1, x + 0.1, y, y + 0.14, -0.12, 0.14, lin("#1a1a1a")); }  // (the SES: a silver band and boots)
@@ -78835,8 +78850,11 @@ float anNoise(vec2 p) {
     // (harder, and plain which one is next: Ash, 16 November 2026, "It was a bit easy but not obv which one to go to next". The next ring
     // is bright gold, pulsing, with a beam of light up from the ground to find it from afar and the arrow at the top pointing to it; the
     // rest are small and pale. Less time, and through the middle of the ring)
-    let sky = null, skyParts = null, skyNext = null, skyTried = false, skyDone = false;
-    const SKY_N = 10, SKY_T = touch ? 80 : 110, SKY_R = 8.5;
+    // (they never start by themselves since 29 December 2026: T.car.skyGo, from the pilot in Alexander Park or Skip at Inverloch's old airfield. The rings go up there and then, while you're on foot with nothing held, and the clock
+    // starts as your wheels leave the ground. sky.wait: when to give up on you ever taking off)
+    let sky = null, skyParts = null, skyNext = null; const SKY_AT = T.cfg?.place === "inv" ? INV_SKY : null;
+    const SKY_N = 10, SKY_T = SKY_AT ? SKY_AT.secs + (touch ? 30 : 0) : touch ? 80 : 110, SKY_R = SKY_AT ? 14 : 8.5, SKY_K = SKY_AT ? 9.5 : 7;  // (Inverloch's are bigger: they're half a kilometre apart and more, for looking about on the way)
+    const skyClock = v => { v = Math.max(0, Math.ceil(v)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; };
     const skyEnd = () => { try { skyParts?.remove(); skyNext?.remove(); } catch {} skyParts = skyNext = null; sky = null; T.aimAt?.(null); skyNavShow(null); };
     // the race's arrow for the sky rings too: the big arrow, how far, and climb or dive (Ash, 25 November 2026: "With the planes sky rings.
     // Use the same nav as during the race")
@@ -78848,36 +78866,43 @@ float anNoise(vec2 p) {
       skyNav.hidden = false; skyNav.querySelector("svg").style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`;
       const sm = skyNav.querySelector("small"), tx = d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"; if (sm.textContent !== tx) sm.textContent = tx;
       const vv = skyNav.querySelector(".vv"), vt = dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ""; if (vv.textContent !== vt) vv.textContent = vt; vv.hidden = !vt; vv.classList.toggle("dn", dy < -5); };
-    const skyDraw = () => { if (!sky || !skyParts) return; sky.rings.forEach((r, i) => { const k = i <= sky.at ? 0 : 4.5;
+    const skyDraw = () => { if (!sky || !skyParts) return; sky.rings.forEach((r, i) => { const k = i <= sky.at ? 0 : SKY_AT ? 7 : 4.5;
       M.compose(V.set(r.x, r.y, r.z), Q.setFromEuler(E.set(0, r.h, 0, "YXZ")), new THREE.Vector3(k, k, k)); skyParts.setMatrix(i, M.elements.slice()); });
-      const n = sky.rings[sky.at]; if (n) T.aimAt?.({ x: n.x, z: n.z, label: `Ring ${sky.at + 1} of ${SKY_N}` }); };
-    const skyPulse = t => { const n = sky?.rings[sky.at]; if (!n || !skyNext) return; const k = 7 * (1 + 0.07 * Math.sin(t * 6));
+      const n = sky.rings[sky.at], P = sky.wait && veh !== "plane" ? sky.plane : null; if (P) T.aimAt?.({ x: P.x, z: P.z, label: "The plane" }); else if (n) T.aimAt?.({ x: n.x, z: n.z, label: `Ring ${sky.at + 1} of ${SKY_N}` }); };
+    const skyPulse = t => { const n = sky?.rings[sky.at]; if (!n || !skyNext) return; const k = SKY_K * (1 + 0.07 * Math.sin(t * 6));
       M.compose(V.set(n.x, n.y, n.z), Q.setFromEuler(E.set(0, n.h, 0, "YXZ")), new THREE.Vector3(k, k, k)); skyNext.setMatrix(0, M.elements.slice());
       const g0 = ground(n.x, n.z), top = n.y + 90; M.compose(V.set(n.x, (g0 + top) / 2, n.z), Q.identity(), new THREE.Vector3(1, top - g0, 1)); skyNext.setMatrix(1, M.elements.slice()); };
     // (on a phone a tighter loop, lower down: flying the whole suburb high up drew so much of it at once that the game closed on Ash's
     // iPhone, 16 November 2026, "when flying on iOS game crashed ... Sky rings where on")
-    const skyStart = P => { const C0 = { x: -160, z: -520 }, ph = Math.random() * Math.PI * 2, small = touch, R0 = small ? 420 : 620, RJ = small ? 160 : 320, H0 = small ? 35 : 45, HJ = small ? 45 : 95; let rings = [];
-      for (let i = 0; i < SKY_N; i++) { const a = ph + i / SKY_N * Math.PI * 2, rr = R0 + (Math.random() - 0.5) * RJ, x = C0.x + Math.cos(a) * rr * 1.15, z = C0.z + Math.sin(a) * rr; rings.push({ x, z, y: ground(x, z) + H0 + Math.random() * HJ }); }
+    const skyStart = P => { const C0 = { x: -160, z: -520 }, ph = Math.random() * Math.PI * 2, small = touch, R0 = small ? 420 : 620, RJ = small ? 160 : 320, H0 = small ? 35 : 45, HJ = small ? 45 : 95; let rings = SKY_AT ? SKY_AT.n.map(([x, z, up, over]) => ({ x, z, y: ground(x, z) + up, over })) : [];
+      if (!SKY_AT) { for (let i = 0; i < SKY_N; i++) { const a = ph + i / SKY_N * Math.PI * 2, rr = R0 + (Math.random() - 0.5) * RJ, x = C0.x + Math.cos(a) * rr * 1.15, z = C0.z + Math.sin(a) * rr; rings.push({ x, z, y: ground(x, z) + H0 + Math.random() * HJ }); }
       // round the way you're going: the nearest first, then on in the direction you're flying round the middle
       const cw = (P.x - C0.x) * Math.cos(P.h) - (P.z - C0.z) * Math.sin(P.h) < 0; if (cw) rings.reverse();
-      let k0 = 0, d0 = 1e9; rings.forEach((r, i) => { const d = Math.hypot(r.x - P.x, r.z - P.z); if (d < d0) { d0 = d; k0 = i; } }); rings = [...rings.slice(k0), ...rings.slice(0, k0)];
+      let k0 = 0, d0 = 1e9; rings.forEach((r, i) => { const d = Math.hypot(r.x - P.x, r.z - P.z); if (d < d0) { d0 = d; k0 = i; } }); rings = [...rings.slice(k0), ...rings.slice(0, k0)]; }
       rings.forEach((r, i) => { const nx = rings[Math.min(i + 1, SKY_N - 1)], pv = rings[Math.max(i - 1, 0)]; r.h = Math.atan2(nx.x - pv.x, nx.z - pv.z); });
       skyParts = m.addParts(rings.map(() => ({ ...ringMesh([0.92, 0.94, 1], { unlit: true, opacity: 0.45 }), matrix: NONE })));
       const beam = (() => { const b = cube("#ffe27a", 3, 1, 3); return { ...b, opacity: 0.3 }; })();
       skyNext = m.addParts([{ ...ringMesh([1, 0.78, 0.1], { roughness: 0.3, metalness: 0.3, emissive: [0.9, 0.55, 0.05], emissiveIntensity: 1.4 }), matrix: NONE }, { ...beam, matrix: NONE }]);
-      sky = { rings, at: 0, t: SKY_T, ph: 0 }; skyDraw(); skyPulse(0); snd.whoosh();
-      toast(`Sky rings! Fly through the middle of all ten rings round Moorooka, in order, in ${Math.floor(SKY_T / 60)}:${String(SKY_T % 60).padStart(2, "0")}. Follow the beam of light and the arrow. Get them all for a secret.`, 6500); };
-    const skyTick = (P, dt) => { if (T.cfg?.place !== "moo" || gamesOff || P.heli || (!sky && T.race?.active?.())) return "";  // (not mid-race: the race has its own rings)
-      // (not every take-off: one in twenty, or every time if the pilot in Alexander Park has set you up. Ash, 25 November 2026: "Don't always
-      // start it on takeoff. 5% chance")
-      if (!sky) { skyNavShow(null); if (!P.air) skyTried = false; else if (!skyTried && (!skyDone || townPerks().skyRings) && P.y - ground(P.x, P.z) > 30) { skyTried = true; if (townPerks().skyRings || Math.random() < 0.05) skyStart(P); } return ""; }
+      sky = { rings, at: 0, t: SKY_T, ph: 0, plane: P, wait: performance.now() + 240000 }; skyDraw(); skyPulse(0); snd.whoosh?.();
+      toast(`The rings are up. Get in the plane: you've ${skyClock(SKY_T)} from when you leave the ground. Follow the arrow and the beam of light.`, 6000, true); };
+    // asked for: null if they're up, or why not. P: the plane nearest whoever you asked, that nobody's in
+    C.skyGo = q => { if (gamesOff) return "Games are off. Turn them on in Settings, under Games."; if (T.race?.active?.() || T.tag?.active?.()) return "You're in a game. Finish it first, then come back."; if (veh) return "Hop out first, then ask again.";
+      const P = planes.filter(P => !P.heli && !P.gold && !P.locked && !P.takenBy && !P.shut).map(P => [Math.hypot(P.x - q.x, P.z - q.z), P]).sort((a, b) => a[0] - b[0])[0]; if (!P || P[0] > 2500) return "The plane's out just now. Try again when it's back."; if (sky) skyEnd(); skyStart(P[1]); return null; };
+    C.skyStop = () => { if (sky) skyEnd(); };
+    C.skyWord = () => { const b = +townPerks().skyBest || 0; return { on: !!sky, best: SKY_AT && b ? skyClock(b) : "" }; };
+    // (never took off, or a race or Escape Artist began: down they come)
+    C.skyMind = now => { if (sky && ((sky.wait && now > sky.wait) || T.race?.active?.() || T.tag?.active?.())) skyEnd(); };
+    const skyTick = (P, dt) => { if (!sky || P.heli) { if (skyNav && !skyNav.hidden) skyNavShow(null); return ""; }
+      if (sky.wait) { if (sky.in !== P) { sky.in = P; skyDraw(); } sky.ph += dt; skyPulse(sky.ph); const n = sky.rings[0]; skyNavShow(n, P, Math.hypot(n.x - P.x, n.z - P.z), n.y - P.y); if (!P.air) return ""; sky.wait = 0; skyDraw(); }  // (off the ground: the clock's going)
       sky.t -= dt; sky.ph += dt; skyPulse(sky.ph); const r = sky.rings[sky.at];
       if (Math.hypot(P.x - r.x, P.y - r.y, P.z - r.z) < SKY_R) { sky.at++; snd.squeak?.(1.1 + sky.at * 0.06); snd.whoosh();
-        if (sky.at >= SKY_N) { skyEnd(); skyDone = true; const heli = Math.random() < 0.8 || P.gold && !P.heli, G = T.car?.goldSpot?.(heli ? "heli" : "plane") || C.goldSpot(heli ? "heli" : "plane"), nm = heli ? "helicopter" : "plane";
+        if (sky.at >= SKY_N) { const took = SKY_T - sky.t, was = +townPerks().skyBest || 0; skyEnd();
+          if (SKY_AT) { const best = !was || took < was; if (best) townPerkSet("skyBest", Math.round(took * 10) / 10); toast(`\ud83c\udfc6 All ten rings in ${skyClock(took)}! ${best ? was ? `Your best yet, ${skyClock(was)} was the one to beat.` : "That's the time to beat." : `Your best is still ${skyClock(was)}.`} Land when you like: Skip's by the hangar track.`, 7000, true); return ""; }
+          const heli = Math.random() < 0.8 || P.gold && !P.heli, G = T.car?.goldSpot?.(heli ? "heli" : "plane") || C.goldSpot(heli ? "heli" : "plane"), nm = heli ? "helicopter" : "plane";
           if (G) T.guideTo?.(G.x, G.z, `Golden ${nm}`, `\u2728 The mega mysterious Moorooka golden ${nm}! Land nearby and get in.`);
           toast(`\ud83c\udfc6 All ten sky rings! Your prize: the way to the mega mysterious Moorooka golden ${nm}. Follow the arrow.`, 7000); return ""; }
-        toast(`${sky.at} of ${SKY_N}!`, 1100); skyDraw(); skyPulse(sky.ph); }
-      if (sky.t <= 0) { const got = sky.at; skyEnd(); toast(`Out of time with ${got} of ${SKY_N} rings. Land and take off again for another go.`, 5000); return ""; }
+        const nx = sky.rings[sky.at]; toast(nx.over ? `${sky.at} of ${SKY_N}! Next: over ${nx.over}` : `${sky.at} of ${SKY_N}!`, nx.over ? 2200 : 1100); skyDraw(); skyPulse(sky.ph); }
+      if (sky.t <= 0) { const got = sky.at; skyEnd(); toast(`Out of time with ${got} of ${SKY_N} rings. See ${SKY_AT ? "Skip at the old airfield" : "the pilot in Alexander Park"} for another go.`, 5000, true); return ""; }
       const n = sky.rings[sky.at], dx = n.x - P.x, dz = n.z - P.z, d = Math.hypot(dx, dz), rel = wrap(Math.atan2(dx, dz) - P.h), dy = n.y - P.y; skyNavShow(n, P, d, dy);
       const arrow = ["\u2191", "\u2197", "\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196"][((Math.round(-rel / (Math.PI / 4)) % 8) + 8) % 8], mm = Math.max(0, Math.ceil(sky.t));
       return `Ring ${sky.at + 1} of ${SKY_N} ${arrow} ${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"}${dy > 12 ? ", climb" : dy < -12 ? ", dive" : ""} \u00b7 ${Math.floor(mm / 60)}:${String(mm % 60).padStart(2, "0")} left`; };
@@ -81199,7 +81224,7 @@ float anNoise(vec2 p) {
     const leave = (step, door, keep) => { if (!veh) return; if (auto) autoEnd(); if (sesLit || sesWail) sesSet(false, false); sesLtBtn.hidden = sesSnBtn.hidden = sesRdBtn.hidden = true; vanLtBtn.hidden = true; if (vanLit) vanLights(false); if (car?.boat && !car.ses && !car.moto && !car.U?.wet) { car.boat = false; boatDraw(false); } /* (the SES boat stays a boat: showOwn) */ mySpin?.hide(); mySig?.remove(); mySig = null; myBrk?.remove(); myBrk = null; skyNavShow(null); const was = veh, bike = was === "car" && car?.moto ? car.own : null; if (was === "possum" && pos?.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; }  // (it stayed stuck to the driver: Ash, 18 November 2026)
       // (the comment above once ran on over the rest of this line, so leaving never stopped the engine, the rockets or the sparks: Ash, 19 November
       // 2026, "when i use jump to often the sound of the car or something is still playing")
-      if (held) { document.body.classList.remove("bsheld"); held = null; } rockets(false); if (sky) { skyEnd(); skyTried = false; } for (let i = 0; i < FXN; i++) if (sparks[i]) { sparks[i] = null; fx.setMatrix(i, NONE); } for (let i = 0; i < GFXN; i++) if (glit[i]) { glit[i] = null; gfx.setMatrix(i, NONE); } if (was !== "possum" && was !== "pigeon" && was !== "drone" && was !== "animal" && was !== "ride") { if (bike) snd.thud(0.2); else snd.door(); } snd.stop();
+      if (held) { document.body.classList.remove("bsheld"); held = null; } rockets(false); if (sky && !sky.wait) skyEnd(); else if (sky) { sky.in = null; skyNavShow(null); setTimeout(() => { if (sky?.wait) skyDraw(); }, 0); } for (let i = 0; i < FXN; i++) if (sparks[i]) { sparks[i] = null; fx.setMatrix(i, NONE); } for (let i = 0; i < GFXN; i++) if (glit[i]) { glit[i] = null; gfx.setMatrix(i, NONE); } if (was !== "possum" && was !== "pigeon" && was !== "drone" && was !== "animal" && was !== "ride") { if (bike) snd.thud(0.2); else snd.door(); } snd.stop();
       if (was === "ride") { const q = ride.q; if (ride.local) { ride.local.rider = false; snd.door(); } else T.peers?.ride?.(ride.id, false);
         if (step && q && ride.local) { F.pos.x = q.x - Math.cos(q.h) * 2.6; F.pos.z = q.z + Math.sin(q.h) * 2.6; F.yaw = q.h - Math.PI / 2; F.pitch = -0.04; }  // off the bus's kerb-side door
         else if (step && q) { const back = RIDE_UP[q.k] > 1 ? 2.4 : 1.2; F.pos.x = q.x - Math.cos(q.h) * back; F.pos.z = q.z + Math.sin(q.h) * back; F.yaw = q.h + Math.PI; F.pitch = -0.04; }
@@ -82943,7 +82968,7 @@ float anNoise(vec2 p) {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal" && !T.race?.active?.() && !rexRole && !copQuiet) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : car?.moto ? "Stick to ride, drag to look around. Hold Boost and the front wheel comes up." : "Stick to drive, drag to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { beaconTick(); copTick(); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { beaconTick(); copTick(); if (sky) C.skyMind(performance.now()); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -83444,8 +83469,8 @@ float anNoise(vec2 p) {
     C.goldOut = (keep, only) => { const L = planes.filter(P => P.locked && !P.cop && (!only || P === only)); if (keep && T.cfg?.place === "inv") townPerkSet("goldPlane", true); for (const P of L) { P.locked = false; showPlane(P); } return L.length > 0; };  // (unlocked for good, both; or just the one you've jumped to, for this visit)
     // Games off (Settings > Games; T.setGames): the potato hotrod and what's golden come out of the lists everything here goes by, so there's no button for them, no T-rex and nothing to walk into, and they're
     // out of sight. Back on, they're where they were. (One that somebody else is driving just now goes too: that's only your copy of it, and you still see them in theirs)
-    const shelf = []; C.inGame = () => !!(mission || sky || epi);
-    C.games = on => { gamesOff = !on;
+    const shelf = []; C.inGame = () => !!(mission || (sky && !sky.wait) || epi);
+    C.games = on => { gamesOff = !on; if (!on && sky) skyEnd();
       if (on) { for (const [L, q] of shelf.splice(0)) { q.shut = false; L.push(q); (L === planes ? showPlane : showOwn)(q); } return; }
       rexOfferHide(); if (lobMine) lobLeave(); if (rex || rexRole || rexArmed) rexEnd();  // (out of the T-rex, wherever it's up to: a card asking you in, a friend's lobby, a fight. If it's your own it's over for everyone, as when you leave town)
       if (veh && (car?.own?.hotrod || car?.own?.gold || plane?.gold)) leave(false);
