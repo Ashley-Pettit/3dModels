@@ -22,6 +22,9 @@ export const PADS = {
   west: [[261.2, -193.7], [262.55, -192.95], [262.3, -189.8], [263.5, -186.5], [264.6, -186.75], [265.6, -183.75], [261, -183.5], [260, -188.3]],
 };
 export const TABLES = [[278.55, -171.55, -.29], [269.75, -175.45, -.29], [262.45, -185.1, -.29]], BARBECUE = [275.35, -177.75, -.33], SEAT = [288.4, -177, -1.13];
+// Meeting Place of Wise Men, which Go to had as "a seat by the boat ramp" and only bush stood there (Ash, 30 December 2026: "Fix the list known issues"). It's a plain seat of grey planks on two square posts, on the bare earth
+// between the footpath and the scrub, looking across the car park to the water: off a street photo from 2014, the last that shows it, and about 1 m either way. Its middle, and the way it runs
+export const WISE = [300.62, -153, [.2128, .9771]];
 // where the scrub is, and what has to stay clear of it: the paths, the block, the bowls club and its fence
 const WAYS = [[[299.3, -165], [297.4, -167.9], [295.3, -170.9]], [[262, -137.8], [271.4, -138.8], [279.5, -139.6], [291.2, -137.1], [304.4, -137.1]], [[304.4, -137.1], [304.9, -140.5], [300.5, -160.7], [299.3, -165]], [[270.8, -139], [272.4, -148], [271.8, -157], [273.6, -162.5], [277, -168.5]], [[236, -133.5], [262, -137.8]], [[253.6, -185.1], [260.5, -186.7], [265.2, -188.9], [275.2, -190.4]]];
 const BOWLS = [[225, -205], [249, -199.5], [258.5, -169], [257.3, -154.2], [225, -146]];
@@ -35,7 +38,7 @@ export const SCRUB = [
 
 export const gone = (x, z) => Math.hypot(x - 289.5, z + 167.8) < 1.5;
 export const noPeople = (x, z) => inside(SLAB, x, z) || Object.values(PADS).some(r => inside(r, x, z)) || x > 236 && x < 303 && z > -194 && z < -133 && SCRUB.some(t => Math.hypot(t[0] - x, t[1] - z) < 2);
-export const clearings = [...clear(P([-1.6, 3.2], [10.6, 3.2], [10.6, -5], [-1.6, -5]), [289.5, -167.8]), ...clear([[277, -174.3], [283.4, -174.3], [283.4, -171.5], [277, -171.5]]), ...clear([[268.4, -179], [276.9, -179], [276.9, -173.6], [268.4, -173.6]])];
+export const clearings = [...clear(P([-1.6, 3.2], [10.6, 3.2], [10.6, -5], [-1.6, -5]), [289.5, -167.8]), ...clear([[277, -174.3], [283.4, -174.3], [283.4, -171.5], [277, -171.5]]), ...clear([[268.4, -179], [276.9, -179], [276.9, -173.6], [268.4, -173.6]]), ...clear([[299.2, -154.6], [300.9, -154.6], [301.5, -151.4], [299.2, -151.4]])];
 
 const ART = {
   // the shower wall: white tiles 20 cm square, a bit green at the foot
@@ -94,7 +97,11 @@ export function build(K) {
 
   // ==== low bushes where the scrub comes down to the paths: along the car park, the way by the rocks, and up behind the block
   const TEA = [0x4b5b36, 0x57693d, 0x3f4f2f], shrub = (x, z, r = 1.25, h = 2.3) => K.bush(x, z, r, h * (.85 + K.rnd() * .35), TEA[Math.floor(K.rnd() * 3)], 3);
-  for (let i = 0; i < 9; i++) { const z = -161.2 + i * 2.25, x = 300.5 + (z + 160.7) / 20.2 * 4.4; shrub(x - 2.35 - K.rnd() * .5, z); } for (let i = 0; i < 7; i++) shrub(295.6 - i * 3, -140.1 - i * .42 - K.rnd() * .4); for (const [u, v] of [[-.4, -5.9], [2.4, -5.7], [5.1, -5.9], [7.6, -5.7]]) shrub(...at(u, v), 1.3, 2.6); for (const [x, z] of [[266.6, -177.6], [270.4, -172.2], [260.2, -180.6], [258.9, -190.6]]) shrub(x, z, 1.1, 1.9);
+  for (let i = 0; i < 9; i++) { const z = -161.2 + i * 2.25, x = 300.5 + (z + 160.7) / 20.2 * 4.4; shrub(x - (i === 3 || i === 4 ? 3.75 : 2.35) - K.rnd() * .5, z); } for (let i = 0; i < 7; i++) shrub(295.6 - i * 3, -140.1 - i * .42 - K.rnd() * .4); for (const [u, v] of [[-.4, -5.9], [2.4, -5.7], [5.1, -5.9], [7.6, -5.7]]) shrub(...at(u, v), 1.3, 2.6); for (const [x, z] of [[266.6, -177.6], [270.4, -172.2], [260.2, -180.6], [258.9, -190.6]]) shrub(x, z, 1.1, 1.9);
+
+  // ==== the Meeting Place of Wise Men: the seat, and the earth worn bare under it
+  { const [x, z, u] = WISE, n = [u[1], -u[0]], g = ground(x, z), p = (a, b) => [x + u[0] * a + n[0] * b, z + u[1] * a + n[1] * b], GREY = 0x8b8984, post = 0x86827a; K.lay("bed", [p(-1.35, .5), p(1.35, .5), p(1.2, -.42), p(-1.2, -.42)]);
+    K.box(p(0, .1), u, 1.86, .055, .34, g + .42, GREY, 1.04); K.box(p(0, -.136), u, 1.86, .17, .045, g + .69, GREY); for (const a of [-.63, .63]) { K.box(p(a, -.2), u, .095, 1.02, .095, g - .1, post, .95); K.box(p(a, .1), u, .095, .52, .26, g - .1, post, .85); } K.thing([p(-.95, -.26), p(.95, -.26), p(.95, .28), p(-.95, .28)]); }
 
   // ==== the two disabled bays at the end of the row by the rocks: yellow lines, and the striped piece between them
   { const HATCH = .16 + .018 - .035, bay = (i, t) => [306.6 + 2.575 * i - .4 * t, -136.1 - .2625 * i - 5.4 * t], YEL = 0xc79a35; for (const i of [0, 1, 2, 3]) K.mark([bay(i + (i === 0 ? .03 : 0), .03), bay(i + (i === 0 ? .03 : 0), .99)], .13, YEL, HATCH + .004); for (const i of [0, 2]) K.mark([bay(i + .06, .02), bay(i + .97, .02)], .13, YEL, HATCH + .004); for (let i = 0; i < 8; i++) K.mark([bay(1.06, .04 + i * .105), bay(1.94, .16 + i * .105)], .16, YEL, HATCH + .004);

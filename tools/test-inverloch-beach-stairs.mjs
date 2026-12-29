@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine } from "./inverloch/places-stub.mjs";
 import { WEST } from "./inverloch/land.mjs";
-import { LINE, WIDE, RISE, stairs } from "../town3d/inverloch-beach-stairs.mjs?v=1";
-import * as E from "../town3d/inverloch-eagles.mjs?v=2";
+import { LINE, WIDE, RISE, stairs } from "../town3d/inverloch-beach-stairs.mjs?v=2";
+import * as E from "../town3d/inverloch-eagles.mjs?v=3";
 import * as list from "../town3d/inverloch-rods-list.mjs";
-import { STAIRS } from "../town3d/inverloch-coast.mjs";
+import * as coast from "../town3d/inverloch-coast.mjs";
 import { fights } from "./flicker/planes.mjs";
 const LEND = { lend: Object.keys(list.PLACES).filter(n => n !== "eagles") }, WAYS = Object.entries(WEST).map(([name, land]) => ({ name, land, S: stairs(land), ...place(["eagles"], { small: name === "Medium", land, ...LEND }) })), say = p => p.map(v => v.toFixed(1)).join(", ");
 const TOP = [-5255, 3590.2], SAND = [-5207.5, 3499.4], text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -22,5 +22,5 @@ test("the rails stop you the whole way down both sides, and at neither end", () 
   const by = walls.filter(w => w.some(p => S.along(p[0], p[1], 1.2))); assert.ok(by.filter(w => !w.fence).length >= 18, `${by.length}`); assert.ok(by.some(w => w.fence)); } });
 test("it's where the aerial has it: from the end of the gravel, 106 m, to the sand; and the board's in the open", () => { assert.ok(Math.abs(WAYS[0].S.far - 106.2) < 1); assert.ok(WIDE >= 1.9 && WIDE <= 2.2); assert.ok(toLine([...E.LAWNS[2], E.LAWNS[2][0]], ...LINE[0]) > 1.5); const board = [-5249.06, 3588.85];  // what stands between the board and anyone reading it from the path
   for (const { walls } of WAYS) for (const w of walls.filter(w => w.fence)) for (const from of [[-5254, 3590.5], [-5252, 3588.2], [-5253.5, 3588.5], [-5251.5, 3589.5]]) for (const p of along([from, [board[0] - .3, board[1]]], .05)) assert.ok(!inside(w, ...p), `a fence in front of the board at ${say(p)}`); });
-test("no two surfaces share a spot on the ground that's there, it's light, and the old loose boards are gone", () => { for (const { name, parts, made } of WAYS) { assert.deepEqual(fights(parts).map(f => `${name}: ${f.area} at ${f.at}: ${f.of}`), []); assert.ok(made.triangles < (name === "Medium" ? 29000 : 39000), `${name}: ${made.triangles} triangles`); } assert.equal(STAIRS.length, 1); assert.ok(STAIRS[0].every(([x]) => x < -6200)); });
+test("no two surfaces share a spot on the ground that's there, it's light, and the old loose boards are gone", () => { for (const { name, parts, made } of WAYS) { assert.deepEqual(fights(parts).map(f => `${name}: ${f.area} at ${f.at}: ${f.of}`), []); assert.ok(made.triangles < (name === "Medium" ? 29000 : 39000), `${name}: ${made.triangles} triangles`); } assert.equal(coast.STAIRS, undefined); });
 test("New to check takes you to the top of them, on the gravel, looking down them", () => { const [title, what, x, z, yaw] = JSON.parse(text("new-to-check/eagles-nest-stairs.json")).inv, off = yaw - Math.atan2(x - LINE[0][0], z - LINE[0][1]); assert.match(title, /Eagles Nest/); assert.ok(what.length > 40); assert.ok(Math.abs(off) < .25, off.toFixed(2)); for (const { room } of WAYS) assert.ok(room(x, z) > .8); });

@@ -6047,7 +6047,7 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
   older model doesn't ask for any of it.
 - **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
-  others are by eye), the stairs at Eagles Nest and Shack Bay, a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
+  others are by eye), the stairs at Eagles Nest and Shack Bay (since moved: `inverloch-beach-stairs.mjs`), a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
 - **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
@@ -11058,6 +11058,25 @@ a strip of grass. All the way down they were loose boards at whatever slope the 
 - **Tests:** `tools/test-inverloch-beach-stairs.mjs` walks them on the ground that's really there: `WEST` in `tools/inverloch/land.mjs`, as `town3d/wider/` has it. `LANDS` is the town's own ground and is wrong this far west.
 
 **Guesses.** How high each step is, where the long boards are, how far the legs reach (the hill's drawn half as high again as it is) and the low bush beside the top. The timber's one colour because the aerial has it so.
+
+### Shack Bay: the stairs to the beach (30 December 2026)
+
+The next beach west had what Eagles Nest had: loose boards at whatever slope the ground was, nothing to stand on, no rails, and 25 m of it out over the sand. It was one of the potential issues on Ash's list ("Fix the list known issues"). `inverloch-shack-bay.mjs` gives `inverloch-beach-stairs.mjs` its own line (`build` takes `line` and
+`flat`), and the last of the old boards are out of `inverloch-coast.mjs`.
+
+- **Where they go** is off the state's aerial: 58 m from the end of the lane, down the spur, a sharp bend and out onto the sand. Gravel runs from the lane to the first step.
+- **Guesses:** the last 4 m (the aerial has the boards going under the sand), how high each step is, and the grey of the timber.
+- `tools/test-inverloch-shack-bay.mjs` walks them, on `WEST`'s ground.
+
+## Inverloch: the toilets on Surf Parade, and Meeting Place of Wise Men (30 December 2026)
+
+Two more from the same list: Go to took you to toilets that weren't drawn, and to a meeting place that was only bushes.
+
+- **The toilets** (`inverloch-bar-toilets.mjs`) are the small block by the bar beach car park: grey corrugated walls with a red-brown band of battens under the roof, one roof slope over a porch, two doors and a basin. The size and which way it faces are off the state's aerial, the rest off Street View (October 2025). The town's walking path ran
+  through where it stands, so that stretch is taken up and laid again round the front of it, as the real one goes.
+- **The seat** is in `inverloch-jetty-toilets.mjs` (`WISE`), with the bushes behind it: grey planks on two square posts, on bare ground beside the path, looking at the boat ramp's car park. Off Street View, December 2014, so it may have changed since. The tree and the two bushes that stood in it are moved.
+- **Guesses:** what's behind the doors (they're shut), the slab's colour, and the seat to within about half a metre.
+- Go to stands you in front of each one now. `tools/test-inverloch-bar-toilets.mjs`
 
 ## The helicopter's blades, off and on (29 December 2026)
 
