@@ -303,6 +303,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
 - **24 December 2026: getting round 1 Albatross Drive, by itself** (Inverloch only: `bsGoVia`, `bsToDoor`, `bsHouseLens`, and `T.openHouse.tap` in `clickGo`). It touches how a tap walks you and
   how walls stop you, but only in and round that house, and adds no listener, fetch or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Inverloch, take this out first.**
+- **29 December 2026: the Noticeboard button goes at 4 m** ([#1629](https://github.com/Ashley-Pettit/3dModels/pull/1629), written on 25 December and held till Ash had it merged). Ash: "Noticeboard should disappear at 4m, much shorter". Under a held thumb its opacity is set to 0, once; it's still only taken off the page when the thumbs are
+  off. No listener, timing or layout change. **Not confirmed on his iPhone yet: if the stick drops walking away from the board, take this out first.**
 - **25 December 2026: "Inverloch joystick bug near footy oval and scout campfire"** (live then: `7fc3f01`). Looked at in Chrome and Safari's engine at phone size, walking through both with
   the stick held: it never let go, so the cause isn't known. What only those two places share is that morning's players and scouts (#1526, #1619) and their sounds (#1628), all light (about 0.5 ms and
   0.1 ms a frame). Settings, Time and graphics, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up

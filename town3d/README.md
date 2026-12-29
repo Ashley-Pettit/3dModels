@@ -5760,7 +5760,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only".
 
 - **Unlocking it** is the golden possum mission by Norman Road (Claude's choice: Ash didn't say how, and it's the one Inverloch mission that already ends in gold). It's kept on
-  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. Each player unlocks their own, as each player's stands somewhere different.
+  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. (Since 29 December 2026 Skip gives you the plane too: "The plane rings: only when you ask".) Each player unlocks their own, as each player's stands somewhere different.
 - **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
@@ -10335,9 +10335,12 @@ Ash: "don't autostart the plane rings quest. It should start if I speak with the
   track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
 - **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
   starts, and they come down.
-- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
-  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
-- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 10.5 km: the BMX track, the Angling Club, the jetty, the Rotary clock, Pensioners Point, Ayr Creek's lagoon, the surf club, the wreck of the Amazon, The Caves and Eagles Nest, where it ends. (For its first day it went over paddocks and hills to get back to the strip. Ash,
+  29 December 2026: "keep the rings over more interesting things, no need to end back at skip".) Each ring says what the next one's over. 4:10 (4:40 on a phone), against about 2:50 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device (`skyBest2`), and Skip tells you it. And if you go back to Skip, then or any other day, he gives you the golden plane (`C.skyPrize`, `skyGold`; Ash: "if i do go back to skip give me the golden plane. Same thing just make it golden, 20% faster, with a boost, 360"): talk to him, or
+  pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane, there too since that evening, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
+- **It's Skip's plane in gold** from nose to tail, name and all (`townPlaneParts("gold")`, Inverloch only). It was white with gold trim, as Moorooka's and Logan's still are.
+- **The golden plane's 360** (X, or the button Boost sits with; `canRoll`, Inverloch only, not in Escape Artist): a roll right round, every 3 seconds. Only how it's drawn rolls. The fifth faster and the boost it already had.
 - **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
 - **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
 - **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
@@ -10428,10 +10431,13 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
 - **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
 - **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll an empty stretcher out. Once you're down they wheel it to the near side of the helicopter. When you go,
-  it's all packed up before it drives off. It waits for a helicopter or a player in its way. It's lit red and blue by turns while it's out, with no siren. You can't walk or drive through it once it's stopped.
-- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The ambulance has the helicopter's red and white slashes and blue line, with no service's name, badge or number, and the people are nobody in particular. The netball plays on.
-- **Light:** 137 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out. Once you're down they run it over to the near side of the helicopter, get the patient
+  (nearly 3 seconds), run back, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
+  ambulance and drive away. Keep it fairly low res".) It's back by the sheds once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
+  You can't walk or drive through it once it's stopped.
+- **What it looks like** is off two photos of Victoria's ambulances on Wikimedia Commons, neither of them in here: white with bright yellow edges, black windows, a blue panel and a red stripe at the back, a red and white band, and yellow and red chevrons on the back doors. About 1,100 triangles.
+- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The words on it are only AMBULANCE and PARAMEDIC: no service's name, badge or number. The people are nobody in particular. The netball plays on.
+- **Light:** 160 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
 - `node --test tools/test-inverloch-players.mjs`.
 
 ### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
@@ -10459,7 +10465,7 @@ Ash: "move the drone remote control to the penisoners point pinic table. Add ano
 
 Ash: "move the golden plane when it spawns to somewhere that makes sense". It stood on one of six lawns, a different one each visit and facing any way, which was as often as not in the middle of town with no room to take off. Which place is ours to say:
 
-- **Inverloch:** the old airfield, on the mown grass 36 m past the scenic flights plane and 17.5 m to the side of its run, pointing down the strip with 880 m to go. It's hidden till it's unlocked, as before.
+- **Inverloch:** the old airfield, across the strip from the scenic flights plane and pointing the same way with 900 m to go: where Skip hands it over (`INV_SKY.gold`). So it's in the one place however you unlocked it, by his rings or the possum's mission, and it's hidden till then, as before.
 - **Logan** has no airfield: beside the plane on the big lawn in Civic Centre Park, pointing the same way.
 - **Moorooka's** hasn't moved. It already had its own, on a sports ground.
 - It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
