@@ -115,6 +115,12 @@ request (`tools/test-inverloch-rods-list.mjs` has one).
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
+## Fences don't stop anybody
+
+You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a tree, thick bush, and a rail with a drop behind it (a deck, a jetty, a lookout) do stop you.
+
+Where this comes from: on 29 December 2026 Ash said "Remove collision from fences". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
+
 ## Inverloch's 3D model: build it from the full source only
 
 `town3d/inverloch-model.js` is built from ai-forge branch `claude/inverloch-combined` (`src/features/inverloch3d/`,
@@ -397,8 +403,11 @@ has broken three times. Before any change that touches Explore's input, loading 
   phones, a few bytes each. The helicopter's Boost and Dodge are the buttons planes already had. A tap on a player's body now walks you there, where it brought up a card. No listener, timer or fetch is new. **Not confirmed on his iPhone yet: if a stick drops only while someone else has a game on, take out `joinShow` first.**
 - **29 December 2026: Escape Artist's power-ups, landmarks and clearer scores** (Inverloch, only in a game of it, `town3d/escape-powers.mjs`). The sticks' code isn't touched. New in play: one more button (its one touch listener passive), always laid out and only shown or not; a box and two lights made as the game starts and only moved; three
   decoys for 5 s, drawn as other players are; and being **held still on purpose** by a magnet (1 or 2 s) and by Autodrive (up to 20 s), by `F.numbTil`, so read the stick log for a cancel first. **Not confirmed on his iPhone yet: if a stick drops only in Escape Artist, take out the `powers.frame(g, t)` call first.**
-- **29 December 2026: Escape Artist's winners fly in** (Inverloch, once a game's over, `town3d/escape-winners.mjs`). The sticks are hidden for up to 14 s and you're held still, **on purpose**. It starts only with no thumb down, and ends (the sticks come back) only once every finger's up. Its listeners are passive and there only while it's on.
+- **29 December 2026: Escape Artist's winners fly in** (Inverloch, once a game's over, `town3d/escape-winners.mjs`). The sticks are hidden for up to 14 s and you're held still, **on purpose**. It started only with no thumb down (till later that morning, below), and ends (the sticks come back) only once every finger's up. Its listeners are passive and there only while it's on.
   **Not confirmed on his iPhone yet: if a stick drops just after a game ends, take out the `winners.start` line first.**
+- **29 December 2026, late morning: Escape Artist's winners come up with thumbs still down, and there's no Code 1 or Lights in a game** (Inverloch). Ash: "Load the winners screen without such a long delay after the game ends" (it waited for both thumbs) and "Remove the lights and code 1 btn whilst in escape artist". The sticks' code isn't
+  touched, and no listener, timer or fetch is new (two small recordings are fetched with the radio's, as the countdown starts). The winners are laid over the top: a stick with a thumb on it stays where it is and is hidden once it's let go of (`bswinsheld`), nothing else on the page is put away or back till no finger's down, and it still
+  only ends with every finger up. You're held still for it **on purpose**. Unstick comes up less. **Not confirmed on his iPhone yet: if a stick drops just as a game ends, put `!held()` back in the `closing.tried` line of `G.frame` first.**
 - **29 December 2026: bots in the race, and no turning back** (Inverloch and Logan the bots, all three the rest). The sticks' code isn't touched, and there's no new listener or timer in play. New in play: the bots, drawn as other players are; Unstick can come up after a second and goes by itself, as in Escape Artist; and one small file's fetched as the race's panel opens.
   **Not confirmed on his iPhone yet: if a stick drops only in a race, have him race with 0 bots first.**
 - **28 December 2026, night: where a tap on the ground sends you, by itself** (all three towns, `goSpot` in `app.html`, `trace` in `src/explore/collision.mjs`). It's worked out on the paving, not the bare ground under it, and in Inverloch it stops at a house, a car or a fence. Under a millisecond, once, as the finger lifts. Nothing about when a tap
@@ -407,6 +416,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   listener, timer or fetch while you play. If a stick drops in Inverloch and not in Moorooka, this isn't the first to look at.
 - **29 December 2026: the view doesn't hop, by itself** (all three towns: `bsGlide`, `bsFeet` and `bsSettle` in `app.html`). Only where the view and your own figure are drawn: the half metre you're helped along a fence glides, zoomed out goes by your eyes' smoothed height, and a car's view goes back behind it gently. What moves you, what stops you, and
   the sticks' code are untouched, and no listener, timer, fetch or page change is new. **Not confirmed on his iPhone yet.** It can't let go of a stick, but if walking feels loose or behind your thumb, take out `bsGlide` first.
+- **29 December 2026: fences don't stop you, by itself** (Inverloch and Moorooka: `fence`, `fences` and `asFence` in `src/explore/collision.mjs`). It touches what stops you, and nothing else: no listener, timer or page change. Each town fetches its list of fences as it opens, behind the loading screen. **Not confirmed on his iPhone yet.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

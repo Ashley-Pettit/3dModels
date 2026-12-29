@@ -50,8 +50,9 @@ export function search(M, open, ax, az, bx, bz, r, cell = 1, most = 1e9) {
 
 // at: where it starts, { x, z, h }. k: how fast it is, 1 being as fast as you (its handicap), and grip: how well it turns and pulls away. car: what it says it's in when it's in one ("car~m", as you would). lane: how far to one side
 // of you it comes from (m), so two of them don't run as one. look: what it wears, on the end of "walk". own: what its own car is while it's the escape artist, and police while it isn't. seat: it starts in it. spurt: how much it gets of the extra speed from further off than far, 0 to 1
-// step(dt, t, { still, hit, after, from, ride, cop }): dt in seconds, t in ms. still: it can't move (hit: it's been caught). after: who it's chasing, or from: who's chasing it, each { k, x, y, z, up }
+// step(dt, t, { still, hit, after, from, ride, cop, duck, firm, past }): dt in seconds, t in ms. still: it can't move (hit: it's been caught). after: who it's chasing, or from: who's chasing it, each { k, x, y, z, up }
 // under an id (up: they're flying). go: how quick it is just now, 1 as usual. ride: whether they're in something, which it then wants to be too. cop: whether it's the police. B.lot: where it's left its own car, while it's out of it
+// duck: it can turn sharply out of the way of somebody nearly on it. firm: it can't do anything about them, and holds its line. past: whoever it's after has just rolled out of its way, so on it goes the way it was going
 export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat = false, lane = 0, look = "", spurt = 1, rnd = Math.random }) {
   const B = { k: "walk" + look, x: at.x, y: W.y(at.x, at.z), z: at.z, h: at.h || 0, p: 0, r: 0, v: 0, mode: "foot", lot: null, turns: 0 }, home = { x: at.x, z: at.z }, saw = new Map();
   let cop = seat, pace = 1, mine = false, sea = false, best = 1e9, bestAt = 0, farAway = 0, begun = 0, upAt = 0, downAt = 0, alone = 0, wide = false, vy = 0, pad = null;  // (mine: it's in its own car. best: the nearest it's got to someone on foot, in this car)
@@ -72,7 +73,7 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
     if (t >= lookAt) { lookAt = t + 260 + rnd() * 90; if (bad.length) bad = bad.filter(q => q.til > t); if (see(to, short)) way = plan = job = null;
       else { if (plan) { for (let i = 0; i < 6 && pi < plan.length - 1 && (Math.hypot(plan[pi][0] - B.x, plan[pi][1] - B.z) < (c ? 8 : 4) || see(plan[pi + 1])); i++) pi++; if (see(plan[pi])) { way = [plan[pi]]; wi = 0; if (job?.k === "on") job = null; } else if (!job) look("on", plan[pi], c ? 2.5 : 1, 500); }
         if (!job && (t > wayTil || (!plan && (!way || moved(wayFor) > 5)))) look("near", to, c ? 2.5 : 1, 700); } }
-    if (job) { const q = job.go(350); if (q) { const { k, at } = job; job = null; if (k === "far") { if (q.there) { plan = q.way; pi = 0; planFor = at; lookAt = 0; } else { plan = null; fine = !fine; farAt = t + (fine ? 0 : 4000); } }
+    if (job) { const q = job.go(350); if (q) { const { k, at } = job; job = null; if (k === "far") { if (q.there) { plan = q.way.length ? q.way : null; pi = 0; planFor = at; lookAt = 0; }  /* (there already, bar a gap it can't see through: nothing in the plan, and reading its first spot stopped the whole game) */ else { plan = null; fine = !fine; farAt = t + (fine ? 0 : 4000); } }
         else if (k === "on") { if (q.there) { way = q.way; wi = 0; } else plan = null; }
         else { wayTil = t + 1100 + rnd() * 300; if (q.there || !plan) { way = q.way; wi = 0; wayFor = at; } if (q.there) plan = null; else if (t > farAt && (!plan || moved(planFor) > (c ? 25 : 12))) look("far", to, (c ? 4 : 2) / (fine ? 2 : 1), 10000); } } }
     if (!way?.length) return job ? [B.x, B.z] : to; for (let i = 0; i < 4 && wi < way.length - 1 && see(way[wi + 1]); i++) wi++; if (wi < way.length - 1 && Math.hypot(way[wi][0] - B.x, way[wi][1] - B.z) < (c ? 4 : 0.7)) wi++; return way[wi]; };
@@ -122,7 +123,7 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
   const stuck = (t, trying) => { if (!was || !trying || t - was.t > 1500) { was = { t, x: B.x, z: B.z }; return; } if (t - was.t < 700) return; const still = Math.hypot(B.x - was.x, B.z - was.z) < 0.6; was = { t, x: B.x, z: B.z }; if (!still || job) return; lookAt = goalTil = wayTil = 0; const a0 = rnd() * 6.28;
     for (const d of [0.8, 1.4, 2.4]) for (let i = 0; i < 8; i++) { const x = B.x + Math.sin(a0 + i * 0.785) * d, z = B.z + Math.cos(a0 + i * 0.785) * d; if (W.open(x, z, FOOT) && clearWay(W.open, B.x, B.z, x, z, 0.2)) { B.x = x; B.z = z; vx = vz = 0; return; } } };
 
-  B.step = (dt, t, { still = false, hit = false, after = null, from = null, ride = false, cop: now = cop, go = 1, duck = true } = {}) => { dt = clamp(dt, 0, 0.1);
+  B.step = (dt, t, { still = false, hit = false, after = null, from = null, ride = false, cop: now = cop, go = 1, duck = true, firm = false, past = false } = {}) => { dt = clamp(dt, 0, 0.1);
     // it's just been caught, or it's just caught someone. Its own car changes with it, and if it's on foot with none about, there's one beside it. Caught in a car it took, that's its police car now
     if (now !== cop) { cop = now; Object.assign(home, { x: B.x, z: B.z }); best = 1e9; farAway = 0; alone = t; pad = null; if (cop && !inCar() && B.mode !== "air" && !(B.lot && away(B, B.lot) < 40)) B.lot = W.beside?.(B.x, B.z, B.h) || B.lot; if (cop && own && inCar()) { mine = true; B.lot = null; } paint(); }
     if (still && B.mode === "air") { if (hit) B.r = wrap(B.r + dt * Math.PI * 2); B.x += Math.sin(B.h) * B.v * dt; B.z += Math.cos(B.h) * B.v * dt; B.y = Math.max(B.y, W.y(B.x, B.z) + 9); saw.clear(); return B; }  // (caught up there: it rolls over once a second and flies on, as yours does)
@@ -136,6 +137,7 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
       // they've come down: so does it, into its car again somewhere near them
       if (B.mode === "air" && !prey.up) { downAt ||= t; if (t - downAt > 1500) { const s = W.near?.(P.x, P.z, prey.u, prey.w); if (s) into(s, BOT.top * k * 0.5); else downAt = t; } } else downAt = 0; }
     if (B.mode === "air") {
+      if (prey && past) { fly(dt, B.x + Math.sin(B.h) * 200, B.y, B.z + Math.cos(B.h) * 200, BOT.fly * k, 5); return B; }
       if (prey) { const P = prey.at, lead = Math.min(2.2, prey.d / Math.max(20, B.v * pace)) * 0.8; fly(dt, prey.x + prey.u * lead, P.y + (prey.up ? 0 : 40), prey.z + prey.w * lead, BOT.fly * k, prey.up ? 5 : 30); return B; }
       // the escape artist, up here: away from whoever's flying after it, weaving. With nobody up here for nine seconds, it comes down on a road and drives off
       const f = foes.find(f => f.up); if (f || !alone) alone = t;
@@ -155,13 +157,14 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
     if (B.mode === "car") { if (!ride) { B.mode = "stop"; carAt = t + 1500; } else if (t < inAt) return B; }
     if (B.mode === "stop") { if (Math.abs(B.v) < 1.5) { out(); return B; } drive(dt, t, B.x + Math.sin(B.h) * 20, B.z + Math.cos(B.h) * 20, 0); return B; }
     const c = inCar(), speed = (c ? BOT.top : BOT.run * (prey ? 1 : BOT.flee)) * k;
+    if (prey && past && (c || B.v > 2)) { const x = B.x + Math.sin(B.h) * 25, z = B.z + Math.cos(B.h) * 25; if (c) drive(dt, t, x, z, speed); else run(dt, x, z, speed); forget(); return B; }
     if (prey) { const lead = Math.min(c ? 1.6 : 0.8, prey.d / (speed * pace) * 0.55), side = prey.d > 9 ? lane : 0, a = Math.atan2(prey.x - B.x, prey.z - B.z), x = prey.x + prey.u * lead + Math.cos(a) * side, z = prey.z + prey.w * lead - Math.sin(a) * side; const [gx, gz] = by(x, z, t, c ? 3 : 1.4);
       if (c) drive(dt, t, gx, gz, speed); else { run(dt, gx, gz, speed); stuck(t, prey.d > 2.5); } return B; }
     const f = foes[0]; if (!f) { if (c) drive(dt, t, B.x + Math.sin(B.h) * 9, B.z + Math.cos(B.h) * 9, 0); else run(dt, B.x, B.z, 0); return B; }
     // someone nearly on it: a sharp turn to one side, every few seconds, if it's dodging this one (duck). A straight line only puts it off. turns: how many it's done
     if (!c && !dodge && duck && f.d < 5 && t > dodgeAt) { const a = Math.atan2(B.x - f.x, B.z - f.z), g = 1.15 + rnd() * 0.75, L = rnd() < 0.5 ? [g, -g] : [-g, g]; for (const q of L) if (!dodge && clearWay(open, B.x, B.z, B.x + Math.sin(a + q) * 5, B.z + Math.cos(a + q) * 5, FOOT)) { dodge = { a: a + q, til: t + 380 + rnd() * 200 }; B.turns++; } dodgeAt = t + 2600 + rnd() * 2200; }
     if (dodge && t > dodge.til) { dodge = null; goalTil = 0; } if (dodge) { run(dt, B.x + Math.sin(dodge.a) * 6, B.z + Math.cos(dodge.a) * 6, speed); stuck(t, true); return B; }
-    if (t > goalTil || (goal && Math.hypot(goal[0] - B.x, goal[1] - B.z) < (c ? 7 : 1.5))) { goal = somewhere(foes); goalTil = t + (c ? 900 : f.d < 9 ? 350 : 700); }
+    if (!goalTil || (t > goalTil && !firm) || (goal && Math.hypot(goal[0] - B.x, goal[1] - B.z) < (c ? 7 : 1.5))) { goal = somewhere(foes); goalTil = t + (c ? 900 : f.d < 9 ? 350 : 700); }
     const g = goal || [B.x * 2 - f.x, B.z * 2 - f.z], easy = !c && f.d > 38 ? 0.4 : c && f.d > 130 ? 0.35 : 1;  // (nobody near: it doesn't run flat out, or you'd never see it again)
     if (c) drive(dt, t, g[0], g[1], speed * easy); else { run(dt, g[0], g[1], speed * easy); stuck(t, true); } return B; };
   B.dbg = () => ({ way, wi, plan, pi, job: job?.k, goal, dodge: !!dodge, want });  // (for checking)

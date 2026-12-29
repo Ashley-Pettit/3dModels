@@ -7927,7 +7927,7 @@ Increase accel for 3 secs by 50% at the start so people can take off quickly. Ma
 - **Small fences** (`ease`, in `src/explore/collision.mjs`): up to 20 cm thick, or no more than 1.1 by 2.2 m, or a bollard, and only for something on wheels. `HOMES` has the thin walls that belong to buildings, found by looking for a roof over them. **A new building with thin walls near where people play needs a line there.**
   The fence stays standing: there's a crunch and some bits.
 - **Off the road** a car's 10% slower (`onTar`, `C.landK`; bots too): off anything drawn as road, which takes in driveways and car parks, and the streets on the town's map.
-- **Unstick** in a game shows after 1.1 s of getting nowhere, however you wriggle, and does itself a second later (`tagUnTick`). On foot, after 0.9 s.
+- **Unstick** in a game shows after 1.1 s of getting nowhere, however you wriggle, and does itself a second later (`tagUnTick`). On foot, after 0.9 s. (Only if you're really wedged since 29 December 2026: see Ash's list of that morning.)
 - **Behind on points:** 4% a point, 40% at most (2% and 20% before, and 5% and 50% later that day, below). A bot's is as it was, as he had them slowed down in the same breath.
 - **V rolls** (2 still does). Q, Z, X, C, B, R and Tab all do something already, and V's under your thumb with a finger still on A or D.
 
@@ -9891,6 +9891,23 @@ escape artist", and "escape artist doesn't seem to be always invite everyone. ma
 - **The winners fly in** (`escape-winners.mjs`). Ash, 29 December 2026: "At the end display the winners as cars that fly in over Inverloch at 35m, starting with 1st place - show player names, score, if not 0 show gloating points". Over wherever you finished, looking at the middle of town, so nothing new has to load. The winner's gold; eight cars at most;
   about 9 s for four players; a draw shares a place, and whoever left isn't in it. Each phone puts on its own, from the points they've all agreed on. The cars are drawn as other players are (`*w0` and up, `car~0ffb703g`: the `g` keeps the town's own cars out of it). Any tap, click or key ends it, then the results card comes up with Play again.
 - **Landmarks** (`LANDMARKS`): 14, all within 2 km of the middle of town. One 260 m to 1.5 km off comes up 12 to 21 s after you take over, then every 22 to 38 s. +2 within 13 m of it.
+- **Ash's list of 29 December 2026, 10:49 am on:**
+  - **Gloat** ("Gloat cd down to 30. Initially 20 after becoming the escape artist", and "Gloat time to perform should be based on player count 5p - 3.5 secs 4p - 4 secs 3p - 4.5 secs 2p - 5 secs"): `gloatCd`, `gloatFrom` (counted from when you took over now, not from the start of the game: `opens`) and `gloatBy`.
+    Whoever starts as the escape artist can't score for 30 seconds, so theirs opens then. The phone that's gloating counts who's in it and says how long it'll be (`len`), so it's the same everywhere. Six or more is 3.5 s as well.
+  - **"Gotcha!" and "Haha, can't catch me!"** (`shout`, `town3d/voice/escape`): ElevenLabs, eleven_v4, the voice Charlie, trimmed and levelled to match the radio's. Only you hear them.
+  - **Slower to slow down** (`fade`): 1% off the top for every 5 seconds free, where it was 1.5%, and still never under 60%. After a minute you're at 84% (it was 79%), after two 72% (61%). **More help from behind** (`band`, `most`): 8% for each point, up to 80%. It was 5% and 50%. A bot's is as it was.
+  - **Landmarks are worth 5**, and getting to one makes you gold for 5 seconds and twice as quick for 6, as taking over does (`goldAt`, `landed`: a catch in that time isn't one, and it's worked out from the lists, so it's the same on every phone). The label under the green arrow says it's optional and what it's worth.
+  - **Autodrive** goes by itself as you drive through its box (`autoGo`), and stops 35 m short (`autoTo`).
+  - **The winners fly in straight away.** It was 3 s to be sure, 1.8 s of "You win!", and then not till both thumbs were off the sticks, which on a phone was most of the wait. Now it's 1.2 s with other people in it (`settle`), a quarter of a second against bots (`alone`), and thumbs don't matter: it's laid over the top, and
+    the sticks stay put till they're let go of (`bswinsheld`). The game's card, the names and the bots are put away afterwards, with no finger down.
+  - **No Code 1 or Lights in a game**, or their keys (`C.tagOn` in `copTick` and as you get in). They only went with no thumb on a stick, so they stayed on the escape artist's car.
+  - **Bots and their dice** ("The bots are not respecting the evade dice role"). In 36 whole games the dice came out right: 51, 32 and 10 yeses in 100 for hard, medium and easy. But a decoy or a magnet went off as soon as anybody was within 70 m, whatever the dice said; somebody who swung wide and came straight back got
+    another throw; and on a no it still swerved about in front of you. Now one throw covers everything it can do (`botEvade`, or the roll, or on foot a sharp turn), it's 8 seconds at least to the next (`AGAIN`), and on a no it holds its line (`firm`). The other way round, a police bot you'd dodged had hold of you again
+    the moment your two seconds were up: in 12 games against hard ones, 12 dodges out of 18 were caught within 4 seconds. Now it goes on past, as you would, and has to come round (`past`): 5 out of 26.
+  - **Your own car rolls again when you dodge.** Its line had ended up in the comment beside it when gloating from a car went in (#1877), so you dodged but nothing showed.
+  - **A bot could stop the whole game.** With the way to you worked out as "there already" and nothing in it, reading its first spot threw an error every frame. It took about 30 games to come up.
+  - **Unstick** ("Unstick is coming up when I'm not stuck or too early. Consider if should have two triggers but not as fast if I'm not actually stuck"). It came up every time you backed up from a standstill: that only takes you 1.2 m in the first second. Now **wedged**, with no way out forwards or back (`boxed`), it's there in
+    about a second and does itself a second later; **only getting nowhere**, it's there after four seconds, or eight of going back and forth in one spot, and it's yours to press. On foot it's quick only if you're hemmed in. The race's is as it was, but not for backing up. `tools/test-inverloch-escape-unstick.mjs`.
 - **A game's rarely called early now**, as there's more that could still be won (`spare`).
 - **Scores** are a box each on the card (`.pts`): you, then the most first, four on a phone and five on a computer.
   the spot (`C.knock`), and bots gloat in theirs. At a minute to go everyone's only told so (`lastMinute`). `finale`, `RUNWAYS`, `C.copRun`, `C.copChop` and the quicker dodges of that minute, all written about above, are gone. Air support for a flying escape artist is as it was.
@@ -9969,3 +9986,15 @@ Ash, 28 December 2026: "there are issues with the camera viewport jumping around
 What moves you, what stops you, and how the sticks, the keys and the mouse work are as they were. Ordinary driving, flying and walking over kerbs close in were smooth already. A passenger's view wasn't touched: it has its own smoothing (`townGlide`). **Not tried on an iPhone, or on a PC with a real mouse.**
 
 - `node --test tools/test-inverloch-steady-view.mjs`
+
+## Explore: fences don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
+
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop on the other side: the
+  jetties, the lookout at Eagles Nest, verandahs, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
+- **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
+  `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
+- **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
+- `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
