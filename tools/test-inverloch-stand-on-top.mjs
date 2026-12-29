@@ -17,5 +17,5 @@ test("the kerbs start afresh in each model: a material of its own, and only its 
   assert.equal(b[0].material, b[0].own, "the first keeps its new model's material"); for (const d of b) { assert.equal(d.material, b[0].material); assert.notEqual(d.material, a[0].material); } });
 
 test("the golden helicopter hides by the golden plane's rules, and the tables let you through", () => {
-  assert.match(app, /P\.locked = P\.gold && T\.cfg\?\.place === "inv" && !townPerks\(\)\.goldPlane;/); assert.match(app, /C\.goldOut = \(keep, only\)/);
+  assert.match(app, /P\.locked = P\.gold && T\.cfg\?\.place === "inv" && !townPerks\(\)\.goldPlane && !\(skipGold && !P\.heli\);/); assert.match(app, /C\.goldOut = \(keep, only\)/);
   const i = app.indexOf("// out the front: the picnic tables end on to the glass"), seg = app.slice(i, app.indexOf("// the empty block next door", i)); assert.ok(i > 0); assert.ok(!/collision\./.test(seg)); assert.ok(seg.includes("add(stood,")); });

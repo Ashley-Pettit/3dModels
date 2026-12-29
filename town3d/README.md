@@ -5760,7 +5760,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only".
 
 - **Unlocking it** is the golden possum mission by Norman Road (Claude's choice: Ash didn't say how, and it's the one Inverloch mission that already ends in gold). It's kept on
-  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. Each player unlocks their own, as each player's stands somewhere different.
+  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. (Since 29 December 2026 Skip gives you the plane too: "The plane rings: only when you ask".) Each player unlocks their own, as each player's stands somewhere different.
 - **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
@@ -10335,9 +10335,12 @@ Ash: "don't autostart the plane rings quest. It should start if I speak with the
   track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
 - **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
   starts, and they come down.
-- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
-  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
-- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 10.5 km: the BMX track, the Angling Club, the jetty, the Rotary clock, Pensioners Point, Ayr Creek's lagoon, the surf club, the wreck of the Amazon, The Caves and Eagles Nest, where it ends. (For its first day it went over paddocks and hills to get back to the strip. Ash,
+  29 December 2026: "keep the rings over more interesting things, no need to end back at skip".) Each ring says what the next one's over. 4:10 (4:40 on a phone), against about 2:50 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device (`skyBest2`), and Skip tells you it. And if you go back to Skip, then or any other day, he gives you the golden plane (`C.skyPrize`, `skyGold`; Ash: "if i do go back to skip give me the golden plane. Same thing just make it golden, 20% faster, with a boost, 360"): talk to him, or
+  pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane somewhere different each visit, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
+- **It's Skip's plane in gold** from nose to tail, name and all (`townPlaneParts("gold")`, Inverloch only). It was white with gold trim, as Moorooka's and Logan's still are.
+- **The golden plane's 360** (X, or the button Boost sits with; `canRoll`, Inverloch only, not in Escape Artist): a roll right round, every 3 seconds. Only how it's drawn rolls. The fifth faster and the boost it already had.
 - **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
 - **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
 - **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
