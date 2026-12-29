@@ -34,12 +34,13 @@ export const PLACES = [
   p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street: down the hill and round the banked turns", 924, -1178, "bmx bike jumps pump track"),
   p(SPORT, "Broadbeach health club", "At Broadbeach", 1347, -479, "gym pool swimming fitness", { quiet: true, look: [1340, -465, -.464] }),
 
-  p(SEA, "The yacht club", "South Gippsland Yacht Club, by its own ramp", 88, -131, "sailing boats south gippsland yacht club"),
+  p(SEA, "The yacht club", "South Gippsland Yacht Club, by its own ramp", 88, -131, "sailing boats south gippsland yacht club", { is: ["yacht club"] }),
   p(SEA, "The yacht club's boat ramp", "The second boat ramp, off The Esplanade", 71, -113, "slipway launch", { is: ["the yacht club's boat ramp"] }),
   p(SEA, "Inverloch Surf Life Saving Club", "Surf Parade", -2449.5, 1006.5, "surf club lifesavers", { is: ["surf beach & life saving club"], look: [-2449.5, 1006.5, -2.65] }),
   p(SEA, "Point Norman", "The beach where the inlet meets the sea", -1602, 1030, "headland beach", { is: ["point norman"] }),
   p(SEA, "Ayr Creek's lagoon", "Behind the sand bar, below Surf Parade", -1085, 600, "lagoon birds water swamp"),
   p(SEA, "Eagles Nest lookout", "Above the rock stack", -5172.7, 3698.8, "viewpoint view stairs", { is: ["eagles nest"], look: [-5172.7, 3698.8, -2.54] }),
+  p(SEA, "Flat Rocks", "The rock platform north-east of The Caves, where the dinosaur fossils were found", -3822, 2121, "beach rockpools fossils dinosaur dreaming", { look: [-3835, 2075, -2.944] }),
   p(SEA, "Wreck Creek", "Behind the surf beach, named after the Amazon", -2866, 1146, "creek"),
   p(SEA, "Ayr Creek footbridge", "The inland bridge", -1137, 188, "bridge walk creek", { is: ["ayr creek inland footbridge"] }),
   p(SEA, "Screw Creek and Townsend Bluff", "The walk at the east end of town", 1960, -277, "nature reserve bluff circuit walking track lookout", { is: ["screw creek & townsend bluff"] }),
@@ -57,7 +58,7 @@ export const PLACES = [
   p(PARK, "Dog off-leash reserve, Outrigger Drive", "Dogs can run here", -2051, 212, "dog park dogs off leash"),
   p(PARK, "Dog off-leash reserve, Queenscliff Drive", "Dogs can run here", -2044, -393, "dog park dogs off leash"),
 
-  p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { look: [-214, -645, 0.71] }),
+  p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { is: ["police station"], look: [-214, -645, 0.71] }),
   p(HELP, "The fire station", "Inverloch CFA, 28 A'Beckett Street", -359.5, -384, "cfa fire brigade truck 000", { look: [-360.5, -375.8, -.12] }),
   p(HELP, "Inverloch Primary School", "Bayview Avenue", -163, -678, "school", { is: ["primary school"] }),
   p(HELP, "Inverloch Kindergarten", "2 Edgar Street", -235, -705, "kinder preschool school", { look: [-244.5, -713, -2.437] }),
@@ -69,7 +70,7 @@ export const PLACES = [
   p(HELP, "Church of the Ascension", "Anglican, The Crescent", -587, -349, "church anglican"),
   p(HELP, "The Uniting Church", "9 Williams Street", -64, -476, "church uniting", { look: [-33.5, -481, 1.926] }),
   p(HELP, "The Catholic church", "Between Alma and Scarborough Streets", -318, -205, "church catholic", { look: [-294, -190, .733] }),
-  p(HELP, "Inverloch Transfer Station", "The tip, 61 Old Ford Road", 1838, -616, "tip rubbish dump recycling waste", { look: [1845, -600, .412] }),
+  p(HELP, "Inverloch Transfer Station", "The tip, 61 Old Ford Road", 1838, -616, "tip rubbish dump recycling waste", { is: ["transfer station"], look: [1845, -600, .412] }),
   p(HELP, "Cash machine, Bendigo Bank", "16C Williams Street", -15.1, -483.3, "atm cash money bank", { quiet: true, look: [-15.1, -483.3, -1.73] }),
   p(HELP, "Toilets at the Environment Centre", "Ramsey Boulevard", -84, -261, "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at the skate park", "Reilly Street", -183.1, -435.9, "toilet loo public toilets", { quiet: true, look: [-175.5, -432.3, 1.13] }),
@@ -125,7 +126,7 @@ export const WORDS = {
   "Anderson Inlet Angling Club": "fishing club", "Mitre 10": "hardware", "The SES shed": "emergency rescue 31 truck",
 };
 // the popular places' other names in the GPS's other lists
-export const SAME = ["inverloch jetty", "boat ramp jetty", "esplanade hotel", "bowls club", "inverloch post office", "the caves", "shack bay", "racv inverloch resort", "the hub"];
+export const SAME = ["inverloch jetty", "boat ramp jetty", "esplanade hotel", "bowls club", "inverloch post office", "the caves", "shack bay", "racv inverloch resort", "the hub", "rsl", "angling club", "corner store"];
 
 const plain = t => String(t || "").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").trim(), bare = t => t.replace(/^the /, "");
 // how well a place fits what was typed, least first: 0 it's the name, 1 the name has it as a word (or words), 2 its other words do, 3 a word of the name starts with it, 4 one of the other words does,
