@@ -13,7 +13,7 @@
 // checked: the day its words were checked, if that's not CHECKED.
 //
 // Light: one picture (512 x 1152), made and sent as the town opens, two draws, and nothing new on the page while a thumb's on a stick.
-export const CHECKED = "25 December 2026", CLOSE = 5, SHOW = 25, SKY = 150, HANG = 100;  // (how near you have to be to read one, and to see its sign, in metres from its edge. In Sky view: how far off you can tap one, and see its sign)
+export const CHECKED = "25 December 2026", CLOSE = 5, SHOW = 25, SKY = 20;  // (how near you have to be to read one, and to see its sign, in metres from its edge. SKY: both, in Sky view, straight from where you are. Ash, 30 December 2026: "Decrease sky view click distance", then "20m". It was 150, and 100 for the sign)
 const IHS = ["Inverloch Historical Society", "https://inverlochhistory.com/rocket-shed-the-ripple/"], EATON = ["The Eaton family's Ripple page", "https://eatonfamily.au/the-ripple-ketch/"];
 export const LANDMARKS = [
   { n: "The Ripple", k: "Replica of the ketch that served early Inverloch", x: 116.67, z: -183.94, box: [8.36, 2.4, .1018], h: 4,
@@ -100,19 +100,20 @@ export function installLandmarks(T, m, { root, fly, grid, touch, list = LANDMARK
   // thing itself, or within a fingertip of one, as they're small from up there. It opens where you are, and shuts once you've gone half as far again. pad: how wide a fingertip is, a metre off
   P.skyTap = (eye, [dx, dy, dz], pad = .03) => { if (P.dead || T.walk || held()) return false; let best = null, least = Infinity;
     if (P.show && on) { const t = (here[0] - eye.x) * dx + (here[1] - eye.y) * dy + (here[2] - eye.z) * dz; if (t > 0 && Math.hypot(eye.x + dx * t - here[0], eye.y + dy * t - here[1], eye.z + dz * t - here[2]) < here[3] * .5 + t * pad * .3) best = P.show; }
-    if (!best) for (const q of all) { const g = foot(q.x, q.z), high = q.h || (q.up ?? SIGN.up) + SIGN.h, t = (q.x - eye.x) * dx + (g + high / 2 - eye.y) * dy + (q.z - eye.z) * dz; if (!(t > 0 && t < SKY)) continue;
+    if (!best) for (const q of all) { const g = foot(q.x, q.z), high = q.h || (q.up ?? SIGN.up) + SIGN.h, t = (q.x - eye.x) * dx + (g + high / 2 - eye.y) * dy + (q.z - eye.z) * dz; if (!(t > 0 && reach(q, eye, g) < SKY)) continue;
       const y = eye.y + dy * t - g, off = hit(q, g, eye, [dx, dy, dz]) != null ? t * 1e-6 : Math.hypot(nearest(q, eye.x + dx * t, eye.z + dz * t).d, Math.max(0, y - high, -y)) / t; if (off < pad && off < least) { least = off; best = q; } }  // (how far outside its edge)
     if (!best) { P.close(); return false; } P.open(best); P.sky = { x: eye.x, y: eye.y, z: eye.z, far: Math.max(12, Math.hypot(eye.x - best.x, eye.y - foot(best.x, best.z), eye.z - best.z) * .5) }; return true; };
   // the hanging sign: beside whichever's nearest, turned to you, at head height, and it bobs once you're near enough to read. Only its place is changed, never the page.
   // About a third of a phone's width once you're within 3.5 m, never more, and smaller the further off you are, as a real sign is: a quarter at 5 m, an eighth at 12 m (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial",
   // then, of one size from any distance, "still too large from far but is too small from close"). One hung high comes down as you step in, so it stays in view
-  // In Sky view it hangs over whichever's nearest the middle of the view, square on to you and about a fifth of a phone's width, smaller from over 45 m off
+  // In Sky view it hangs over whichever's nearest the middle of the view, square on to you and about a fifth of a phone's width, once a tap would open it
   let n = 0; const M = GONE.slice(); let on = false;
+  const reach = (q, at, g = foot(q.x, q.z)) => Math.hypot(nearest(q, at.x, at.z).d, Math.max(0, at.y - g - (q.h || (q.up ?? SIGN.up) + SIGN.h)));  // (how far one's nearest side is from the view, up and down as well)
   const fromSky = F => { const sy = Math.sin(F.yaw), cy = Math.cos(F.yaw), sp = Math.sin(F.pitch), cp = Math.cos(F.pitch), f = [-sy * cp, sp, -cy * cp];
-    if (n++ % 12 === 0) { let best = null, least = .5; for (const q of L) { if (q.sign || Math.abs(q.x - F.pos.x) > HANG || Math.abs(q.z - F.pos.z) > HANG) continue; const vx = q.x - F.pos.x, vy = foot(q.x, q.z) + 2 - F.pos.y, vz = q.z - F.pos.z, d = Math.hypot(vx, vy, vz) || 1, off = Math.acos(Math.max(-1, Math.min(1, (vx * f[0] + vy * f[1] + vz * f[2]) / d))); if (d < HANG && off < least) { least = off; best = q; } } P.show = best; }
+    if (n++ % 12 === 0) { let best = null, least = .5; for (const q of L) { if (q.sign || Math.abs(q.x - F.pos.x) > 60 || Math.abs(q.z - F.pos.z) > 60 || reach(q, F.pos) >= SKY) continue; const vx = q.x - F.pos.x, vy = foot(q.x, q.z) + 2 - F.pos.y, vz = q.z - F.pos.z, d = Math.hypot(vx, vy, vz) || 1, off = Math.acos(Math.max(-1, Math.min(1, (vx * f[0] + vy * f[1] + vz * f[2]) / d))); if (off < least) { least = off; best = q; } } P.show = best; }
     const q = P.show; if (!q) { if (on) { on = false; part.setMatrix(PILL_IS, GONE.slice()); } return; }
     // (drawn a fifth of the way to you, and a fifth smaller, so it looks the same and nothing beside the landmark stands in front of it)
-    const g = foot(q.x, q.z), top = q.top || Math.min(q.h || 2, 8), D = Math.hypot(q.x - F.pos.x, g + top - F.pos.y, q.z - F.pos.z), k = Math.min(D, 45) * .086 * .8, y = g + top + k * .4, near = (a, b) => a + (b - a) * .2, r = [cy, 0, -sy], u = [sy * sp, cp, cy * sp];
+    const g = foot(q.x, q.z), top = q.top || Math.min(q.h || 2, 8), D = Math.hypot(q.x - F.pos.x, g + top - F.pos.y, q.z - F.pos.z), k = D * .086 * .8, y = g + top + k * .4, near = (a, b) => a + (b - a) * .2, r = [cy, 0, -sy], u = [sy * sp, cp, cy * sp];
     M[0] = r[0] * k; M[1] = 0; M[2] = r[2] * k; M[4] = u[0] * k; M[5] = u[1] * k; M[6] = u[2] * k; M[8] = -f[0] * k; M[9] = -f[1] * k; M[10] = -f[2] * k; M[12] = here[0] = near(q.x, F.pos.x); M[13] = here[1] = near(y, F.pos.y); M[14] = here[2] = near(q.z, F.pos.z); M[15] = 1; here[3] = k * PILL[0]; on = true; part.setMatrix(PILL_IS, M.slice()); };
   P.frame = () => { if (P.dead) return; const F = fly(); if (!F) return;
     if (P.hush) { if (on) { on = false; part.setMatrix(PILL_IS, GONE.slice()); } return; }  // (off the photo being taken: snapPic in app.html)
