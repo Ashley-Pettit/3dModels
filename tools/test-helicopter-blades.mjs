@@ -1,4 +1,4 @@
-// The helicopter's Blades off and Blades on (Ash, 29 December 2026: "in the helicopter I want a way to be able to turn the blades off"): node --test tools/test-helicopter-blades.mjs
+// The helicopter's Engine stop and Engine start, Blades off and on at first (Ash, 29 December 2026: "in the helicopter I want a way to be able to turn the blades off"): node --test tools/test-helicopter-blades.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -18,7 +18,7 @@ const cockpit = (P, { veh = "plane", held = null, rexRole = "", tagOn = false, n
   return { C, said, btn, on, press: () => on.pointerdown[0]({ preventDefault() {}, stopPropagation() {} }) }; };
 
 test("down, the button stops them and says how to start them, and stops an Autodrive that was about to lift off", () => {
-  const P = { heli: true, off: false, air: false, v: 0, ap: {} }, K = cockpit(P); assert.equal(K.btn.textContent, "Blades off"); K.press(); assert.deepEqual([P.off, P.ap, K.btn.textContent, K.btn.on], [true, null, "Blades on", true]); K.press(); assert.deepEqual([P.off, K.btn.textContent, K.btn.on], [false, "Blades off", false]);
+  const P = { heli: true, off: false, air: false, v: 0, ap: {} }, K = cockpit(P); assert.equal(K.btn.textContent, "Engine stop"); K.press(); assert.deepEqual([P.off, P.ap, K.btn.textContent, K.btn.on], [true, null, "Engine start", true]); K.press(); assert.deepEqual([P.off, K.btn.textContent, K.btn.on], [false, "Engine stop", false]);
   assert.deepEqual(K.said, [], "no note: the button says it (Ash doesn't want notes that aren't critical)"); assert.deepEqual(K.on.pointerdown[1], { passive: true }); });
 
 test("up in the air they stay on, and it says why. Nearly down, or sitting on a roof, is near enough", () => {
@@ -46,4 +46,4 @@ test("it's there from getting in to getting out, never coming or going under a t
 test("everyone else sees them stop, whoever swaps into the seat gets them as they are, and an older copy of the app takes no notice", () => {
   assert.match(app, /\| \(plane\.off \? 64 : 0\)/); assert.match(app, /still: !!\(\(\+a\[7\] \|\| 0\) & 64\)/); assert.match(app, /W\.v = townRotor\(W\.v, q\.b\.still, sec\);/); assert.match(app, /off: air && !!o\.off,/); assert.match(app, /if \(obj\.heli && d\.off\) bladesOff\(true\);/); });
 
-test("New to check has it in all three towns, beside a helicopter", () => { const at = { INV_NEW: [-261, -475.5], MOO_NEW: [-464, -1533], LOGAN_NEW: [5842.3, -12977.7] }; for (const [k, [x, z]] of Object.entries(at)) { const m = app.slice(app.indexOf(`const ${k} = [`)).match(/\["Turn the helicopter's blades off", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(Number); assert.ok(Math.hypot(m[0] - x, m[1] - z) < 8, k); assert.ok(Math.abs(Math.atan2(m[0] - x, m[1] - z) - m[2]) < .03, `${k} looks at it`); } });
+test("New to check has it in all three towns, beside a helicopter", () => { const at = { INV_NEW: [-261, -475.5], MOO_NEW: [-464, -1533], LOGAN_NEW: [5842.3, -12977.7] }; for (const [k, [x, z]] of Object.entries(at)) { const m = app.slice(app.indexOf(`const ${k} = [`)).match(/\["Stop the helicopter's engine", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(Number); assert.ok(Math.hypot(m[0] - x, m[1] - z) < 8, k); assert.ok(Math.abs(Math.atan2(m[0] - x, m[1] - z) - m[2]) < .03, `${k} looks at it`); } });
