@@ -60,7 +60,7 @@ function covers({positions,colors},x,z,colour) {
 
 test('the kerb and paving follow the shop corner and continue behind the Williams parking', () => {
   const route = [[-98,-352.3],[-84,-350.5],[-70,-348.4],[-64,-347.5],[-60,-349],
-    [-55.2,-354],[-53.8,-360],[-52.9,-374],[-53.3,-390],[-53.5,-394],[-52.1,-403],
+    [-55.2,-354],[-53.8,-360],[-52.9,-374],[-52.6,-380],[-51.8,-388],[-52.4,-391],[-53.5,-394],[-52.1,-403],
     [-50.6,-412],[-48,-430],[-41,-441.15],[-39.8,-451.2],[-36.7,-476.9],[-36,-482.85],[-34.78,-492.68],[-35.6,-503],[-36.37,-510]];
   for(let i=1;i<route.length;i++) {
     const [x,z]=route[i-1], [u,v]=route[i];
@@ -89,7 +89,7 @@ test('the existing civic slab and the new shop path meet without a step by the t
 
 test('deck, High Street and medical centre entries meet paths, with the side streets left open', () => {
   for (const [x,z] of [[-32,-391],[-26.6,-398.2],[-22,-438],[-19.9,-454],[-256,-349],[-268.5,-345],
-    [-26.35,-585],[-27.5,-593.5],[-12,-632.5],[7,-630],[.55,-697],[21.5,-697],[41.75,-804.5]]) {
+    [-26.35,-585],[-27.5,-593.5],[-11.6,-627.4],[7,-630],[-26.2,-620],[3.6,-624.7],[11.4,-614],[8.7,-600.5],[-3.4,-590.2],[-30,-605.3],[.55,-697],[21.5,-697],[41.75,-804.5]]) {
     assert.ok(height(x,z)>.06, `missing landing at ${x}, ${z}`);
   }
   for (const [x,z] of [[-34,-353],[-21,-448],[-275,-349],[-26,-588],[-38,-614],[14,-607],
@@ -102,8 +102,9 @@ test('driveways cross grass at intervals, without swallowing the through route',
   const lawn = (x,side) => covers(parts[0],x,-362.6+(x+273.6)*20.7/156.6+side*6.4,0x799554);
   assert.ok(lawn(-325,1) && lawn(-325,-1));
   assert.ok(!lawn(-309,1) && !lawn(-302,-1));
-  assert.ok(height(-33.5,-514)>.1 && height(-13,-521)>.1);
-  assert.ok(height(-37,-522)>.075 && height(-36,-542.5)>.065);
+  // (The Reefs' drive, and the one 17 and 19 share. There was paving at these four spots, out the front of shops that were made up there, until 28 December 2026: they're the houses' own gardens and grass)
+  assert.ok(height(-14.2,-506.4)>.1 && height(-30.3,-530.2)>.1);
+  for (const p of [[-33.5,-514],[-13,-521],[-37,-522],[-36,-542.5]]) assert.equal(height(...p),0);
   assert.equal(height(-32.6,-521),0);
   assert.equal(height(-12,-528),0);
 });
@@ -111,11 +112,11 @@ test('driveways cross grass at intervals, without swallowing the through route',
 test('only the parking and the rounded corners add road, with each parked car inside a bay', () => {
   assert.equal(parts.length,3);
   assert.ok(!parts[0].wetAsphalt && parts[1].wetAsphalt && parts[2].wetAsphalt);
-  // (A'Beckett Street's row is asphalt like the street's, in with the corners' since 23 December 2026: the aprons left are Williams Street's, six bays in front of
-  // The Nest and six from the surf shop on)
-  assert.equal(parts[1].positions.length,(6+6)*2*9);
+  // (A'Beckett Street's row is asphalt like the street's, in with the corners' since 23 December 2026: the aprons left are Williams Street's, a loading zone in three
+  // panels and four bays in front of The Nest, and six bays from the surf shop on)
+  assert.equal(parts[1].positions.length,(3+4+6)*2*9);
   const own = row.n-row.block-row.empty.filter(i => i>=row.block).length;
-  assert.equal(cars.length,own+4+4);
+  assert.equal(cars.length,own+3+4);
   for (const {x,z,heading} of cars) {
     // (west of the empty lot's end a car can stand on the town centre's own street, which isn't laid here)
     assert.ok(Number.isFinite(heading) && (covers(parts[1],x,z) || covers(parts[2],x,z) || x<-99.8 && x>-114), `no bay under ${x}, ${z}`);
@@ -128,7 +129,7 @@ test('road sampling tolerates missing and clipped edges without invalid vertices
     const d = Math.abs(x-Math.round(x));
     return d<.05 ? groundAt(x,z)+.3 : null;
   }).parts]) {
-    assert.ok(m[0].positions.length/9 < 4500);
+    assert.ok(m[0].positions.length/9 < 5200, `${m[0].positions.length/9} triangles`);  // (4,500 until 29 December 2026: the white dots at the BP roundabout's six crossings are 400 of them)
     assert.equal(m[0].colors.length,m[0].positions.length);
     for (const p of m) assert.ok(p.positions.every(Number.isFinite));
   }

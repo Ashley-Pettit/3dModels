@@ -8,6 +8,11 @@ swapped out mid-game, and each town you left for another. Chrome lets such a can
 takes its own off. Safari also keeps a ResizeObserver's function for as long as anything holds the observer, stopped or not, and the function held
 the model, which held the observer: so it's let go of too.
 
+25 December 2026: Chrome let every closed Moorooka go but the first of the page, about 550 MB of it, for as long as the page was open. The list of things
+the model can do is a copy of a smaller list with more added, and one of those was a getter (`get floodDrop()`). Chrome keeps the first one's getter with the
+two lists' shared layout, and it can see the whole town. Now it's a thing that gives the number when it's used in a sum, as the app does (a plain number
+there wouldn't follow floods.json, and a function would be a different thing to Logan's).
+
 The bundles are built from the ai-forge repository and patched in place, so a rebuild from source loses this: run this again after one, and
 raise moorooka-model.js?v= and logan-model.js?v= in app.html and beta/app.html.
 
@@ -24,7 +29,8 @@ BUNDLES = {
          's.addEventListener("webglcontextlost",this.anLost=o=>{o.preventDefault(),this.disposed||this.cb.onError("The browser reclaimed the graphics memory this model was using.")});'),
         ('this.renderer&&(this.renderer.domElement.removeEventListener("keydown",this.onKey),this.scene.traverse(',
          'this.renderer&&(this.renderer.domElement.removeEventListener("keydown",this.onKey),this.renderer.domElement.removeEventListener("webglcontextlost",this.anLost),this.scene.traverse('),
-        ('(t=this.resizeObserver)==null||t.disconnect(),(e=this.labels)', '(t=this.resizeObserver)==null||t.disconnect(),this.resizeObserver=void 0,(e=this.labels)')],
+        ('(t=this.resizeObserver)==null||t.disconnect(),(e=this.labels)', '(t=this.resizeObserver)==null||t.disconnect(),this.resizeObserver=void 0,(e=this.labels)'),
+        ('get floodDrop(){return n.floodDrop},setFlood:', 'floodDrop:{valueOf:()=>n.floodDrop},setFlood:')],
     "logan/logan-model.js": [
         ('n.addEventListener("webglcontextlost",h=>{h.preventDefault(),this.disposed||this.cb.onError("The browser reclaimed the graphics memory this map was using.")});',
          'n.addEventListener("webglcontextlost",this.anLost=h=>{h.preventDefault(),this.disposed||this.cb.onError("The browser reclaimed the graphics memory this map was using.")});'),

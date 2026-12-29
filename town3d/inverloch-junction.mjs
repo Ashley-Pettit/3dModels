@@ -8,7 +8,7 @@
 //
 // Explore metres: x east, z south. Heights are over the road as it lies.
 
-const CONCRETE = 0xc9c4b8, SIDE = 0xa9a498, MULCH = 0x8e6c50, STONE = 0x55585c, LINE = 0xf2f0e6;
+const CONCRETE = 0xc9c4b8, SIDE = 0xa9a498, MULCH = 0x8e6c50, GRAVEL = 0x958a7d, STONE = 0x55585c, LINE = 0xf2f0e6;
 const UP = .15;                                        // a kerb over the road
 
 // the islands. ring: the kerb's foot, [x, z, how round the corner is]. beds: the planting, raised a little in the concrete; without any, the whole of it's a garden
@@ -101,7 +101,7 @@ export function installJunction(THREE, T, m, { grid } = {}) {
   let plants = 0;
   for (const I of ISLANDS) { const R = outline(I); T.kerbs?.leave?.(inset(R, -1.3));  // (the town's own kerbs keep off: they ran along the lanes each side of one)
     const B = rim(R, road, -.12, UP, I.beds ? .2 : I.rim, CONCRETE, SIDE);
-    if (!I.beds) { drop(B, road, UP, UP - .05, SIDE); fill(B, road, UP - .05, MULCH, 1.5, true); plants += plant(B, (x, z) => road(x, z) + UP - .06, I); continue; }
+    if (!I.beds) { drop(B, road, UP, UP - .05, SIDE); fill(B, road, UP - .05, GRAVEL, 1.5, true); if (!globalThis.anOwnEspy) plants += plant(B, (x, z) => road(x, z) + UP - .06, I); /* (inverloch-espy.mjs plants these three, off Rod's photos of the hotel across the road) */ continue; }
     fill(B, road, UP, CONCRETE, 2.4); for (const b of I.beds) { const r = outline(b), h = b.edge ? .13 : .06, w = b.edge ? .15 : 0, q = rim(r, road, UP - .01, UP + h, w, b.edge || MULCH, b.edge || SIDE); fill(q, road, UP + h - (b.edge ? .05 : 0), MULCH, .9, true); if (b.edge) drop(q, road, UP + h, UP + h - .05, b.edge); plants += plant(q, (x, z) => road(x, z) + UP + h - .05, b); } }
 
   // ---- the bakery's corner: the bed on the point, edged in concrete, with the banksia in it; and what grows in the long bed
@@ -111,7 +111,7 @@ export function installJunction(THREE, T, m, { grid } = {}) {
     limb([x, y - .1, z], [x + .12, y + 1.1, z - .05], .19, .15); limb([x + .12, y + 1.05, z - .05], [x - .95, y + 2.7, z + .35], .13, .07); limb([x + .12, y + 1.05, z - .05], [x + .95, y + 2.8, z + .3], .12, .07); limb([x + .12, y + 1.05, z - .05], [x + .1, y + 3.1, z - .85], .12, .06);
     for (const [a, h, b, r] of [[-1.25, 3, .45, 1.3], [1.2, 3.1, .35, 1.35], [.1, 3.3, -1.05, 1.35], [0, 4.1, .1, 1.5], [-.75, 3.8, -.6, 1.15], [.8, 3.9, -.55, 1.15], [.1, 3, 1.05, 1.15]]) blob(x + a, y + h, z + b, r, r * .74, r, [0x59683a, 0x66733f, 0x4c5c33][Math.floor(rnd() * 3)], .16);
     for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, r = 1.7 + rnd() * .5; blob(x + Math.cos(a) * r, y + 2.7 + rnd() * 1.3, z + Math.sin(a) * r, .07, .13, .07, 0xa9713c, .05); }
-    grid?.post(x, z, .24, (a, b) => [a, b]); }
+    grid?.plant(x, z, .24, (a, b) => [a, b]); }
 
   // ---- the signs. A frame facing (dx, dz): u to its right as you look at it, h up, o out
   const face = ([x, z], [dx, dz], y) => { const l = Math.hypot(dx, dz), f = [dx / l, dz / l]; return (u, h, o = 0) => [x + f[1] * u + f[0] * o, y + h, z - f[0] * u + f[1] * o]; };

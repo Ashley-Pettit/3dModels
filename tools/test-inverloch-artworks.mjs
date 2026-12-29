@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { INVERLOCH, MOOROOKA, NEAR, away, hit } from "../town3d/artworks.mjs";
+import { INVERLOCH, MOOROOKA, NEAR, LEAVE, away, hit, install } from "../town3d/artworks.mjs"; import { at } from "../town3d/inverloch-hub.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), all = [...INVERLOCH, ...MOOROOKA], flat = () => 10;
 // standing d metres out from the middle of a side, looking at it
@@ -14,18 +14,32 @@ test("the clock's eight pictures are eight different ones, each by its own artis
   const tiles = INVERLOCH.slice(0, 8); assert.equal(new Set(tiles.map(t => t.title)).size, 8);
   assert.deepEqual(tiles.map(t => t.by), ["Kathy Everitt", "Ted Smythe", "Jill Hill", "Janice Orchard", "Ivan Fell", "John Mutsaers", "Janice Orchard", "Valda Cooper"]);
 });
-test("a click from within 2 m finds the artwork in front of you, and not from further off or from behind it", () => {
-  assert.equal(NEAR, 2);
-  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.notEqual(hit([a], flat, ...look(s, 2.2)), a, a.title + " from 2.2 m");
+test("a click from within 4 m finds the artwork in front of you, and not from further off or from behind it", () => {
+  assert.equal(NEAR, 4); assert.ok(LEAVE > NEAR + 2);
+  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.equal(hit([a], flat, ...look(s, 3.9)), a, a.title + " from 3.9 m"); assert.notEqual(hit([a], flat, ...look(s, 4.2)), a, a.title + " from 4.2 m");
     assert.equal(hit([a], flat, ...look(s, 1.2, 3.5)), a, a.title + ", seen from behind you"); }
   const s = INVERLOCH[8].sides[0], [you, eye, way] = look(s, 1.2); assert.equal(hit(INVERLOCH, flat, you, eye, way.map(v => -v)), null); assert.equal(hit(INVERLOCH, flat, you, eye, [0, 1, 0]), null);
   assert.ok(away(INVERLOCH[8], you.x, you.z) < 1.3);
 });
 test("the clock's blocks in the list are where the page draws them", () => {
-  const [cx, cz] = JSON.parse(app.match(/const TOWN_CLOCK = (\[[^\]]+\])/)[1]), M = (x, z) => [(145.72774 + x / (111320 * Math.cos(38.63351 * Math.PI / 180)) - 145.73) * 87072, (-38.637 + 38.63351 + z / 110540) * 111008.5];
-  for (let k = 0; k < 4; k++) { const [x, z] = M(cx - 1 - k * .82, cz - 1 - k * .82), e = INVERLOCH[k].sides[0], w = INVERLOCH[k + 4].sides[0];
-    assert.ok(Math.hypot((e.a[0] + e.b[0] + w.a[0] + w.b[0]) / 4 - x, (e.a[1] + e.b[1] + w.a[1] + w.b[1]) / 4 - z) < .02); assert.ok(e.n[0] > .7 && e.n[1] < -.7 && w.n[0] < -.7); }
+  const [cx, cz, turn] = JSON.parse(app.match(/const TOWN_CLOCK = (\[[^\]]+\])/)[1]), M = (x, z) => [(145.72774 + x / (111320 * Math.cos(38.63351 * Math.PI / 180)) - 145.73) * 87072, (-38.637 + 38.63351 + z / 110540) * 111008.5];
+  assert.ok(app.includes("[TOWN_CLOCK[0] + .82 + .69 * k, TOWN_CLOCK[1] - .78 - .725 * k]"));
+  for (let k = 0; k < 4; k++) { const [x, z] = M(cx + .82 + .69 * k, cz - .78 - .725 * k), e = INVERLOCH[k].sides[0], w = INVERLOCH[k + 4].sides[0];
+    assert.ok(Math.hypot((e.a[0] + e.b[0] + w.a[0] + w.b[0]) / 4 - x, (e.a[1] + e.b[1] + w.a[1] + w.b[1]) / 4 - z) < .02); // (w looks the way the clock's western face does, and e the other way)
+    assert.ok(Math.hypot(w.n[0] - Math.sin(turn), w.n[1] - Math.cos(turn)) < .01 && Math.hypot(e.n[0] + w.n[0], e.n[1] + w.n[1]) < .01); }
 });
+// Ash, 29 December 2026, with a picture of the mural's card over The Hub's front doors: "left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15 seconds"
+test("shut one and none opens for 15 seconds, a click on the open one shuts it, and walking off doesn't count", () => {
+  class El { constructor() { this.kids = []; this.hidden = false; this.on = {}; } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute() {} remove() {} addEventListener(k, f) { this.on[k] = f; } }
+  const was = globalThis.document, clock = performance.now; let now = 1000; globalThis.document = { createElement: () => new El(), head: new El() }; performance.now = () => now;
+  try { const art = INVERLOCH.find(q => /Community House/.test(q.title)), s = art.sides[0], mid = [0, 1].map(k => (s.a[k] + s.b[k]) / 2), root = new El(), F = { pos: { x: mid[0] + s.n[0] * 3, y: 1.7, z: mid[1] + s.n[1] * 3 } }, T = { walk: true }, m = { groundAt: () => 0, fov: () => 60, getCamera: () => ({ ...F.pos, yaw: Math.atan2(s.n[0], s.n[1]), pitch: 0 }) };
+    const A = install(T, m, "inv", { root, canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) }, fly: () => F }), card = root.kids[0], click = () => A.tapAt(400, 300), way = [-s.n[0], 0, -s.n[1]];
+    assert.equal(click(), true); assert.equal(card.hidden, false); assert.equal(A.over(F.pos, way), false, "no pointing finger on the one that's open"); assert.equal(click(), false, "a click on it shuts it, and walks you"); assert.ok(card.hidden);
+    now += 14000; assert.equal(click(), false); assert.equal(A.over(F.pos, way), false); now += 1100; assert.equal(A.over(F.pos, way), true); assert.equal(click(), true); A.close(); now += 5000; assert.equal(click(), false, "the × as well"); now += 10100; assert.equal(click(), true);
+    const near = { ...F.pos }; F.pos.x += 40; now += 300; A.frame(); assert.ok(card.hidden); Object.assign(F.pos, near); assert.equal(click(), true, "it went by itself, as you walked off");
+  } finally { globalThis.document = was; performance.now = clock; } });
+test("the Community House's mural is as long as its painted wall, and stops short of The Hub's front doors", () => { const s = INVERLOCH.find(q => /Community House/.test(q.title)).sides[0], [p, q] = [at(14.1, -15), at(14.1, -24.1)]; assert.ok(Math.hypot(s.a[0] - p[0], s.a[1] - p[1]) < .05 && Math.hypot(s.b[0] - q[0], s.b[1] - q[1]) < .05); });
+test("Settings, Time and graphics: every drop-down's the width of the panel, not of its longest choice", () => { assert.match(app, /\.bs-me-graphics select \{[^}]*width: 100%; min-width: 0;/); assert.match(app, /\.bs-me, \.bs-me-grpin, \.bs-me-sec \{ grid-template-columns: minmax\(0, 1fr\);/); });
 test("Explore asks it on a click or a tap, and it listens for nothing itself", () => {
   const src = readFileSync(new URL("../town3d/artworks.mjs", import.meta.url), "utf8"); assert.equal((src.match(/addEventListener/g) || []).length, 1);
   assert.ok(app.includes("BS.town.art?.tapAt(x, y)") && app.includes("T.art = artsAsset.install(") && app.includes("T.art?.frame()") && app.includes("T.art?.dispose()") && app.includes("artworks.mjs?v="));

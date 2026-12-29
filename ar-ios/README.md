@@ -33,7 +33,7 @@ The version (commit and build number) is at the bottom. Light mode only.
 
 ## Steps only Ash can do (once)
 
-It shares the four Apple secrets with the Inverloch 3D app. If they aren't in
+It shares the four Apple secrets with the Inverloch Prime app. If they aren't in
 https://github.com/Ashley-Pettit/3dModels/settings/secrets/actions yet, do steps 1, 2, 5, 6 and 7 in
 [app-ios/README.md](../app-ios/README.md) first. Then:
 

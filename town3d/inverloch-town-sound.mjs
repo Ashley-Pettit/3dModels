@@ -17,8 +17,8 @@ export const LEVEL = 2.2;
 export const left = (d, near, far) => (1 - smooth(far * .55, far, d)) / (1 + d / near);
 export const REACH = { footy: [16, 170], netball: [9, 85], skate: [6, 46], fire: [3.5, 26], bowls: [10, 75], masts: [10, 80], cups: [5, 30], birds: [11, 60] };
 
-// the sounds, on a running audio context (or an offline one, to listen to them apart from the game)
-export const makeTown = ({ a, out, hiss }, rnd = Math.random) => {
+// the sounds, on a running audio context (or an offline one, to listen to them apart from the game). `more`: another town's own (moorooka-town-sound.mjs), made out of the same few things
+export const makeTown = ({ a, out, hiss }, rnd = Math.random, more = null) => {
   const gain = v => { const n = a.createGain(); n.gain.value = v; return n; }, filter = (type, hz, q) => { const n = a.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.Q.value = q; return n; }, wire = (...n) => n.reduce((p, q) => (p.connect(q), q)), side = v => { if (!a.createStereoPanner) return gain(1); const n = a.createStereoPanner(); n.pan.value = v; return n; };
   // (on the air from the first sound till a few seconds after the last)
   const desk = gain(LEVEL); let live = false, until = 0; const wake = t => { until = t + 4; if (!live) { desk.connect(out); live = true; } };
@@ -45,6 +45,7 @@ export const makeTown = ({ a, out, hiss }, rnd = Math.random) => {
     cup(to, t) { for (const [w, k] of [[0, 1], [.07 + rnd() * .13, .5]]) { const hz = 3100 + rnd() * 600; note(to, t + w, .05, hz, hz * .99, .5 * k); note(to, t + w, .025, hz * 1.83, hz * 1.8, .22 * k); } },
     chirp(to, t) { let at = t; for (let i = 0, n = 1 + Math.floor(rnd() * 4), hz = 3100 + rnd() * 700; i < n; i++) { const len = .045 + rnd() * .04, o = note(to, at, len, hz, hz * (.86 + rnd() * .1), .5, "sine", .008); o.frequency.setValueAtTime(hz, at); o.frequency.linearRampToValueAtTime(hz * 1.28, at + len * .4); at += len + .06 + rnd() * .09; } return at; },
   };
+  if (more) Object.assign(S, more({ a, gain, filter, wire, puff, note, rnd }));
   // what goes on all the time: the people at the footy, a low murmur; each skateboard's wheels; and the fire's breath. One gate for the lot, off the air when there's nothing to hear
   const gate = gain(1), loops = []; let on = false; gate.connect(desk);
   const lane = (from, type, hz, q, top = 1900) => { const f = filter(type, hz, q), g = gain(0), p = side(0); wire(from, f, filter("lowpass", top, .3), g, p, gate); return { g: g.gain, hz: f.frequency, pan: p.pan }; };

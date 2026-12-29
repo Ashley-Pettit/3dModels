@@ -28,6 +28,6 @@ test('what moves is not judged by how high it stood, and what is kept hold of is
   const P = []; for (let i = 0; i < 20; i++) box(P, i * 3, 0, 0, 2, .3, 1); const car = mesh(P, { matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 9, 0, 9, 1] }); anCast(car, flat); assert.equal(drawn(car), Infinity); assert.equal(car.castShadow, true);
   const kept = mesh(P, { userData: { keepArrays: true } }); anCast(kept, flat); assert.equal(kept.castShadow, true);
 });
-test("it's in the model, before the shapes are packed, and Ultra with high quality shadows keeps them all", () => {
-  assert.match(model, /r\.onMesh\|\|globalThis\.anFineShadow\|\|anCast\(q,this\.hf\);anPack\(q\.geometry\)/); assert.match(host, /globalThis\.anFineShadow = lock === "ultra" && !globalThis\.anUltraShadow;/);
+test("it's in the model, before the shapes are packed, on every level (Ultra with high quality shadows kept them all until 28 December 2026)", () => {
+  assert.match(model, /r\.onMesh\|\|globalThis\.anFineShadow\|\|anCast\(q,this\.hf\);anPack\(q\.geometry\)/); assert.doesNotMatch(host, /anFineShadow =/);
 });

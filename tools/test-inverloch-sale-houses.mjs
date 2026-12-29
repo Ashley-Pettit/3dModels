@@ -56,7 +56,7 @@ test("the signs' module loads it, and says so if it can't", () => { const src = 
 // ---- the homes for sale that the town had nothing for ("homes", from tools/inverloch/sale-homes.json)
 const said = JSON.parse(text("tools/inverloch/sale-homes.json")), blocks = JSON.parse(text("tools/inverloch/sales-places.json")), homes = file.homes.map((h, k) => ({ h, name: h[0], L: home(h, k) })), drives = JSON.parse(text("town3d/inverloch-driveways.json")).sale;
 const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
-const LAND = ["6 Bennison Way", "2 Spinosa Drive", "4 Spinosa Drive", "24 Glendale Court", "7 Bursaria Grove", "12 Lomandra Drive", "14 Lomandra Drive", "24 Lomandra Drive", "19 Mountain Ash Close", "Lot 2, 34 Powlett Street"];
+const LAND = ["8 Capri Place", "8 Mangrove Drive", "6 Bennison Way", "2 Spinosa Drive", "4 Spinosa Drive", "24 Glendale Court", "7 Bursaria Grove", "12 Lomandra Drive", "14 Lomandra Drive", "24 Lomandra Drive", "19 Mountain Ash Close", "Lot 2, 34 Powlett Street"];
 
 test("a home is only built where a home's for sale: never on a block that's just land", () => {
   assert.equal(homes.length, Object.keys(said).length); assert.ok(homes.length >= 17); for (const { name } of homes) { assert.ok(file.sales.some(q => q[0] === name), name); assert.ok(!LAND.includes(name), `${name} is land`); assert.ok(/^(aerial 202[5-9]|outline|listing)/.test(said[name].source) && said[name].note.length > 10, `${name}: say where it's from`); }

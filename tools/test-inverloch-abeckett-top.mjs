@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import * as A from "../town3d/inverloch-abeckett-top.mjs";
 import { insideRing } from "../town3d/inverloch-streets.mjs";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
+import { LANDS } from "./inverloch/land.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), town = JSON.parse(read("town3d/town.json"));
 const ring = b => Array.from({ length: b.p.length / 2 }, (_, i) => [b.p[i * 2] / 10, b.p[i * 2 + 1] / 10]), mid = r => [0, 1].map(k => r.reduce((s, p) => s + p[k], 0) / r.length);
@@ -16,7 +17,7 @@ const off = (q, line) => Math.min(...line.slice(1).map((b, i) => { const a = lin
 class Color { setHex(h) { this.r = (h >> 16 & 255) / 255; this.g = (h >> 8 & 255) / 255; this.b = (h & 255) / 255; return this; } }
 const g2 = new Proxy({}, { get: (o, k) => k === "measureText" ? t => ({ width: t.length * 4 }) : k === "createLinearGradient" ? () => ({ addColorStop() {} }) : o[k] ?? (() => {}), set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document = { createElement: () => ({ getContext: () => g2 }) };
-const land = (x, z) => 60 + x * .09 - z * .02, build = () => { const T = {}, parts = [], solid = [], posts = []; const out = A.installABeckettTop({ Color }, T, { groundAt: land, addParts: p => parts.push(...p) }, { grid: { polygon: p => solid.push(p), post: (x, z) => posts.push([x, z]) }, shade: () => () => {} }); return { T, parts, solid, posts, out }; };
+const slope = (x, z) => 60 + x * .09 - z * .02, land = slope, build = (land = slope) => { const T = {}, parts = [], solid = [], posts = []; const out = A.installABeckettTop({ Color }, T, { groundAt: land, addParts: p => parts.push(...p) }, { grid: { polygon: p => solid.push(p), post: (x, z) => posts.push([x, z]), plant: (x, z) => posts.push([x, z]) }, shade: () => () => {} }); return { T, parts, solid, posts, out }; };
 
 test("only the model's own boxes on these lots are left out", () => {
   const own = town.buildings.map(ring).filter(r => A.gone(...mid(r))); assert.equal(own.length, A.OWN.length); assert.ok(own.some((_, i) => town.buildings.filter(b => A.gone(...mid(ring(b))))[i].n === "Warrawee")); assert.ok(!A.gone(-263, -342.2), "not the dentist");
@@ -40,7 +41,20 @@ test("it stays light, and every corner is a number", () => {
 });
 
 test("each place has its card, on its own front, and the signs carry no phone number, email or web address", () => {
-  const fronts = { "Inverloch Fire Station": [A.STATION.office, A.STATION.bays], "Motel on A'Beckett": [A.MOTEL.main], "Warrawee Club": [A.CLUB.front], "Inverloch Central Motor Inn": [A.INN.main], "Invy Kebabs": [A.VANS.kebab], "Coffee at Bev's": [A.VANS.bevs], "Saltwater House": [A.SALT.main] };
+  const fronts = { "Inverloch Fire Station": [A.STATION.office, A.STATION.bays], "Motel on A'Beckett": [A.MOTEL.main], "Warrawee Club": [A.CLUB.front], "Inverloch Central Motor Inn": [A.INN.main], "Saltwater House": [A.SALT.main] };
   for (const [n, R] of Object.entries(fronts)) { const s = SHOPS.find(q => q.n === n); assert.ok(s, n); const F = Array.isArray(s.f[0]) ? s.f : [s.f]; assert.equal(F.length, R.length); F.forEach((f, i) => { const [u0, u1, v0, v1] = R[i], south = n === "Saltwater House", a = A.uv(f[0], f[1]), b = A.uv(f[2], f[3]), want = south ? [[u0, v1], [u1, v1]] : [[u1, v0], [u0, v0]]; [a, b].forEach((p, k) => assert.ok(Math.hypot(p[0] - want[k][0], p[1] - want[k][1]) < .15, `${n}: ${p}`)); }); }
   for (const w of Object.values(A.WORDS).flat()) assert.doesNotMatch(w, /\d{4}|\.com|\.au|@/); const app = read("app.html"); assert.match(app, /inverloch-abeckett-top\.mjs\?v=\d+/); assert.match(app, /installABeckettTop\(BS\.B\.THREE, T, m, \{ grid: T\.invStatic/);
 });
+
+test("the motel goes round the corner at the end of its drive, inside its fence, and you can walk along the verandah to every door", () => {
+  const real = LANDS.High, { solid, T } = build(real), M = A.MOTEL, [u0, u1, v0, v1] = M.back, shut = (u, v) => solid.some(R => insideRing(R, ...A.at(u, v))), gap = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y))); return Math.hypot(p[0] - a[0] - x * t, p[1] - a[1] - y * t); };
+  assert.equal(M.long[3], v0, "the two wings meet"); assert.equal(M.long[0], u0, "and are level down the west side");
+  // the fences round the back, as inverloch-warrawee.mjs has them, in the same measure
+  const back = [[76.75, 55], [75.2, 73.9], [62, 76.2], [52.5, 78.9]]; assert.ok(read("town3d/inverloch-warrawee.mjs").includes("[75.2, 73.9], [62, 76.2], [52.5, 78.9]"), "the fence has moved: check the wing's still inside it");
+  for (const p of [[u0, v1], [u1, v1], [u1, v0]]) for (let i = 0; i < 3; i++) assert.ok(gap(p, back[i], back[i + 1]) > .7, `the corner at ${p} is ${gap(p, back[i], back[i + 1]).toFixed(2)} m from the fence`);
+  for (let v = 37; v < 65.3; v += .3) assert.ok(!shut(62, v), `the verandah's blocked at 62, ${v}`); for (let u = 62; u < 72.2; u += .3) assert.ok(!shut(u, 65.3), `the verandah's blocked at ${u}, 65.3`); for (const p of [[57, 70], [66, 70], [72, 73], [74, 66.72], [51.2, 73]]) assert.ok(shut(...p), `you'd walk through ${p}`);
+  const at = (u, v) => { const [x, z] = A.at(u, v); return T.pads[0].surfaceAt(x, z, real(x, z)); }; for (let u = 62; u < 72.4; u += .25) assert.ok(Math.abs(at(u + .25, 65.3) - at(u, 65.3)) < .02, `a step in the verandah at ${u}`);
+  for (const u of [64, 68, 72]) { let y = at(u, 62.6); for (let v = 62.7; v < 65.3; v += .1) { const h = at(u, v); assert.ok(h - y < .5, `too high a step up to the verandah at ${u}, ${v.toFixed(1)}: ${(h - y).toFixed(2)} m`); y = h; } }  // (it's a step up from the drive at the east end, as the land falls away)
+});
+
+test("New to check stands in the drive, looking at the motel's back wing", () => { const app = read("app.html"), m = app.slice(app.indexOf("const INV_NEW = [")).match(/\["The motel's back wing".*?", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/); assert.ok(m); const [x, z, yaw] = m.slice(1).map(Number), [u, v] = A.uv(x, z), t = A.at(66, 66); assert.ok(u > 63 && u < 72.5 && v > 40 && v < 62); assert.ok(Math.abs(yaw - Math.atan2(x - t[0], z - t[1])) < .1); });

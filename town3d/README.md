@@ -20,7 +20,7 @@ Two models, each separate from the weather's own scenes of the same place (which
 | `moorooka/town.json` | Streets, railway, every surveyed building with its roof height and colour, trees, cars, back fences |
 | `moorooka/detail/` | The ground at twice the sharpness, in 16 tiles. The model fetches the ones nearest the camera (not on the slowest devices) |
 | `moorooka/surface/` | What the ground is made of (lawn, asphalt, concrete) across the whole model, in 256 blocks of about 206 m (0.2 m detail), with `index.json` listing them and holding the car parks' painted lines. Fetched only close to the ground, four at a time, on devices that can draw it (see below) |
-| `moorooka/yards.bin` | What stands in the backyards: pools, clothes lines, sheds, trampolines, tanks, outdoor settings, bins, letterboxes, front fences, shrubs, the odd dog (about 25,000 things, 300 KB). Fetched once the model is up, not on the slowest devices; only the yards near the camera are built |
+| `moorooka/yards.bin` | What stands in the backyards: pools, clothes lines, sheds, trampolines, tanks, outdoor settings, bins (and where each set stands at the kerb on bin night), letterboxes, front fences, shrubs, the odd dog (about 27,000 things, 330 KB). Fetched once the model is up, not on the slowest devices; only the yards near the camera are built |
 | `moorooka/floods.json`, `moorooka/flood-1974.png`, `flood-2011.png`, `flood-2022.png`, `flood-aep1.png`, `flood-aep2.png`, `flood-aep5.png`, `flood-aep02.png` | Moorooka's floods: what they were, and each one's water levels. Fetched only when Flood is used |
 
 Nothing here is downloaded until someone opens a model. `build.py` copies this folder into the site.
@@ -740,7 +740,7 @@ photos to model businesses if you can".
   - `pub`: the Red Lion: name and TAB sign on the wall, and the low white wall of banners by the footpath.
   - `sign`: one sign on the wall (Rising Sun International Church, Starbucks, Vizzeto Woodfire, the community centre).
   New names this round: Butcher, H&R Block, Aussie, Jao Jorm Thai, a barber (two), Moorooka Mall (Ethiopian Village),
-  A La Mode Hair & Beauty, Afro Restaurant, Rannchhod Arcade (Arhibu), an optometrist, Baba Burger, Zeitoon, the TAB.
+  A La Mode Hair & Beauty, Afro Restaurant, Ranchhod Arcade (Arhibu), an optometrist, Baba Burger, Zeitoon, the TAB.
   143 Beaudesert Road is an RSPCA op shop in the photos (it was listed as Salvos). Shopfronts whose name could not be
   read are left plain. Tenants change: check a row against a current photo before adding to it.
   The model's heights are metres AHD (checked: ground 41 to 47 m along the strip), which is how `eave` sets a wall's
@@ -978,7 +978,7 @@ Ash: "Add a helicopter, able to get into and drive buses. Pick a spot on the mag
 apartments that is proposed", and earlier "a btn that changes the model between standard vs the councils proposed
 changes for Moorooka ... If its a building that does not exist yet make that clear ... just for one building".
 
-- **Helicopter** (`heli: true` in a town's planes; `townPlaneParts(colour, "heli")`): one in each town, by the plane.
+- **Helicopter** (`heli: true` in a town's planes; `townPlaneParts(colour, "heli")`): one in each town, by the plane. (How it's drawn since 27 December 2026 is at the end: "the helicopter, in more detail".)
   Its rotor spins up, then the down arrow (or Space, or Up on a phone) lifts it straight off; the up arrow (or C)
   brings it down, and it sets down on open ground. W and S fly forward (to 180 km/h) and back, A and D turn it on the
   spot. No boost. You can only get out once it has landed.
@@ -1005,9 +1005,9 @@ random ones respect the terrain."
 
 - **Both models now hand their cars over** the way Moorooka's does (`nearestCar`, `driveCar`), so the app's one
   `townCar` drives them with the same numbers and keys: walk up to any car, Enter. Up to twelve can be driven off.
-  - Inverloch (ai-forge `claude/drive-any-car`, `inverloch-model.js?v=15`): every standing car, and every car driving
+  - Inverloch (ai-forge `claude/drive-any-car`, `inverloch-model.js?v=23`): every standing car, and every car driving
     the streets (it stops driving itself). It also answers `solidAt`, so cars and planes now stop at buildings.
-  - Logan (ai-forge `claude/logan-drive`, `logan-model.js?v=31`): every car and bus drawn near you, at the kerbs
+  - Logan (ai-forge `claude/logan-drive`, `logan-model.js?v=45`): every car and bus drawn near you, at the kerbs
     across the city, in the council precinct and in the Browns Plains block. A bus drives as the app's bus does.
     Logan still has no `solidAt`: things pass through its buildings.
 - The app's own red car is no longer drawn in those two towns (the golden car and the bus stay).
@@ -1018,6 +1018,8 @@ random ones respect the terrain."
   Moorooka's model was not changed in this.
 
 ## Inverloch's helicopter is behind 11 Norman Road (15 November 2026)
+
+(It moved on 26 December 2026: it's on the grass behind The Hub now. See "Animals to be, and animals about", the last part.)
 
 Ash: "Move the helicopter to behind 11 Norman Rd." It stands on the grass behind the house, on the side away from
 the street, checked in a picture from above. Jump to has it.
@@ -1178,7 +1180,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
 - **Make it an app** in Settings: steps for iPhone (Safari: Share, Add to Home Screen), Android (Chrome: menu, Add to Home
   screen or Install app) or desktop, with a button to the 3D model's own page when you are not on it, or an Install button
   where Chrome offers one (`beforeinstallprompt`, caught on the explore pages only). Each `/<suburb>/explore/` page now has its
-  own `manifest.webmanifest` ("<Suburb> 3D", 192 and 512 px icons made from `local/<slug>/explore-icon.png`) and home-screen
+  own `manifest.webmanifest` ("<Suburb> 3D", or "Inverloch Prime" since 29 December 2026, `on_phone` in `build.py`; an icon that's already on a phone keeps the name it was added with; 192 and 512 px icons made from `local/<slug>/explore-icon.png`) and home-screen
   title, so the app opens straight into the 3D model.
 - **Golden car settings** (Settings > Admin > Cars and planes, for Ash): its own handbrake spin (usually 240 degrees a second,
   a normal car 155), handbrake drag (5 km/h a second), boost length (5 s) and boost refill (5 s, a normal car 10).
@@ -1211,7 +1213,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
   wait on each other), and starts again elsewhere if stuck for 10 s. Each car sits on its four wheels like the car you drive
   (`lie()`'s method: the middle of four samples, tipped to the slope, eased), so they no longer sink into the road or float on
   a hill crest or dip.
-- **Inverloch's people** (`ai-forge` `inverloch3d/life.ts`, model `inverloch-model.js?v=17`): spots in the street are skipped
+- **Inverloch's people** (`ai-forge` `inverloch3d/life.ts`, model `inverloch-model.js?v=23`): spots in the street are skipped
   (`roads.clear`, 1.5 m clear of the carriageway; shoppers 2.3 to 3.3 m out from a main street's edge and clear of side streets).
 
 ## 6 Beaudesert Road's street, from Ash's photos (15 November 2026)
@@ -1302,7 +1304,7 @@ silhouette, and tapered hands with counterweights. The two dated or historical r
 support these proportions. The dimensions are visual estimates. The scene uses authored meshes and
 dial artwork.
 
-Reference photos are [Inverloch by Dalysporter, 17 December 2013, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Inverloch_Victoria.jpg)
+(Since 29 December 2026 the clock goes by October 2025 pictures: see "the Rotary clock and its corner".) Reference photos are [Inverloch by Dalysporter, 17 December 2013, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Inverloch_Victoria.jpg)
 and [the Inverloch Rotary clocktower, supplied by Travel Victoria, capture date unknown](https://www.travelvictoria.com.au/images/inverloch/photos/inverloch-004.jpg),
 under [Travel Victoria's CC BY 4.0 photo terms](https://www.travelvictoria.com.au/about/photos/).
 
@@ -1359,8 +1361,8 @@ driving it, other players starting, and the ordinary weather view. Not checked o
 ## Calmer streets, and Explore's own settings (15 November 2026)
 
 - **No moving traffic in Moorooka or Inverloch** (Ash: "the cars are a bit dumb ... less is okay"). Both bundles are
-  patched: `moorooka-model.js?v=27` no longer calls `addTraffic` (parked cars and trains stay), and
-  `inverloch-model.js?v=19` makes its traffic with 0 cars (`s=0` in `addTraffic`; parked cars stay). When either model
+  patched: `moorooka-model.js?v=93` no longer calls `addTraffic` (parked cars and trains stay), and
+  `inverloch-model.js?v=23` makes its traffic with 0 cars (`s=0` in `addTraffic`; parked cars stay). When either model
   is rebuilt from ai-forge, make the same change in the source (Moorooka `addTraffic` in the life class; Inverloch's
   car count `Math.min(82, ...)`), or the moving cars come back.
 - **No people on Moorooka's roads** (Ash: "no people on roads"): the walkers' skip test also checks the road index
@@ -1549,8 +1551,8 @@ were not it.
   phone blur the moving 3D picture under it again each frame, and there are a dozen of them now (Share, Chat, Emote,
   the pencil were added today). Over a town model they're plain, a little more opaque (`--bs-scrim` .66).
 - **A little less resolution on phones**: the models' medium setting (what an iPhone gets) now draws at 1.3 times the
-  page size, down from 1.5: about a quarter fewer pixels to fill. Bundles patched (`moorooka-model.js?v=28`,
-  `inverloch-model.js?v=20`, `logan-model.js?v=37`); when a model is rebuilt from ai-forge, set `medium.pixelRatio` to
+  page size, down from 1.5: about a quarter fewer pixels to fill. Bundles patched (`moorooka-model.js?v=93`,
+  `inverloch-model.js?v=23`, `logan-model.js?v=45`); when a model is rebuilt from ai-forge, set `medium.pixelRatio` to
   1.3 in its quality table too.
 - **Street names** read the models' own labels from the page (a layout) only while the view is moving.
 
@@ -1624,7 +1626,7 @@ Ash: "Look through Inverloch for buses or cars placed inappropriately". From abo
 the red and golden cars and the helicopter behind 11 Norman Road were all where they should be. Two were not:
 
 - **The bus** straddled A'Beckett Street's centre line out the front of The Hub. It now sits in the lane on The Hub's side
-  (2.6 m north).
+  (2.6 m north). (Since 28 December 2026 it's at the coach stop: "the bus is a V/Line coach", below.)
 - **The golden helicopter** could land in A'Beckett Street: one of its random spots was the grass 18 m beside the plane, which
   there is the road. Towns with open spots of their own (Inverloch and Logan) now pick only from those; Moorooka, which has
   none, still uses the grass beside its planes, all in parks.
@@ -1780,7 +1782,7 @@ The Logan model raises houses out of the ground as they come within draw range (
 don't pop in. It started 70% of the way out, so on Low (1 km) every house from 700 m to 1 km stood half or less of its height:
 roofs lying on the grass, everywhere you looked from a plane or a hill. The rise now happens only in the last 6% of the range
 (`smoothstep(uRange * 0.94, uRange, ...)`), so almost every house you can see stands full height. Bundle patch only;
-`logan-model.js?v=39`. The ai-forge source (`src/features/logan3d/buildings.ts`) should get the same change.
+`logan-model.js?v=45`. The ai-forge source (`src/features/logan3d/buildings.ts`) should get the same change.
 
 ## Moorooka's shops, servos, locals, perks, letters and the possum mission (16 November 2026)
 
@@ -1825,7 +1827,7 @@ change my hairdo", Venky out the back of 10 Beaudesert Road ("Fix up this house"
   Mahal, Todd and Pup). Servo signs added for Coles Express, Pearl Energy and Moorooka Servo. A new front kind, `row`: one sign per
   business along a wall.
 - **Locals**: the Doctor (Medical Hub: sobers you up; drunk now stays, on this device, until you see them), Made in Africa (in the
-  Rannchhod Arcade: five shirts), A La Mode Hair (seven styles, seven colours), Venky (chai), Sue (walks Bohain Street; her magic
+  Ranchhod Arcade: five shirts), A La Mode Hair (seven styles, seven colours), Venky (chai), Sue (walks Bohain Street; her magic
   loaf makes you a giant for a minute: twice the stride, three times the size for everyone).
 - **Your look** travels in your figure's kind as `walk~top.hair.colour` (`.g` for a giant); older copies of the app see "walk".
   With a look of your own you see yourself in third person on foot, as the chef and the construction worker do.
@@ -1865,7 +1867,7 @@ change my hairdo", Venky out the back of 10 Beaudesert Road ("Fix up this house"
   0.25), added by the app's ground function, so the golden car, the other cars you drive and people stand on it, not in it.
 - **Council building** (`townCouncil`): the precinct's buildings are solid to walk into too (`T.solid`, `T.solidWalk`; on foot you slide
   along a wall), and the entrance has two glass doors that slide apart as you come within 6 m, with the dark of the foyer behind.
-  The model's own static glass there is taken out (bundle patch, `logan-model.js?v=40`).
+  The model's own static glass there is taken out (bundle patch, `logan-model.js?v=45`).
 - **Traffic drives on the left** (it was on the right); the bus lets you off on the kerb side.
 - **The construction worker's button** sits above Sprint and Jump, twice the size, with ON/OFF on it.
 - **Pandy's cordial** lasts 10 minutes (she tops you up); **new clothes, hair and the chef no longer switch you to third person**.
@@ -1951,6 +1953,8 @@ Ash: "Better share links 4 explores". Each 3D model's link preview (`local/<slug
 is now a closer view of the town: Moorooka's Beaudesert Road shops, Logan's council building and Inverloch's inlet. Each card has
 the Explore icon, "Explore <town> in 3D" and three chips. `tools/share_cards.py` makes these and the local apps' cards from
 `local/<slug>/explore-shot.jpg`, a 1200 x 630 render from Explore. The pages ask for `explore-share.jpg?v=2`.
+Since 27 December 2026 that's only Logan's: Moorooka's is the vet's sign and Inverloch's is the Rotary clock ("Moorooka Prime's front page" and
+"Inverloch Prime goes by its own name", at the end).
 
 ## Logan on phones: a half-size ground photo (16 November 2026)
 
@@ -2545,7 +2549,7 @@ Now all of that road's paint is drawn by the page, from `MOO_BEAU_MARKS`, and th
 
 Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction, and the words and coloured
 patches on the road (50, school zone), anywhere but Durack Street (below); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
-as this road's were, so they probably have the same scraps of give way line: not looked at.
+as this road's were, so they probably have the same scraps of give way line: not looked at. (They did. Gone since 26 December 2026, when the page took over that road's paint too.)
 
 ### Durack Street's lines, from this year's photographs (24 December 2026)
 
@@ -2753,7 +2757,7 @@ Ash: "Spot check for mistakes through the app with paths, roads, trees, houses. 
   minutes before a browser sees it.
 - **Seen and not changed:** Evans Road has no centre line where it was looked at; Fairfield Road's two carriageways have no island
   between them; Ipswich Road's median is a plain strip of lawn with no turn lanes painted. Each is a road to do properly from the
-  aerial photograph, as Beaudesert Road was.
+  aerial photograph, as Beaudesert Road was. (Ipswich Road was done on 26 December 2026: see "Ipswich Road through the Magic Mile" below.)
 
 ## Moorooka's shops checked against Google Maps again (22 November 2026)
 
@@ -2764,7 +2768,7 @@ back streets by kind) and each name compared with the names in `MOO_FRONTS`.
 - **In the model already:** all but eight. The strip's shops, the two arcades' tenant boards, the shopping centre, the car yards and
   the workshops agree with Google Maps by name and address.
 - **Changed** (words only, nothing drawn): the tobacconist at 173 is Cigar Heaven (its tag says so now; the sign still reads
-  TOBACCONIST), and the Rannchhod Arcade's tag names K:B Barbershop and Anina Dubai as well.
+  TOBACCONIST), and the Ranchhod Arcade's tag names K:B Barbershop and Anina Dubai as well.
 - **On Google Maps and not in the model** (not added: each needs its wall worked out from the lot survey, which `tools/ground/shops.py`
   does with `shapely`, and that could not be installed in this session): Bugsy's Fish & Chips, 293 Beaudesert Road; Auto Masters,
   1115 Ipswich Road (the Starbucks address); Umdorman Cafe, 173 Beaudesert Road (which shopfront is not known); Dufanda, a barber in
@@ -2883,6 +2887,19 @@ Ash: "Add a race around moorooka, all players are teleported into a starting pos
 - **Code:** `townRace` in `app.html` (`T.race`); `C.wait`, `C.out` and `C.grid` in `townCar`; `T.toStart` in the town's setup;
   `id` on `townRelay`; `myId`, `ids`, `nameOf` and `raceSend` on `townPeers`. Turn off with `OFF` key `race`.
 
+### The race, less clunky (29 December 2026)
+
+Ash: "Improve the race, it's pretty clunky". It was driven round by a script the way a person might, using the stick, looking ahead, a bit late and a bit wobbly, and this is what was wrong. An ordinary driver took 96 s in Inverloch. A clumsy one took 2 min 40 s to 4 min 30 s, up to 2 min 30 s of it going back for gates.
+
+- **A missed gate is 3 s, not a trip back** (`late`, in `townRace`), if you went over its line the right way within 40 m of it (a ring, 60 m). One you never got near is 5 s, once you're through one of the next two. The finish line counts up to 20 m to a side for nothing. The possum's house, the plane and the landing still have to be got to.
+- **Stuck** (`R.rescue`): back on the course, facing the right way and rolling, after about 2 s, or 3.5 s of bouncing about in one spot. It's Escape Artist's quick Unstick (`tagUnTick`), on in the car part.
+- **A parked car's a bump** (`shoveHit`, `racing`): clipping one took a third of your speed, and there's one every few streets sticking out into the lane.
+- **Bots, on your own** (`race-rivals.mjs`; Inverloch and Logan, which are cars only). None in Moorooka: they don't climb or fly. 0 to 5, three to start with, remembered (`an3d-race-bots`). Only with nobody else in town, as they're worked out on your phone and nobody else would see them. They brake for bends, go round parked cars, traffic and each other, ease off by up to 36% if they're
+  well ahead of you and hurry by up to 14% if they're behind. They drive through you, not into you. Against someone going at 15, 20, 25, 28 and 31 m/s (171 to 83 s a lap) the first of them is home 38 s ahead, 10 s ahead, 3 s ahead, level and 5 s behind. Now and then one uses a magpie, a storm cloud or a joke on whoever's in front.
+- **Smaller things:** on your own no birds or storm clouds with nobody to send them at; no "who?" menu when there's only one it could be; the results wait for the banner, which was over them; Race again goes straight back to the grid; 4.5 s on the grid on your own, not 6; Go! is smaller and out of the way; no Drive for me or Turn left and right buttons in a race.
+
+After: the ordinary driver 93.5 s, second by 0.4 s, and the clumsy one 1 min 51 s to 2 min 11 s, 6 to 9 s of it penalties.
+
 ## Evans Road and Fairfield Road: the painted middle (22 November 2026)
 
 Ash: "polish up other streets but avoid using much memory or adding load time. Low res". The map has both roads as two carriageways,
@@ -2923,7 +2940,7 @@ Ash: "Add them" (the four from the shops check above). Each was looked into firs
   is known, not something seen: the 2022 aerial photograph shows the lot still empty, and its workshop may be a building of its own
   that the model has not got. (It is a building of its own, and the model had it: put right the same day, see "The three places reviewed
   against Street View" below.)
-- **Dufanda, a barber in the Rannchhod Arcade (shop 19, 197).** On the arcade's tenant board with K:B Barbershop, which Google Maps
+- **Dufanda, a barber in the Ranchhod Arcade (shop 19, 197).** On the arcade's tenant board with K:B Barbershop, which Google Maps
   has at the same shop, and in the arcade's tag. The board has ten lines now and its lettering is a fifth smaller to fit.
 - **Umdorman Cafe, 173 Beaudesert Road: not added.** Must Do Brisbane's page for it (1/173, the same phone number as Google's
   listing) says it has permanently closed, and the Street View the row was drawn from has Habos Kitchen, JB Stevenson and the
@@ -3103,7 +3120,7 @@ Ash: "Remove the tree that goes through my balcony concept and the stairs that g
 Ash, on his iPhone: "See the issue with the pixelated wall here. Fix this and look for same issue on other buildings". The stepped band
 under a roof edge was the sun's shadow drawn too coarsely: on foot the shadow map (2048 pixels) covered 280 m, about 14 cm a pixel,
 so from a few metres away each step was 30 to 60 screen pixels tall, on every building. Patched in all three bundles
-(`moorooka-model.js?v=67` and the beta page's `moorooka-model-am.js`, `logan/logan-model.js?v=45`, `inverloch-model.js?v=22`; ai-forge's atmosphere `aimShadow` should get the
+(`moorooka-model.js?v=93` and the beta page's `moorooka-model-am.js`, `logan/logan-model.js?v=45`, `inverloch-model.js?v=23`; ai-forge's atmosphere `aimShadow` should get the
 same when the models are next built):
 
 - The smallest shadow area is 180 m across, not 280 (`clamp(e*.7, 90, 2400)`), and on foot in Moorooka and Inverloch it's aimed 40 m
@@ -3186,7 +3203,13 @@ Moorooka 545 MB to 333 MB; Inverloch's graphics memory 287 MB to 213 MB.
 - **No weather scene behind Moorooka and Logan.** This site has no news or weather, so Inverloch's town centre (the weather's view of
   the Rotary clock) isn't built when another town opens (`NO_NEWS && BS.exploreOnly !== "inv"` round its block in `bsBuild`). bsLite
   used to hide it after, but its lists stayed in memory: about 50 MB.
-- **Moorooka's detailed houses on demand** (`moorooka-model.js?v=68`, patched in the bundle; ai-forge's `Z_` should get the same). Each
+  **Since 27 December 2026 the screen under every town is blank** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"): no
+  forecast card, no 3D canvas of its own (each town page had two), and no sky, river, clouds, Brisbane or weather view of any town. Only
+  what a town takes from there is built: three.js, a camera and Inverloch's town centre. The rest sits between `BEGIN` and
+  `END WEATHER_SCENES` in `bsBuild`, which `build.py` leaves out of the Explore pages. If a town uses something from `BS.W`, start it
+  outside those marks (Inverloch's flags were caught by that: `tools/test-inverloch-blank-under.mjs`). A browser that can't draw 3D goes
+  to the picker, which says so.
+- **Moorooka's detailed houses on demand** (`moorooka-model.js?v=93`, patched in the bundle; ai-forge's `Z_` should get the same). Each
   420 m block had its detailed houses built at load, about 180 MB, though only the blocks within 380 m of you are ever drawn (and only
   then let go of by `anFreeCpu`). Now only the plain houses are built at load, plus the detailed ones near where you start; the next
   block's are built when you're within 630 m of it, 24 houses a frame, and its plain houses stand in until they're ready.
@@ -3488,7 +3511,14 @@ yellow path only show the path to the next checkpoint."
   much same controls"):
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
-  - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
+  - On a phone: a tap on the view walks you to the spot. The stick walks you, and a drag anywhere else looks round (there's no Look stick since 29 December 2026, but for Sky view's own).
+  - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
+    intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
+    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
+    past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
+  - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
+    11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
+    it'd have outrun everyone. A 79 m click takes 5 s, from 7.25.
 - **Number 6's stairs** (Ash: "Fix the stairs, I can walk up them and got stuck"):
   - Your eyes follow the ground eased, so climbing, your feet worked out from them were most of a metre under the stair you were on.
     A stair more than 0.8 m over them didn't count as something to stand on. Up the stairs, a step onto "nothing" is taken back, so
@@ -3795,6 +3825,9 @@ site's was Awesome News's. Now each is a small isometric scene on a sky gradient
 - Moorooka: a white Queenslander with a red tin hipped roof, a jacaranda in flower, the street out front;
 - Inverloch: sand and the blue inlet, a beach box with a red and white striped roof, a Norfolk pine;
 - Logan: a glass office block in the council's purple with a gum tree, on a lilac sky.
+
+- **Inverloch's is a picture of its own since 29 December 2026** (`tools/icons/inverloch-prime.svg`; Ash: "update the phone icon and name 'Inverloch Prime'", then "try totally again to make a better icon"): a black two-master on the inlet in
+  front of a sun that's a clock's face, after the ship and the dial of the town clock. Not its gold cog, which is the Rotary club's own badge. The same picture is the iPhone app's (`AppIcon-512@2x.png`), the link preview's and the one on the drone's photos.
 
 `node tools/icons/make.js <dir>` writes `<name>-1024.png`; they are resized into `local/<town>/` (explore-icon 180/192/512 and
 icon-180/192/512) and `icons/` (apple-touch-icon 180, icon-192, icon-512, favicon-64, and maskable-512 with the scene at 78% for the
@@ -4426,7 +4459,7 @@ Ash, in Free view over the highway at Cashin Street: "Fix bass highway, cars on 
   (flag 4). They were 9.5 m two-way roads 7 to 9 m apart, so they overlapped, the short ones at the junctions kept a centre line,
   and the traffic, the GPS and Drive me there used both ways of both. The six splitter-island pieces at the roundabout north-east of
   town are one-way too, at the width they had (the model already lays each as a lane).
-- **`inverloch-model-v78-13cee243.js?v=6`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
+- **`inverloch-model-v78-13cee243.js?v=34`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
   carriageway (`addParkedCars`; the random draws are unchanged, so every other street keeps its cars). The same change is in ai-forge
   `src/features/inverloch3d/life.ts` for the next build.
 
@@ -4436,7 +4469,7 @@ Ash: "remove the red pole underneath the esp hotel". It was the model's own red 
 Esplanade Hotel to MK Thai. It's level, from the low end's ground, and the new fronts' verandah follows the ground up, so at the hotel's
 end it hung out below the sign.
 
-- **`inverloch-model-v78-13cee243.js?v=8`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
+- **`inverloch-model-v78-13cee243.js?v=34`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
   loses it, so put it back): the building whose middle is within 2 m of -114.8, -309.2 gets no awning, and its posts go up 3.3 m from
   the ground where each stands, to meet the verandah. Every other shop keeps its awning.
 
@@ -4572,7 +4605,7 @@ street, with each name on it twice (three times with the hanging sign), and red 
 Ash, at Inlet Fish & Chips: "Move signs up, fix flashing red roof". The model's own red awning still ran under the new verandahs along
 A'Beckett Street's north side (6-8, Inlet Fish & Chips, Inverloch Palace, Stockdale & Leggo), as it did on Ramsey Boulevard until 16 December.
 
-- **`inverloch-model-v78-13cee243.js?v=9`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
+- **`inverloch-model-v78-13cee243.js?v=34`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
   back): the building whose middle is within 2 m of -75.86, -364.66 gets no awning either, and its posts go up 3.3 m to meet the verandah.
 
 ### Grass out to 200 m (20 December 2026)
@@ -4782,38 +4815,48 @@ Cape to Cape Resilience Project, CC BY 4.0).
   planted in September 2026. 14 trees that stood on the old ridge are gone.
 - **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
 
-## Inverloch: the surf beach car park (23 December 2026)
+## Inverloch: the surf beach car park (23 December 2026, its south side 27 December 2026)
 
 Ash: "Fix the surf beach carpark. Use street view". It was two surfaces that didn't meet: the model's own lane, and a patch laid over the ground beside it
 (`surf-club-landward-arrival.mjs`), whose edge came out as saw teeth all along the lane. There were 8 painted bays, and the gravel path to the beach
 started in the middle of them.
 
 - **It's the 24th lot in `tools/inverloch/lots.py` now**, one surface with the lane cut out from under it, like the others; the patch is gone. The others'
-  bays are set out by rule. This one's were looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
+  bays are set out by rule. This one's north side was looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
   drawn by hand, good to a metre or two: in and out at the west with a give way sign and a curved centre line, in only at the east, 18 bays nose to the
-  scrub along Surf Parade, 7 and 6 nose to the club, 3 end on at the west. Nothing of Google's is in the repo.
+  scrub along Surf Parade, 3 end on at the west. Nothing of Google's is in the repo.
+- **Its south side is off the state's aerial photo and Rod's photos of 26 December 2026.** It had been 2 to 4 m too far south, with bays on the club's own concrete. 7 bays nose to
+  the grass, 5 to the concrete outside the garage (an accessible one first, the club's ute in the third), 4 in front of the toilets, then the kiosk's sand between its posts,
+  and the yard at the east end where the surf school's trailer stands.
 - **What a lot can have besides** (`LAID` in `lots.py`, laid by `more` in `inverloch-streets.mjs`): `aprons` (concrete, cut to the back of the kerb), `posts`,
   `trees` and `scrub` (tea-tree), `accessible`, `things` (a trailer, picnic tables, bins, a give way sign, a notice board), `gone` (what else of the
-  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder.
-- **Estimated:** exactly which bay is the accessible one's neighbour, how tall the trees are, and what's parked where. The notice board has no words. Which way
-  you may drive at the east end is read from the arrow painted there.
+  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder. A row's `full` says which of its bays have a car in without rolling
+  for them; with `spare` to match, the car parks after this one keep the cars they had.
+- **Estimated:** how tall the trees are, and what's parked where. The notice board has no words. Which way you may drive at the east end is read from the arrow painted there.
 
-## Inverloch: the surf club (23 December 2026)
+## Inverloch: the surf club (23 December 2026, rebuilt from Rod's photos 27 December 2026)
 
-Ash said yes to rebuilding it from Street View, then: "Only use new photos, it changes a lot", "Discard any photos from before 2022", "Don't use anything from
-that 2014 photo". It was the model's own grey box with a lookout tower on it, which the real one doesn't have.
+Rod sent 47 photos on 26 December 2026: 34 round the building and down the track to the beach, 13 of the garage with its doors up. It was here already, worked out from Street View (Ash: "Only
+use new photos, it changes a lot", "Discard any photos from before 2022"), but a twelfth too small, with its garage shut, no kiosk, the wrong windows at the west end, and a grey
+shed that isn't there any more.
 
-- **`town3d/inverloch-surf-club.mjs`** builds it: two wings of cream brick with blue-grey boards above, roofs that fall to the west, the brick tower between them
-  with the air conditioners in its open top, the canopy over the way in, the garage, the toilets, solar panels, and at the back two parts built out under
-  lower roofs and the deck with its tables. Also the water tank, the grey shed by the car park and the scrub on the bank. 9,758 triangles, one piece.
-- **Where it comes from:** OpenStreetMap's outline for where it stands. Google Street View, October 2025, for the car park side, its doors and windows worked out
-  from their angles (20 cm or so). Photos from the air for the beach side, roofs and deck: 2024, 2025, and the Bass Coast Post of 12 December 2025 (half a
-  metre). One of the drone shots has no date on it (its article is from 1 November 2024), and how deep the building is comes from Google's satellite view, which shows no
-  date either; both match the December 2025 one. All looked at only, nothing copied into the repo.
-- **A guess:** the window nearest the tower on the west wing is half behind a tree, the west end's windows are three of a size, and the deck's tables are about right in number.
-- **Its sign** is the red and yellow of the patrol flags. The club's badge is its own.
-- **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
-  If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+- **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
+  canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
+  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
+- **Outside:** (the ute in its bay is one to drive: `service-vehicles.mjs`) the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
+  school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
+- **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
+  walk over it (`K.floor`). The kit's `bank` takes one height for a slope; here each corner of the crest carries its own.
+- **How it was measured:** 13 of the photos of the outside and 5 of the garage were lined up with each other to about 3 pixels in 2000 by the courses of its blocks (20 cm each), then set on the
+  map by the roofs and the car park's posts in the state's aerial photo. The two wings' upstairs floors aren't level: the east one is 47 cm higher. Heights are over the garage's floor.
+- **A guess:** the roof over the kitchen, what's behind the brick fins on the north side, the garage's far corners, which board or boat is where on its rack, and the height of the dune away from
+  the two places it was photographed from. In the photo there's a white ute between the buggies as well: that bay's left empty so you can walk in.
+- **Left out:** number plates, boat numbers, makers', sponsors' and the club's own badges, prices, phone numbers, cameras and people. The surf school's trailer has its name in plain letters.
+- **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
+- **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
+  it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+- **What it costs:** 23,500 triangles on a computer and 18,000 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
 
@@ -5092,7 +5135,7 @@ What was wrong, and what it is now:
   `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
 - **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
   verandah; bark, shrubs and tussocks where there was lawn; a coast banksia on the point.
-- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. Its own pictures from 2025 are from before The Nest was built, so how the bays meet its front is a guess.
+- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. (Since 27 December 2026 there's a loading zone outside the bakery's half of The Nest: "The Nest's front", at the end.)
 - **The Local's wall** has a wave of our own on it. The real one is an artist's, so it isn't copied.
 - **Not checked:** the backs of the shops, how high anything is beyond comparing it with a person or a door, and the exact line of the kerbs.
 
@@ -5118,29 +5161,39 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
 | | |
 |---|---|
 | 3 | A Slice of Paradise Bakery (6.4 m at the end of the corner building's wall; Stockdale & Leggo has the first 10.5) |
-| 1A | The Nest, with Sunni Rae in it |
+| 1A | The Nest: Sunni Rae, The Oak Clinic (suite 2), Bass Coast Therapy (level 1) |
 | 1 | Serious Surf Stuff |
-| 9 | the Invy Cafe, Al Mare |
+| 9 | the Invy Cafe, Al Mare, and Al Mare Bar |
+| 11 | Inverloch Childcare (`inverloch-childcare.mjs`) |
 | 6 | Ray White |
 | 8 | Inverloch Fishing and Outdoors, Gather & Devour |
-| 10 | The You Project, Zen Nails, Blue Salt Jewellers (10B, upstairs) |
+| 10 | The You Project, Shade & Honey (10A), Blue Salt Jewellers (10B, upstairs) |
 | 12 | the old post office arcade |
-| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic, The Break Massage, the Red Cross shop |
+| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic with Ortho Advantage, The Break Massage, the Red Cross shop |
+| 18 | Inverloch Cabins (`inverloch-cabins.mjs`) |
 
 - **From looking, drawn by hand:** Street View of October 2025 ([bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=270) ·
   [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
   [cafe](https://www.google.com/maps/@?api=1&map_action=pano&pano=u-cs7H54WNJont1W8AHMeg&heading=270) · [14 to 16](https://www.google.com/maps/@?api=1&map_action=pano&pano=sF2t2pTcSPR3QCXCpMhIHg&heading=82)). Linked only:
   no picture or measurement from it is in the game. Sizes are by eye, fitted to OpenStreetMap's walls. Names are in plain lettering, not logos, and there's no red cross on the Red Cross shop: the emblem's protected by law.
-- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
-  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
+- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front was from one photo, on
+  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch), till Rod photographed it ("The Nest's front", at the end). A shed the model had behind it is gone.
 - **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
-  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site. Shade & Honey, a gallery, opened at 10A on 10 December 2026, but Zen Nails was still
-  trading that month and has the 10A front in the pictures, so **Shade & Honey isn't drawn**.
+  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site.
+- **The ones that were missing** (26 December 2026. Ash: "Add the missing businesses on Williams street"), each from its own website unless it says:
+  - *Inverloch Cabins*, 18: the building was there with no name and no card. It's drawn again off Street View (below, with the other places of its kit). Its phone number is off its own sign.
+  - *Shade & Honey*, 10A, a gallery, shop and workshops, opened on 10 December 2026. It has the front Zen Nails had, and Zen Nails is at 10D A'Beckett Street now, where Rod's photo of 24 December has its sign. No picture of the gallery's front turned up, so the board there
+    has its name in the thin capitals of its website. It's by appointment only till 2 January.
+  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on plain plates on the glass of the middle doors, where Rod's photos have a list of who's there (too small to read). A tap on the right-hand side of the doors opens Bass Coast Therapy's card (it's upstairs), and one on the left The Oak Clinic's.
+  - *Ortho Advantage*, 14A: in the foot clinic's rooms on Tuesdays. Street View has its name on the end of the clinic's board, where the model said PODIATRY. It's on the clinic's card, not one of its own, as it's one day a week in the same room.
+  - *Al Mare Bar*, 9, and *Inverloch Childcare*, 11: both were drawn, and only had no card. The bar's listed apart from the cafe on Visit Inverloch; the childcare centre's hours are the national register's.
+  - *Looked at and left out:* Connect Grow Thrive (its own site says 8 Ramsey Boulevard), Lesa Nails (Zen Nails' owners' other name), Forster & Co and the Pop-up Art Co (gone), Sukha Clinic (shut for now), Laura Elizabeth Photography and Mac&Moff (no shop here), and
+    a few that only a bare listing puts here.
 - **The cafe** stood 6 m too far back: OpenStreetMap's outline there is another building. In life it's right on the footpath, but the model's path is itself about 5 m too far from the road there, so the cafe is behind that path with
   concrete out to the kerb. The childcare centre behind it is still a plain box.
 - **2 to 4 is as it was,** from Ash's own photos of 14 December 2026, which are newer.
 - **If the file can't be loaded** the older `invWilliamsRetailDeck`, `invWilliamsHighShops` and `invWilliamsSouthHigh` (the clinic behind 12 always comes from that one) and the made-up fronts come back.
-- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 768, or two thirds of that on a phone).
+- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 800, or two thirds of that on a phone). It's nearly full: `AH` makes it taller.
 - **To move or change one:** `FRONTS` has each front's two ends, `BODIES` and `THINGS` what you can't walk through. Then run the flicker check and the walks again. Tests: `tools/test-inverloch-williams.mjs`.
 
 ## Inverloch: tap a shop (22 December 2026)
@@ -5159,7 +5212,7 @@ card, and what a tap lands on. Nothing is looked up as you play.
   (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**
   34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
-- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
+- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. What it is (`k`) also gives it its yellow button's words (`ASKS`). `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
 - **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
@@ -5310,8 +5363,26 @@ standard. On ultra standard, I want the shadows to use the lighter shadows from 
 (2048 over 180 m, 32 MB), for computers only, and *High standard* has Medium's shadows (1024 over 110 m, 8 MB). Both are the model's `high` (`anHighShadow`), and `T.pair.lock` is `"high"` for both; `T.pair.chosen` says which, and it's kept
 as `std` in `an3d-moo`. A phone fixed on High is on High standard. Auto on a computer keeps High as it was. From one to the other nothing's built again (`sunSize`). Tests: `tools/test-inverloch-moorooka-highs.mjs`.
 
-Ultra with high quality shadows is as it was. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
+Ultra with high quality shadows was as it had been. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
 middle of a game.
+
+**Inverloch on a computer, down one more** (28 December 2026). Ash: "one potential issue is pc's seem to load on high quality shadows", then "i want to dial down even high quality shadows". A computer on Auto goes to High, so that's where
+most of them were. Averaged over 12 views in the shops at 1280 x 720:
+
+| On a computer | before | now |
+|---|---|---|
+| High (Auto's), Ultra standard | 2048 points over 180 m, 32 MB; 155 pieces and 495,000 triangles drawn for shadows | 1024 over 110 m (Medium's), 8 MB; 112 and 428,000 |
+| Ultra with high quality shadows | 4096 over 180 m, 128 MB, small things too; 167 and 686,000 | 2048 over 180 m, 32 MB, no small things; 154 and 509,000 |
+
+The sizes come from the page (`anHighShadow`, `anUltraShadow`), and `anFineShadow` isn't set by anything now. **A phone's are as they were**, High's 2048 included.
+
+**Shadows weren't what made it lag, though.** On Ash's own PC (an RTX 2060, 1920 x 898) the shadows' picture took 0.3 ms of a frame at High and 0.8 at Ultra with high quality shadows. The town itself takes about 8.7 ms at every level from Medium up,
+and the page's own code 12 ms of the 16.7 there are at 60 a second. What he'd notice was the start: on Auto the town's on screen at 29.7 s, then stops for 4.8 to 5.3 s and again for 1 to 1.6 while High is built beside Low, on every visit, as the build
+takes 7 s and only one under 5 opens straight on High (`direct`, in `townModelPair`). Fixed on High it's in at 23.4 s, with no second build. The loading screen gives up waiting for it at 8 s (`LOAD_MAX`). 
+
+**So a computer opens straight on it** (28 December 2026, the next pull request; Ash: "YES"). `settledHere` in `townModelPair`: in Inverloch, on a computer, the level Auto settled on last time here (`aq`) is the one it opens on, whatever it took to build.
+`aq` is only High once High's kept up, and Auto still brings it down if it can't. **A first visit still builds Low and then High**, as nobody knows yet whether that computer can hold it. A phone, Moorooka and Logan open as they did.
+Test: `tools/test-inverloch-opens-settled.mjs`.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
@@ -5376,7 +5447,7 @@ Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-b
 - **`apply_cast`** in `tools/lidar/model_lidar.py` (model `?v=47`): in each block, a run of joined up triangles under 70 cm across, a bar under about 10 cm wide (a flat strip under 20) and whatever lies within 40 cm of the bare ground
   (paving, paths, kerbs) go to the end, once, as it's made. The sun's pass stops short of them (`drawRange`, in `onBeforeShadow`). A point of the shadows' picture is 10.7 cm at Medium, so they left specks at most.
 - No more pieces to draw, no more memory, no new shader, and nothing happens mid-game. The things themselves look the same.
-- **Left alone:** anything with an `onMesh`, and *Ultra with high quality shadows* (`anFineShadow`).
+- **Left alone:** anything with an `onMesh`, and, until 28 December 2026, *Ultra with high quality shadows* (`anFineShadow`).
 
 | Medium, phone size, average of 9 views in the shops | before | now |
 |---|---|---|
@@ -5420,6 +5491,77 @@ the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was ther
 - **What it costs:** nothing. At phone size on Medium it's 137 pieces a frame (72 for shadows), 740,000 triangles and the same memory, before and after, and a wall is less work for each dot, as it doesn't look the
   shadow up. No listeners, and nothing happens mid-game.
 - **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
+
+## Inverloch: the ground far off is lighter at High (29 December 2026)
+
+Ash: "Try 3 and 7", 7 being "Simplify the ground on PC at High", the last of the lag check from 24 December.
+
+- **At High and Ultra** the ground is a point every 10 m over the whole 10 km by 6. Now each of its 32 whole squares (1,280 m across) has a lighter copy, drawn from 620 m off (back to the full one at 550): 1.05 million triangles down to 324,000 between them
+  (`apply_far_ground` in `tools/lidar/model_lidar.py`, model `?v=66`). A point is left out where the ground's within 15 cm of straight without it, and lit nearly the same. The edges keep every point, so there are no gaps, and the inside
+  sits 25 cm lower so it doesn't come up through a road.
+- **Eight views, both ways on one page:** 190,000 to 480,000 fewer triangles a frame, 6 to 13% of all that's drawn, and at most 0.13% of the dots any different. The walks, landings and `groundAt` don't use it.
+- **Medium and Low aren't touched:** they have a point every 20 m, and it's what Auto gives a phone. The town's own squares, with finer ground let into them, aren't either.
+- It takes about 0.07 s, once, as the town's built. Nothing's made in the middle of a game.
+- **The ground's picture (73 MB at High) stays:** the only way to make it lighter there is to make it blurrier.
+
+Test: `tools/test-inverloch-far-ground.mjs`.
+
+## Inverloch: the netball courts in a tenth of the triangles (29 December 2026)
+
+Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the lag check on 24 December: the police station's forecourt and the netball courts.
+
+- **The courts** (`inverloch-rec-netball.mjs?v=4`): 14,683 triangles down to 1,344. They're level now and were cut every 65 cm all the same. A side is halved only where the ground's more than 1 mm off it, and the pieces either side always agree, so there
+  are no gaps whatever the ground does. The lines, colours and goals are as they were. `tools/flicker/check.js` round them: nothing flickers.
+- **The forecourt** needed nothing: `inverloch-police.mjs` had already taken its place.
+
+Test: `tools/test-inverloch-netball-surface.mjs`.
+
+## Inverloch: fewer people again, and a quarter fewer parked cars (29 December 2026)
+
+- Ash: "another 30% less people walking around me in inverloch plz, save on memory", then "remove about 25% of parked cars aswell".
+- **People:** 195 about town, now 136 (`invFewer`, 0.51), and 3 walk near you on a phone, 5 on a computer (4 and 7). **Parked cars:** 1,791 showing, now 1,336 (`invFewerCars`), by where they stand, the same ones for everybody. Cars put down with the pencil stay.
+- **They're never made** (`apply_fewer` in `tools/lidar/model_lidar.py`). People who'd been left out were still made, a thousandth of the size, and moved with the rest. Cars drop out before the lists you walk into, get into and hide.
+- **It saves little memory**, about 190 KB on a phone at Medium: they all share the same few shapes. What it saves is drawing: 3 to 4% fewer triangles there.
+
+## Inverloch: what's on the town centre's flat roofs (29 December 2026)
+
+- Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
+  the sheeting's ribs across the short way, clear sheets, vents, a hatch, fans on its air conditioners, and solar panels on about one in three.
+- `roofDetail` in `app.html` (`globalThis.anRoofDetail`) draws it. Used by the model's own flat roofs within 420 m of the middle of town (`apply_roofs` in `tools/lidar/model_lidar.py`), the arcade's block, FoodWorks, and
+  Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
+- It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
+- `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
+
+### The plain roofs of the places redone from photos (later that day)
+
+- Ash, with four pictures from Sky view: "The roofs are nice, extend the area you did. Around these areas. Leave unchanged if it already has decent detail".
+- `roofTop` in `inverloch-roof-tops.mjs` lays the same things on any roof given by its corners, flat or sloping: ribs down the slope, a cap on the ridge and sides, a gutter along the foot, then clear sheets, vents, air conditioners and solar panels
+  (`units`, `solar`, `busy` for what's standing there already). `topped` is the kit's `plate` with that on it. A phone gets about half.
+- **On:** the shops across A'Beckett Street from The Hub, the bakery and the store behind it, the bottle shop's row, the motor inn, the fire station, the exchange beside it, the Warrawee Club's flat roofs, 2 and 4 Williams Street and the green house behind, Ray White on the
+  corner, the childcare centre, and Almare. **Left as they were:** the tiled ones, The Hub, the church, the hotel, and whatever had solar or skylights already.
+- **What's on each is made up**, by its own dice, the same every time. Nobody's photos show them from above.
+- `tools/test-inverloch-roof-tops.mjs`: it stays on the sheet, faces up, nothing's in the same place as anything else, and everyone has the same copy.
+
+## Explore: the buttons for what you're riding, on a computer (all three towns, 29 December 2026)
+
+Ash, with a picture of the drone's: "lay out btns nicer on pc". Each button had its own place, worked out by hand, so the gaps went from 32 to 180 px, some stood in a second row or a third, and the helicopter's Get out was half way up the screen.
+
+- **One tray along the bottom** (`.bs-ridebar`, made by `bsRideBar` as Explore opens): what the ride does, a line, then the way out. Drive for me's three have a row of their own under them. Its order is by `order` in the styles.
+- **A new button for a ride** needs its class in `RIDE_BTNS`. It's taken in as it's added to `#bsFly`, and any place of its own (left, bottom, transform) then only counts on a phone.
+- **On foot** the tray isn't there as far as the page goes (`display: contents`), so Get in and the rest go where they always did. In a window under 1,260 px wide it's over by the right, clear of the list of keys.
+- **A phone has none:** nothing's made, moved or watched there.
+- `node --test tools/test-inverloch-ride-tray.mjs`.
+
+## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
+
+- Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
+  That's still all of them from anywhere round the oval's fence or the court. Whoever's watching from the boundary stays, as past 180 m before.
+
+## Inverloch: trees drawn a bit less far on foot (29 December 2026)
+
+- Ash: "If on foot, decrease the render trees distance a bit". On foot every tree distance is four fifths of what it was: 188, 568 and 3,040 m at High (full, plainer, last drawn), and 80, 304 and 1,760 at Low.
+  Driving, flying and Sky view are as they were. `apply_trees_on_foot` in `tools/lidar/model_lidar.py` (`TREES_FOOT`), and `globalThis.anOnFoot` in `app.html` says which it is.
+- It's only which of the shapes already there are shown: nothing's loaded, made or let go of.
 
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
@@ -5606,10 +5748,10 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
     behind it, the rules, the mesh behind the letters, the tussocks, brick edge, bin and concrete out to the footpath.
   - *The big letters* stand on the street side of the fence, 1.5 cm in front of its posts, so a post only shows between two of them (Ash, 25 December 2026: "Fix fence blocking skate park sign": they had been 22 cm further in, behind the posts). They're drawn by `app.html` for the weather view as well. In the town they stand on the park's own wall (`T.skateBase`), and what the weather view has round them (its wall, bed, bin and fence) is marked `weatherOnly` and left out.
   - *The kindergarten* next door was part of the hall's two-storey outline. It's a one-storey wing of its own in `INV_TOWN` now, as the photos show it.
-  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: how the playground's fence goes on past the photos, the shape of the bushes, and the garden's edge to about 30 cm. The rules are in fewer words of our own,
+  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: the shape of the bushes, and the garden's edge to about 30 cm. (How the playground's fence goes on past these photos was a guess too, and so were a low wall and a shed behind the bay. Photos from inside the playground, 26 December 2026, showed otherwise: `inverloch-hub.mjs` has it now.) The rules are in fewer words of our own,
     there's no council badge on the signs or the bin, the concrete runs 2 m further out to meet the town's footpath, and the mesh behind the letters is finer than life so they can be read. None of the graffiti on the walls is there.
 - **Links to a spot** (Ash, 23 December 2026: "Create a link to load at specific location /view? https://inverloch.prime3d.au/lions-den. Add the common places"). `?at=x,z,yaw,pitch` on a town's Explore page puts you there on foot in model metres; a fifth number, metres up, opens Free view there instead (`townAtLink`). It's used once and taken off the address. Join a friend > Link to this spot makes one for where you are (`townSpotNow`), through the small page `/<town>/view/`. Inverloch's common places have short addresses at the top of the site (`/lions-den/`, `/skate-park/` and so on), made by `build.py` from `local/inv/places.json`, each with its own link picture, `local/inv/places/<slug>.jpg`: 1200 x 630, taken in Explore from that spot. To add one, add its line and its picture. After changing how a place looks, take its picture again.
-- **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
+- **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`), and Inverloch's to https://inverloch.prime3d.au/ since 27 December 2026.
 - **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
   the GPS goes to OpenStreetMap's search. It no longer says other players' devices can see your internet address: everything goes through the relays.
 
@@ -5667,7 +5809,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
   (Its first part, from the wooden stairs to the side of the Soundshell, is real and came back the same day: see "the Glade's one path", below.)
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
-  along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
+  along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash. (Rod's photos of 26 December 2026 show the two through the bush and the one along the back of the beach: "The Glade's bush", below.)
 - Market day kept the same ways clear of stalls until later that day ("Market day's stalls where they really are", below).
 
 ## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
@@ -5751,8 +5893,8 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 
 - **Six more** (Ash, 25 December 2026: "Yes" to signs for the listings the daily Worker found that had none; `tools/listings-worker/`). 8 Capri Place, 8 Mangrove Drive, 27A Pier Road, 30 A'Beckett Street and
   44 Lomandra Drive are Stockdale & Leggo's, 48 Cashin Street is Homes & Acreage's (black, as its logo is). `sales.py --add` places only what's new in the csv, so none of the 108 moved. **No sign:** 1 Bass Highway
-  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land where
-  the town has a made up house (`VACANT`: it gets no more detail), and 48 Cashin Street's five-bedroom house isn't in the town. 30 A'Beckett Street has a paling
+  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land
+  (`VACANT`), and 48 Cashin Street has a house the town didn't: both put right below. 30 A'Beckett Street has a paling
   fence across its front, so its sign stands against the street side of it (`STANDS`). These six were read on 25 December, and their cards say so (`LATER`).
 
 ### Their houses, in a little more detail (23 December 2026)
@@ -5792,6 +5934,14 @@ edge of the map. The other **17 are in `tools/inverloch/sale-homes.json`**, with
 `home()` puts each together as boxes by the model's own rules, and `shell()` draws what the model would have. They aren't in `town.json`: that would mean planning every kerb again. `sales.py` turns the file into
 `homes` in `inverloch-sales.json`, puts their drives in `inverloch-driveways.json` (`sale`, laid just as `join` is: over the footpath, with the kerb dropped), and writes the line in `app.html` that takes
 away the 14 trees and 3 made up sheds in their way. Their walls are solid (`T.invStatic`). **To add one, or put one right, change the file and run it.**
+
+**One more, and two taken away (25 December 2026).** Ash said yes to clearing the made up houses at 8 Capri Place and 8 Mangrove Drive and putting one at 48 Cashin Street. `sales.py --homes` does it and nothing
+else: no sign, home or drive that's already there moves.
+- *48 Cashin Street* is in `sale-homes.json`: where it stands, its size and its roof are off the aerial of 13 May 2025; one level, a single garage and the curved drive are from its listing. Its walls, door and
+  windows are made up (no photos were looked at), and just where the drive runs is a guess, as trees shade the front in the aerial.
+- *The two blocks* (`VACANT`): everything the town made up on them comes out by the same line in `app.html` as the trees and sheds. 8 Mangrove Drive is bare grass in that aerial too. The only aerial of 8 Capri
+  Place is from March 2022, so it wasn't used: its listing says it's a block of land. `turf()` paints grass over the made up drive, path and garden bed inside the boundary, in `inverloch-surface/`. **Run
+  `sales.py --homes` again after `tools/ground/inverloch/inv_ground.py`**, which paints them back.
 
 ## Inverloch: the real tide (23 December 2026)
 
@@ -5907,7 +6057,7 @@ Typing "netball", "war" or "toilets" found little or nothing: the popular places
 - **Where from:** OpenStreetMap, Vicmap Features of Interest and Vicmap Address (State of Victoria, CC BY 4.0), and the town's own pieces. Each one was jumped to and routed to
   from the town centre, and looked at from above (not the bus stops). Point Smythe is the one with no road from town, and says so.
 - **Search order:** the exact name, then whole words, then beginnings, then nearest. "War" gives the memorial before Warrawee.
-- **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
+- **The Amazon shipwreck's** pin was by a guide's directions until 27 December 2026. It's at the wreck itself now, where she was surveyed ("Inverloch: the wreck of the Amazon"). The BMX jumps weren't in the model.
 - **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
 
@@ -5971,7 +6121,7 @@ Ash: "remove start now, let it load a little longer so its not jittery on start"
   the loading screen, and in the test browser a hidden canvas's frames looked smooth when they weren't), then one look all the way round (`T.lookOff`, drawn only: the player doesn't turn, and not in Logan), then 2 s with no hitch.
 - At least 5 s, and never more than 15 s, after "Nearly there". No button. If Ash says it sticks again (3 December 2026, "spinner sticks often"), `LOAD_MAX` is the one to bring down.
 - **Inverloch's is shorter** (24 December 2026, Ash: "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm. Dial it down"): at least 1.5 s, never more than 8 s,
-  up to 5 s for the Glade, and 1 s with no hitch (`QUICK`). Same order, and the other towns are as they were. A device that needs more than 8 s has the rest come in after, as it did past 15 s. If the start is jittery there again, or the
+  up to 5 s for the Glade, and 1 s with no hitch (`QUICK`). Same order. **Moorooka's is the same since 27 December 2026** (it had the full 5 to 15 s till then); Logan is as it was. A device that needs more than 8 s has the rest come in after, as it did past 15 s. If the start is jittery there again, or the
   Move stick drops, raise it before looking elsewhere.
 - **Nothing new runs once you're playing:** it's the same work, sooner. If the Move stick drops after this, it's still one to rule out.
 
@@ -6009,7 +6159,7 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
   stairs was 1.8 m. The Lions' 65 surveyed market stalls line both sides of it and all clear it by 40 cm or more, which is a second check on where it is, and their drone photo shows it too
   (`NATIVE_PATHS`; `town3d/glade-soundshell.md`, "Market day").
 - **The foreshore path** by the car park moved up to 3 m towards the sea, to where the pictures have it. OpenStreetMap's line went through the parked cars.
-- **The car park** isn't on OpenStreetMap. It's three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
+- **The car park** (gravel with no lines since 27 December, off Rod's photos: `inverloch-ramsey-foreshore.mjs`, below) isn't on OpenStreetMap. It was three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
   east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
@@ -6110,11 +6260,12 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
   Its card says it's the example (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
 - **Contacting the agent** (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent"): Call, Text (a mobile), Email or Enquire, and Website, under who it's listed with. `CONTACTS` in
   `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's
-  cards have them too, since later that day.
+  cards have them too, since later that day. **Inverloch's don't any more** (`LINK_ONLY`): see "Rod's Christmas afternoon list", below.
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
-  typed is kept or sent anywhere else. The price is `PRICE`; take "Currently free" out of `cost` and `email` when it isn't.
+  typed is kept or sent anywhere else. It said $50, currently free, until 26 December. Now it's Rod's wording
+  (`OFFER`): "Contact us if you'd like a free high res upgrade", since a price puts people off while the site has few users. If it's ever charged for, say so there, in `P.ask` and in `email`.
 - **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
   (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
 - **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
@@ -6156,6 +6307,73 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 - **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
 - **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
 
+## Inverloch: read about the landmarks, join the clubs, book a table (25 December 2026)
+
+Ash, of the Ripple: "If I walk near the boat within 5m I want to be able to click and read about it. Add an indicator so a player knows they can", then "Do this for similar landmarks around Inverloch, render real information
+inside the app", "At the yacht club add a sign want to join the yacht club, link to their website", "Same for scouts" and "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked". Later that day: "Drop the words go to their website. If they press the yellow btn just go there", so the yellow button only asks the question.
+
+- `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and seven signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
+- **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
+- **How big it is** (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial", then, once it was one size from any distance, "still too large from far but is too small from close"): about a third of a phone's width within 3.5 m
+  and never more, a quarter at 5 m, an eighth at 12 m. `tag` on a landmark is how high its sign hangs: the memorial's is at 2.5 m, on the bare stone above the plaque, and comes down towards eye level as you step in, so it stays in view. The
+  spot that takes a tap doesn't shrink as much as the sign does.
+- **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
+  built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
+- **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
+- **Booking a table:** `books` in `inverloch-shops.mjs` picks them by what they are (restaurant, pub, bistro, dinner, wine bar), so Moorooka's have it too.
+- **The other businesses' yellow button** (Ash, 26 December 2026, of The Local: "have a button that say verbatim Order a coffee in real life - opens their website", then "Can you add similar as appropriate to other businesses"):
+  `ASKS` in `inverloch-shops.mjs` has the words by what a business is (`k`), the first line that fits, and `asks` is what the card shows. 74 more in Inverloch and 135 in Moorooka. One tap to its own website, or it rings if it hasn't one;
+  a line ending in 1 needs a website, as nobody rings a shop to buy a toy. `btn` on a business gives it its own words (the library, the museum), or "" for none. The cafes' words are Ash's, so leave them as they are.
+- **No button, on purpose:** bottle shops, tobacconists and breweries that don't say they take bookings (children play this), schools and childcare, funerals, churches, pathology, the fire brigade, the councillor, banks, petrol, and
+  anyone who only sells to the trade. Hiker and Slipstream do take bookings for a table (checked 26 December 2026), so they ask as a pub does. The words don't promise you can do it all online: some of the sites only have a menu or a phone number.
+- **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
+
+- **Five more signs, off Rod's links** (Ash, 25 December 2026: "Do rod community groups"): the Amazon 1863 Project by the wreck, the Lions at their Den, the surf club, the fire brigade and the SES. The last two open the Facebook pages he
+  sent, and their boards say so. The picture went from 512 x 512 to 512 x 1024 for them, about 1.4 MB more on the graphics chip, and it's still two draws. **It's full now:** another sign needs a taller one (`TALL`), as the wreck's info button did on 27 December 2026 (512 x 1152). Things change, so the
+  cards leave out fees, which groups are full, and anyone's name or number but the SES's 132 500.
+
+Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
+
+## Inverloch: the wreck of the Amazon (27 December 2026)
+
+Ash: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button". She's the *Amazon*, a wooden three-masted barque, 40 m long, built in Jersey in 1855 and driven ashore here on 15 December 1863. Everyone got off alive. The link to
+send is <https://ashley-pettit.github.io/3dModels/amazon-wreck/>.
+
+- **Where:** 38.64874 S 145.69653 E, 28.5 m long and side on to the beach. That's Heritage Victoria and Flinders University's GPS point (good to about 3 m) and tape from November 2018
+  ([the report](https://inverlochhistory.com/wp-content/uploads/The_Amazon_Shipwreck_Project_Report_2019.pdf), CC BY 4.0). It comes out between the town's tide marks, so **the real tide covers her and uncovers her**: high water leaves the tips of a few ribs.
+- **What's drawn** (`town3d/inverloch-amazon.mjs`, `T.amazon`): ribs in pairs down both sides, some planks still on them, two lengths of the timber over her keel, the ballast stones, rusted iron and weed. The report says "ballast stones and wooden frames". How the timbers
+  look is off the Amazon 1863 Project's [photos of 11 October 2025](https://amazon1863.org.au/spring-2025-reveal-update/), the last time any of her was out of the sand.
+- **Guesses:** which ribs stand and how high, the planks, how the stones lie and the timbers lying about. Nobody has published a plan of this part of her, and in real life she's mostly under sand. The card says so.
+- **Not in:** her bow. It broke off, a storm floated it 60 to 70 m along the beach in September 2024, and since September 2026 it's been under the new dune. Heritage Victoria's 3D scan of it is
+  [on Sketchfab](https://sketchfab.com/3d-models/amazon-bow-section-03092024-55b16f54b9bc41fa8332babf3cf2e3ca) (CC BY 4.0, 2.7 million triangles); the card has a button to it. None of anyone's photos are in the repo.
+- **The info button** is a blue board with a big yellow "i" by her east end, held over head height so you see her under it. It's her entry in `inverloch-landmarks.mjs`: `board` on a landmark stands one by it that opens the same card. The yellow "Tap to read" sign hangs by her
+  too, once you're nearer to her than to the board. The link, the GPS, the Inverloch Prime menu and New to check all put you where one tap on the board opens the card, with all of her in view on an iPhone.
+- **The story** is in our own words from the four pages the card links. Sources disagree on the day (the ship's log, the survey and the heritage database say the 15th) and on when help came (the 21st or the 23rd: "about a week").
+- **Light:** 6,476 triangles (3,358 on a phone) and one picture 256 px square (128 on a phone), in one draw, not drawn from more than 800 m off. It isn't on Rod's list, which has no room left for it. It's all made and sent behind the loading screen; in play it checks how far off you are
+  four times a second. No listener, timer or fetch. You walk round her, not through her.
+
+Tests: `tools/test-inverloch-amazon.mjs`, `tools/test-inverloch-landmarks.mjs`. Looked at in a browser at iPhone 13 and computer sizes, at low and high water. **Not tried on a real iPhone.**
+
+## Inverloch and Moorooka: tap a business from Sky view (26 December 2026)
+
+Ash: "On sky view I want to be able to click businesses for hours and bookings".
+
+- **What it does:** a click or short tap on a business's front, verandah, roof or floating name opens the card you get on foot (hours, phone, website, the yellow booking button). A tap on anything else puts it away, as does moving on or going back On foot.
+  On foot nothing's changed: still within 5 m, or it walks you up.
+- **Which one a roof is:** `P.under` in `inverloch-shops.mjs`. The first front, or roof at 4 m up, the tap comes to. A roof belongs to the front it's behind: 10 m back (`NEAR`) without asking, as Moorooka's strip has no walls in `solidAt`, then on to 32 m (`DEEP`)
+  only while there's building all the way. Of two back to back, the nearer front. Up to 160 m off (`SKY`). Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
+- **For sale signs come first,** and with their pins on, a pin does. A double click (or Google Earth style's double tap) still zooms: with a mouse, or in that style, the card waits 0.3 s to see it isn't one, as it would be in the way of the second.
+- **The sticks:** no new listener. It's called from the map's own `pointerup` (`gest`), once every finger is up, and never with a thumb on a stick. Nothing's fetched or drawn.
+- **Moorooka's import of `inverloch-shops.mjs`** has its own `?v=`: raise it with the one in `app.html`.
+
+Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
+
+## Inverloch: the second SES truck, to drive (25 December 2026)
+
+Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
+`hq: true` for where Jump to stands you. So it has Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water. It's after Rescue 31 in the list on purpose: whatever wants "the" SES vehicle (Rod's start, Jump to) takes the
+first. On foot at a job, the card points back to whichever of the two you came in (`sesMine`).
+
 ## Inverloch: footy on the oval and netball on the court (24 December 2026)
 
 Ash, with a picture of a netball game and one of a footy game: "Add these uniforms to the people and make them play. Remove the other people from the area or move to around the field.
@@ -6165,7 +6383,7 @@ Keep it low memory", then "They don't need to play properly".
   loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
-- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line (further where the fence is, since 27 December) and 3 beside the court, facing the game (`WATCH`).
   They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 180 m (260 until 25 December 2026, when Ash asked for them to stop at the shops; how high you are counts too), 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
@@ -6174,12 +6392,26 @@ Keep it low memory", then "They don't need to play properly".
   times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
 - **Scouts round the fire** (`inverloch-campfire.mjs`; Ash, 25 December 2026: "Add scouts near the scout hall"): five scouts and their leader at the pit the hall's own file draws, made and drawn the same way as the skating kids, and only worked
   out with you within 90 m. Three toast marshmallows, two sit on the log, and the leader waves once you're within 9 m. No badges or emblems. Guesses: the scarf's colours, and the fire (Rod's photos have an empty pit).
+- **The plane has moved again since:** it's at the old airfield (the notes on Inverloch Airfield, 26 December). What follows is where it was for two days.
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
 - A model swapped in later has a new scene: `frame` sees that and makes them again in it.
 
 Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
+
+## Inverloch: people playing bowls (25 December 2026)
+
+Ash: "Add people playing bowls at the Inverloch bowls club, keep it light and only render if a player is within 50m", then "Actually follow the netball rules but decrease 260 to 200".
+
+- `town3d/inverloch-bowlers.mjs`, put in by `inverloch-players.mjs` (`T.players`, its `green` group): eight people on two of the west green's own rinks, four in whites and four for the barefoot bowls on the
+  club's chalk board. One rolls the jack, then it's two bowls each; a bowl slows evenly and curls in as it does (`along`), and finishes near the jack without going through another (`aim`). The two at the far end walk in for a
+  look, the bowls roll to their end, and they bowl it all back. No score. It isn't sent to anybody else in town, and nobody is solid.
+- **Light:** 9 draws and about 5,000 triangles, only within 200 m of the green (`NEAR`), and worked out 30 times a second only then. The bowls, mats and shoes go past 70 m (`CLOSE`). Five small shapes of their own (about 40 KB);
+  the heads, arms, ball and square are the footy and netball players' shapes, shared, not copied. No pictures, no shadows of their own, no listeners. The footy and netball rest past 180 m now, and the bowls past 200, as he asked.
+- Nobody in particular, and no club emblem or brand. They stand on what you'd stand on (`T.footY` at the middle of the green).
+
+Tests: in `tools/test-inverloch-players.mjs`. Looked at in a browser. Not tried on a phone.
 
 ## Inverloch: people walk on the paving, not in it (24 December 2026)
 
@@ -6234,6 +6466,18 @@ All of it is in `moorooka-strip.mjs`.
 - **How much it draws:** over 17 views along the strip, 467 things to draw before and 426 now, 2.05 million triangles before and 2.13 million now, and 157 MB of pictures before and 160 MB now.
 - **New names since the old list:** Dubai Market, Moorooka Hot Food, Royal Group, Kabul Bazar, Cha Charcoal Grill, Brisbane Hairway, Austra Giftware, Ariana, MJ Juice and Cafe, Clarity Radiology.
 - **Left out:** "For lease" boards, phone numbers on the signs, graffiti and a builder's temporary fence.
+
+
+## Moorooka: two names Street View had doubled (27 December 2026)
+
+Kingz's big sign said BARBEERSHOP, on brown, and Ranchhod Arcade was "Rannchhod" in its name tag, Go to and its share link. Both had been copied faithfully off Street View.
+
+- **Street View is several photos joined up, and where they join it can repeat a strip.** It had doubled the E in one and the N in the other. From the next spot along, both are spelt right. If something small beside a sign is doubled as well
+  (KINGZ KINGZ, on the board under the arcade's), you're looking at a join.
+- **So read a name from two spots, or off the shop's own page, before it goes on a sign.** The colour too: Kingz's sign is shiny black, and the low sun had turned it brown from one side.
+- The other names painted on Beaudesert Road's shops, and on every front in `MOO_FRONTS`, were read through for more of them. None stood out.
+- Kingz has its hanging sign under the awning now, and its crest. In Hey Moorooka it was still in the arcade: it's at 180, and its own booking page says so.
+- **The arcade's old link still works.** `was` in `tools/moorooka/links.json` lists addresses a link used to have. `build.py` makes the same page at each, and that page gives the new address as its own.
 
 ## Moorooka: the vet and the post office, up close (24 December 2026)
 
@@ -6310,8 +6554,9 @@ Ash, with a picture from Sky view: "Add a bit more detail to this area of Inverl
 south of Wonthaggi Road. It was bare pale ground, with the model's own two-storey blocks and little houses standing in for the sheds, and only Mitre 10, Bluette on Bear, the SES and the post office to find.
 
 - **`inverloch-estate.mjs`** has it all: about 45 iron sheds with roller doors and shopfronts, self storage, Donmix's silos and mixers, the garden supply bays, boats and trailers, the coffee van and mini golf, the car
-  wash, the phone tower, fences, power poles, trees, 29 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Mitre 10 has its blue band, trade door and timber yard. Everything's laid out on
+  wash, the phone tower, fences, power poles, trees, 24 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Everything's laid out on
   the streets' own grid: u, metres east of the middle of Cashin Street, and v, metres south of its corner with Wonthaggi Road.
+- **Mitre 10, Gas & Hire, its trailers and the coffee van** moved to `inverloch-mitre10.mjs` on 27 December 2026, from Rod's photos: see "Inverloch: Mitre 10, its yard, and Gas & Hire", at the end. `PAINT` leaves their ground alone (`"."`).
 - **Where it's from:** the sheds stand on OpenStreetMap's outlines and Microsoft's footprints, already in `town.json`; six that neither has are placed by eye (`EYE`, and
   Inverloch Self Storage). How they look is drawn by hand after looking at
   Street View, October 2025 ([Bear Street north](https://www.google.com/maps/@?api=1&map_action=pano&pano=Yp7d7tbWgwFpRe-4mxpQhw), [Bluette](https://www.google.com/maps/@?api=1&map_action=pano&pano=MQEEixdtmVTGHQ6HbuzJlA), [Bear Street south](https://www.google.com/maps/@?api=1&map_action=pano&pano=zLmAO1BqvJLYcyl2wW4GmQ),
@@ -6343,7 +6588,7 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 - **Heights.** The land falls 0.9 m across the Post Office's block in the model. The asphalt outside its door is built up to meet the slab (`apron`), and stops where it meets the ground, so the estate lays nothing under it
   (`"."` in `PAINT`). `floorAt` tells the walker about it, the slab at the door, the path under the verandah and the step under the post boxes (through `T.deckAt`). `FLOOR` and `VERANDAH` are the model's own heights: look at them
   again if its land ever changes there.
-- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, L.A. Auto's doors have the colours of their painting but not the painting, and the posters are made up. No number plates,
+- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, and the posters are made up. L.A. Auto's doors had only the colours of their painting until 26 December 2026; the painting is in `inverloch-la-auto.mjs` now (see the end). No number plates,
   and nobody who was walking past. None of the photos is in the repo.
 - **Guesses:** the backs, L.A. Auto's far side, and what's in the yard behind the white fence (the orange digger is in the photos, but just where it stands isn't measured).
 - **Kept light:** three pieces to draw and about 7,400 triangles, with one 1024 px picture (768 on a phone) for every sign, window, brick and leaf. Nothing loads after the town opens, and nothing listens or changes as you walk.
@@ -6414,13 +6659,13 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
   So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
-  car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
+  car park (`inverloch-school.mjs`), the BP (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
   (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
   (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
-  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre and the cafe's side are in (below), the rest are still to do.
+  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side, the RSL, behind the Warrawee and Bear Street are in (below).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
-- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
+- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 12.9 m, square to its neighbours (its front too, since 27 December), and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
   3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
 - **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a fifth of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
   used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
@@ -6442,7 +6687,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   bollards, so it was moved in `town.json` to where he stood on it, and `kerbs.py` run again. (That also laid the kerb flat across the BP's ways in, which the last run was too early for.) `lots.py` opens the car park there and to the drive: one bay fewer.
   `K.twigs` puts leafy sprays round a lump of scrub, two triangles each, or it looks like a boulder. `dry` and `sand` are the town's grass and gravel, toned.
 - **The scout hall, Reilly Street:** eleven photos solved together (2 px), set on OpenStreetMap's outline. Raven's Hall is 13.9 by 14.9 m with 1.7 m eaves down both sides, and the older hall behind it is 5.8 by 16.9. The container deposit machine carries its words but
-  no logos. A travelling carnival was on the reserve that week: its trucks, temporary fence, container and ferris wheel are left out.
+  no logos. A travelling carnival was on the reserve that week: its trucks, temporary fence, container and ferris wheel are left out. (Its street fence, what grows round it and its south end are off later photos: "the scout hall's corner", further down.)
 - **The back of the fire station, Bolding Place:** seven photos solved together (2 px), in the measure `inverloch-abeckett-top.mjs` uses for the front (`at`, `uv`, and `floor28`, the bays' floor, come from there, so keep the `?v=` in its import the same as `app.html`'s).
   That file still draws the front, the open bay and the roof, which falls to the back now so the wall comes out as high as it is in the photos. Its own guesses at the tower, a shed and the back walls are gone. The drive was a car park of thirteen bays in `lots.py` ("RSL"),
   asphalt with kerbs and parked cars: it's the brigade's, concrete, and empty. `S(u, v)` is its surface: level at the three doors, falling with the land to the street, and up to a metre over the RSL's side of the fence, where the hill drops away faster than it does in life.
@@ -6452,6 +6697,30 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
   shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
   (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
+- **The beach end of the car park by the Bowls Club, 22 The Esplanade** (`inverloch-beach-park.mjs`, 25 December 2026, with three photos Rod took the day before). OpenStreetMap's outline for the car park takes in the sandy
+  gravel past the last bays, so it had been asphalt right to the bank, with a garden bed that isn't there and nothing past it but grass. `lots.py` now stops the asphalt 4.4 m short, with a row of bays along it.
+  - *Measured:* two photos were taken along the painted line between the two rows of bays, which gives where they stood and faced; the third is of the gap, and its bin, post and sign were matched with theirs. How far the asphalt stops
+    short is the least sure of it (about a metre), as the ground rises a little there and the town's land doesn't.
+- **Bear Street** (`inverloch-bear-street.mjs`, 25 December 2026, with thirty-five photos Rod took the day before). The sheds were the estate's (`inverloch-estate.mjs`), off Street View from October, and
+  Bluette and the SES's shed were each a function in `app.html`: those two are gone from it, and the estate now leaves four sheds (`own`) and `STORE` to this file. The ground, fences, boats and parked cars stay the estate's.
+  - *Measured:* twenty-one photos lined up with the outlines in `town.json` in three goes, 1 to 5 px out in 1600. The marine, the gym and the warehouse were too long or too plain for that and were read off photos taken square on.
+  - *What was wrong:* Bluette stood 3 degrees off the street with no garden, fence or bays; number 15 had its doors along the back instead of McIntosh Street; number 19 was 4 m too long with no corner cut off;
+    the SES's shed had a lean-to and upstairs windows it doesn't have; the marine had three palms and a tall sign out the front that aren't there.
+  - *Number 19 steps down to the west* with the town's land, in eight pieces (`STEPS`); its real steps are about the same size. Number 15 keeps one roof and its doors step down instead.
+  - *Not ours to copy:* the painted fence at Bluette is a pattern of our own in its colours. The gym's and warehouse's walls are fronts over the model's own buildings.
+- **Behind the motel and the Warrawee Club, and the food truck court next door** (`inverloch-warrawee.mjs`, 25 December 2026, with nineteen photos Rod took the day before).
+  - *Lined up* in two lots, seven photos of the back and nine of the court, 1 to 2 px out. The fire station's tower came out within 6 cm of where it stands from the court's.
+  - *The front half stays in `inverloch-abeckett-top.mjs`*, which has let go of the club's hall (it was iron, and it's brick), the tanks and the vans. The motel's row has a hip at the Bolding Place end.
+  - *The green shed* was one of the made-up houses. The car park round it was `lots.py`'s: it's laid here now, with only its cars there, and its two strips are out of `seams.json`.
+  - *The kebab van* was side on to the street. It's end on, 2.25 by 6.5 m, with a hatch in the end and one down the side.
+  - *Not theirs:* the boards' pictures and menus are our own, with no prices or phone numbers. Shop names are in plain lettering.
+  - *Guesses:* the club's roofs from above, what's left of the mini golf behind the wire, and the inside of the court's cabins.
+- **The RSL, 15 Bolding Place** (`inverloch-rsl.mjs`, 25 December 2026, with twelve photos Rod took the day before). It had been drawn from what shows over the fire station's fence (in `inverloch-cfa.mjs`, which has let go of it): 0.8 m too narrow, with no front.
+  - *Lined up:* nine of the photos together, about 1.5 px out, and the fire station's tower came out where its own photos had put it. `at(u, v)` is the fire station's: metres east and north.
+  - *The car park* was `lots.py`'s, from OpenStreetMap's outline. It's laid here now, with only its cars in `lots.py`. **If you take a car park out, take its strip out of `tools/inverloch/seams.json` too** and run `kerbs.py`: the old one left a dark slab across the way out.
+  - *The motel's back block* (`MOTEL.mid` in `inverloch-abeckett-top.mjs`) stood 3.4 m over the back fence, on the last three bays. The photo has it behind a block wall with a fence on it, so it stops at 35.6 now.
+  - *Not theirs:* the RSL's badge is a plain shield with a poppy here, and the four services' badges on the silver planter are an anchor, a sun, wings and a star. The camera, the lock boxes and the alarm aren't drawn.
+  - *Guesses:* the hall's south end, the yard behind it, and how the ramp turns at the top.
 - **The childcare centre and the side of Cafe Al Mare, Williams Street** (`inverloch-childcare.mjs`, `inverloch-almare.mjs`, 25 December 2026, with 13 photos Rod took the day before. They aren't in the repo). Ash: "Dad just sent me two things in WhatsApp. Build plz".
   - *Lined up:* the childcare centre's photos agree to about 1 px, on OpenStreetMap's outline. The cafe's agree to about 3, and the depth of the block building behind it is partly a guess. `at(a, b)` is metres west along the centre and metres south of its porch.
   - *The cafe was 7 m too far back.* It stands on the footpath, in line with the centre's fence, so `FRONTS.cafe` in `inverloch-williams.mjs` moved, and the footpath with it (`west` in `invCentreFootpaths`). The three bays and the apron drawn there are one driveway now.
@@ -6459,20 +6728,43 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - *Not theirs:* the hands and signs are our own drawing. Notices, cameras, locks, number plates and people are left out, and so is what the rooms are like inside. The salmon coloured house over the back fence only shows in part, so its other sides are made up.
   - *Its six parked cars* are in `lots.py`, as at the BP.
 - **The Thirsty Camel, 1A A'Beckett Street** (`inverloch-bottle-shop.mjs`, 25 December 2026, with Ash's two photos of the day before, from across the street): the bottle shop, its drive-through, Barry Plant, the butcher, and the west end of the Esplanade
-  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.7 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
-  and the other two a sixth. Heights and depths are true ones.
+  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.2 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
+  and the other two a seventh. Heights and depths are true ones.
   - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
     it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
   - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
-  - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
+    Each old front also has a strip half a metre deep that stops you walking right up to the glass (cars go through it). The one here was left across the drive's mouth for a day, a wall you couldn't see (Ash, 26 December 2026: "Fix
+    invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
+  - **Barry Plant's and the butcher's fronts** were off one photo at an angle, and wrong: since 28 December 2026 they're off one Rod took square on. The yard behind has a section of its own ("behind A'Beckett Street's shops").
+  - **Guesses:** the roofs, and what's on the shelves.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
+- **Beach Box Cafe, 6A Ramsey Boulevard** (`inverloch-beach-box.mjs`, 26 December 2026. Ash: "Redo beach cafe in Inverloch", "Beach box cafe"): the cafe, the art gallery that shares its roof (6B), the older house behind, the lane, and MK Thai's end wall. It was
+  a plain grey box with a made-up green verandah, on the gallery's half.
+  - *What it's from:* Google Street View of October 2025, looked at and drawn by hand (no picture of anyone's is in here), and the state's aerial photo. Four spots along the street were lined up with each other: posts, rails, gable, arches and umbrellas agree to about
+    10 cm. Pictures customers took of the deck in 2024 and before are past the two years Ash allows, so they weren't used.
+  - *Where it is:* `at(s, o)` is metres along its front from the lane, and out to the street; `hall(d, b)` is metres from the hall's ridge, which isn't square to the street. The street's shops stand about 2 m further south in the model than in life, so this goes with them.
+  - *The pavers* go down after the town's footpath and sit on it: `T.beachBoxPaving`, which `invCentreFootpaths` in `app.html` calls. If the file doesn't load you get the old green verandah and forecourt (`anOwnBeachBox`).
+  - *Its own leaves:* the gums' are pictures of hanging leaves (`drape`), two triangles each, round a small lump. They read as gums where lumps by themselves looked like broccoli.
+  - *The people* walk between the deck and the tables now: four lines of `inverloch-walks.json` laid again by hand, then `inverloch_steps.js`.
+  - *Guesses:* what's on the deck past the blinds, the back of the house, and the yard behind the shops. No sign with the cafe's name shows from the street, so it's on a plain board; the gallery's name can't be read past the tree, so its sign says ART.
+- **Inverloch Cabins, 18 Williams Street** (`inverloch-cabins.mjs`, 26 December 2026. Ash: "Add the missing businesses on Williams street"): the front building with its gable, the navy sign on a balcony held up on two posts, the canopy over the drive with ACCOMMODATION on it and
+  another balcony on top, the garages, the blue sign on the lawn, the pavers, the palings each side and the old bottlebrush by the kerb. It was a gold box with no name. The four cabins down the back are still `invWilliamsCabins` in `app.html`, which leaves its own front
+  out when this loads.
+  - *What it's from:* Google Street View of October 2025, looked at and drawn by hand (no picture of anyone's is in here), and the state's aerial photo. Five views from three spots were lined up with each other and agree to about 10 cm along the wall. Heights are off one spot: seen from the
+    other they're half a metre different, as the street climbs 6% here in the model and about half that in life. So the south end of it stands .5 m higher off its lawn than it should.
+  - *Where it is:* `at(u, o)` is metres along the front from its north end, and out to the street. **The town's footpath runs 1.6 m nearer the buildings than the real one here** (2 to 3 m further up the block), so the lawn is narrower and the sign and the parking are nearer the wall.
+  - *The bottlebrush* is hung with the Beach Box Cafe's gum leaves (`beachBox.drape`), so if that drawing goes, this place won't build. A test says so. The model's power pole stands 2 m from it. In life the pole's on the far side of the drive.
+  - *Guesses:* the back and the far end, how far back the garages go, and what's on the balcony. The pillar with 20 on it is next door's, whose blue townhouses the model still has as a plain house.
+- **An outline from a place (`outline`) is in metres, and the model's are in tenths of one.** The pub's went over as it was from 25 December, so the building behind Ramsey Boulevard's shops was a tenth of its size and stood in the inlet: grass where their
+  roof should be, and nothing to stop you walking through a shopfront. `app.html` multiplies it by ten now (26 December 2026), and a test holds it to that.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
-- **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
+- **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
 - **Kept light:** twenty-three pieces to draw however many places there are (136,000 triangles for these thirteen, about 6% of what the town draws, and 118,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
-- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one, 2048 by 256: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
+- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
+  That one gets 128 rows taller when it has to (640 now with 582 used, and the test allows 640).
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
 
@@ -6551,7 +6843,11 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Two of a name:** `BP@810` and `BP@1129`, `7-Eleven@841` and `7-Eleven@642`. The Woodworkers Company's showroom is `The Woodworkers Company@1095`, and its factory at 11 Baldock Street still has a card of its own with no hours.
 - **Kingz's plate** hangs on the right-hand door, clear of the OPEN sign: it's the fourth number in the shop's line in `SHOPS` (`moorooka-strip.mjs`), which is only for the plate.
 - **Dinder Kitchen's plate** can only be seen from close up. The next building is about 2.6 m away across Moorvale Lane, so a picture from further back is taken from inside it.
-- **Closed or moved, by their own pages.** The signs weren't touched, and the cards say so: St Brendan's School shut at the end of the 2026 school year, The Cleo Collective's web address goes to Cleo Hairdressing at 49, and Print Systems gives an address in Coopers Plains.
+- **Closed or moved, by their own pages.** St Brendan's School shut at the end of the 2026 school year, and Print Systems gives an address in Coopers Plains. Ash said yes to taking those two down (25 December
+  2026), so their signs, tags and cards are gone, and 172 Evans Road has no name on it. That makes 170 of 355 shops with details.
+- **Cleo is one business with two signs, and both stay.** The Cleo Collective's web address goes to Cleo Hairdressing, whose own page gives Shop 1/49, so it was put to Ash as having moved there, and he said yes to
+  taking the sign at the chemist's down. But Street View has both signs up in September 2026, his own photos, sent on 16 November, have the one at the chemist's, and Fresha lists The Cleo Collective at
+  2/116 with the same phone number, and another business at 1/49. So it wasn't taken down. Which one it works from isn't known: go and look.
 - **Look again after 2 January 2027.** Domino's, both post offices, Bugsy's, Red Rooster and Goodlife were showing Christmas week's hours, so their cards only have the ordinary days. The Woodworkers Company and WoodworkersXS have their Christmas hours in PDFs, which weren't opened.
 - **Still blank: 185.** 40 are on Beaudesert Road and have no page of their own that a search finds (the small grocers, barbers and takeaways): somebody could ask them. 18 have a page that was down, turned the browser away, wasn't theirs or had nothing to add; they're named in the pull request. 127 haven't been looked for.
 
@@ -6567,7 +6863,7 @@ Help and services, and Getting around, under the popular places, places to eat a
   police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
   St Brendan's Church). All read on 24 December 2026.
 - **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
-  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road was the mosque: it's called that since 26 December 2026.
 - **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
   **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
   Bracken Street had put a power pole beside.
@@ -6858,8 +7154,10 @@ the church's porch, and up the drive or round the south side to the car park.
   Hawtree Street, May 2024, the ground in the photos laid out flat. There's nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, and what stands
   where: satellite pictures of 25 September and 17 November 2025, which win where the two differ. The church's front should be good to 0.2 m, the piers to 0.3 m, and the
   drive, 20 m off in the photo, to about a metre.
-- **At the school, only what a passer-by sees:** its name in plain letters, no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
+- **At the school, only what a passer-by sees:** no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
   plain boxes under the right roofs.
+- **The school's name came down** on 25 December 2026: the school closed at the end of the 2026 school year (Brisbane Catholic Education's page), and Ash said yes to taking its signs down. It was on the
+  white wall and on the panel by the gate, with a name tag and a card. The place stays in Go to, which says it was a school until then. The church keeps its sign.
 - **The church's name.** `MOO_FRONTS` had 27 Hawtree Street as the Moorooka Presbyterian Church, off a sign in Street View. The building is St Brendan's: GCatholic.org's
   entry (updated 9 November 2026) and the council's heritage list both give that address. Moorooka Presbyterian meets in it, as `moorooka-gps.mjs` says. So the name tag
   says St Brendan's now, and the church is in Jump to.
@@ -6879,13 +7177,15 @@ the church's porch, and up the drive or round the south side to the car park.
 
 Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing".
 
-- **The flats** (`inverloch-bp.mjs`): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
+- **The flats** (`inverloch-bp.mjs`, until 27 December 2026, when the real row took their place): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
 - **Why it wasn't found:** `tools/flicker/check.js` saw it straight away when pointed at it, but nobody had. Over the whole town it looked at the first three places it came to for each two colours, out of 82,000, and this
   wasn't one of them. Now:
   - It leaves out two surfaces that are back to back (only one is ever drawn from where you stand) and any that's pulled towards you. That's nine in ten of them: 9,000 are left.
   - `FLICKER_EACH=6` takes the biggest of each two colours, spread out, not the first. **The whole town takes about 20 minutes that way:** `FLICKER_EACH=6 node tools/flicker/check.js inverloch http://localhost:8765/3dModels`.
 - **`tools/flicker/planes.mjs`** (new) finds them from the shapes alone, in about a second and without a browser, so **it's in the tests every pull request runs**: Rod's list (`test-inverloch-rods-list.mjs`) and everything you
   drive (`test-inverloch-no-flicker.mjs`). Anything new that hands its parts to `addParts` can have the same: `assert.deepEqual(fights(parts), [])`. It only sees one piece at a time. Pieces against each other, and against the model's own houses, are `check.js`'s.
+  **It can't see into a courtyard,** and until 26 December 2026 it missed the top of a window's sill in a wall that faces north or south. `check.js` found both by the shops: the sill of every window built with
+  Rod's list's kit (its back was 2 cm inside the opening, level with the bottom of it), and in the arcade the fridge's foot and the sill under the Gippsland Providore sign.
 - **What else it found, and fixed:** 56 spots in the five places from Rod's list (Inlet's sills, the school's fascia, handles, the church's sign, the kerb marks into the BP), a few more at the bowls club and the yacht club the night they went in, the Williams Street cabins' fascia, which had the wall behind it all the way
   round, the kerbs' ends and one kerb's face on A'Beckett Street, the boat ramp's edge against the timber pier, the boards on the Ayr Creek and Screw Creek footbridges (3 mm over their frame, now 2 cm), the club rooms' lean-to (it had a back
   wall on the club rooms' own), and Rescue 31, the fire truck, the hot rod and the bus.
@@ -6983,7 +7283,7 @@ was there twice, lays paving on the ground, and redraws three things. `tools/fli
 
 The ground pictures (`town3d/moorooka/surface/`) had bits left over from older footpaths, roads and driveways. `tools/moorooka/scraps.py` finds them by rule and takes them out: its top lists the kinds, and what it leaves. Most were at the kerb: the model turns its kerbs round a corner more tightly than the old road was drawn, so 315 of the 717 street corners had a black crescent behind the kerb.
 
-- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
+- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `bin_night.py --write` (where the bins go on bin night), `straight_edges.py --write`, `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
 - **`tools/moorooka/ground_patch.py`** is how they change a picture: a window at a time, four times finer than the pictures and read the way the game reads them, so an edge that isn't touched keeps its place.
 - **Left on purpose:** pads and paths by a house's wall, patios, pool surrounds, anything with a car or a yard thing on it, car parks and yards, and the bare earth between a footpath and a kerb, which reads as a worn edge when you're standing there.
 - **One driveway each on Beaudesert Road** (`tools/moorooka/one_drive.py`). 47 fronts in `MOO_LITE` still drew a slab of their own (`d`, at one end of the front or in the middle, where Street View has it, September 2026), and the ground had another beside it with the crossing. `fronts_ground.py` had settled that for the rest of the town on 20 November, but these rows have no names, so it passed them by. Its rule is kept: Street View's wins over one that was placed by rule, and in the square round the shops, where the ground was read off the aerial photo, the ground's wins. The crossings are `drawn` in `driveways.json`.
@@ -7014,21 +7314,41 @@ Ash: "Add a bit more real detail to the foodworks". It's still in `townModelExtr
 Ash: "Park a copy of the wildlife van at the inlet beach, add Linda in high res vest with wildlife vest on, near it with an animal net and animal crate. Make her walk to and from the van, Leave
 the yellow lights on, pensions point. Add the real buneroung logo for her business. I have authority to use this logo". It's all in `inverloch-wildlife.mjs`.
 
-- **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's on the grass beside the car park's one lane, by the
-  sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot.
+- **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's beside the car park's one lane, by the
+  sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot. (Since 27 December 2026 that's one of the lane's parking bays: `inverloch-pensioners.mjs`.)
 - **The van** is the one you drive (`townVanParts`), with its yellow lights always on. This one's only parked: the one at 11 Norman Road is still the one to drive. It's solid.
 - **The logo belongs to Bunurong Wildlife Care** and isn't covered by this repository's licence. `bunurong-wildlife-care.webp` is the one on their website, packed without losing anything. Don't use it for
   anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so the van at 11 Norman Road has it too, and so does one another player's driving.
 - **Linda** is 17 pieces, about 15,000 triangles, with one 1024 by 320 picture for her vest, her face and the logo (`paintArt`). No photo of anyone was used. A name tag shows within 60 m, as the other locals' do.
 - **What she does** is worked out from the clock (`routine`), so everyone sees her in the same spot: 9 s at the van, where she puts the crate down and waves, a walk to the beach, 12.6 s with the net,
-  and a walk back, 76 s round. She looks at you if you're within 6 m and in front of her. To change it, change the `stage` lines: her steps are worked out again from them.
+  and a walk back, 80 s round. She looks at you if you're within 6 m and in front of her. To change it, change the `stage` lines: her steps are worked out again from them.
 - **So she doesn't float, slide or jump:** each foot comes down once and stays there; her hips' height is worked out once for the whole way round and evened out (`sink`); the crate hangs from her hand,
   not at a set height; and the ground under her is one smooth line along each walk.
+- **She walks upright** (Ash, 28 December 2026: "linda looks a bit too much like a hunchback when carrying"). A foot stayed down for 76 cm of ground, so her hips rode 6 to 13 cm low the whole way, with
+  her knees bent and her chin in her collar. Her steps are shorter, her heel comes up behind her (`HEEL`), she leans under 3 degrees, and she goes down to the crate with her knees more than her back. The test holds
+  her to it: if you make her quicker (`PACE`) or her steps longer, she sinks again.
 - **For the sticks:** nothing listens, fetches or loads once you're playing. Every piece is drawn once as the town opens, wherever you are, so nothing's sent to the graphics chip as you walk up. She's
   put away past 170 m.
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, after the one in Norman Road, and `install` is given no van, so
+  there's only the one there. `beacon` keeps its yellow lights flashing while it's parked where she left it; they're on as you get in, and off when you get out anywhere else. Move `VAN` and you have to move the ride too (a test says so).
+
+## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
+
+Ash, with a picture of the row: "Redo these shops", and of the pub: "I don't like the position of the espy sign, I can't read it. Is this like this in reality?" It wasn't.
+
+- **What's there** (Google Street View, October 2025, looked at and drawn by hand): from the pub south, Paradise Pizza, Mind Body Day Spa, Inverloch Fish & Chips and MK Thai. One long low building
+  with a charcoal brick parapet and one pale green verandah. Hotondo Homes isn't there now: the day spa gives 2 Ramsey Boulevard on its own website, so it has that place in `inverloch-shops.mjs` too.
+- **The hotel's side** is a plain cream wall, mustard at the foot, two storeys for 20 m and then one, with the sports bar's gabled porch next to the shops. The green verandah with "Esplanade Hotel
+  Bistro" and "Sports Bar TAB" on it was made up. Its own sign is on A'Beckett Street, standing over the porch, square to the street. The model's was flat on the wall behind the porch's roof.
+- `inverloch-ramsey.mjs`, one of the places in `inverloch-rods-list.mjs`. `globalThis.anOwnRamsey` takes out the first of `ROWS`, the flat sign and the model's awning posts along there. If the
+  module can't load, the old row stays.
+- **The model draws its own window displays 11 cm out from its walls,** so the shops' fronts stand 24 cm off it and the hotel's 36 cm (its wall runs up to 10 cm out of line with the shops').
+- **Estimated:** where each shop starts and stops (about half a metre), heights (about 20 cm), and the sizes of the signs. The tables outside the fish shop are nearer the windows than they are in life,
+  because the model's footpath is narrower. No logos, crests or artwork.
+- Its signs are on the second picture, with the bottle shop's.
 
 ## Who made the artworks (25 December 2026)
 
@@ -7040,7 +7360,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 4 m (`NEAR`) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you're 7 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -7049,6 +7369,53 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   three Street View pictures' bearings cross: September 2026, but June 2022 and October 2024 for the ironbark one, as nothing newer shows it. The pictures are our own. A piece gives its artworks back as `art`.
 - **Cafes:** no mural with a named artist was found on one in Moorooka. If there is one, put it in `MOOROOKA`.
 - Tests: `tools/test-inverloch-artworks.mjs`, `tools/test-inverloch-moorooka-boxes.mjs`.
+
+## Inverloch: opening with less memory (25 December 2026)
+
+Ash: "crash during load on iOS". His iPhone sent ten crash notes between 7:45 am and 12:45 pm that day, as Inverloch opened on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
+memory. Weighed on Ultra standard at phone size with the graphics left out (an iPhone keeps those in another process, but counts them against the page all the same) (`node tools/memory/opening.cjs`, the middle of three):
+
+| | before | now |
+|---|---:|---:|
+| the most, just before you're in | 2,432 MB | 1,998 MB |
+| 15 s after | 1,341 | 1,082 |
+
+What's really in use as the last pieces go in, after a forced clean-up in Chrome, went from 470 MB to 240. An iPhone's browser clears up late, so the most comes down by less than that.
+
+**What's using it**, once you're in, at phone size on Ultra standard, in MB (Chrome, which can say what's what):
+
+| | before | now |
+|---|---:|---:|
+| in the page: JavaScript | 235 | 152 |
+| in the page: lists of numbers, mostly shapes | 280 | 120 |
+| pictures drawn for signs | 119 | 35 |
+| on the graphics chip: pictures | 207 | 242 |
+| on the graphics chip: shapes | 89 | 201 |
+| all of it | 930 | 750 |
+
+The shapes on the graphics chip are the whole town's now, not only what you'd looked at: before, they went across as you turned round, and got to about the same once you'd walked the town.
+
+**Nothing grows as you play.** Four laps of the town on foot, past everything: JavaScript 151 MB then 154, and every other figure the same after the first lap. Started again four times in the same page, the old town
+goes each time (`reopen.cjs`). **One thing did stay:** leave Inverloch with the X and all of it was kept until you opened another town, through one button, the tide panel's
+Real tide (`bsTownTideNow`), whose press could see the town. It's in `TOWN_LEFT_ON` now, with the leave question and the flood notice, so it goes as the town closes.
+
+**What it was.** All of it was finished with, and all of it was kept:
+
+- **A second copy of every piece** (`log` in `townModelPair`), so it could be laid again in a sharper town: 76 MB of shapes, and the signs' pictures. Inverloch on a phone never makes a second town, nor does a level that's
+  fixed (`single`), so nothing's kept there now. A computer on Auto still keeps it and still swaps up to High.
+- **The lists the places were gathered in**, about 70 MB: `inverloch-kit.mjs` (43 with Safari's engine), streets, A'Beckett Street's top end, the estate, the Post Office corner, Williams Street and the open house empty theirs now.
+- **Shapes and pictures the graphics chip already had, or hadn't been sent yet.** The model lets go of a shape's lists when it's first drawn, so what's behind you kept its own, about 95 MB. Now, while the loading screen's up,
+  each piece is sent as it's added (`letGo`): shapes about 8 MB at a time, in a pass that paints nothing, and a sign's picture as it comes, with only its size kept (120 MB).
+
+**Keep in mind**
+
+- **Nothing's sent early once the loading screen's gone.** From then on a piece goes when you first look its way, as before: nothing heavy in the middle of a game.
+- **Don't draw on a picture you've handed over.** Make a new piece. Setting `needsUpdate` on one that's been let go says so in the console and leaves the sign as it was.
+- **It's by itself, for the sticks.** Moorooka's signs let go once drawn (#1194) was one of the six updates that came out on 14 December, when a stick dropped. This is the same idea, done before you're playing instead of during.
+  Not confirmed on Ash's iPhone yet: **if a stick drops in Inverloch and not in Moorooka, take this out first.** If it drops in both, look at the sticks' own change that went live minutes before it (#1502).
+- Pausing between the big pieces so the browser could clean up was tried and dropped: 46 pictures that wait for the town to open never went up, and it saved no more than this does.
+- The town's the same: every triangle and picture was compared with the version before, at phone size on Medium and Ultra standard.
+- Tests: `tools/test-inverloch-lighter-load.mjs`.
 
 ## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
 
@@ -7059,5 +7426,3019 @@ was in the pull request that added this.
   `townModelOff`, now takes the town's things off Explore's own buttons, `BS`, `BS.fly` and `window`. **Put something of a town's on any of those and it has to come off there, or in that part's own `dispose`**: one
   leftover button is enough to hold all of it, because its press can see the whole town.
 - **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
-  Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
-- **What's big**, at phone size on Medium, after going round town: MORE TO COME
+  Then it leaves with the X and looks again. Try both: they don't let go of the same things, and with Safari's go to five or six times, as a small leak doesn't show in one. `tools/test-inverloch-moorooka-closing.mjs`
+  looks at the code for the same.
+- **Chrome still kept the first one of the page** after that, about 550 MB, once. The list of things Moorooka's model can do had a getter in it (`get floodDrop()`), added on top of a copy of another list, and
+  Chrome hangs on to the first getter it sees there. `tools/memory/let_go.py` makes it a plain thing (run it again after a rebuild). So no getters in what a model hands over.
+- **Leaving with the X kept it too**, for as long as the page you pick the next town from was up: the chat box's keys, the controls' × and what the model asks as it's built (`anRails` and the like) could all
+  still see it. They're in `TOWN_LEFT_ON` and `TOWN_ASKED` in `app.html`: add a button or a question to a town and it goes in there (a test says which one's missing). That page at phone size: 1,156 MB down
+  to 404 in Chrome, 1,305 down to 716 in Safari's engine.
+- **Safari's engine kept the painted signs of every town after the first**, though nothing could see them: about 200 MB more each time Moorooka started again (1,922 MB at first, 2,924 after five). Chrome
+  doesn't, and nor does Safari's engine on a plain page with 300 painted pictures, so why isn't known. `townModelPair` empties them as Moorooka closes, by making them 0 wide: 1,816 MB at first, 2,204 after five
+  and 2,156 after six. **A picture that the next town uses again has to say so** (`canvas.kept = true`, as the workshops' stripes do) or it comes out blank; `reopen.cjs` looks for that. Inverloch and Logan don't
+  do it: some of theirs belong to the weather's own scene, which stays.
+- **What's big**, at phone size on Medium, once you've been to a dozen places: 755 MB on the graphics chip. Ground pictures near you and close up 181, shop signs, windows and doors 170, houses 146,
+  Beaudesert Road's shops and the Square 104, schools, station, clubs and playgrounds 32, kerbs 26, fences 21, the Magic Mile's car yards 18, everything else 57. Beside it, in the page: 223 MB of the pictures
+  signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
+- **The second copy of what the app adds** (shops, signs, people, cars: 60 of those 101 MB) is there to put it all into another model when the graphics change. A phone never builds another one in Moorooka or
+  Logan once you're playing, so there it's let go of behind the loading screen (`keeping` and `forget` in `townModelPair`), which saves about 50 MB. Computers and Inverloch keep theirs. If a phone is ever to change
+  model mid-game again, it needs the copy back. Test: `tools/test-inverloch-moorooka-copies.mjs`.
+- **Nothing grew** walking and driving round those dozen places six times, getting in and out of 15 cars, planes and helicopters, opening and shutting the menus 20 times and the shops' cards 120, changing the
+  graphics back and forth, or going to Inverloch and back three times. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
+  `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
+
+## Moorooka: a lag scan, and less to draw (25 December 2026)
+
+Ash: "Moorooka a needs lag scan and improvements, maybe slightly lighter designs". Counted at phone size on Medium, looking four ways from 16 places (the shops, the Magic Mile, the station, the schools, the skate park, a house
+street), in a test browser with no graphics chip, never on his iPhone.
+
+- **What was wrong:** half of all that was drawn was what the app adds, 660,000 triangles a frame wherever you stood. The Magic Mile's 390 cars for sale were one piece of 165,700 triangles over 1.3 km, so they were drawn from everywhere
+  in Moorooka, and again for the sun's shadows; four more pieces ran from end to end of the suburb, 130,000 between them. The draw distance (app.html's "Lighter Moorooka") leaves alone anything over 420 m across, so it never touched them.
+- **Blocks** (`tools/moorooka/blocks.py`, model `?v=118`): each big piece is drawn as blocks, so what's behind you isn't. Inverloch's blocks have shapes of their own; **these all read one copy**, each a run of the same list, so everything still goes to
+  the graphics chip at once as the town opens, and nothing new is sent as you walk or turn. **A tool that reads a mesh's triangles has to keep to `geometry.userData.anRun`** or it sees them once for every block (`tools/flicker` and `open_town.cjs` do).
+- **What's too small to see isn't drawn:** in a block, what would be under about a dot tall; and a whole piece (a sign, a window) under a dot and a half across. Its picture still goes to the graphics card when it did.
+- **Small things throw no shadow**, as in Inverloch: under 70 cm, or within 40 cm of the ground. Not thin ones too, as there: the spiky plants down Beaudesert Road are all thin leaves. *High with high quality shadows* keeps them all.
+  A parked car's shadow is its body's and its glass's, not its trim's.
+- **See-through panes** were drawn twice, and three.js looked their shader up again both times, every frame. Once now (`forceSinglePass`).
+- **What never moves** (houses, trees, kerbs, fences, what the app adds) isn't worked out again every frame.
+- **Lighter cars** (`townCarTrim`): cars that only stand there, and the traffic, have a bench for each row of seats, no dials, and no tread up inside the wheel arch. The outside is the same, and one you drive is whole.
+
+| phone size, average of 32 views | before | now |
+|---|---|---|
+| Low: triangles a frame | 671,000 | 418,000 |
+| Medium (with shadows) | 1,215,000 | 681,000 |
+| Medium, the heaviest view | 1,598,000 | 966,000 |
+| High (with shadows) | 1,588,000 | 1,045,000 |
+| Medium: pieces drawn a frame | 219 | 218 |
+| Medium: the page's own work to draw a frame, slow test machine | 1.9 ms | 1.4 to 1.75 ms |
+| shapes kept in the page's memory | 286 MB | 282 MB |
+
+Sorting it all into blocks takes under a second of a 33 second opening in the slow test browser.
+
+Pictures of 24 places before and after are the same but for what moves. No listener, no picture and nothing loaded or sent mid-game. Test: `tools/test-inverloch-moorooka-blocks.mjs`.
+**Not confirmed on his iPhone yet: if the stick drops in Moorooka after this goes live, take this out first.**
+
+## Inverloch: Rod's Christmas afternoon list (25 December 2026)
+
+Rod's messages to Ash that day; Ash: "Action rods requests and feedback on WhatsApp".
+
+- **Thompson Reserve is a cricket ground** (`inverloch-thompson.mjs`). "Use to play cricket & soccer, not football. Cricket pitch is 22m long and inline with the existing goal posts. There are no football goal posts." OpenStreetMap has it
+  as a footy oval, so the model gave it posts, a centre square and 50 m arcs. It's `cricket` in `town.json` now, which the model draws nothing for. The pitch is where Esri's aerial shows it, and runs as it does there, 11 degrees off the
+  old posts' line. After a change to `town.json` like this one, the kerbs' plan needs its stamp: `tools/ground/inverloch/restamp.py`. Not there: soccer goals (none in the aerial), the practice nets (#970, on hold) and the real rooms.
+- **Rescue 31 goes up and down with the tide** (`C.settleBoat`). She was put on the water as the town opened, before the real tide was worked out, and stayed at that height. Now she's put back on it each time the water's moved (every few
+  minutes, never under a thumb, or as you slide it), unless somebody's in her.
+- **Paperplay's old name board:** the town puts a plain board up for every shop on its list that has no front of its own (`replacedSigns`). The fronts between TerryWhite and Paperplay went into `inverloch-arcade-front.mjs` that morning and only
+  Homes & Acreage's was taken off the list, so Paperplay's hung over the kerb. **When a shop's front moves out to a file, add its name there.**
+- **For sale signs: one link** (`LINK_ONLY`). "Suggest you not allow multiple ways for use to contact the agent or see more listing details ... Just a simple link to their website listing". Inverloch's cards have Open the listing at the top, and no
+  Call, Text, Email or Website. Moorooka's keep theirs, which Ash asked for separately.
+
+## Inverloch Airfield, and the plane on it (26 December 2026)
+
+Rod, 25 December 2026: "Perhaps the Plane could be based here? An old airfield, no longer used as far as I know", with the airport's page (YIVE). Ash said yes.
+
+- **`inverloch-airfield.mjs`** draws the strip: mown grass 1,099 m long and 59 m wide between two wire fences, the paler worn line down it, and the track to the hangar, which the town already had standing in a bare paddock. It's a place on Rod's list
+  (`inverloch-rods-list.mjs`). It was measured off Esri's aerial (Vantor, 23 February 2025), good to about 5 m; the airport lists' position is on it. No windsock, markers or sign: none show in the aerial. The second cleared strip running off to the
+  north-west isn't drawn.
+- **The plane** (`TOWN_RIDES.inv` in `app.html`) stands where the track meets the strip, pointing west, at (668, -2703.5). With only forward held it's off the ground in about 220 m and 8 m over the west fence. It's 1.5 km further from the shops than the
+  paddock was, so it's one to go to from the list or the map, not to walk to.
+- To try a plane in a script: `C.getIn({ plane: P, distance: 0 })`. Passing it as `own` says yes and puts you in nothing.
+
+## Inverloch Police Station (26 December 2026)
+
+From six photos Rod took on 18 December, which were in the first big zip he sent ("Inverloch landmark photos") all along. It was a plain grey house, with a first go at the paths and the sign in front of it.
+
+- **`inverloch-police.mjs`**, a place on Rod's list. Four of the photos were lined up together (a pixel or two over in 1600), then the walls, windows and roofs read off them. Its own measure: `a` east along the front, `b` back from the street, from the
+  cream corner by the foyer. An aerial (Esri, Vantor) gave the back block's length, about 8.5 m, which the photos don't show.
+- **The curved roof** (`ARC`) is one sheet: a curve along its front edge, 2.45 m out, down to the straight eave of the main roof behind.
+- **Left out on purpose:** the aerials, cameras, outside lights, locks, and what's behind the gate, which is only paving. The glass is dark and there's nothing inside. The badge on the sign by the door is a plain star, not Victoria Police's.
+- **Guesses:** the windows behind the hedge on the west side, the far ends of the blue block, and the plants' exact spots.
+- **The plain house** was one of the town's packed ones (`houses`), so clearing the ground it stood on takes it out; `gone` is only for the ones in `buildings`.
+- **`police-public-forecourt.mjs`** (off pictures of 2014) isn't loaded any more: its path, planting, sign and poles are drawn here, where the photos have them. The beta still uses it.
+- **Next door:** the school's paling fence stopped across the station's drive, and two of its bushes stood in it. The fence now ends at the boundary. The real boundary is about 4 m further east, so the drive is that much narrower here.
+- **The bus shelter** moved 5 m west (`bayview-coach-shelters.md`).
+
+## Inverloch: Anderson Inlet (26 December 2026)
+
+Ash: "More detail to the inlet in Inverloch plz". (He meant the business, The Inlet, which has its own section. He'd seen this by then: "It's good you are doing this so keep going".) The
+inlet was a flat grey basin with a few smooth lumps in it.
+
+- **The ground.** Its channels, sandbanks, spit and dry sand are redrawn in `height.png`, `ground.webp` and `ground-2k.webp` from 42 satellite passes and the port's depth survey. Where each part
+  comes from, and what's by eye, is in `tools/inverloch/inlet/README.md`. The blue in `height.png` is how open to the sea a spot is: the bar's is now where the passes show white water, so that's
+  where the surf breaks.
+- **How it's drawn from near by** is `apply_inlet` in `tools/lidar/model_lidar.py`: ripples and sand waves on sand the tide covers, water lying in the hollows, a shine along the edge, a line of weed at
+  the top of the tide, greener and clearer water up the inlet, and light moving on the bottom in the shallows. They're in the two shaders that drew it before, so nothing is fetched or made mid-game.
+- **Ayr Creek's lagoon** is a second piece of the sea's own shader (`water-lagoon`), held at 0.86 m whatever the tide does. A tide higher than that covers it. Its edge, its colours and which end is deep are off the satellite pass of
+  22 December 2026 (`tools/inverloch/inlet/lagoon.py`): it was brown, and Ash said it "looks a little too much like poo". The line of weed that the tide leaves is kept off its edge, where it made brown blotches.
+- **What's on it** is `town3d/inverloch-estuary.mjs`: the port's 18 buoys, the birds and the dune grass, all copies of small shapes in the townspeople's material. The birds follow the
+  water's edge (`edge`), and the small ones fly to their other spot when you come close.
+- **Its triangles**, counted on 27 December 2026 (Ash: "how many trianlges being used for andersons inlet. i may have accidentally gotten you to make it too detailed"), shadows and all: from the foreshore, about 42,000 of the
+  964,000 a phone draws on Medium, and 49,000 of 1.87 million on a computer's High. The most is in the mangroves out east, 224,000 of 810,000 on a phone, and that's still less than half of what A'Beckett Street draws. The ground
+  has none of them: its squares are the ones it had. About half of the foreshore's were small birds nowhere near you: all 142 were drawn (20,732 triangles) whenever any one flock was close. Now only the flocks near you are (`gather`): they move up to the front
+  of the same three shapes, so there's no new shape or picture, and going up to a flock sends its colours (under 2 KB) and nothing else.
+- **The effects are in full on Ultra only** (Ash, the same day: "lighten the effects on anything other than ultra"): `apply_inlet_light` in `tools/lidar/model_lidar.py`, by a word the ground and the water are built with (`INLET_FULL`), on both Ultras. On Low,
+  Medium and High the sand waves and ripples take one look at the noise, not five, and the waves fade out sooner. The light moving on the bottom and the wind's ripples on dry sand aren't there, the weed takes one look, not two, and the lagoon has one roughness all over. The
+  colours, the wet shine, the surf and the banks are the same everywhere. Low and Medium change in place, so they have to stay the same as each other here. It saves about 3% of what the ground and the water cost for each dot on the screen
+  (timed without a graphics chip, the two on one page in turns: 2 to 3.5% at the inlet, half a per cent in the street): these were never the heavy part.
+- **The trees**: 5,689 more in `town.json`, and four that now stood in water taken out (51,517 in all).
+- **The boats at anchor**: eight, in the port's mooring area east of the jetty. There were sixteen, most of them in the channel west of it.
+- Two teepees (`INV_TEEPEES`) moved up onto dry sand: the water reaches where they were.
+
+If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
+Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
+
+## Inverloch: the three Inverloch Prime signs (26 December 2026)
+
+Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land I want a three nicely styled signs that I can click on", then "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon, the seagull, the three motorbikes and the Qantassaurus, then the silly ones: the possum, the kangaroo, the dolphin, the race and the T-rex, each a button that puts you beside it.
+  The seagull, the bikes, the kangaroo and the dolphin went in later the same day, when Ash said yes to them);
+  *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then forty-four more, to
+  read about, go to or copy a link to: "Inverloch: fifty places on the sign", below). The others aren't on the start card: he asked for that.
+- **Two files.** `inverloch-prime-signs.mjs` comes with the town: the boards, their one picture (576 px wide on a phone, 1024 on a computer), one extra draw, the taps and an empty card with a spinner. `inverloch-prime-menu.mjs` is everything they
+  open. It's fetched the first time one's pressed, its pictures (`prime/`) as they come into view, and the card is emptied when it shuts. So nothing new loads or draws as you walk about, and nothing opens while a thumb's on a stick.
+- **The boards** (`build`) are made with the kit the places on Rod's list share, so the posts, the garden, the path and the little plane, "i" and pin on top cost no draws. Only the faces are the module's own.
+- **A tap** within 14 m of a sign (`NEAR`, so from the footpath) opens it, by Explore's own click and tap (`onWho`); from further off it walks you up to it (`clickGo`). `T.prime.open("places", "the-glade")` opens a page from anywhere.
+- **Where you're put:** each ride is asked where it is now (`T.car.ridesNow()`), not where it started, and you stand beside it on the first clear side (`beside`). `T.prime` stays shut in a race and in a vehicle.
+- **The animals you can be** (`wild` in `FUN`) go the way Go to does it: brought home first if somebody's left one somewhere (`T.car.bring`), and you stand where `INV_ANIMALS` in `app.html` says. If somebody else is being it, or the animals are switched
+  off, you stay where you are and it says it isn't about right now. The same for a motorbike that isn't there (`must`).
+- **The words** on a place are from the pages it lists. Eight are the same words as the "Tap to read" signs (`inverloch-landmarks.mjs`), so change them there. Raise the `?v=` on it in both `app.html` and `inverloch-prime-menu.mjs`: a test says so if they differ.
+- **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's and the dolphin's were taken by hand.
+- **The tour** flashes the real buttons (`steps`). If a button's renamed or moved it follows it; one that isn't on the screen is left out. It opens Go to for You drive, Autodrive and Jump, without bringing a phone's keyboard up.
+- **Feedback** goes to Ash as a letter in the town's mail, starting "Compliment:", "Complaint:" or "Request:". He sees what's come in under the form. It isn't private, and the form says so.
+- **The video** (`prime/inverloch-prime.mp4`, 17 MB: Ash's "Inverloch Prime v10" at 720p) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
+  spinner while it's waiting. The town's own sounds stop while it's on (`T.snd.quiet`) and the rest of it isn't fetched once you leave it (`P.leave`). For a new one: `ffmpeg -i new.mp4 -r 30 -c:v libx264 -crf 27 -g 90 -c:a copy -movflags +faststart`, a
+  picture of its first frame beside it, and raise both `?v=` in `VIDEO`.
+- On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
+
+Tests: `tools/test-inverloch-prime-signs.mjs`.
+
+## Inverloch: fifty places on the sign, each with its own link (27 December 2026)
+
+Ash, with a picture of the list: "Add in more locations and URLs specific for each. Let me either go to or copy direct url".
+
+- **Thirty more places** in `PLACES` (`inverloch-prime-menu.mjs`): 12 in town, 7 by the inlet, 2 on the coast, 4 round the edge of town, and five handy ones (FoodWorks, the bakery, the post office, the police station, Mitre 10). With that many, the list has a button
+  for each part of it along the top (`.pr-jump`, only in a list of more than 24, so not in Moorooka).
+- **Go and Copy link** are under every picture and on every place's own page, where its address is written out too. A copy that doesn't work tells you the address instead. On a very narrow phone one goes under the other.
+- **Each has an address of its own**, such as <https://inverloch.prime3d.au/skate-park>, which stands you where Go does and shows a picture of the place when it's sent. They're the short links Inverloch has had since 23 December ("Links to a spot"), with 19 more of
+  them: 52 in all. The other two, `clock` and `football-club`, are next to places that are on the list.
+- **To add a place:** a line in `PLACES`, a line in `local/inv/places.json` with the same spot, its pictures (`node tools/inverloch/sign_pictures.cjs <served build> <id>`, then the same with `links <slug>`), and raise the menu's `?v=`. The tests say so if one's missing.
+- **The pictures** for all 52 links were taken again, as a lot of the town has been built since the first ones. They're on High, with no traffic and no What's on calendars, whose date would soon be old.
+- **Moorooka's sign has the two buttons as well.** Ten of its places have their own address (`LINKS` in `moorooka-prime-menu.mjs`). The other ten copy a link to the spot (`/moorooka/view/?at=`).
+- **The words** are off the pages each place lists, checked on 27 December, or say only what's in the town here. Where two pages disagree (the jetty, the bowls club) it says so.
+- **Put right:** the surf club was down as starting in 1956. Its first patrol was in 1998. 1956 is when a jetty was built. Rainbow Park's link stood you behind a tree since the playground was built, the RACV's was from the air, and The Glade's and the Heritage Walk's weren't where the sign puts you. All four have moved. So has the police station's, to where you can see its car.
+- **Cost:** nothing until the sign's pressed. Then its words and code are 63 KB where they were 42 (23 KB to download, 7 more than before), and the pictures come as you scroll, 8 to 16 KB each. No new listener but the buttons' own clicks.
+
+## Inverloch: talk to Linda (26 December 2026)
+
+Ash: "I want to be able to talk to Linda", then, once it was live, "more generic information like call wildlife vic if you find hurt animals": an answer about one kind of animal could be wrong out of context.
+
+- **Tap her** within 11 m (`NEAR`) and she stops, turns to you and says to call Wildlife Victoria if you find a hurt animal; from further off a tap walks you up to her, she waits for you, and the chat starts when you get there. The view turns to her, and on a phone tips down
+  a little, so she's in the space over the card; it's put back when you've finished.
+- **Three files.** `inverloch-linda.mjs` comes with the town: the taps, and an empty card with a spinner. `inverloch-linda-says.mjs` is what she says, fetched the first time you talk to her. `inverloch-wildlife.mjs` is Linda herself: `T.wildlife.hold(true)` stops her
+  (`standing`, a pose with both feet down, eased in and out by `between`) and `hold(false)` sends her on her way. Only you see her stop. She goes on from where she'd got to, a third quicker, till she's back where everyone else sees her.
+- **What she can say: general tips only.** Who to call, and what's right whatever you've found. No facts about an animal, no numbers, and nothing you'd do for some animals and not others. She had sixteen answers about wombats, plovers and the rest for an hour; don't bring them
+  back or add to these without asking Ash. A test checks for animals' names and numbers.
+- **A website is the only way she gives to get in touch** (Ash: "She should not give contact details other than a website"): Wildlife Victoria's emergency page, which has their number at the top, and Bunurong Wildlife Care's. No phone numbers, emails or addresses. A test checks
+  that too.
+
+| What you can ask | What she says | In line with |
+|---|---|---|
+| What if I find a hurt animal? (she starts with this) | If you find a sick or hurt wild animal, call Wildlife Victoria. The number's on their website, and they'll tell you what to do. | <https://wildlifevictoria.org.au/report-a-wildlife-emergency/> |
+| Should I pick up a hurt animal? | Call Wildlife Victoria first, and do what they say. Until then, stay back, keep pets away, and don't give it food or water. | <https://www.wildlife.vic.gov.au/__data/assets/pdf_file/0031/710878/Living-with-Wildlife-Sick-or-Injured-Wildlife.pdf> |
+| How can I help wildlife? | Slow down on the road, keep your dog on a lead, and put your rubbish in a bin. Watch wild animals from a distance, and don't feed them. | <https://wildlifevictoria.org.au/learn/cause-of-injury-post/driving-and-wildlife/>, <https://www.wildlife.vic.gov.au/protecting-wildlife/protecting-wildlife> |
+| Where can I find out more? | Bunurong Wildlife Care's website is a good place to start. | <https://bunurongwildlifecare.au/> |
+
+Tests: `tools/test-inverloch-linda.mjs`, and `tools/test-inverloch-wildlife.mjs` for how she stops.
+
+## Inverloch: what each real estate agent is selling (26 December 2026)
+
+Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **The question** is on the card of each real estate office (`k: "Real estate"` in `inverloch-shops.mjs`), with a pin in the colours its homes have. `P.homesOf` in `inverloch-sales.mjs` finds their homes by the office's name, or its `sells` where the list calls it
+  something else (Ray White Inverloch is "Ray White"). An office with none on the list, such as Alex Scott & Staff, gets a line saying so and the day the list was read.
+- **Pressed**, it fetches `inverloch-agent-homes.mjs`, with a spinner where the pin was, then goes to Sky view the usual way (`T.toMode`), so your player stays at the office. The view stops where all of their pins fit between the buttons and the sticks, or the keys
+  list on a computer. North's at the top, but on a phone held upright it looks along the town instead, or it'd be twice as high. Over 3 km up it leaves out up to one home in seven, the furthest off, and the bar says how many.
+- **Only theirs:** `P.just("Barry Plant")` puts everyone else's pins away, the What's on calendars rest (`T.whatson.rest`, which doesn't change what you've picked in Layers) and the town's floating names are hidden, as one can cover a pin. A tap on a pin opens its
+  listing as ever. The bar's ×, On foot, or For sale in Layers ends it, and it's all back as it was.
+- **Moorooka's do it too** (27 December 2026, Ash: "Add anything missing to moorooka prime"): `homes` goes to both towns in `app.html`. Three of its five offices have homes on the list, Atlas on School Road (8), Ray White on Tarragindi Road and REMAX on Currey Avenue, each called what its
+  homes are listed under in `moorooka-shops.mjs`. The other two, both in Tarragindi, say they've none. Harcourts, Place and the rest have no office in the model.
+
+Tests: `tools/test-inverloch-agent-homes.mjs`.
+
+## Inverloch: bin night (26 December 2026)
+
+Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
+
+- **Out for two days, in both towns** (Ash, 27 December 2026: "in Inverloch and moorooka I want the bins out on bin day and the day before. On the day of after 8am, fold the lid back"). All of the day before and all of the day, by the
+  town's own clock, not the time of day you've set. From 8 am on the day the lids hang down the back, on the house's side, and you can see in. The other five days they're in: in Inverloch that means there are none, in Moorooka they're
+  beside the houses. It's decided as the town opens, so one that's left open past midnight or 8 am changes the next time.
+- **To see it on any day,** put `?bins=out` or `?bins=emptied` on the end of either town's address. In Moorooka you can also tap a bin: Put the bins out, then Empty them.
+- **One bin for both towns:** `draw` in `inverloch-bins.mjs`, 28 triangles shut and 48 with its lid back. The models ask for it as `globalThis.anBinDraw` (`apply_binlids` in `tools/lidar/model_lidar.py`, `LIDS` in `tools/moorooka/bin_model.py`).
+- **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
+  the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 236 bins, and none for five days of the seven.
+  A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
+- **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
+- **Where they stand** (29 December 2026, Ash: "Check the bins are correct in Inverloch 3d, some have been randomly generated"): they all had been. The colours and the days were right against the council's calendar, but a dice gave seven homes in ten a set,
+  at a random spot along the front, so 47 of 178 bins stood on a driveway, a path or the street and 8 stood in each other. Now `SPOTS` in `inverloch-bins.mjs` has one spot for each home: on the grass behind the kerb by its own driveway, half a metre between bins, clear of
+  letterboxes, poles, trees, parked cars and next door's. 118 of the 120 homes drawn up close have one; two have no grass free. **It's a rule, not a survey:** nobody records which homes put bins out, or where.
+  - `tools/inverloch/bin_fronts.cjs` reads the fronts off the running town (grass by its colour, from above) and `tools/inverloch/bin_spots.py --write` finds the spots. Run both after anything that moves homes, driveways, footpaths or kerbs.
+  - The model takes the list from `globalThis.anBinSpots` (`apply_binspots` in `tools/lidar/model_lidar.py`, model `?v=70`). The letterboxes are still where the dice put them.
+  - The bins drawn by hand (shops, parks, clubs, the boat ramp) weren't rolled for. They're off photos, and they're as they were.
+- **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
+
+## Inverloch: animals to be, and animals about (26 December 2026)
+
+Ash, the same night: "Add a few more things I can control in Inverloch. A kangaroo (make sure doesn't feel like a car), A dolphin - extra fast if going underwater uses too much memory keep super light or just skim surface,
+Seagull, add a few sporadically around. Very light for the automatic ones. Make one controllable on the ground. Near surf beach. Add a couple more koalas around Inverloch - uncontrollable. Sporadic. Same a few random wombats -
+sporadic only. Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter".
+
+- **`inverloch-animals.mjs`** has all of it: the shapes, how each moves, the sounds, and the ones that look after themselves. No pictures, no shaders, no listeners, nothing fetched. Each animal is one mesh with its colours in its corners, bent on
+  bones worked out here and written over the same lists each frame: about 0.1 ms on the test computer, which has no graphics chip. Loaded with the town and made behind the loading screen.
+- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo on The Glade's lawn, the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
+  which stands you facing them (`look`), and brings one home first if somebody's left it somewhere (`beast`, `C.bring`). Left alone, each goes home once you're 150 m off.
+- **Why the kangaroo isn't a car.** It goes where the stick points from the first push, sideways and back too, and turns its body to suit. It has no throttle and no steering, only hops: two a second, longer the further you push, its feet still while
+  they're down. In the air it can only turn a little, so it changes direction as it lands. A light push and it walks on its hands and tail. The view doesn't sit behind it (`K.free`): it stays the way you left it and comes round slowly after 1.5 s.
+  It hops over a low wall by itself, a big jump gets it on to a car, a house stops it, and it wades to 70 cm.
+- **The dolphin** goes 150 km/h (Shift, 200). It skims: its back out, small leaps by itself when it's going well, a big one on Leap. Dive takes it 1 m down at most, so the view stays above and there's nothing to draw under there. It bends away from
+  the shallows by itself (`shoal`, 75 cm), and won't leap with a deck over it. Its foam is one mesh, 28 drops and 210 dabs.
+- **The gull** walks until you hold Flap. It glides about 13 m for each metre it comes down, sits on the water, and lands on roofs.
+- **Getting out** puts you beside it, or on the nearest dry, clear spot when that's out at sea (`landfall`).
+- **The others in town** see which animal you are, moving: the message is the same length as before (`k` is roo, dolphin or gull), and each phone works the hops, tail beats and wing beats out for itself. An older copy of the page shows them as walking.
+- **The ones about**: 7 gulls, 3 koalas and 3 wombats a day, out of 14, 11 and 10 spots (`SPOTS`), shuffled by the date, so they're the same for everyone. The first on each list is there every day: a gull on the surf beach, a koala in a gum at The
+  Glade, a wombat behind the surf club. Only the ones within about 100 m are drawn or moved. The gulls wander, peck, and fly off to somewhere dry and off the road when you come within 3 m. The wombats' round goes by the clock.
+- **A koala needs its tree.** Each is on a gum the town's list has (`town.json`, kind 1), at least 26 m from a main road: nearer than that, the model draws another, leaning gum close up and the koala would hang in the air. If somebody clears the tree
+  with the pencil, the koala goes with it.
+- **The helicopter** is on the grass behind The Hub, by the oval, about 140 m from the clock; **the drone** and its remote are on the lawn out the front of The Hub. Both were at 11 Norman Road, 1.6 km out. The animal behind the house there stays
+  (`INV_CRITTER`: it used to go by where the helicopter stood). The helicopter's hull had each piece's end lying on the next one's inside it, which the flicker check found; it's only closed at the nose and tail now, in every town.
+- **To leave them out:** Settings, Explore's parts (Ash's), "Inverloch's kangaroo, dolphin, gulls, koalas and wombats", then open the town again. Nothing here listens for a touch, changes the page under a thumb, or loads or makes anything new once you're
+  playing, but it's a little more to do each frame near them, and it isn't confirmed on Ash's iPhone yet. **If a stick drops in Inverloch and not in the other towns**, read the stick log first (CLAUDE.md); if it points to a busy page, turn this off
+  there before taking any code out.
+- `tools/test-inverloch-animals.mjs` checks how each moves (the hops, a right angle in about a second, never aground, never up through a jetty), that the spots are off the streets and the koalas' trees are real, and that nothing's drawn for the ones
+  that are far away.
+## Inverloch: the RACV's tennis courts and grounds, and the tennis club (26 December 2026)
+
+Ash: "Tennis courts are RACV are bad" (the RACV resort's). They were white lines on a blurred patch of the photo from the air, over land that fell 2.9 m from one corner to the other, so the lines and nets ran up and down
+with it, and nothing stood round them. The tennis club off Pier Road was the same, six times over, so that's done as well.
+
+- **`inverloch-tennis.mjs`** draws both. It's a place on Rod's list (`inverloch-rods-list.mjs`), so it shares that list's pictures and patterns and adds no draws. Lines and nets are the size the rules lay down, the
+  lines 2 cm wider so a phone can show them.
+  - The resort: two pale green courts on one slab, black chain wire round it, the low stone wall that holds up the car park, the cream wall that hides the plant, a shelter, two tables on the sand and the trees. You go in
+    by the gate on the far side from the cars.
+  - The club: four courts and two, grey on mint, 14 lights, INVERLOCH in white on the green, the clubhouse with its verandah (the town had a red-roofed box there), the shade sails, the practice wall and the car park.
+- **Level ground** (`tools/ground/inverloch/court_level.py`): a finer piece of ground under each, dead flat out past the fence, then a bank to the town's own land. It's a patch on the model, in the page's copy and the
+  worker's, as the skate park's is: **run both tools again after a rebuild of the model.** `level` in the module and `SITES` in the tool are the same numbers, and the test holds them together. A point every 2.5 m, not 1.25:
+  everything laid on it is cut at every point, so the finer one cost 50,000 more triangles for the same flat court.
+- **`town.json`**: the eight pitches are `court` now, not `tennis`, which the model draws nothing for. If `inverloch-tennis.mjs` can't load there are no lines or nets, only grass.
+- **The resort's road:** its loop road (`roads` 214 to 219) was 2.8 m of pale concrete, like a house's driveway. It's sealed and 5.5 m wide, as the satellite picture has it. The roundabout by the courts is red clay
+  paving round a bed of shrubs, with a kerb. (Its `2` flag is off: with it on, the model stands a green cone in the middle.)
+- **The resort's grounds:**
+  - The lawn along its sea side was one flat bright green shape with the path through the middle. It's the town's mown grass now, up to the glass. The path (`roads` 419) ran within a step of the building's corner; it's
+    where the satellite picture has it, up to 3 m further out.
+  - A planted bed below the rooms at the north end, and the rest of the grass a dry December's, where it was the blurred photo. Its edges are under the roads, the paths and the buildings.
+  - The boardwalk down from the recreation centre (`roads` 418) went through the hill for 5 m. It lies on the ground now.
+- **Car parks** (`tools/inverloch/lots.py`): the edge of the resort's east one by the courts was 5 m too far over, up against them. The club's was sandy gravel with a square outline; it's plain asphalt, the shape it is,
+  with the cars nosed up to a log.
+- **From:** Google's satellite pictures of 2026 for where things are (good to half a metre or so, a metre or two at the front of the resort), the resort's own photo of its courts and the club's photo from a drone for what
+  they look like. All looked at only; none of them is in here. **Guessed:** every height, the clubhouse's doors and windows, the gates, what the resort's shelter is, the plants in the beds, and the board on the clubhouse,
+  which has only the club's name on it.
+- 15,000 triangles (12,300 on a phone), with nothing loaded, drawn or listened for once you're playing. Tests: `tools/test-inverloch-tennis.mjs`. **Not looked at on his iPhone yet.**
+
+## Inverloch: Rainbow Park, the fitness stops and the top of the Glade's steps (26 December 2026)
+
+Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point". Some had been used that week (the Rocket Shed, the ketch, the yacht club's shed, the Lions shelter); Rainbow Park was still the model's own
+made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we added all of dads photos?", then "Go". `inverloch-rainbow-park.mjs`, on Rod's list.
+
+- **What it's from.** Eleven of the photos were lined up with each other, scaled by the swing and the photographer's height, and set on the map by the tower and the shelter's roof in Esri's aerial. The playground's
+  pieces are right with one another to about half a metre, and where the lot sits to a metre or two. Behind the trees (the tables) it's looser, 2 to 4 m. (The information shelter was 25 m out, and
+  isn't in the park at all: see "the information shelter and beach track 27".)
+- **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos.
+- **Since then:** the shelter and the coloured fence are `inverloch-bbq-shed.mjs`, and the playground, its seats, the barbecue and the tables have moved 3.4 m north (see "Rainbow Park's barbecue shed", 27 December).
+- **Estimated:** heights and rungs on the towers, the net's ropes, the far side of everything, the trees' shapes. The real bush between the path and the beach is much thicker than the row of scrub here.
+- **The model's own** playground and tables are left out by `globalThis.anOwnRainbow` (`apply_own_rainbow` in `tools/lidar/model_lidar.py`). It still draws the same random numbers, so the other playgrounds and
+  tables didn't move.
+- `rainbow-picnic-shelter.mjs`, a flat roof off a picture of 2014, is gone.
+- The signs are our own wording. The second picture of signs grows 128 rows at a time now, not twice as high (`talls` in `inverloch-kit.mjs`): it's 640 high.
+
+## Inverloch: tan scraps and dark yards off the lawns, and 699 driveways (26 December 2026)
+
+Ash, with a picture from his phone of a tan corner and a thin tan outline on a lawn: "Random artifacts around town". Four different faults in the ground pictures (`town3d/inverloch-surface`), all over town.
+
+- **Tan corners and outlines** (`tools/ground/inverloch/lawn_seams.py`). Each dot of the pictures says whether the ground there is drawn, or is grass if the photo's green there. Where it says neither, the photo from the
+  air shows, 2 m to a pixel. That was left in slivers along property lines, 3,800 of them, and all round every empty lot, where the shader goes from one to the other and a quarter of the photo came through between. It was
+  also left under whole streets of houses: Julia Street, Karkalla Drive, the west end of Headland Way, the caravan parks on Goroke Street, Townsend Bluff. All lawn now. Three blocks that had never been made are in
+  (`MORE`: past Lohr Avenue the lawn stopped in a straight line across the back yards).
+- **A ragged white line beside the foreshore paths** (`paths` in the same tool). The photo has its own pale path a metre or two from where ours is, and it showed between the path and the lawn: by the car parks on The
+  Esplanade and along Surf Parade. The lawn meets the path now. The sea's side of the path is still the photo.
+- **Dark asphalt yards round houses** (`tools/ground/inverloch/house_yards.py`). The first plan of the ground gave every big roof what a shop has: asphalt all round it. 92 of those were houses or units: 49,154 m2, in slabs
+  with sharp corners, some with nothing left standing on them. Google's satellite pictures of 2026 show gardens at every one that was looked at (26 views). The real ones are in `KEEP`: the industrial estate, the motel, the
+  caravan park's office, the clubs on the highway, the middle of town.
+- **Driveways** (the same tool). A house with no concrete within 6 m of it has one now, 3 m wide, straight to its street by the shortest way clear of the other houses: 699 of them. 147 have no clear way out (a house behind
+  a house) and still have none. They're made up, not measured: only that a house has one is true. Not where somebody has built a real one: `--built` takes what the app has laid, from `built_slabs.js`.
+- **Still photo, on purpose:** paddocks, the beach and everything between it and the first road (Ash, 10 December 2026), and the soft dry patches laid by hand on some empty lots.
+- **In this order**, from the pictures as they were: `lawn_seams.py`, `house_yards.py`, `scraps.py`, `lawn_seams.py` again, then `tools/inverloch/kerbs.py`, which drops the kerb at each new driveway. A second run finds next
+  to nothing, but the tool's own notes say why `lawn_seams.py` now needs `--only` by Screw Creek.
+- The pictures are 4% bigger in all (10.4 to 10.8 MB for the whole town), and a phone still holds as many at a time as it did. Nothing about how or when they load has changed. The kerbs' 457 new drops add
+  0 to 0.7% to what a phone draws in any one view. **Not looked at on his iPhone yet.**
+
+## Inverloch: what's on (26 December 2026)
+
+Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for dates and times. I'd pin the Lions' twilight market first, since The Glade hosts it from 30 December. Try to pin a few more".
+
+- **`inverloch-whats-on.mjs`** has it all: 25 events at nine places, off the Visit Inverloch guide's own pages and the organisers', read on 26 December 2026. It says at the top how to add one: usually one line.
+- **A calendar goes up by itself** at any place with something on in the next 45 days, showing the day of the next one (or TODAY and the time), moves on to the next date, and comes down when there's nothing left. It goes by the clock in Inverloch.
+  Which are up, and the day on each, is worked out as the town opens; the card's words are worked out each time it opens.
+- **On foot they're part of the town**, always there, 82 cm wide and 3 m high. **In Sky view they're a layer**, off as the town opens and turned on in Layers, as For sale is (Ash, later that day: "The what's on boxes are a bit big. In sky view they should be a layer". They
+  were 1.3 m wide and 4.2 m high, and always up). Turned on from the ground, it takes you up to Sky view. `see()` says whether they're up. They're also drawn while the loading screen is, whichever view you start in, so they go to the graphics chip then and not mid-game.
+- **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
+  `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
+- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
+- **About 0.15 MB**: one piece, and one picture at half size.
+- **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
+- **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
+- **When it's old:** nothing after 29 March 2027 is in here but parkrun. The guide's list is at <https://www.visitinverloch.co/whats-on>.
+
+## Inverloch: Ramsey Boulevard's houses and Pensioners Point (26 December 2026)
+
+The rest of Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point" (the first part is "Rainbow Park", above). `inverloch-point.mjs`, on Rod's list.
+
+- **The seven blocks** between Hillside Avenue and Venus Street are Vicmap Property's (State of Victoria, CC BY 4.0), read on 26 December 2026. They match the photos block for block: a black house, a grey cube with a low
+  wing, a long white one, an empty block, 9 Capri Place (in the town already, from Bangerz: left as it was), a small white one and a cream one on the corner. The model's plain houses on them were made up and are gone.
+- **How big they are** is read off the photos by the fence's piers, taken as 2.6 m apart: half a metre or so along the street, less sure going back. Sides and backs are plain, and nothing inside is shown.
+- **The one on the corner** was 4 m short, stood 3.5 m back from its fence and was too far along the boulevard. Since 28 December 2026 it's where the aerial photo and the first of Rod's 27 December photos have it (`HOUSES.corner`), 20.7 m
+  long, with its windows and the pergola's posts where they are in that photo. The higher room at the back is really the top of the house behind: it's kept, as from the Point that's how it looks. If you change how many bushes it has, everything
+  built after it on Rod's list comes out differently: they share their dice.
+- **The point across the road** was in here too, its things set out by guess along the path. Rod took 23 more photos of it on 27 December 2026, so it's a place of its own now: "Pensioners Point, from Rod's photos", at the end.
+
+## Inverloch: The Inlet (26 December 2026)
+
+Ash, about the water of Anderson Inlet: "It's good you are doing this so keep going but i met the business". That's taken as the pub at 3 to 5 The Esplanade. (Inlet Fish & Chips, on A'Beckett Street, has been a place of its own since
+24 December.) It was a plain charcoal box whose roof followed the ground, with a dining deck beside it.
+
+- **`inverloch-the-inlet.mjs`**, a place on Rod's list. It was measured off Google Street View of October 2025, from four spots along the road lined up with each other: they agree to about 10 cm, and to about 4 cm for what's along the
+  kerb. The roofs and the deck's size are off the state's aerial photo. They were looked at and measured, and neither is in the repo.
+- **Its heights** are all over `Y`, how high the camera in the street was. The deck has its own measure, `D(s, o)`: `s` along its front from the west end, `o` out towards the road (minus is towards the footpath). The kerb, the ramp off the road
+  and the footpath are in that too.
+- **The land** fell nearly 2 m from the cafe's porch to the road, where it's half a metre in the street. `tools/inverloch/inlet_land.py` sets six of `height.png`'s spots so the front is level. Run it again and nothing changes.
+  That's only right on High. Medium (what a phone uses) and Low keep every second spot, so the ground came up through the cafe's porch and over its steps. So the front is also one of the level pieces in
+  `tools/ground/inverloch/court_level.py` (the tennis courts' tool), and it's now the same on all of them to about 15 cm. **Check any new place at Medium too.** The deck asks the ground at its east end how far to fall (`fall`).
+- **The parking bays** each side of it are one now ("Inlet bays" in `lots.py`): they run on past the pub, where the deck stands in them. The kerb is down across the drive and at the ramp. A 3 for the fourth number of a corner is new: no kerb, and
+  nothing of the car park's own laid behind it where it stops. With a 1, a scrap of asphalt turned up in the grass there.
+- **The grass along the kerb** is raised to the kerb's top, with a short bank down to the footpath. The land's 30 cm lower than the kerb there, so on the ground it lay out of sight in a ditch.
+- **You can walk** on to the deck off the footpath or in at its end, up the ramp or the steps to the doors, on to the cafe's porch, and up the drive. The tables aren't solid. The doors don't open.
+- **Plain or made up:** the inside (the glass is dark), the back and the small things on the roofs, which don't show from the street. The signs are in plain lettering with a plain hexagon, not the pub's own badge. Left out: its cameras, and what
+  was only there that day, like the motorbikes and the people.
+- **If it can't load,** the old box and deck are drawn (`anOwnTheInlet` in `app.html`).
+- **Next door** (the units at 7 The Esplanade) is still a plain dark block, and its drive isn't drawn, so the footpath stops at the pub's corner.
+
+`tools/test-inverloch-the-inlet.mjs` builds it on the land of both qualities: no floor under the ground, no step over 28 cm on the ways in, and no two surfaces in one place.
+
+It's built behind the loading screen with the other places. It listens to nothing, fetches nothing and changes nothing on the page once you're playing. It hasn't been tried on Ash's iPhone yet.
+
+## Inverloch: the dark line across the lawns (26 December 2026)
+
+Found while building The Inlet. On High, a step 4 to 8 cm high ran 230 m along z = -254.35, from Ramsey Boulevard to past the pub: a thin dark line over the grass, and a slit in the asphalt of the bays. It's the north edge of the
+Glade's finer ground. The Glade's bank was moved about 8 m to match the Lions' photo (`apply_glade_bank` in `tools/lidar/model_lidar.py`), and the move was meant to fade to nothing at the edges, where that ground meets the rest. At the
+north edge it faded out 8 m too late. `GLADE_FADE` ends it where the edge is. The bank, its steps and its contours haven't moved: only the 18 m next to that edge has, by up to 8 cm. Medium and Low have the edge 10 m further north and
+never had the step. `tools/test-inverloch-glade-ground.mjs` lays that ground with the model's own code and checks all four edges.
+
+## The caravan sites at the RACV resort (26 December 2026)
+
+Ash: "Look around Inverloch for any other things that don't look right and add or fix". The resort's loop road had ten made-up cabins along it (OpenStreetMap has none there), and since that road was made its real width most of
+them had their decks out on the asphalt. What's there is a caravan park. `inverloch-racv-vans.mjs` has it, put in by `inverloch-racv.mjs`.
+
+- **Where things are** is off Google's satellite pictures of 2026, lined up on the town's own road: the 32 sites, the vans and cars there that day, both amenities blocks, the camp kitchen with its sail, six ensuite
+  buildings, two playgrounds, a shelter, the bins, the hedges and the bigger trees. Good to a metre or two. The resort's own page says 32 sites, 12 with an ensuite, and that's what the picture has (two ensuites to a building).
+- **What they look like** is from photos on that page of a site, an ensuite and the inside of the kitchen: orange boards, a roof that rises to one side over a row of windows, a slab with gravel round it. None are in here.
+- **Guesses:** every height, the amenities' outsides (made like the ensuites), which side each roof rises to, doors and windows, what there is to climb on in the playgrounds, the colours of the vans.
+- **The ground** (gravel, slabs, strips of grass, sand) is laid by `inverloch-tennis.mjs` with the rest of the resort's grounds, so it's one piece with them. The vans are the foreshore park's (`caravans` in
+  `inverloch-caravan-park.mjs`), which comes out exactly as it did.
+- **The path** from the west (way 452 of `town.json`) went through the kitchen and the playground on the map. It goes past the kitchen's door and round now, as it does from the air.
+- **On a phone** the hedges leave out the low bushes along their feet. Seven of the fifteen cars that were there are in: every parked car is drawn wherever you are in the town, so they aren't free.
+- `tools/test-inverloch-racv-vans.mjs` checks that nothing's on the road, the path or anything else, and that no two surfaces share a spot.
+
+## Inverloch: motorbikes to ride (26 December 2026)
+
+Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the lawn by The Hub, a blue cruiser at the kerb outside Thirsty Camel, by the pub, and a yellow trail bike in the surf beach car park. They're nobody's real bikes: no make is copied, and where
+they stand is made up.
+
+- **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
+- **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
+  yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
+- **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
+  the bend pushes, and holding Boost lifts its front wheel, at any speed. Boost it off the beach and it's a jet ski, as the cars are boats.
+- **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
+- **Moorooka has all three too** (27 December 2026, Ash: "Add anything missing to moorooka prime"): the red one on the paving outside the motorbike showroom at 1019 Ipswich Road, the blue one in a free bay of the chemist's car park across from the vet, and the yellow one
+  at the top of the dirt track in Muriel Avenue Park.
+- **Other players** see the bike, its lean and its front wheel up, and a rider with their own colour on their jacket. It's sent as `moto~s` (`moto~sw` on water). Someone whose copy of the app is older sees them on foot. It takes one: nobody can hop on behind.
+- **What it costs:** a parked one is 2 draws and 10,000 to 15,000 triangles, one with a rider 9 draws and 14,000 to 19,000. The file's 53 KB (19 KB sent), loaded behind the loading screen with the others.
+- **The sticks:** no new listener, timer or fetch. The rider, the moving pieces and the jet ski are all made as you press "Get on", once for each bike, and put away, not thrown out, as you get off: nothing's made while you ride.
+  **Not tried on Ash's iPhone yet.** If a stick drops only while riding one, take the three lines out of `TOWN_RIDES.inv.cars`: then none of it runs.
+- `tools/test-inverloch-motorbikes.mjs` checks both tyres and the stand are on the ground, nothing's in the same place as anything else, the rider's hands stay on the bars whatever it's doing, and that it leans, lifts and steers the right way.
+
+## Inverloch: no green lines across the roads (26 December 2026)
+
+Ash had asked for these to go twice on 23 December ("fix random white lines", "Some roads so not fully connect not green line"), and the lawns of the 26th brought some of them back: they were painted over the asphalt
+that `under_streets.py` puts in the ground pictures under the streets. Going round every junction turned up others that had been there all along.
+
+- **The asphalt under the streets is back**, and it's under the rounded corners now too, to 35 cm from the edge (it stopped 80 cm short, and left the corners out). `lawn_seams.py` puts it back itself after painting. The list of
+  pictures says which ones it was last run on (`under`), and `tools/test-inverloch-under-streets.mjs` fails if anything has painted them since.
+- **Corner pieces next to each other overlap.** At seven places, five of them the ways into a roundabout, they stopped 2 to 5 cm short of one another: a bright green curve across the road, as at Ullathornes Road's
+  roundabout. `kerbs.py` runs each 30 cm into the next.
+- **A corner's edge goes up and down with its street** (`cornerParts` in `inverloch-kerbs.mjs`), wherever that's more than 2 cm. It ran straight from one end to the other, up to 10 cm over the street or under it. The black line in
+  the mouth of Goroke Street was a splinter of a corner standing nearly on end: corners are lit as if they were flat now, and drawn from above only.
+- **A strip stands in each join between two streets with a step in it,** or between a street and its own rounded mouth. They rarely come to one height where they meet: a lane is 10 cm lower than Surf Parade. That's `apply_seams` in `tools/lidar/model_lidar.py`, for steps over
+  2.5 cm. The strips are lit as the road is, and drawn from the lower side only.
+- **What it costs:** one more draw and about 4,600 triangles for the whole town (under half a percent of what a phone draws there), and the pictures are 0.4 MB more in all.
+
+## Inverloch: the bowls club level on a phone too (26 December 2026)
+
+A phone (Medium and Low) keeps every second spot of `height.png`, 20 m apart, and High keeps every one. `club_land.py` had levelled the bowls club at 10 m, so on a computer it was right, and on a phone lawn stood up to 52 cm over the
+corner of the west green, the paths and the shelters' floors: a fifth of the place. It's a finer level piece now, the same on both, as the tennis courts and The Inlet's front are (the fourth of `SITES` in
+`tools/ground/inverloch/court_level.py`, model `?v=56`).
+
+- **Levelling land in `height.png` isn't enough by itself.** Anything laid at a height of its own needs a piece in `SITES` as well, or a phone shows the lawn through it. Look at it on Medium before calling it done.
+- **`tools/inverloch/land.mjs`** has the land as the model does, on High and on Medium, for a test to ask: `LANDS.Medium(x, z)`. `tools/test-inverloch-bowls-land.mjs` uses it, and it agrees with the running town to the millimetre.
+
+## Inverloch: the homes in the village off Ullathornes Road (26 December 2026)
+
+The town's list of buildings is older than the village on Julia, Belinda and Nadia Streets. It had seven of what stood there before, a dozen of the village's 49 homes, and one of those out in the corner of Nadia Street with its
+verandah over the road. They're all in now, where they are.
+
+- **`tools/inverloch/village_homes.py`** holds them, measured off the satellite picture beside the town's own streets (which agree with it to 30 cm), and puts them in `town.json` (`houses`), their drives in `inverloch-driveways.json`
+  (`village`), and the 35 trees that stood on their spots in a line of `app.html`. Two homes under one roof are one. Running it again changes nothing. No picture is in the repo.
+- **Guessed:** the colour of the walls, where a drive meets the house, and that they're all single storey.
+- **The list's order matters.** The model throws its dice for a house (its door, its windows' lights, whether it has a verandah) by its number in the list. So the eleven old ones there were used again and the rest went on the end:
+  nobody else's house changed. A home with no room for a verandah was given a number that doesn't get one (`porch`, which is the model's own dice).
+- The town draws those streets a metre wider than they are, and some of the homes stand right on them, so a wall that was within 1.3 m of a street comes in that far.
+- **What it costs:** 38 more houses in the town's 6,346, and 41 drives, all in pieces that are there already, so no new draws. A phone standing in the village draws about 1% more, and nothing more anywhere else.
+
+## Inverloch: Escape Artist (26 December 2026)
+
+Ash: "Setup escape artist, one player is the escape artist and must not be touched by another player. Favour attacker 1m. Players can use vehicles but not free mode. Add handicaps. If I touch the escape artist, I am now the escape
+artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person who was the escape artist the longest wins. Ramming a car or plane counts as a catch." `escape-artist.mjs` has it all but what holds you still.
+
+- **On for everyone** since 28 December 2026 (Ash: "Yes on"). Until then it was there for him and his testers (`isExploreTester`), and for anyone who came by a link from Invite someone (`?escape=1`). `ESCAPE_ALL = false`, by `chasing` in `app.html`,
+  puts it back like that, and then nobody else fetches it.
+- **Starting one:** Go to, Escape Artist. On your own, add a bot (below). Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
+  thumb on a stick, in a race or in a T-rex fight. Where they start is in "The escape artist and the police", below: until the night of 27 December 2026 it was where the host stood, everyone on foot.
+- **The police car asks** (Ash, 28 December 2026: "If I get in the police car ask me, want to play escape artist or nah?"). Get in the town's own one out the front of the station and there's a card: Let's play is the same as Go to, Escape Artist, and Nah puts it away.
+  It asks every time you get in, once no thumb's down, and goes by itself after 20 seconds or when you get out (`copAsk`). On a computer it's Y and N, as 1 and 2 are the car's Lights and Code 1. Somebody else's invite comes first. As a game starts the car goes back to its
+  spot (`C.copHome`): you may have rolled it down the drive, where the first of the police start. Test: `tools/test-inverloch-escape-police-car.mjs`, with a pretend page.
+- **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
+  townPeers draws, a plane's wings and body on their own, and a motorbike and its jet ski. (Something new to ride needs its size there: a test says so if it's missing.) It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
+- **Stunned** is `F.numbTil`, a time: until it, the stick and the keys don't reach your legs (`bsFlyTick`) or what you're in (`numb` in `townCar`), and there's no getting in or out. **The sticks themselves aren't touched**, so a thumb held right
+  through walks you off the moment it's over, and as it's a time it can't be left on. A car spins to a stop, and a plane rolls right over and flies on (`C.knock`).
+- **Handicaps** are 0 to 8, as in the race, 5% slower a step: `F.tagK` on foot, and the race's own (`raceRide`) in anything. `C.hcK` reaches the helicopter, the pigeon and the animals now too.
+- **Not in it:** Sky view, jumping across town (its buttons are away, and `keep` puts you back if you find another way), riding with someone (nor by tapping their car, which got past this until 27 December 2026: `C.pickRay`), the bus and the drone (you'd be hidden, or standing where you left yourself). A second to get clear
+  after each catch isn't Ash's, it's ours: without it three chasers in a bunch pass it round in a blink.
+- **No server**, so who has it is worked out from a list of catches that every phone keeps, the same way on each (`chainOf`). Everyone says every 2 s which list they have, and any that differ are put together, so a lost message doesn't leave two
+  escape artists. A phone that's cut off takes back a catch nobody heard about, and if it's the escape artist's the others hand it on after 8 s. The test plays whole games between pretend phones with a quarter of the messages lost and phones
+  dropping out for up to 13 s at a time: they all end on the same list.
+- **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
+- 60 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
+
+### The escape artist and the police (27 December 2026, that night)
+
+Ash: "there should be the escapee and the police, start in cars, the escape artist starts on foot. The police at the police station. The player randomly assigned the escape artist does not get points for the first 30 seconds. If I become
+the escape artist, my police vehicle turns into a normal vehicle. If the escape artist gets in a plane or helicopter -> They are in the air -> Request air support -> Takes the officer to a newly spawned plane. The escape artist does not
+need an indicator to show where the police are. With bots sometimes they fall behind, if they drop out of 200m away. Teleport them within 100m."
+
+- **Who's who:** whoever has it is the escape artist, and everyone else in the game is the police. That's worked out from the same list as ever, so nothing more goes between the phones.
+- **The start:** the police are sat in police cars at 13 Bayview Avenue (`STATION.bays`: the driveway, then beside the town's own police car, then the kerb out the front). The escape artist's on foot at one of `SEEN`: 16 named
+  places 95 to 310 m off, picked by chance and never the same one twice running, facing away.
+- **The first 30 seconds** don't count for the one it was given to by chance (`RULES.free`, in `standings`). Whoever catches them scores from that moment, 30 seconds up or not.
+- **Your police car** is one of your own (`C.copReady` and what follows it in `townCar`), made as the game starts in both looks, police and ordinary. A catch only changes which shows, so nothing's made or fetched in the middle of a game. Its lights
+  and siren go off with the paint, and Code 1 and Lights go once no thumb's on a stick. It's as quick as any car, not half as quick again like the town's own police car, or the escape artist would never get away in an ordinary one. Nobody else can
+  get in it. It's put away once the game's over and you're out of it.
+- **Caught, you're the police,** so (ours, not Ash's): in your own car, it's a police car again; in one of the town's parked cars, that's swapped under you for your police car and the parked one's back in its bay (`C.copSwap`); on foot, or getting out of
+  a plane or helicopter, your police car's stood beside you where there's room and no fence in between. A van, the golden car, a motorbike and the like stay what they are.
+- **Air support:** while the escape artist's 5 m or more up in a plane or helicopter, the police have a Request air support button (R on a keyboard). It puts you in the police plane, already flying, 150 m behind them. It's yours till you get out
+  of it. Catch them in it and its navy stripes go red. The button's never added or taken away, only shown (`visibility`), so it doesn't wait for a thumb, and it goes on the finger landing, as a phone sends no click while the other thumb's down.
+- **Nothing else points the escape artist at the police** (the lights in the sky do, below): no arrow or distance, no pointers at the edges of the screen, and no names over them (`body.bstagit`). The police still have the arrow to the escape artist.
+- To the others these are `police~g` (`police~gl` with its lights going), `car~1rrggbbg`, `plane~g` and `plane~rg`. The g means it isn't one of the town's, so your copy of the town's own police car, plane or parked cars isn't taken for it (`C.peerTook`).
+
+### Points, the radio, spins and lights in the sky (28 December 2026)
+
+Ash: "i want a few things like dominating or similar if a player stays uncaught for a while. Game should end if a player will definitely be the winner. Cops should default to alarms on. If someone is captured all players (except new escape artist) should
+spin for 2 seconds with 3 seconds for the caught player and 0 seconds for the new escape artist. Bots need to be about 25% faster. Or 50% faster if more than 100m away." "For the escape artist. Show the cops positions as blue or red halo type things that extend into the
+sky." "make the handicap affect handling about 50% less." "I want a start for the police to keep them entertained. Alpha two one niner we have a 10 11 in progress last seen at X location (Randomly place the escape artist), requesting your assistance. As the game
+starts, confirmed command, on route." "Rather than time I want points. Get +1 every 5 seconds you stay the escape Artist."
+
+- **Points:** one for every whole 5 seconds you stay the escape artist (`points`, `RULES.each`). What's left over when you're caught is lost, and level on points is a draw (both ours). They come from the list of catches, so every phone has the same ones.
+- **It ends early** the moment nobody else could have as many points by the end, though they got it there and then and kept it (`settled`). It waits 1.5 s in case a catch is still on its way, and carries on if one is.
+- **Uncaught for a while** (`STREAKS`; the names and times are ours): Slippery at 30 s, Dominating at a minute, Unstoppable at 90 s, Untouchable at 2 minutes, Legendary at 2 and a half. Counted from when their points started.
+- **Later that night** Ash: "Rather than everyone getting stunned, only stun the player that got caught. But give the new escape artist 3 seconds of invulnerability (looks gold) and 10 seconds of double speed and acceleration. During standard times. The escape artist should
+  have their top speed decreased by 5% but no change to accel. Add in some rubber band mechanics. Players with low scores should quietly have their speed increased so they can come back. As their score equalises, ensure their bonus is removed. For the final minute - go it's time
+  for double points - teleport the escape artist to the chopper. The police as per normal can get their aircraft."
+  - *Gold:* 5 s (3 till later that night; `RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
+  - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 8 s (10 till later that night), then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
+  - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours; more than twice that since, below), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
+  - *The final minute* (`finale`, `RULES.last`): a point then counted twice (it's 7 to 9 minutes in that does since that night, below), everyone hears the radio, and whoever had it was put in a helicopter of their own, 35 m up over where they were (`C.copChop`). Since that afternoon everyone takes off in a plane (below).
+- **Later still** Ash: "I want the escape artists max speed to degrade slowly the longer they remain on the run reset once caught. Maybe 1% top speed every 5 secs. Give the escape artist a barrel roll. 2 secs of invul. Favour defender. Dodges left or right no collision occurs.
+  20 sec cd. A cop hitting you gets the message, wtf he dodged us! Successfully dodging a cop gives a bonus point. On foot the escape artist should be able to gloat, replace spot for lights. Whilst gloating the escape artist cannot move for 5 seconds locked, cannot dodge, and gets
+  +5 bonus points unless captured during this time. Cd 1 min. Unlocks after min 2. 2 points lost if captured while gloating. Gloating notifies the cops on radio, that guy is just gloating over there, get them. Add this into fun things in Inverloch on the sign. Default to 4 players
+  bots fill space. But more could be added."
+  - *Slowing down* (`RULES.fade`, in `speeds`): 1% off the top for every 5 s (1.5% since the next afternoon, below), from when their double speed's done, and never under 60% (ours).
+  - *Rolls and gloats* go out as `roll` and `gloat`, and in the list with the catches. `story` works out from the three together what counted, so every phone agrees whichever word came first: a catch inside a roll (0.15 s before it to 0.25 s after) isn't one, and it's a point to the
+    roller, one a roll however many hit them. A phone that already took it as a catch takes it back (`undone`). In a car it's the potato hotrod's dodge (`C.tagRoll`), and everyone sees it (`C.sawRoll`). V (2 as well) and 1 on a keyboard. Bots roll too, half the times somebody comes at them, and gloat now and then. Their names are from `CREW`, by who brought them (`botName`), and the lobby and results still say "bot".
+  - *Settled* leaves room for every dodge and gloat anyone could still get, so it's called later than it was (about 3:51 for someone who's never caught, and 7:10 since a game's been ten minutes).
+  - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
+  - *Softer walls* (Ash, 28 December 2026: "with the collision, check that we've applied similar bounce to fences as per buildings, when playing escape, increase the bounce by around 10% so players get stuck less"). **Fences already bounce as buildings do:** whatever's in
+    `T.invStatic` is met by the same code in `townCar`. 110 hits on each in open ground, at 25 to 90 km/h, 30 to 90 degrees to it and W held, left 31 in 100 stuck on a fence and 30 on a building 4 s later; with the driver steering away, 13 and 16. In a game (`C.tagWall`) you bounce back with 30% of your speed, not 20 (`give`),
+    and glance off at up to 50 degrees, not 45 (`wide`): 5 and 5. Bouncing back a tenth harder, 22%, made no difference by itself. In real yards more get stuck than that, as there's another fence behind the first. Out of a game, and in the other towns, it's as it was. Bots have their own (`escape-bot.mjs`). Hits
+    from one side of a wall and the other come out differently, and so do ones a few centimetres apart, so compare hundreds, from both sides. Test: `tools/test-inverloch-escape-walls.mjs`.
+    The whole town was looked over for upright faces that stop nobody. One real fence came up, round the vacant land at 16 The Esplanade, and it's solid now. The rest are plants, boats, a few small things in yards and trim on walls that are solid already.
+  - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
+  - *Four to a game:* `lobby.want`. Someone joining takes a bot's place. Up to seven bots.
+  - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), which is everyone while `ESCAPE_ALL` is on.
+- **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
+- **The radio:** everyone hears the call-out while the police wait, with the street in it, and the answer 2 s before they're let go (`RULES.reply`; the police only, till Ash asked for the escape artist to hear it as well). `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each phone fetches its one and the
+  answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
+- **How you placed** (`placed`): Stuart says it as the results come up, from how far in front or behind you were (Ash, 28 December 2026: "At the end have Emma or Stuart tell me how I placed"). Within 4 points is close, 12 or more in front is "You dominated it!". It's
+  only fetched then, and it's on the results in words as well.
+- **Back in a police car:** the police are always in police cars (Ash, 28 December 2026: "Sometimes people's cars fail to turn back to cop cars. I can often see the police lights when I'm not in the police car"). `C.copSwap` does it, asked every frame (`role`): any car you're caught in, parked,
+  out of the traffic or afloat, and any ordinary one you get into as the police, is swapped under you, and goes back where it came from. A van, a motorbike, the golden car, a truck: only if you're caught in it, once no thumb's on a stick or you can go again. Bots the same. Caught flying, it's
+  the police plane, right there, once you've stopped spinning, or your police car if you hadn't left the ground (`C.copWing`: "Yes swap"). The lights stayed on because a swapped car didn't know it had a light bar (`car.U`), so there was no button for them; and `copTick` turns off any left flashing with nobody in it.
+- **Sirens** are on from the start (2 on a keyboard, or Code 1, turns yours off), but held quiet till the radio's done (`snd.sirenHold`). Others' are heard within 160 m (`snd.sirenNear`).
+- **Lights in the sky:** for the escape artist, a beam 260 m tall over each of the police, red then blue, wider the further off (`haloMake`). Two see-through shapes each, made as the game starts and only moved after that.
+- **A handicap** still takes 5% a step off your speed, but half that off your steering (`RULES.handling`, `C.gripK`). The race is as it was.
+
+### Taking off, crashing and fences (28 December 2026, that afternoon)
+
+Ash: "in escape artist it occasionally crashes, if it does spawn back in game, planes add boost in escape artist. I got stuck once in the game in the trees and had to wait ages for unstick. Hide names of streets and places during escape artist. Try to work out why the game crashed on pc.
+Increase comeback mechanics so lower scores are even faster. Decrease bot speed by 2%. Look for a better hotkey for roll, that is near std gaming controls that isn't already in use. ... At 1 min spawn the players at random locations around inverloch that have clear runways and need to take off.
+Increase accel for 3 secs by 50% at the start so people can take off quickly. Make it so small fences and such I can drive through. If not on a road on escape artist drive 10% slower." (There was a line in it that stopped half way: "If a game is already in play". That's next.)
+
+- **The final minute** (`finale`, `C.copRun`): everyone's in their plane on the ground at one of `RUNWAYS`, and takes off. `runwayFor` picks them, the same on every phone: the escape artist's, then everyone else's 350 m to a kilometre off it. Bots take off as well (`B.runway`). Three seconds of half as much
+  push again, counted while you're on the power (`P.kick`), has you up in about two seconds and 50 m. No air support while you're sat in your plane on the ground, or nobody'd need to. The radio's words changed with it (`radio/take-off.mp3`). The helicopter's still there for anyone who catches them in that minute
+  without being in something that flies.
+- **Runways** were looked for all over the real town (every tree and building in its data, the walls, the lie of the land and what's past the end), then each was looked at. The town's own trees have never stopped anything, so **the walls alone don't say where the trees are**: go by `buildingBlockers().circles`.
+- **Boost in a plane:** half as fast again, on the car's own charge (`short`, by `canBoost`). The golden plane's is as it was.
+- **Why it dropped out on his PC.** Likely, not proven. The visit log has his PC's page going 3 minutes 20 into a visit and opening again 8 seconds later. A computer on Auto that was slow for a moment goes down a level, and two minutes later goes back up by building **a whole second town beside the first**, wherever
+  you are. Made to happen in a test browser in the middle of a game, that was about 400 MB more and freezes of 2.8, 1.7 and 4.9 s; the game itself, started twelve times over, left nothing behind. So it isn't done in the middle of a game, a race or a T-rex fight any more (`waits`, in `townModelPair`).
+  And the town failing after its first minute was never written down: now it is (`exCrumb.late`, `s: "later"` in the crash log, with whether you were in a game), and so is a tab that went by itself in the middle of one.
+- **Back in the game** (`store`, `resume`, `G.hold`): the whole game's kept for the tab once a second (`an3d-tag`). If the town starts itself again, the tab crashes or the page loads again within three minutes, you're in it again: the same id (`tagKept`), points, bots and escape artist, where you were, the police in their
+  car on the nearest road. With only bots it carries on from where it stopped. Leaving with the cross forgets it. The others are told with `back`, which undoes `out`.
+- **Small fences** (`ease`, in `src/explore/collision.mjs`): up to 20 cm thick, or no more than 1.1 by 2.2 m, or a bollard, and only for something on wheels. `HOMES` has the thin walls that belong to buildings, found by looking for a roof over them. **A new building with thin walls near where people play needs a line there.**
+  The fence stays standing: there's a crunch and some bits.
+- **Off the road** a car's 10% slower (`onTar`, `C.landK`; bots too): off anything drawn as road, which takes in driveways and car parks, and the streets on the town's map.
+- **Unstick** in a game shows after 1.1 s of getting nowhere, however you wriggle, and does itself a second later (`tagUnTick`). On foot, after 0.9 s. (Only if you're really wedged since 29 December 2026: see Ash's list of that morning.)
+- **Behind on points:** 4% a point, 40% at most (2% and 20% before, and 5% and 50% later that day, below). A bot's is as it was, as he had them slowed down in the same breath.
+- **V rolls** (2 still does). Q, Z, X, C, B, R and Tab all do something already, and V's under your thumb with a finger still on A or D.
+
+### In late, and who the escape artist is (28 December 2026, later that afternoon)
+
+Ash: "crash when i pressed r for air support", "make it more clear who the escape artist is, slow them down a bit faster over time. Increase comeback mechanics" and "let latecomers join late - no wait msg".
+
+- **In late.** Whoever's in a game says how it stands every 2 s, so everyone in town has word of it (`note`, `live`). Anyone not in it is asked once ("Jump in", `askLate`), never under a held thumb, in a race or with 15 s or less to go (`RULES.late`). Go to, Escape Artist goes straight in (`hop`), or back in if you'd left, with
+  your points. So does a card you'd opened before word of the other game got here, and saying yes to one that started before it heard you. Play again always makes a new one. You start in a police car in the first of the station's bays with nobody near it (`bay`, the kerb's before the driveway's), with nothing on the board, so the help for being behind is at its most.
+- **How it gets round.** "join", said till it's answered: everyone puts you at the end of who's in it, and sends the whole game back. If nobody answers in 6 s it's just finished (or theirs is an old copy). The list is the ones it started with (`base`) and then latecomers in order of id, so it's the same on every phone. Catches go round by
+  places in that list, so **a list that comes in is read by the places of whoever sent it**, never your own. Only "join", or the list of somebody who's in it, puts anyone on it. An old copy of the page in the same game can't follow once someone's joined late, and needs a reload.
+- **Who it is.** A pink light from over them up into the sky (`mark`'s second shape, made with the town), their name in pink with "Escape artist" on it and everybody else's small beside it (`P.star`, in `townPeers`), who it is on the card's top line, and a runner by them in the points. A catch says who the escape artist is now.
+- **Slowing down** is 1.5% for every 5 s they stay free (1% before), so they're down to 60% in about two minutes, not three. **Behind on points** is 5% a point, 50% at most.
+- **R, and the page went.** Not a crash: the visit log had his page (`963c22c`) closing properly and loading again in the same second, which one that crashes can't do, and nothing in the page had asked for it. Ctrl's right under Shift, which is Boost, and Ctrl+R is the browser's refresh. Likely, not proven. In a game, Ctrl with one of its keys
+  is just the key now (`slips`). F5 and the browser's own button still work, and no page can stop Ctrl+W. That version was from before "Back in the game", above, so it couldn't put him back either.
+
+### Ten minutes (28 December 2026, that night)
+
+Ash: "make escape artist last 10 mins, plane at 1 min left. Make the make alt in escape artist 200m. Slow the. Make double points from 7-9 mins. Make bots 5% slower. If I'm winning also slow me down". (One line of it stopped half way, "Slow the.", so that's not done: he's been asked.)
+
+- **Ten minutes** (`RULES.secs`, five till then), and the planes still come with a minute to go. It can still end early, once nobody can catch up. Played through 16 times by three bots and a pretend player, with everything below, every game got to the planes, and first and second were never more than 9 points apart by then.
+- **Double points** are from 7 to 9 minutes in (`RULES.double`: `points`, `doubles`), and the final minute's don't count double any more. There's a call on the radio as they start: `radio/double.mp3`, which is the old final minute's call (`take-off.mp3`) cut in two, and `radio/final-minute.mp3` is the rest of it. (A new name, so nobody hears the old one out of their browser's cache.)
+- **Whoever's in front** is 1% slower for each point they're ahead of the next one, 10% at most (`lead` and `leadMost`, in `speeds`; the numbers are ours). It's off their top speed and how they pull away, it goes as they're caught up, and it's the same for a bot. As with the help for being behind, nothing in the game says so.
+- **200 m** off the ground is as high as a plane or a helicopter goes in a game (`RULES.high`, `C.tagHigh`, and `lidAt` in `townCar`), a bot's too. The nose comes level over the last 30 m of it, and where the ground drops away under you, you come down after it at 40 m a second. Out of a game it's 1,500 m, as it was. The pigeon stopped at 150 already.
+- **Bots** are 5% slower again (`BOT.quick`).
+- An old copy of the page in the same game stops at five minutes, and needs a reload.
+
+### Its bots (27 December 2026)
+
+Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a bot, on the game's card, puts one in (up to three), so there's a game with nobody else about. `escape-bot.mjs` is how it gets about, and the rest is in `escape-artist.mjs`.
+
+- **It's one more player,** played by the phone of whoever added it. It has a `newGame` of its own, and what it and its player say to each other goes by the same words the others use, a frame later. So being caught, the spins, who has it and the points are the
+  game's own rules, not a copy of them. `P.put` in `townPeers` puts it in with the other players, so it's drawn, named and pointed to as they are. It isn't someone to invite, chat to or ride with: `folk()` counts the people in town without the bots, so
+  Chat and Emote don't come and go under your thumb as one runs in and out of 200 m. Twelve players is the most a town shows, and bots go over that (to sixteen), or there'd be one after you that you couldn't see.
+- **About a twentieth quicker than you, less its handicap,** and the police ones over a quarter when they're more than 100 m off (`BOT.quick`; a quarter and a half till Ash had 5% off twice, 2%, and then another 5%, all on 28 December 2026), so on foot one gets away from you: take a car. On foot you run at 11 m/s, and it goes by that. It starts with no handicap (2 till that night), which is on the card to change, 5% a step (on foot, in a car and flying: a test measures it. In a car the first three did nothing till that night, as it drove no faster than it could see to stop, 28.1 m/s whatever its handicap: `BOT.road`). The quiet help for whoever's behind (`speeds`, up to 20%) is on top, so it can hide a small one. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
+  second late, so it can be dodged, and with you nearly on it, it throws the dice (`throwDice`, `BOT.dodge`, one throw each time you come at it): half the time it rolls, or turns sharply, and half the time it does neither. With you more than 38 m off it jogs. It keeps within a couple of hundred metres of where it became the escape artist.
+- **Finding its way:** straight at you if there's room, or a way round found on a grid (`search`), a little a frame, so no frame's held up. First a short one; if a fence has its gate a street away, a longer one while it heads for the nearest it can get. What stops it is what
+  stops you: the walls in `T.invStatic`, deep water and the edge of town. Sent from one spot to another all over the real town 560 times, it got there 556. The other four started or ended in a yard with no way in or out on foot. It never goes through a wall to get there.
+- **As the police** it has a police car of its own, lights going. It stays in it after someone on foot, and gets out if it's no nearer for three seconds (they're over a fence), leaving it there, and goes back to it once they're 45 m off. **More than 200 m
+  behind, it's put back within 100 m:** on a road 60 to 95 m away, the way you've come from if you're moving, and in its car (`W.near`), but not in its first 15 seconds, as the escape artist can start further off than that. Four seconds after you take off it's in a plane 170 m behind you. It flies into you if it can, and if you leave it 200 m behind up there it's
+  back 95 m behind you. When you land, it's in its car near you again. If it catches you up there it flies off, and with nobody up there after it for nine seconds it comes down on a road.
+- **As the escape artist it takes a car when anyone's in something,** the nearest parked one within 90 m, and keeps it. It turns and brakes as your car does, and tops out at 120 km/h less its handicap. No Boost, but it picks up speed a bit quicker than you do
+  without yours. Jammed, it backs up and keeps out of that gap for 20 seconds; four times and it gets out, runs for five seconds, and leaves that car alone for a minute and a half. It doesn't go on the water, or fly if it isn't after you or hasn't just caught you up there.
+- **With other people in the game too,** what the bot says goes out as `by` and where it is as `bot`, five times a second (ten in a car). Everyone takes those only from the player whose bot it is (its id is theirs with `*1` on the end). When that player leaves, so do their bots.
+- **Your phone put away:** if it's only you and bots, the game waits.
+- 26 KB, fetched with the game, and about 0.15 ms a frame for one and 0.4 for three, measured on a slow computer. No listener, timer or fetch of its own, and nothing on the page changes when it gets in or out of a car. Tests: `tools/test-inverloch-escape-bot.mjs` runs it round a
+  made-up town and plays whole games.
+
+## Moorooka: front fences with bars in them (26 December 2026)
+
+378 homes and businesses in `MOO_LITE` have a see-through front fence (`f: ["t", ...]`), about 7 km in all, and each was a top and a bottom rail in mid-air, with nothing between them and nothing holding them up. An earlier go at a
+see-through panel "didn't draw", so the rails were left on their own.
+
+- **The bars and posts are one picture,** 512 dots by 8 (`FENCE_BARS`, `townHousesLite`), laid between the rails with `opacity: 0.99`, which is what makes `addParts` take the see-through part of a picture (the state school's fences are done
+  the same way). It's white, and each fence's own colour goes over it.
+- **Whole panels only.** As many are fitted into a run as sit nearest to 2.4 m each, with a post to finish on, so there's one at both ends and either side of every gateway. Only the posts reach the ground.
+- **What it costs:** one more draw for the whole suburb, and two triangles for each run of fence. Nothing to download.
+
+## Inverloch: the caravan park on Goroke Street (26 December 2026)
+
+Inverloch Surfside was a hundred made-up cabins and vans standing about on one lawn, with no lanes. It's built as it is now: 155 sites in their rows, 1.4 km of lanes, the office and the games room, the playground under its sails, the
+oval, the shed and the boats, the timber signs and boom gates, the fence, and the slanted parking along the street. `inverloch-surfside.mjs` is one more place on Rod's list (`inverloch-rods-list.mjs`), so it shares that list's draws.
+
+- **Where it's all from.** Every roof (where it is, which way it runs, how long and wide, its colour), the lanes, the sails, the parked cars and the big trees are off the satellite picture of 2026, lined up on the town's own streets,
+  which agree with it to half a metre. The numbers, which way in each row has, and what's under the trees are off the park's own map of 2025: about one site in six can't be made out from the air. The front is from Street View of October
+  2025. None of those pictures are in the repo, nor the park's badge.
+- **Guessed:** every height, the walls' colours (but for the front row and the ones that were for sale), windows, doors, and what's to climb on in the playground. The boom gates are drawn up, so you can drive in.
+- **The lanes are streets like any other,** in `town.json` (`tools/inverloch/surfside_lanes.py --write`; running it again changes nothing). So they stand up to a car, the kerb opens for them, and they come out in the ground's
+  picture. They've no names, so no traffic goes in. It also moves the shared path along the front 2 to 3 m west, off the parking and on to where it runs. After it: `tools/inverloch/kerbs.py`, `tools/ground/inverloch/under_streets.py --write`.
+  A lane's end is round, half as wide as the lane: stop it that far short, or it opens the kerb across the street.
+- **Paint and pavers on a street** vanished from about ten metres off, because the town's streets are drawn a touch nearer than they are and paint wasn't. `asStreet` in `inverloch-kit.mjs` draws them as much nearer.
+- **The top row stands on a bank:** its floors are at most 1.15 m over the lowest corner, and the back is dug in. Without that they were on stilts 3 m high.
+- **What it costs:** about 42,000 triangles on a computer and 38,000 on a phone, in 110 m blocks, less the hundred cabins it replaces, and no new draws. `tools/test-inverloch-surfside.mjs` checks that nothing stands on a lane or in
+  anything else, that you can walk every lane, and that no two surfaces share a spot.
+- It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).
+
+## Inverloch: the jetty, its toilets and the coach stop (Rod's photos, 26 December 2026)
+
+Rod sent 289 photos on 26 December 2026, a set for each place. These are the ones along the water. Four places on his list (`inverloch-rods-list.mjs`), so they share its draws.
+
+- **How it was measured.** Three photos of the toilets were solved together (the corners agree within 4 pixels), which gives the block's shape. Its size and where everything stands are off the state's aerial photo (Vicmap, about 12 cm a dot),
+  which agrees with the town's own car park and paths to about a metre. The phone's photos say they were taken with a 13 mm lens. They weren't: it works out at 23.4. Its compass is up to 15 degrees out. No photo or aerial is in the repo.
+- **`inverloch-jetty.mjs`, the timber jetty.** It was a brown boardwalk with a made-up ramp up off the beach and a wide square end. It's the real shape now, level with the car park where you walk on. The model still works out its own (for the
+  people, the gulls and the boats) but draws nothing when `anOwnJetty` is set (`apply_own_jetty` in `tools/lidar/model_lidar.py`), and `invTimberPier` in `app.html` is only for when this file can't load. The boat ramp's right side went 2 m
+  out to meet it (`RAMP.w1`), as the town's ramp heads a few degrees off the real one, and the car park's corner came in to the walk's edge.
+- **`inverloch-jetty-toilets.mjs`, the toilets and the park round them.** The path is moved on to the real one, and three tables, the stone barbecue, a seat, the two disabled bays and the scrub are new. The land fell 90 cm along the block, so
+  there's a level piece under it (`SITES` in `tools/ground/inverloch/court_level.py`, on the end of the bowls club's: two pieces of finer ground can't overlap).
+- **`inverloch-coach-stop.mjs`.** Two shelters where the town had one small one (`E.stop` in `invInletEsplanade`, still there for when this can't load).
+- **The Inlet's deck** has its orange sign, its blinds down, and new boards along the footpath and across the west end, so you go in off the footpath only.
+- **`tools/inverloch/rods_trees.py`** puts a place's `SCRUB` into the town's own list of trees, where it costs next to nothing, and moves the paths and the jetty's line. Run it after changing either. `inverloch-bits.mjs` has the small things
+  more than one of these places uses (tables, the timber seat, a solar light, boards with gaps between).
+- **Guessed:** the heights of the posts, what's under the deck, the south side's mooring posts, and what the small notices say (grey lines). Left out: every camera and its sign, the ads on the bins, and the people.
+- `tools/test-inverloch-foreshore.mjs` walks out along the jetty and through behind the toilets' screen, and checks that nothing stands in the land, on a path or on the road.
+
+## Inverloch: the kindergarten (26 December 2026)
+
+Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.mjs` is one more place on Rod's list, from nineteen photos he took that day (not in the repo). It faces A'Beckett Street.
+
+- **Sizes.** Six of the photos were lined up together, with the scale off the wall's blocks (20 cm a course) and the door. What shows from the street is good to about 15 cm, and the brick building, seen past trees and posts, to
+  about 40 cm. The bearings a phone writes in its photos were 10 to 24 degrees out here, so they weren't used.
+- **Guessed:** how far back both buildings go, their backs, and the roofs that can't be seen from the street. The playground behind isn't in any photo, so it isn't here.
+- **Left out:** the sponsors' names, the notices, and the artist's picture on the sign, which is a plain one of ours.
+- **Two floor levels,** as the land falls 1.4 m along the front: one for the green wing and the block wall, one for the brick building and its verandah.
+- **The old house** is one of the town's packed ones, so clearing the ground it stood on takes it out.
+- About 8,600 triangles (5,700 on a phone), and no new draws. `tools/test-inverloch-kinder.mjs` walks in at the gate, up the steps and down the ramp, on both of the town's lands.
+
+## Inverloch: the Inverloch Corner Store and The Sand Bar, 2 Cuttriss Street (26 December 2026)
+
+`town3d/inverloch-corner-store.mjs`, from photos Rod took on 26 December 2026. None of them is in the repo.
+It was a plain brown shell. It's the red-brown brick building with the cream band and dark windows now, two steep green
+roofs, and the corner tower. The shop's card, name and tap are the town's own and haven't changed.
+
+- **Out the front:** the balcony, the turf strip with its tables, the folded yellow umbrella and the hatched corner.
+- **On Cuttriss Street:** the outdoor tables, the ice cream hatch, the sliding gate, the beer garden (container bar,
+  tables, lights and screen), the trailer and the power pole.
+- **Behind:** the carport, bins and generator, and the brick house with its wall, awnings and flagpole.
+- **The crossing:** brick pavers with a dark edge, white bars each side, four yellow bollards, white posts and the
+  red-and-white hoops. The street's broken centre line stops for it.
+
+### The Cuttriss Street toilets and the Anderson Inlet Angling Club
+
+`town3d/inverloch-angling-club.mjs`, from the same photos. Both were boxes (town.json 217 and 0).
+
+- **Toilets:** grey boards under a sloping blue-grey roof, three doors, the basin, and a timber deck you reach by the ramp.
+- **Club:** pale boards, a wide hipped roof, the verandah on posts, the higher part at the east end and two signs.
+- **Round them:** the paths, a picnic table, a gum, scrub, the shower, a seat and the posts by the car park.
+
+**How good it is.** The buildings' outlines come from the map and the photos were lined up on them. Allow about half a
+metre on the shop and the toilets, and a metre or two in the beer garden, at the house and at the back of the club.
+
+**Guesses.** The back walls, the club's windows on the caravan park side, the inside of the beer garden, what's on the
+roofs, and how deep the house goes.
+
+**Left out.** People, cars, plates, cameras, phone numbers and logos. Also the give way and parking signs, and the third
+bay of the brick house, because the model has another house standing there.
+
+`invCuttrissCornerStoreRoof` in `app.html` is still there, and is drawn only if the list doesn't have `corner`.
+
+**Triangles.** About 12,400 more on High and 8,600 on a phone, with no new draws, so the list's limit in `tools/test-inverloch-rods-list.mjs` went from 345,000 to 358,000. `tools/test-inverloch-corner-store.mjs` tests both files.
+
+## Inverloch: Lucky 13 Mini Golf and the builders' yard (26 December 2026)
+
+`town3d/inverloch-lucky13.mjs`, 83 to 85 Wonthaggi Road, from ten photos Rod took that day (not in the repo). It was grey sheds from `app.html`, and eight made-up greens and a paling fence from the estate's file.
+
+- **The course:** the loop with its brick spiral and curved timber wall, the timber box, the yellow zigzag, the river with its seat, the blue and white one, the brick zigzag and the long green in the south-west corner. Then the
+  beds, tubs, cable reels, umbrellas, the row of planter boxes and the two wire fences with their banners.
+- **The sheds:** charcoal iron with white gutters, the glass door with its ramp and rails, the bike hoops, and the cross shed with its roller door.
+- **Behind:** Fair Dinkum Builds' yard with its black office, brush fence and steel. **In front:** the car park, its yellow posts and swing bar.
+- **How it was measured.** Seven photos were lined up together on the shed's long west wall (`u` and `v` are the estate's own metres). The wall is good to about 15 cm, the course to about 40 cm, and the car park, yard and office
+  to a metre or two.
+- **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
+- **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
+- About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
+## Inverloch: The Hub from the outside (26 December 2026)
+
+`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 79 of them are of the inside, which is built now too: see "Inverloch: inside The Hub" further down. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
+made-up playground: part of the clock block (`townModelBlock` in `app.html`), which the weather view still uses.
+
+- **What's there now.** *A'Beckett Street:* the library (glass from end to end, every third bay louvres, a round window in its end wall), the doors set back under the name, the visitor centre with its posters and yellow window, the paving,
+  bike racks, four painted dinosaurs, the rail, the yellow flag, the two flagpoles, and the big gum with a picnic table under it. *Reilly Street:* the Community House, the porch, the brick store, the bottle-refill post, the hoops, the bench.
+  *The playground:* the tower, two slides, seats, table, dolphin, fence, gate, tea-trees, and the recess with the blue doors. *By the kerb:* the map shelter. *Behind:* the community hall with its solar panels, and three courtyards.
+- **How it was measured.** Seven photos of the front were solved together and six of the Reilly Street side (3.4 and 3.9 pixels out in 2,000), with the 1.2 m poster boards and the 2.04 m doors for scale. The plan, roofs and courtyards are off
+  the state's aerial photo, in which tall things lean 28 cm east for each metre they're high. With that taken out the two agree to about 30 cm. The blues were worked out from how the town's light falls on each side.
+- **Its own metres:** `at(u, v)`, u east along the fronts and v south, from the visitor centre's south-west corner post. Heights are over its floor, which is level all through and set just over the highest the land gets under the rooms.
+- **What it takes out of the clock block** (`globalThis.anHub`): `drops` (the old building, playground, front kerb and the path that ran into its doors), `OLD` (its outlines, which stopped people in the courtyards and out the front), `PAVED`
+  (the block's path on Reilly Street is cut at the forecourt, as it is at `INV_PAVE_CIVIC`), and `flag` (the block's two flags fly from the real poles, at three quarters the size). The handrail, slab, yellow pillar and "Open" flag that
+  `townModelExtras` stood at the old doors aren't drawn: photo 96 looks straight down the path from the doors, and there's no pillar on it. The other yellow pillar, by the path to the street, stays.
+- **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
+- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`, from `plants(K)`, which the inside uses as well.
+- **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **Guessed:** the walls along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyard behind the library. **Ours, not copies:** the sea on the
+  Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
+  for in a game.
+- The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
+- About 16,400 triangles (12,400 on a phone) now that you can see in, with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
+  about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
+  the tower, on the computer's land and the phone's.
+
+## Moorooka: Ipswich Road through the Magic Mile, where it is (26 December 2026)
+
+1.4 km, from Moorooka Station to Beaudesert Road. It was the map's two carriageways, each one width all the way, with a strip of bright lawn halfway between them. Set beside an aerial photograph straightened along the road:
+
+- **The south-east side was up to 8 m too wide** between Forest Street and Gow Street: asphalt over the whole verge and its street trees. The town's own bus stop at Lyon Street, which is where Translink says, stood in the middle of the
+  road, and people waited on the median.
+- **The median isn't grass.** It's dark bitumen between concrete kerbs, 1 to 3.5 m wide, and runs straight past Chaucer, Hansen, Lyon, Helles and Gaba Tepe Streets, where it was open.
+- **No turn lanes, arrows, stop lines, crossings or lights,** and none of the red patches, edged in yellow, in the mouths of the side streets.
+
+All of it is in now, from `tools/ground/ipswich_road/`:
+
+- **`real.py` has the real road,** as (metres along, metres across) from the line in `common.py`: kerbs, lane lines, islands, paint, side streets, driveways, trees, lights. `strips.py` straightens the photograph along that line and draws all
+  of it back on top, to read it and to check it. **Where** each thing is comes from Queensland's 10 cm photograph of 2022, the only one squared up well enough to measure (Esri's satellite picture is 1 to 2 m out here). **What's there** was
+  checked against Esri's of 17 November 2025 (the same lanes, arrows, islands and red patches) and Street View of August and September 2026 (the median, the yellow line, the grass and the trees). No picture is in the repo.
+- **`design.py` turns it into the model's streets.** A street has one width from end to end and its cars keep 1.7 m either side of its line, so each piece has the real lane line for its line and the width that suits its kerb best: the lanes
+  are within 0.4 m of the real ones and the kerbs within 0.9 m (they were up to 8.7 m out). **No carriageway of two lanes can be under 7.5 m:** `townLaneOf` in `app.html` counts it as one, and its cars drive down the lane line.
+- **`streets.py`** puts those in `town.json`, runs the side streets on to meet them, and lays the ground: asphalt between the kerbs, and what was road and isn't is grass, or paved where the real verge is. It runs once, on a town that hasn't had it.
+  The south-east side has a new piece, at the end of the list, as the kerb steps back 2 m by the entrance at station 290. The link across the middle at Chaucer Street is a single point now: the island's in the way.
+- **`tools/moorooka/kerbs.py` works out the kerbs the model will draw** (`x1` and `anJoin`, in Python: it puts all 22 corners along here where the model had them, to 5 cm), so the ground and the red patches are cut to them. A corner's 5 m, or tighter
+  where a kerb stops closer to it than that. **One place in `kerbOff` anywhere round a corner and the model leaves the whole corner's kerb out**, and asphalt behind a kerb at a side street's mouth is that street's, not a driveway, so those
+  aren't put in. Where two kerbs ran right up to each other and left a square gap, one is stopped a step short so there's room for the round (`stops`). All 34 corners have a kerb now.
+- **`things.py`** has the street trees (at the end of the list), and can be run again. **`emit.py`** writes `MOO_IPS` into `app.html`, and its islands into the beta, which shares the map.
+- **`medians()` in `townBowls` draws it** with Beaudesert Road's: kind 18 is a bitumen island, `reds` the red patches, 2 cm under the lines that cross them, and `lights` the traffic lights. The model leaves its own paint off (`anNoPaint`).
+- **What it costs:** nothing more to download but about 18 KB in the page, and no more to draw: 5 more draws in a view at most, and between 1% less and 1% more triangles.
+
+To change the paint: `real.py`, then `emit.py app.html beta/app.html`. To change a kerb: put `town.json` and `surface/` back as they were before this, run `streets.py --write` and `things.py --write`, then the list under "After any change
+to `surface/`".
+
+`tools/test-inverloch-moorooka-ipswich.mjs` checks that the pieces join, that a car in any lane keeps a metre and more off the islands, that no street crosses one, that the beta has the same ones, and that there's a kerb round
+every corner with a red patch, which stops at it.
+
+Not done: Lucy Street's slip lane and its little island; the slip lane into Gow Street; the words on the road (A7, Ipswich Rd); the overhead signs; the medians past either end. Traffic doesn't stop at the lights (nor at Beaudesert Road's).
+The trees are where they are to a few metres, and which are poincianas is a guess from Street View.
+
+## Moorooka: a kerb round the corners that had none (26 December 2026)
+
+At 491 of the town's 1,293 corners each street's kerb stopped short, with a square end sticking out past the grass into the road, and nothing round the corner between them. 345 of them have a kerb the whole way round now.
+
+- **Why they had none.** The model rounds a corner by 5 m, or tighter where a street's kerb comes closer to it than that, and the ground's corners are rounder. The kerb would have stood up to 1.6 m out in the road, so on
+  21 November those corners were left out (`kerbOff`), which was right as far as it went.
+- **`tools/moorooka/round_corners.py`** looks at each one and finds the round, each side on its own, that keeps to the edge of the ground's asphalt: 197 of them to 20 cm and all 345 to 50 cm. It puts them in `town.json`'s `kerbRound`. Run it
+  again after a change to the streets or the ground: it keeps what's there and looks at what's missing. It leaves alone a corner that suits no round: most of the 146 left are the outsides of roundabouts, slip lanes and driveways that come
+  out on the corner.
+- **`corner_model.py`** is the model's side of it (`moorooka-model.js` `?v=119`): each street's kerb stops where the round starts, the round is drawn between them, and then the model looks for its own corners as before. If the file clashes
+  with main, take main's and run it again.
+- **`kerbs.py`** works out what the model will draw, in Python, for trying things and to say why a corner has none. `kerb_lines.mjs` lays them with the model's own code, and is what the tests go by.
+- **What it costs:** 6 KB more in `town.json`, no more things to draw, and 18,000 more triangles over the whole town (1,000 to 5,000 in a view, of 750,000).
+
+`tools/test-inverloch-moorooka-corners.mjs` checks there's a kerb all the way round each of them, and no street's kerb running on past where the round starts.
+
+## Moorooka opens light on a phone (26 December 2026)
+
+Ash, with Safari's "A problem repeatedly occurred" on Moorooka: "Fix moorooka, keep initial load light and dial up if possible". His iPhone's notes had it closing three times in half a minute, 6 to 14 seconds in, with no error. Safari may close a page
+from about 1.5 GB, and it counts what the graphics chip holds. On a simulated iPhone 17, by Apple's own count (`tools/memory/README.md`), page and graphics together:
+
+| | the most | once you're playing |
+|---|---|---|
+| before, a first visit: Low, then Medium built beside it | 1,230 to 1,660 MB | 1,200 to 1,400 MB |
+| before, every visit after that | 1,450 to 1,500 MB | 1,450 to 1,490 MB |
+| now, either | 750 to 840 MB | 725 to 830 MB |
+
+It opens sooner as well: the loading screen went after 17 s, where it was 26 (the middle of six each, on a slow Mac).
+
+About 600 MB of it was the signs: 200 MB of canvases, each held three times over by an iPhone long after they'd been sent to be drawn.
+
+**On a phone** (`townModelPair` in `app.html`):
+
+- **One town, from the first visit:** Medium's (or Low's, on a phone that's been too slow for it). Never a second one beside it, so a phone keeps no list of what's handed over either.
+- **Sent and let go of as it's built** (`letGo`), as Inverloch's is: each shape and picture goes to the graphics chip behind the loading screen, and each canvas is emptied. One that's painted on or handed over again says so: `kept = true`.
+- **They're painted in the page, not on the graphics side** (`anOnce`: `willReadFrequently`), which is where Safari paints unless it's told. It had to fetch each one back to send it on: 514 pictures took 4.4 s, and 0.7 this way. Use it for anything
+  painted once and handed over, `getContext("2d", globalThis.anOnce)`, and not for what's drawn over and over on the screen.
+- **`townShops` paints its signs and windows 0.7 the size** each way, half the memory (`sized`). They're laid out at full size and drawn smaller, so nothing moves. The vet's joke is painted whole: its rails go on afterwards, by the canvas's size.
+- **Then it turns itself up** (`turnUp`). It opens without its shadows. Once it's kept up for three seconds running and nothing's touching the screen, they come up over half a second. It's the switch Auto has used since 24 December, so nothing's built,
+  loaded, painted or compiled while you play. If they slow it they go off again. Too slow even without them, and it opens on Low next time.
+
+**For everything** (`tools/moorooka/light.py`, model `?v=120`): a corner takes 24 bytes, not 40; each house is made once, its far-off version being the first part of the near one's list; and nothing's turned into a plain list on the way in. Opening asks for 2.8 GB
+in all, where Low alone asked for 4.6, and most of that was thrown away again: Safari's engine is slow to clear up.
+
+- **It looks the same.** 16 places at phone size and 7 on a computer, before and after, dot by dot: only the people, cars and the car yard's tube man had moved.
+- **Less goes on while you play.** The signs used to go to the graphics chip one a frame as you walked. They're all there before you start.
+- The crash note's `gmb` counts a list that several pieces share once: it said 681 MB where there were 169.
+- `tools/test-inverloch-moorooka-light.mjs` checks all of this, and that the shadows never come on under a held thumb.
+- Not in it: keeping fewer ground pictures as you walk away (#1182), which makes a phone load more while you play.
+
+## Moorooka: two names put right in Sky view (26 December 2026)
+
+The names on the map come from a list in the model, and `tools/moorooka/map_names.py` changes two of them (`moorooka-model.js` `?v=121`): 51 Mayfield Road was the Uniting Church and is the Moorooka Mosque, and St Brendan's Primary School closed at
+the end of 2026, so the name's on St Brendan's Church beside it. Go to had both right already. If the model clashes with main, take main's and run it again.
+
+## Moorooka: footpaths that carry on (26 December 2026)
+
+In 84 places a footpath stopped and started again a few steps on, in line, with nothing but grass between. `tools/moorooka/join_paths.py` joins 59 of them (172 m, 53 of the ground's blocks). The paths were read off an aerial photograph, where a tree
+hides what's under it: a guess, but a path that lines up with itself 3 m on hasn't stopped.
+
+- **18 are left on purpose:** one of the town's buildings or side fences stands across the way, and the path was cut there so it wouldn't run into the wall. (Those are the ones to look at next. A building on a footpath is usually a shop whose outline has its
+  awning in it, or a street drawn a little wide.)
+- 7 more are left because the two ends aren't two paths: a stub by a driveway, or a second path beside the first.
+- Run after it: `off_new_paving.py` (two street lights and a tree moved), `cars_off_path.py` (one car), then the rest of the list under "After any change to `surface/`". Run again, it finds nothing to join.
+
+## Inverloch: The Inverloch Motel, 39 Powlett Street (26 December 2026)
+
+`town3d/inverloch-motel.mjs`, from 25 photos Rod took on 26 December 2026. None of them is in the repo.
+It was a two-storey block with silver slats and six square hedges in front. It's the long, low, single-storey white
+building now, under a flat dark-edged roof with a bend in the middle, behind its cream picket fence.
+
+- **Along the front:** the fence with its dipping tops and grey posts, 17 clipped shrubs, 32 palms, the red-arrow sign,
+  the tall two-sided sign at the bend, the power pole and two marker posts.
+- **The office end:** the white pier with its diamond window, the MOTEL and OFFICE signs, the brick garden bed, a dark
+  sheet fence, two leafy trees, and the drive in dark asphalt round the back.
+- **Out the front:** the path that curves from Powlett Street to the drive, with its branch to the road and its loop round
+  the roses, the round rose bed, and the garden's sign. The folding NO VACANCY board is by the drive.
+- **Across A'Beckett Street:** the long rose bed, the frame with the service clubs on it, and the market board.
+
+**How good it is.** Ten photos were lined up together against the fence, which was already mapped
+([OpenStreetMap way 988785313](https://www.openstreetmap.org/way/988785313)). Spacing along the fence is good to about
+40 cm and heights to about 15 cm. The whole west leg could be a metre out along the fence. The office end, the drive and
+both gardens were placed by eye from where Rod stood, so allow a metre or two.
+
+**Guesses.** The back wall and the lower east end (from the mapped outline; the photos don't show them), the roof's
+colour, how far back the building goes (about 10 m), and what's behind the screens.
+
+**Left out.** The phone number, the motel's emblem (a plain blue hexagon instead), the clubs' badges (plain discs and
+words), the name on the garden sign, the camera on the pole, cars and plates. The black ivy fence and gate at the east end
+aren't there, because the model has a house standing on that spot. The picket gate marked 39 at the west end, and the
+timber fence, brick house and pencil pines over the drive, aren't there either.
+
+`invMotelFrontage` in `app.html` is still there, and is drawn only if `inverloch-rods-list.mjs` doesn't have the motel.
+
+## Inverloch: Inverloch Healthcare, 18 Reilly Street, and either side of it (26 December 2026)
+
+`town3d/inverloch-reilly.mjs`, from 13 photos Rod took on 26 December 2026. None of them is in the repo. The model had
+four made-up buildings here (three of them two-storey shops). From FoodWorks north it's now:
+
+- **The empty block:** dry grass and bare ground behind temporary mesh fencing, with keep-out boards and a bin on its side.
+- **The healthcare house:** tan brick with a dark band, green roofs, the corner window, the porch with its white rails, and
+  a ramp you can walk up. In front are the brick fence, clipped hedges, the two-sided sign, the pine screen with its yellow
+  kerb and the timber seat. The drive goes through to parking at the back.
+- **The car park:** dark gravel, the rusty mesh gates standing open, old grey pickets, white panels along the fence, the
+  concrete path, kerb stops, and the big trees.
+- **The brick units:** the front one with its cream gable, awning and screened porch, its garden wall with two
+  letterboxes, roses along the drive, and a plainer unit behind.
+
+**How good it is.** Four photos were lined up together with the house's outline from OpenStreetMap. The brick fence, sign,
+windows and porch are good to about 40 cm along the street and heights to about 15 cm; the lot could be a metre out
+together. The car park and units were placed by eye from where Rod stood, so allow a metre or two. The town's footpath is
+as wide as the real path and its grass together, so the front fences stand about two metres too far back and the front
+garden is a metre short.
+
+**Guesses.** All the backs, the healthcare's north side, the rear unit's shape and garage door, how far back the car park goes.
+
+**Left out.** The phone number, web address and pathology company's emblem (its name is plain words), house numbers, cars
+and plates. The danger boards say only DANGER, KEEP OUT.
+
+## Inverloch: L.A. Auto's painted doors, its lane and Topwater Marine (26 December 2026)
+
+`town3d/inverloch-la-auto.mjs`, from five photos Rod took at 66 Dixon Street. None of them is in the repo. The workshop is still
+`inverloch-post-office.mjs`'s; this adds what his photos show.
+
+- **The painted doors:** an outback scene across both doors, a cream ute, a red sedan and a white beetle on red earth under a
+  blue sky, with three gum trees. It's a drawing of its own, not the photo. The small door has its plate, green box and handle.
+- **The front's clear:** the two parked cars that stood in front of the doors are gone (none are there in the photos). The
+  purple one by the fence and the wagon by the window stay.
+- **The lane:** a tan panel, a chain wire double gate with three strands over it, and the grey iron fence, tall by the gate and
+  lower to the street, with bark and bushes in front. Behind the gate are old window frames, a lean-to, two bins, the white four-wheel
+  drive with a canopy and its spare wheel, and a yellow hatchback. The gate's shut, and those two can't be driven.
+- **Topwater Marine, number 64:** `invDixonWorkshop64` in `app.html` still draws the walls, now in brown brick with a dark door. This
+  file puts on the ribbed sides, dark blue gable, downpipe, air conditioner, aerial, and its sign on the wall instead of on posts.
+
+**Its west side (27 December 2026).** Rod sent one more photo, down the workshop's side from the front corner. What stood there was an open awning, and the fence slanted in to the
+workshop's corner. It's a shut shed of brown-grey iron, set back 2.8 m from the front, about 2 m high under a flat pale roof, with the workshop's meter box and downpipe beside it and three
+rusty hoods over it; and the fence runs straight back past it, all the way to the bike shop's (`SHED` and `FENCES` in `inverloch-post-office.mjs`). In the photo the shed's 3 to 4 m wide. Here
+it's 1.7 m, which is what there is between the wall and the fence: the workshop stands about 2 m too far west (see "Where they stand" under the Post Office), and moving it would shut the lane on
+its other side.
+
+**How good it is.** The painting is within about 10 cm of where it is on the doors. The gate, fence and lane were placed by eye
+against the workshop's corner, so allow half a metre.
+
+**What it costs.** The painting takes the list's second signs picture from 1024 to 1152 rows (about 1.4 MB on High, less on a phone); the list's test allows
+that now.
+
+**Guesses.** The marine's far side and roof, the lane past the yellow car, and how far the fence goes back.
+
+**Left out.** Phone numbers, web addresses, the outboard maker's badge (its name is plain words), number plates.
+
+## Inverloch: Dirty Three Wines, 64 Cashin Street (26 December 2026)
+
+`town3d/inverloch-dirty-three.mjs`, from eight photos Rod took on 26 December 2026. None of them is in the repo. The model
+had a plain white shed on a patch of gravel here. Now there's:
+
+- **The street front:** chain-wire fence and gates, the garden bed of grey-green shrubs and golden grasses, the two tall
+  black signs back to back, the low sign with the opening hours, and the red letterbox.
+- **The cellar door:** the long low shed, black to the street and white down the side, with its glass doors, the window and
+  its black awning, black and pale sails on black posts, lamps, cask tables, stools, pots and the OPEN board.
+- **The yard:** dark gravel, and along the north fence racks of barrels, half-barrel tubs of shrubs, a stack of fruit crates
+  and old barrel hoops hung on the posts. Pallets and a white bin stand by the front, tanks and more bins at the back.
+- **Next door:** the brown brick office on the front of the big white shed over the fence.
+
+The gates were shut when Rod was there. They stand open here so you can walk in, down the terrace and through to the back.
+
+**How good it is.** All eight photos were lined up together. Along the fence and across the yard things are good to about
+30 cm against each other and heights to about 10 cm; the whole lot could be a metre or two out across the street. The tall
+signs are about 20 cm higher than in the photos, to clear the fence's top rail.
+
+**Guesses.** The shed's far end and south side, its two far windows, everything past the terrace (tanks, bins, how far back
+the yard goes), and the back of the office next door.
+
+**Left out.** The phone number and web address, the winery's own lettering (its name is in plain words), the ute parked in
+front, and the sign on the south neighbour's fence.
+
+## Inverloch: the Family Carnival at the Recreation Reserve (26 December 2026)
+
+`town3d/inverloch-carnival.mjs` is what stands still and `town3d/inverloch-carnival-rides.mjs` is what turns, from 98 photos Rod took on 26 December 2026 as it was being set up. None of them is in the repo.
+That side of the reserve was bare grass.
+
+- **The rides:** the big wheel, the teacups, the dodgems, the bungee trampolines, Go Gator, Crazy Wave, The Kraken and the Sizzler. They all go round but the bungee. They're to look at, not to ride.
+- **Down the oval side:** Laughing Clowns, the Family Fun Game and the Toy Factory with their flaps up, the ticket van, and coffee and donuts. Feather flags, Australian flags, bunting, yellow and silver barriers.
+- **There all year:** the black fence along Reilly Street with its gate open (the trees in front of it are `inverloch-reilly-verge.mjs`'s now: "the scout hall's corner", further down), the gravel round the oval and up to the car park behind the scout hall, and the crushed rock by the netball courts.
+- **It's off until its button's pressed** (27 December 2026: "Inverloch: the carnival's off until you press its button", further down). For its first two days it went by the date instead.
+- **How it was measured.** 38 of the photos were lined up together (2.7 pixels out in 2,000), so each ride is within about 80 cm of where it stood. Heights came off them too. The rides' steel threw the phone's compass out by up to 20 degrees.
+- **Each ride has a measure of its own** (`WHEEL`, `CUPS` and so on: `F(u, v)`, u along its front, v out towards you), and stands level at the height `levels` gives it. The land here falls 2 m and more from the scout hall to the courts, more steeply than in life, so
+  skirts hang lower on the downhill side.
+- **What turns** is 18 shapes drawn as many times as they're needed (22,300 triangles, 17,800 on a phone), in the townspeople's own material, so there's no new shader and no picture. Where everything is comes from the clock alone, so everyone in town sees the same moment.
+  It's worked out at most 30 times a second and only within 170 m (the wheel, which shows over the roofs, within 620 m), which takes about 0.1 ms. No listener, timer or fetch. It's all drawn once behind the loading screen.
+- **Nothing goes through anything:** the Kraken's arms lift over its hut and sign, the Sizzler's cars clear their deck and fence, and the dodgems keep apart. `tools/test-inverloch-carnival.mjs` runs them for four minutes against everything that stands still. If you move
+  a ride or change its size, run that first.
+- **What it costs, when it's up:** about 15,000 triangles that stand still (13,000 on a phone) and 0.8 MB for what turns.
+- **The What's on calendar** for the reserve stood where the vans are. It's just inside the gate now, and Go to puts you at the gate.
+
+**Guesses.** The Sizzler is 3 m further north than it was, as the netball courts are a little nearer here. How fast each ride goes and which way, how high the Kraken's arms lift, the back of the Go Gator's track, the backs of the vans, the lattice under the dodgems' roof, and
+where a few of the flags stood. The trees are 4 m nearer the fence than they are, because the town has a footpath where the real street has grass.
+
+**Left out.** The cartoon characters painted on the real rides and signs (these are plain pictures of ours), the operators' names and phone numbers, prices, the safety notices' words, the crew's trucks and caravans, the tarps and cones, and visitors.
+
+## Inverloch: The Glade's bush, and the tracks through it to the beach (26 December 2026)
+
+`town3d/inverloch-glade-bush.mjs`, from 76 photos Rod took on 26 December 2026 and the state's aerial photo. None of them is in the repo. The Glade was one bare lawn from The Esplanade down to the sand. The real one stops at a wall of coastal bush.
+
+- **The bush:** tea-tree, wattle, boobialla and saltbush, about 3.5 m high by the beach and 8 m by the lawn, from past the wooden stairs to the yacht club, with logs and leaf litter along its foot. You can't walk into it.
+- **Track 1** is a tunnel of tea-tree by the old bare tree at the lawn's west end. It's the town's own path (`OLD`), which was within 2.4 m of the real one, so it hasn't moved, and neither have the people who walk it.
+- **Track 2** starts beside the Soundshell, behind the beach's warning sign and the post marked 29, and goes down over three sleepers to the beach path. Wire and log rails both sides, timber edges.
+- **The beach path** joins them along the top of the dune: a grey two-rail fence on the sea side, dry grass beyond it, and a small timber lookout with a seat along its rail. It runs on into the yacht club's path. You stand on the lookout's boards.
+- **On the lawn:** the old bare tree and the big dark pine, the gum over the tables and the little one leaning out by them, two more tables and pads, a seat, the row of bins, four posts, two drains' grates, timber bollards along the footpath, and the Equinox Festival's board up by the road.
+- **These two tracks were in `town.json` until 23 December,** off OpenStreetMap, and came out when Ash said of the lawn's paths "most of these don't exist". The photos show both, from the bush's edge on. Nothing's back on the grass.
+- **How it's made.** What you look at is five cut-out bushes and clumps and a treetop, drawn once and used about 3,000 times, two triangles each, turned this way and that. Behind them is a dark sheet, so you can't see through, and plain lumps of leaves where it's tall and in the middle (478, for looking
+  down on). Trees are made the same way. To move an edge, change `BUSH` and `FACES` (a face is where you see it from: walk it with the bush on your left).
+- **`SEED`** rolls its dice. It's a number where no two cut-outs land on the same plane and flicker. If you move anything, run `tools/test-inverloch-glade-bush.mjs`, and if it says two do, try the next number.
+- **What it costs:** 28,000 triangles (22,400 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. Looking at The Glade there's 2 to 5% more to draw. The list's limits went from 434,000 to 462,000 triangles and from 1,280 rows to 1,408. It all goes behind the loading screen:
+  no listener, timer or fetch.
+- **Moved out of its way:** the kangaroo (`INV_ANIMALS`), which stood in the middle of it, is up on the lawn by the old tree. The golden plane's spot at The Glade (`roam`) is on the flat top of the lawn, and its other one near here, which had Rainbow Park's playground built round it, is on the grass by
+  Ramsey Boulevard. The yacht club's scrub starts at the end of this (`WAY_IN` in `inverloch-yacht.mjs`).
+
+**Guesses.** Which bush stands where inside it, and how high (by eye off the photos). West of track 1 it's off the aerial alone, and stops at about -86, short of the koalas' gum: the real one goes on to the car park. The phone's compass was out by up to 30 degrees on the lawn, so the tables, posts and trees there are
+where the photos and the aerial agree, to about 2 m. The steps go down 45 cm in life. Here the dune is a touch higher than the track, so the sleepers lie nearly level.
+
+**Left out.** The graffiti on the Soundshell's back wall, the sponsors' logos and the web address on the festival's board, the red paint marks on the grass, and people. The Soundshell and the two shelters are as they were: the real Soundshell has a ramp with steel rails up its west side, and the Lions' shelter has
+a plain grey gable and a tall flue.
+
+## Inverloch: The Ripple's corner (26 December 2026)
+
+`town3d/inverloch-ripple.mjs`, from 28 photos Rod took on 26 December 2026 and the state's aerial photo. None of them is in the repo. The ketch, the Rocket Shed, a boardwalk and the yacht club's old shed were here before, by eye off Ash's photos of 14 December (`invEsplanadeHeritage` in `app.html`, which only
+builds the Lions' shelter in The Glade now).
+
+- **The ketch:** 16.7 m along the rail and 4.8 m wide (she was 13.2 by 3.5, up on props), down in her bed of wood chips, with her planks, black strip, deck boards, hatches, tiller, booms, bowsprit and rigging. You can't climb on her: there's a sign.
+- **The deck:** in from the footpath past two white posts, up one ramp to the corner, then either along the landing to the Rocket Shed's doors or up the second ramp to the platform. Red-brown rails with a steel tube on the ramps, two benches, eight history boards, two lights. The rails keep you on it. The landing's only
+  90 cm wide, so its rails stop you 12 cm later than the others do.
+- **The sheds:** the Rocket Shed is two metres from where it was, with its sign, louvre and cross on the gable. The Work Shed is beside it, with the ship's wheel and the banner along its roof, and red pickets round to the deck.
+- **The yacht club's old building:** pink-brown blocks on a stone foot, white boards in the gables, wire over the windows, the porch you can stand in, its poster and noticeboard, the two pennants on the roof and the low roof behind.
+- **The garden:** 65 tussocks, nine of them in the strip by the kerb, grey-green hedges, rocks and flagstones, an old anchor, 14 red-brown bollards and three black ones, two welcome boards and the flagpole. Bush and trees behind it all, and in front of the yacht club's round bushes by the car park.
+- **`inverloch-scrub.mjs`** is The Glade's way of making bush (cut-outs with a dark sheet behind, and lumps where you look down on it), for any place to use. It rolls its own dice (`SEED`), so what's built before it doesn't change it. If you move something and the test says two leaves share a spot, try the next number.
+- **How it was lined up:** 24 of the 28 photos fitted to the aerial and to each other, to about 3 pixels in 2,000, and then each looked at beside the same view in the town. Heights are over the footpath. The town's land rises half a metre from there to the sheds and the real ground hardly does, so each piece has its own
+  level (`HIGH`).
+- **What it costs:** 10,200 triangles (8,900 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. The list's limits went from 462,000 to 472,000 triangles and from 1,408 rows to 1,536. It all goes behind the loading screen: no listener, timer or fetch.
+- **The cards you can read** (`inverloch-landmarks.mjs`) are on the real ketch and shed now, and their pictures on the Inverloch Prime signs are new. "The Ripple" there stands you where you see all of her.
+
+**Guesses.** The rigging past what the photos show, the small print and pictures on the boards (plain ones of our own), the backs of the sheds, which bush stands where, and how high. The car park's edge is about six metres further west in the town than in life, so the bush there is narrower.
+
+**Left out.** The padlocks and cabinets' labels, phone numbers, web addresses, the plastic chairs, the emblems on the signs, and people.
+
+## Inverloch: Thompson Reserve (26 December 2026)
+
+`town3d/inverloch-thompson-reserve.mjs`, from 36 photos Rod took on 26 December 2026 and the state's aerial photo. None of them is in the repo. The cricket pitch in the middle was here before (`inverloch-thompson.mjs`). Round it there were two plain buildings and grass.
+
+- **The new pavilion, as it was that day:** roof on, walls up, windows boarded, blue wrap and tan board over the blocks, red pickets in front and builders' mesh round the yard. **It's being built, so it'll change.** The part of `build` headed "the pavilion" is the one to redo when Rod sends the finished one.
+- **The sheds and huts:** the clubs' two sheds, nine huts and containers, the gravel in from the highway and round the oval's north-east side, and a white car parked by the nets.
+- **The practice nets:** three lanes. You go in at the south-east corner, round a screen of wire and through a gate that stands open.
+- **Round the oval:** white posts, bollards, the farm gate, goals, three light poles 28 m high and the phone tower, 42 m.
+- **The BMX track:** the hill and the banks were in the land already. This is the dirt on them, the start gate, a seat and a table.
+- **The bush** that closes it all in, made by `inverloch-scrub.mjs`. It has gaps where the town's walking tracks go through. `THIN` is a belt with less room behind it, by the south track.
+- **Each has its own dice.** The bush's is `SEED`, and the weeds' is another, so moving a post doesn't move the bush. If the test says two leaves share a spot, try the next number.
+- **The car park's bays** are in `inverloch-lots.mjs`. It was called the golf club's, and gravel. It's Thompson Reserve's, sealed, with 16 bays. In `tools/inverloch/lots.py` it's now last in the list and The Hub's has `spare=14`: which bays have cars in them goes by a bay's number, so without those two every car
+  park after it would have changed its cars.
+- **How it was lined up:** 24 of the 36 photos fitted to the aerial and to each other, to about 4 pixels in 2,000, then each looked at beside the same view in the town. The aerial is from before the old pavilion came down, so the new one's place is from the photos alone.
+- **What it costs:** 13,400 triangles (11,600 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. The list's limits went from 472,000 to 485,000 triangles and from 1,536 rows to 1,664. It all goes behind the loading screen: no listener, timer or fetch.
+
+**Guesses.** The pavilion's back, how far north its low wing goes, the backs of the huts, what's behind the nets, how high the bush is, and the start gate at the BMX track.
+
+**Left out.** Company names and phone numbers on the huts and signs, the clubs' badges, the maker's name on the wrap, graffiti, and people.
+
+## Which iPhone it is, and Inverloch lighter on one (26 December 2026)
+
+Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". Moorooka's half is "Moorooka opens light on a phone", above. This is Inverloch's, and the detecting.
+The crash notes had it closing twice that night on an iPhone with its graphics fixed on High, 6 and 25 seconds in, with no error: the page ran out of memory. Safari may close a page from about 1.5 GB, and it counts what the graphics chip holds.
+On a simulated iPhone 17, by Apple's own count (`tools/memory/README.md`), page and graphics together, 15 s after you're in (the middle of what each was opened):
+
+| | before | now |
+|---|---:|---:|
+| Auto, the 15 Pro and later | 1,160 MB | 1,100 MB |
+| fixed on High | 1,220 | 1,180 |
+| Auto, a `middle` one | 1,160 | 1,110 |
+| Auto, an `older` one, on Low | 1,160 | 1,060 |
+
+**It leaves the pictures on the graphics chip out**, as a Mac keeps those somewhere else, and a real phone counts them. By what's sent, those are 224 MB before, and 156, 125 and 109 now on a `newer`, `middle` and `older` one. So it's 10 to 15% lighter in all. It helps. It isn't half, as Moorooka's was.
+
+**Which iPhone.** Safari won't say how much memory a phone has. `window.anPhone` works it out as the page opens, from the size of the screen and whether it can play AV1 video, which only the 15 Pro and later can. It's read once: no fetch, timer or listener.
+`?phone=older` (or `middle`, `newer`) on a town's address shows what another one gets, on anything. The crash note has it as `ph`.
+
+| | which | Inverloch's signs painted at | Auto goes to |
+|---|---|---:|---|
+| `newer` | the 15 Pro and everything since (8 GB or more) | 75% each way | Medium |
+| `middle` | 14 Pro, 14 Plus, 15, 12 and 13 Pro Max (6 GB) | 60% | Medium |
+| `older` | the rest (4 GB or less, and the 14, whose screen is a 13's) | 50% | Low, in every town |
+
+An iPad, an Android phone and a computer get what they always did. A level fixed in Settings is kept, whatever the phone: Settings says when it's more than Auto would use. A crash still doesn't lower anything (Ash, 14 December: "A crash shouldn't decrease graphics").
+
+**What makes it lighter**
+
+- **Smaller signs** (`lighter` in `townModelPair`), made smaller as each is handed over. A name over a shop is painted at 150 to 200 pixels to the metre and has some to spare. A wall or a shopfront painted at 40 hasn't, so `fine` works out which it is and `least` stops it
+  going under 80 (60 on `middle`, 50 on `older`). Moorooka's are painted small to start with, in `townShops`, and Logan has none.
+- **Each picture is emptied once it's been sent** (`letGo`), as Moorooka's are, but only after the whole batch has gone: two pieces that come together can have the one picture on them, and the second came up blank. If they lay it on the same way they share
+  the one copy on the graphics chip too (the main street's shop signs, 12 MB).
+- **The weather's own Inverloch, under the town, has its pictures painted in the page** (`anOnce`). There are 36 MB of them, they stay, and an iPhone held each three times over. Nothing's let go of there: that was #1183, which came out on 14 December.
+- **Two loops made 3 GB of short lists between them for nothing** as Rod's places were built: each surface held up against every one laid after it, and every kerb in town against each of them. They look at what's near first now. That step takes 2.7 s, not 3.8,
+  and what's laid is the same.
+
+**Keep in mind**
+
+- **A picture that the next town uses again has to say so** (`townKept(picture)`, or `kept = true`), or it's blank the second time the town opens. If one's missed the console says "a picture was emptied once it had been sent, and is handed over again".
+- **What's left is spread out**, and it's in use: 450 MB of ordinary page memory, 135 of number lists (30 of them kept by `join-parts.mjs` in case a joined piece moves), 120 of compiled code, and 250 of shapes on the graphics chip. What would bring it down a lot more is
+  leaving some far-off places out on the older iPhones: 25 of them came to about 290 MB in Safari's engine on Linux. That's Ash's call.
+- **Small pieces cost more than they look.** An iPhone rounds each list on the graphics chip up to 16 KB: 5,200 of them, 195 MB, take 253. One list for each small shape, not three or four, would save about 19 MB, for a change to the model. Not done.
+- **Tried, and no use:** gathering the model's shapes in tight lists of numbers rather than plain ones (the same peak), and prompting the engine to clear up (a frame that comes and goes, big lists made and dropped): it does it by itself within 10 s, and gets no lower.
+- The town's the same: every triangle was compared with the version before, at phone size on Medium and on a computer on High.
+- Tests: `tools/test-inverloch-which-iphone.mjs` (every iPhone's size, what a sign comes to, what Settings says) and `tools/test-inverloch-lighter-load.mjs`.
+
+## Inverloch: a memory check, and what came of it (29 December 2026)
+
+Ash: "do a mem check of invernloch, look at things like draw distance, and where ideal savings are", then of the list that came back, "do this". Weighed in Chrome at iPhone 15 size on Medium: about 670 MB (shapes 212, signs and murals 103, ground pictures 69,
+shadows and the rest 12, code and data 275), and about 947 on a computer at High. Low saves only 28 MB of it. Ten stops round town and back again: it doesn't grow.
+
+- **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
+  the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
+- **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
+  and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
+  it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
+
+## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
+
+Ash, of the list of what to do next (kerbs round the outside of the roundabouts was on it): "Keep going". The model lays each street's kerb and rounds the corners between two of them. Anywhere else it stopped, so the outside of all 13
+roundabouts was bare grass, and so was the end of every dead end. 26 km of the town's road edge had no kerb. 6 km of that has one now, in 529 pieces: 43 round the roundabouts, 91 dead ends, 106 odd corners and islands, 289 gaps.
+
+- **`tools/moorooka/bare_kerbs.py`** takes each end of kerb that nothing's joined to and follows the edge of the ground's asphalt to the next one. The kerb is the smoothest line that keeps to that edge: 12 cm off it if it can, half a metre at
+  most, 90 cm round a roundabout, where the edge came off a photograph and wanders. Then it trims the ground to the kerb, so there's no grass in the gutter or road behind it: 1,157 square metres. Its answer is `kerbLine` in `town.json`.
+- **`tools/moorooka/bare_model.py`** has the model draw them (`?v=122`): last, each from the end of one street's kerb to the end of another, by the same code. So the driveways' low parts work on them too (88 more in `kerbDrop`), and there's one more thing to draw in
+  the whole town and about 43,000 more triangles, all over it. `kerbs.py` knows about them as well.
+- **Left as they were:** a way in to a car park (the edge turns in to it), streets that run off the map or on to a bridge, and six places where something else is over the edge (`NOT`, with why). The other 20 km is mostly car parks beside a street, and
+  edges with a kerb a metre off.
+- **Round each island** the road goes right up to its kerb: the photograph had some of them a metre or so off, so there was a sliver of lawn round the outside of the bricks (Cracknell Road's was the widest).
+- **If a street or the ground changes there,** take the line out of `kerbLine` and run `bare_kerbs.py --write` again: it keeps the ones there are and looks at what's bare. After it, the list under "After any change to `surface/`".
+- Nothing here loads or changes once you're playing, and no listener or page layout changed.
+- `tools/test-inverloch-moorooka-bare-kerbs.mjs` checks that there's a kerb all along each, its back to the verge, joined at both ends, and that you can't walk out from any roundabout's middle and miss it except down a street.
+
+## Moorooka: houses off the footpath and out of the road (26 December 2026)
+
+The buildings' outlines came off a map drawn from above, a metre or three out in places, and the streets from another. So a front wall could stand in the middle of the footpath, or its roof hang out over the road. Ash has asked for three to be
+moved off it ("It's on the road"), and thirty-odd more were shifted by hand to get them off the asphalt. 140 were still on the footpath or hard up against the kerb, 12 of them out over it.
+
+- **`tools/moorooka/set_back.py`** measures every building against the kerbs as the model lays them (`kerb_lines.mjs`) and the footpath as it's painted. A front should be half a metre behind the back of the footpath, or 2 m from the kerb where
+  there's none. It takes the front off in line with the street and leaves the rest where it is, so nothing runs into the house behind, a fence or a pool: 137 of them, by 1.2 m in the middle and 6 m at most (a shed). Three small ones moved back
+  whole, as cutting them would have left too little. It writes `town.json`, and two flower beds in `yards.bin` went back with their fronts. Run again, it finds nothing.
+- **`tools/moorooka/buildings.mjs`** says what the game does with each building in the list: left out, moved or styled (`MOO_STYLE`, and what the town's own pieces stand in for). `join_paths.py` asks it too now.
+- **`MOO_STYLE` goes by where a building's middle is,** so 6 lines follow theirs, and 12 that only moved one are gone: `town.json` has those where they stand now. `beta/app.html` reads the same `town.json`, so its lines changed as well.
+- **Two that the survey has twice** (`TWICE` in `moorooka-tidy.mjs`) changed together, so the first is still the one that's left out.
+- **Ten footpaths that stopped at a wall** carry on past it (`join_paths.py`, 57 m). Eight still stop: six at a building or fence that's right, or has a front of its own on it, and two at old bus shelters, below.
+- **Left as they are:** 16 with a shopfront or a sign of their own, which would have to move too (`OWN` in the script), a big shed that Dexter Street ends at, and one that's too odd a shape. And **the two old bus shelters with tiled roofs,** on
+  Beaudesert Road by the park and Ipswich Road by the Liberty: they do stand across the footpath (Google's satellite picture, 26 December 2026), though the game draws each as a hut with no way in.
+- No street, kerb or picture changed but 8 ground blocks, and there's nothing more to draw.
+- `tools/test-inverloch-moorooka-set-back.mjs` checks that no building the game draws stands out over the road, and that every line in `MOO_STYLE` still finds its building.
+
+## Moorooka: bin night (27 December 2026)
+
+First on the list of what to do next that Ash said "Keep going" to. Inverloch got its own the day before (his number 8 there: "the right lids at the kerb each week"). Moorooka's bins stood beside the houses, where you hardly saw them. Now,
+all of the day before a street's pick up and all of the day, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. From 8 am on the day their lids hang down the back. (Those hours are Ash's, 27 December
+2026: see "Inverloch: bin night". It was three in the afternoon until six the next evening, with the lids shut.) 4,227 of the 4,466 sets go out. Tap a bin on any day for the street's
+next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like, and then **Empty them** folds the lids back.
+
+- **The days are Brisbane City Council's,** from two of its open data sets, "Waste Collection Days: Collection days" and "Collection weeks" (data.brisbane.qld.gov.au, © Brisbane City Council, CC BY 4.0, read 26 December 2026). Most of
+  Moorooka is Friday, Zone 1. The nine streets between Ipswich Road and the railway, and the railway's side of Ipswich Road down to number 1145, are Tuesday, Zone 2, like Yeerongpilly, Yeronga and most of Rocklea. The yellow bin goes in the weeks that are the
+  street's own zone and the green in the others, and the zones take turns: Council's list says so up to the end of 2028, and the card says it's a guess after that. Bins go on public holidays too.
+- **They go by address, and the town has no addresses.** So each set has the day of the street it's put out in (`DAYS` in `tools/moorooka/bin_night.py`), and the card says to look your own up, with a link. In six streets at the edges of the map
+  half the houses have one day and half another: those 89 sets stay in, and the card says so.
+- **`tools/moorooka/bin_night.py`** finds each set its place: on the grass behind the kerb, out from its own house, with 30 cm between the two bins (Council's rule), off driveways, footpaths, trees, poles, letterboxes, bus stops and next door's.
+  Where the footpath comes right to the kerb they stand on the grass behind it, or over its edge if there's a fence there. It needs the street lights, read out of the running town (`window.anLampSpots`), and writes `yards.bin`: a day on each set of
+  bins, and a row for each place at the kerb. **Run it after anything that moves houses, bins, driveways or footpaths.** 150 sets found no room and stay in.
+- **`tools/moorooka/bin_model.py`** patches the model (`?v=123`), which asks `globalThis.anBinNight(day)` what's out as it draws each yard. A bin is a tapered one now, with a lid that hangs over and wheels at the back, to the property's side at the kerb.
+  It was a box: 28 triangles, for 10.
+- **`town3d/moorooka-bins.mjs`** has the calendar and the card. A bin beside the house and the same one at the kerb are never both there.
+- **If a stick drops:** nothing's loaded once you're playing, and there's no new listener. The bins go out or in as the town's built, by the clock. The one thing that happens in play is after you press Put the bins out (or Empty them): the yards near you are drawn
+  again, one a frame, as they are when you walk up to them, and never while a thumb's on a stick. So it isn't a suspect unless you've pressed that.
+- **When Council's days change** (its list is looked at every two years, next in November 2027): read the two data sets again, change `DAYS`, `CHECKED` and `LAST`, run `bin_night.py --write` and raise the `?v=` of `moorooka-bins.mjs`.
+- `tools/test-inverloch-moorooka-bins.mjs` checks the calendar against Council's weeks, that every place is off the road, off the driveways and clear of the next, that the model draws each bin where the card looks for it, and that nothing in one flickers.
+
+## Moorooka: what's on (27 December 2026)
+
+Next on the list Ash said "Keep going" to: "A what's-on calendar, like Inverloch's". A calendar on a post stands at each place with something coming up in the next 45 days: the community centre, the Clubhouse, Veterans Park, Yeronga Memorial
+Park and Tarragindi Recreation Reserve. It shows the day of the next one. Tap it for what's on there, the dates and times, and a link to each. The next six are near the top of Go to, and in Sky view they're a layer, under Events in Layers.
+
+- **The events are Hey Moorooka's** (`moorooka-ai/data.js`), each checked on the council's page or the organiser's on 23 December 2026. `node tools/moorooka/whats_on.mjs --write` puts the ones at a place on the map into `moorooka-whats-on.mjs` and
+  raises its `?v=` by itself. A test fails if the two lists don't match, so changing the guide's events means running it. The guide's list runs to the end of March 2027. Nobody's phone number comes across: the card says you have to book, and
+  the event's own page says how.
+- **To add a place,** put it in `PLACES` with what the guide's list calls it (`where`), then run the script. Not there: Shaftesbury Street Park, just off the top of the map, and the libraries and the showgrounds, which are further.
+- **The calendars and the card are Inverloch's** (`inverloch-whats-on.mjs`, `?v=6`), given a town of its own. Three things are Moorooka's: its model can't hand a piece back once it's made, so there's one piece for each calendar and it's shown, hidden and
+  made bigger by where it's put; in Sky view each goes up its post as it grows, over the place's name instead of behind it; and a class that's on for more than four weeks running says "Thursdays, 7 Jan to 25 Mar" (Inverloch's would too).
+- **Light:** five small pieces and one picture, about 0.1 MB, made as the town opens. Nothing's fetched, no new listener, and nothing changes while a thumb's on a stick.
+- `tools/test-inverloch-moorooka-whats-on.mjs` checks the list against the guide's, the dates by Brisbane's clock, each link, and that every calendar is off the road and out of the buildings.
+
+## Moorooka: straight edges (27 December 2026)
+
+Ash: "Add anything missing to moorooka prime. Fix bugs/ make better". In 120 street views taken all over town, the thing wrong in nearly all of them was the same: the side of every footpath wobbled. The ground pictures were worked out from a map of dots 20 cm
+apart, one kind to a dot, so an edge that isn't square to that map went along it in steps, 10 cm or so out one way and then the other, every metre or two.
+
+- **`tools/moorooka/straight_edges.py`** (its working part is `straight_edges.c`; it needs `gcc`, takes five minutes and says how at the top) finds every edge as the game draws it, 79,000 of them, and draws each as one line. How long a stretch is evened out is worked out at
+  each point: several metres along a road, a few centimetres at a corner, the most that keeps the line within 13 cm of where it was. No dot that was more than 10 cm inside what it's on has changed. Then the pictures' distances are measured again from the lines.
+- **A road's edge runs straight on past a driveway,** or anywhere else a third thing meets it: the two that carry on are one line.
+- **Gone with it:** threads of bare earth thinner than a dot, drawn as a brown line between a road and a lawn (the worn earth between a kerb and a footpath stays), and specks of four dots or less.
+- **`seam_model.py`** (model `?v=124`): where two pictures meet, every 206 m, a footpath crossing at a slant had a notch of up to 20 cm, and a row of pale dots across it. The shader carries each picture's edges on to the join now.
+- **The pictures are 23.7 MB, from 26.3,** so there's about a tenth less to fetch as you move about. Nothing else about how or when they load has changed, there's no new listener, and the shader looks at one more dot only within 10 cm of a join.
+- `town.json` is as it was: the kerbs were already smooth, and what the road's edge moved is under them.
+- **It's the last thing to run on the pictures** (the list under "After any change to `surface/`"). A straight edge hardly moves, so running it again does next to nothing. `python3 tools/moorooka/straight_edges.py --only 8_7 --to /tmp/new` does one block, to look at.
+
+## Moorooka: people walk on the footpath, not beside it (27 December 2026)
+
+Found in the same look round the town as the straight edges: everybody out walking was on the grass, with an empty footpath next to them.
+
+- **Why.** Each side of a street has a number in `town.json`'s `footpaths`, how far its footpath is from the kerb, and the model walked people 1.1 m further out than that. That was right when the strip was 2.2 m wide and the number was its near edge. Since 12 December the paths
+  are 1.4 m wide with the number down the middle (`footpaths_osm.py`), so people were 40 cm off the edge.
+- **`tools/walkers/on_the_path.py`** (model `?v=125`): where a side has a number, people walk down the middle. Where it hasn't, the shops being paved from the wall to the kerb, it's as it was. The walkers on the busy streets use the same lines (`walkNet`), so they moved too.
+- **Measured** at 2,400 places in seven parts of town: on concrete 88% of the way, from 28%, and on grass 10%, from 70% (the rest is where a street's footpath bends away from the line the map has). Places with a tree, a pole or a bin in the way: 42, from 172.
+- The Clubhouse kept them off its fences and garden because they came through a metre out (`noStroll`). They don't now, and it still suits: the middle of its footpath is clear.
+
+## Moorooka: places with a story (27 December 2026)
+
+Next on the list Ash said "Keep going" to: "tap-to-read landmarks, like Inverloch's". 14 places you can walk up to and read about: the state school, the station and how Moorooka got its name, the US Army's camp, the tram, the police station, the
+old ambulance station, St Brendan's, Australia Remembers Place, the coastwatchers' panel in Feldt Street Park, Yeronga Memorial Park's honour avenue, the war workers' streets, Clifton Hill's streets, Ranchhod Arcade and the Magic Mile. A yellow
+"Tap to read" sign hangs beside one from 25 m off, and a tap within 5 m opens its card. They're in Go to as well, under Places with a story, the six nearest first. Type history for more.
+
+- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Both
+  towns ask for the same copy: **raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
+- **Everything a card says is from the sources it links,** in our own words, all read on 27 December 2026: Council's heritage pages, Queensland's wartime places, Queensland Places, the Navy, the War Memorial's Places of Pride, Monument Australia, the State Library, the
+  Annerley-Stephens History Group, Must Do Brisbane and Wikipedia (its page on the school is the Queensland Heritage Register's own words). Where they disagree the card leaves it out. No private homes, though a few are heritage listed.
+- **The spots are by a footpath,** near enough to the thing to look at it. `look` is where Go to's Jump stands you, always close enough that one tap opens the card. Honour Avenue and the domed memorial are just past the top of the map, and the card says so.
+- **To add one,** put it in the list with at least one page it's from. The test wants it short enough for a phone, its spot within reach of its `look`, and 15 m from the next.
+- **Light:** one sign and one small picture (512 by 128) for the lot, made as the town opens. Nothing's fetched, and nothing changes while a thumb's on a stick.
+- `tools/test-inverloch-moorooka-landmarks.mjs`: 8 tests.
+
+## Moorooka: an ibis and a brush turkey to be, and animals about (27 December 2026)
+
+Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the day before; these are Brisbane's.
+
+- **`moorooka-animals.mjs`** has the shapes, sounds, numbers and places. How each is drawn, bent, moved and put about is `inverloch-animals.mjs` (`?v=3`), which takes another town's lists now (`install`'s `about`, `spots`, `gum`, `scene`, `blocked`). Inverloch's own came out the same
+  to the last figure: 1,800 frames of all 13, old file against new.
+- **The two you can be** are on `MOO_ANIMALS` in `app.html`, in Go to, and run by the same code as the kangaroo (`townCar`'s `zoo`). The ibis is by the bins at Luxworth Place and has a Honk. The brush turkey is by its mound in the community garden at Koala Park: it runs 27 km/h, flaps up to a
+  roof (about 13 m) and no higher, sinks fast, and its third button is Dig, which is Dive in the air. It can stand on the mound (`heap`).
+- **The ones about**, a day: 6 ibises of 12 spots, 4 brush turkeys of 10, 2 echidnas of 5 and 3 koalas of 11, shuffled by the date. The first on each list is there every day. An ibis flies off when you come up to it and a brush turkey runs, round anything solid. `keep`, the fourth number
+  of a spot, is how far from it one may go: there's a street just past it. An echidna hunches down and hides its face within 2 m.
+- **Why those.** Toohey Forest has koalas and echidnas (Council's page on Toohey Forest Park), and koalas have been seen in Moorooka itself. Ibises and brush turkeys are in most of Brisbane's suburbs.
+- **The model needed a hook** (`tools/moorooka/live_part_model.py`, model `?v=126`). An animal is one mesh, bent by writing over its own lists. Inverloch's model hands the mesh back (`onMesh`) and uses the lists it's given; this one did neither, so at first the ibis stood with its wings out.
+  A part with `live: true` gets it now, and nothing else does.
+- **A koala's gum.** The trees here have no names, so a gum is known by its number of corners (144). If the model's trees are redrawn, change `GUM` in the module: with no match there's no koala, and nothing else breaks.
+- **Inverloch's kangaroo had its knees on backwards**, found while bending the birds' legs with the same sum (`reachTo`). Its knees point forwards now and its heels are behind.
+- **To leave them out:** Settings, Explore's parts (Ash's), "The animals you can be and the ones about town", then open the town again. No listener, fetch, timer or picture, and every mesh is made as the town opens. **Not confirmed on Ash's iPhone yet:** if a stick drops in Moorooka and not
+  in Inverloch, read the stick log first (CLAUDE.md), then turn this off there before taking any code out.
+- `tools/test-inverloch-moorooka-animals.mjs` checks how each moves, that they keep off the streets and out of the houses, that each koala's gum is real, and that nothing's drawn for the ones far away.
+
+## Inverloch: Mitre 10, its yard, and Gas & Hire (27 December 2026)
+
+`town3d/inverloch-mitre10.mjs`, from the 35 photos Rod took round it on 26 December 2026 and the state's aerial photo. None of them is in the repo. It takes the place of what was worked out from Street View: `invCapeviewFrontage` and `invWonthaggiWorkshop` in `app.html`
+(they still run if this hasn't loaded), and Mitre 10, the hire trailers and the coffee van in `inverloch-estate.mjs`. It's on the estate's own grid: `u`, metres east of the middle of Cashin Street, and `v`, metres south of Wonthaggi Road.
+
+- **Mitre 10:** the shed at its real size, 33 m wide and up to 95 long, with the roof running on over the yard on posts. The tall blue way in, glass you can see through, the signs, the gas bottle cages, three dark plums, and four coolers on the roof.
+- **The trade door on Cashin Street is open.** Walk in round the end of the boom, past the shelves and out to the yard.
+- **The garden centre and the yard:** the dark netting with its green band, four sails, two tanks, pallets of white bags, packs of timber, the wire and its shut gates, and the sign that sends you round to Cashin Street.
+- **Gas & Hire:** the painted office, the workshop, the tall annex and the wall that says MECHANICAL REPAIRS over the orange containers. Behind the coffee van there's a way in to the hire yard, with six trailers, the scissor lift and the gas tank on its own trailer.
+- **The service road:** bays with their lines on both sides (the far row, across from the shop, is new), and no line down the middle. `noDash` says where a street has none. Any place on Rod's list can export one now. The town's own kerbs are left out where the road runs straight on into
+  the bays and the forecourt (`T.kerbs.leave`): their bank of grass lay over them.
+- **How it was lined up:** 14 of the photos fitted to each other to about 2 pixels in 2,000, by the corners, signs and downpipes, and set on the map by what the aerial shows on the ground. Walls, doors and signs are where they are in life to 10 or 20 cm. **The land isn't:** Cashin Street falls
+  1.7 m past the shed in the town and less in life, so the wall there is taller at its south end.
+- **The lettering's blue is matched to the wall's** (`BLUE` and `BAND_`, and the way in's own pair). Change one and work the other out again, or each name sits in a box you can see.
+- **Taps:** the shop's card opens on the way in, the wall either side of it or the trade door, and Gas & Hire's on its office or workshop. The van's follows the van. Go to's Mitre 10 is in front of the doors, where it was the middle of the shed.
+- **What it costs:** 10,300 triangles (8,500 on a phone) with no new kind of piece, and the second signs picture is 2,048 rows, from 1,792. The list's limits went from 510,000 to 521,000 triangles and to those rows. The two old pieces and part of the estate go. It's all behind the loading screen: no
+  listener, timer or fetch.
+- `tools/test-inverloch-mitre10.mjs` walks to the doors, through the shed, round the yard and in to the hire yard, and checks that the walls and wire stop you, that the cars stand clear in their bays, and that nothing shares a spot.
+- **One pole at the corner, not two** (Ash, 27 December 2026: "Remove random pole on road"). A second, bare one stands by it in Rod's photos, but the town's kerb runs inside where it was, so it stood on the road.
+
+**Guesses.** What's down the yard past the gate, the shed's south end, the sheds behind Gas & Hire, what's on the shelves, and which cars are there.
+
+**Left out.** People, number plates, phone numbers, web addresses, prices, cameras, and the makers' names and badges on the signs. The posters are made up.
+
+## Moorooka: quiet sounds round town (27 December 2026)
+
+Ash: "Add anything missing to moorooka prime". Trains rolled through in silence and so did everything else on foot. `town3d/moorooka-town-sound.mjs`, made the way Inverloch's are (`inverloch-town-sound.mjs`, `?v=2`, which takes another town's own sounds now: `more`, in `makeTown`. Inverloch's are the same).
+
+- **What moves is heard as it goes:** the trains (a rumble by how near and quick, the wheels over a joint every carriage length, six pips of the doors once it's been at a platform for 7 s) and a car as it passes you. They're read off the scene (`life`'s carriages) and the traffic's own list.
+- **By day:** rattle guns, hammers and air lines at 28 real workshops, cups at 19 cafés, a digger backing up and hammering where the station's being rebuilt, bowls on the Clubhouse's greens. **Of an evening:** plates at 12 restaurants and a murmur at three pubs. **All day:** the tick of the button at
+  ten crossings, then its chirp and quick tick when it's time to go; and a hum within 95 m of the main roads.
+- **Birds** in 19 clumps of trees: rainbow lorikeets, noisy miners, magpies and crows, the lorikeets all at once at dusk in two of them, a kookaburra in the bush at first light and dusk. Cicadas in Toohey Forest from November to March. At night, crickets and now and then a curlew. The town opens at midday,
+  so set the time in Settings to hear those.
+- **Every place is a real one:** the test holds the workshops, cafés, restaurants and pubs to the shopfronts in `app.html` (`MOO_FRONTS`). If a shop moves or shuts, it fails and says which.
+- **How loud:** each was rendered on its own and measured, near enough, beside Inverloch's, which Ash asked to be "not loud". They're level with its chirps and whistle or under them. Half that in a car, less again in a race, and it falls away as you fly up.
+- **Light:** no files, nothing decoded, no listener of its own. Made once, between thumbs, then a few short notes at a time, worked out 20 times a second.
+- **The sound starts with your first tap on foot now,** as it has in Inverloch (`townSound(...)` in `app.html`: never under a thumb). It used to wait till you got in something. **Not confirmed on Ash's iPhone yet.**
+- **The switch:** Settings, Time and graphics, Town sounds (`an3d-moo-sounds`).
+
+Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
+
+## Moorooka: brighter shopfronts in the shade (27 December 2026)
+
+Last on the list Ash said "Keep going" to: "Brighter shopfronts on the shady side (I'd show a before and after first)". What the sun doesn't reach gets about a fifth of the light. That's right for the back of a house, and too dark for a shop under an awning or
+facing away from the sun: the real ones have lights on inside and a pale footpath in front.
+
+- **`shade`** is a number a piece can have when it's given to the model (`addParts`; `tools/moorooka/shade_model.py`, model `?v=128`): 2 is twice the sky's light on it, with the sun's left alone. So every colour stays the colour it was, and what's in the sun hardly
+  changes. Adding light of the piece's own colour instead turned the awnings' undersides purple, as they're painted to look grey under the town's greenish light from below.
+- **Who has it:** everything `moorooka-strip.mjs` draws (`SHADE`), which is Beaudesert Road's shops with their awnings and paving, and the other shopfronts in `app.html` (`shady`), all at 2. The rest of the town is as it was.
+- **Light:** three more shaders, made behind the loading screen with the rest, and nothing more to draw, load or keep.
+- `tools/test-inverloch-moorooka-shade.mjs`: 3 tests.
+
+## Name tags are never cut in half (27 December 2026, Inverloch and Moorooka)
+
+A place's name near the buttons along the top, or round the sticks on a phone, was sliced through by the edge of its layer (`clip-path` on `.inv-embed-labels`), and half of it hung in the sky.
+
+- Both models have always been able to keep a name out of a strip of the screen (`setLabelObstacles`), as they keep names off each other, and `app.html` has always handed them the strips. Their handles didn't pass it on.
+  `tools/town/label_obstacles.py` adds it (Inverloch's model `?v=59`, Moorooka's `?v=127`). Run it again after a rebuild. If a model clashes with main, take main's and run it again. Logan's always had it.
+- `app.html` reads where the layer is cut off back from the page, so the phone's own bars count (from the Home Screen the top one adds about 60 px).
+- No listener, timer or fetch: the models hide a name the same way they do when two would overlap.
+- From 60 ways of looking in each town, at phone size: 7 of the 79 names showing were cut before, and none of 72 after. `tools/test-inverloch-label-obstacles.mjs`.
+
+## Inverloch: the yards past the mini golf, and the track beside them (27 December 2026)
+
+`town3d/inverloch-wonthaggi-yards.mjs`, from four of the photos Rod took round Mitre 10 on 26 December 2026 (29 to 32) and the state's aerial photo. None of them is in the repo. The town had one plain house there, and a bare paddock.
+
+- **Harvey's**, the panel beater's: the slate-blue shed with its red oval and black board over the door, the shed behind it, and an open one further back on the left. The tip truck has a digger standing in its tray, with buckets for it along the wire, stacked red cages, and split red gum in a heap.
+- **Along the front:** chain wire with barb on top, the big gates, and what hangs on it (kindling, firewood, earth moving, a FOR SALE strip and the shop's own banner, with two yuccas over it). Both gates were shut, on Boxing Day. **The wide one stands open here**, so you can walk or drive in.
+- **The builders next door** (`inverloch-lucky13.mjs`): their fence has its long banners, and their gate and way in moved 2 m west to where these photos have them. Their sheds are slate blue: the grey they were painted looked brown in the town's sun.
+- **The track:** off the footpath, past three posts, between the wire and the houses' paling fence, and into the bush. The posts, the fence, the power pole, the plums and 15 gums stand where the aerial photo has them.
+- **The street:** a footpath from the builders' to the houses, grass and a kerb where the town had none, pale concrete either side of the way in, and no line down the middle (`noDash`).
+- **How it was lined up:** the four photos fitted to each other and to the builders' shed to about 3 pixels in 2,000. What's on the fence is good to half a metre. The town's ground climbs about a metre to the back of the yard and the real one doesn't, so the sheds sit a little higher than in the photos.
+- About 7,300 triangles (5,800 on a phone). `tools/test-inverloch-wonthaggi-yards.mjs` walks in at the gate, round the truck, to both sheds and down the track.
+
+**Guesses.** The shed's back and sides, the one behind it, the open one's inside, and how high the trees are.
+
+**Left out.** Phone numbers, number plates, the firewood man's and the digger's makers' names, the notices about cameras, and what's wrong with the cars. BUILT TO LAST on the builders' banner is made up: it has their number there.
+
+## Inverloch: the bush across from Mitre 10 (27 December 2026)
+
+`town3d/inverloch-cashin-bush.mjs`, from six more of the same photos (14, 15 and 19 to 22) and the state's aerial photo. It's the first thing you pass coming into town on Cashin Street, and it was an open paddock.
+
+- **By the path:** a big old gum with two stems, brown and rough at the bottom and pale above, with its bark coming off in ribbons. The care home's blue and white sign stands in a bed of strappy plants with three cypresses behind it, and there's a sign asking you to keep to the tracks.
+- **The belt:** 25 gums along the north side of the track. One has a long pale limb right across the way through, about 2.5 m up, that you walk under. A row of timber posts runs along the other side.
+- **The care home** has a lawn and 11 trees round it now. The town had asphalt from its walls to the footpath.
+- **The bus stop** on Cashin Street, with its flag and timetable.
+- **It's set out from the town's own lines** (`TRACK`, `FOOTPATH` and `DRIVE`; the test checks they're still in `town.json`). In life the track runs about 5 m nearer the drive, so the belt starts 3 m north of the town's one.
+- About 7,900 triangles (7,000 on a phone). `tools/test-inverloch-cashin-bush.mjs` checks that you can walk every path, that nothing hangs lower than 2 m over them, and that the lawn stops at the walls.
+
+**Guesses.** How high the gums are, which way each one leans, and what's behind the first few.
+
+**Left out.** The care home's and the bus company's badges, the council's name, a sticker on a post, and most of the bark and sticks on the grass.
+
+**What both cost.** The list went from 518,500 triangles to 533,600 (418,000 to 430,700 on a phone), with no new kind of piece, and its second picture from 2,048 rows to 2,176. Its limits are 536,000 and those rows now. The estate leaves the yard's ground alone. It's all behind the loading screen: no listener, timer or fetch.
+
+## Inverloch: strays, and how to look for them (27 December 2026)
+
+Every parked car (1,780) and tree (22,370) was read back from the open town and checked against the walls (`T.invStatic.depth`, with the cars hidden) and the streets in `town.json`. Eight were wrong:
+
+- **Cars:** one in the middle of the crossroads at 2226, -2653 and one across the road at -2900, 612 (`INV_CAR_TIDY`). At the caravan park on Goroke Street one was in a cabin and one through the fence: moved 1.4 and 0.9 m (`PARKED` in `inverloch-surfside.mjs`).
+- **Trees:** two up through roofs and two in Albert Ruttle Drive (`STRAY` in `tools/inverloch/rods_trees.py`, which takes them out of `town.json`). If `town.json` clashes with main, take main's and run that again.
+- `tools/test-inverloch-strays.mjs` fails if a tree in the town's list is ever in a road again.
+- Moorooka was checked the same way: 3,314 parked cars and 9,590 trees, none in a road, and one tree touching the back of a roof (-276.75, -637.75), left.
+
+## Moorooka: no give way lines in the middle of a bend (27 December 2026)
+
+Lyon Street turns into Luxworth Street behind the shops, and it's one road. The town had a give way line across it from both sides, as if they met at a corner. The model paints one wherever a street ends at another of its own size or bigger, and a
+road that changes its name at a bend looks like that to it. There were 25: Citrus Street into Mathilda Street, Mayfield Road into Strathfield Street, Skyline Avenue into Tennessee Avenue and the rest.
+
+- **`MOO_BENDS`** in `app.html` has them, each a spot where one street's end meets the end of just one other. `anNoPaint` says there's no paint to do there, which the model already asks before it paints a line.
+- `tools/test-inverloch-moorooka-bends.mjs` works the list out from `town.json`, so it says if a street changes and the list doesn't, and checks that no real corner lost its line.
+- Less is drawn, and nothing else about loading or playing changed.
+
+## Moorooka: Luxworth Place (27 December 2026)
+
+The square behind the shops was a bare slab with the survey's two grey boxes on it, and Lyon Street's asphalt ran right up to the post office's back wall. It's now drawn from Google's Street View (September 2026, five places along
+Beaudesert Road) and its 2026 aerial photograph.
+
+- **`town3d/moorooka-luxworth.mjs`**, one of `MOO_PIECES`: the stage, the toilets, the long kerbed bed with its several-trunked tree, the memorial stone on the lawn, two lamps, two seats, the light pole, the drinking tap, seven trees,
+  palms and shrubs. One mesh, 5,500 triangles, and one 1024 by 192 picture. What the survey had there goes by `gone` and `ownTree`.
+- **The way in from the crossing** is in `moorooka-strip.mjs` (`luxworth`, `IN`): a gap in the bed along the road, with a green fence and a hedge each side. The trees along there have moved to where they are.
+- **The blue sign** had a line on it that somebody made up. It says what the real one does now: Luxworth Place, and Manmeet's Paradise in English and Punjabi.
+- **A 15th landmark, Manmeet's Paradise** (`moorooka-landmarks.mjs`). The square was named on 28 October 2017 after Manmeet Sharma, the bus driver killed at work on Beaudesert Road a year before. The words are from SBS News and Monument
+  Australia, which agree. It's a real person's memorial: keep games, signs and jokes out of this square.
+- **The ground** is `tools/moorooka/luxworth_ground.py`: the footpath and gardens along Lyon Street and round the bend, the paving, and the driveway behind the post office. It also takes that stretch off `kerbOff`, so the model lays its own
+  kerb there. `bare_kerbs.py --write` then makes the bend's, but it finds 11 more all over town as well: only the bend's was kept, and the others want looking at. The driveway is on `ALSO` in `kerb_drops.py`.
+- **Order it was run in:** `luxworth_ground.py --write`, `bare_kerbs.py --write` (the bend's only), `luxworth_ground.py --write` again (it trims to that kerb), `straight_edges.py --only 6_6 6_7 --write`, `off_new_paving.py`, `ground_sync.py`,
+  `versions.py`. `scraps.py`, `kerb_drops.py --write` and `bin_night.py --write` each want to move a few hundred things all over town by 10 cm or so since the edges were straightened, so they were left for a change of their own.
+- **Guesses:** the side of the toilets that faces Luxworth Street, the stage's floor, and where the stone stands and what it looks like. The only picture from that side is from May 2024. The real Beaudesert Road is 2.4 m further east than
+  the town's, so what's near it has moved over with it.
+- **`tools/flicker/check.js`** waits for the whole town now. It could start before the pieces were in: one go read 927 triangles here, where there are 21,000, and said nothing flickers.
+- Test: `tools/test-inverloch-moorooka-luxworth.mjs`.
+
+## Inverloch: inside The Hub (27 December 2026)
+
+`town3d/inverloch-hub-inside.mjs`, from the 79 photos Rod took indoors on 26 December 2026 (not in the repo). The doors on both streets stand open, so you can walk in at A'Beckett Street and out at Reilly Street.
+
+- **The visitor centre**, on the right as you come in: the jungle in its corner, the whale's cupboard, the glass case of fossils, the map of where they were found, the big hunter along the wall, soft toys, racks, the wall of brochures, and the counter.
+- **The passage:** a strip of timber between white posts and two courtyards, with the bunting table, the bins, the old photographs and the big lady in the purple skirt. It opens on to a curved timber deck.
+- **The hall's foyer:** the deadwood of the Amazon in its white frame, the glass shelves beside it, the paintings, the shutter, the stacked chairs and the long black seat.
+- **The corridor** to Reilly Street, with its paintings, noticeboard and couch.
+- **Shut:** the library, the offices, the toilets, the hall and the Community House.
+- **How it was measured.** Seventeen photos of the foyer, the corridor and the passage were solved together (4.0 pixels out in 2,000) and six of the visitor centre (3.3). Both were set between the street doors, which the outside had. The passage came out 30 to 40 cm
+  further east than the aerial photo had it, so the outside's moved to match. Going by its doors and power points the building is 5 to 13% bigger here than in life. The plan agrees with the aerial photo, so that was left.
+- **The light.** The town has none indoors, and with the sun's shadows on a floor came out nearly black. So everything big in here goes on the sheet that undersides use (`K.roofed`), and `flat` on a wall from this file's own `on()` does too. On Low there are no shadows, and
+  what faces north or east still catches some sun.
+- **One run of luck.** Every place in the list draws its leaves from the same run of random numbers. One more leaf in a place shuffles every place after it, and two leaves somewhere else can land in the same spot: four shrubs in here put The Glade's trees wrong. So this place
+  is last in the list, and the courtyards' extra shrubs are planted here and not in `inverloch-hub.mjs`. Put a new place after the others.
+- **Flicker indoors.** `fights` in `tools/flicker/planes.mjs` looks for a clear line out into the open, so under a roof it finds nothing. Give it `{ reach: 1 }` for a room. `check.js` found 22 in here that the quick one had passed. There are none now.
+- About 6,900 triangles (6,100 on a phone). The list went from 533,600 to 540,800 (430,700 to 437,200 on a phone), with no new kind of piece, and its second picture from 2,176 rows to 2,304. Its limits are 546,000 and those rows now. It's all behind the loading screen: no
+  listener, timer or fetch.
+- `tools/test-inverloch-hub-inside.mjs` walks the ways through it, spreads out from the passage to see that nobody can get out through the glass or into a shut room, and checks that the land doesn't come up through the floor.
+
+**Guesses.** The ceilings' exact heights, what's under the visitor centre's tables, the backs of things, and the far end of the little passage by the offices.
+
+**Ours, not copies.** The dinosaurs, the jungle, the whale, the paintings and photographs, the posters, the brochures, the shirts and the fossil map.
+
+**Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
+
+## Moorooka: the three Moorooka Prime signs (27 December 2026)
+
+Inverloch has had three signs since 26 December: what fun things there are to do, learn about the place, and twenty places with a story. Moorooka has them now, on the grass beside the vet in Durack Street, a few steps from where you start.
+
+- **They're made up.** There are no signs there. It's the one piece of public grass by the start that's big enough, and you read them from the footpath. They're turned 45 degrees off the street, towards the corner, so all three show from there and
+  from where you start. To move them, change `on`, `FACE` and `SIGNS` in `moorooka-prime-signs.mjs`, and the look in `moorooka-gps.mjs`. Not Luxworth Place: that's a memorial.
+- **Four files.** `moorooka-prime-signs.mjs` is the boards and their picture, one of `MOO_PIECES`, and the same file does the taps (`signing` in `townModelPair`). `moorooka-prime-menu.mjs` is what they open: Moorooka's lists, fetched when you press
+  one. How it all works is Inverloch's: `inverloch-prime-signs.mjs` and `inverloch-prime-menu.mjs` take another town's signs, pictures, lists, name and folder now, and Inverloch's own are the defaults.
+- **Purple, 13 fun things**, each with a Go that puts you beside it: the plane, the helicopter, the drone, the pigeon, the three motorbikes, a joke for the vet's sign, the ibis, the brush turkey, the possum, the race and the T-rex. The planes and
+  helicopters move from day to day, so the town's asked where they are.
+- **Green**: the button tour, and a message to the team, which goes to Ash in the town's own mail. There's no video of Moorooka, so there's no button for one: `VIDEO: null` in `TOWN`.
+- **Orange, 20 places**: the start card's six, then the 14 landmarks in the landmarks' own words. **A new landmark goes in `PLACES` too**: the test says so if it doesn't. New words here, checked that day: the vet's house (Brisbane's heritage register),
+  the shops (the same, and Must Do Brisbane), the skate park and Pegg's Park (Brisbane City Council, Skater Maps, Brisbane Festival).
+- **The pictures** are in `moorooka/prime`, taken in the town by `tools/moorooka/sign_pictures.cjs`. The race's and the T-rex's were taken by hand.
+- **Cost:** one mesh of 1,800 triangles, and one picture 1024 px wide (576 on a phone), sent behind the loading screen. No listener or timer until a card's open, and nothing's fetched until then either: then it's 72 KB of words and code (27 KB to download), and each picture
+  (7 to 40 KB) as it comes into view.
+- Tests: `tools/test-inverloch-moorooka-prime-signs.mjs`, and Inverloch's own still pass as they were.
+
+## Inverloch: the Lions' barbecue shelter and the yacht club's corner (27 December 2026)
+
+Rod, with ten photos: "SGYC Shed & Lions BBQ, Fix errors in the bushes & path details. Also Lions BBQ shed is wrong".
+
+- **The shelter** (`inverloch-lions-bbq.mjs`) had been drawn twice, half on top of each other: a gable with a chimney in `app.html` (`invEsplanadeHeritage`), and the handoff's timber one in `glade-soundshell.mjs`. Both are out, and the
+  second's shape is out of `glade-soundshell-mesh.json` (46 KB less). What they cleared from the model is still cleared (`INV_ESP_CLEAR`): it decides which colour every roof after it gets. The land falls half a metre across the slab, so grass comes up to it
+  (`lawn`), which you walk up. Market day keeps off its roof by a copy of it, `LIONS_ROOF`.
+- **The bush** (`inverloch-glade-bush.mjs`, `BUSH.east` and `CORNER`): the strip of bark that ran round it like a path is a hand wide now, and it goes right up to the shed. A face with `hedge` is one low leafy kind, higher by the shed. Its last face was
+  written the wrong way round, so its dark backing stood outside the leaves: walk a face with the bush on your left.
+- **The shed** (`inverloch-ripple.mjs`) was measured from the ketch's side before. From its west end the roof is 40 cm higher and as steep on both sides, with a chimney, and a second shed with a rusty roof runs back from it (`SECOND`).
+- **The footpath runs right along behind the kerb** there, from the pines to the Ripple's garden, with no grass between. `WALKS` in `tools/inverloch/kerbs.py` says where (run it again after a change), the plan has a `walk` for each, and `inverloch-kerbs.mjs` lays
+  concrete from the kerb down to the path. Every other kerb in town came out the same. The bollards are 2.66 m apart, as in the aerial, and carry on to the pines.
+- **Rod's phone says some photos were taken with its widest lens (13 mm) when they weren't: they fit at 24.** Any photo with a focal length of 2.2 mm is like that. Compared with the town at 13, everything in it looks twice as far off. Its compass was up to
+  17 degrees out as well, where its position was good to a metre. So where a photo has three or four things in it whose place is known, solve for the camera (position, heading, tilt and lens together): these came out within 10 cm.
+
+- **The old one, still showing through it.** Rod, an hour after it went live: "Remove the model of the shed that is wrong. Only have the one shed correct shed". It had gone, but his browser had the new page with its own copy of the old `glade-soundshell.mjs`,
+  whose address never changed. The Glade's six files, its mesh and four others had no version number. `build.py` gives them one now (`UNNUMBERED`), out of what's in them, and `tools/check-explore-pages.py` stops a build where anything a town fetches has none.
+
+**Guesses.** The frame under the shelter's roof, the back of the barbecue, the far end of the rusty shed, which twig goes where. **Left out:** the people and cars, the badge (ours is a plain round sign with the club's name) and the notices.
+
+## Moorooka Prime's front page, and being found (27 December 2026)
+
+Ash: "Help more people find moorooka prime". On 27 December 2026 a search for it brought up our own pull requests on GitHub and not the town. Three things were in the way:
+
+- **Google stops reading a page after 2 MB** (its own blog, March 2026), and the town's is 4.5 MB, most of it the game. All it could see was a loading screen.
+- **Nothing called it Moorooka Prime.** The page said "3D model of Moorooka", from "Moorooka News".
+- **Every copy said it was really on github.io**, so moorooka.prime3d.au, the address people are given, told Google to ignore it.
+
+What there is now:
+
+- **A front page**, <https://moorooka.prime3d.au/moorooka-prime/>, 72 KB, for people who don't know what this is yet and for anything that reads instead of plays: find your street, the 13 things to do, the 20 places with their stories,
+  a few answers, a Share button and a poster. The town's own addresses still open straight into the town.
+  `tools/moorooka/front_page.mjs` writes it (`local/moo/front/page.html`). It has none of its own lists: it uses the signs' (`moorooka-prime-menu.mjs`, `moorooka-landmarks.mjs`), so **run it again after changing those**. Its test says so if you forget.
+- **Find your street**: 312 streets, 145 of them in Moorooka, each a link to a clear spot on the footpath about half way along (`?at=`, as the short links use). `tools/moorooka/street_spots.cjs` finds the spots, with the check the short links have for something in
+  the way, and writes `local/moo/streets.json`. Fourteen that only just touch the edge of the map have nowhere to stand, so they're left out.
+- **The town's page has its own name, words and address** (`PRIME` and `prime_head` in `build.py`), and so do the links the town shares and the short links. Inverloch got its entry later the same day ("Inverloch Prime goes by its own name", below) but has no front page yet. Logan is as it was.
+- **`robots.txt` and `sitemap.xml`** at the top of the site, and a key for IndexNow (`INDEXNOW`), which is how Bing and DuckDuckGo are told a page is new. Google takes neither that nor a nudge: it wants Search Console, which needs Ash's own Google account.
+- **The picture** on shared links, the page and the poster is the vet's sign with our own words on it, at 8 in the morning when the sun's on it (`tools/moorooka/front_pictures.cjs`). Only the test browser's copy of the sign is changed. Put `share` in `PRIME` up one
+  when it changes.
+- **The poster** is one A4 page (`tools/front_poster.cjs moo`). Its code opens the front page with `?from=poster` on the end. **Posters that are up can't be changed, so keep that address working.**
+- **Inverloch's poster** is the same page with its own picture and words (`tools/front_poster.cjs inv`; Ash, 27 December 2026: "do the same poster but for inverloch"), at <https://inverloch.prime3d.au/inverloch-prime/inverloch-prime-poster.pdf>.
+  The picture is the Rotary clock at five in the afternoon, with the kangaroo stood beside it (`tools/inverloch/poster_picture.cjs`). Inverloch has no front page yet, so its code opens the town itself: <https://inverloch.prime3d.au/?via=poster>. Keep that one working too.
+- **How they found it**: a visit's note has one more word in it, such as google, facebook, poster or hey (Hey Moorooka), from the link they used or the site they came from (`usageFrom`). Never which page. Settings, Usage adds them up for the last 7 days, and the
+  Privacy words say so. Before this, the 61 or so people who'd opened Moorooka since 2 December were mostly on the 2nd and 3rd.
+- **Hey Moorooka** calls it Moorooka Prime and links to moorooka.prime3d.au. Its chat only knows once the new `worker.js` is pasted into Cloudflare.
+- Tests: `tools/test-inverloch-moorooka-front.mjs`, and `tools/check-explore-pages.py` looks at the built pages.
+
+## Inverloch: the information shelter and beach track 27 (27 December 2026)
+
+Rod sent a picture of ours in Rainbow Park with "Information shelter is not located here." It's 25 m further south, on the grass between the shared path and the foreshore's bush (`inverloch-info-shelter.mjs`).
+
+- **Where it is**: its roof is on the state's aerial at (-105.4, -135.3). `rainbow/33`, `35` and `37` were solved for their cameras (see the section above), which gives the blue seat, the long picnic table, the shared path's sign and the edges of the path
+  within about 40 cm. The path we had already fits.
+- **The bush** stopped at x = -90, so it's carried on 30 m west with `inverloch-scrub.mjs`, on both sides of a sandy track (`TRACK`) from the path to the beach. The Glade's west end has no face now: the two run into each other. `cut` works out how far short
+  of a corner the dark sheets behind two faces stop, so they meet there and you can't see between them. Litter is laid under the whole of it, which is what shows between the bushes from a drone.
+- **Three open gums** (`gum`): a trunk that forks into arms with a tuft at each end, about 150 triangles, for a tree you can see the sky through.
+- **The animals** that lived where the bush is have moved: a gull to the grass by the table, a wombat past the bend in the path, and the koala's gum is looked at from the west (`inverloch-animals.mjs`).
+- The model's own trees there are taken out by `clearings`, not `town.json`, so nothing else moves.
+- **The stray table** (Rod, later that day, with another picture: "Picnic table & Information Shelter are not located in these positions. Delete them"): the one at (-94.6, -166.6), from 26 December, is gone from
+  `inverloch-rainbow-park.mjs`. His photo of that spot (`rainbow/26`) has bark, rocks and trees there. Only the table's 156 triangles went.
+
+**Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
+**Left out:** the small sign you can see inside the track, and the fallen branches.
+
+## Inverloch: the Lions' stall on market day, and its volunteers (27 December 2026)
+
+Rod sent ten photos of the Lions' stall at that morning's market, "Create a model and place on position", and five of the people, "to clone into avatars for use at the market" (`inverloch-lions-stall.mjs`). It's on site 43 of the Lions' map, and
+goes up and comes down with the other 64 when the Market Day button's pressed (`glade-market.mjs`).
+
+- **Where it is.** Four photos from all round it were solved together, for the four cameras and the marquee's corners at once. It's 3 m by 6 m, its middle at (-9.11, -194.42), and turned 9 degrees from the way the map has the site. The tables, the
+  trailer, the barbecue, the boards and the bins were then read off the photos in the marquee's own metres (`at(a, b)`), to about 15 cm.
+- **The lawn's not level** (23 cm across the marquee), so each lot of things stands on its own level (`level`), and the marquee is half way between level and the lawn, with its legs let out to suit.
+- **It has its own kit** (`placesKit`), made when the market goes up and let go of when it's packed away: about 5,900 triangles (4,900 on a phone) and one picture. That takes about 50 ms here, on the press.
+- **You can walk in under it.** What stops you is the trailer, the tables, the posts, the bins and the people (`SOLID`), not the whole site. The button won't put it up while you're standing where one of them goes.
+- **The people** are built in place, about 350 triangles each. Three right arms are pieces of their own and turn at the shoulder (`turn`): two cook, and one waves when you're within 11 m. `market.frame` is asked every frame from the button's, works them out
+  30 times a second and only within 60 m. Nothing listens or fetches.
+- **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
+
+**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.
+
+## Inverloch Prime goes by its own name and address (27 December 2026)
+
+Ash asked how people could find Inverloch, and said yes to Google and shared links using its name and its prime3d.au address. The town was "3D model of Inverloch", from "Coastline News", and every copy of it (inverloch.prime3d.au too) told Google its real home was on
+github.io. Its share picture came from there as well, so it would have gone from every link if the repo went private.
+
+- **It has an entry in `PRIME`** in `build.py`, as Moorooka has: its name, title, words, address and picture, and what it is for Google (`prime_said`). The town's page, the five links the game shares, the 33 place links, the plain `/inverloch/` page and the old T-rex invite
+  (`every`) all use it. It's in `sitemap.xml` and `robots.txt`. Moorooka's plain page and T-rex invite still say Moorooka News: `"every": True` in its entry would do them.
+- **The picture** is the Rotary clock, the war memorial and The Hub from across the road, with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
+- **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
+- **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
+- `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
+- **A poster's scans are counted.** A place link passes on its `?via=` (`share_page`), so <https://inverloch.prime3d.au/dinosaur?via=poster>, the code on the visitor centre's poster, shows as "poster" in Usage. Any plain word of 2 to 12 letters does, so another poster can have its own.
+- **Six pictures in 4K** for anyone writing about the town, in `town3d/prime/pictures/` (Ash: "Make sure screenshot are of high res impressive things"), such as <https://inverloch.prime3d.au/town3d/prime/pictures/inverloch-from-the-air.jpg>. Nothing in the town loads them. Taken on
+  High, with the stalls up, from (x, z, height, yaw, pitch, lens): the air -226, -628, 78, -2.708, -.233, 60; the carnival from above -158, -572, 33, 2.741, -.276, 64, and on foot at -171.5, -538.6, yaw .24, pitch .14, 66; market day 3, -229, 17.5, -3.063, -.221, 64; the jetty 404, -52, 44, 1.011, -.102, 56;
+  and the Qantassaurus at Eagles Nest, where he'll follow you. No shop's sign is close up in any of them.
+
+## Inverloch: the carnival's printed banners, and the gravel drive (27 December 2026)
+
+Rod, with four photos: "Inverloch Family Carnival - Some minor signage improvements" (`inverloch-carnival.mjs`, whose own section is above).
+
+- **The banners** (`BANNERS`) are on temporary fence round the corner by the netball courts: one down the drive and round the bend, 21 m, and one behind the courts' seats, 19 m, with plain mesh and the FREE ENTRY sign between (`MESH`). They're one design
+  in two pictures, `fairground` (the fair in black) and `familybanner` (the oval and the name), laid end to end along the fence (`printed`). The two photos from the courts were solved off the seats, whose places are known, and the two from the drive off the
+  big wheel. The north end of the first is 3 m east of where they put it, so the town's people can still walk the drive.
+- **The drive** (`DRIVE`, `DRIVE_EAST`) is off the state's aerial: dark gravel from the oval to the pavilion's front, from the club rooms round to the scout hall. The town had a 3.8 m tan track there (`TRACK`), which `clearings` takes out with `roads: true`. It's
+  there all year.
+- The second signs' picture was full, so it's 128 rows taller (2,432): 1 MB more on a computer, under half that on a phone.
+
+**Left out:** the operator's name and logo (the oval says Inverloch), the trucks behind, and the oval's own fence.
+
+## Inverloch: The Nest's front, square and off Rod's photos (27 December 2026)
+
+Rod sent six photos of 1A Williams Street: "Update model of front of building. Sunni Rae is on RHS. LHS shop is for lease. Aerial view - Building is a rectangle. The front face is at right angles to the side walls, not
+at an angle as currently modelled." It's the block "1A: The Nest" in `inverloch-williams.mjs`.
+
+- **Where it is.** The side walls haven't moved: they're off Rod's photos of the back, 24 December. The front goes square across them now (`FRONTS.nest`, 12.9 m), so its north corner is 2.8 m further out and its south one 0.7 m further back.
+  `inverloch-lane.mjs` draws the side walls, so it has the same two corners (`NEST`), and a test holds the two together.
+- **Its sizes** come from four of the photos lined up with each other. Downstairs is set back 1.1 m in the middle (`NEST`: the front along the ground), with a glass door across each corner: the empty shop on the left with its FOR LEASE board,
+  the doors up to the offices in the middle, Sunni Rae on the right. The floor in there is level and the path climbs, so there's a step at the bakery's end with a steel rail along it. Upstairs there's a balcony at each end, 3.3 m deep, between two
+  bands of timber that curl round into the white wall.
+- **Heights** are over a line 4 cm under the ground at the north corner. The top is 22.05 m up, so the back and sides (`HT` in `inverloch-lane.mjs`) came down 20 cm to meet it.
+- **The kerb** comes in with the north corner, 1.3 m at most, all the way to the church's driveway (`west` in `invCentreFootpaths`, `app.html`). That leaves 2.2 to 3.2 m of footpath and bays 4.8 m deep. There's more of both in real life, 3.3 and 5.7 m:
+  the street's wider in the town than it is.
+- **The loading zone** is from the bakery's tables to the middle of The Nest, then four bays where there were six: a yellow line 1.6 m off the kerb, strokes in to it, and a hatched corner at the first bay. `bays` has a `from` for which white line to start at.
+  The model lays the bays over the ground in bits, so `lies` puts the paint over both the bays' own flat face and the ground's shape. The three signs along the kerb are as Rod's photos have them.
+- **Who walks there:** line 144 of `inverloch-walks.json` goes round the new corner. The three cards' fronts are in `inverloch-shops.mjs`.
+
+**Guesses.** What's in the empty shop (dark glass), the plates on the middle doors, the clothes, and the roof. The ring over the name is a plain one of ours, not their logo.
+**Left out:** the agent's name and number on the FOR LEASE board, the web address, the cameras, and everybody in the photos.
+
+## Moorooka: the park shelters that were grey boxes, and Yeronga Park's pools (27 December 2026)
+
+Part of Ash's "Add anything missing to mooroooka prime. Fix bugs/ make better". The survey has a box for every picnic shelter and nothing about what it is, so in four parks they stood there as plain grey blocks. Those are drawn now, at the end of
+`moorooka-playgrounds.mjs`, and the model leaves its twelve boxes out (`GONE`). And where Yeronga Park Pool should have been there was only lawn.
+
+- **Where they are**: the survey's boxes for the shelters, and its laser heights. Everything else is measured off Google's satellite view (its imagery is marked 2026), put on the town's metres by the buildings beside it, at 7.4 to 7.55 pixels a metre. Measured that way the
+  long pool comes out at 49.95 m, so it's about as good as it can be.
+- **Koala Park**: the rotunda. **Toohey Forest**: Mayne Estate's two roofs, barbecue and notice board, and over the hill three more shelters and the toilets. **Yeronga Memorial Park**: the playground on its red rubber, the pale roof beside it, two shelters in the trees and the hut by the
+  children's pool. **Clifton Hill Peace Park**: the six-sided hut, its barbecue and two sails.
+- **What's a guess, on purpose plain**: only Mayne Estate's dark roof and notice board are in anything recent from the ground (Street View, September 2026). Nothing newer than 2024 shows the rest, and Ash's rule is to leave older pictures alone unless he says so. So what's under the other roofs and under Peace Park's sails is plain,
+  the two roofs in Yeronga's trees are a made-up green, and so are the toilets' walls and doors. If he's happy to use the older Street View (Yeronga and Peace Park are June 2022), they could be done properly.
+- **The pools** (`pool`): the ground can't be dug out, so the water's 7 cm over it and the concrete round it a step up, level all the way round. Each lane's line is let in between two strips of water, so nothing's lying on anything. Nothing stops you walking in: you paddle.
+- Two brown and grey boxes stay as they were, in Yeronga Memorial Park (-285, -1582) and by the pool's plant (-372, -1545): it isn't clear what they are.
+- **The echidna's round** by Mayne Estate went through where the notice board is, so it's moved 7 m west.
+- Tests: `tools/test-inverloch-moorooka-playgrounds.mjs` has the pools' sizes, that their water's level, over the ground and under the concrete, and the twelve boxes. `fights` finds nothing that flickers. 25,500 triangles in all, up from 19,700.
+
+## Inverloch: 4 Williams Street, its fence, and the shops in front of it (27 December 2026)
+
+Rod sent six photos: "Fence - Complete the font (front) property fence. Building - The building is wrong. Use the attached photos to correct the building & complete the fence." The town had a small cottage on its own with a short piece of fence. The house is really built on to
+the back of the shops at 2, so the two are one place now: `inverloch-four-williams.mjs` (`four` in Rod's list).
+
+- **Where it is.** Four of the photos were lined up with each other and with the state's aerial photo, and a fifth, one of his of 14 December from across the road, gave the shops' front. The town stands 2.3 m further west than the aerial along here (the shops were moved back from
+  the road on 15 December), so all of it's moved with them. `at(a, b)` is the house's own measure: a metres east along it from the shops' wall, b metres out onto the lawn.
+- **Its heights** are over 12.7 m (the house) and 12.45 m (the shops). The land climbs a metre along the house in the town and 30 cm in real life, so its west end has more wall under it.
+- **The fence**: a low blue wall along Williams Street with spiked steel on it, its posts where they are in the photo, round the corner and all along the front (`STEEL`), then palings up the side (`PALING`).
+- **The shops**: 22.4 m of front from the house up to The Local. The page's older drawings, `invWilliamsRow` for the whole row and `invWilliams4` for the cottage, are only for when this hasn't loaded (`own`), but for the wave on The Local's side wall: see below.
+  Sunni Rae's old shopfront was still in the middle of the row, with a verandah of its own under the awning, so it's in `OWN` with the others.
+- **The corner** (`invCentreFootpaths`): the footpath was lawn from the end of the shops. It runs on to the kerb now, past the power pole to a ramp with two pale panels, then along The Esplanade 1.2 m off the fence to The Inlet's. The town's own kerb stops wherever somebody has paved
+  up to it, so that kerb is this one's as far as the paving goes.
+- **Next door**: the long cream house with the green roof behind the lawn stands where the model had a plain block (`gone`).
+- **Who walks there:** the lines along the shops ran through the new posts, so they're down the middle of the footpath, and a new one (the last) goes round the corner and along the fence to The Inlet.
+
+**The wall over the awning** (Ash, the same day, with a picture: "The top of this appears bugged?"). It had a flat tan block on it with four brown lines, 20 cm too low. The real one is where the last shop's CLOTHING / HOMEWARES sign was: pale cream, about as light as the wall,
+with the two rows it was fixed along and fine rust run down from them.
+
+- **How it was measured:** Rod's photo from across the road (14 December, 10:49), with the camera worked out from the upright and level edges in it. The front's drawn 22.4 m long to stop where The Local starts, about nine tenths of what it is, so heights read off the photo go up by 1.12 to match.
+- **`BARE`** is the patch and **`TOP`** the roofline: two steps up, then a low gable the same both sides. (It was lopsided: the north end was 35 cm low.)
+- **It's a picture** (`bare`), because lines that fine can't be flat pieces. Its dashes are where they are in the photo, and `wob` scatters the rust, not the kit's dice, or every plant drawn after it would move. The signs' second picture is all but full (2,432 rows is the most it can have), so the patch's 59 pixels a metre and the pink board's 42 are what fits.
+- **The return wall** behind the first step is level with the front now. It stood 25 cm higher, so a pale sliver of it showed over the shops from the street.
+- **The pink board** is one colour all along: the plain part either side of OPEN 7 DAYS A WEEK is the edge of the same picture, drawn out.
+
+**The Local, on the corner** (Ash, the same day, asked "Want me to fix its height and white front next?": "Yes"). It stopped 75 cm short of the shops beside it, its top ran up the hill with the street, and its white walls came out grey-green: what the page draws itself has no allowance for
+shade, and this front's in it nearly all day. It's in this module now, in the kit's paint.
+
+- **How it was measured:** three of Rod's photos of 14 December at once (from across the road, from the corner and from the south-west), good to about 5 cm. In real life it's 5.4 m high at the corner, 7.4 m wide, and 13 cm further out than the shops' wall. The white front stops 3 m up and flat sheets go on from there.
+- **What's different here:** its top's level, 18.45 m up, 18 cm under the end of the shops' as in the photos. But the town's street climbs 40 cm along its front, so it's 5.25 m high by the shops and 4.85 m at the corner. The shops are drawn a bit short, so it's 8.5 m wide. The door and the windows are the height they really
+  are: what's over them is squeezed, and what's between them stretched. (`LOC` is what its heights are over, `HIGH` its top, `MID` where the sheets start.)
+- **The front**, from the corner: a window, the door, the big window with the bench along it, timber boards on end, then a black strip down the join with the shops. Its name's on the sheets in plain letters, not their own, and the takeaway cup sign sticks out from the corner.
+- **Behind the glass** (`cafe`, `nook` and `hall`) is a simple drawing of our own (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal pattern"). The bench, the stools, the curtain, the pots and the mustard wall inside the door are in the photos. The counter, the menu and the lamps are made up.
+- **The wave** is still `invWilliamsRow`'s, on this wall and as high up it as `WAVE` says. It fills the wall, as the real one does, and it's lit up about three times to match the white round it.
+- **The end of the shops' awning** facing The Local is white, as it is in the photo.
+
+**The takeaway window** (Ash, that evening, asked "Want me to add the takeaway window next?": "Yes"). It's in the wave wall, `HATCH`, measured off the photo from the corner with the camera the front was worked out with: 1.05 m wide and a metre high, two metres back from the street, with its sill about 80 cm
+off the footpath. A white sliding window with a ledge, the timber shutters folded back each side of it, a little black iron roof on two brackets, and the blackboard by the corner. What's on the blackboard isn't theirs: a cup and a few lines. It all stands in front of the wave, which is one flat picture.
+Tap it and The Local's card comes up: the window's a second front of its own in `inverloch-shops.mjs`, and the wave's artist (`artworks.mjs`) has the rest of the wall.
+
+**Left out of The Local:** the two white marker posts by the corner, the mat under the takeaway window, the sandwich board, and the Christmas pictures on the glass.
+
+**Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
+**Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
+
+## Inverloch: the gravel car park near 18A Ramsey Boulevard, and the bush round it (27 December 2026)
+
+Rod sent 15 photos: "near 18A Ramsey Blv. Car park, walking paths & park land. Use to update model in this location." This was "The Glade's car park" (23 December, above): sealed, with kerbs and white lines, on a bare lawn. The real one is gravel, with people parked on the grass
+each side of it and bush all round. It's `inverloch-ramsey-foreshore.mjs` (`foreshore` in Rod's list).
+
+- **Where it is.** The gravel, the bush's edges and the big trees are off the state's aerial photo, to about a metre. Rod stood in two spots. His phone's compass was up to 20 degrees out, so each photo was turned until the power pole, the old trunk, the fitness stop and the information
+  shelter were where the aerial has them. The posts, logs and cars were then measured off the photos.
+- **The gravel** (`GRAVEL`) comes in off the road and splits: down past the old cypress to the fitness stop, and through the trees to Rainbow Park. The dirt and the worn grass on it are cut-out flecks (`daub`), 5 to 11 cm over the ground: laid as ground they'd cut each other into thousands of pieces.
+- **The cars** are still `tools/inverloch/lots.py`'s: six rows with nothing laid under them and no lines, about where people were parked. It keeps everybody else's cars where they were (`spare`).
+- **The bush** (`BUSH`) is four pieces made with `inverloch-scrub.mjs`: `road` between the street and the grass track to Rainbow Park, `track` on its other side, `belt` between the gravel and the shared path, and `sea` from the path to the sand, joined to the information shelter's. Behind its faces
+  `sea` is only big round crowns, a quarter of what bushes would cost. `clearings` takes the model's own trees out by convex rings, so some of them go a little past the bush.
+- **The power pole** by the way in is where it really is, with its lamp. The town had made one up 17 m along, in the middle of the cars.
+- **The koala** you can count on was in a gum that's inside the bush now, so it's moved to one over the shared path towards The Glade.
+- About 19,000 triangles, 14,000 on a phone. If you move anything in the bush, two leaves may end up in the same spot: the test says so, and the next `seed` or the one after fixes it.
+
+**Guesses.** Which tree is which inside the bush, everything between the path and the sand (that's the aerial alone), and how high the tall ones are. The town's path is 2 to 3 m nearer the sea than the real one along here, and its street 3 m nearer the houses, so there's a bit more grass on both sides.
+**Left out:** the folding sign by the pole, and everybody in the photos.
+
+## Inverloch: Rainbow Park's barbecue shed, its garden and the coloured fence (27 December 2026)
+
+Rod, with 43 photos: "Ramsey Blv, Rainbow Park, BBQ Shed to improve model". The town had a shelter there since the day before, from the few pictures of 14 December that had it in the distance: two small windows on the street, and no way in.
+It's `inverloch-bbq-shed.mjs` now, on Rod's list, and nothing of the old one is left in `inverloch-rainbow-park.mjs`.
+
+- **How it was measured.** 24 of the photos were solved together: where each was taken from, which way it faced, and the shed's own shape, with every point that shows up in two or more of them. The shed comes out 10.02 by 4.04 m, 2.5 m to the eaves, with its roof at 45
+  degrees and 4.77 m to the ridge, each good to about 5 cm. Its garden and paths are good to about 30 cm. Everything's written in the shed's own measure (`at(u, v)`: metres along it and out of its open side), and the state's aerial says where that sits.
+- **The shed**: one gated doorway and one long window on the street, no wall at all on the park's side, two bent steel frames, one long steel barbecue with two hotplates, three tables, a bench along the wall, terracotta tiles with cream diamonds let into them, a
+  little roof over the way in and a pergola of green pipe each side of it, with a rail that has a ring in each cross. In Rod's photos the tall leaf of the gate is shut. Here it's folded back on the wall inside, or nobody could walk in off the street.
+- **The street side**: the footpath runs 3 m further out than the map has it, so the map's was taken up (`clearings` with `roads: true`) and laid again, with the way in, the path round the shed's far end and the short cut to the crossing. The Wyeth-McNamara Park sign, timber
+  bollards, two hoops for bikes, the red brick edge, and the coloured fence down to the south, 19 panels of 2 m in the order the photos have them.
+- **The trees** (`open`) are ones you can see through: stems that fork, bent arms, and a bunch of leaves on each end. There's no dark lump in the middle, so they're fine to walk under. The big banksia by the corner, a smooth one by the path, the little ones in flower along the
+  wall, two bottlebrushes, five taller ones in the garden, and the two old gums out the front (`GUMS`).
+- **The playground moved.** Rod photographed it from beside the shed as well (`rainbow/10`, `11` and `13` to `15`). The gums, the net, the swings, the tower and the bark's corner, each seen from two spots, all come out 0.4 m east and 3.4 m north of where they stood, and the aerial agrees. So the whole lot went:
+  bark, play things, seats, bins, tables and cypresses. The seat by the road went 4.4 m.
+- **Who walks there**: `tools/walkers/own_paths.py` takes three of the map's lines out of `inverloch-walks.json` and puts in six along the paths laid here. Run it after `inverloch_walks.py`, which only knows the map's.
+- **All the places draw on one run of random numbers** (`rnd` in `inverloch-kit.mjs`), so taking the old shelter out moved the trees in every place after Rainbow Park a little, and two bunches of leaves a kilometre away landed in one spot. The last line of `inverloch-rainbow-park.mjs`
+  draws 502 more, which leaves nothing sharing a spot anywhere. The shed's own plants have a run of their own (`SEED`).
+- The whole list is 589,000 triangles, 3,000 of them from this, and its test's limit is 610,000 now. The shed, its garden and the fence are 8,800, 7,600 on a phone. The second signs' picture is full to its limit again (2,432 rows): the next place with signs has to
+  shrink some, or put it up another 128.
+
+**Guesses.** Which plants they are and how many, the back of the coloured bins, what's between the shed and the car park, and the inside of the roof by the far end.
+**Left out:** the concrete power pole by the footpath, the parking bays along the street (it's grass here between the path and the kerb), and the people and cars in the photos.
+
+## Inverloch: the Men's Shed, its garage and yard, and the gravel car park (27 December 2026)
+
+Rod, with 47 photos: "Inverloch Recreation Reserve, Mens Shed & Toilets". The whole corner between Sandy Mount Avenue, Bolding Place and the footy club rooms was bare lawn with a thin tan track across it. It's `inverloch-mens-shed.mjs` (`mensShed` in Rod's list). The toilets are in
+the next section. The ticket booth and the hedge along the avenue come after that.
+
+- **How it was measured.** 16 of the photos were solved together with the shed's own shape: where each was taken from, which way it faced, and how high. The banner on the west gable is really 2.4 by 1.2 m, and holding the solve to that put the shed at 30.9 by 14.76 m, 3.2 m to the eaves and 4.65 m to the
+  ridge. Doors and windows are good to about 5 cm, what stands round it to about 30. Everything's written in the shed's own measure (`at(u, v)`: metres west along the front, metres back from it), and the state's aerial says where that sits.
+- **Its floor is cut into the hill**, so there's a fifth level site in `tools/ground/inverloch/court_level.py`: the shed's floor, the garage's 46 cm lower, and what the concrete runs down over. Run that tool after any new build of the model. The town's land is a grid of 2 to 3 m squares, so it had to be
+  levelled a bit wider than the shed is. What that took away is made up again on top: the lawn behind its wall of sleepers, the garden's end by the driveway, and the garden over the walkway with the grass out to the footpath (`heap` and `patch`, in the town's own grass and garden-bed look). `rise` is how far that stands over the land, for
+  what's planted on it.
+- **The shed**: green iron with a rib every 19 cm, a roller door, two doors, two long windows with black diamond mesh, the Merv Riley Shed's door under a clear awning, clear sheets in the roof, four whirlybirds and 18 solar panels. The west gable hangs over a covered walkway: benches, tables, a steel cupboard, a drain, and a
+  wall of sleepers holding up the garden. You can walk right through it, down three steps from the lawn.
+- **Beside it**: the double garage with its lean-to, the concrete with its two disabled bays, a slab with frames of new timber on it. **Behind it**: the dust extractor on its legs with its duct into the wall, stacks of timber, the oval's 26 m light tower, a switchboard in a wire cage and a green garden shed.
+- **The gravel** (`PARK`) runs in from the avenue and across to the club rooms', whose west bank is gravel now too (it was a strip of grass between the two). The map's tan tracks under it are taken up (`TRACKS`, with `roads: true`), and the kerb across the south half of the way in (`T.kerbs.leave`).
+- **Along the edges**: the tall wire fence round the corner, a new footpath down Sandy Mount Avenue with a seat, and a tea-tree hedge along Bolding Place with a flowering gum at one end and a gap by the yard.
+- **The see-through trees** the barbecue shed had are in `inverloch-trees.mjs` now, for both.
+- About 9,900 triangles, 6,700 on a phone, and two more draws (the made-up grass and garden bed). The second signs' picture is 2,560 rows now, 128 more: about 1.4 MB on a computer and half a megabyte on a phone. The test's helper (`places-stub.mjs`) takes pieces a place adds by itself.
+
+**Guesses.** The back wall, which the hedge hides in every photo; which plants they are, and how many; and the yard's heights. Bolding Place is about 2 m higher against the shed in the town than in real life (the town's hills are half as high again), so from there you look down on it.
+**Left out:** cameras, alarms, locks and keypads; the web address on the banner; the makers' and clubs' names on the bins, the dust extractor and what's stored in the lean-to; the trailer; the pumpkin patch behind the cage; and the power poles.
+
+## Inverloch: the carnival's off until you press its button (27 December 2026)
+
+Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
+
+- **The button** is on a stand like Market day's, in red and cream, just inside the gate on Reilly Street and on your right (`BUTTON` in `inverloch-carnival.mjs`). Press it and the carnival goes up, press it again and it's packed away, on any day of the
+  year. Settings has it too: Time and graphics, under Market day. Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
+- **It stays how Ash leaves it, for everyone,** as Market day does, in a layer of its own on his Worker (`inverloch-carnival`). Anyone else's press changes only their own screen. If he's left it on, it goes up behind the loading screen.
+- **The two buttons are the same code now,** in `app.html`: `invStand` (the stand, the sign, the press) and `invKept` (how it stays). Another one needs what it switches, where it goes, its words and its colours. A click on the carnival's from further off
+  counts within 40 m, not Market day's 160, as it's on a street people walk along.
+- **None of it's made until it's wanted.** What's always there (the fence, the trees, the gravel) is `build`, with Rod's list. The rest is `raise`, which `installCarnival` (`inverloch-carnival-rides.mjs`) puts up with a kit, a picture (2048 x 256) and
+  walls of its own, in three steps a frame or more apart: 64, 149 and 40 ms on a slow test machine. Packed away, all of it goes: shapes, pictures and walls. It won't go up on top of you, or under a thumb on a stick.
+- **So the town opens with less in it:** 15,000 fewer triangles, none of the rides, and 256 fewer rows on the second signs picture (about 2.8 MB on a computer). That's 2,304 of the 2,560 it's allowed, so the next place with signs has some room. Nobody made up stands on that patch, up or not.
+- **The round button over the yellow one** is moved by `transform` alone, and waits off the screen till you're near. Market day's used to be shown, hidden and resized as you walked, which is what the sticks' notes in `CLAUDE.md` say not to do.
+- **Two things put right on the way.** The flag The Ripple flies is one of the carnival's pictures, so The Ripple would have gone from the town with the carnival on 27 January: the flag's with the town's own signs now (`art`), and the rest are `pictures`.
+  And you walked straight through Market day's stand, as its three posts stood somewhere else: `T.invStatic.post` takes a spot in the town centre's own metres unless it's told not to.
+- Tests: `tools/test-inverloch-carnival.mjs` (off to start with, up and down whole, never on top of you, where the stand is), `tools/test-inverloch-buttons.mjs` (the stand, for both) and `tools/test-inverloch-market-day-shared.mjs` (how both stay).
+
+## Inverloch: the Recreation Reserve's toilets, and the hedge along Bolding Place (27 December 2026)
+
+The other half of Rod's "Mens Shed & Toilets": `inverloch-reserve-toilets.mjs` (`reserveToilets` in Rod's list). It was one of the town's packed houses, a grey box with an orange roof, solar panels and a front door, in a clump of the model's trees.
+
+- **How it was measured.** Six photos were solved together with the block's own shape. Its scale comes from the brick: the walls were straightened out in the photos and their courses counted, 27.5 at the west end and 30 at the east (86 mm each), so it's 2.4 to 2.6 m high as the land falls away. The state's aerial has the roof at 11.4 by 4.2 m and
+  says where it sits. The photos by themselves make it half a metre shorter, so the walls are 11.1 m here, in between.
+- **The block**: red-brown brick, a flat green roof that falls to the back, a wall standing out at each end to hide the way in, a black mesh gate behind each (GENTS at the west, LADIES at the east), the drinking tap in a shallow niche, the services' gate and the bent white downpipe at the back.
+- **Round it**: concrete paths from the gravel to both ends and along the front, the reserve's blue-green switchboard on its slab, and the heap of bark behind the garage's slab. The Men's Shed's gravel (`PARK`) runs a couple of metres further south, to where the west path starts.
+- **The hedge** along Bolding Place, 55 m of tea-tree and wattle, two old ones standing over it, and three bigger trees at the far end. It's made by `inverloch-hedge.mjs`, a hedge you see from both sides: rows of the scrub's cut-outs down each face with a dark sheet between them. The scrub's own `face` has round lumps
+  behind it, and in a hedge 3 m wide they came out the other side. It's about 12 triangles a metre.
+- About 3,000 triangles, 2,400 on a phone, and no more draws.
+
+**Guesses.** What's in the hedge, and its lane side; the round sign's words, too small to read; and the back of the switchboard.
+**Left out:** what's inside (the gates are shut in the photos), the trailer beside the switchboard, and the power pole.
+
+## Inverloch: the way in to the Recreation Reserve, and its edge up Sandy Mount Avenue and round the corner (27 December 2026)
+
+The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserveWayIn` in Rod's list), from photos 1, 12, 15 to 18, 23, 34 and 43 to 47. There was only grass, a tan track, and an island painted on the road.
+
+- **Where it all goes** is off the state's aerial photo, to about 30 cm. Heights are off the photos: the ticket booth against its own 60 cm sign, the bank of bark against the 1.8 m fence. The big gum was placed from four photos at once.
+- **The way in:** the booth on its strip of concrete, with a dark doorway to the north, keep left signs, yellow posts, black wire both sides that drops from 1.8 m to 90 cm, concrete across the footpath and old asphalt.
+- **The edge:** 210 m of footpath from the drive round to the bus shelter, the fence inside it, and a bed with 28 white-flowered trees. The bank in it (`BANK`) is up to 1.45 m high coming to the corner. It's made with the kit's own `K.bank`, whose corners can each have a height
+  as a third number, so it's part of the piece all the dark bark is in. `land` is what you stand on, bank and all, and the plants stand on it.
+- **The corner:** the island with stop and keep left on one post, the raised crossing with its white teeth, the green bike lane, the give way sign with its yellow plate, and the club's sign on the fence. The town's two lanes meet Bayview Avenue further north than in life, so the island is 2.7 m further north, in
+  the middle of them. Down the avenue there's the refuge in two halves, by the drive.
+- **Paint on a street.** The white lines are `strokes()`, and `tools/inverloch/road-lines.mjs` puts them in with the rest of the town's: **run it after changing one**, and raise the `?v=` of `inverloch-lines.mjs` and `inverloch-streets.mjs`. The colours are `K.mark`, lifted by how far the street is over the land there
+  (24 to 32 cm: `m.roadSurfaceAt`), in pieces up to 3 m long. `roadOverlay` lays a shape at two heights, which doesn't show on a line but does on a band 2 m wide.
+- **The oval's light towers** are where they really stand. The model puts four round the oval by a rule, and one was in the middle of the car park. It asks `globalThis.anTower(x, z)` for each now: a change to the built model by hand (`anTower1`, `?v=62`), so put it back after a rebuild. `TOWERS` has the four.
+  (The south one is 2.3 m further back than in life since that night, to stand outside the oval's fence.)
+- **The gravel road** round the west and north of the oval takes the place of the tan track, which the town's walkers still follow. The test checks they're on it.
+- **Put right on the way:** the Men's Shed's clearing for that track had started out on the avenue and taken a square of its asphalt with it. A ring with `roads: true` takes out any road in it, so stop it at the kerb. `tools/test-inverloch-rods-list.mjs` checks every place's now.
+- About 11,200 triangles, 10,500 on a phone, and no more draws. The list is at 597,800 (481,400 on a phone) of its 610,000.
+
+**Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
+**Left out:** the club's eagle and its prices, and the numbers sprayed on the road. (The fence round the oval has a section of its own, further down.)
+
+## Inverloch: the townhouses on the corner of Reilly Street and Bayview Avenue (27 December 2026)
+
+Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed house the town made up and two flats made up behind the BP, with lawn out to both kerbs. It's `inverloch-townhouses.mjs` (`townhouses` in Rod's list) now.
+
+- **How it was measured.** Nine photos were solved together with the state's aerial. The aerial is older than the row (it's an empty block in it), so the row's plan comes from the photos alone, and what ties the two together is what both have: the pit in the grass, the green power pole, the footpaths
+  and the kerbs. The walls, windows and balconies are good to about 20 cm, the fences and gardens to about 30. Everything's in the row's own measure: `P(u, o)`, metres west along the front from its east end, and metres out from it towards Bayview Avenue.
+- **The row**: six townhouses that step down the hill. Each balcony is a frame of render with a glass rail, a dark wall and doors at the back of it, and a gas heater on its side wall. The one at the BP's end is dark grey with its front door at the back of a little porch, the four in the middle are white, and
+  the corner one is grey, with its frame carried round into Reilly Street, brown boards behind it, then a deep white window box and pale boards. The ground floors are pale brick (`BRICK`), with some bricks left standing out. Round the back are the garages, under upper floors that hang out over them.
+- **The fences**: black steel slats 16 mm wide and 65 mm deep, each one drawn (`slats`), so you see through them from in front and they're solid from along the footpath, as in the photos. A phone has half as many, twice as far apart. The gates on Bayview Avenue and Reilly Street are shut. The
+  driveway's is open, and you can walk up it past the garages.
+- **The land was built up for the row**, by 60 cm at the garages, and the town has it as it was. So the driveway stands at its real height (`HILL`, `yardAt`), on a sleeper wall along the back fence.
+- **Both streets.** The strip of footpath up Reilly Street's kerb is taken out as far as the next house (the second of `clearings`, with `roads: true`). In its place: two footpaths with grass between them and the kerb, the crossing to the scout hall, the driveway's apron, and the drain and pit covers.
+  They stand 33 cm over the land, as the streets do (`LIFT`). The kerb, with its corner rounded, is in `invCentreFootpaths` in `app.html`, and `T.kerbs.leave` keeps the town's own off the corner. People walk there now too: `tools/walkers/own_paths.py` has the townhouses beside Rainbow Park.
+- **What grows there**: clipped silver-green shrubs and tussocks along the footpaths, three gums on the grass (the old one near the corner has five trunks), soft young she-oaks behind the fence. All cut-outs from the scrub's, so nothing new for the pictures but the two boards, the raised bricks' shadows and a wreath.
+- **The lane beside the BP** is gravel, between the BP's wall and a paling fence that was 3 m too far over. `inverloch-bp.mjs` lost its two flats and that fence.
+- 13,600 triangles, 10,200 on a phone, no more draws, and it's all built behind the loading screen. No listener, timer or fetch. The whole list is 612,000, so its limit in the test went from 610,000 to 625,000.
+
+**Guesses.** Bayview Avenue is 2 m wider in the town than it is on this side, so the grass between its kerb and the footpath is 1.3 m wide, not 3.3, and the fence is 40 cm closer to the row. The back walls past the white box, the garages of the three far ones and the roof aren't in the photos.
+**Left out:** the unit numbers, the agents' names, faces and phone numbers on the two FOR SALE boards, the cameras, the cars, and the furniture on the balconies.
+
+## Inverloch: a police car to drive (27 December 2026)
+
+Ash: "Add a cop car I can drive at police station". It's on the concrete out the front of the station in Bayview Avenue, in front of the gate, nose down the driveway: get in and drive straight out.
+
+- **`service-vehicles.mjs`** draws it and says how it goes. It's the town's own wagon, white, with three rows of blue and white checks along it, POLICE on its doors, bonnet and back, a light bar and a whip aerial. **All made up:** Rod's photos of the station have no car in them.
+  It has no badge, number, number plate or maker's name, as the station's own sign hasn't.
+- **Code 1 and Lights** are the SES truck's (`sesSet`), so the rule's the same: never a siren without lights. Its bar flashes red then blue, and hold Tab for wah wah. It's half as quick again as a car, as the SES truck is. Traffic doesn't pull over for it, or for any of them.
+- **`paint`** lays a flat patch onto whatever's under it, 12 mm off, cut where a panel ends and bent where it bends. Use it for the markings on the next one.
+- **To the rest of the app it's a car** with `unit` set to its kind in that file, and `unitIs` and `unitEach` in `app.html` get what a kind's like to the lists that go by what somebody's in: traffic, the people you talk to, riding along, the possum's grip, invites. So another kind goes in
+  `KINDS`, with its shapes in `MAKE`, and needs a line with `unit` in `TOWN_RIDES`. A town with none doesn't load the file.
+- **Other players** see it as `police`, or `police~l` with its lights on, and can ride along. Someone whose copy of the app is older sees them on foot.
+- **What it costs:** 4 draws and about 1,500 triangles, two of the draws only while it's lit. The file's 10 KB. **The sticks:** no new listener, timer or fetch, and its shapes are made behind the loading screen, once: another player getting into one makes nothing new.
+  **Not tried on Ash's iPhone yet.** If a stick drops only while driving it, take its line out of `TOWN_RIDES.inv.cars`: then none of it runs.
+- `tools/test-inverloch-police-car.mjs` checks it says POLICE the right way round from each side, its markings are laid just off its paint, nothing on it's in the same place as anything else, its lamps take turns, and it's clear of the gate.
+
+## Inverloch: driving what's in the surf club's shed (28 December 2026)
+
+Ash: "I want to be able to drive the vehicles in the surf life saving shed". Both buggies, both jet skis and the two rubber boats on trolleys: six more lines with `unit` in `TOWN_RIDES`, five more kinds in `KINDS` and `MAKE` (`service-vehicles.mjs`). The three boats on the rack stay put.
+
+- **Their shapes** are the ones off Rod's photos that `inverloch-surf-club.mjs` had, moved over, each where it stood. New, and made up: whoever's driving (yellow shirt, red shorts, the red and yellow cap), the motors on the boats, and beach wheels under a jet ski that's off its trailer.
+- **On land** the buggies do three quarters of a car's speed, and a boat or a jet ski is wheeled along at 40% of it. **In the water** a jet ski goes 15% quicker than a car does, and a boat as quick. They leave their wheels behind, sit in the water (`wet.sinks`), bob, and lean into a turn (`car.heel`).
+  Driven back out, the wheels are there again. The buggies float as every car here does.
+- **What's behind the buggies** is wheeled out as you get on, to the first of `out` that's clear. The first points at the gap between the club's ute and the next parked car, and is turned a little so the view from behind it is between the buggies and not inside one. The last is between the buggies.
+  `stand` is where Go to puts you for those four, beside them and looking at them.
+- **The parked car across the way out** (made up, as they all are) is in front of the toilets now (`tools/inverloch/lots.py`).
+- **Getting off in the water** isn't on: it says to take it back to the shore, as a motorbike that's turned into a jet ski does.
+- **Left somewhere,** they go home after five minutes with nobody about, as cars do. What's round a boxed-in one's place there (the trailer, the rack) doesn't count as in its way: only another car does (`bare`, in `restoreAbandoned`).
+- **How big one is** (`body`: half its width, half its length, its height) goes to what you bump into, what bumps into it, the traffic and other players' cars, where a car's own size went before. It's in `src/explore/collision.mjs`, so run `python3 tools/explore_collision.py --write` after changing that.
+- **The view** keeps under the shed's ceiling and out of the rooms beside it: `lid(x, z, o)` in a place's file says how high it may be at a spot (null: this isn't its business; -Infinity: not there at all). The model has the whole club down as one solid building, so `wall()` lets the view in where there's a lid.
+- **Other players** see them as `buggy`, `bigbuggy`, `rescueski`, `redboat` and `orangeboat`, with `~w` afloat, and can ride along in all but the jet skis. Someone whose copy of the app is older sees them on foot.
+- **What it costs:** 750 to 1,700 triangles each, and one to six draws. The file's 11 KB (it was 4). **The sticks:** no new listener, timer or fetch, nothing's built once you're playing, and a drive with a thumb held on the stick changes nothing on the page that a car's doesn't.
+  **Not tried on Ash's iPhone yet.** If a stick drops only in one of these, take its line out of `TOWN_RIDES.inv.cars`.
+- `tools/test-inverloch-surf-vehicles.mjs` checks the shapes, the wheels, SURF RESCUE both ways round, that all six fit in the shed with none touching, that each comes out somewhere clear with a clear run to the lane, and where Go to stands you.
+
+## Inverloch: the surf club's ute, and boats on the water (28 December 2026)
+
+- **The ute** (`ute` in `service-vehicles.mjs`) was part of the building. `amber` gives it the wildlife van's Lights button, for the orange bar on its roof. No siren.
+- **"Turn into a surf life saving boat if I go in water"** (Ash): the two buggies and the ute have `wet.as`, the kind they turn into. Each carries the red boat's hull and motor in one piece, and who's in it, hidden till it's wet.
+- **"Park this dude around here"** (Ash): a red boat at the yellow umbrellas. `crew` has its lifesaver in it while it's where it lives and nobody's driving.
+- **"A few more trail bikes around town and some as JetSkis"** (Ash): three on land and three in the shallows. A trail bike in half a metre of water is a jet ski already, so they're all `moto: "t"`. At a very low tide one could be a bike on the sand.
+- **The view behind every car was held down** by the shed's `lid` for an hour: the Hub has a `lid` too, that's something else. `T.lids` names the shed now.
+
+## You're in the car (28 December 2026)
+
+Ash: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem". It's the figure of you that third person has always had (`townMe`), sat down at the wheel with its legs put away, so there's nothing new to keep. `C.seat` in `townCar` says where.
+In every town, in cars with see-through windows. Not in the vans, the trucks, the bus or the hotrod, nor where somebody's drawn driving already. Other players don't see you in it.
+
+**Your hat fits.** Ash, that night, in Inverloch: "For some reason my character is a chef! I think it brought my moorooka character. So my chefs hat is through car roof!" You're made as tall as there's room for under that car's roof, hat and hair and all (`room`, from
+`C.seat`: 1.49 to 1.63 m by the car's shape), so a mohawk or an Afro fits too. The golden car and the red one have solid windows and a roof at chin height, so you aren't drawn in those. And **the pizza chef's only the chef in Moorooka** (`townChef`): what you've picked up is kept for every town.
+
+## Small things don't stop you, trees do (28 December 2026)
+
+Ash: "Remove collision from all small objects like bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs". It's worked out from the size of what's asked for, in one place (`loose` in `src/explore/collision.mjs`), on foot and driving alike, so a new bin or table needs nothing said: ask for it as you always would.
+
+- **Lets you through:** a `post` up to 80 cm in radius (one of 16.5 cm or less, `THIN`, isn't even kept), and four corners up to 2.05 by 2.65 m, the biggest picnic table, that stand by themselves.
+- **Stops you:** anything bigger; four corners that join on to more, which are a panel of a fence or a piece of a wall, however short; a car; what the town's own model built (`firm`); and a tree or a bush, however thin.
+- **A trunk or a bush asks for `plant(x, z, r)`, not `post`**: `K.plant` in Inverloch's kit, `grid.plant` without it, or `tree: true` on the corners in Moorooka's places. Asked for as a `post` it lets you through.
+- **Joining on:** a panel, a rail or a board (up to 25 cm thick) joins on to whatever's less than 40 cm from it, as you can't get between them; anything else only to what it touches. So a fence with gaps at its posts is one fence, and a bin by a wall is still a bin. Something small that does touch a wall stays part of it, unless it says it's a thing: `K.thing` in Inverloch's kit in place of `K.wallIn`, or `thing: true` on its corners (the kit's seats and picnic tables say so themselves).
+- **`taken` is `depth` with the small things in it**, for finding somewhere to stand or to put something: market stalls, getting out of a car, Jump to, the animals.
+- Escape Artist's small fences (`ease`) are the same as they were, for anything on wheels, and going through a bin or a table there still makes its crunch. Trees stop you in it now, thin ones too.
+- The trees the town's own model plants, by the thousand, have never been in the grid, so they've never stopped anyone. Moorooka's street lights, which the possum climbs, don't stop cars or planes either, and nothing but buildings is solid in Logan.
+
+## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
+
+Rod, with 11 photos: "Reilly Street near scout hall". The town had a footpath 4 m wide all down that side with the power line on it, a broken line up the middle of the street, and bare lawn on the corner. It's `inverloch-reilly-verge.mjs` (`reillyVerge` in Rod's list) now.
+
+- **Where it all goes** is off the state's aerial photo, to about 30 cm. The two photos from the corner across the street were lined up with it, to about 3 px in 2,000, and gave the signs, the gate and the fence's height. The others were lined up by the kerb and the trees, so the bushes beside the hall are
+  good to about a metre. `R(s, e)` is the street's own measure: metres south down it from Bayview Avenue, and metres east of its middle.
+- **The island**: 11 m and 5 m long with a flat bit between them to walk across on, 15 cm high with its edges sloping in, keep left at both ends. It keeps within 1.5 m of the street's middle. The town's own traffic doesn't use this street, and a car that drives itself keeps 2.7 m left of the middle, so neither
+  runs over it. Streets are drawn a touch nearer than they are, so from high up they cover anything standing on them that's this low: there are `K.mark`s the same shape inside the island, which show instead.
+- **The white lines** (`strokes`) go down both sides of it to a point, with the stop line and the short dashes. `tools/inverloch/road-lines.mjs` puts them in with the rest of the town's, so **run it after changing one**. `noDash` keeps the model's own broken line off.
+- **The corner** is rounded (11.5 m, off the aerial). Its kerb and the asphalt that fills it in are in `invCentreFootpaths` in `app.html`, which goes on down to the netball club's drive, and `T.kerbs.leave` keeps the town's own kerb off.
+- **The grass** slopes down off the kerb, since the town's land is 25 to 30 cm lower than its streets. On it there's the footpath from the bus shelter across the corner to the crossing, the seven big old trees, and the signs. The model's rings (`clearings`) **have to be convex**: one with a dent in it takes out nothing at all,
+  and nothing tells you. The test checks.
+- **The power poles** are across the street, on the townhouses' side, from the green one on down. The old ones went with the footpath they stood on.
+- **The scout hall's yard** (`inverloch-scouts.mjs`): the gravel drive starts at the double gate (it ran straight out to the avenue through the fence), the chip heap's the size it is, and there are big bushes behind the wire. The older hall's south end is off photo 11: three small windows up high with a hood over each, and the black
+  tank on its slab with the gutter's pipe running round the corner to it. It had two windows at eye level.
+- **The carnival** (`inverloch-carnival.mjs`) has its two yellow FREE ENTRY boards, the OPEN FROM one and its flagpole by the fence, when it's up.
+- People walk along the new footpath and across the corner, and not where the old one was (`tools/walkers/own_paths.py`).
+- 6,650 triangles, 4,800 on a phone, and no more draws. No listener, timer or fetch, and it's all built behind the loading screen.
+
+**Guesses.** Which plants, and how many; what the signs that face away from the photos say (the yellow one and the two small ones by the kerb); where the last two power poles stand.
+**Left out:** the carnival's trucks and trailers, number plates, and what's on the blue plate under the street's name.
+
+## Inverloch: Pensioners Point, from Rod's photos (27 December 2026)
+
+`inverloch-pensioners.mjs` (`pensioners` on Rod's list), from the 23 photos in his "Ramsey Blv, Venus St, Pensioners Point". It takes the place of what `inverloch-point.mjs` had of it.
+
+- **Where it all is.** Rod stood in four spots and turned round in each. Which way each thing is in each photo, the bins and the first table's slab on the state's aerial photo, and which way Venus Street runs, were solved together. His phone's
+  compass was out by up to 35 degrees, so it was only a hint. Things seen from two or more spots are good to about a metre. The town's own path is where the real one is, to half a metre, so nothing had to be shifted to suit it, but for three
+  things: the green sign is 3 m further west (it hid Linda's van from the link people are sent), the board is about a metre north of where the photos put it, and the low sloping one by it a metre, to keep them off the brown track the town's
+  walkers and Linda go down.
+- **The cypresses.** `shelf` is a flat dark lump with sprays (`cyp`) standing out round its rim. The old one is twelve of those on ten limbs, high enough to walk under, and its lowest limb runs along the ground to a young one grown up from its
+  end. The bare one beside it has The Thompson reserve's dead branches at the top. The thick one up the path is four rings of shelves, lowest on its beach side.
+- **The sand** is laid only where the town's own ground was grass: from the path to a line 5 to 10 m out, past which the town's picture is sand already. It's a plain colour (`BEACH`) with faint blotches on it (`mottle`),
+  picked to come out the same as the town's beach beside it, and both run a little way across the line, so you don't see one. (The kit's own "sand" is greyer and showed as a patch.) Footprints (`prints`), closer together by
+  the tables, and the ragged edge of the grass (the foreshore's `worn`) are cut-outs painted flat, and no two in the same layer overlap. The town's path and lane are 13 cm up with no sides to them, so the sand, the lawn and the
+  concrete by the kerb run in under them: stopped at the edge, they left a thin line of the town's green lawn along it.
+- **The bays** are asphalt level with the lane, which lies 15 cm over the land, with `K.floor` so that you, Linda and her van stand on it. The kerb by the path has a gap where Linda crosses.
+- **The scrub** is `G.face` at its low height along both sides, so without the bare-branched tops, with domes shoulder to shoulder behind.
+- **The map's seat.** `hillside-public.mjs` had one here off OpenStreetMap, 8 m from the only one in the photos. It's left out when this has loaded (`globalThis.anOwnSeat`).
+- About 8,600 triangles, 7,200 on a phone, and no more draws. The list is at 620,900 (499,100 on a phone) of its 625,000: the next place of any size needs that raised, or something made lighter.
+
+**Guesses.** How high the trees are (they go out of the top of the photos), what's in the scrub and its beach side, and the back of the board.
+**Left out:** the people, the dogs and the parked cars, what's on the bins' labels, what's written small on the signs, the footpath's loop round the grass by the first table, and the garden trees across the road.
+
+## Explore: the helicopter, in more detail (27 December 2026)
+
+Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a blunt nose, a grey disc on its tail and a cross on top. `townHeliParts` in `app.html`, in all three towns, the golden one and other players' too.
+
+- **The skin** is one surface worked out from a table (`T`: how wide it is, its belly, its widest height, its top and how square, along its length), cut up along its length by the windows and round it by the sill, the window heads and the
+  paint (`round`). So a window is a few pieces left out of the body and put in the glass, and the red sweeps up over the back along a real edge. `strip` lays a line on it (the seals, the door gaps, the pinstripe), cut wherever the skin is, 4 to 16 mm out.
+- **Five parts:** the body with its seats and panel, the rotor (about the mast, 2.45 m up, as it was), the blur, the glass (see-through, as the cars') and the tail rotor (`TOWN_HELI_TAIL`), which turns two and a half times as fast as the rotor. Once
+  they're up to speed the blur stands in for both, and the hub stays put. Other players' have no blur: their blades are seen going round.
+- **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
+- **Made up**, after no make or model. EXPLORE is along the golden one's tail (the other's been a surf rescue one since 29 December 2026, below). There's no registration or owner's name on it.
+- 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
+
+## Inverloch: the fence round the footy oval, the nets behind its goals and the timekeepers' building (27 December 2026)
+
+The last of Rod's "Mens Shed & Toilets": `inverloch-oval.mjs` (`oval` in Rod's list), from photos 25, 33, 45 and 46. There was no fence at all, and the gravel came right up to the white line along the south and east.
+
+- **Where it goes.** The fence, its gate and the nets' poles are off the state's aerial photo, to about 30 cm. But the town's own oval (its white line, its goals and the mown grass, all off the map's outline) lies about 5 m further south than
+  the real one. So the fence is where it really is round the north and west, and along the south, where the real one would be inside the town's line, it's 1.5 m outside it (`RUNS`). For the same reason the timekeepers' building is 2.2 m further
+  back from the oval than in life, and the south light tower 2.3 m (`TOWERS` in `inverloch-reserve-way-in.mjs`). To move the oval itself, move the map's outline in `town.json`, `OVAL` in `inverloch-players.mjs` and the painted ground together.
+- **Ways in:** the gate on the north side (`GATE`: 6 m, its two leaves folded back along the fence), past the timekeepers' stairs from the car park, and round the east end of the club rooms. It stops you everywhere else, on foot or in a car.
+  The test has one of Escape Artist's bots find its way in and out.
+- **The boards** (`SHOWN`): 84 along the south, east and north, 26 different ones, each with its trade on it in the colours the real ones are. They hang on the oval's side, two between posts, and from outside you see their backs.
+- **The nets** are the kit's black chain wire, 9.4 m high, on five poles just outside the fence behind each goal.
+- **The gravel's edge** along the south and east (`DRIVE` and `DRIVE_EAST` in `inverloch-carnival.mjs`) is 25 cm past the fence now. The town's own grass was under it.
+- **Who's about:** whoever watches the footy stands behind the fence (`WATCH`, with how far out where that's more than 4 m). A goal lands at the foot of the net, where it used to come down 7 m past the line. The town's walkers pass a couple
+  of metres clear of the fence: the map's track ran within 45 cm of it and of one of the poles (`OVAL` in `tools/walkers/own_paths.py`).
+- **Go to, the green sign and the shared link** for the footy oval put you behind the west goals now, in front of the net. The old spot, by the netball courts, looked at the backs of the boards through the other net. Its three pictures are
+  retaken, with the sign's from in front of the goals (`CLOSE` in `tools/inverloch/sign_pictures.cjs`).
+- 1,610 triangles, 1,280 on a phone, and no more draws. The boards take 84 rows of the second signs' picture, which is at its limit of 2,560. With the Angling Club, the list is at 637,400 (513,000 on a phone) of its 645,000.
+
+**Guesses.** Heights (off the photos, against the doors), the oval's side of the timekeepers' building, and which boards are along the east, which no photo shows close up.
+**Left out:** whose boards they are, a small white roof by the south fence that's in the aerial but in none of the photos, and the little gate by the stairs.
+
+## Inverloch: the Angling Club and the shore round it, from Rod's photos (27 December 2026)
+
+Rod sent 87 photos of 88 The Esplanade: the club, its car park, the tracks down to the beach and the way in to the holiday park. The town had a plain grey box with the wrong roof, a sealed car park with painted bays, the shared path 8 m too far
+down the lawn, and lawn all the way to the sand. It's two places on his list now: `inverloch-angling-club.mjs` (`angling`: the club, and the toilets that were there already) and `inverloch-angling-shore.mjs` (`anglingShore`: everything round it).
+
+- **The club** is off twelve of the photos solved together with the state's aerial photo, good to about 10 cm: 27.25 m by 10.37 m. `at(u, v)` is its own measure, metres along the front from its west corner and metres out towards the beach.
+  Its floor (`floorOf`) goes by the land round it. The front's slope and the east door's go down to the path however high the land's drawn: on a phone it's 45 cm lower there.
+- **The shore** is off the aerial photo to about half a metre, and the photos where the sea has taken some since: there's a gap by the toilets where you look straight out over the beach, and dry grass where the aerial has bush.
+- **The bush** is `G.face` along each edge (`EDGE`), a row of round bushes behind that, and plain crowns in the middles for when you look down on them. `BUSH` is the outlines: solid all round, and no people, gulls or animals in them.
+- **Leaves and grass that cross at a small angle flicker**, and with this many some always did, whichever `SEED`. `stands` turns a card 3 or 6 degrees when it's nearly in line with one it crosses. Use it (`{ ...K, pic: stands }`) for any other big patch of bush.
+- **The land.** The town's had a ridge of lawn 4 to 5 m up between the bush and the water, which hid it. The sea has taken that since. `tools/inverloch/angling_shore.py` brings it down (83 heights in `height.png`), and puts five up behind the club, where
+  the slab stood 60 cm over the grass. Nothing below the top of the tide is touched.
+- **The ground's colour** is in the ground pictures (`ground.webp`, and `ground-2k.webp` for phones), by the same script: the sand, the two tracks, straw, brown litter under the bush, half-dry lawns, and the old path and lanes rubbed out. The sand's the
+  colour of the town's own beach below it. The drawn lawn (`inverloch-surface`) is left to the picture there, but for a metre by the street, and `under_streets.py` doesn't put asphalt back under the lanes that are gone (`GONE`).
+  It reads where things are out of `SHORE` and `EDGE` in the place's file. **Run it again after changing either**, on the pictures as they were before it:
+
+      mkdir /tmp/was && for f in height.png ground.webp ground-2k.webp; do git show fc87e212:town3d/$f > /tmp/was/$f; done; git archive fc87e212 town3d/inverloch-surface | tar -x --strip-components=1 -C /tmp/was
+      python3 tools/inverloch/angling_shore.py /tmp/was && python3 tools/ground/inverloch/under_streets.py --write
+
+  (If those pictures have been changed somewhere else since, take them from just before the change instead, or that's undone.)
+- **The car park** is gravel, with the cars nose in to the blue posts, on the grass by the old fence and under the trees: three lots at the end of `tools/inverloch/lots.py`, so nobody else's cars changed. Its old kerbs came out of the kerbs' plan (`seams.json`).
+- **People** walk along the real path, in to the club's side door and down both tracks (`tools/walkers/own_paths.py`). The club's calendar, and where the sign's Go and <https://inverloch.prime3d.au/angling-club> put you, have moved to the front door: they were in the bush.
+- About 14,900 more triangles, 12,500 on a phone, and no more draws. The list is at 637,000 (512,700 on a phone), and its limit went up to 645,000. The signs' second picture is full: 2,560 rows. No listener, timer or fetch, and it's all built behind the loading screen.
+  Anyone who's been before downloads the height and ground pictures again, once: 1.4 MB, or 1 MB on a phone.
+- Tests: `tools/test-inverloch-angling-shore.mjs`, and `tools/test-inverloch-corner-store.mjs` for the club and the toilets.
+
+**Guesses.** Which bush stands where, and how high. The bush west of the toilets' car park, and along the beach east of the second track, is off the aerial alone. How high the beach is, by eye. What's in the club's notice cabinet, and the back of the solar panels' frame.
+**Left out:** everybody in the photos and their things on the beach, who runs the classes in the hall, phone numbers, web and email addresses, and the holiday park map's small print.
+
+## Inverloch: a second plane and helicopter, at Bunurong Field (28 December 2026)
+
+Ash: "Add another plane and helicopter to inverloch, one the outskirts of the town. somewhere that makes sense".
+
+- **Where:** [Bunurong Field](https://www.runwaydirectionforecast.com/en/australia/inverloch-au-0650/), a real grass airfield on the south side of the Bass Highway, 5 km west of the clock, still on the airport lists in October 2026 with its two
+  strips. The wider ground (23 December) had it already, from OpenStreetMap: both strips on the ground's picture, the hangar and its driveway. So nothing was built for this, only the two rides (`TOWN_RIDES.inv.more` in `app.html`).
+- **The plane** is on the middle of the north to south strip, 26 m in from the end by the hangar, at (-5269.7, -2026), pointing south down it: a slight dip for the first 200 m, then up about 1 in 40 to the far end, 700 m off. The real one has power lines across the highway
+  end, so south is the way out there too. The lines aren't in the model.
+- **The helicopter** is on the grass between the strip and the hangar, at (-5291.5, -2017), about where visitors are told to park. Its blades are 5 m clear of the hangar and 4 m clear of the strip.
+- **Finding them:** they're in Go to by where they are ("The plane at Bunurong Field"), and so is the field itself. The first plane (the old airfield) and the first helicopter (behind The Hub) haven't moved, and the green sign's list still goes to those.
+- **What it costs:** two more of shapes the town already draws, made behind the loading screen. No file, picture, listener, timer or fetch.
+- **Not there:** anything on the ground to show the strips close up. They're a paler green from the air and hard to see standing on them.
+
+## Inverloch: Bolding Place, its power line and the corner across from the Men's Shed (28 December 2026)
+
+What was still missing from Rod's "Mens Shed & Toilets" photos once all 47 were set beside the town: `inverloch-bolding-place.mjs` (`bolding` in Rod's list), from 2 to 7, 12, 15 to 17, 43 and 44, and a few things put right in the
+places next to it.
+
+- **The power line.** The avenue had no poles north of the lane, and the lane had none at all. There are seven now: five down the avenue (`AVENUE`), with three wires at the top and four lower down, and two up the lane (`UP`), with four. They
+  stand where their shadows start on the state's aerial photo, and they're as high as the photos make them, 8.6 to 12 m. The line changes sides of the avenue by the lane, as it does in life, and goes on from there to the first of the town's own
+  poles (`NEXT`), which the model draws: if the model ever moves that one, move this too. The town's walkers and cars pass clear of all of them.
+- **The lane's own measure** is `LANE.at(u, o)`: metres along its middle from the avenue, and out from it, more than 0 to the south. Its asphalt stands about 16 cm over the land, less at the avenue end, so the ramps are banks up to it (`RAMPS`).
+- **Signs:** two no stopping ones that look at you as you come up the lane, one with an arrow on and one with an arrow each way; the RSL Hall's blue finger on the corner pole; and white posts with a red reflector up the far end.
+- **The corner:** a ramp each side with its white pad, the kerb's ends, the path and drive, the round pit, a paling fence and two clumps of agapanthus. The house there is still the model's own, which isn't the real one.
+- **Put right next door:** the round grey bush by the shed was on the wrong side of the pole; the big gum's branches come lower on the inside; the path down the avenue ends at the ramp; a sliver of green beside the disabled bays has gone
+  (`inverloch-mens-shed.mjs`). The grass comes to a point where the gravel road leaves the drive, as it really does, and the drive's asphalt goes on to there. On the point are the yellow post with the school's keep left sign and a pole
+  that's been pushed over (`TIP` in `inverloch-reserve-way-in.mjs`).
+- About 2,000 triangles, 1,400 on a phone, and no more draws. The list is at 639,500 (514,500 on a phone) of its 645,000. The signs' second picture is still 2,560 rows. No listener, timer or fetch, and it's all built behind the loading screen.
+
+**Guesses.** The third and fourth poles on the avenue's far side, whose feet are behind trees in every photo; the back of the RSL's sign; the faces of the bent pole's two signs, which the photo only has the backs of, so they're plain.
+**Left out:** what somebody's drawn on one of the no stopping signs, the switches, cable boxes and transformer on the poles, and any light from their lamps at night.
+
+## Inverloch: the foreshore along Ramsey Boulevard, from Rod's photos (28 December 2026)
+
+Rod sent 127 photos: "Ramsey Blv, Bush, beach & tracks to Pensioners Point". The town had open lawn from the shared path to the sand here, with a few trees on it. `inverloch-ramsey-tracks.mjs` (`ramseyTracks`, on his list) has what's there, from the
+fitness stop down to where `inverloch-pensioners.mjs` starts, about 190 m of it.
+
+- **Where things are.** The bush's edges, the big trees and the gravel are off the state's aerial photo, to about a metre. The tracks run under the trees, so they go by where each photo was taken (his phone was out by up to 5 m in there) and where each comes
+  out on the sand. The town's shared path stays where it was, 1 to 3 m from the real one, and what's beside it is measured from it (`PATH`). The town's road is nearer the path than the real one, so the lawn and the gravel are narrower.
+- **The bush** is four patches (`BUSH`), walked with the bush on your left (`EDGE`): a face along each edge, a row of round bushes behind it, and crowns in the middle, each with bare branches on top so the skyline isn't smooth. Solid all round, with no
+  people, animals or gulls in it. Along the path it has the old wire fence, thick with dead vines (`vine`).
+- **The tracks** (`WAYS`): 24, 23 and 22, each with its two rails, its sign and its number. 24 has round posts and a wire, 23 has logs along the ground, and 22 has log rails, five old sleepers for steps and what's left of a concrete landing. `old` is the sealed
+  path behind the dunes, from 24 round to 23: a steel rail on the beach side, a wall of logs and a long seat, and a gap in the rail where you get down to the sand (`out`). `arch` leans tea-trees over them, so you walk through a tunnel.
+- **The lawn** (`LAWN`): six old gums, the one by the path with its limb sawn off, the bed of bushes, the big cypress and the dead tree by the fitness stop, seven young trees between stakes, 21 black posts, 11 timber ones, the street's name and three signs.
+- **Where people park** (`GRAVEL`): two strips of gravel with grass between, tussocks and a clipped hedge. The cars are three lots at the end of `tools/inverloch/lots.py`, so nobody else's changed.
+- **What came out:** the model's trees on the lawn (`clearings`: a ring with a dent in it takes out nothing at all, and says nothing, so the test checks each one), a made-up path to the road at z -12, and a koala whose gum went with them. `anOwnScrub`, set in
+  `app.html`, leaves out twelve low shrubs, a pair of posts and some tufts of `hillside-public.mjs` that Rod's photos have elsewhere or not at all. The rest of that file's posts and tufts are still there.
+- **People** walk the path, all three tracks and the old path (`tools/walkers/own_paths.py`).
+- About 22,600 triangles, 16,300 on a phone, and no more draws. The list is at 663,500 (532,000 on a phone), and its limit went up to 670,000. Its five small pictures went into gaps in the signs' second one, which is still 2,560 rows. No listener, timer or fetch, and it's all
+  built behind the loading screen.
+- Tests: `tools/test-inverloch-ramsey-tracks.mjs`.
+
+**Guesses.** Which bush stands where, and how high the trees are. How the tracks bend between two photos. What grows between the old path and the sand. Where each tussock and clump of dune grass is.
+**Left out:** everybody in the photos, their cars' number plates, and the small print on the signs.
+
+## Inverloch: A'Beckett Street's south side, from Rod's photos (28 December 2026)
+
+Rod walked the street on 14 December and took one photo square on to each shop, Gigi by Nature to the dentist (3A to 27). The names were already on, over flat fronts. `inverloch-beckett-south.mjs` (`beckettSouth`, on his list) has the shops themselves.
+
+- **Where things are.** Nine of the photos were lined up with each other (130 corners, a pixel out on average) and tied to the state's aerial photo, so sizes are good to 10 cm or so. The map has these walls 3.5 m further west than the aerial, and 1.4 m further back.
+  They stand where the map has them, as the street in front does. Each is its own length but three, to meet what's beside it: 3A is a seventh longer, the pie shop a twelfth shorter and the dentist's a sixteenth shorter.
+- **A front's own measure** is `F`: `u` along it from its left end as you face it, `o` out from it to the street, and heights over the sea. `A3`, `PIE`, `AGENT`, `BENNY`, `ROW` (11 to 19) and `WEST` (23 to 27) are the lines.
+- **What came out.** The town centre's own shops here (`OLD`, four of `INV_TOWN`'s buildings), and what it stood on the footpath under its verandahs (`front`, `drops`): the app asks `globalThis.anSouth`. `invABeckettWest` is only for when this can't load. What it lays flat stays, and so
+  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign (the roof and red boards went by mistake: "Alex Scott and Staff's verandah", below).
+- **Signs.** One that's the colour of the board it's on is painted 2 px past its edges (`box(hex, -2, -2, w + 4, h + 4)`), or a thin line shows round it. In capitals, a sign's size is about 1.3 times the picture's height to fill it.
+- **Shop cards:** each front in `inverloch-shops.mjs` is where that shop's window is now. The row's were out by up to 5 m.
+- **People** walk past the pie shop's table, not through it (`tools/walkers/own_paths.py`).
+- About 6,100 triangles, 5,300 on a phone, less what came out, and no more draws. The list is at 667,500 (535,600 on a phone), and its limit went up to 680,000. Its 54 signs and windows take the signs' second picture from 2,560 rows to 2,944: about 4 MB more for a computer's
+  graphics chip and 1.5 MB for a phone's. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-south.mjs`.
+
+**Guesses.** What's inside each window past the first metre or two, the backs of the row and of number 23, the roofs no photo sees over, and how deep the dentist's is.
+**Left out:** everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
+**Not done yet:** in front of the agency and Benny's the kerb comes out about 3 m, with garden beds, a brick path, tables and four flagpoles. The town still has parking there.
+
+## Inverloch: Ramsey Boulevard without the humps (28 December 2026)
+
+Ash, with a picture from the corner of St Kilda Street looking up to the Esplanade Hotel: "This road is a bit hilly. In the real world it isn't this hilly". It went up and down by as much as 12 in 100, a different way every 20 m or so (20.6 m of climbing
+and falling in 508 m), and leant up to 27 in 100 towards the beach.
+
+- **Why.** Three things on top of each other. The survey's out by 20 to 40 cm along here, which is nothing for a hill and a lot for a road. The land's a spot every 10 m (20 on Medium and Low), so a road at the foot of a bank is held up by the bank on one side
+  and the lawn on the other. And the model draws every hill half as high again as life.
+- **What it is now.** The survey smoothed, with its slopes at their true size, on the town's own trend, so it still meets the land and the side streets. It's 5 in 100 at most, where the real one is about 3, and as good as level from side to side.
+  `tools/inverloch/even_roads.py` works it out and sets 402 of `height.png`'s spots, none of them by more than 2.3 m as drawn (the bank's foot, by the houses). Its heights are in `even-roads.json`. Running it again changes nothing.
+- **What stayed.** The road's middle is as high as it was for the first few metres at Pensioners Point and the last 60 m to the hotel's corner, so it meets what's there; only its lean came out. What stands along here goes by the ground, so it came with it: nothing's floating or buried that wasn't
+  (every solid piece within 40 m was measured before and after).
+- **Another road like it?** The same three things are true all over town. Give the script another line in `ROADS`. The model has its own way to do this (`i2` in the bundle, six roads: Hillside Avenue is one), but a piece of finer ground can't overlap the Glade's, and here it would have taken the
+  Glade's out. This costs nothing to draw: the same ground, at other heights. Anyone who's been before downloads the height picture again, once (0.7 MB).
+- Test: `tools/test-inverloch-even-roads.mjs`, on High's ground and Medium's.
+
+**West of Pensioners Point too.** That night, with two pictures from about 250 m along looking each way: "This road in the real world is almost flat". It went up and down by as much as 18 in 100 there and leant up to 66, because it runs along the foot of a bank, and the bank came
+down over it. The dip where it becomes Surf Parade was 1 to 2 m deep. It's under 5 in 100 now and level from side to side, for 900 m.
+
+- It's the second line in `ROADS`, 637 more of `height.png`'s spots. The survey has a spot every 5 m, so its own road leans here as well: the level's read 1 to 7 m out from the middle on the sea side, where the shelf the road's on is.
+- **How far spots move:** by up to 8.5 m as drawn, at the bank's foot. The land's let go of more than for the first road (`hold`): held as tightly, one spot behind the kerb stayed 1.2 m up and the kerb had a lump in it 280 m along.
+- **1 Miller Terrace** (`invMillerTerrace1` in `app.html`) has a floor of its own height, unlike the town's plain houses, which go by the highest corner. It went by the ground at the middle of the house, so most of its garage door was in the bank already, and levelling the road would have
+  put it under. It goes by the garage door now: a plinth on the low side, and a landing and steps up to the front door. `keep` in `ROADS` holds the land under it. The steps are a guess. If another road's levelled, look for houses like it: measure every built thing within 45 m before and after.
+- **Not changed:** Miller Terrace itself past its first 25 m. A few decks along here are further off the ground than they were (1.8 m for the one beside the flats), as others in town on a slope are.
+- Tests: `tools/test-inverloch-even-roads.mjs` and `tools/test-inverloch-miller-terrace.mjs`.
+
+What's along the kerb in front of it is the next section.
+
+## Inverloch: the kerb along A'Beckett Street's south side, and what's on it (28 December 2026)
+
+The street's own kerb was 2.4 m out from the shops between Mookah and the massage shop, so their verandahs' posts stood in the parking bays, and there was parking right up to the footpath in front of Benny's and the agency. In life the footpath's about 4 m wide, and in front of
+those two the kerb comes out into the street, with garden beds along it.
+
+- **The kerb** is the town centre's (`app.html`). `abRowIn(s)` is how far it comes out from its old line, 10 m from the middle of the street, by station (metres east along that middle line): 1.6 m along the row, easing to 3.3 m in front of Benny's and the agency, up to the
+  crossing's own garden bed at 33.6. The footpath, the parking bays and their cars, the white line and the lamps all go by it (`abSouthIn`), so change it there and they follow. `KERB` in `inverloch-beckett-kerb.mjs` is the same sum, and a test holds the two together.
+- **Three bays went.** They keep their places in the list (`gone`), because a parked car's colour and kind go by its place, and every car after them would have changed.
+- **What stands on it** is `inverloch-beckett-kerb.mjs` (`beckettKerb`, on Rod's list), in the street's own measure: `at(s, m)` is `s` metres east along the middle and `m` metres south of it. Two beds with a brick path between them, four tables with benches (the pie shop's was in
+  `inverloch-beckett-south.mjs`, further along than it is), four bollards, the post box, the free wifi sign, the phone and the loading zone's sign. You can't walk through the beds, but for the brick path and the pit's lid.
+- **Where you stand:** the town centre only counts the pieces of its paving that are big enough to stand on, and between Treat Time and the massage shop some are cut smaller than that, so you sank 8 cm. `K.floor` in `inverloch-beckett-kerb.mjs` covers the new paving from end to end.
+- **The street tree's bed** by Style Mantra (`inverloch-beckett-south.mjs`) was 1 to 2 cm under the road, with only its bricks showing through. It lies on the road, against the new kerb, and no bay line crosses it.
+- **How far along** each thing is comes from the photos, lined up with each other. **How far out** is off the state's aerial: from a photo at eye height, half a degree out puts the kerb 5 m wrong.
+- **The banners** on the flagpoles were plain navy. They're in the colours of the summer ones in the photos, turn about, and two of the poles by the crossing are now four in front of the agency, as in life.
+- About 1,800 triangles, 1,500 on a phone, and no more draws. The list is at 669,200 (537,100 on a phone) of its 680,000. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-kerb.mjs`.
+
+**Guesses.** How deep the beds are, what grows in each, and which way the phone faces.
+**Left out:** everybody at the tables, the red umbrella in the arcade's mouth, the phone company's name, the shire's pictures and words on the banners, and the bike lane's paint.
+
+## Inverloch: the Esplanade Hotel, from Rod's photos (28 December 2026)
+
+Rod went round the hotel on 14 December. The town had its long front, but a small porch roof on the corner where its big gable is, a flat top all along Ramsey Boulevard, and its bistro sign over a porch that doesn't have one.
+`inverloch-espy.mjs` (`espy`, on his list) has it as it is.
+
+- **Where things are.** Eight of his photos show it. Five were lined up with each other and the state's aerial photo (301 measurements, a pixel out in the middle), so sizes are good to 10 cm or so. From above, its roof is the aerial's: the ridges, the hips, the corner's gable, both
+  dormers and the wing at the back.
+- **The front is 5.6 m too long** on the map, at the bottle shop's end, and the drive-through goes by the map. So the front runs on to meet it, and what's along it stands a sixth further apart than it does (`wide`). The corner, the balcony, the roof and the whole of Ramsey Boulevard's
+  side are true to size.
+- **Its own measure:** `at(u, o)` is metres east along the front from its true west corner, and out from it. `side(t, q)` is metres down Ramsey Boulevard's wall from the corner, and out from it. Heights are over a line 18 cm above the walkway at the front door.
+- **What's there:** the balcony right round the corner (`BALCONY`, seven square columns, its wall dipping between them) with the round sign on it; the gable over it with its slatted screen and pairs of posts; folding doors, eight sashes and the tall black windows; the porch over the front
+  door; the sports bar's porch, its light box and the sign up on its roof; POKIES twice; the bow-topped rail, two flagpoles, the street lamp and the garden bed with its posts and chain. An olive and two furled umbrellas show over the balcony's wall.
+- **Whose is what.** The end wall by the drive-through is the bottle shop's (`inverloch-bottle-shop.mjs`): its top goes by the hotel's roof now, and it's 8.6 m deep, not 13. The beer garden is `app.html`'s, and goes by the front door (`own`, `door`). The old hotel in `app.html` is only for when this can't load
+  (`anOwnEspy`). `inverloch-ramsey.mjs` had the hotel's side until today. It's only the shops now.
+- **The three traffic islands** across from it were nearly bare. They're thick with straw tussocks, strappy ones and low mounds, as in the photos, with a concrete way through the two wide ones (`PLANTED`) and a keep left sign on the narrow one. Their kerbs, and the pale gravel, are still `inverloch-junction.mjs`'s.
+- **Next door,** the first shop isn't a pizza shop any more. One photo has it from the hotel to its door: yellow over navy, white frames, "MAKE TODAY A FRYDAY!" over a window of yellow words, and two timber tables. Its card in `inverloch-shops.mjs` says Fried chicken shop, with no number to ring, because the photo
+  doesn't have its name.
+- **People** go between the wall and the garden bed, and two ways under the balcony (`tools/walkers/own_paths.py`). The map's lines ran through the walls once they stood where they really are, by up to 1.6 m.
+- **Where you stand:** there was a 40 cm gap beside the wall where the beer garden's floor stops and the street's hasn't started, and you dropped 30 cm in it. `K.floor` covers it.
+- About 5,600 triangles, 4,800 on a phone, less what came out, and no more draws. The list is at 673,900 (541,000 on a phone) of its 680,000. The signs' second picture is 3,072 rows, which is all its test lets it be: the next place with signs of its own needs some to go, or that raised. No listener, timer or fetch,
+  and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-espy.mjs`.
+
+**Guesses.** The back of it: the wing's end, no windows, and how far back the sports bar's low roof goes. What's inside past the glass. Which plant is where in the islands. The chicken shop past its door.
+**Left out:** everybody in the photos, the brands on the umbrellas, the round sign's own lettering, the pictures on the flags, the cameras, and what somebody's painted on the back of the roof sign.
+**Not done yet:** a parapet and some machinery that show over the sports bar's roof from the south.
+
+## Inverloch: behind A'Beckett Street's shops, from Rod's photos (28 December 2026)
+
+The last three of Rod's photos of 14 December are from behind the street: the back of the arcade from the car park, the bakery's block wall and the art studio's shed from further along, and the yard behind the bottle shop. The town
+had a plain white front for the hair studio, orange brick for the block wall, no shed, no gum, a lawn for the yard and a slatted fence across the end of the drive-through. `inverloch-beckett-back.mjs` (`beckettBack`, on his list) has
+them as they are, with the back of `inverloch-bottle-shop.mjs` to match.
+
+Two chats built this at the same time and didn't know. [#1825](https://github.com/Ashley-Pettit/3dModels/pull/1825) went in first, and this is the two put together: from that one, how big the wall is, the fronts of Barry Plant and the
+butcher, the painted walls round the pub's garden, the palings, and the tree in its far corner; the rest from the other.
+
+- **How big things are.** The wall's concrete blocks are 20 cm a course, and there are 11 to 16 of them in a row to count in both photos of it. With those for a ruler, the two were lined up with each other and the state's aerial photo, a
+  pixel out in the middle: the pallets come out at 1.2 m, the container at 2.9, the doors at 2.4, and the block wall 13.1 m long and 5.3 m high. **Read off the aerial alone it had come out a sixth too big:** the end of the block is under the
+  gum, and the wrong seam in the roof had been taken for it. Count something you know the size of before you trust a solve.
+- **Its own measure:** `at(u, o)` is metres east along the wall from the middle of the arcade, and out from it towards the car park. The map has the bakery's back 40 cm longer, and the hair studio's 1.1 m shorter, and the arcade here is
+  60 cm wider, so the block is stretched to suit, and the studio runs on past the building the map has.
+- **The land falls 1.3 m from the arcade to the gum here,** where the photo has it near enough level. So the top of the wall comes down 60 cm along the block and 50 along the shed, to stay about as high over your head as it is in life.
+- **The yard** is in the town's metres. Its photo was solved by itself, off the lines of the walls and how high his eye was over the land, and the brick in it comes out right, 8.6 cm a course. The town has the hotel 3 m west of the
+  aerial's, so the yard is too.
+- **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
+  the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
+  the shed with strappy grasses round its foot.
+- **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
+  here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
+- **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
+  back, and what comes out for it (`HAD`) goes by that now (`lean`).
+- **The yard behind:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, a skip and a bin,
+  six parked cars and a long iron store. The pub's two other walls round the garden are a grey green in the model and cream in life, so they're painted 10 and 13 cm out from the model's own, clear of its windows (`NOOK`, `LONG`).
+- **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up. Its canopy goes right to the back of the drive (from the street it had looked to stop 3 m short), with a second row of solar panels up on frames, and the slabs' store
+  is under it.
+- **You can go right through** now, on foot or driving: in off A'Beckett Street, through the drive, across the yard, past the gum and out into the car park (the test drives it, at least 2.1 m wide). The car park has no kerb across its corner
+  there, or in front of the roller doors, and two bays that stood in the way are gone (`tools/inverloch/lots.py`: 43 car parks, 472 bays, 0 faults). Its asphalt is 11 cm higher than the gravel, so there's a slope up to it (`K.bank`).
+- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBack.drops` what to leave out as it lays that block, as it does for The Hub and the south side: the
+  agency's plain back wall, which stood in front of the studio's window, and the bakery's back, side and flat roof, which the map has 36 cm further out than the real wall. Its roof is laid again as far as the block building.
+- The place is 7,700 triangles, 5,700 on a phone, and no more draws. The list is at 696,700 (556,000 on a phone) of its 700,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the
+  loading screen.
+- Tests: `tools/test-inverloch-beckett-back.mjs`.
+
+**Guesses.** The long store and the parked cars, which are only on the aerial. The doors and the window along the bottle shop's back past the cool room. What's inside the garden's fence, and the walls and windows round the back of it. The gum
+above the photo's top.
+**Left out:** phone and web addresses, the cameras, the hair studio's fist and scissors, the art studio's heart, the gallery's portrait (plain colours stand in for it), the names on the skips, the forklift and the beer, number plates, and
+who was there.
+**Not done yet:** the solar panels on the yard's side of the hotel's roof.
+
+## Inverloch: going back through Rod's photos one by one (28 December 2026)
+
+Ash asked "Have we done all of rods photos now?". Every pack had been built from, but the yard behind the shops had been missed three times over, so each photo was put beside the town from the same spot,
+looking the same way (his phone keeps where it was and which way it faced; the bearings are magnetic, so 11.6 degrees goes on). This is the first lot of what that found.
+
+- **Signs facing their own fence** (`inverloch-rsl.mjs`, `inverloch-kinder.mjs`, `inverloch-reilly.mjs`): the RSL's three by its drive, the kindergarten's STAFF PARKING ONLY and CAR PARK AT REAR on Reilly Street
+  read back to front. `K.on(a, b)` runs left to right **as you face the wall**, so a and b the wrong way round turn a sign to its fence. `tools/test-inverloch-signs-read-right.mjs` has where you'd stand to read each.
+- **The track behind the Bowls Club** (`inverloch-shore-track.mjs`, `shoreTrack` on Rod's list): sand and leaf litter beside the track, the bush, seven tea-trees over it, tussocks and the old sleeper. It
+  was lawn. What stops you in the bush is `BUSH`, a length at a time, each one convex. The two seats, the marker and the black posts were there already (`inverloch-bowls.mjs`; the seats are two planks on
+  chunky posts now).
+- **The boulders beside it** (`EAST` in `inverloch-yacht-club.mjs`): two more lengths of the rock wall, from the car park to where the boat ramp's own starts, with a way down to the sand between them. How far
+  out they go is off the state's aerial photo. They're greyer than the yacht club's, and go dark at each end to meet what's there.
+- **A clearing with a dent in it clears nothing**, and says nothing: the model only takes convex rings. The rock wall's was dented, so made-up trees stood in the rocks. `clearings` there is a quad a length now.
+- **The surf shop's wall by the church** (`inverloch-lane.mjs`, `inverloch-williams.mjs`): carried up past the roof at its street end, with the name in light blue. The letters are ours, cut out with straight
+  sides, not the shop's own drawing of them. The roof there is lower and flatter as well, and the board on it is blank on the church's side.
+- **The corner in front of the BP** (`inverloch-bp-corner.mjs`, `bpCorner`): Williams Street's island in two parts with a way through, its signs, the paint round it (`strokes()`, which
+  `tools/inverloch/road-lines.mjs` puts in with the rest), the green sign, the street light, a drain and its post, and number 23. The town's two lanes leave a gap there, so it lays its own asphalt (`GAP`); what
+  takes the old wedge out (`WEDGE`, `roads: true`) has to stay inside that. The app's own give way sign on the verge is off (`INV_OWN_SIGNS` in `app.html`): this one's on the island. Number 23 stands on the
+  town's outline of it. From the street it's a wall and a window over the bushes, so the rest is a guess.
+- **No centre dashes on the 4.5 m lanes** in the town centre (`w > 5` where `app.html` paints them): Bolding Place has none in any of the photos.
+
+`tools/test-inverloch-shore-track.mjs` and `tools/test-inverloch-bp-corner.mjs` cover the two new places.
+
+## Inverloch: the beach past the surf club's picnic tables (28 December 2026)
+
+From the same go back through Rod's photos. Two of them look out over the wire fence by the club's bike hoops at open sand and the sea; the town had a green hill 6 m over the picnic tables, with trees on it. It
+came from the survey the model's ground was made from, before the sea took that part of the shore. `tools/inverloch/surf_beach.py` laid the rebuilt dune against that old line, which the model's own picture had.
+
+- **The land** (`tools/inverloch/surf_club_shore.py`): `height.png`, `ground.webp` and `ground-2k.webp`, from the tables to 270 m along. It only takes the land down, and what's further out than the dune's flat top
+  isn't touched. `EDGE` is where the scrub stops. For the first 90 m that's off the photos, and it's 15 m further in than the state's aerial has it (that's from before the sand was put back); from 160 m along it's
+  the aerial's, and it eases into the old line over the last 50 m.
+- **Which way a photo looks.** Rod turned round on the spot and took seven in twelve seconds, and the phone's compass lagged as he turned, by up to 27 degrees. Two that share something (the banner), the row of
+  bike hoops and where the waterline goes to on the horizon put them right. Don't take a bearing from a run of quick ones as it is.
+- **What's on it** (`inverloch-surf-shore.mjs`, `surfShore` on Rod's list): the scrub's front along the top of the bank, tea-trees behind the banner, brush, creepers and dry tufts on the sand, star pickets with
+  orange flags, the two signs on the fence, and by the rescue trailer the bush (it was a dark lawn) and the yellow marker. Its `clearings` take the model's trees off the sand.
+- **The young grass** (`inverloch-surf-beach.mjs`) comes in to the fence, thinner than on the dune: 3,900 plants, 23,600 triangles, still drawn only from nearby.
+
+About 5,400 triangles, 3,000 on a phone. The list's limit goes from 690,000 to 700,000. Tests: `tools/test-inverloch-surf-shore.mjs`, which looks out from where Rod stood, and `tools/test-inverloch-surf-beach.mjs`.
+
+**Guesses:** the bank past the first 30 m, and each stick, creeper and picket. **Left out:** the council's and the state's badges, the QR code and the small print on the signs.
+
+## Inverloch: the arcade at 7 A'Beckett Street, off Rod's photos (28 December 2026)
+
+The third lot of going back through Rod's photos. He took thirteen in the arcade between the pie shop and Alex Scott and Staff, on 18 December. The town's (19 December, worked out from Ash's own photos, in
+`app.html`) had a solid roof and one bare wall; `inverloch-scott-arcade.mjs` (`scottArcade` on Rod's list) takes its place, and only its night lights are left in `app.html`.
+
+- **What's in it:** eight bays of roof, every second one glass; the pie shop's cream block wall hung with listings, stepping in for the last few metres; the agency's red posts, windows and doors down the other
+  side; two tables, two folding boards, the hair studio's hanging sign; red pavers from the footpath out to the car park's kerb.
+- **It stops at the glass** (`END`), 3 m in from the back of the building. What's past that, the gable, the studio's front, the bins and the posts, is `inverloch-beckett-back.mjs`, off the photo Rod took from out there. Two
+  chats had each built that end; when they were put together the studio's door and windows, and the step in the wall opposite, moved 2 to 3 m towards the street, to end at the glass as they do in life. That photo has three
+  listings in the last bay but two as well, where there was one.
+- **It's a metre narrower than life.** The town's two buildings are 3.64 m apart there, so things are where they are along it, but not across it, and shopfronts that step in and out are flat on their wall.
+- **`at(u, w)`** is across and in from A'Beckett Street; heights go over the paving, which climbs 80 cm to the car park. Its `w` is 33.3 more than `inverloch-beckett-back.mjs`'s `o`.
+- **The big hall** (`inverloch-skate-park.mjs`) had no wall along its south side: from the car park you looked into a hollow building. It has brown brick under its sheeting there now, and the community hall in front
+  (`inverloch-hub.mjs`) is closed in at its north end. Neither end is in a photo close up, so the bricks are off the walls round the corner.
+- **One tree** by the netball courts' wine shed is gone (`clearings` in `inverloch-netball.mjs`): there isn't one in the photos.
+
+About 1,900 triangles, 1,800 on a phone. Test: `tools/test-inverloch-scott-arcade.mjs`.
+
+**Left out:** phone numbers, web addresses, badges, and any house that's really for sale: the listings are made up.
+
+## Pipes in Layers, and For sale on its own button (Inverloch and Moorooka, 28 December 2026)
+
+Ash: "Put the pipes menu into layers, then take out for sale and put that where pipes was". So the top row's `#bsSvcBtn` (key 9) is **For sale** in a town with homes for sale, and what Pipes had is under its own
+heading in Layers.
+
+- **For sale is a switch, not a menu.** One press takes you up to Sky view with the pins on, the next turns them off. Back on foot with them still on, a press takes you up to them. It's `T.sales.layer`, as the line in
+  Layers was, so nothing's fetched for it. The word shows on a computer and the sign alone on a phone, as Pipes' did. In `townServices` (`app.html`): `sale`, `SALE_ICON`, `saleUi`; the words are `SVC_WORDS`' `sale`.
+- **Layers** gets `pipesIn`, and no `btn`: `pipesHtml` in `logan/services/services.mjs` for Inverloch, `PIPES_IN` in `moorooka/council/council.mjs` for Moorooka. Its button lights for the pipes too.
+- **Logan keeps Pipes**: it has nothing for sale. So does a town whose list of homes couldn't be fetched.
+- Inverloch Prime's tour of the buttons (`steps` in `inverloch-prime-menu.mjs`) says For sale where it said Pipes.
+
+Test: `tools/test-inverloch-for-sale-button.mjs`.
+
+## Inverloch: the Soundshell, and the lawn at The Glade, from Rod's photos (28 December 2026)
+
+The fourth lot of going back through Rod's photos: his walk through The Glade on 14 December and the photos behind the shell on the 26th.
+
+**The Soundshell** (`inverloch-soundshell.mjs`, `soundshell` on Rod's list) takes the place of the one in The Glade's handoff, a closed half barrel with a hole in its top. From straight in front they look alike. From the
+side the real one's a sheet of iron like a sail, open down both sides.
+
+- **How it was measured.** Eight photos solved together: where Rod was and which way he faced in each, and the iron as one leaning cylinder cut by two planes (`IRON`). The outlines come within three or four pixels in 1,600 in
+  all eight. Its size hangs on where the state's aerial has the four feet. `at(u, v)` is across the stage and towards the lawn; heights go over the stage's top.
+- **His phone's photos marked 13 mm are about 23 mm.** Their real focal length is about 1,110 px for a photo 1,600 wide. Work anything out from the 13 and it's wrong by nearly half.
+- **What came out with it:** the old shell and its apron in `glade-soundshell.mjs` and its mesh (125 kB; the stone shelter, the stairs and the paths stay), the picnic shelter that stood in for it while it loaded
+  (`app.html`), and the older green mat in `inverloch-rainbow-park.mjs`. The model's own grey roof is cleared by the shell's own `clearings` now.
+
+**The lawn** (`inverloch-glade-lawn.mjs`, `gladeLawn`): the sawn-off trunk with one live limb, the trees with four posts round them, the caged one, the staked ones, the two brown tables on their pads, the drain, the leaning
+tree over the stone shelter, the big gums along the top, and at the west end the old white gum by the timber stairs with the trees behind it.
+
+- **Where they stand** is off two or more photos, with the shell, the stone shelter, the board and the stairs to fix where he was: about half a metre on the lawn, two along the top and at the west end.
+- **The timber stairs stay as they are** (`invGladeStairs` in `app.html`). In life they're 10 m long with a landing half way, down a 1.7 m drop. The town's hill drops 3 m there, over 17 m.
+- **Leaves** are The Ripple's and the bush's own cut-outs (`inverloch-scrub.mjs`), in darker greens. If you move something and the test says two share a spot, try the next `seed`.
+- **A golden plane can turn up on this lawn.** Its spot moved 12 m, off the lone tree on the slope: `roam` in `app.html` and `FIXTURES` in `glade-market.mjs` have to agree. All 65 market stalls still go up.
+- **A clearing on Rod's list has to be a ring** (`{ latLon: [...] }`). The model takes round ones (`{ lat, lon, r }`) elsewhere, but one of those in here stops the whole town opening, with nothing in the console.
+
+About 17,700 triangles, 13,200 on a phone; 7,700 went with the old shell. Tests: `tools/test-inverloch-soundshell.mjs` and `tools/test-inverloch-glade-lawn.mjs`.
+
+**Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. **Left out:** the badge on the back wall
+(a plain one hangs there), what the notices say, and the paint on the back of the room.
+
+## Inverloch: the townhouses across The Esplanade from The Glade (28 December 2026)
+
+Two of Rod's photos from The Glade's lawn have them along the skyline. The town had one navy box, off a single outline on the map that goes right round the pool (building 230).
+
+- **`inverloch-esplanade-units.mjs`** (`espUnits` on Rod's list): four along the street with garages between them, five more behind that step up the hill, the unit in the corner, the pool, the court and the carport. Each
+  row has its own frame, `P(u, n)`: along it from the west end, and out from the back wall.
+- **The plan is off the state's aerial**, about 30 cm out. Its lamp posts stand upright on it, so nothing leans there. Heights are off the photos, with a small tree on the lawn to say where the horizon is: every eave and
+  ridge along the front comes out at one level.
+- **The brick end walls** go up past the roof, over the ridge and step down beside the balcony (`OUT`). That's what you notice about them from the lawn.
+- **The pool's level**: dug into the bank at its top corner, walled at the bottom one.
+- **The footpath and the drive** are off the aerial too: 2.1 m of concrete hard up against the fence, and a drive about 7 m wide, where the map's lane was one car wide. The map's lane and the kerb across the drive's
+  mouth come out (`clearings`, `T.kerbs.leave`).
+
+About 5,000 triangles. Test: `tools/test-inverloch-esplanade-units.mjs`.
+
+**Guesses:** everything behind the front row but where it stands and the shape of its roofs, what's under the balconies, and the garage doors.
+
+## Inverloch: the roundabout on Ullathornes Road and Headland Way, from Rod's photos (28 December 2026)
+
+Rod took eight photos there on 28 December ("Update the model using the attached photos"). The town had a ring of garden half as big again as the real one, a grey wedge in each street, and nine made-up houses across the road where it's bush.
+`inverloch-ullathornes.mjs` (`ullathornes`, on his list) has what's there, and `tools/inverloch/ullathornes.py` puts the streets, the trees and the ground under it right.
+
+- **Where things are.** The islands, the lines and the kerbs are off the state's aerial photo, to about a quarter of a metre. The bollards, lights and signs are where the lines of sight from two photos or more cross. The town was then
+  held up beside all eight photos from where he stood.
+- **The ring** is brick with a rolled kerb, a garden of strappy grasses gone to seed, two boards of white arrows and Headland Way's name on a pole. It's 1.2 m north of the map's and 2 m smaller across. You can walk up onto it and the
+  islands, as you can there.
+- **The islands** are concrete with a rolled kerb, dark and old on Ullathornes Road and paler on Headland Way: two on the south side with a gap between them to walk through, one on the north, one on the west, and three long ones down the middle of
+  Headland Way.
+- **Cars keep to a lane each side.** The map has one line for each street right up to the ring, so a car would have gone over the islands. Each way in is two one-way lanes now, as the other big roundabouts have, and Headland Way is two all the way
+  to Oceanic Drive. The asphalt between the lanes is laid here, in the streets' own colour (`GAPS`).
+- **The paint is laid here too,** so the town's painter leaves this ring alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`), and the page draws no islands or signs of its own on it (`ownIslands`, asked with the middle of a ring:
+  any place on the list can have one).
+- **Across the road:** the front of the bush, 18 timber bollards, the lights, two she-oaks by the start of the track to Ayr Creek, the timber fence on the corner, and the gravel drive with number 44's letterbox. Behind that the bush is the town's own
+  low-poly trees, 64 of them. The brick house behind the hedge stays, one storey under a pale roof, as the aerial has it. The nine made-up houses are still in the list, so nothing after them changes, and the module leaves them out.
+- **It's a kilometre and a half from the shops,** and everything on the list is drawn in one go, wherever it is. So a place far out goes in a second set, which isn't drawn unless you're looking that way: name it in `OUT` in
+  `inverloch-rods-list.mjs`, with every picture it borrows from another place. This one is 18,600 triangles there (11,000 on a phone), and adds nothing to what's drawn in the middle of town.
+- **The kerbs** (`tools/inverloch/kerbs.py`): Ullathornes Road has none on its bush side north of the ring (`NOT_HERE`), and the south-west corner is rounder (`WIDER`). A small island's edge is gone round twice now, because where its outline
+  happened to start could leave a piece too short to keep: an island by the hotel lost its kerb that way, and one near (-70, -306) has 5 m more of it.
+- **Three drives** built from garages on Headland Way ran past the kerbs as they are now, and stop at them (`DRIVES`); the lines people walk along stop at them as well (`WALKS`).
+- To do it all again from the map: `python3 tools/inverloch/ullathornes.py --write`, `node tools/inverloch/road-lines.mjs`, `python3 tools/inverloch/kerbs.py`, then `ullathornes.py --ground --write` and
+  `tools/ground/inverloch/under_streets.py --write`. Running it twice changes nothing.
+- No listener, timer or fetch, and it's all built behind the loading screen. Tests: `tools/test-inverloch-ullathornes.mjs`.
+
+**Guesses.** Which bush stands where and how high each is, what's behind the front of it, the grasses in the garden one by one, and the fence and bushes on the corner past the timber fence.
+**Left out:** the phone number on the light pole, small print on the signs and lids, and everybody's cars.
+**Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it).
+
+## Inverloch: the bush track to Ayr Creek Reserve, from Rod's photos (28 December 2026)
+
+Rod walked the track from the roundabout on Ullathornes Road on 28 December and took 17 photos ("Update the model using the attached photos"). The town had a straight tan path over an open lawn, with no bush and no fences.
+`inverloch-ayr-track.mjs` (`ayrTrack`, on his list) has the track and what's beside it, and `tools/inverloch/ayr_track.py` puts the path, the trees and one house in the map.
+
+- **Where it goes.** The state's aerial photo shows it at each end and in a few gaps between the trees. The map's line was up to 5 m out in the middle: the track swings north behind number 44's house, comes back down between two old gums to the
+  back fences, and follows those. Each photo was lined up by the fence: its posts are 2.4 m apart and 1.8 m high, and the aerial has the line it's on. The gums are where the lines of sight from two photos cross. It's good to about a metre.
+- **The phone's compass was 10 to 35 degrees out** in there, one way looking east and the other looking west, so go by the fence and the gums, not by which way a photo says it faces.
+- **The track** is pale gravel, 1.5 to 1.9 m wide, with dead grass and gum leaves down both sides. The map's own path is taken up under it (`roads: true`), as on top of that it showed through from a few metres off. Rod's photos stop at the bend near (-1630, -522), and on
+  the aerial the gravel goes on as far as Surrey Place, so it does here. Past that it's the map's own path.
+- **On the north:** thick bush with a low front and round bushes behind, no two the same height, then thin pale tea-trees and eleven old gums, each where it is: the twin one at the bend, the one with a sawn limb, the one with a heap of dead branches
+  beside it, and the one with a burl. A post and rail at the west end, green pickets behind number 44's, and grey palings with fruit trees in front at the other end, one of them under a white net.
+- **On the south:** garden bushes and mulch behind the long house, a log on the grass, then the back fences of Julia Street: lapped boards with posts proud of them, a gate, and from there on a woven strip along the top. Two purple cordylines, flax, and
+  dark bushes past the junction.
+- **A concrete path comes up from the bend in Julia Street** between two houses. It's on the aerial, and in the photos you see where it joins. It's in the map now, so there's a ramp in the kerb.
+- **The block behind it.** Between Ullathornes Road, Glendale Court and the track it's bush on the aerial, with a few houses and their lawns. The town had lawn right across, with eight made-up houses along Glendale Court's south side that aren't
+  there. Those are left out, a ninth is the real one with the long pale roof now, and 225 of the town's own low-poly trees stand where the aerial has them, none within 9 m of the track.
+- **It's drawn with the roundabout,** in the set that isn't drawn unless you're looking that way (`OUT`): 29,600 triangles, 20,300 on a phone. No listener, timer or fetch, and it's all built behind the loading screen.
+- To do it again from the map, run `ullathornes.py` first, then `ayr_track.py --write`, `road-lines.mjs`, `kerbs.py` and `under_streets.py --write`. Tests: `tools/test-inverloch-ayr-track.mjs`.
+
+**A layer of ground cuts away what's under it** (`K.lay`), so one that's higher than the one beside it shows the lawn under its edge, as a thin green line. Lay them level.
+
+**Guesses.** Which bush stands where, how high the trees are, and what's behind the front of the bush. How the track runs between two photos.
+**Left out:** what's in people's back yards.
+**Not done yet:** what's beside the track from the bend to Surrey Place, where the aerial has a fence down each side, and the track past there.
+
+## Inverloch: Rainbow Park's south end, the gravel to The Glade and the shared path (28 December 2026)
+
+From 15 of Rod's photos of 27 December, off his own walk through it. The town had the map's two straight paths with a corner in them, two made-up cypresses, three rocks and a lawn.
+
+- **`inverloch-rainbow-south.mjs`** (`rainbowSouth` on Rod's list, last, so nothing after it moves): the concrete path round the foot of the fluted cypress and on past the information shelter, the pebbly path to the
+  playground, the gravel to The Glade, the way off it to the timber stairs, the narrow sandy one along the bush, the dark track down to the car park with its gate, posts and signs, four old cypresses' trunks, the bed of bark
+  with its boulders and brick edge, the two hoops and the two seats.
+- **How it was measured:** 25 things in 12 photos were solved together, with where he stood for each, to about 10 pixels in 1,600. The shelter's roof, which is on the aerial, says where the lot sits. The edges of the paths come from
+  the same photos put down on the land, and the shared path's off the aerial, where you can see it past the trees.
+- **The map's paths come up** (`clearings` with `roads`), and `townGlade`'s joints (`concrete`, in `app.html`) no longer run through the park. People walk the real ones (`ROUND_IT` in `tools/walkers/own_paths.py`).
+- **Moved in `inverloch-rainbow-park.mjs`:** the barbecue, the tap, the three tables and one lot of bins, by up to 8 m. Its made-up cypresses, scrub and rocks are out. It draws on the places' one run of random numbers, so
+  its last line burns what those used: nothing later moves.
+- **The gravel's end at the Soundshell** ran under its roof and through the ramp. It's off the aerial now, and stops at the ramp's foot.
+- **The information shelter:** a sandy gravel floor inside a timber edge, where it had a slab, and the shared path's sign half a metre over, beside the path and not on it.
+
+About 9,300 triangles, 6,800 on a phone. Test: `tools/test-inverloch-rainbow-south.mjs`.
+
+**Guesses:** which way the limbs go round the back, how high the tallest trees are (the photos cut them off), the trees at the back of the bed (the aerial alone), and what the two signs at the car park say, which Rod only had
+side on. **Left out:** the grass's dry patches but for a few by the track, and the leaf litter.
+
+## Inverloch: the parking beside Rainbow Park (28 December 2026)
+
+Three of Rod's photos of 27 December look along Ramsey Boulevard past the park's coloured fence. The town had grass from the road to a narrow path, and the model's own power pole at the edge of the road.
+
+- **The bays** are "Rainbow Park bays" in `tools/inverloch/lots.py`: eleven of them, 62 degrees to the kerb, nose in. The lines, the kerb and the path are off the state's aerial photo, about a quarter of a metre out.
+- **`rise`** is new for a car park: how far its kerb stands over its asphalt. This one's 5 cm, as high as the street's own, because the footpath runs right along the back of it.
+- **`inverloch-rainbow-bays.mjs`** (`rainbowBays`, last on Rod's list) has the footpath, two posts, the clump of tea-tree with the tall gum in it, and the power pole. A street's asphalt lies about 11 cm higher over the land
+  than a path does here, so the path falls from the kerb to the grass, 15 cm in its 2.9 m, and has a floor of its own for your feet. The path past the shed stops where this one starts (`NORTH`).
+- **The pole:** the bays' cut-out takes the model's own one out, so the one past the last bay carries its line on down the hill, with the cable that goes up the street.
+- **People** walk along it (`BESIDE` in `tools/walkers/own_paths.py`), and one parked car that stood where the bays come out is gone (`INV_CAR_TIDY`).
+
+About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverloch-rainbow-bays.mjs`.
+
+**Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.
+
+## Inverloch: the motel's back wing (28 December 2026)
+
+The Motel on A'Beckett (`MOTEL` in `town3d/inverloch-abeckett-top.mjs`) stopped with a hipped end two thirds of the way down its lot, and the rest was lawn. Rod's photos 1, 2 and 4 of its back, taken over the fence on Bolding Place, show it goes
+round the corner, and so does the aerial.
+
+- **The wing** (`MOTEL.back`) goes across the end of the drive, 18.8 m by 7.1, in cream blocks. The rooms down the drive run straight into it, on the last one's floor, under one tiled roof with blue gutters.
+- **On the drive:** two more doors and windows under a verandah that joins the other one, a narrow bed with a low palm in it, and the blue gate and railing across to the fence. The drive stops at the bed (it ran on 6 m past it).
+- **Behind it:** a window and a small one to each room, hot water boxes, air conditioners, paths, and the gas cylinders down the west side.
+- **The ceilings of the verandahs** were dark green, the light off the grass. They have the green taken back out of them, down the drive as well.
+- **Where it is:** the aerial's roof, less 30 cm for every metre it's off the ground (the picture leans that much to the north), and it fits between the fences as `inverloch-warrawee.mjs` has them.
+- **Guesses:** the two rooms on the verandah side, and how many windows there are along the middle of the back, as the fence and the angle hide them.
+
+Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
+
+## Inverloch: market day's stalls, back as they were (28 December 2026)
+
+The fruit, coffee and bread stalls beside the Lions' were drawn from Rod's photos and went live that evening ([#1858](https://github.com/Ashley-Pettit/3dModels/pull/1858)). Ash, the same night: "restore the market day stalls back to their
+original other than the lions stall". So sites 1 to 3 and 44 have the made-up stalls they had before, 65 stalls go up again, and two of the Lions' volunteers are back where they stood. The Lions' own stall and Ian are as they were. **Don't
+bring the three back** without asking him.
+
+## Inverloch: across the road from Mitre 10 (28 December 2026)
+
+`town3d/inverloch-mitre-verge.mjs`, from photos 6 to 9 of the 35 Rod took round Mitre 10 on 26 December 2026. The grass there had one made-up tree on it, and the highway's far side had a row of round ones.
+
+- **On the grass:** two street lights, the street's name, eleven young trees (some still staked), two old gums and three middling ones, two picnic tables on slabs, the fire danger sign, the bus shelter with its footpath, and the kerb round
+  the corner and along the service road.
+- **Over the highway:** the green sign to Wonthaggi and Morwell with the arrows under it, a brown one for the winery, two more lights, the paddock's fence, and the big gums with the bushes at their feet.
+- **Where things are** is off the aerial, which shows each one's shadow. In the test, each is the same way round from where Rod stood as it is in his photo, to 2.5 degrees. His phone's compass was 23 to 32 degrees out here, so don't
+  go by the bearing in those photos.
+- **It's a piece by itself** (`APART` in `inverloch-rods-list.mjs`), so none of it's drawn unless you're looking that way. About 13,800 triangles, 9,300 on a phone. The crowns have a layer or two of leaves laid flat inside them, so the bush is solid from the air too.
+- **What went:** twelve of the round trees in `app.html` (still made, then thrown away, so the dice come out the same for the rest), and the estate's own tree on the grass.
+- **Not as in life:** the real corner opens out wider and has a concrete island in it. The town's cars would drive through that, so the kerb goes by the town's road.
+- **Guesses:** which tree stands where behind the front of the bush, and the tables and the seat in the shelter. **Left out:** the winery's name, and the other signs along the highway.
+
+Test: `tools/test-inverloch-mitre-verge.mjs`.
+
+## Inverloch: trees in front of signs (28 December 2026)
+
+Going back through Rod's photos one by one left a few places where a tree nobody planted stood in front of a sign.
+
+- **The jetty's boating signs.** Behind them, round the end and along the top of the rocks was a patch of 66 of the town's plain made-up trees, one with its branch across Boating Safety Information.
+  `inverloch-verges.mjs` (`verges`, last on Rod's list) has the tea-tree that's there instead, built with `inverloch-scrub.mjs`: its edge is off the state's aerial photo, and how high it is by eye. The signs
+  themselves are still `inverloch-jetty.mjs`'s (`BOARDS`), nearly a metre further from the kerb, by where their feet are in Rod's photo, with the tall white DANGER sign and three old timber posts.
+- **L.A. Auto Service's sign.** The wattle behind it is there too, with the dry grass and litter under it. The seven balls of leaves in `inverloch-post-office.mjs` are out, and so is the estate's plain tree on the same spot.
+- **Two single trees** are out of the town's own list (`STRAY` in `tools/inverloch/rods_trees.py`): one in front of the police station's sign, and a dark conifer by the builders' containers at Thompson Reserve.
+- **The yacht club's old building** by The Ripple has a low dark hedge under its window, not three bushes out over the path.
+
+Everything on Rod's list draws on one run of the kit's dice, so taking the jetty's old bushes out would have changed every place built after them. `inverloch-jetty.mjs` throws the same number away, and
+`inverloch-ripple.mjs` does the same with its own. (A check that all the other places came out as they were: `node` a script that asks `K.rnd()` for its next few numbers after the place, before and after.)
+
+About 3,000 triangles, 2,300 on a phone, for 66 trees fewer. Test: `tools/test-inverloch-verges.mjs`.
+
+## Inverloch: lines on The Esplanade and Bayview Avenue, and the caravan park's cabins (28 December 2026)
+
+Three small things left over from going back through Rod's photos, checked against the state's aerial.
+
+- **The Esplanade round the bend** past The Ripple and the yacht club has one unbroken line down the middle, from x 62 to 161 (`UNBROKEN` in `tools/inverloch/road-lines.mjs`), and a short one past the raised crossing by the Angling Club.
+- **Past the Angling Club** there's no line at all, all the way along by the caravan park (`BARE`). The model's own dashes there are left out (`SKIP` in `inverloch-lines.mjs`).
+- **Bayview Avenue between Reilly Street and the BP** has a bike lane each side: a line 2.1 m in from each kerb (`SIDES`), and on past the end of that piece of the avenue, with dashes over the BP's drive (`BIKES`). The avenue's 1.4 m
+  wider here than in life, so it's the distance to the kerb that's right.
+- **The ten cabins across the road from the Angling Club's end** (`invCuttrissDeluxeCabins` in `app.html`) are cream with nearly white roofs. Their colours are worked back from the town's light, as `inverloch-kit.mjs` does.
+- **Left out:** the bikes painted in the lanes, the parking bay at the top by Reilly Street, and the second line past the raised crossing. **A guess:** where the avenue's north line starts, as a tree hides it from the air.
+
+Test: `tools/test-inverloch-road-paint.cjs`.
+
+## Games, on or off (all three towns, 28 December 2026)
+
+Rod: "suggest a Games enable/disable in settings that hides some of the more gamey features." Ash: "yes both" (the other's the switch that keeps market day and the carnival up).
+
+- **Settings, just under Controls: Show games.** For everybody, on unless you turn it off, and kept on that device only (`an3d-games` is `"off"`; nothing's kept while it's on). In Logan it's Show extras, as nothing there says
+  game (1 December 2026).
+- **What goes:** Escape Artist (and the police car asking if you want to play), the race with whoever starts it, the T-rex and the potato hotrod that brings it, the golden car, plane and helicopter, and the gold rings (the possum's
+  mission, number 6's pool, the sky rings). Out of Go to, Jump to and the Prime signs' lists too, and nobody else's game asks you in. **What stays:** everything you can drive, fly, ride or be, other players, chat, emotes, the
+  mechanic, and the big buttons at The Glade and the reserve.
+- **It's done there and then**, with no loading: `T.setGames(on)` in `app.html`. The race and Escape Artist are taken out by their own `dispose` and made again, and `C.games` in `townCar` takes the hotrod and the golden rides out of
+  `owns` and `planes`, the two lists everything there goes by (what's near, what a tap finds, what's solid), and puts them back. They're still in memory, just not drawn.
+- **Turned off in the middle of one, you're out of it.** Anyone's T-rex fight puts you in it where you stand, and anyone's race puts you on its grid, neither of them asking, and at first the switch said to finish it first. Now you leave it, as you would with the
+  cross on its card. If it's a T-rex fight of your own it's over for everyone, as when you leave town. Only rings you've started yourself, and Dino Land, are seen through first (`C.inGame`).
+- **Nobody's left waiting for you:** whoever has a T-rex lobby open is told once that you're not coming (`lobno`; their card said you'd been asked), and so is whoever starts a race (`out`, as when you're busy with something else).
+- **Came by an invite to a game** (`?race`, `?rex` or `?escape`): they're on for that visit, whatever the switch says.
+- No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
+- `tools/test-inverloch-games-switch.mjs`.
+
+## Inverloch: always up, for everyone, and a Christmas tree (28 December 2026)
+
+Rod: "Suggest some features such as Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear." Ash: "yes both".
+
+- **Settings, Just you, Always up, for everyone:** three switches, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
+  of it, its round button, its posts and the pad you stand on (`P.away` in `invStand`). So are the players' own switches for it in Settings, and the words on the carnival's calendar and its page on the Prime sign that say to press
+  the button. Off, it's packed away and the stand's back.
+- **How it's kept:** in the same layers as a press (`invKept`: `inverloch-market`, `inverloch-carnival`), as a 2 where a press is a 1. A page from before this reads a 2 as on, so it shows it, with its button. The Worker didn't change.
+- **As with a press,** it goes up behind the loading screen if the answer's in time. After that it's asked for every 30 s within 400 m, and nothing goes up, comes down or goes under a thumb on a stick, or in a race, a T-rex fight or
+  Escape Artist. The stand waits till what it switches is up, so if you're standing where a stall goes there's still a button.
+- **The Christmas tree** (`inverloch-xmas-tree.mjs`) is on the flat of the lawn at The Glade, clear of every stall: there's 1.7 m or more to walk round its fence on market day. It has no button: it's there while that switch is on
+  and not otherwise (`inverloch-xmas`), and nothing of it's fetched or made till then. 8.5 m to the top of its star, about 4,900 triangles (3,300 on a phone) in five draws, and one small picture for its sign. Its two strings of lights
+  take turns, about once a second, within 160 m. You can't walk through the fence, and it won't go up on top of you.
+- **It's made up.** Inverloch's carols are sung at The Glade each December, but there's no photo of a tree to go by.
+- `post` in `src/explore/collision.mjs` hands back what it put up now, so the stand's can be switched off (`hidden`).
+- Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
+  `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
+  switch these off before taking any code out.**
+
+## Inverloch: Alex Scott and Staff's verandah, under their roof sign (28 December 2026)
+
+Ash, with a picture from the footpath of the V sign up in the sky on three legs, and nothing under them: "Connect this properly based on the structure being updated".
+
+- **Why.** The south side's new shops leave out what the town centre stood there, and the agency's verandah was meant to stay. But `townModelBlock` takes everything that touches as one shape, and leaves all of it out when its
+  middle is among the new shops. The old verandahs shared their corners, so the agency's roof and red boards went with the pie shop's. The pictures on the boards, the posts and the sign are pieces of their own, so they stayed, in the air.
+- **What it is now.** In `app.html` (`awningBays`) the agency's roof and boards, over the arcade's way in as well, touch neither neighbour: 3 cm clear of the pie shop's, 15 of Benny's, and the boards 2 cm longer than the roof, so their ends
+  aren't in one plane. A post holds the end by Benny's, which used to rest on Benny's own. `inverloch-beckett-south.mjs` lays iron over that roof and a lining under it, as the shops beside it have (facing down, the old sheet took the light off the grass
+  and was nearly black). The sheet follows the land, which bends here, so the iron and the lining are 2 and 4 cm off it to clear it on Medium and Low as well. The sign's legs come down onto a plate each and run up the back of its boards, where they caught only the bottom 5 cm.
+- **Keeping something of the town centre's beside something that goes?** Leave a gap between them, a centimetre at least, and look at it from underneath.
+- **On Ultra** the old verandahs' beams, rafters, window frames and glass were still drawn, over both sides of the street (`detail-abeckett-ultra-v1.json`, which the model reads by itself): bare frames in front of Benny's, and out over the road
+  past TerryWhite's lace. All fourteen fronts it had have their own verandahs and windows now, so its list is empty. The beta reads the same file, so its old fronts on Ultra are as plain as they are on High.
+- About 180 triangles, no more draws, listeners, timers or fetches, and it's all built behind the loading screen. Tests: two in `tools/test-inverloch-beckett-south.mjs`, off the app's own code: neither the roof nor the boards touch what goes, and there's iron under each leg.
+
+**Guesses:** the post by Benny's, and what the lining's made of.
+
+## Claim this as my house, in Layers (28 December 2026)
+
+Ash: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house", then that the card should say why a house doesn't look like the real one, "that building houses takes time and effort, and if they'd like, they
+can put in a request for them to update their house". Inverloch and Moorooka (`home-claims.mjs`, `T.claims`). Not Logan, which is the council's, and not the iPhone app, which sends nothing you type to other players.
+
+- **How it goes.** On foot, out the front of a house and facing it, open Layers and press it. Type a first name and a sign the shape of a house goes in a couple of steps in front of you, on the house's side of the kerb: "Sam's house". One house a person: claiming another moves
+  your name there. After that the line in Layers is "My house", which takes you there, takes your name off, or asks for the house to be updated.
+- **Or press its front door** (Ash, the same day: "I also want to be able to claim by pressing on the front door from within 2m"). On foot, standing 2 m from it or closer, a click or a tap on a house's front door opens the same card (`P.pressAt`), and the sign goes in beside the door: a step or three out from it
+  and to one side, where there's room, off the road and not under you (`beside`). Pressing the door of a house that's been claimed opens that sign's card (`taken`). From further off nothing's changed: with click to walk, a click on the door walks you up to it, and the next one opens the card.
+  - **Which door.** Nothing drawn says it's a door, so `front-doors.mjs` works out where the model put it, for the one house you pressed. In Inverloch a plain house's is on its front, in the place of a window the model picks with the house's own dice. In Moorooka it's on the wall that most faces the nearest street,
+    in the place of its middle window. Both match the models' own code, which `node --test tools/test-inverloch-front-doors.mjs` runs beside them, so a model that changes how it does it fails that test.
+  - **Houses with no door to press.** On those any wall does it, up to the height of a door: the ones drawn by hand in Inverloch (most have no door drawn, and nothing says where the others' are) and Moorooka's up on stumps, which its model leaves the door off. A hand-drawn one is known by the plain house it's in
+    place of, from the list app.html gives the model of which to leave out (`cleared`), and can be up to 8 m bigger than that or off to one side of it. That 8 m is a guess that takes in nearly all of them.
+  - **Not offered as your house:** sheds and garages, a shop's front (it has its own card), a wall within 16 m of a shop, a landmark, a club or the public toilets, and 1 Albatross Drive, which you walk into.
+  - **The sticks.** It's asked last, after players, signs, artworks and Linda's van (`onWho` in app.html), on foot, never with a thumb on a stick or in the middle of a game. No new listener, timer or fetch: the list of houses is the one the traffic has read already, and it's taken in the first time you press a wall (about 4 ms).
+  - **Tried in a browser,** as Tom, at phone and computer sizes. Inverloch: all 4,344 plain doors with a clear way up to them answered from 1.9 m, none from 2.4 m, and none on the wall 1.3 m to the side; 481 of 518 hand-drawn houses did from a side picked at random. Of 200 shops and public places, five answered, each
+    of them a building next door to it. Moorooka: 862 of the 877 doors tried did (the rest are below the ground out the front, where it's steep), and 450 of 454 houses on stumps; no shops did. Not on an iPhone.
+- **It puts a first name on a real home, for anyone to see, and nobody checks.** So it's one word, letters only, and a claim that comes in with anything more is never shown (`firstName`, `settle`). The swear words are the noticeboard's. The card says everyone will see it and to
+  ask a parent first. There's no street address with it. And anyone can take a name off, for everyone, with two taps on the sign: whoever lives there might not be who put it there.
+- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which didn't need changing: it holds them a day. Every hour `tools/board/homes.py` files them in `board/homes.json` on the `board` branch, by the same rules, and
+  drops the ones that have been taken off, name and all. To take one off by hand: the Noticeboard workflow, `house`, with its id.
+- **Nothing in the middle of a game.** What's claimed is asked for as the town loads, and again as Layers opens (once in 45 s at most). The signs are made again only if that changed, and never under a thumb. No touch or pointer listener. All the signs are one shape and one picture.
+- **Asking for an update** writes an email to Ash in your own email app, as a for sale sign's high res offer does: your first name, what it looks like now, a link that opens the town at the house, and that it's your home or you have its owner's OK. None of that's kept in the game.
+- A scripted browser's claims stay on its own screen (`dry`), so testers don't put signs in the real town. `node --test tools/test-inverloch-home-claims.mjs`.
+- **When the Lions' page is up** ([#1849](https://github.com/Ashley-Pettit/3dModels/pull/1849)), the update request could point there instead.
+
+## Inverloch: the bus is a V/Line coach, at the coach stop (28 December 2026)
+
+Ash: "Park the bus at the bus stop near envo centre. Make it a vline bus".
+
+- **Where:** at the kerb in front of the two shelters (`inverloch-coach-stop.mjs`), in the yellow box, its nose up the hill as the traffic goes on that side. The door's at the yellow strip that leads across from the shelter. It was in
+  A'Beckett Street out the front of The Hub, and the two parked cars it stood in place of there are back.
+- **What it is:** `townPlaneParts(undefined, "coach")` in `app.html`, by itself: about 1,450 triangles in one draw and no picture. `townBusParts` picks it for Inverloch, for your own bus and for another player's. Moorooka's and Logan's are as they were.
+  It's the size the bus was (`townTrafficBodies.bus`), so how it drives, what it bumps into and who can stand on it haven't changed. (The real ones are longer and taller.)
+- **The colours** are off photos of V/Line's coaches taken from October 2025 to December 2026 (railgallery.wongm.com): white, purple at both ends and along the top, a dark skirt with a yellow line over it, black glass, a silver bull bar. **Its name is in plain letters.** V/Line's own logo isn't here, nor the pattern in
+  its purple, nor whoever runs the coach.
+- **Traffic:** the lane up the hill goes past with 33 cm to spare. It's 1.45 m out from the kerb to the coach's middle for that: at 1.9 m cars went by 5 cm off it. The town's road is 3 m wider here than the real one.
+- **The yellow lines** were laid at one height over the land. The road's own top is 25 to 50 cm over the land there, so the middle of each line was under it. The town lays them on the road now, as it does the white ones (`roadOverlay`).
+- The GPS's coach stop is on the footpath, where you wait, rather than where the coach stands.
+- **Guessed:** INVERLOCH as where it's going, and the two hatches in the roof. No interior: the glass is black, as the bus's was.
+- Tests: `tools/test-inverloch-foreshore.mjs` (it's at the stop, off the kerb, clear of the lane) and `tools/test-inverloch-no-flicker.mjs`.
+
+## Inverloch: Ian, of the Lions, on market day (28 December 2026)
+
+Ash: "at the market stall, put the people who are most active at the front of the barbecue", then "Ian from lions is keen" and "Make Ian walk around the market in his lions gear" (`inverloch-ian.mjs`, put up by `glade-market.mjs` with the stalls).
+
+- **The one volunteer with a name, because he said yes**, through Ash. His first name and the club's, and nothing else. He isn't a likeness: the same plain figure as the other eight, who are still nobody in particular, in the club's blue shirt and cap, with a name badge.
+  Anybody else goes in the same way: once they've said yes themselves.
+- **His lap** is 125 m and two and a half minutes: 18 s at the front of the barbecue, looking out at the path, along the front of stalls 45 to 56 with a word at 48, round the end, back up the aisle with a word at 13, and round by the bins. It clears every stall by 1.4 m and the Lions' own
+  things by 48 cm (`WAYS`, `STOPS`). It's worked out from the clock, so everyone sees him in the same spot. He waves when you're within 8.5 m. He isn't solid: you can walk through him.
+- **Eleven pieces that bend** (`figure` in `inverloch-lions-stall.mjs`, `pose`): each foot that's down stays put while he goes over it. 12 things to draw, only while the market's up and you're within 75 m, 30 times a second.
+- `node --test tools/test-inverloch-ian.mjs`
+
+## Inverloch: Williams Street up to the roundabout, and two homes for sale you can walk into (28 December 2026)
+
+Ash: "Render the rest of William street up to the roundabout. The houses for sale I want fake interiors for", "For 20 22 these are for sale so use these photos as high quality", "Don't change anything that is already decently rendered" and "Render them a little sharper".
+Four of the buildings there were drawn as shops, and the rest were plain boxes.
+
+- **The street's west side** (`inverloch-williams-west.mjs`): 17's two cream brick units behind the brushwood fence, 19 with its split blocks and mauve box, 21B with the golden cane palms along its white piers, and 21A behind it. For 15, only the hedge, drive and fence: its house is `inverloch-childcare.mjs`'s
+  and hasn't changed. The big silver birch, and the 40 signs on their patches of red paving.
+- **The east side:** the eight townhouses of The Reefs at 20, with the wall out the front, the hedge and the pool (`inverloch-reefs.mjs`); the weatherboard cottage at 22 (`inverloch-twenty-two.mjs`); 24, 28, and in front of 26 its two gums, brick wall and gate (`inverloch-williams-east.mjs`). 26's own house is as it was.
+- **Not touched:** the BP, 23, the childcare centre, the cabins, 9 to 16, the road, the roundabout.
+- **What they're made of** is in `inverloch-home-parts.mjs`, on top of the kit: weatherboards, tiles and fence boards that are each their own piece, windows with curtains in them, gutters, gums. And one measure for the whole stretch, `at(u, v)`: u metres east and v metres north along the blocks. It's what everything below is in.
+- **Where things stand** is Vicmap's blocks (State of Victoria, CC BY 4.0), OpenStreetMap's outlines and the state's 2025 aerial. What's on the outsides was looked at and drawn by hand: Google Street View of October 2025, and for 22 and 4/20 the outside photos on their listings (2025). No picture is in here. **Guesses:**
+  most of their backs, 22's north side, 21A's walls, that all eight fronts at The Reefs are as number 4's is, and how high 22's floor is, as the land climbs faster here than it does in life. The footpath is up to 4 m inside the real boundary on the west side, so those front gardens are that much shorter.
+- **Left out:** who lives there, the agents' boards on 17, number plates.
+
+**The rooms** at 22 and 4/20 (`inverloch-open-homes.mjs`) **are made up, and have to stay so**, as 1 Albatross Drive's are: which room is where, their sizes and all that's in them. Nothing's from a listing's floor plan or its photos of the inside. A sign as you come in says so, and the card on the for sale sign does as well. No alarms, cameras or locks.
+
+- **How they're made.** `COTTAGE` and `TOWNHOUSE` list the walls with what's cut in each, the rooms, and what's solid. The outside walls and windows are the real ones (`CUTS` in 22's file, `FOUR` in The Reefs'), and each house's own file leaves out the glass and the doors when there are rooms to see (`homes` in what
+  `installRodsList` is given). Number 4 has three steps up to its kitchen. Its stairs are behind a shut door, and upstairs isn't there.
+- **The game still asks one thing**, `T.openHouse`, about all three houses: are you in one, where does a tap go, which way is it round the walls. `installOpenHomes` puts 1 Albatross Drive's answers and its own together, so nothing changed in how you walk, look or use the sticks. Only a tap's way round is new, and it goes by
+  the town's own walls as well (`planner`), so it knows the porch rails, the steps, the fence and the trees.
+- **Small furniture lets you through**, as small things do everywhere since this morning, but a tap takes you round it.
+- About 28,000 triangles in five draws and one small picture (the sign). The rooms show within 75 m, and past that their windows are plain dark glass. Working out the ways round takes about 45 ms while the town loads.
+- **When one's sold,** take it off the list (`tools/inverloch/sales.csv`): the test fails until it's out of `HOMES` too, or its card says so.
+- **Their for sale signs** stood on the footpath. 22's is against its front fence and 4/20's is on the grass by the kerb now (`STANDS` in `tools/inverloch/sales.py`). Run with `--homes`, that script turfs two ground pictures elsewhere in town again: put those back.
+- These homes can be claimed by pressing on them, though there was no house there for `front-doors.mjs` to find: a place that draws one says where its walls are (`HOMES` in its file, `drawn` in `home-claims.mjs`), one outline to a home, porch and all. Not 22 or 4/20.
+  A wall is what has more than a metre of something solid behind it, and most porches don't: the front doors at The Reefs, 24 and 21B did nothing when you pressed them until that outline counted as well (`within`, later the same day).
+- **Put right later the same day:** you could see through to the grass between two pairs of The Reefs' garages (their walls were 7 cm and 1 cm apart), and into the taller ones' roofs. A pot plant's leaves came out through 4/20's front wall, and the lining of 22's kitchen wall through its back corner.
+- **Not tried on an iPhone.** Looked at in a browser at phone and computer sizes, and walked through by tapping, in and out of both.
+- Tests: `tools/test-inverloch-open-homes.mjs` (every room can be walked to, no way into a wall, taps go round things, the land's under the floors, nothing flickers, the sign's words), and `tools/test-inverloch-rods-list.mjs`.
+
+## The town moves, whatever the computer asks for, and fewer people in Inverloch (28 December 2026)
+
+Ash, with five pictures from his computer: "dude stuck in footpath here", "another dude stuck", "another", "stuck in car", "people stuck". Then: "decrease the amount of people around town by about 30%".
+
+- **Why they were stuck.** Each town's model stops everything of its own when the browser says `prefers-reduced-motion: reduce`: Windows with Animation effects switched off, a remote desktop, an iPhone on Reduce Motion. Inverloch's 307 people are put out before its footpaths go down, and it's walking that lifts them onto
+  the paving and sends them along it (`townWalkers`, `anPeople`). So on a computer like that they stayed as first put: 50 of the 173 on the streets 10 to 36 cm down in the paving, two in parked cars. Opened in a browser set that way, the man at the Invy Cafe's window was exactly as in Ash's picture.
+- **What else had stopped:** the water, boats and gulls, the people out walking in Moorooka, a flood rising in Logan, and the sharpness that drops when a computer's slow, in Inverloch and Moorooka. So Auto never stepped down there either, as it waits for the sharpness to be at its lowest.
+- **Now** `make`, in `townModelPair`, says `setAnimating(true)` to every model once it's ready, a sharper one built later too. The app's own cars, players and walkers never stopped for that setting, so a still town round them wasn't what anyone had asked for. The page's own animations (spinners, cards sliding in, the
+  T-rex shaking the view) still do as they're told.
+- **30% fewer in Inverloch** (`invFewer`): three in ten are left out by where they stand, the same ones for everybody, from the streets, the parks and the beach alike: 273 down to 187. Nobody's walked who isn't there. The ones who walk near you are 7 on a computer (10 before) and 4 on a phone (6). Moorooka and Logan are as they were.
+- **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
+- `node --test tools/test-inverloch-town-moves.mjs`
+
+## Escape Artist: restart, join late, who's been asked, and planes (28 December 2026, night)
+
+Ash: "I want to be able to restart a game of escape artist if I was the one who initiated it. I want a way a person can join a game in progress. If they join Inverloch ask, want to join the game of escape artist in progress?", "Slow the plane of the escape artist but give it dodge. I can't see the btn to boost in a plane in
+escape artist", and "escape artist doesn't seem to be always invite everyone. maybe if they are flying or maybe they said no. Let me know if it invited and they said no. Or if they have fun features off show said no".
+
+- **Restart** (`againB`, `anew`, `restart` in `escape-artist.mjs`): a round arrow under the × on the card, only for whoever started the game (`started`, kept with the game, so a reload doesn't lose it). It takes two presses within 3 seconds. A restart is an ordinary new game with the old one's id at the end of its "go"
+  (`of`), and that's carried in "at" and "ok" too: a phone that missed the "go" hops across on the next word it hears, within 2 seconds.
+- **Joining one that's on:** the question says who's playing and how long is left. Not now leaves a **Join Escape Artist** button at the top (`joinB`) until the game's over, 110 px down on a phone, clear of the icons. It comes, goes and changes only with no thumb down.
+- **Who's been asked** (`answers`, `why`, `nudge`): two new words between phones, `["asked", id]` and `["no", id]`, and `["wait", id, why]` for somebody who can't be asked just now (flying, driving, walking with a thumb down, in a race, with a menu open). They're told once, on a line at the top, that a game's waiting. A phone with
+  games switched off has no Escape Artist to answer with, so `townPeers` says no for it. Somebody reading the last game's results used to never be asked: they are now, after 4 seconds.
+- **The getaway** (`RULES.rush`, `twice`): twice as quick for 6 seconds after taking over, where it was twice for 8. Ash, later that night: "Give the escape artist more speed for 2 seconds fewer." We made that two and a half times, a guess at how much more, till he said, early on the 29th, "Escape artist not 2.5 just 2". Gold is still 5 seconds.
+- **Easy, medium and hard bots** (`LEVELS`), on the card that starts a game. Ash: "Check handicap is working for bots, perhaps instead make it easy medium or hard bots with hard the current setting. Medium 5% slower, easy 10% slower. With dodge dice rolls 50%, 30%, 10%." The handicap did work, on foot, in a car and in the air. But a bot
+  also gets 2% quicker for every point it's behind, up to 20%, so within three to five points a slowed one had it all back. A medium or an easy one gets none of that now. A level is still a handicap of 0, 1 or 2 steps to the game, so an older copy of the town plays along.
+- **Easy bots that weren't** (Ash, 29 December 2026: "Is difficultly on escape artist working? Easy bots seem quite fast and are dodging very often"). In whole games in the real town an easy bot dodged 8% of the time somebody came at it and a hard one 49%, so the dice were right. Three things weren't. **The levels were
+  forgotten:** every bot went back to hard, without a word, each time the page loaded. They're kept on the phone now (`an3d-tag-bots`). **Speed:** an easy one was 10% slower, but every bot was 20% quicker from over 100 m back, which more than made up for it. That's all of it for a hard one, half for a medium one and none for
+  an easy one now (the last number in `LEVELS`, `spurt`). **Dodging on foot:** the dice were thrown four times a second, and a bot that hadn't thrown yet turned sharply anyway, so one on foot nearly always did when a car came at it. They're thrown every frame now, a bot only turns on a yes, and once for each.
+- **No slower on grass** (Ash, the same morning: "Remove slower on grass during escape artist"). It was 10%, for you and the bots, and all of it's gone: `RULES.rough`, `onTar` and `C.tagRoad`.
+- **Gloat and the ending** (Ash, 29 December 2026: "decrease the time to gloat by 1 second and 1 less point. Make me able to gloat from within my car but not plane", and "Remove the final plane chase. Keep the logic if the escape artist gets in a helicopter or plane"). 4 seconds and 4 points; in a car you go round on
+- **Power-ups** (`escape-powers.mjs`; the rules are in `RULES` and `story`). Ash, 29 December 2026: "sporadic power-ups that the escape artist can find ... much more often to players with lower scores. At most I can have one at a time". A box turns up on a road 45 to 120 m ahead, on your own screen only: about every 13 s
+  for whoever has the fewest points and 45 s for whoever has the most (`findWait`). What counts goes to everyone as `["perk", id, t, what, d]` and is kept in the game's list with the rolls and gloats, so it's the same on every phone and survives a crash.
+  - *Decoy:* three bots (`newBot`) that look just like you, drive off three ways for 5 s, and aren't in the game. Nothing points at you meanwhile. Each cop's own phone says if they've caught one (`hit`): +1 each, three at most. The bots among the police go after any of the four (`lure`).
+  - *Magnet* (`magnetFor`): the cop with the most points is carried off 70 m in 2 s, and the nearest 45 m in 1 s if that's someone else, over whatever's in the way. *Rocket jump:* 50 m up and down in 4.3 s, at double speed (`C.tagJump`, or your own jump on foot). *Fast gloat:* 2 s. *Bonus:* +1.
+  - *Autodrive*, only for the police and only over 200 m back in a car: it carries you along the road (`C.tagRail`, `C.tagPut`), through traffic, up to 360 km/h, and stops 20 m short. 540 m took 7 s. Driving it by the GPS's Autodrive got stuck behind other cars.
+  - Bots use decoys, magnets and bonus points. They don't look for boxes or landmarks.
+- **The winners fly in** (`escape-winners.mjs`). Ash, 29 December 2026: "At the end display the winners as cars that fly in over Inverloch at 35m, starting with 1st place - show player names, score, if not 0 show gloating points". Over wherever you finished, looking at the middle of town, so nothing new has to load. The winner's gold; eight cars at most;
+  about 9 s for four players; a draw shares a place, and whoever left isn't in it. Each phone puts on its own, from the points they've all agreed on. The cars are drawn as other players are (`*w0` and up, `car~0ffb703g`: the `g` keeps the town's own cars out of it). Any tap, click or key ends it, then the results card comes up with Play again.
+- **Landmarks** (`LANDMARKS`): 14, all within 2 km of the middle of town. One 260 m to 1.5 km off comes up 12 to 21 s after you take over, then every 22 to 38 s. +2 within 13 m of it.
+- **Ash's list of 29 December 2026, 10:49 am on:**
+  - **Gloat** ("Gloat cd down to 30. Initially 20 after becoming the escape artist", and "Gloat time to perform should be based on player count 5p - 3.5 secs 4p - 4 secs 3p - 4.5 secs 2p - 5 secs"): `gloatCd`, `gloatFrom` (counted from when you took over now, not from the start of the game: `opens`) and `gloatBy`.
+    Whoever starts as the escape artist can't score for 30 seconds, so theirs opens then. The phone that's gloating counts who's in it and says how long it'll be (`len`), so it's the same everywhere. Six or more is 3.5 s as well.
+  - **"Gotcha!" and "Haha, can't catch me!"** (`shout`, `town3d/voice/escape`): ElevenLabs, eleven_v4, the voice Charlie, trimmed and levelled to match the radio's. Only you hear them.
+  - **Slower to slow down** (`fade`): 1% off the top for every 5 seconds free, where it was 1.5%, and still never under 60%. After a minute you're at 84% (it was 79%), after two 72% (61%). **More help from behind** (`band`, `most`): 8% for each point, up to 80%. It was 5% and 50%. A bot's is as it was.
+  - **Landmarks are worth 5**, and getting to one makes you gold for 5 seconds and twice as quick for 6, as taking over does (`goldAt`, `landed`: a catch in that time isn't one, and it's worked out from the lists, so it's the same on every phone). The label under the green arrow says it's optional and what it's worth.
+  - **Autodrive** goes by itself as you drive through its box (`autoGo`), and stops 35 m short (`autoTo`).
+  - **The winners fly in straight away.** It was 3 s to be sure, 1.8 s of "You win!", and then not till both thumbs were off the sticks, which on a phone was most of the wait. Now it's 1.2 s with other people in it (`settle`), a quarter of a second against bots (`alone`), and thumbs don't matter: it's laid over the top, and
+    the sticks stay put till they're let go of (`bswinsheld`). The game's card, the names and the bots are put away afterwards, with no finger down.
+  - **No Code 1 or Lights in a game**, or their keys (`C.tagOn` in `copTick` and as you get in). They only went with no thumb on a stick, so they stayed on the escape artist's car.
+  - **Bots and their dice** ("The bots are not respecting the evade dice role"). In 36 whole games the dice came out right: 51, 32 and 10 yeses in 100 for hard, medium and easy. But a decoy or a magnet went off as soon as anybody was within 70 m, whatever the dice said; somebody who swung wide and came straight back got
+    another throw; and on a no it still swerved about in front of you. Now one throw covers everything it can do (`botEvade`, or the roll, or on foot a sharp turn), it's 8 seconds at least to the next (`AGAIN`), and on a no it holds its line (`firm`). The other way round, a police bot you'd dodged had hold of you again
+    the moment your two seconds were up: in 12 games against hard ones, 12 dodges out of 18 were caught within 4 seconds. Now it goes on past, as you would, and has to come round (`past`): 5 out of 26.
+  - **Your own car rolls again when you dodge.** Its line had ended up in the comment beside it when gloating from a car went in (#1877), so you dodged but nothing showed.
+  - **How long it is** ("Make game length adjustable by host on loading screen"): 3, 5, 10 or 15 minutes, on the card you start it from (`howLong`, `LENGTHS`), ten if nobody's picked, and kept on their phone. It goes round as the last thing in "host", "go", "at" and "ok" (`len`), so everyone who's said yes sees it, and whoever comes in late, comes back
+    after a crash or never heard Start plays the same length. A phone with an older copy says nothing about it, and that's ten minutes. Points count twice for the two minutes before the last one, and less of a game under six minutes (`doubleOf`: from 1:10 in three minutes, 2:20 in five).
+  - **The zone** ("Do 2, 3", of the ideas he'd been sent: "for the last 2 minutes the play area closes in on the town centre, so everyone ends up in one big chase"; `town3d/escape-zone.mjs`). An orange wall comes in from 1.3 km at 11.5 m/s to 280 m round the shops, and stays there for the last half minute. It starts with 1:30 to go in five minutes and
+    1:15 in three, from nearer. Where it is goes by the clock alone, so nothing's said about it between phones. **What it does is our call:** nobody's stopped, slowed or pushed, only the escape artist has to mind it, and outside it's a point off every 2 seconds (`out`), which is more than they make by staying free, with points counting twice or not. Not
+    while they're gold, and not below nothing. That goes in the list as a power-up does, so everyone has it. Outside, the edge of the screen's orange and the arrow points back in. There's a call on the radio as it starts (`radio/zone.mp3`, in the voice of the others). Landmarks and yellow boxes at the end are inside it, whoever's in the police a long way off gets Autodrive as it starts, and a bot on the run thinks 12 seconds ahead of the edge
+    (`zoneSoon`), as on foot it isn't as quick: in 16 whole games, hard and easy, none was ever caught outside.
+  - **Awards** (the other idea): longest run, most dodges, cheekiest gloater (gloats nobody stopped) and quickest catch, one person each (`awards`). They go up over the cars once everyone's flown in, 0.75 s apart, so the ending's up to 3 seconds longer, and they're on the results. Level on one, it goes to whoever has fewer of them so far, then fewer points, so they
+    get about. Worked out from the lists, so it's the same on every phone.
+  - `node --test tools/test-inverloch-escape-zone.mjs`. The zone, its fines, the awards and the length were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
+  - **A bot could stop the whole game.** With the way to you worked out as "there already" and nothing in it, reading its first spot threw an error every frame. It took about 30 games to come up.
+  - **Unstick** ("Unstick is coming up when I'm not stuck or too early. Consider if should have two triggers but not as fast if I'm not actually stuck"). It came up every time you backed up from a standstill: that only takes you 1.2 m in the first second. Now **wedged**, with no way out forwards or back (`boxed`), it's there in
+    about a second and does itself a second later; **only getting nowhere**, it's there after four seconds, or eight of going back and forth in one spot, and it's yours to press. On foot it's quick only if you're hemmed in. The race's is as it was, but not for backing up. `tools/test-inverloch-escape-unstick.mjs`.
+- **A game's rarely called early now**, as there's more that could still be won (`spare`).
+- **Scores** are a box each on the card (`.pts`): you, then the most first, four on a phone and five on a computer.
+  the spot (`C.knock`), and bots gloat in theirs. At a minute to go everyone's only told so (`lastMinute`). `finale`, `RUNWAYS`, `C.copRun`, `C.copChop` and the quicker dodges of that minute, all written about above, are gone. Air support for a flying escape artist is as it was.
+- **Planes in the last minute** (`RULES.wing`, `wingLow`, `rollLast`): the escape artist's plane is at 0.85 of its speed, on top of what already slows them the longer they're free and the further ahead they are, and never under half. The roll is called Dodge everywhere, and is back in 10 seconds in the last minute (20 before it). In a plane its button is over Boost on a phone, and beside it on
+  a computer. **The Boost nobody could see:** planes had one all along. The helicopter given to whoever makes a catch in the last minute didn't. It goes from 50 to 75 m/s now. How much slower, and how often, are guesses of ours: they're the first lines of the file.
+- **Not tried** between two real phones, or on an iPhone.
+- `node --test tools/test-inverloch-escape-restart.mjs tools/test-inverloch-escape-asked.mjs tools/test-inverloch-escape-late.mjs tools/test-inverloch-escape-artist.mjs`
+
+## Explore: the mouse, clicking on people, a black van, and Ian's vest (28 December 2026, night)
+
+- **The view jumping about** (all three towns, computers only). Ash: "there are issues with the camera viewport jumping around". A page can ask Chrome for the mouse two ways. The plain way goes through Windows' own pointer, which is put back in the middle as it nears the edge of the window, and now and then a move is measured from
+  there: half a window sideways, and back. Explore asked for the steady way (`unadjustedMovement`) when you clicked, but the plain way each time you walked off with the keys or shut a card. `takeMouse` is the one way in now. Where a browser only has the plain one, `leapt` leaves out a move that's over 30% of the window and six
+  times the last one. **This is from reading the code and what Chrome's known to do: it hasn't been seen to happen here, or tried with a real mouse on Windows.**
+- **Clicking a player** (all three towns). Ash: "if i click a player dont show that come to me thing, thats meant just for the icon". `P.tapAt` only looks at their name and their arrow at the edge. A click on the person is a click like any other, and walks you.
+- **The black van.** Ash, with a picture: "bug when sharing vehicle, driver may have press i". The wildlife van's logo is one picture shared by every one of them. After it's sent to the graphics chip, what's left here is thrown away (`letGo`), but it was marked as wanted again (`kept`). Putting the Lights on (1) makes a new van for
+  everyone watching, the old one's picture went with it, and there was nothing to send again. Now a kept picture is kept.
+- **Ian's vest.** Ash: "Ian should have the high vis vest, not the other guy". `LOOK` in `inverloch-ian.mjs` has it, his badge sits on top of it, and the volunteer at the barbecue who had it is in the club's shirt.
+
+## Click to walk goes where you click (all three towns, 28 December 2026)
+
+Ash: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car".
+
+Two faults, both in where a click lands (`F.on.clickGo`; now `goSpot`, beside the turn's own sums), not in the walk:
+
+- **It aimed under the paving.** A click is a line from your eye, and it was followed down to the model's bare ground. What you see and stand on is laid over that, 18 to 30 cm higher (`T.footY`). From eye height that's about a tenth too far. And it looked every 40 cm or more, so you could be that much out as well. It's followed to what you
+  stand on now, and closed in on to the centimetre.
+- **It looked straight through houses in Inverloch.** The model's `solidAt` has none of them there. What stops you walking into one is the walls' outlines (`T.invStatic`), which the click never asked. So a click on a house went to the ground behind it, and you slid along its wall trying to get there: that's the car he felt. The line's now traced
+  through the outlines too (`trace` in `src/explore/collision.mjs`: run `python3 tools/explore_collision.py --write` after changing it), and you stop at the first thing you clicked on.
+- **The outlines don't say how high they are,** so: 2.2 m or more across is a building (of the town centre's 279 that wide, 271 are over 2.6 m tall), a car's 1.5 m, and anything thinner is a fence. The line meets a fence within a metre of the ground, or up to 1.7 m if there's no way past it 70 cm to either side. Trees and small things don't
+  stop it. **So a sign, or a gatepost over a metre, can still be clicked through.**
+- Anything with a card, a door or a seat of its own (a shop, a for sale sign, a car you can drive, Linda) is asked first, as before. A click on the ground past the end of a fence still takes you round it.
+- **Measured** with 720 clicks from 60 places on Inverloch's footpaths, against what's drawn under each. On the ground: 42% were within a metre before, 92% now, and half of them exact. On a wall or a car: half were 9 m past it before. Then eight were walked: no more than 15 cm off, in a straight line. A click takes under a millisecond. The
+  8% still out are garden beds and kerbs that are only drawn, which you walk through as well.
+- **Not tried on an iPhone.** A tap goes by it too.
+- `node --test tools/test-inverloch-click-walk.mjs`
+
+## 15 Williams Street, the pink house behind the hedge (29 December 2026)
+
+Ash, with a picture of it from the game: "render this house". It was a plain salmon box with a smaller one on top (`inverloch-childcare.mjs` drew it, from two photos over the fence). It's in a file of its own now, `inverloch-fifteen.mjs`. Its hedge, drive, fence and letterbox are where they were, in `inverloch-williams-west.mjs`.
+
+- **What it is:** a grey rendered front on four piers, with a porch behind them and a terrace on top; the pale pink rooms upstairs, set back, all to one height with a metal cap; the grey iron roof just showing over that; a low pink wing down the south fence; the garage at the end of the drive. In the yard, a pergola and a pale shed. The big gum
+  over the back lane is there as well: it's behind the house in every picture.
+- **How it was measured:** Google Street View of October 2025, from three spots along the street (none of its pictures are in here). Each corner that shows in two of them was worked out from the way it lies from each. They agree to about 20 cm, and `tools/test-inverloch-fifteen.mjs` keeps those angles. From the street the upstairs looks like three
+  heights: it's one, and further back in places. The back wing, the pergola and the shed are off the satellite picture, set on the street picture's corners. Then the town was drawn from the same three spots and put beside the pictures.
+- **Guesses:** every window on the north and west sides, the shed's walls, the garden behind the hedge, and the front door, which is in the shade of the porch in the one picture that looks that way.
+- **The front garden's about 4 m shorter than it is,** as the town's footpath is that far inside the real boundary along here (17 to 21 are the same). So you see more of the house over the hedge than you would.
+- You can walk up the drive and along the porch to the front door, and press it to claim the house. The rail in front of the door is there in the picture, so you come in at either end.
+- `node --test tools/test-inverloch-fifteen.mjs`
+
+## Inverloch is one town for the whole visit, on a computer too (29 December 2026)
+
+Ash, 28 December 2026: "Investigate recent crashes in Inverloch: they were on pc". The log had three notes from PCs that day. Two were false alarms (below). The third, at 4:39 pm, was a laptop with 8 GB on High: "The browser reclaimed the graphics memory this model was using".
+
+- **What was happening:** a town made at High couldn't change to anything. So on a computer on Auto, which opens on High, 12 seconds under 27 frames a second had the page build a whole second Inverloch beside the first, to show it at Medium. Seen in Chrome at 1280 x 720: 595 MB of JavaScript, 909 while both were there, 809 kept after. The page's
+  process got to 1.8 GB. So the more a computer struggled, the more it was asked to hold. A first visit did it on the way up, from Low to High. **That it's what closed his PC is likely, not proven.** It didn't run out of memory here.
+- **Now** the model goes to High and back in place, as it has between Low and Medium (`tools/town/inverloch_high_in_place.py`; run it again after a rebuild). High is Medium with all of the trees, drawn sharper and further off: once the trees are planted again there's no telling them apart (63,422 trees either way, and the same picture to the pixel but for
+  the clouds and whoever's walking by). So nothing in Inverloch ever makes a second town (`single`, `inModel` in `townModelPair`), and what the app hands the model isn't kept here in case.
+- **Measured,** same page, once it's open: 304 MB of JavaScript, not 595, and 741 MB in the page's process, not 1,403. A first visit: about 300, not 830. The moment of most memory while it opens is about what it was.
+- **A step down on a computer** cuts the sharpness, the shadows and how far things are drawn at once, and thins the trees out after, 3 ms a frame (about 210 frames). Going up it's all at the end, as before. Behind a computer's loading screen the trees get 12 ms a frame.
+- **A phone's the same as it was,** and so are Moorooka and Logan, where a computer on Auto still builds a second town to change level.
+- **The crash notes:** there was one between all the tabs of a browser, so a town opened in one tab took the note of another that was still opening for a crash. Each tab has its own now. On a computer, one written less than 15 seconds ago is looked at again 20 seconds later, and if it's moved on, that tab's alive.
+- **Not tried on a real PC,** only in Chrome without a graphics card.
+- `node --test tools/test-inverloch-one-town.mjs`
+
+## Explore: the view doesn't hop (all three towns, 29 December 2026)
+
+Ash, 28 December 2026: "there are issues with the camera viewport jumping around". The mouse was the first cause put right (above, 28 December). Then the view was recorded frame by frame, on foot, in a car on 2 km of roads and in a plane, looking for anything it does in one frame that you'd see. Three things were left:
+
+- **Pushing against a hedge or a fence.** You're helped along by half a metre sideways, about three times a second (`bsUnstick`: Ash, 29 November 2026, "I struggle to get around objects"). It went in one frame, 51 cm, and everything on the screen with it. You still go just as far and as often, but what's drawn glides there (`bsGlide`): the most
+  it moves in a frame is an ordinary step's, 11 cm.
+- **Zoomed out on foot.** You and the view went by the ground itself, not by your eyes' smoothed height (`bsSteady`). So it went up a whole kerb in a frame, and outside 15 Williams Street, over a gap 6 cm wide between two pieces of the ground, 29 cm down and 39 up in two frames. `bsFeet` puts both where your eyes say your feet are: 1 cm at most.
+  When something behind you brings the view in, it goes back out three times slower than it came.
+- **A car's view, left alone, going back behind it** (planes, boats and the rest too). It went at full speed from the first frame, up to 425 degrees a second if you'd got in facing the bonnet, and only in the frames you were over 1 m/s, so it went in jerks at a crawl. `bsSettle` eases into it, and turns at 110 degrees a second at most. When it does it
+  hasn't changed: 1.2 s after you last looked round, and never if you've set the view yourself.
+
+What moves you, what stops you, and how the sticks, the keys and the mouse work are as they were. Ordinary driving, flying and walking over kerbs close in were smooth already. A passenger's view wasn't touched: it has its own smoothing (`townGlide`). **Not tried on an iPhone, or on a PC with a real mouse.**
+
+- `node --test tools/test-inverloch-steady-view.mjs`
+
+## Explore: fences don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
+
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop on the other side: the
+  jetties, the lookout at Eagles Nest, verandahs, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
+- **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
+  `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
+- **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
+- `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+## Inverloch: the islands into the roundabout by the BP (29 December 2026)
+
+Ash, with a picture from above of the roundabout at Williams Street and Bayview Avenue: "Fix the blocks that lead into this roundabout". The model's own splitter islands are set in 45 cm from the lanes, with nothing under them, so each stood in a green triangle. The
+eastern one was too small for it to draw, so there was only the triangle. And its old wedge still showed on top of the island in front of the BP, which `inverloch-bp-corner.mjs` was meant to have cut out.
+
+- **`inverloch-bayview-ring.mjs`** (`bayviewRing`, on Rod's list) has the other three islands, the asphalt between the lanes under all four (`GAPS`, in the streets' own colour, as at Ullathornes Road) and the paint round the three.
+- **Where things are** is off the state's aerial photo (Vicmap), laid over the model's own asphalt: the two agree to about a quarter of a metre. Each island's in two parts with a way through between them. How they're made is the BP's, which is off Rod's photos.
+  **A guess:** that each has the BP's two signs on its pole. The aerial shows a pole's shadow at each, not what's on it.
+- **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
+- **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
+- **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
+- **The middle** is `inverloch-bayview-middle.mjs`'s, below.
+- `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Inverloch: the middle of the roundabout by the BP (29 December 2026)
+
+Told that the real middle is gravel with a bluestone cross and no tree, and asked if ours should be changed to match, Ash said "Yes".
+
+- **`inverloch-bayview-middle.mjs`** (`bayviewMiddle`, on Rod's list): a pale kerb, a band of concrete, gold gravel in four quarters, the cross with a wider middle, sixteen posts (eight round the middle, two more out along each arm), seventeen shrubs and one spiky plant
+  in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
+- **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
+- **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
+- You can step up and walk across it. Nothing on it stops you: small things don't, since later the same day.
+- `node --test tools/test-inverloch-bayview-middle.mjs`.
+
+## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
+
+Ash, with a picture of what the middle sign opens: "Polish this". It was three white boxes the same size, each with two or three lines to read.
+
+- **The video's the big one.** Its first frame (`prime/inverloch-prime.webp`, 39 KB, fetched as the card opens) with a yellow play button and how long it is. Nothing of the video itself is fetched till it's pressed, as before.
+- **The other two are rows** under it, one line each and an arrow. Where the card's 620 px or more across (a computer, or a phone on its side) they stand beside the video instead, so it all fits on a phone's screen on its side.
+- Moorooka has no video, so its card is just the two rows.
+- What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
+
+## Explore: a better drone (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Improve the drone". It was eleven boxes with a silent rotor that went round the body, not four that went round their own motors.
+
+- **It's a proper quadcopter** (`townDroneParts` in `app.html`, made up after no make or model): a rounded body with a stripe, four arms with a motor, a leg and a light on each, white in front and red behind, two eyes and a camera under the nose. About 1,000 triangles. The remote (`townRemoteParts`) has a screen, sticks and aerials.
+- **The rotors** are still blades on the ground and a blur in the air, as the helicopter's are. The motors are at the corners of a square, so the shimmer is a quarter turn of all four about the middle.
+- **Camera** (X on a computer): what the drone's camera sees, level however it leans. The right stick or the mouse points it. With it on, the left stick flies forward and back and turns, as the keys do. The button's the pigeon's Coo, in the same place. The frame round the picture is there from the start and only fades in.
+- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It bounces softly off what it hits, where it stopped dead. (It drifted as it hung there and rocked back to stop, till later that day: below.)
+- **It flew in circles** if you were looking off to one side: the view went round with the drone and the drone went after the view. Once you've turned the view yourself it stays put while a stick's flying, so forward is where you're looking. If you haven't, it goes round behind the drone straight away.
+- **In Inverloch it faces away from you** when you walk up to it (`away`), so you take off from behind it and see the remote's screen.
+- **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
+- Other players see the new one, with its blur. Beta has the old one.
+- `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
+
+### The drone: Take photo, no 360 or buzz through its camera, and gentler steering (29 December 2026)
+
+Ash: "Drone, in camera mode add take photo, save it to my computer or phone, removing the noise. Remove 360 in camera mode, the steering is a bit aggressive in non camera mode".
+
+- **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
+- **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
+- **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
+- **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
+- Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
+
+### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
+
+Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
+
+- **Turning:** full speed from the first frame, and it stops when you let go. On the stick 120 degrees a second at most, on the keys 92, by the mouse 109. It was 172 and 109 when he said "a bit aggressive", then 92 and 72 with a wind-up, so this is between the two and has no wind-up.
+- **Hovering:** dead still. It swayed a couple of centimetres. It doesn't rock back to stop now either, only tips forward the faster it goes, as it always had.
+- **Kept:** getting up to speed and climbing are as they've always been, and so is the soft bounce. Through its camera it still eases into a turn, or the picture would jerk.
+- To change it: the 2.1, 1.6 and 1.9 (radians a second) in `const by = ` under `veh === "drone"` in `app.html`.
+- No listener, timer or fetch is new, and the sticks' code isn't touched. `node --test tools/test-inverloch-drone.mjs`.
+
+## Explore: with Use mouse, the mouse is always a pointer (all three towns, on a computer, 29 December 2026)
+
+People playing found "Mouse is a pointer" and "Mouse moves camera" confusing: the same mouse did two things. Ash took three of five suggestions ("Do simple all except 4", then "Actually don't do 2"): the pointer, dragging and the cursor.
+Not the view swinging round behind you as you walk, and not what a click does. In `app.html`:
+
+- **Moving the mouse only moves the pointer.** `F.simple` is Use mouse on a computer now (it was Google Earth style's), and the view never takes the mouse over with it: no lock on a click, a walking key, Start or a menu closing, no right click to swap, and no box saying which it's doing.
+  This undoes 3 December's "change it so the mouse does lock like the wasd mode does", for Use mouse only. **WASD is as it was.**
+- **Hold and drag to look round.** The view keeps still for the first 6 px, so a click doesn't nudge it. In a car, holding the button still drives and both buttons still look, except while it's driving itself or you've a driving key down (`F.dragLooks`): then a drag looks round, where it took the wheel off you.
+  A plane is aimed only while the button's held. It used to follow the mouse with nothing held.
+- **The cursor says which:** an open hand over the view, closed while you drag, a finger over something a click opens, gets into or walks up to (`F.on.hand`, `F.on.over`), and the crosshair in what the mouse drives. It's worked out 8 times a second at most, about 1 ms, and only when something has moved.
+- **`over` in the modules** (for sale signs, claimed houses, landmarks, Prime's signs, bins, artworks, Linda) is a click's own test without the doing: it opens, shuts and presses nothing. Something new to click needs one too, or the hand stays open over it.
+
+Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
+
+## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
+
+Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
+
+- **The colours** are off photos of the real ones: a white nose (`NOSE`), a red cabin and engine (`BODY`), and a yellow belly, tail and slash behind the windscreen (`COL`), with a white line where the red and the yellow meet. The tail rotor has red and white bands.
+- **The words** are RESCUE across the doors and SURF RESCUE along the tail, in the same dots as EXPLORE was. The real ones carry the service's badge and their sponsor's name. Those are theirs, so they're left off, and there's still no registration on it.
+- **New on it:** a winch over the back door on the right with its hook hanging, and a searchlight under the nose on the left.
+- 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
+- `node --test tools/test-inverloch-helicopter.mjs`
+
+## Inverloch: the helicopter's the air ambulance, and the surf rescue one's saved (29 December 2026)
+
+Ash, with Ambulance Victoria's page about its helicopters: "Change helicopter, save that one I might put it back". `townAmbulanceParts` in `app.html`, for both of Inverloch's helicopters (behind The Hub and at Bunurong Field) and for other players'.
+
+- **To put the surf rescue one back:** `const TOWN_HELI_INV = "ambulance";` in `app.html`, make it `"rescue"`. That's all. Everything that goes by a helicopter's size is in `TOWN_HELIS` beside it: where its rotors turn, where you get out, how far back the view is, how near you walk up to it,
+  what a possum holds on to, and Escape Artist's box round it (`T.heliBox`). The tests go by the air ambulance being in, so `test-inverloch-air-ambulance.mjs` will say so.
+- **Inverloch only.** The surf rescue one is still the one in Moorooka and Logan, as Ambulance Victoria doesn't fly in Queensland. The golden one is the small one everywhere. Both are the same to the last triangle: only the few helpers they share moved, to `TOWN_HELI_KIT`.
+- **The shape** is the AW139 they fly, by its published size: 13.6 m nose to tail, 13.8 m across the blades, on wheels. The paint is off photos taken between July and November 2026.
+- **How it's painted:** `LIVERY` is a list of outlines seen from the side (or from above, for the windscreen), the top one first. The skin is cut along them and each piece is one colour, so the windows, the slashes and the blue aren't laid over anything and can't flicker. Only the words are, 16 mm off.
+- **Left off:** the service's badge, the operator's name, the maker's and the registration. Those are theirs. AMBULANCE and HEMS are on it, as they say what it is.
+- **Guesses:** how the inside's laid out, and how far each window is along it to within about 20 cm.
+- 8,450 triangles, where it was 3,920, in the same five draws, two of them in town. The shape's worked out once for both, behind the loading screen. No listener, timer, fetch or picture is new, and the sticks' code isn't touched.
+- How it flies hasn't changed. Its blades clear the hangar at Bunurong Field by 3 m, and the trees behind The Hub by 2.
+- `node --test tools/test-inverloch-air-ambulance.mjs tools/test-inverloch-helicopter.mjs`
+
+## Inverloch: getting about indoors (29 December 2026)
+
+Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the hub and the two arcades". So in 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, and the arcades at 10 and 7 A'Beckett Street
+(`town3d/inverloch-indoors.mjs`):
+
+- **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
+  card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
+- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+  the rest, facing away. In a game you walk it.
+- **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
+
+Good to know:
+
+- Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
+  files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
+- The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
+- Not done: zooming out indoors still puts the camera up in the roof.
+- `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
+
+## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
+
+Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
+
+- **The paint:** white over sea blue, a sunset line where they meet, waved like water and rising to the tail, and the sun over two waves on the fin. SCENIC FLIGHTS is on both sides, on top of the wing (read from behind, as you fly it) and under it (read from the ground as it comes towards you). It's made up: no real operator's name, and no registration.
+- **The letters** are the helicopter's dots, now in one table for both (`TOWN_DOTS`, with N, I, G, H and T added). `townWord` makes a word out of as few bars as it can for a flat place.
+- 1,860 triangles, where it was 750, in the same three draws. Its size, its wheels, what it bumps into and how it flies haven't changed.
+- `node --test tools/test-inverloch-scenic-plane.mjs`
+
+## Explore: the emotes are under Chat (all three towns, 29 December 2026)
+
+Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat was in Emote's menu as well. Now there's Chat, where Emote was: just under Get in the car on a phone, top left on a computer. `townTalk` in `app.html`.
+
+- **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
+- **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
+- **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
+- On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
+- `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
+
+### Chat is read out more often (all three towns, 29 December 2026)
+
+Ash, on a computer: "my dad is typing but it's not reading out what he is saying". Chat was only read out from within 40 m, though its words show from anywhere. Then: "Always read out a passenger in your vehicle", "Use the PC's built-in voice until
+the download finishes", "Make it 60m. Also if there are less than 3 players, always read the chat". `townHears`, `chatted` and `chatVoice` in `app.html`.
+
+- **Fewer than 3 players in town, you among them:** always read out. Bots aren't counted. With 3 or more, it's anyone within 60 m.
+- **Someone riding with you:** always. A passenger sends no place of their own, so theirs stayed where they'd got in, and they went quiet 40 m down the road. If you're a passenger too, anyone else who's a passenger is read out, as nothing says whose car they're in.
+- **On a computer** its own voice reads until Emma's (about 90 MB, once) has downloaded, which starts with the first line, as it did. If hers can't be had, its own carries on. A phone always uses its own.
+- `node --test tools/test-inverloch-chat-read-out.mjs`.
+
+### The footpaths at the roundabout by the BP (29 December 2026)
+
+Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
+the street from the gaps in the islands, which were right.
+
+- **Where they are:** off the state's aerial photo (Vicmap, a pixel is 12 cm there), in `invCentreFootpaths` in `app.html`. Each comes to the kerb in line with an island's gap, with a pad of white dots, and the kerb drops
+  there by itself. The north-west and north-east corners' paths are new; on the BP's corner there's a way over that wasn't there, and one that wasn't real is gone.
+- **Not quite where it is:** the path past number 28's garden wall runs beside the kerb in the photo, about 2 m further out than here, where the wall was built to the old line. Only its ways over have moved.
+- **Signs:** the app's own give way signs on the other three corners are gone (`INV_OWN_SIGNS`). Each island has one, and two of these stood in the new paths.
+- **People** walk on them: "the roundabout by the BP" in `tools/walkers/own_paths.py`. They stop at the kerb, as they do everywhere: nobody walks over a street.
+- **The jagged edges** ("Render distance issue", the same day): the concrete in the gaps was 0.5 to 2 cm over the lanes beside it, and the streets are drawn a little nearer than they are, so from far up bits of road came through. All
+  four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.
+- `node --test tools/test-inverloch-bayview-ring.mjs`: every gap has a path to the kerb in line with it on both sides, and clears the road by 3 cm or more.
+
+## Inverloch: the Rotary clock and its corner, checked against October 2025 (29 December 2026)
+
+Ash: "Look for any mistakes or polish around the rotary clock in Inverloch." Everything on the corner was measured again: the bearings to it in five of Google's street-level pictures of October 2025 cross within half a
+metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced, and none of the pictures is in here.
+
+- **The clock** (`TOWN_CLOCK`, `TOWN_CLOCK_SIZE`) was 4 m too far east (it went by Google Maps' pin), turned 13 degrees off the street (a sign the wrong way round), and a fifth too big. It's 1.7 m across the cogs, 4.7 m to the
+  middle of the dials and 6.4 m to the masthead. It had one gold cog and one navy one, of 26 teeth: it's two clocks back to back, each gold in front and navy behind, of 24. The numerals ran into each other; they're narrower.
+- **The four picture blocks** (`TOWN_BLOCKS`) ran north-west in one line. They step off to the north-east, each square to the street. `artworks.mjs` has the same spots, and its test checks they match.
+- **The corner:** the gardens along the kerb and the car park, the way out to the crossing, the grey panel, and the round corner into Reilly Street, which was a square notch of road. The 40 sign stood in the road; it's in the garden
+  and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
+- **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
+- **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
+- The link and loading pictures of the clock (`share_shot.cjs`, `town3d/loading`) were taken before this.
+
+### Tap to read signs, from Sky view (29 December 2026)
+
+Ash, with a picture of the wreck of the Amazon's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial". On foot nothing's changed.
+
+- **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
+  far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
+- **The three Prime signs** too, in Inverloch and Moorooka (Ash, the same day, with a picture of them from the air: "Allow tap from sky view"): either side of one, or within a fingertip, and it opens where you are, ahead of a landmark. `P.skyTap` in `inverloch-prime-signs.mjs`.
+- **The Market day and Carnival buttons** as well ("Also market and carnival btns"), from up to 100 m off, on the button or the sign over it. It said "Get out and walk" up there, so nothing went up on top of you: now that goes by where you left yourself on foot, not by the camera. When Ash presses one it's for everyone, as on foot. `P.skyTap` in `invStand`.
+- **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
+- A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
+- No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**
+
+### The spud car's hiding (29 December 2026)
+
+Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod stood on the corner of A'Beckett Street, by the golden car. It's in the gap between the green food truck and the blue container now, up the drive beside
+The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
+all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
+
+## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash, over ten minutes: "remove collison from flagpoles like the ones outside the real estate near clocktower", "remove collison from these sorts of things on the ground" (with a picture of the timber edging round the car park by the skate
+park), and "remove collison from small trees and bushes". On foot and driving. It takes over from "Not trees" the day before.
+
+- **Lets you through now:** logs, low walls, edging, planters, garden beds, long tables, hedges, the edge of the bush, every bush, and trees up to about 8 m. The flagpoles never stopped anybody: the garden bed they stand in did.
+- **Still stops you:** a building, a parked car or boat trailer, a tree over about 8 m, a pool, a shed or a container, and a rail or a low wall with a drop of 75 cm or more beside it. Where to draw those lines is ours.
+- **How:** everything solid in the finished town was measured (how high it is along its edge and inside it, whether there's anything over it, the drop beside it). `LOW` in `inverloch-fences.mjs` (636) and `moorooka-fences.mjs` (124) has the middles of
+  what lets you through, and `BIG` (336 and 17) those of the big trees, which are all of `plant` that stops you. `fences` in `src/explore/collision.mjs` goes by them.
+- **A new one:** something low or a bed, `fence: true` on its corners. A bush or a small tree, `plant` as ever. A big tree, `grid.plant(x, z, r, undefined, true)`, or `tall: true` beside `tree` on its corners.
+- Nothing's put down standing in any of them (`taken`), and going through one in Escape Artist makes its crunch.
+- `node --test tools/test-fences.mjs`.
+
+### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
+
+- **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
+  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
+- **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
+  the right of the headings. The scrollbar's thin, too.
+- `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
+
+### Flying with just the mouse, one way for all three (29 December 2026)
+
+Ash: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane". On a computer with Use mouse, in every town. The way it works is ours:
+
+| Do this | Plane | Helicopter, drone |
+|---|---|---|
+| Hold the left button | Takes off by itself, and flies where you point | The same |
+| Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
+| Hold the right button | Slows down, lands and stops | Pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot") |
+| Scroll | Faster, slower | Up, or down to land |
+| Hold both and drag | Look around | The same |
+
+- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
+- The helicopter in the boss fight keeps its own way: the left button fires there.
+- `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
+
+## Go to: the games at the very bottom (29 December 2026)
+
+Ash: "Add back escape artist and similar to jump but down the bottom". That morning they'd gone from the top of Go to to the middle, under the popular places, where they were easy to scroll past.
+
+- **At the end of the list, in every town,** under Games ("Things to do" in the iPhone app): the race, Escape Artist (Inverloch only) and the T-rex. `T.gps.games`, called last in `suggestions`. The rest of what was with them (the clock, Unstick on foot, who's in town) is still under the popular places (`T.gps.extras`).
+- **The search finds them:** "escape", "race" or "rex" finds the one, "games" all of them, after any places that match. It only ever looked for places.
+- With Games off in Settings they're not in either, as before.
+- It's the order of a list as it opens: no listener, timer or fetch. `node --test tools/test-inverloch-moorooka-gps.mjs tools/test-inverloch-games-switch.mjs`.
+
+## The plane rings: only when you ask, and Skip at Inverloch's old airfield (29 December 2026)
+
+Ash: "don't autostart the plane rings quest. It should start if I speak with the air guy near the airfield (new dude). Look up inverloch for context".
+
+- **They never start by themselves,** in any town. In Moorooka one take-off in twenty had them, and every one if you'd asked the pilot in Alexander Park for that. Both are gone (`skyRings` in `townPerks` isn't read any more). Now you ask, each time: the pilot there, Skip in Inverloch.
+- **Skip** (`SKIP` in `app.html`, drawn by `townPlaneParts(…, "skip")`) runs the scenic flights: a pilot's shirt with gold bars, sunnies, a straw hat, a headset round his neck. He's made up. He stands on the grass of the old airfield, 11 m from the plane, clear of its wing and its way out, facing the
+  track you come up. Walk up to him (1.9 m, as with everyone) and say you're in.
+- **What happens then** (`C.skyGo`): the ten rings go up there and then, while you're on foot with nothing held, and the arrow points at the plane. The clock starts as its wheels leave the ground (`sky.wait`), so there's no rush getting in. Not off the ground in four minutes, or a race or Escape Artist
+  starts, and they come down.
+- **The course** (`INV_SKY`) is always the same, a scenic flight of about 8.7 km: the end of the strip, the paddocks, the Bass Highway, the Rotary clock, low over the pier and the inlet, Townsend Bluff, up Screw Creek, the hills, and back low over the strip. Each ring says what the next one's over. 3:30 (4:00 on a phone),
+  against 2:21 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
+- **The prize** is your best time, kept on the device, and Skip tells you it. Not the golden plane: that's still the possum's mission. Moorooka's prize is as it was.
+- **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
+- **Finding him:** Plane rings, at the bottom of Go to, in Inverloch and Moorooka (the pilot, there).
+- **On a phone:** no listener or timer is new. The rings used to be made in the middle of a flight, with a thumb on the stick; now it's as you tap I'm in. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-plane-rings.mjs`. Talked to him, got in and went through all ten in the built Inverloch, the plane put in front of each ring by a script. Nobody has flown the whole course by hand yet, so the time is worked out from the plane's speed.
+
+## Inverloch: the bush track past Surrey Place, and the bridge over Ayr Creek, from Rod's photos (29 December 2026)
+
+Rod's second lot of the bush track: 39 photos of 28 December 2026 (Ash, the next day: "Check for new things from Dad"). It carries on from part 1, above. `town3d/inverloch-ayr-creek.mjs`. No picture of his is in here.
+
+- **What's new:** the brick crossing on Surrey Place with its bollards, gravel between the back fences with young she-oaks on the lawn, the black shed on the lane to Golders Green, the concrete path up to Honeyeater Circuit, the bush, the
+  junction, and the timber footbridge: 15.7 m long, the middle 10 m an arch that rises 42 cm, with two ramps on the far side. You can walk over it, and so do the town's people. The town had a tan path over open lawn, 2 to 5 m out in places.
+- **Where it is:** the state's aerial photo, good to 30 cm or so west of the bush. The bridge was solved from ten of the photos, with the spacing of its boards for scale.
+- **The map:** the tracks, the lines people walk, six houses by the crossing and 366 trees in `town.json`, by `tools/inverloch/ayr_creek.py`, then the street lines, the kerbs and the ground under the streets again.
+- **Guesses:** how high the trees are, which bush stands where, what's behind the front of it, and the small lettering on the lower of the bridge's two boards, which can't be read. The caravan, the cars and what's in people's yards are left out.
+- **Light:** 11 pieces of its own, 40,000 triangles (28,000 on a phone), drawn only when you're out there and looking that way. No input, timer or fetch.
+- `node --test tools/test-inverloch-ayr-creek.mjs`.
+
+### Opens in full screen (29 December 2026)
+
+Ash: "default should be to open the app as full screen". On a computer, in every town. The welcome card always had it ticked, but nobody who's played before sees the card. A browser only allows full screen on a click or a key, so without the card your
+first one in the town does it (`firstFull` in `app.html`), as the button or key comes up, so what you clicked still happens.
+
+- Leave with the button or O, or untick it on the card, and it's kept in that browser (`an3d-full`) until you go full screen again. Esc isn't kept.
+- **Not on a phone.** An iPhone doesn't let a web page do it. Added to the Home Screen, it opens with nothing round it already.
+- Not in a scripted browser (`navigator.webdriver`), whose clicks are measured.
+- `node --test tools/test-inverloch-full-screen.mjs`.
+
+## The drone: Follow, Circle and Home (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "add to drone some drone like features like auto track a person or car".
+
+- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
+- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
+- **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
+- **Circle** is the same button again: round and round them at the same distance, still moving with them. Once more lets go.
+- **Home** (H): up to 14 m, across, and down beside its remote, by itself. Touch the stick to take over. In Moorooka that's the front path of number 6, not the rug inside.
+- **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
+- **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
+- `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, on a slow machine: followed and circled someone walking, followed a car at 29 km/h, and flew home, at 760x520 and at phone size. Not tried in Moorooka's build.
+
+## The drone: one each, you at the remote, and names and the logo on its photos (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "I want more than one player to be able to use a drone at once, if one is using spawn an additional one, my player should pick up the remote and stay at the remote", and "Drone photos, keep player names, not the things on the
+sides but just above them" with "Render the Inverloch prime logo top right".
+
+- **One each.** There was one between everybody: while somebody flew it, yours was hidden and the remote did nothing. Now theirs is drawn where they fly it and yours is always there to pick up. If theirs is standing where yours waits, yours
+  moves to the next place along (`dronePlaces`, 1.6 m apart, on the same level: the lawn out the front of The Hub, or the ridge of number 6's roof). It isn't sent to anyone: each phone only ever flies its own (`droneRoom`).
+- **When they put theirs down** it goes from your screen. It used to stay where they'd left it, as the only one, so the next person had to fly it from there.
+- **You stay at the remote** (`dr.man`, `droneStand`): on the side of it you came from, clear of the drones and of anyone else there, with the remote in your hands, turning to face the drone as it goes. `townMe` draws you, as it does at the
+  wheel of a car. Put the remote down and that's where you are. In Sky view you're still there.
+- **Everyone else sees you there too.** Where you're stood goes with the drone's place (`a[9]` of a pose: x, z, which way, and how you look). An older copy of the app takes no notice of it. Your name, and what you say, is over you, and the
+  drone has "Ben's drone" over it (`manAt`).
+- **On a photo** (`picDress`): the name over each player in the picture, right where it is on your screen (`T.peers.tags`), but none of the ones pinned to the sides. You see no name over yourself, so there's none on the photo. Top right is the
+  town's icon with Inverloch Prime (or Moorooka Prime) beside it, as on the share card. The icon is fetched as you pick up the remote, not as you take the photo.
+- **On a phone:** no listener or timer is new, and the sticks' code isn't touched. Your figure and the remote are made as you press Fly the drone, as your figure is when you get in a car. **Not confirmed on Ash's iPhone yet: if a stick drops
+  only in the drone, take out the `droneTick()` call in `C.frame` first.**
+- `node --test tools/test-inverloch-drone.mjs`. In the built towns with a made-up second player at the remote, at desktop and phone size: both flown at once, a photo taken of the two of them, and the remote put down.
+
+### A'Beckett Street's homes (29 December 2026)
+
+Ash: "Update all low res buildings in ABeckett St ... Avoid touching already properly rendered things". The south side, from the corner of Alma Street up to Saltwater House, was six plain boxes in made-up colours. `inverloch-abeckett-homes.mjs` has
+the six real homes, the units up the drives behind them, and two homes round in Alma Street that one box stood in for. What was finished already (Saltwater House, the fire station, the motels, the Warrawee Club, the shops) isn't touched.
+
+- **Where they stand** is off the state's aerial photo. **What they look like** is off Google Street View of October 2025, measured from a spot across from each and drawn by hand: no picture is in the repo.
+- **Guesses, ours:** their backs, the sides nobody sees from the street, everything about the units but their roofs, and what the trees hide.
+- Each has a floor of its own, as the street climbs half as steep again here as it does really, and the walls run on down to the ground.
+- **Cost:** about 31,000 triangles on a computer and 20,000 on a phone, in the draws that were there already.
+- Press on one of the six to claim it, as any home. Its fences let you through, as they all do.
+- `node --test tools/test-inverloch-abeckett-homes.mjs`. **Not tried on an iPhone.**
+
+### Reilly Street's units, across from the scout hall (29 December 2026)
+
+Ash, in the same message: "Also Reilley St opposite scout hall". Between the townhouses and the brown-tiled units, both finished already and not touched, were five plain boxes. `inverloch-reilly-units.mjs` has the six real units: two at the front, and four
+up a shared drive, in pairs joined by double garages that open on to a court. Tan brick, pale iron roofs with a little gable in the top of each, solar panels on the two that have them, the letterbox walls either side of the way in, the flax hedge and the
+red cordyline.
+
+- **Where they stand, and their roofs:** the state's aerial photo. **The front two:** Google Street View of October 2025, measured and drawn by hand. **Guesses, ours:** the walls and windows of the four at the back, and the gardens behind.
+- **Cost:** about 13,600 triangles on a computer and 8,900 on a phone.
+- `node --test tools/test-inverloch-reilly-units.mjs`. **Not tried on an iPhone.**
+
+### The oval clears for a helicopter, and the ambulance comes on (29 December 2026)
+
+Ash: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then "at the oval when the footy players get off the field, put an ambulence there ready to take the patient. No H in the middle".
+`town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, drawn by `inverloch-players.mjs`.
+
+- **When:** any helicopter within 18 m of the line and under 110 m up: yours, another player's, or one left standing there (looked for once a second). It goes on until 6 seconds after it's gone. A plane or the drone doesn't do it.
+- **The players** run to places of their own just outside the line, leaving the gate clear, and watch. Whoever had the ball takes it. It's clear in under 20 seconds, and you don't have to wait. They start again once the ambulance is back out through the gate.
+- **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
+- **The ambulance** waits on the gravel by the sheds. It drives in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll an empty stretcher out. Once you're down they wheel it to the near side of the helicopter. When you go,
+  it's all packed up before it drives off. It waits for a helicopter or a player in its way. It's lit red and blue by turns while it's out, with no siren. You can't walk or drive through it once it's stopped.
+- **Guesses:** who does it in Inverloch, where the ambulance waits, and the signals, which are near enough the ones ground crews use. The ambulance has the helicopter's red and white slashes and blue line, with no service's name, badge or number, and the people are nobody in particular. The netball plays on.
+- **Light:** 137 KB of shapes in the townspeople's own material, sent with the players behind the loading screen. The people are only drawn while a helicopter's there. No picture, fetch, listener or timer.
+- `node --test tools/test-inverloch-players.mjs`.
+
+### Get out when you've nearly landed, and Go to takes your car right to the plane (29 December 2026)
+
+In every town, in `app.html`.
+
+- **Get out.** Ash: "If i press get out when in plane or helicopter say land first, be forgiving allowing the player to get out when almost landed". `almostDown`: the helicopter from under 6 m up at under 45 km/h, the plane from under 4 m at up to one and a half times its take-off speed,
+  or still rolling. It's set down where it is and you're out of it. Not over a roof or a building.
+- **Go to.** Ash: "go to plane does not take me close enough to plane. I was in a car. Take me with my car next to it". Jump put the car on the nearest road, which for Inverloch's plane is 247 m away. Now `besideIt` puts it side on by the plane's or helicopter's left door, 7.5 m from its middle: past the
+  wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
+- `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.

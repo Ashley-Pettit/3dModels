@@ -715,6 +715,17 @@ def apply_own_ramp(b):
     return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
 
 
+def apply_own_jetty(b):
+    """Inverloch's: the model leaves out the brown jetty it draws beside the boat ramp, where the app has its own (globalThis.anOwnJetty:
+    town3d/inverloch-jetty.mjs). It still works out where it is, for the people on it, the gulls and the boats."""
+    if "globalThis.anOwnJetty" in b:
+        return b
+    was = "(h.jetty=x3(o,e,t.piers[0]))"
+    if b.count(was) != 1:
+        raise SystemExit("Can't find the timber jetty (%d matches)." % b.count(was))
+    return b.replace(was, "(h.jetty=x3(globalThis.anOwnJetty?{frame(){},quad(){},box(){},cyl(){},blob(){},wx:()=>0,wz:()=>0}:o,e,t.piers[0]))")
+
+
 SETTLE_MARK = "/*anSettle1*/"
 SETTLE = SETTLE_MARK + r"""function anSettle(hf,p){const P=p.positions,I=p.indices,n=P?I?I.length:P.length/3:0;if(n<3||p.onMesh)return p;const M=p.matrix;let own=!1;if(M)for(let i=0;i<16;i++)if(M[i]!==(i%5?0:1))own=!0;
 if(own&&(Math.abs(M[13])>3e3||!M[0]&&!M[1]&&!M[2]))return p;const sg=own&&M[0]*(M[5]*M[10]-M[6]*M[9])-M[4]*(M[1]*M[10]-M[2]*M[9])+M[8]*(M[1]*M[6]-M[2]*M[5])<0?-1:1;
@@ -794,6 +805,11 @@ def apply_decks(b):
     return b[:at] + deck + b[at:]
 
 
+# (the finer ground's north edge is at z -254.35 on High. The shift faded out at -262, 8 m past it, so there was a step along the whole edge, 4 to 8 cm high and 230 m long: a dark line
+# across the lawns and the Esplanade's bays. Medium and Low have the edge at -264.3, where there was nothing left of it)
+GLADE_FADE, GLADE_FADE_WAS = "f((z+254.3)/18.3)", "f((z+262)/26)"
+
+
 def apply_glade_bank(b):
     """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
     drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
@@ -811,7 +827,7 @@ def apply_glade_bank(b):
         # the coarse ground under the contours is out by as much, so inside the patch it moves with them; not at the patch's edges, which meet the rest
         return (code[:m[0].start()] + m[0][0].split("{", 1)[0] +
                 "{const gladeBankAt=(x,z)=>{const c=v=>Math.max(0,Math.min(1,v)),f=v=>c(v)*c(v)*(3-2*c(v)),a=c((17-x)/70),"
-                "w=f((x+150)/55)*f((90-x)/26)*f((z+262)/26)*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
+                "w=f((x+150)/55)*f((90-x)/26)*" + GLADE_FADE + "*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
                 "gladeBase=(x,z)=>{const d=gladeBankAt(x,z);return %s.baseYAt(x-d[0],z-d[1])}," % ground +
                 "%s=%s.slice();for(let k=0;k<%s.length;k+=4){const d=gladeBankAt(%s[k],%s[k+1]);%s[k]+=d[0];%s[k+1]+=d[1]}" % (t, points, t, t, t, t, t) +
                 "const %s=Math.floor(%s.length/4)" % (e, t) + body.replace(ground + ".baseYAt(", "gladeBase(") + code[end:])
@@ -822,9 +838,10 @@ def apply_glade_bank(b):
     if len(worker) != 1:
         raise SystemExit("Can't find the town's worker (%d matches)." % len(worker))
     inside = base64.b64decode(worker[0]).decode("utf8")
-    if "gladeBankAt" not in inside:
-        b = b.replace(worker[0], base64.b64encode(moved(inside).encode("utf8")).decode())
-    return b if "gladeBankAt" in b else moved(b)
+    if "gladeBankAt" not in inside or GLADE_FADE_WAS in inside:
+        inside = inside.replace(GLADE_FADE_WAS, GLADE_FADE) if "gladeBankAt" in inside else moved(inside)
+        b = b.replace(worker[0], base64.b64encode(inside.encode("utf8")).decode())
+    return b.replace(GLADE_FADE_WAS, GLADE_FADE) if "gladeBankAt" in b else moved(b)
 
 
 BLOCKS_MARK = "/*anBlocks1*/"
@@ -985,7 +1002,7 @@ def apply_cast(b):
     own, only specks, and its triangles went to the graphics chip a second time to do it. A small thing is a run of joined up triangles under 70 cm from corner to
     corner, a bar under about 10 cm wide (a flat strip under 20), or whatever lies within 40 cm of the bare ground: paving, paths and kerbs, which had nothing to shade. They're moved to the end of their block once, as it's made, and the sun's pass stops short of them
     (drawRange), so there are no more pieces to draw, no more memory and no new shader. What you see of the things themselves is the same. Left as they were: whatever
-    has an onMesh, and Ultra with high quality shadows, whose points are half the size (`anFineShadow`)."""
+    has an onMesh, and everything if the page sets `anFineShadow` (Ultra with high quality shadows did, until 28 December 2026)."""
     if CAST_MARK in b:
         return b
     old = "(d.anBits||[d]).forEach(q=>anPack(q.geometry)),d})"
@@ -1070,6 +1087,418 @@ def apply_bins(b):
     return b
 
 
+BINWEEK_MARK = "/*anBinWeek1*/"
+
+
+def apply_binweek(b):
+    """Inverloch's: only the bins that go out this week (Ash, 26 December 2026: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there"). The app says which
+    before the model's made, by lid: `globalThis.anBinOut(0)` is the red one, 1 the yellow, 2 the green (town3d/inverloch-bins.mjs). One that stays in isn't made at all. Each that's out has
+    its lid at the end of its line in `anStood`, so the app can tell a bin from a letterbox when you tap it. With no anBinOut they're all out, as before."""
+    if BINWEEK_MARK in b:
+        return b
+    old = "h.forEach((I,Hi)=>{const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);"
+    if b.count(old) != 1:
+        raise SystemExit("Can't find the bins, for the ones that go out this week (%d matches)." % b.count(old))
+    return b.replace(old, "h.forEach((I,Hi)=>{" + BINWEEK_MARK + "if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);stood[stood.length-1].push(Hi);")
+
+
+BINLID_MARK = "/*anBinLid1*/"
+
+
+def apply_binlids(b):
+    """Inverloch's: the bins only while they're out, and with their lids back once they've been emptied (Ash, 27 December 2026: "in Inverloch and moorooka I want the bins out on bin day and the day
+    before. On the day of after 8am, fold the lid back"). anBinOut(lid) is 0 for one that's in, 1 for one that's at the kerb and 2 if its lid's back. The shape is the app's, the same as Moorooka's:
+    `globalThis.anBinDraw` (draw in town3d/inverloch-bins.mjs). Without it they're the two boxes they were."""
+    if BINLID_MARK in b:
+        return b
+    boxes = "r.box(H*.72-.28,-.08,-.33,H*.72+.28,.96,.33,c),r.box(H*.72-.3,.96,-.36,H*.72+.3,1.04,.36,I)"
+    for old, new in [("if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;", BINLID_MARK + "const anW=globalThis.anBinOut?+globalThis.anBinOut(Hi):1;if(!anW)return;"),
+                     (boxes, "globalThis.anBinDraw?globalThis.anBinDraw(r,H*.72,I,{body:c,hex:P,back:anW>1,foot:-.06}):(" + boxes + ")")]:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find the bins, for their lids (%d matches)." % b.count(old))
+        b = b.replace(old, new)
+    return b
+
+
+BINSPOTS_MARK = "/*anBinSpots1*/"
+
+
+def apply_binspots(b):
+    """Inverloch's: the bins stand where they'd be put out, not wherever a dice said (Ash, 29 December 2026: "Check the bins are correct in Inverloch 3d, some have been randomly generated"). The
+    model gave seven homes in ten a set, at a random spot along the front. The page has a list now, one spot for each home: `globalThis.anBinSpots`, [x, z, which way the home is] (SPOTS in
+    town3d/inverloch-bins.mjs, from tools/inverloch/bin_spots.py). The ones that go out that week close up, 1.08 m apart. The dice are still thrown, as the letterboxes go by the same ones.
+    With no list it's as it was."""
+    if BINSPOTS_MARK in b:
+        return b
+    end = "}const M=P(7034692),m=P(5917242)"
+    for old, new in [("Wt(a[N],.8)),R)){let k=A-1.1;", "Wt(a[N],.8)),R&&!globalThis.anBinSpots)){let k=A-1.1;"),
+                     (end, "}" + BINSPOTS_MARK + "for(const[V,q,F]of globalThis.anBinSpots||[]){const go=h.map((I,Hi)=>[I,Hi,globalThis.anBinOut?+globalThis.anBinOut(Hi):1]).filter(w=>w[2]);"
+                           "go.forEach(([I,Hi,anW],j)=>{const X=(j-(go.length-1)/2)*1.08;stand(V,q,F,X-.28,X+.28,.33);stood[stood.length-1].push(Hi);globalThis.anBinDraw(r,X,I,{body:c,hex:P,back:anW>1,foot:-.06})})}" + end[1:])]:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the bins' spots (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, new)
+    return b
+
+
+INLET_MARK = "/*anInlet1*/"
+# Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles. tools/inverloch/inlet/lagoon.py writes both
+LAGOON = [-1003, 338, -1026, 327, -1041, 326, -1094, 344, -1109, 356, -1163, 426, -1167, 401, -1175, 394, -1191, 396, -1201, 411, -1214, 460, -1231, 463, -1261, 452, -1279, 463, -1299, 510, -1322, 530, -1341, 556, -1362, 595, -1366, 621, -1358, 631, -1336, 630, -1329, 636, -1321, 669, -1312, 683, -1293, 684, -1263, 661, -1250, 643, -1246, 621, -1219, 617, -1184, 598, -1146, 591, -1092, 540, -1083, 524, -1088, 497, -1084, 452, -1069, 432, -1058, 402, -1008, 378, -998, 369, -995, 350]
+LAGOON_CUT = [24, 23, 22, 25, 24, 22, 25, 22, 21, 26, 25, 21, 27, 26, 21, 20, 19, 18, 20, 18, 17, 20, 17, 16, 13, 12, 11, 14, 13, 11, 9, 8, 7, 9, 7, 6, 9, 6, 5, 10, 9, 5, 0, 39, 38, 1, 0, 38, 1, 38, 37, 1, 37, 36, 2, 1, 36, 3, 2, 36, 4, 3, 36, 5, 4, 36, 5, 36, 35, 5, 35, 34, 5, 34, 33, 10, 5, 33, 33, 32, 31, 10, 33, 31, 10, 31, 30, 10, 30, 29, 10, 29, 28, 10, 28, 27, 10, 27, 21, 20, 16, 15, 20, 15, 14, 20, 14, 11, 11, 10, 21, 21, 20, 11]
+
+
+def apply_inlet(b):
+    """Inverloch's: the inlet up close (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz"). The banks, the channels and their colours are in height.png and ground.webp
+    (tools/inverloch/inlet/); this is how they're drawn from near by, in the two shaders that draw them already, so there's nothing new to fetch and nothing made mid-game:
+    - the sand between the tides (by its height, and by its colour) has sand waves a metre and a half to two apart and ripples a hand's width apart, with water lying in the hollows just after
+      the tide's left them, and shines a little while it's wet. Dry sand, up the beach, is as it was.
+    - the water is greener up the inlet than out at sea and clearer over the banks, the light moves on the bottom in the shallows close by, and the deep channel is rougher.
+    - the top of the tide leaves a broken line of weed (not round the lagoon), and on the spit and the lagoon's bar the wind has rippled the dry sand.
+    - eight boats lie in the port's mooring area east of the jetty, where sixteen were up and down the channel.
+    - Ayr Creek's lagoon has water of its own, dark olive and still, which stands at 0.86 m whatever the tide's doing (`water-lagoon`, a second piece of the sea's own shader). It was brown: Ash,
+      26 December 2026, "looks a little too much like poo"."""
+    if INLET_MARK in b:
+        return b
+    pts = ",".join("%d,0,%d" % (LAGOON[i], LAGOON[i + 1]) for i in range(0, len(LAGOON), 2))
+    swaps = [
+        # the lagoon
+        ('c.renderOrder=2,c.name="water";', 'c.renderOrder=2,c.name="water";' + INLET_MARK + 'const anG=new ze;anG.setAttribute("position",new Te([' + pts + '],3)),anG.setIndex([' + ",".join(map(str, LAGOON_CUT)) + ']);'
+         'const anL=new ee(anG,new tn({uniforms:{...o,uTide:{value:.86},uShallow:{value:new Pt(0x64714e)},uDeep:{value:new Pt(0x3c4d44)}},vertexShader:zy,fragmentShader:Fy,transparent:!0,depthWrite:!1,side:be,defines:{LAGOON:1}}));anL.renderOrder=3,anL.name="water-lagoon",anL.position.set(-c.position.x,0,-c.position.z),c.add(anL);'),
+        ("t.value=p;const M=p*En;c.position.y=M;", "t.value=p;const M=p*En;c.position.y=M;anL.position.y=.86*En-M,anL.visible=anL.position.y>.02;"),
+        # the water
+        ("  float chop = mix(0.6, 1.2, expo);", """  float chop = mix(0.6, 1.2, expo) + 0.32 * smoothstep(2.2, 4.2, depth) * (1.0 - expo);  // (and rougher where the tide runs hard, in the channels)
+  #ifdef LAGOON
+  chop = 0.20 + 0.34 * smoothstep(0.30, 0.66, wNoise(p * 0.03 + uTime * 0.03));  // (sheltered: still, with the wind crossing it in patches)
+  #endif"""),
+        ("  vec3 col = mix(uShallow, uDeep, k);\n", """  vec3 col = mix(uShallow, uDeep, k);
+  #ifdef LAGOON
+  // weak tea over the sand at its edge, olive from a stride out, nearly slate where it's deep
+  col = mix(mix(vec3(0.360, 0.310, 0.130), uShallow, smoothstep(0.0, 0.30, depth)), uDeep, smoothstep(0.34, 0.90, depth));
+  #else
+  // green up the inlet, over pale sand; blue out past the bar
+  col *= mix(mix(vec3(0.96, 1.0, 0.88), vec3(0.72, 1.12, 0.68), k), vec3(1.0), expo);
+  #endif
+"""),
+        ("  float alpha = (0.26 + 0.70 * (1.0 - exp(-depth * 1.15))) * smoothstep(-0.03, 0.06, depth);\n", """  #ifdef LAGOON
+  float alpha = (0.16 + 0.84 * smoothstep(0.0, 0.24, depth)) * smoothstep(-0.03, 0.04, depth);  // (nothing shows through from a quarter of a metre down: the sea stands in the same hollow at high tide)
+  #else
+  float alpha = mix(0.17 + 0.79 * (1.0 - exp(-depth * 0.74)), 0.26 + 0.70 * (1.0 - exp(-depth * 1.15)), expo) * smoothstep(-0.03, 0.06, depth);
+  #endif
+"""),
+        ("  col += uSunColor * (pow(ndh, 140.0) * 0.75 + pow(ndh, 18.0) * 0.035);\n", """  #ifdef LAGOON
+  col += uSunColor * (pow(ndh, 1500.0) * 0.45 + pow(ndh, 18.0) * 0.006);  // (a small bright glint: still water doesn't spread it)
+  #else
+  col += uSunColor * (pow(ndh, 140.0) * 0.75 + pow(ndh, 18.0) * 0.035);
+  #endif
+"""),
+        ("  // surf: a few lines of white water rolling in over the open-coast shallows\n", """  #ifndef LAGOON
+  // the light the ripples throw on the bottom, in the shallows close by
+  if (pix < 0.09 && depth > 0.02 && depth < 1.5) {
+    float ca = wNoise(p * 1.55 + vec2(uTime * 0.34, uTime * 0.21)), cb = wNoise(p * 1.8 + vec2(-uTime * 0.27, uTime * 0.30) + 7.0);
+    float net = 1.0 - min(1.0, abs(ca - cb) * 5.0);
+    float lit = net * net * smoothstep(0.02, 0.22, depth) * smoothstep(1.5, 0.35, depth) * (1.0 - smoothstep(0.035, 0.09, pix)) * (1.0 - fres);
+    col += uSunColor * lit * 0.20;
+    alpha = max(alpha, lit * 0.30);
+  }
+  #endif
+
+  // surf: a few lines of white water rolling in over the open-coast shallows
+"""),
+        # (and the cabin windows of the ones with a cabin start inside its wall, where they were on it and flickered)
+        ("e.box(-1.06,1.5,-.9,-1.05,2.1,1.6,", "e.box(-1.07,1.5,-.9,-1.03,2.1,1.6,"), ("e.box(1.05,1.5,-.9,1.06,2.1,1.6,", "e.box(1.03,1.5,-.9,1.07,2.1,1.6,"),
+        # (what its label says)
+        ("The sandbars here come from LiDAR survey data: slide the tide to cover and uncover them.", "The sandbanks and channels are where satellites saw them in late 2026: slide the tide to cover and uncover them."),
+        # the boats at anchor: a few of them, in the port's mooring area east of the jetty, not up and down the channel
+        ("o.length<16;h++)", "o.length<8;h++)"), ("n.metresAt(f,p)>-1.9||", "n.metresAt(f,p)>-1.5||f<r.x+45||"),
+        # (a lace of foam where the sea washes up; hardly any on the flats, where the water creeps in)
+        ("  float lace = smoothstep(0.16, 0.0, depth) * (0.35 + 0.65 * wNoise(p * 0.6 + uTime * 0.3)) * mix(0.45, 1.0, expo);", "  float lace = smoothstep(mix(0.05, 0.16, expo), 0.0, depth) * (0.35 + 0.65 * wNoise(p * 0.6 + uTime * 0.3)) * mix(0.26, 1.0, expo);"),
+        # the sand
+        ("""l.fragmentShader=l.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vWPos;
+uniform float uTide;""", """l.fragmentShader=l.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\\nroughnessFactor = mix(roughnessFactor, 0.34, anWet);").replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+if (anWet > 0.0) { float anLow = 1.0 - max(normalize(cameraPosition - vWPos).y, 0.0); anLow *= anLow; totalEmissiveRadiance += vec3(0.42, 0.57, 0.72) * (anLow * anLow * 0.62 + 0.05) * anWet; }`).replace("#include <common>",`#include <common>
+varying vec3 vWPos;
+uniform float uTide;"""),
+        ('.replace("#include <map_fragment>",`\n        {\n', '.replace("#include <map_fragment>",`\n        float anWet = 0.0;\n        {\n'),
+        ("""          float wet = smoothstep(0.45, 0.03, above);
+          diffuseColor.rgb *= mix(1.0, 0.76, wet);
+""", """          float wet = smoothstep(0.45, 0.03, above);
+          float high = above + uTide, sandy = smoothstep(0.004, 0.035, diffuseColor.r - diffuseColor.g);  // (its height, whatever the tide's doing)
+          if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.55) {
+            // the line of weed that the top of the tide leaves (not round the lagoon, behind its bar: no tide gets there)
+            float line = smoothstep(0.58, 0.68, high) * smoothstep(0.94, 0.74, high) * (1.0 - step(-1400.0, vWPos.x) * step(vWPos.x, -985.0) * step((vWPos.x + 1000.0) * 0.71 + (vWPos.z - 335.0) * 0.70, 115.0));
+            if (line > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.062, 0.035), smoothstep(0.56, 0.72, invNoise(vWPos.xz * 1.1 + 4.0) * 0.5 + invNoise(vWPos.xz * 5.5) * 0.5) * line * sandy * 0.72 * (1.0 - smoothstep(0.10, 0.30, reach)));
+            // and what the wind does to dry sand, on the spit and on the lagoon's bar (nobody parks on those)
+            float blown = smoothstep(0.92, 1.25, high) * sandy * (1.0 - smoothstep(0.018, 0.07, reach)) * max(step(-260.0, vWPos.x) * step(600.0, vWPos.z), step(-1760.0, vWPos.x) * step(vWPos.x, -930.0) * step(55.0, (vWPos.x + 1000.0) * 0.71 + (vWPos.z - 335.0) * 0.70));
+            if (blown > 0.0) { vec2 q = vWPos.xz, bend = invNoise2(q * 0.33) - 0.5; diffuseColor.rgb *= 1.0 + sin((dot(q, vec2(0.93, 0.36)) + bend.x * 1.1 + (invNoise(q * 1.7) - 0.5) * 0.2) * 50.0) * 0.075 * blown * smoothstep(0.25, 0.62, invNoise(q * 0.12 + 2.0)); }
+          }
+          // sand the tide covers and leaves
+          float between = smoothstep(0.78, 0.46, high) * sandy;
+          if (between > 0.0 && uCoast < 0.5) {
+            float lying = 0.0;
+            if (reach < 1.1) {
+              vec2 q = vWPos.xz, bend = invNoise2(q * 0.21) - 0.5, wide = invNoise2(q * 0.047 + 3.0) - 0.5;
+              float patchy = smoothstep(0.34, 0.72, invNoise(q * 0.031 + 11.0));  // (not everywhere: smooth sand between)
+              // sand waves, a metre and a half to two apart, that come and go along their length
+              float s1 = (dot(q, vec2(0.62, 0.78)) + bend.x * 3.6 + bend.y * 2.0 + wide.x * 13.0) * (3.5 + wide.y * 0.5);
+              float broken = smoothstep(0.22, 0.62, invNoise(vec2(dot(q, vec2(0.78, -0.62)) * 0.30, dot(q, vec2(0.62, 0.78)) * 0.62) + bend.yx));
+              float crest = 0.5 + 0.5 * sin(s1 + 0.7 * sin(s1)), far1 = (1.0 - smoothstep(0.14, 1.0, reach)) * patchy * broken;
+              float ripple = (crest - 0.5) * 0.17 * far1;
+              // ripples underfoot
+              float near1 = 1.0 - smoothstep(0.02, 0.085, reach);
+              if (near1 > 0.0) ripple += sin((dot(q, vec2(0.80, 0.60)) + bend.x * 0.9 + (invNoise(q * 1.15) - 0.5) * 0.34) * 44.0) * 0.085 * near1 * (0.45 + 0.55 * patchy);
+              diffuseColor.rgb *= 1.0 + ripple * between;
+              // the tide leaves water in the hollows
+              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+            // and a shine along its edge (let go where a dot on the screen takes in more height than the shine does)
+            float hs = fwidth(above);
+            anWet = between * smoothstep(-0.004, 0.016 + hs, above) * clamp(lying + smoothstep(0.16, 0.0, above) * 0.75 * (1.0 - smoothstep(0.05, 0.16, hs)), 0.0, 1.0);
+          }
+          diffuseColor.rgb *= mix(1.0, 0.76, wet);
+"""),
+        ('o.customProgramCacheKey=()=>"inverloch-terrain-8"', 'o.customProgramCacheKey=()=>"inverloch-terrain-9"'),
+    ]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the inlet (%d matches)." % (old[:70].strip(), b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
+INLET_LIGHT_MARK = "/*anInletLight1*/"
+
+
+def apply_inlet_light(b):
+    """Inverloch's: the inlet's own touches (apply_inlet) in full on Ultra only, and a lighter lot below it (Ash, 27 December 2026: "lighten the effects on anything other than ultra").
+    It's settled as the ground and the water are made (`anFull`: both Ultras), as a word the shaders are built with (INLET_FULL), so nothing's asked for each dot and nothing's built mid-game:
+    Auto only changes between Low and Medium in place, and they're the same here. On Low, Medium and High:
+    - the sand waves on the banks and the ripples underfoot share one look at the noise, where they took five, and the waves fade out at under half the distance. The water lying in them and the
+      shine along the edge are as they were.
+    - there are no ripples from the wind on the dry sand, and no light moving on the bottom in the shallows.
+    - the line of weed takes one look, not two, and the lagoon's surface is one roughness all over.
+    The colours, the banks and channels, the surf and everything that was there before the inlet's update are the same on every level."""
+    if INLET_LIGHT_MARK in b:
+        return b
+    weed_from, weed_to = "          if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.55) {\n", "          // sand the tide covers and leaves\n"
+    if b.count(weed_from) != 1 or b.count(weed_to) != 1:
+        raise SystemExit("Can't find the inlet's dry sand, to lighten it.")
+    i, j = b.index(weed_from), b.index(weed_to)
+    line = re.search(r"            float line = .*?;\n", b[i:j])
+    if not line:
+        raise SystemExit("Can't find the inlet's line of weed, to lighten it.")
+    b = b[:i] + "          #ifdef INLET_FULL\n" + b[i:j] + """          #else
+          if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.58 && high < 0.94) {
+""" + line[0] + """            if (line > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.062, 0.035), smoothstep(0.60, 0.84, invNoise(vWPos.xz * 2.7 + 4.0)) * line * sandy * 0.72 * (1.0 - smoothstep(0.10, 0.30, reach)));
+          }
+          #endif
+""" + b[j:]
+    swaps = [
+        # which it is
+        ("S.an=this.meta;this.scene.add(", "S.an=this.meta;" + INLET_LIGHT_MARK + "S.anFull=this.quality===\"ultra\";this.scene.add("),
+        ("anT||o.color.set(0x7c8c52);", "anT||o.color.set(0x7c8c52);i.anFull&&(o.defines.INLET_FULL=1);"),
+        ("defines:e?{RAIN_RIPPLES:1}:{}})", "defines:{...e?{RAIN_RIPPLES:1}:{},...i.anFull?{INLET_FULL:1}:{}}})"),
+        ("defines:{LAGOON:1}}", "defines:{LAGOON:1,...i.anFull?{INLET_FULL:1}:{}}}"),
+        # the banks
+        ("            if (reach < 1.1) {\n", "            #ifdef INLET_FULL\n            if (reach < 1.1) {\n"),
+        ("""              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+""", """              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+            #else
+            if (reach < 0.45) {
+              vec2 q = vWPos.xz, bend = invNoise2(q * 0.21) - 0.5;
+              float crest = 0.5 + 0.5 * sin((dot(q, vec2(0.62, 0.78)) + bend.x * 3.6 + bend.y * 2.0) * 3.5), far1 = (1.0 - smoothstep(0.10, 0.45, reach)) * smoothstep(-0.18, 0.20, bend.y);
+              float ripple = (crest - 0.5) * 0.17 * far1;
+              if (reach < 0.085) ripple += sin((dot(q, vec2(0.80, 0.60)) + bend.x * 1.3) * 44.0) * 0.085 * (1.0 - smoothstep(0.02, 0.085, reach)) * (0.45 + 0.55 * smoothstep(-0.18, 0.20, bend.y));
+              diffuseColor.rgb *= 1.0 + ripple * between;
+              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+            #endif
+"""),
+        # the water
+        ("  chop = 0.20 + 0.34 * smoothstep(0.30, 0.66, wNoise(p * 0.03 + uTime * 0.03));  // (sheltered: still, with the wind crossing it in patches)\n", """  #ifdef INLET_FULL
+  chop = 0.20 + 0.34 * smoothstep(0.30, 0.66, wNoise(p * 0.03 + uTime * 0.03));  // (sheltered: still, with the wind crossing it in patches)
+  #else
+  chop = 0.36;
+  #endif
+"""),
+        ("  #ifndef LAGOON\n  // the light the ripples throw on the bottom", "  #if defined(INLET_FULL) && !defined(LAGOON)\n  // the light the ripples throw on the bottom"),
+        ('o.customProgramCacheKey=()=>"inverloch-terrain-9"', 'o.customProgramCacheKey=()=>"inverloch-terrain-10"'),
+    ]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s to lighten the inlet (%d matches)." % (old[:70].strip(), b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
+RAINBOW_MARK = "/*anRainbow1*/"
+
+
+def apply_own_rainbow(b):
+    """Inverloch's: the model leaves out the towers, swings and coloured sails it made up for Rainbow Park, and the picnic tables it scatters
+    there, where the app has the real ones (globalThis.anOwnRainbow: town3d/inverloch-rainbow-park.mjs). It still takes the same number of
+    random numbers, so the other playgrounds and tables stay as they were."""
+    if RAINBOW_MARK in b:
+        return b
+    swaps = [(r"(function ([\w$]+)\(i,t,e,n,s\)\{const\[r,o\]=[\w$]+\(e\),a=t\.yAt\(r,o\)\+\.05,l=s\(\)\*Math\.PI;)(i\.frame\(r,a,o,l\);)", RAINBOW_MARK + "if(n&&globalThis.anOwnRainbow)return;"),
+             (r"(function ([\w$]+)\(i,t,e,n,s\)\{)(for\(let r=0;r<3;r\+\+\)\{const o=e\+\(s\(\)-\.5\)\*16)", "if(n>-200&&globalThis.anOwnRainbow){for(let r=0;r<9;r++)s();return}")]
+    for pattern, put in swaps:
+        r = re.compile(pattern)
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find Rainbow Park's playground or its tables (%d matches)." % len(r.findall(b)))
+        b = r.sub(lambda q: q.group(1) + put + q.group(3), b, count=1)
+    return b
+
+
+SEAM_MARK = "/*anSeam1*/"
+SEAM_JS = """
+function anSeam(N,K,C,c,g){
+  const S=K.anSeams??=[],T=K.anTurn=(K.anTurn??0)+1,L=[];if(!g)return;for(const G of C)for(const B of G)B.g&&B.n!==T&&(B.n=T,L.push(B));
+  for(const A of N)for(let i=0;i<A.length;i++){
+    const p=A[i],q=A[(i+1)%A.length];if(Math.hypot(q[0]-p[0],q[2]-p[2])<.02)continue;
+    for(const B of L){
+      if(Math.min(p[0],q[0])>B.maxX+.01||Math.max(p[0],q[0])<B.minX-.01||Math.min(p[2],q[2])>B.maxZ+.01||Math.max(p[2],q[2])<B.minZ-.01)continue;
+      for(let j=0;j<3;j++){
+        const a=B.corners[j],b=B.corners[(j+1)%3],x=b[0]-a[0],z=b[2]-a[2],E=x*x+z*z,e=Math.sqrt(E),off=w=>Math.abs((w[0]-a[0])*z-(w[2]-a[2])*x)>.003*e;if(e<.01||off(p)||off(q))continue;
+        const m=((p[0]-a[0])*x+(p[2]-a[2])*z)/E,n=((q[0]-a[0])*x+(q[2]-a[2])*z)/E,lo=Math.max(0,Math.min(m,n)),hi=Math.min(1,Math.max(m,n));if((hi-lo)*e<.02)continue;
+        const at=t=>[a[0]+x*t,p[1]+(q[1]-p[1])*(t-m)/(n-m),a[2]+z*t,a[1]+(b[1]-a[1])*t],P=at(lo),Q=at(hi),d=P[3]-P[1],f=Q[3]-Q[1];
+        if(Math.max(Math.abs(d),Math.abs(f))<.025)continue;
+        for(const[U,V,k]of d*f<0?[[P,at(lo+(hi-lo)*d/(d-f)),d],[at(lo+(hi-lo)*d/(d-f)),Q,f]]:[[P,Q,d+f]])S.push(k>0?[U,V,B.c,B.g]:[V,U,c,g]);
+      }
+    }
+  }}
+function anSeams(o,K,z,B,shade){
+  const q=new o.constructor;
+  for(const[P,Q,c,g]of K.anSeams??[]){
+    const a=[P[0],Math.min(P[1],P[3])-.04,P[2]],b=[Q[0],Math.min(Q[1],Q[3])-.04,Q[2]],d=[Q[0],Math.max(Q[1],Q[3]),Q[2]],e=[P[0],Math.max(P[1],P[3]),P[2]];
+    for(const v of[a,b,d,a,d,e]){q.pos.push(...v);q.nor.push(0,1,0);q.col.push(c[0],c[1],c[2]);q.glo.push(g)}
+  }
+  if(!q.pos.length)return[];
+  const G=q.build(),m=new z.constructor({vertexColors:!0,roughness:z.roughness,metalness:0});
+  shade&&(G.setAttribute("aAsphalt",G.getAttribute("glow")),shade(m,!0));G.deleteAttribute("glow");
+  const M=new B.constructor(G,m);M.receiveShadow=!0;M.name="road-seams";return anInBlocks(M,16e3,200)}
+"""
+
+
+def apply_seams(b):
+    """Inverloch's: where one street is cut to fit round another, or rounded off where it meets one, a strip of the road's own colour stands in the join, from 4 cm under the lower of the two up to the
+    higher. Two streets rarely come to one height there, and at the way into a roundabout you looked in under the edge at the lawn: a thin green line across the
+    road (26 December 2026, found by going round every junction; Ash, 23 December: "Some roads so not fully connect not green line"). A street that carries on
+    under another 6 cm down (apply_lane_under) hides it where a side street ends, but not at a roundabout, nor where the step's more than that.
+    It's lit as the road is, so it doesn't show, and each is drawn from the lower side only. They're a mesh of their own: the streets are drawn a little nearer than they
+    are, more so the more edge-on something is, and these came through the road above them as thin black lines. Nothing asks them how high the road is."""
+    if SEAM_MARK in b:
+        return b
+    def once(r, what):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, len(r.findall(b))))
+        return r.search(b)
+    colour, shine = once(re.compile(r"emit\((?:[\w$]+,){10}([\w$]+),([\w$]+)=0\)\{"), "what cuts one street by another").groups()
+    cut = re.compile(r"(for\(const ([\w$]+) of ([\w$]+)\)for\(let ([\w$]+)=1;\4\+1<\2\.length;\4\+\+\)[\w$]+\(\2\[0\],\2\[\4\],\2\[\4\+1\]\)<-2\*[\w$]+&&[\w$]+\(\2\[0\],\2\[\4\],\2\[\4\+1\]\);)(const [\w$]+=\{corners:[\w$]+,)(minX:[^}]*\};for\(const [\w$]+ of ([\w$]+)\))")
+    once(cut, "where the pieces are laid")
+    b = cut.sub(lambda q: "%sanSeam(%s,this,%s,%s,%s);%sc:%s,g:%s,%s" % (q[1], q[3], q[7], colour, shine, q[5], colour, shine, q[6]), b, count=1)
+    kept = re.compile(r"function ([\w$]+)\(([\w$]+,){4}[\w$]+=\[\],\{islands:.*?,([\w$]+)=new ([\w$]+),([\w$]+)=([\w$]+)\([\w$]+\);for\(const", re.S)
+    k = once(kept, "the function that lays the streets")
+    built = re.compile(r"const ([\w$]+)=new [\w$]+\(\{vertexColors:!0,roughness:[\w$]+,metalness:0,side:[\w$]+,polygonOffset:!0,polygonOffsetFactor:-2,polygonOffsetUnits:-4\}\),[\w$]+=([\w$]+)\.build\(\);([\w$]+)&&.{0,120}?const ([\w$]+)=new [\w$]+\([\w$]+\([\w$]+\),\1\);\4\.receiveShadow=!0,\4\.name=\"roads\";")
+    m = once(built, "the streets' mesh")
+    added = re.compile(r"(([\w$]+)\.add\(\.\.\.anInBlocks\(%s,16e3,200\),\.\.\.anInBlocks\([\w$]+,16e3,200\)\);)" % re.escape(m[4]))
+    once(added, "where the streets go into the town")
+    b = added.sub(lambda q: "%s%s.add(...anSeams(%s,%s,%s,%s,%s));" % (q[1], q[2], m[2], k[3], m[1], m[4], m[3]), b, count=1)
+    return b.replace("function %s(" % k[1], SEAM_MARK + "".join(line.strip() for line in SEAM_JS.strip().split("\n")) + "function %s(" % k[1], 1)
+
+
+FAR_MARK = "/*anFarGround1*/"
+# (as the bundle's own code: @M is three.js's Mesh)
+FAR_GROUND = FAR_MARK + r"""let anHalves=null;function anThin(t){const S=128,N=129,{pos:P,nor:Q,uv:U}=t,count=S*S*2-2,parents=count-S*S;if(!anHalves){anHalves=new Uint8Array(count*4);for(let i=0;i<count;i++){let id=i+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;id&1?bx=by=cx=S:ax=ay=cy=S;while((id>>=1)>1){const mx=ax+bx>>1,my=ay+by>>1;id&1?(bx=ax,by=ay,ax=cx,ay=cy):(ax=bx,ay=by,bx=cx,by=cy);cx=mx;cy=my}anHalves.set([ax,ay,bx,by],i*4)}}
+const E=new Float32Array(N*N);for(let i=0;i<N;i++)E[i]=E[i*N]=E[i*N+S]=E[S*N+i]=1/0;
+for(let i=count-1;i>=0;i--){const ax=anHalves[i*4],ay=anHalves[i*4+1],bx=anHalves[i*4+2],by=anHalves[i*4+3],mx=ax+bx>>1,my=ay+by>>1,cx=mx+my-ay,cy=my+ax-mx,a=(ay*N+ax)*3,b=(by*N+bx)*3,m=my*N+mx,q=m*3;let e=Math.max(E[m],Math.abs((P[a+1]+P[b+1])/2-P[q+1]),Math.hypot((Q[a]+Q[b])/2-Q[q],(Q[a+2]+Q[b+2])/2-Q[q+2])*5);if(i<parents)e=Math.max(e,E[(ay+cy>>1)*N+(ax+cx>>1)],E[(by+cy>>1)*N+(bx+cx>>1)]);E[m]=e}
+const at=new Int32Array(N*N).fill(-1),from=[],idx=[],put=(x,y)=>{const k=y*N+x;at[k]<0&&(at[k]=from.length,from.push(k));return at[k]},go=(ax,ay,bx,by,cx,cy)=>{const mx=ax+bx>>1,my=ay+by>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*N+mx]>.15){go(cx,cy,ax,ay,mx,my);go(bx,by,cx,cy,mx,my);return}const a=put(ax,ay),b=put(bx,by),c=put(cx,cy);(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0?idx.push(a,b,c):idx.push(a,c,b)};go(0,0,S,S,S,0);go(S,S,0,0,0,S);
+const n=from.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);for(let i=0;i<n;i++){const k=from[i],x=k%N,y=(k-x)/N;for(let c=0;c<3;c++)pos[i*3+c]=P[k*3+c],nor[i*3+c]=Q[k*3+c];uv[i*2]=U[k*2];uv[i*2+1]=U[k*2+1];x>0&&x<S&&y>0&&y<S&&(pos[i*3+1]-=.25)}return{pos,nor,uv,idx:Uint16Array.from(idx)}}
+class anFarGround{constructor(){this.tiles=[]}
+add(group,near,t,make){if(t.pos.length!==49923||t.idx.length!==98304)return;const far=new @M(make(anThin(t)),near.material);far.name="terrain";far.receiveShadow=!0;far.visible=!1;group.add(far);const g=near.geometry;g.boundingBox||g.computeBoundingBox();this.tiles.push({near,far,box:g.boundingBox.clone()})}
+update(p){for(const t of this.tiles){const away=t.box.distanceToPoint(p),far=t.far.visible?away>550:away>620;far!==t.far.visible&&(t.far.visible=far,t.near.visible=!far)}}}
+"""
+
+
+def apply_far_ground(b):
+    """Inverloch's, at High and Ultra: the ground a long way off is drawn with fewer triangles (Ash, 29 December 2026: "Try 3 and 7", 7 being "Simplify the ground on PC
+    at High"). At those two the ground is a point every 10 m, all 10 km by 6, 1.8 million triangles, and a third of a million of them were drawn each frame for paddocks and
+    sea floor over 600 m away. Each whole square of it (1,280 m across) now has a second go, made once as the town's built: points are left out where the ground is within
+    15 cm of straight without them, and lit nearly the same. That's the one drawn from 620 m off, by which 15 cm is a quarter of a dot on a screen 1,080 dots high. Its edges
+    keep every point, so there's no gap beside a square that isn't thinned, and its inside sits 25 cm lower, so it doesn't come up through the roads and paths laid on the ground.
+    What you walk, drive and land on isn't this at all (`groundAt`), and nothing's different within 550 m. Medium and Low, which phones use, have a point every 20 m and are left alone."""
+    if FAR_MARK in b:
+        return b
+    tiles = re.compile(r"const ([\w$]+)=new ([\w$]+);for\(const l of t\)\{const c=new ([\w$]+)\(sy\(l\),anM\[l\.wing\|\|0\]\);c\.receiveShadow=!0,c\.name=\"terrain\",\1\.add\(c\)\}")
+    shape = re.compile(r"function sy\(\{pos:i,nor:t,uv:e,idx:n\}\)\{const s=new ([\w$]+);return s\.setAttribute\(\"position\",new ([\w$]+)\(i,3\)\)")
+    put = "this.scene.add(ry(S,M,m,this.tide,T,E))"
+    look = re.compile(r"(\(_=this\.trees\)==null\|\|_\.updateLod\(([\w$]+)\.position,u,f\.trees\),)")
+    for what, n in (("the ground's squares", len(tiles.findall(b))), ("a square's shape", len(shape.findall(b))), ("where the ground goes in", b.count(put)), ("where the trees pick their level", len(look.findall(b)))):
+        if n != 1:
+            raise SystemExit("Can't find %s for the far ground (%d matches)." % (what, n))
+    code = FAR_GROUND.replace("@M", tiles.search(b).group(3))
+    b = tiles.sub(lambda q: q.group(0)[:-1].replace(";for(", ",anFarG=i.dx<15?new anFarGround:null;for(", 1) + ";anFarG&&anFarG.add({0},c,l,sy)}}{0}.anFar=anFarG;".format(q.group(1)), b, count=1)
+    b = b.replace(put, "this.scene.add(this.anGround=ry(S,M,m,this.tide,T,E))")
+    b = look.sub(lambda q: "%sthis.anGround?.anFar?.update(%s.position)," % (q.group(1), q.group(2)), b, count=1)
+    at = b.find("function sy(")
+    return b[:at] + code + b[at:]
+
+
+TREES_FOOT_MARK = "/*anTreesFoot1*/"
+# how much of each distance is left when you're on foot
+TREES_FOOT = 0.8
+
+
+def apply_trees_on_foot(b):
+    """Inverloch's: on foot, the trees change to their plainer shapes, and stop being drawn, a fifth nearer than they did (Ash, 29 December 2026: "If on foot, decrease the
+    render trees distance a bit"). At High that's 188, 568 and 3,040 m, where it was 235, 710 and 3,800; at Low, on a phone, 80, 304 and 1,760, from 100, 380 and 2,200. From
+    head height the far ones are behind houses and hills anyway. Driving, flying and in Sky view nothing's different. The app says which it is (`anOnFoot`), asked when the
+    trees pick their level, as they do each frame. Nothing's loaded or let go of: it's which of the shapes already there are shown."""
+    if TREES_FOOT_MARK in b:
+        return b
+    look = re.compile(r"(\(_=this\.trees\)==null\|\|_\.updateLod\(([\w$]+)\.position,u,)f\.trees\),")
+    if len(look.findall(b)) != 1:
+        raise SystemExit("Can't find where the trees pick their level (%d matches)." % len(look.findall(b)))
+    return look.sub(lambda q: "%s%sglobalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>q*%s)):f.trees)," % (q.group(1), TREES_FOOT_MARK, TREES_FOOT), b, count=1)
+
+
+ROOFS_MARK = "/*anRoofs1*/"
+
+
+def apply_roofs(b):
+    """Inverloch's: the flat roofs in the town centre have what's on a real one (Ash, 29 December 2026: "Can you add a little more detail to building roofs in the Inverloch
+    city"). The model gave each a plain slab, a parapet as thin as paper and a grey box or two. Within 420 m of the middle of town each now gets the app's `anRoofDetail` too:
+    capping, a gutter, the sheeting's ribs, skylights, vents, fans on those boxes. Into the same piece as its building, so nothing more to draw, only more triangles. It rolls
+    its own dice, so every building's colours and windows are what they were. A phone gets half as many."""
+    if ROOFS_MARK in b:
+        return b
+    loop = "const E=Math.min(6,Math.floor(f/220));for(let C=0;C<E;C++){"
+    unit = "&&i.box(z-1.1,_,G-.8,z+1.1,_+.9,G+.8,P(11120304))}}"
+    if b.count(loop) != 1 or b.count(unit) != 1:
+        raise SystemExit("Can't find what's on the flat roofs (%d and %d matches)." % (b.count(loop), b.count(unit)))
+    b = b.replace(loop, ROOFS_MARK + "const anU=[];" + loop)
+    return b.replace(unit, "&&(anU.push(z,G),i.box(z-1.1,_,G-.8,z+1.1,_+.9,G+.8,P(11120304)))}m&&globalThis.anRoofDetail?.(a,_-.05,{roof:T,wall:Wt(S,.96),rim:.5,units:anU,few:!!globalThis.anRoofFew},(...q)=>i.quad(...q))}")
+
+
+FEWER_MARK = "/*anFewer1*/"
+
+
+def apply_fewer(b):
+    """Inverloch's: fewer parked cars, and people who are left out aren't made (Ash, 29 December 2026: "another 30% less people walking around me in inverloch plz, save on
+    memory", then "remove about 25% of parked cars aswell"). Every parked car, the model's own and the app's, comes through `addParkedShape`: the ones the app's `anFewerCars`
+    names are dropped there, before anything's made for them, so they're not in the lists you walk into, get into or hide either. And somebody `anNoPeople` leaves out was
+    still made, a thousandth of the size: four shapes each, moved and sent to the graphics chip with the rest. Now they, and the umbrellas, are dropped before anyone's made."""
+    if FEWER_MARK in b:
+        return b
+    park = "addParkedShape(t,e){if(!t.length)return;"
+    folk = "const w=l.length/3,S=new ae;"
+    if b.count(park) != 1 or b.count(folk) != 1:
+        raise SystemExit("Can't find where the cars and people are made (%d and %d matches)." % (b.count(park), b.count(folk)))
+    b = b.replace(park, "addParkedShape(t,e){" + FEWER_MARK + "const anGo=globalThis.anFewerCars;anGo&&(t=t.filter(q=>!anGo(q.x,q.z)));if(!t.length)return;")
+    return b.replace(folk, "if(globalThis.anNoPeople){const no=globalThis.anNoPeople;let k=0;for(let i=0;i<l.length/3;i++)if(!no(Math.fround(l[i*3]),Math.fround(l[i*3+2]))){l[k*3]=l[i*3],l[k*3+1]=l[i*3+1],l[k*3+2]=l[i*3+2],h[k]=h[i],u[k]=u[i],k++}l.length=k*3,h.length=u.length=k;k=0;for(let i=0;i<c.length/3;i++)if(!no(Math.fround(c[i*3]),Math.fround(c[i*3+2]))){for(let j=0;j<3;j++)c[k*3+j]=c[i*3+j];k++}c.length=k*3}" + folk)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1104,8 +1533,8 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))
+            out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
+            out = apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

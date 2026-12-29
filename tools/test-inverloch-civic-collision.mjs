@@ -15,17 +15,39 @@ panel.walkClearance = true;
 assert.ok(display.depth(0, 0, 0, 0, radius) > 0);
 assert.equal(display.depth(0, 0, 0, 2.1, .8), 0);
 
-// A narrow post between all five original car probes. A fast step crosses two grid cells.
+// A narrow trunk between all five original car probes. A fast step crosses two grid cells.
 const fixtures = makeIndex();
-fixtures.post(-16,.8,.06);
+fixtures.plant(-16,.8,.17,undefined,true);  // (a big tree)
 assert.ok(fixtures.depth(-16,0,0,2.1,.8) > 0);
 assert.equal(fixtures.canDrive(-19,0,0,-13,0,0,2.1,.8),false);
 assert.equal(fixtures.canDrive(-19,0,0,-19,5,0,2.1,.8),true);
 assert.equal(fixtures.depth(1000,1000,0,2.1,.8),0);
 
-// Both endpoint rectangles clear the post, but the nose sweeps it during a turn.
+// Small things stop nobody, on foot or in a car: signs, street lights, bins, bollards, tables (Ash, 28 December 2026: "Remove collision from all small objects like bins, poles, tables. Not trees").
+const stops = (grid, x = 0, z = 0) => [grid.depth(x,z,0,0,radius) > 0, !grid.canDrive(x-9,z,Math.PI/2,x+9,z,Math.PI/2,2.1,.8)];
+const alone = add => { const grid = makeIndex(); add(grid); const on = stops(grid); assert.equal(on[0], on[1], 'the same on foot as in a car'); return on[0]; };
+for (const r of [.03,.08,.11,.16,.17,.36,.75]) assert.equal(alone(g => g.post(0,0,r)), false, `a post ${r} m in radius`);
+for (const [what,w,l] of [['a bin',.6,.7],['a seat',.56,1.5],['a picnic table',1.7,1.8],['the biggest one',2,2.3],['a square pole',.12,.12],['a sign on two legs',.1,2.2],['a pair of bins',.7,1.5]]) for (const h of [0,.4])
+  assert.equal(alone(g => g.box(0,0,h,w,l)), false, what);
+// Big trees do, and so do a tank, a shed, a wall, a parked car, and anywhere the town's own model built. (Every tree and bush did until 29 December 2026.)
+for (const r of [.08,.2,.6,1.4]) { assert.equal(alone(g => g.plant(0,0,r,undefined,true)), true, `a big tree's trunk ${r} m in radius`); assert.equal(alone(g => g.plant(0,0,r)), false, `a small tree or a bush ${r} m in radius (Ash, 29 December 2026: "remove collison from small trees and bushes")`); }
+assert.equal(alone(g => g.polygon(Object.assign([[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]], { tree: true, tall: true }))), true, 'a big trunk with four corners');
+for (const [what,add] of [['a tank',g => g.post(0,0,1.05)],['a shed',g => g.box(0,0,0,2.4,3)],['a wall',g => g.box(0,0,0,.2,6)],['a car',g => g.addCars([{x:0,z:0,heading:0}])],['a letterbox of a house',g => g.addTown({polygons:[[-.5,-.5,.5,-.5,.5,.5,-.5,.5]],circles:[]},[])]])
+  assert.equal(alone(add), true, what);
+// A piece of a fence is part of the fence: panels end to end, panels with a gap where their post stands, and the short piece at the end. A bin by it isn't, nor a table that nothing touches.
+const row = (gap, lengths) => { const g = makeIndex(); let z = -20; const mid = lengths.map(l => { g.box(0,z+l/2,0,.1,l); z += l + gap; return z - gap - l/2; }); return [g,mid]; };
+for (const gap of [0,.02,.12,.35]) { const [g,mid] = row(gap,[2.4,2.4,.7]); for (const z of mid) assert.deepEqual(stops(g,0,z), [true,true], `a panel, ${gap} m from the next`);
+  g.box(.5,mid[0],0,.6,.6); g.post(-.6,mid[1],.3); assert.equal(g.depth(1.1,mid[0],0,0,radius),0,'the bin by it'); assert.equal(g.depth(-1.2,mid[1],0,0,radius),0,'and the bollard'); }
+{ const [g,mid] = row(1.2,[2.4,.7]); for (const z of mid) assert.deepEqual(stops(g,0,z), [false,false], 'two boards you can walk between'); }
+{ const g = makeIndex(), end = g.box(0,0,0,.2,1.2); assert.deepEqual(stops(g), [false,false]); const rest = g.box(0,3.5,0,.2,5.8); assert.deepEqual(stops(g), [true,true], 'once the rest of its wall is there'); g.remove(rest); assert.deepEqual(stops(g), [false,false], 'and gone again'); void end; }
+{ const g = makeIndex(); g.box(0,0,0,.4,.4); g.box(0,-4.2,0,.4,8); assert.deepEqual(stops(g), [true,true], 'the pier on the end of a wall'); }
+for (const thing of [false,true]) { const g = makeIndex(), W = 3; g.box(0,-4.5,0,12,W); g.polygon(Object.assign([[-.9,-3],[.9,-3],[.9,-2.1],[-.9,-2.1]], { thing })); assert.equal(g.depth(0,-1.9,0,0,radius) > 0, !thing, 'a table hard up against a wall, by its word'); assert.ok(g.depth(0,-3.1,0,0,radius) > 0, 'and the wall behind it'); }
+// They're all still there for whatever wants to know what's in the way (where a market stall fits, where you get out of a car).
+{ const g = makeIndex(); g.box(0,0,0,1.7,1.8); g.post(6,0,.3); g.plant(12,0,.3); for (const x of [0,6,12]) assert.ok(g.taken(x,0,0,0,radius) > 0); assert.equal(g.taken(3,0,0,0,radius),0); }
+
+// Both endpoint rectangles clear the trunk, but the nose sweeps it during a turn.
 const turn = makeIndex();
-turn.post(1.42,1.42,.05);
+turn.plant(1.42,1.42,.17,undefined,true);
 assert.equal(turn.depth(0,0,0,2.1,.8),0);
 assert.equal(turn.depth(0,0,Math.PI/2,2.1,.8),0);
 assert.equal(turn.canDrive(0,0,0,0,0,Math.PI/2,2.1,.8),false);
@@ -98,11 +120,11 @@ for (const town of [{}, { invStatic: make((x,z) => [x+100,z-100], () => false) }
 }
 // Native footprints are in world coordinates even when the guest precinct uses a different origin.
 const town = make((x,z) => [x+900,z-70], () => false), home = [-640,-927];
-town.addTown({polygons:[[-601,-906,-593,-906,-593,-898,-601,-898]],circles:[[11,-182,.16],[24.1,-184.8,.16]]},
+town.addTown({polygons:[[-601,-906,-593,-906,-593,-898,-601,-898]],circles:[[11,-182,1.05],[24.1,-184.8,.113]]},
   [{id:home,x:home[0],z:home[1],heading:0,halfWidth:.98,halfLength:2.22}]);
 assert.equal(town.wholeTown,true);
 assert.equal(town.canDrive(-609,-902,Math.PI/2,-590,-902,Math.PI/2,2.22,.98),false);
-assert.ok(town.depth(11,-182,0,0,.35)>0);
+assert.ok(town.depth(11,-182,0,0,.35)>0, 'a rainwater tank'); assert.equal(town.depth(24.1,-184.8,0,0,.35),0, 'a verandah post');
 assert.equal(town.depth(18.6,-178.55,0,2.22,.98),0);
 town.take(home); town.park(home,320,400,Math.PI/2,2,0,0);
 assert.equal(town.depth(...home,0,0,.35),0);
@@ -141,13 +163,24 @@ const differentModel = makeIndex();
 differentModel.addTown({polygons:[],circles:[]},[{...ute,halfLength:2.1}]);
 assert.equal(differentModel.obstacle(...uteId,uteHeading,0,.35).edges.length,4);
 
-// The kerbside bus must clear the retained awning post in both directions on leaving its bay.
-const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-1\.683), bus: true, hide:/);
+// The V/Line bus must clear the coach stop's tall sign in both directions on leaving the kerb (it was in A'Beckett Street, by an awning's post, until 28 December 2026).
+const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-2\.1475), bus: true, name: "The V\/Line bus"/);
 assert.ok(bay);
 const [busX,busZ,busH]=bay.slice(1).map(Number), busStop=makeIndex();
-busStop.post(-207.422857,-345.533777,.06);
-assert.ok(busStop.depth(-207,-346,busH,5.55,1.27)>0);
+busStop.plant(-22.104,-267.532,.3,undefined,true);
+assert.ok(busStop.depth(-21.5,-268,busH,5.55,1.27)>0);
 assert.equal(busStop.depth(busX,busZ,busH,5.55,1.27),0);
 for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
   busX+step*Math.sin(busH),busZ+step*Math.cos(busH),busH,5.55,1.27));
+
+// While a game of Escape Artist's on (ease), a car goes through a fence as well, but not a wall, a parked car, a tree, or a thin wall of somewhere it's told about. On foot a fence stops you as ever.
+const paddock = makeIndex(), world = (x,z) => [x,z]; paddock.worldBox(0,10,0,12,.1); paddock.worldBox(30,10,0,1.6,.6); paddock.worldBox(60,10,0,8,6); paddock.worldBox(90,10,0,5,.16);
+paddock.plant(120,10,.17,world,true); paddock.post(150,10,.4,world); paddock.worldBox(180,10,0,2.4,2.9);
+const across = x => paddock.canDrive(x,4,0,x,16,0,2.25,.95), spots = [0,30,60,90,120,150,180];
+assert.deepEqual(spots.map(across), [false,true,false,false,false,true,false]); assert.equal(paddock.brushes(0,10,0,2.25,.95),false);
+paddock.ease([[90,10,3]]);
+assert.deepEqual(spots.map(across), [true,true,false,false,false,true,false]);
+for (const x of [0,30,150]) assert.ok(paddock.brushes(x,10,0,2.25,.95), `a crunch at ${x}`); assert.ok(!paddock.brushes(0,2,0,2.25,.95)); for (const x of [60,90,120,180]) assert.ok(!paddock.brushes(x,10,0,2.25,.95));
+for (const x of spots) assert.equal(paddock.depth(x,10,0,0,.35) > 0, x !== 30 && x !== 150, `on foot at ${x}`);
+paddock.ease(null); assert.deepEqual(spots.map(across), [false,true,false,false,false,true,false]);
 console.log('A\'Beckett static collision fixtures passed');

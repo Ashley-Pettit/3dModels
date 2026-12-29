@@ -49,7 +49,10 @@ export const look = s => LOOKS[AGENCIES[s.agency]] || LOOKS.ours;
 export const looksIn = sales => { const n = new Map(); for (const s of sales) n.set(look(s), (n.get(look(s)) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1]).map(q => q[0]); };
 export const key = sales => { const all = looksIn(sales).filter(L => L.says), say = all.filter(L => L === LOOKS.owner || sales.filter(s => look(s) === L).length > 1).map((L, i) => `${L.says[0]} ${i ? "" : "is "}${L.says[1]}`); return say.join(", ").replace(/, ([^,]*)$/, " and $1") + (say.length < all.length ? ", with the others in their own colours" : ""); };
 
-// ways to get hold of the agent (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent, like their email, consider phone, website etc"). An office's own number and address
+// Inverloch's cards have the listing's link and nothing else to reach the agent by (Rod, 25 December 2026: "Suggest you not allow multiple ways for use to contact the agent or see more listing details. That
+// could easily get the Agent offside. Let them do their job. Just a simple link to their website listing"; Ash, that afternoon: "Action rods requests"). Take a town out of here and its buttons are back
+export const LINK_ONLY = new Set(["Inverloch"]);
+// ways to get hold of the agent, where a town's cards have them (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent, like their email, consider phone, website etc"). An office's own number and address
 // where it has them, else the number on the listing itself: read off the agencies' pages and Homely that day. Nobody's name is in here, but for an address an office gives as its own. No line for a private seller: their number isn't ours to put up, so it's
 // the listing. OWN: listings whose agent isn't the one the rest of that agency's are with. A new agency, or a new @realty agent, needs its line
 export const CONTACTS = {
@@ -106,11 +109,13 @@ export const near = (sales, y0, eye, at, sx, sy, seen = () => true) => { let bes
 
 // ---- "make this house high res": the email it writes. It's the real house that gets made, inside too, once its owner or their agent says so (Ash, 25 December 2026: "If they
 // authorise we will make the real house"). Only the example house's inside is made up. who: { role: "owner" or "agent", name, agency }
-export const TO = "Ashley@digital380.com.au", PRICE = "$50", ROLE = { owner: "I own this property.", agent: "I'm a licensed real estate agent and I have the owner's authority to ask for this." };
+// It's just free, with no price crossed out (Rod, 25 December 2026: "Unless you are definitely going to monetize it, suggest changing that to 'contact us if you'd like a free high res upgrade' or similar.
+// More likely to get them interested while the site has no users". Ash, 26 December: yes. It said $50, currently free, for a day)
+export const TO = "Ashley@digital380.com.au", OFFER = "Contact us if you'd like a free high res upgrade", ROLE = { owner: "I own this property.", agent: "I'm a licensed real estate agent and I have the owner's authority to ask for this." };
 export const DECLARE = "I declare that this is true, and I authorise the real house, inside and out, to be modelled and shown to the public.";
 // what's still missing, in words, or null
 export const missing = ({ role, name, agency, sure }) => !Object.hasOwn(ROLE, role) ? ["role", "Say if you're the owner or a licensed agent."] : !name?.trim() ? ["name", "Add your name."] : role === "agent" && !agency?.trim() ? ["agency", "Add your agency and licence number."] : !sure ? ["sure", "Tick the declaration."] : null;
-export const email = (sale, town, who, day) => { const subject = `High res house: ${sale.address}, ${town}`, body = [`Please make this house high res in Explore.`, "", `Address: ${sale.address}, ${town}`, `Listing: ${sale.link}`, ...(sale.agency ? [`Listed with: ${sale.agency}`] : []), `Price: ${PRICE}, currently free`, "", `Name: ${who.name.trim()}`, ...(who.role === "agent" ? [`Agency and licence number: ${who.agency.trim()}`] : []), "",
+export const email = (sale, town, who, day) => { const subject = `High res house: ${sale.address}, ${town}`, body = [`Please make this house high res in Explore.`, "", `Address: ${sale.address}, ${town}`, `Listing: ${sale.link}`, ...(sale.agency ? [`Listed with: ${sale.agency}`] : []), "Price: free", "", `Name: ${who.name.trim()}`, ...(who.role === "agent" ? [`Agency and licence number: ${who.agency.trim()}`] : []), "",
   "Declaration", ROLE[who.role], DECLARE, `Declared on ${day}.`, "", "Photos or a floor plan I can send, and anything to leave out:", ""].join("\r\n");
   return { subject, body, href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }; };
 
@@ -148,6 +153,10 @@ export const pins = (sales, y0, r) => { const positions = [], colors = [], tops 
       add(top, s.x, t, s.z, s.x + a * q, t, s.z + b * q, s.x + c * q, t, s.z + d * q); } });
   return { positions: new Float32Array(positions), colors: new Float32Array(colors), tops, H }; };
 
+// a home's pin as a picture, for a button or a line of words: the same colours as the ones in the town
+export const pinIcon = s => { const L = look(s), v = document.createElementNS("http://www.w3.org/2000/svg", "svg"), add = (tag, o) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in o) e.setAttribute(k, o[k]); v.append(e); }; v.setAttribute("viewBox", "0 0 24 31"); v.setAttribute("aria-hidden", "true");
+  add("path", { d: "M2.6 15 12 30.4 21.4 15z", fill: L.side }); add("circle", { cx: 12, cy: 11.5, r: 10.9, fill: L.ring, stroke: "rgba(16,24,32,.35)", "stroke-width": .8 }); add("circle", { cx: 12, cy: 11.5, r: 8.2, fill: L.pin || L.c }); return v; };
+
 const CSS = `
 .bs-sale { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.35 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
 .bs-sale[hidden] { display: none; }
@@ -170,7 +179,6 @@ const CSS = `
 .bs-sale .go s { color: #b9c4cf; }
 .bs-sale .go b { color: #9ff0b8; }
 .bs-sale .ask p { margin: 8px 0 0; }
-.bs-sale .ask .cost { font-weight: 700; } .bs-sale .ask .cost s { color: #b9c4cf; font-weight: 500; } .bs-sale .ask .cost b { color: #9ff0b8; }
 .bs-sale fieldset { margin: 10px 0 0; padding: 0; border: 0; } .bs-sale legend { padding: 0; font-weight: 700; }
 .bs-sale .ask label.pick { display: flex; flex-flow: row nowrap; align-items: flex-start; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 10px 2px; cursor: pointer; } .bs-sale .ask label.pick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #ff4fa3; } .bs-sale .ask label.pick span { flex: 1; min-width: 0; }
 .bs-sale .ask label.line { display: block; margin: 8px 0 0; font-weight: 700; } .bs-sale .ask label.line[hidden] { display: none; }
@@ -205,16 +213,15 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   const button = (cls, text, f) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", e => { e.stopPropagation(); f(b); }); return b; };
   const top = s => { const hd = el("div", "hd"), who = el("div"), x = button("x", "\u00d7", () => P.close(true)); x.setAttribute("aria-label", "Close"); const L = look(s), tag = el("span", "tag", "For sale"), pr = el("p", "pr", s.price || "No price on the listing"); who.append(tag, el("h2", "", s.address), pr);
     if (L !== LOOKS.ours) { tag.setAttribute("style", `background:${L.c};color:${L.ink};box-shadow:0 0 0 1px rgba(255,255,255,.45)`); pr.setAttribute("style", "color:#fff"); } if (s.agency) { who.append(el("p", "ag", `Listed with ${s.agency}`)); } hd.append(who, x); return hd; };
-  const cost = tag => { const c = el(tag, "cost"); c.append(el("s", "", PRICE), " ", el("b", "", "Currently free")); return c; };
-  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Call, or the $50 request. So a card that's just come up can't be pressed for a moment)
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Call, or the high res request. So a card that's just come up can't be pressed for a moment)
   const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
-  P.open = s => { if (P.asking && P.sale === s) return; settle(); P.sale = s; P.board = false; P.asking = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
-    const kids = [top(s)], W = ways(s, town), c = contact(s);
+  P.open = s => { if (P.asking && P.sale === s) return; settle(); P.sale = s; P.board = false; P.asking = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.has ? T.openHouse.has(s.address) : T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
+    const kids = [top(s)], plain = LINK_ONLY.has(town), W = plain ? [] : ways(s, town), c = contact(s); if (plain) kids.push(a);
     if (W.length) { const row = el("div", "ways"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Contact the agent"); for (const [text, href, label] of W) { const w = el("a", "", text); w.href = href; w.setAttribute("aria-label", label); if (/^https/.test(href)) { w.target = "_blank"; w.rel = "noopener"; } w.addEventListener("click", () => w.blur()); row.append(w); } kids.push(row, el("p", "no", [c.phone, c.email].filter(Boolean).join("  \u00b7  "))); }
-    if (home) kids.push(el("p", "in", "This is the example house: walk in the front door and look round. For privacy, the inside isn't the real one."));  // (inverloch-open-house.mjs)
+    if (home) kids.push(el("p", "in", `${T.openHouse.address === s.address ? "This is the example house: walk" : "You can go inside this one: walk"} in the front door and look round. For privacy, the inside isn't the real one.`));  // (inverloch-open-house.mjs, inverloch-open-homes.mjs)
     if (eg && !home) { let b; if (eg.link) { b = el("a", "go first"); b.href = eg.link; b.target = "_blank"; b.rel = "noopener"; b.addEventListener("click", () => b.blur()); } else b = button("go first", "", () => { if (eg.go() === false) toast?.("Finish the race first."); else P.close(true); }); b.append("See an example high res house", el("small", "", eg.link ? "One you can walk into, in Inverloch" : "Goes to one you can walk into")); kids.push(b); }
-    if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append("Make this house high res"); b.append(cost("small")); kids.push(b); }
-    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(s.on)}${old(s.on, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
+    if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append(OFFER, el("small", "", "For this house's owner or their agent")); kids.push(b); }
+    card.replaceChildren(...kids, ...(plain ? [] : [a]), el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(s.on)}${old(s.on, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
   // ---- asking for a house in high res: who you are, a declaration, then the email
   P.ask = s => { P.sale = s; P.asking = true; const box = el("div", "ask"), bad = el("p", "bad"), set = el("fieldset"), who = {}, line = (key, text, max, auto) => { const l = el("label", "line", text), i = el("input"); i.type = "text"; i.maxLength = max; i.autocomplete = auto; i.addEventListener("input", () => { who[key] = i.value; }); l.append(i); who["$" + key] = i; return l; };
     bad.setAttribute("role", "alert"); set.append(el("legend", "", "Who are you?")); const agency = line("agency", "Agency and licence number", 80, "organization"); agency.hidden = true;
@@ -223,11 +230,12 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     const send = button("send", "Write the email", () => { const no = missing(who); bad.textContent = no ? no[1] : ""; if (no) { who["$" + no[0]].focus(); return; }
       const m1 = email(s, town, who, when(day(now()))), a = el("a"); a.href = m1.href; card.append(a); a.click(); a.remove(); send.textContent = "Open the email again"; done.hidden = false; }), done = el("div"); done.hidden = true;
     done.append(el("p", "", `Press Send in your email app to finish. If it didn't open, copy the request and email it to ${TO}.`), button("send two", "Copy the request", b => { const m1 = email(s, town, who, when(day(now()))); (navigator.clipboard?.writeText ? navigator.clipboard.writeText(`To: ${TO}\n${m1.subject}\n\n${m1.body.replace(/\r/g, "")}`) : Promise.reject()).then(() => { b.textContent = "Copied"; }, () => { bad.textContent = `That didn't copy. Email ${TO} instead.`; }); }));
-    box.append(el("p", "", "With your OK, we model the real house in high detail, inside and out, and anyone can walk through it. We leave out alarms, cameras and locks."), cost("p"), set, line("name", "Your name", 60, "name"), agency, sure, bad, send, done, button("send two", "Back", () => { P.asking = false; P.open(s); }), el("p", "ck", "This opens your own email app with the request written out. Nothing you type here is kept in the game."));
+    box.append(el("p", "", "It's free. With your OK, we model the real house in high detail, inside and out, and anyone can walk through it. We leave out alarms, cameras and locks."), set, line("name", "Your name", 60, "name"), agency, sure, bad, send, done, button("send two", "Back", () => { P.asking = false; P.open(s); }), el("p", "ck", "This opens your own email app with the request written out. Nothing you type here is kept in the game."));
     card.setAttribute("aria-label", `Make ${s.address} high res`); card.replaceChildren(top(s), box); card.hidden = false; card.scrollTop = 0; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
+  P.over = (eye, way, stop) => !P.dead && !!hit(list, y0, eye, way, stop);  // (is there one under the pointer? Only looked at)
   // Free view (tapAt, below): the board under a tap, if the view is within FREE of it and no building is in the way (its walls, from the town's own map of them, taken as 3 m high with the roof rising in from there)
   const away = s => { const c = m.getCamera?.(); return c && c.x != null ? Math.hypot(c.x - s.x, c.y - y0[list.indexOf(s)] - 1.35, c.z - s.z) : Infinity; };
   P.boardAt = (sx, sy) => { const c = m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
@@ -243,13 +251,13 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     if (!q || off(q.s) > CLOSE) { P.close(); return false; } P.open(q.s); return true; };
 
   // ---- the pins, from above. Made when you're up there with the layer on, again when you've gone much higher or lower, and never under a thumb
-  let parts = null, size = 0, tops = [];
+  let parts = null, size = 0, tops = [], laid = [], over = null; P.only = null;  // (laid: whose pins those are. only: one agency's, and nobody else's: P.just)
   const drop = () => { if (parts) { parts.remove(); parts = null; } size = 0; }, up = () => { const c = m.getCamera?.(); return c && c.x != null ? c.y - m.groundAt(c.x, c.z) : 0; };
   const lay = () => { const h = up(); if (!P.on || h < ABOVE * (parts ? .85 : 1)) { drop(); return; } const r = Math.max(2.2, Math.min(100, h * .026)); if (parts && r < size * STEP && r > size / STEP) return;
-    drop(); size = r; const g = pins(list, y0, r); tops = g.tops; parts = m.addParts([{ positions: g.positions, colors: g.colors, unlit: true, doubleSide: true, matrix: I4 }]); };
+    drop(); size = r; const who = list.map((s, i) => [s, y0[i]]).filter(q => !P.only || q[0].agency === P.only), g = pins(who.map(q => q[0]), who.map(q => q[1]), r); laid = who.map(q => q[0]); tops = g.tops; parts = m.addParts([{ positions: g.positions, colors: g.colors, unlit: true, doubleSide: true, matrix: I4 }]); };
   // which pin is at a spot on the screen: the nearest whose top is within a fingertip of it
   P.pinAt = (sx, sy) => { const c = parts && m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch); let best = null;
-    list.forEach((s, i) => { const vx = s.x - c.x, vy = tops[i] - c.y, vz = s.z - c.z, x1 = cs * vx - sn * vz, z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) return;
+    laid.forEach((s, i) => { const vx = s.x - c.x, vy = tops[i] - c.y, vz = s.z - c.z, x1 = cs * vx - sn * vz, z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) return;
       const px = b.left + (x1 / -z2 / (t * W / H) + 1) / 2 * W, py = b.top + (1 - (cp * vy + sp * z1) / -z2 / t) / 2 * H, d = Math.hypot(px - sx, py - sy), near = Math.max(20, size / -z2 / t * H / 2); if (d < near && (!best || d < best.d)) best = { s, d }; });
     return best?.s || null; };
   // (listened for only while the layer is on and you're in Free view, passively: they can never hold a thumb up. One short tap with nothing else down)
@@ -257,15 +265,23 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   const pd = e => { if (mine(e.target) && !quiet()) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: downs.size }); else downs.delete(e.pointerId); }, pc = e => downs.delete(e.pointerId);
   const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || quiet() || performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; const s = P.pinAt(e.clientX, e.clientY), sign = s || held() ? null : P.boardAt(e.clientX, e.clientY); if (s) P.open(s); else if (sign) { P.open(sign); P.board = true; } else P.close(); };
   const listen = yes => { const o = { capture: true, passive: true }, f = yes ? addEventListener : removeEventListener; f("pointerdown", pd, o); f("pointerup", pu, o); f("pointercancel", pc, o); downs.clear(); };
-  P.show = want => { if (P.dead || want === P.on) return; P.on = want; listen(want); if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. ${ours ? "The pink pins show from above" : "The pins show from above, each in its agent's colour"}: tap one for its listing.`); };
+  // one agency's homes and nobody else's, for a real estate office's card (inverloch-agent-homes.mjs). Gives where they are. It ends with its x (P.just()), On foot, or For sale in Layers, and the pins
+  // go back to how they were. done: told when it does
+  const everyone = () => { if (!P.only) return P.on; const { was, done } = over; P.only = over = null; drop(); done?.(); return was; };
+  P.just = (agency, done) => { const was = everyone(); if (P.dead || !agency) { if (!was) P.show(false); return []; } P.only = agency; over = { was, done }; if (!P.on) { P.on = true; listen(true); } drop(); lay(); return list.flatMap((s, i) => s.agency === agency ? [[s.x, y0[i], s.z]] : []); };
+  P.show = want => { if (P.dead || (want === P.on && !P.only)) return; everyone(); if (want !== P.on) { P.on = want; listen(want); } if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. ${ours ? "The pink pins show from above" : "The pins show from above, each in its agent's colour"}: tap one for its listing.`); };
   // the line for it in Layers (services.mjs, ctx.more)
   const [w1, w2] = ours ? ["A pink pin on the", ""] : ["A pin on the", `, in its agent's colour: ${key(list)}`];
-  P.layer = { id: "sale", name: "For sale", what: `${w1} ${list.length} properties listed for sale, seen from above${w2}. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: ours ? "#ff4fa3" : `conic-gradient(${looksIn(list).slice(0, 4).map((L, i) => `${L.c} ${i * 90}deg ${i * 90 + 90}deg`).join(", ")})`, on: () => P.on, toggle: () => P.show(!P.on) };
+  P.layer = { id: "sale", name: "For sale", what: `${w1} ${list.length} properties listed for sale, seen from above${w2}. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: ours ? "#ff4fa3" : `conic-gradient(${looksIn(list).slice(0, 4).map((L, i) => `${L.c} ${i * 90}deg ${i * 90 + 90}deg`).join(", ")})`, on: () => P.on && !P.only, toggle: () => P.show(!P.on || !!P.only) };
+  // what a real estate agent's card asks (inverloch-shops.mjs): the question, how many homes of theirs are on the list, and the way to see them from above, fetched when it's pressed. null: not an agent
+  let missed = 0; P.homesOf = shop => { if (!/real estate/i.test(shop.k || "")) return null; const name = shop.sells || shop.n, theirs = list.filter(s => s.agency === name), n = theirs.length, on = when(file.checked), pin = () => pinIcon(theirs[0]);
+    return { name, n, ask: `What houses is ${name} selling in ${town}?`, note: `${n} for sale. See ${n === 1 ? "it" : "them"} from Sky view.`, none: `No houses for sale in ${town} on our list, as of ${on}.`, pin,
+      load: () => import("./inverloch-agent-homes.mjs?v=1" + (missed ? "&again=" + missed : "")).then(M => () => M.showAgent({ T, m, S: P, name, on, pin, root, canvas, fly }), error => { missed++; throw error; }) }; };
 
   let last = 0;  // (four times a second, and never under a thumb)
-  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(true); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(true); };
+  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.only && T.walk) P.just(); if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(true); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(true); };
   // a computer has changed to its sharper town: in Moorooka the ground's up to 30 cm different there, so the boards and pins go on that. Nothing's touched where it's the same (Inverloch, and any phone)
   P.swapped = () => { if (P.dead) return; const now = list.map(s => m.groundAt(s.x, s.z)); if (now.every((y, i) => Math.abs(y - y0[i]) < .02)) return; y0.splice(0, y0.length, ...now); stood?.remove?.(); stood = stand(); if (parts) { drop(); lay(); } };
-  P.dispose = () => { P.dead = true; clearTimeout(P.wait); P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; over?.done?.(); clearTimeout(P.wait); P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
   return P;
 }

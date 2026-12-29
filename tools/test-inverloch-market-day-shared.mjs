@@ -1,4 +1,4 @@
-// Market day stays how Ash leaves it, for every player (app.html, invMarketDay). Run with node --test tools/test-inverloch-market-day-shared.mjs.
+// Market day stays how Ash leaves it, for every player, and so does the carnival (app.html, invMarketDay and invCarnivalDay). Run with node --test tools/test-inverloch-market-day-shared.mjs.
 // No renderer or network: players share a stand-in for the Worker's edits store (tools/posts-worker/worker.js).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,21 +9,21 @@ const host = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
 const source = host.slice(host.indexOf('  function invMarketDay('), host.indexOf('  function invGladeMarketButton('));
 const settle = () => new Promise(ok => setTimeout(ok, 10));
 
-const worker = () => { const W = { rows: [], gets: 0, posts: 0, down: false };
-  W.fetch = async (url, o = {}) => { assert.ok(url.startsWith('https://worker.test/edits/inverloch-market'));
+const worker = (layer = 'inverloch-market') => { const W = { rows: [], gets: 0, posts: 0, down: false };
+  W.fetch = async (url, o = {}) => { assert.ok(url.startsWith('https://worker.test/edits/' + layer));
     if (o.method !== 'POST') W.gets++; else W.posts++;
     if (W.down) throw new Error('offline');
     if (o.method !== 'POST') { assert.ok(url.endsWith('/all')); return { ok: true, json: async () => ({ paint: W.rows.slice(), gone: {} }) }; }
     if (!/^ash(ley)?$/i.test(o.headers['X-Edits-Name'])) return { ok: false, status: 401 };
-    const e = JSON.parse(o.body); assert.ok(Array.isArray(e.paint) && typeof e.gone === 'object'); W.rows.push(...e.paint); return { ok: true, status: 200 }; };
+    const e = JSON.parse(o.body); assert.equal(e.town, layer); assert.ok(Array.isArray(e.paint) && typeof e.gone === 'object'); W.rows.push(...e.paint); return { ok: true, status: 200 }; };
   return W; };
-const player = (W, name) => { let now = 100000; const P = { toasts: [], sets: [], held: false, blocked: false };
+const player = (W, name, make = 'invMarketDay', x = 0, z = -190) => { let now = 100000; const P = { toasts: [], sets: [], held: false, blocked: false };
   P.market = { enabled: false, setEnabled(model, on, pose) { P.sets.push([on, pose]); if (on && P.blocked) return false; this.enabled = on; return true; } };
-  P.T = { on: true, walk: true, pair: { cur: {} }, glade: { market: P.market } };
-  P.BS = { town: P.T, fly: { pos: { x: 0, y: 6, z: -190 }, joys: [{ held: () => P.held }], touches: new Map() } };
+  P.T = { on: true, walk: true, pair: { cur: {} }, ...(make === 'invMarketDay' ? { glade: { market: P.market } } : { carnival: { get enabled() { return P.market.enabled; }, setEnabled: (on, pose) => P.market.setEnabled(null, on, pose) } }) };
+  P.BS = { town: P.T, fly: { pos: { x, y: 6, z }, joys: [{ held: () => P.held }], touches: new Map() } };
   P.doc = { hidden: false };
-  P.day = vm.runInNewContext(source + ';invMarketDay', { BS: P.BS, exLoad: null, EDITS_API: 'https://worker.test/edits/', INV_GLADE_AT: [18.6, -178.55], performance: { now: () => now },
-    document: P.doc, fetch: W.fetch, playerName: () => name, toast: t => P.toasts.push(t) })(P.T, {});
+  P.app = { BS: P.BS, exLoad: null, EDITS_API: 'https://worker.test/edits/', INV_GLADE_AT: [18.6, -178.55], performance: { now: () => now },
+    document: P.doc, fetch: W.fetch, playerName: () => name, toast: t => P.toasts.push(t) }; P.day = vm.runInNewContext(source + ';' + make, P.app)(P.T, {});
   P.tick = async (ms = 1000) => { now += ms; P.day.frame(); await settle(); };
   P.press = on => { P.market.enabled = on; return P.day.pressed(on); };
   return P; };
@@ -74,3 +74,37 @@ test("a press that can't be saved is said once and tried again", async () => {
   W.down = false; await ash.tick(9000); assert.equal(W.rows.length, 1); assert.equal(ash.market.enabled, true);
   const posts = W.posts; await ash.tick(9000); assert.equal(W.posts, posts);
 });
+
+// Ash, 27 December 2026: "Turn off the carnivals by default and have a btn to turn it on like the market day btn"
+const CARNIVAL = ['invCarnivalDay', -154.3, -515.3];
+test("the carnival's the same, in a layer of its own: off till somebody turns it on, and as Ash leaves it for everyone", async () => {
+  const W = worker('inverloch-carnival'), tom = player(W, 'Tom', ...CARNIVAL); await tom.tick(); await tom.tick(31000); assert.equal(W.gets, 2); assert.equal(tom.sets.length, 0, 'off, and nobody has touched it');
+  assert.equal(tom.press(true), false, "Tom's is only on his own screen"); await tom.tick(31000); assert.equal(tom.market.enabled, true); assert.equal(W.rows.length, 0); const rod = player(W, 'Rod', ...CARNIVAL); await rod.tick(); await rod.tick(); assert.equal(rod.market.enabled, false);
+  const ash = player(W, 'Ash', ...CARNIVAL); assert.equal(ash.press(true), true); await settle(); assert.equal(W.rows.length, 1); await rod.tick(31000); await rod.tick(); assert.equal(rod.market.enabled, true);
+  ash.press(false); await settle(); for (const p of [rod, tom]) { await p.tick(31000); await p.tick(); assert.equal(p.market.enabled, false); }
+  const far = player(W, 'Ben', 'invCarnivalDay', 18, -178), was = W.gets; far.BS.fly.pos.x = 400; await far.tick(); assert.equal(W.gets, was, "nor asked for from across town"); });
+test("left on, it's asked for behind the loading screen and goes up there if the answer's in time", async () => {
+  const W = worker('inverloch-carnival'); player(W, 'Ash', ...CARNIVAL).press(true); await settle();
+  const tom = player(W, 'Tom', ...CARNIVAL); tom.app.exLoad = {}; tom.day.early(); await settle(); assert.equal(tom.market.enabled, true); assert.equal(W.gets, 1);
+  const late = player(W, 'Rod', ...CARNIVAL); late.app.exLoad = {}; late.day.early(); late.app.exLoad = null; await settle(); assert.equal(late.sets.length, 0, "the screen's gone: it waits for a quiet moment, like any other change"); await late.tick(); assert.equal(late.market.enabled, true);
+  const n = W.gets, off = player(W, 'Ben', ...CARNIVAL); off.day.early(); await settle(); assert.equal(W.gets, n, 'only behind the loading screen'); });
+
+// Rod, 28 December 2026: "Suggest some features such as Market,  Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off  buttons disappear", and Ash: "yes both"
+test("always up: there for everyone, with its big button gone, till Ash turns it off again", async () => {
+  for (const [layer, make, x, z] of [['inverloch-market', 'invMarketDay', 0, -190], ['inverloch-carnival', ...CARNIVAL]]) {
+    const W = worker(layer), away = p => { p.stand = []; p.T[make === 'invMarketDay' ? 'gladeBtn' : 'carnivalBtn'] = { gone: false, away(off) { if (off !== this.gone) p.stand.push(this.gone = off); } }; return p; }, one = (name, X = x, Z = z) => away(player(W, name, make, X, Z)), ash = one('Ash'), tom = one('Tom');
+    await tom.tick(); await tom.tick(); assert.equal(tom.day.keep(true), false, "it's only Ash's to say"); assert.deepEqual([W.rows.length, tom.day.kept, tom.stand.length], [0, false, 0]);
+    assert.equal(ash.day.keep(true), true); await settle(); assert.deepEqual(W.rows.map(q => q[0]), [2]); assert.ok(ash.market.enabled && ash.day.kept); assert.deepEqual(ash.stand, [true], 'there and then, if he is right there');
+    await tom.tick(31000); await tom.tick(); assert.ok(tom.market.enabled && tom.day.kept); assert.deepEqual(tom.stand, [true]); for (let i = 0; i < 4; i++) await tom.tick(31000); assert.deepEqual([tom.stand.length, tom.sets.length], [1, 1], 'nothing over again');
+    const late = one('Ben'); await late.tick(); await late.tick(); assert.deepEqual([late.market.enabled, late.stand], [true, [true]], 'someone who comes later');
+    // (a page from before this reads anything but 0 as on)
+    assert.equal(!!W.rows.at(-1)[0], true);
+    // where it can't go up on top of you, its button waits as well
+    const stuck = one('Rod'); stuck.blocked = true; await stuck.tick(); await stuck.tick(); assert.deepEqual([stuck.market.enabled, stuck.stand], [false, []]); stuck.blocked = false; await stuck.tick(); assert.deepEqual([stuck.market.enabled, stuck.stand], [true, [true]]);
+    assert.equal(ash.day.keep(false), true); await settle(); assert.deepEqual(W.rows.map(q => q[0]), [2, 0]); for (const p of [ash, tom, late]) { await p.tick(31000); await p.tick(); assert.deepEqual([p.market.enabled, p.day.kept, p.stand], [false, false, [true, false]], 'packed away, and the button is back'); }
+    // and his own press after that's only a press, as it was
+    ash.press(true); await settle(); assert.equal(W.rows.at(-1)[0], 1); await tom.tick(31000); await tom.tick(); assert.deepEqual([tom.market.enabled, tom.day.kept, tom.stand.length], [true, false, 2]); } });
+test("always up, from the other end of town: it goes up on Ash's screen once he's near, and never under a held thumb", async () => {
+  const W = worker(), ash = player(W, 'Ash'); ash.stand = []; ash.T.gladeBtn = { away: off => ash.stand.push(off) }; const glade = ash.T.glade; ash.T.glade = null; ash.BS.fly.pos.x = 2000; ash.day.keep(true); await settle(); assert.equal(W.rows.length, 1); assert.deepEqual([ash.sets.length, ash.stand.length], [0, 0]);
+  ash.T.glade = glade; await ash.tick(); assert.equal(ash.sets.length, 0); ash.BS.fly.pos.x = 0; ash.held = true; await ash.tick(); assert.equal(ash.sets.length, 0); ash.held = false; await ash.tick(); assert.deepEqual([ash.market.enabled, ash.stand.at(-1)], [true, true]);
+  ash.held = true; ash.day.keep(false); await settle(); assert.deepEqual([ash.market.enabled, W.rows.at(-1)[0]], [true, 0], 'saved, and waiting for the thumb'); ash.held = false; await ash.tick(); assert.deepEqual([ash.market.enabled, ash.stand.at(-1)], [false, false]); });

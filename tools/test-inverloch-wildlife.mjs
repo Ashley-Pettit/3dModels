@@ -32,8 +32,8 @@ test("the van has the logo on both front doors and a back door, 2 cm clear of it
   assert.deepEqual(fights(van.filter(q => !q.unlit), { least: .002 }).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); });
 
 test("no two of her surfaces share a spot, and flicker", () => {
-  const flat = (k, matrix) => { const p = PIECES[k]().part({ map: art }), by = A => Float32Array.from([...p.indices].flatMap(i => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]])); return { positions: by(p.positions), colors: by(p.colors), map: p.map, matrix }; }, M = pose(R, 40);
-  assert.deepEqual(fights(ORDER.map((k, i) => flat(k, M[i])).filter((_, i) => !gone(M[i])), { least: .0002 }).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); });
+  const flat = (k, matrix) => { const p = PIECES[k]().part({ map: art }), by = A => Float32Array.from([...p.indices].flatMap(i => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]])); return { positions: by(p.positions), colors: by(p.colors), map: p.map, matrix }; }, at = R.root(40);
+  for (const M of [pose(R, 40), pose(W.standing(R, at.x, at.z, .9, 0), 40)]) assert.deepEqual(fights(ORDER.map((k, i) => flat(k, M[i])).filter((_, i) => !gone(M[i])), { least: .0002 }).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); });
 
 test("it's parked on the grass, off every road and path, by the track to the beach", () => {
   const roads = town.roads.map(r => ({ half: r[3] / 20, line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) }));
@@ -48,6 +48,27 @@ test("both hands hold what they hold, her feet stay on the ground, and nothing j
     const now = M.map((m, j) => gone(m) ? null : [pos(m), put(m, tip[ORDER[j]] || [0, -.26, 0])]); if (older) now.forEach((a, j) => { if (a && was[j] && older[j]) for (const e of [0, 1]) { const v = far(sub(a[e], was[j][e])), b = far(a[e].map((c, q) => c - 2 * was[j][e][q] + older[j][e][q])); assert.ok(v < .07 && b < .035, `${ORDER[j]} jumps ${v.toFixed(3)} m, ${say}`); } }); older = was; was = now;
     const q = [x - VAN.x, z - VAN.z], [c, a] = [Math.cos(VAN.h), Math.sin(VAN.h)]; assert.ok(Math.abs(q[0] * c - q[1] * a) > .99 + .2 || Math.abs(q[0] * a + q[1] * c) > 2.66 + .15, `in the van, ${say}`); }
   assert.ok(walked / 120 > 45 && beach > 500); });
+
+test("she walks tall with the crate, not stooped: hips up, back straight, head over her shoulders", () => {
+  let hips = 0, n = 0; for (let t = 0; t < R.T; t += .05) { const r = R.root(t), M = pose(R, t), y = R.level(t), f = [Math.sin(r.yaw), 0, Math.cos(r.yaw)], say = `${r.p.what} at ${r.s.toFixed(2)} s`; if (r.p.what !== "walk" || r.v < 1) continue;
+    const up = way(M[0], 1), lean = Math.atan2(dot(up, f), up[1]) * 180 / Math.PI; assert.ok(Math.abs(lean) < 4, `leaning ${lean.toFixed(1)} degrees, ${say}`); assert.ok(pos(M[2])[1] - y > .79, `hips ${(pos(M[2])[1] - y).toFixed(3)} m up, ${say}`); hips += pos(M[2])[1] - y; n++; }
+  assert.ok(n > 800 && hips / n > .845, `hips ${(hips / n).toFixed(3)} m up on the whole`); });
+
+test("stopped for a chat, wherever she'd got to: both feet down, and the net and the crate still in her hands", () => {
+  for (let t = 0; t < R.T; t += 2.3) for (const yaw of [-2.4, -.7, .9, 2.6]) for (const step of [0, 1.1]) { const r = R.root(t), M = pose(W.standing(R, r.x, r.z, yaw, step), t), say = `at ${t.toFixed(1)} s, facing ${yaw}`; assert.ok(M.every(m => m.every(Number.isFinite)), say); assert.ok(!gone(M[6]) && gone(M[16]), say);
+    const butt = pos(M[13]), d = way(M[13], 1), v = sub(hand(M[4]), butt); assert.ok(far(sub(v, d.map(c => c * dot(v, d)))) < .004, `the net, ${say}`); assert.ok(far(sub(hand(M[6]), put(M[15], [0, CRATE, 0]))) < .004, `the crate, ${say}`); const f = way(M[0], 2); assert.ok(f[0] * Math.sin(yaw) + f[2] * Math.cos(yaw) > .97, `she faces the way she's told, ${say}`);
+    const up = [M[9], M[12]].map(m => Math.min(...[-.05, .11].map(z => { const q = put(m, [0, -BODY.ankle, z]); return q[1] - ground(q[0], q[2]); }))); assert.ok(up.every(h => h > -.02), `${up} in the ground, ${say}`); assert.ok(Math.min(...up) < .035, `${up} off the ground, ${say}`); } });
+
+test("P.hold: she stops and turns to you, waits, then goes on from there and catches up with where everyone else sees her", () => {
+  const set = new Map(), eye = { x: 0, y: 8, z: 0, yaw: 0, pitch: 0 }; let ms = 5000, wall = 1798250000000 - (1798250000000 % Math.round(R.T * 1000)); const p0 = performance.now, d0 = Date.now; performance.now = () => ms; Date.now = () => wall + ms; try {
+    const P = W.install({ footY: ground }, { groundAt: ground, getCamera: () => eye, fov: () => 60, addParts: () => ({ setMatrix: (i, m) => set.set(i, m), remove() {} }) }, {}), run = (secs, each) => { for (const to = ms + secs * 1000; ms < to;) { ms += 16; P.frame(); each?.(); } };
+    for (const what of ["walk", "van", "beach", "turn"]) { for (let i = 0; i < 6000 && !(P.at().p.what === what && P.at().s > .8); i++) run(.016); assert.equal(P.at().p.what, what); const a = P.at(); eye.x = a.x - Math.sin(a.yaw) * 4; eye.z = a.z - Math.cos(a.yaw) * 4; run(.1); let was = null;  // (behind her, so she's as far to turn as she can be)
+      const smooth = () => { const now = ORDER.map((_, i) => gone(set.get(i)) ? null : pos(set.get(i))); if (was) now.forEach((q, i) => { if (q && was[i]) assert.ok(far(sub(q, was[i])) < .14, `${ORDER[i]} jumps ${far(sub(q, was[i])).toFixed(2)} m, from ${what}`); }); was = now; };
+      const b = P.at(); P.hold(true); run(2.5, smooth); assert.deepEqual([P.at().x, P.at().z], [b.x, b.z]); const f = way(set.get(0), 2), to = Math.atan2(eye.x - b.x, eye.z - b.z); assert.ok(f[0] * Math.sin(to) + f[2] * Math.cos(to) > .8, `turned to you, from ${what}`); run(20, smooth); assert.deepEqual([P.at().x, P.at().z], [b.x, b.z], "she waits");
+      P.hold(false); run(3.5, smooth); const later = d0.call(Date) && (Date.now() / 1000) % R.T, gap = ((later - ((P.at().p.from + P.at().s) % R.T)) + R.T) % R.T; assert.ok(gap > 15 && gap < 25, `${gap.toFixed(1)} s behind`); run(70); const now = R.root(Date.now() / 1000); assert.ok(Math.hypot(P.at().x - now.x, P.at().z - now.z) < .05, "back where everyone else sees her"); }
+    // walk off while she's stopped and she's put away as ever, and she's back in step when you return
+    P.hold(true); run(1); eye.x += 900; run(20); eye.x -= 900; run(.2); const now = R.root(Date.now() / 1000); assert.ok(Math.hypot(P.at().x - now.x, P.at().z - now.z) < .05); P.dispose();
+  } finally { performance.now = p0; Date.now = d0; } });
 
 test("in town: the flash never stops, she's put away when you're far off, and it all goes when the town does", () => {
   const set = new Map(), eye = { x: -318, y: 8, z: 130, yaw: 2, pitch: 0 }, solid = []; let list, off = false, now = 1000; const real = performance.now; performance.now = () => now; try {
@@ -67,3 +88,18 @@ test("from the link to send, the van and Linda are in view all the way round, on
 test("the app has it, with nothing that listens, fetches or loads a picture once you're playing", () => {
   for (const w of ['import(new URL("inverloch-wildlife.mjs?v=', "townVanDress = wildAsset?.dress || null;", "T.wildlife = wildAsset.install(T, m, {", "T.wildlife?.frame();", "T.wildlife?.dispose(); T.wildlife = null;", "townVanDress ? townVanDress(body) : body", '["Linda and the wildlife van at Pensioners Point"']) assert.equal(app.split(w).length, 2, w);
   assert.ok(app.indexOf("townVanDress = wildAsset?.dress") < app.indexOf("T.wildlife = wildAsset.install"), "the logo's on before a van's made"); const play = src.slice(src.indexOf("export function install(")); assert.ok(!/addEventListener|fetch\(|new Image|setInterval|setTimeout|createElement\("canvas"/.test(play)); });
+
+// Ash, 25 December 2026: "I want to be able to drive Linda's wildlife van. A copy of the other one"
+test("Linda's van is one to drive, right where she's parked it, the same as the one in Norman Road", () => {
+  const list = app.slice(app.indexOf("    inv: { planes: [{"), app.indexOf("      more: { planes: [{ x: -261")), vans = [...list.matchAll(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), van: true, (beacon: true, )?name: "([^"]+)"/g)].map(m => ({ x: +m[1], z: +m[2], h: +m[3], beacon: !!m[4], name: m[5] }));
+  assert.deepEqual(vans.map(v => v.name), ["The wildlife van", "Linda's van"], "after the other one, as whatever wants \"the\" van takes the first"); assert.equal(vans[0].beacon, false); const L = vans[1]; assert.ok(L.beacon && L.x === VAN.x && L.z === VAN.z && Math.abs(L.h - VAN.h) < 1e-3);
+  // so there's no second one drawn there, and nothing solid left behind when you drive it off
+  const solid = []; let parts = null; const P = W.install({ footY: ground }, { groundAt: ground, getCamera: () => ({ x: -318, y: 8, z: 130, yaw: 2, pitch: 0 }), fov: () => 60, addParts: q => (parts = q, { setMatrix() {}, remove() {} }) }, { grid: { worldBox: (...a) => solid.push(a) } }); P.frame(); P.dispose(); assert.equal(parts.length, ORDER.length, "only Linda"); assert.deepEqual(solid, []);
+  assert.match(app, /T\.wildlife = wildAsset\.install\(T, m, \{ grid: /); });
+
+test("its yellow lights flash while it's parked where she left it, not once it's been driven off, and they're on as you get in", () => {
+  const cut = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); }, code = cut("    const leftOn = G =>", "    // ---- the golden car, the app's own mesh too");
+  let now = 0; const shown = [], van = { beacon: true, x: 5, z: 6, home0: [5, 6, 0] }, other = { van: true, x: 0, z: 0, home0: [0, 0, 0] }, env = { owns: [other, van], car: null, BS: { fly: { pos: { x: 0, z: 0 } } }, performance: { now: () => now }, showOwn: G => shown.push([G, G.ph]) }, { tick, leftOn } = new Function("env", `with (env) { ${code}\n return { tick: beaconTick, leftOn }; }`)(env);
+  const run = ms => { shown.length = 0; for (const to = now + ms; now < to; now += 16) tick(); return shown.map(s => s[1]); }; const L = run(2080); assert.ok(L.length >= 7 && L.length <= 9, `${L.length} changes in 2 s`); assert.deepEqual(new Set(L), new Set([0, 1])); assert.ok(shown.every(s => s[0] === van), "only hers");
+  env.car = { own: van }; assert.deepEqual(run(1000), [], "you've got it: Lights is yours"); env.car = null; van.x = 90; assert.deepEqual(run(1000), [-1], "left somewhere else: off"); assert.equal(leftOn(van), false); van.x = 5; assert.ok(run(600).length); env.BS.fly.pos.x = 2000; assert.deepEqual(run(1000), [-1], "nobody near"); van.takenBy = "Tom"; env.BS.fly.pos.x = 0; assert.deepEqual(run(1000), [], "someone else has it");
+  assert.match(app, /veh = "car"; if \(car\.own && leftOn\(car\.own\)\) vanLights\(true\);/); assert.match(app, /C\.frame = \(\) => \{ beaconTick\(\);/); });

@@ -6,7 +6,7 @@
 // Everything's built once, as the town opens. In play, `frame` only picks which of its five pieces are near enough to draw.
 
 const X0 = -2560, STEP = 10;                      // the flat top of the dune every 10 m going east: its landward edge and its seaward one (z runs south)
-const TOP = [[1100.1, 1124.1], [1102, 1125.8], [1100.5, 1124.1], [1098.9, 1122.4], [1097.4, 1120.7], [1095.8, 1119], [1089.4, 1112.4], [1076.5, 1099.4], [1068.3, 1091], [1068, 1090.5], [1068, 1090.4], [1068, 1090.2], [1068, 1090.1], [1068, 1089.9], [1068, 1089.8], [1068, 1089.6], [1068.2, 1089.6], [1072, 1093.4], [1076.7, 1097.9], [1077.7, 1098.8], [1076.9, 1097.8], [1076, 1096.7], [1075.8, 1096.4], [1075.6, 1096], [1075.4, 1095.7], [1075.2, 1095.3]];
+const TOP = [[1100.1, 1124.1], [1102, 1125.8], [1100.5, 1124.1], [1098.9, 1122.4], [1097.4, 1120.7], [1095.8, 1119], [1089.4, 1112.4], [1076.5, 1099.4], [1068.3, 1091], [1068, 1090.5], [1068, 1090.4], [1068, 1090.2], [1068, 1090.1], [1068, 1089.9], [1068, 1089.8], [1068, 1089.6], [1068.2, 1089.6], [1064, 1090.2], [1048, 1090.6], [1046, 1091.4], [1046, 1091.6], [1046, 1091.2], [1045, 1090.8], [1044, 1090.4], [1043, 1090], [1042, 1089.6], [1041.5, 1089.2]];   // (from -2400 on it's further in since 28 December 2026: tools/inverloch/surf_club_shore.py)
 export const X1 = X0 + STEP * (TOP.length - 1), WAY = [-2456, -2450.5];   // the way through to the beach, at the end of the club's own track
 export const APART = 1.35, PIECES = 5, SEEN = 140;
 const GRASS = [[.5, .55, .32], [.56, .59, .36], [.6, .6, .39], [.46, .53, .34]], lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -16,7 +16,7 @@ const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // each young plant: [x, z, how big, which way round], in staggered rows along the dune
 export function plants() {
-  const rnd = dice(20260926), out = []; for (let row = 0; row < 40; row++) for (let x = X0 + 2 + row % 2 * APART / 2; x < X1 - 2; x += APART) { const [a, b] = top(x), z = a + 2 + row * APART * .87, px = x + (rnd() - .5) * .3, pz = z + (rnd() - .5) * .3, size = .75 + rnd() * .5, turn = rnd() * 6.28, dead = rnd() < .06; if (dead || z > b + 1.2 || px > WAY[0] - .9 && px < WAY[1] + .9) continue; out.push([px, pz, size, turn]); }
+  const rnd = dice(20260926), out = []; for (let row = 0; row < 43; row++) for (let x = X0 + 2 + row % 2 * APART / 2; x < X1 - 2; x += APART) { const [a, b] = top(x), z = a + 2 + row * APART * .87, px = x + (rnd() - .5) * .3, pz = z + (rnd() - .5) * .3, size = .75 + rnd() * .5, turn = rnd() * 6.28, dead = rnd() < (x > -2406 && z < 1070 ? .5 : .06); if (dead || z > b + 1.2 || px > WAY[0] - .9 && px < WAY[1] + .9) continue; out.push([px, pz, size, turn]); }
   return out;
 }
 

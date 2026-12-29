@@ -7,9 +7,9 @@
 // is and its address. NOTHING HERE IS A GUESS: each line's s says who gave the hours or number, and what nobody gave is left out.
 //   n  its name, if the sign's isn't it        k  what it is, in place of MOO_FRONTS' words (some of those say what the shop does in the game)
 //   a  its address, if it's more exact          p, h, u, x, ph, w, t, s, on  as in inverloch-shops.mjs
-//   no the number on its door, if the address doesn't start with it
+//   no the number on its door, if the address doesn't start with it          btn  as in inverloch-shops.mjs
 // Where each came from is in town3d/README.md. No Google listings: they can't be copied.
-import { installShops, later, key, easter, nth, hours } from "./inverloch-shops.mjs?v=5";
+import { installShops, later, key, easter, nth, hours, BOOKING } from "./inverloch-shops.mjs?v=33";
 
 export const CHECKED = "23 December 2026";
 const NOV = "16 November 2026";  // (when Explore's food list was last taken from OpenStreetMap: tools/food.py)
@@ -75,7 +75,7 @@ export const DETAILS = {
   "Roo Kitchen & Bar": { a: "1/193 Beaudesert Road", p: "0490 782 214", h: "Mo-Sa 06:00-14:15; Su 06:30-14:15", t: "Family owned, with brunch all day.", w: "https://www.rookitchen.com.au/", s: "ownmdb", on: DEC },
   "H24 Gym": { k: "24-hour gym", a: "2/193 Beaudesert Road", p: "0455 264 111", t: "Members can get in 24 hours. There's someone there 10 am to 7 pm Monday to Friday, and 10 am to 5 pm on weekends.", w: "https://www.h24gym.com.au/", s: "own", on: XMAS },
   "David Stephensen Optometrist": { a: "195-197 Beaudesert Road", no: "195", p: "07 3848 8979", w: "http://dsoptom.com.au/", s: "hd" },
-  "Rannchhod Arcade": { k: "Arcade: African and Middle Eastern groceries, fabrics, restaurants and barbers", a: "197-201 Beaudesert Road", t: "Made in Africa, Arhibu and Eliza restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy are inside. Arhibu's downstairs, with Ethiopian food for breakfast, lunch and dinner.", s: "hey", on: "November 2026" },
+  "Ranchhod Arcade": { k: "Arcade: African and Middle Eastern groceries, fabrics, restaurants and barbers", a: "197-201 Beaudesert Road", t: "Made in Africa, Arhibu and Eliza restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy are inside. Arhibu's downstairs, with Ethiopian food for breakfast, lunch and dinner.", s: "hey", on: "November 2026" },
   "Afro Restaurant": { k: "Ethiopian and Eritrean restaurant", t: "The chef's platters feed 2 to 5 people, and there are vegan dishes.", s: "hey", on: "November 2026" },
   "Ho Choi": { p: "07 3848 3785", h: "Tu-Th 11:00-21:00; Fr-Sa 11:00-21:30; Su 11:00-21:00", s: "osm", on: NOV },
   "Zeitoon": { a: "4/204 Beaudesert Road", p: "07 3848 0271", w: "https://zeitoonrestaurant.com.au/contact", s: "own", on: XMAS },
@@ -117,7 +117,6 @@ export const DETAILS = {
   "Connections": { n: "Connections Early Learning", p: "07 2112 9788", h: "Mo-Fr 06:30-18:30", u: "Sa-Su", w: "https://www.connectionsel.com.au/contact/", s: "own", on: XMAS },
   "Alma Kids": { p: "07 3117 2311", w: "https://almakids.com.au/contact-us/", s: "own", on: XMAS },
   "Moorooka": { n: "Moorooka Early Learning Centre", p: "07 3892 4429", h: "Mo-Fr 06:30-18:00", u: "Sa-Su", w: "https://www.moorookaearlylearning.com.au/", s: "own", on: XMAS },
-  "St Brendan's School": { t: "The school closed at the end of the 2026 school year.", w: "https://www.bne.catholic.edu.au/schools-curriculum/looking-for-mary-immaculate-or-st-brendan-s-primary-school", s: "bce", on: XMAS },
   "Moorooka State School": { p: "07 3426 5333", t: "The office is open 8 am to 3:45 pm.", w: "https://moorookass.eq.edu.au/our-school/contact-us", s: "own", on: XMAS },
   "C&K Moorooka": { p: "07 3392 7306", t: "Open in school terms. It's shut in the school holidays and on public holidays.", w: "https://www.candk.asn.au/centre/ck-moorooka-community-kindergarten", s: "own", on: XMAS },
   "Shapland Swim Schools": { p: "07 3848 2777", h: "Mo-Fr 07:40-11:20,15:20-18:00; Sa 07:00-11:20", u: "Su", w: "https://www.shapland.com.au/locations/moorooka/", s: "own", on: XMAS },
@@ -186,8 +185,8 @@ export const DETAILS = {
   "Billykart Kitchen": { h: "We-Mo 07:00-14:00", w: "https://billykart.com.au/", s: "osm", on: NOV },
   "Urban Saigon": { h: "Tu-Sa 10:30-20:00", s: "osm", on: NOV },
   "BARE KNUCKLES BBQ": { h: "We-Sa 10:00-20:00; Su 11:00-20:00", ph: "off", x: shut("2026-12-25", "2027-01-05"), t: till("2027-01-06", "Shut for Christmas till Wednesday 6 January 2027."), w: "https://www.bareknucklesbbq.com.au/", s: "own", on: DEC },
-  "HIKER": { n: "Hiker Brewing Co.", p: "0421 486 054", h: "Mo-We 12:00-18:00; Th 12:00-19:00; Fr-Sa 12:00-late; Su 12:00-19:00", w: "https://www.hikerbrewing.com.au/", s: "own", on: DEC },
-  "Slipstream": { p: "07 3892 4582", h: "Tu-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-21:00", x: { ...shut("2026-12-25", "2026-12-26"), "2027-01-01": "off" }, w: "https://www.slipstreambrewing.com.au/", s: "own", on: DEC },
+  "HIKER": { n: "Hiker Brewing Co.", btn: BOOKING, p: "0421 486 054", h: "Mo-We 12:00-18:00; Th 12:00-19:00; Fr-Sa 12:00-late; Su 12:00-19:00", w: "https://www.hikerbrewing.com.au/", s: "own", on: DEC },
+  "Slipstream": { btn: BOOKING, p: "07 3892 4582", h: "Tu-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-21:00", x: { ...shut("2026-12-25", "2026-12-26"), "2027-01-01": "off" }, w: "https://www.slipstreambrewing.com.au/", s: "own", on: DEC },
   "Helios Brewing Co": { a: "15 Palomar Road, Yeerongpilly", k: "Brewery and taproom", t: "The taproom opens Thursday to Sunday. Its website gives two different lots of hours, so check first.", w: "https://www.heliosbrewing.com.au/", s: "own", on: DEC },
   "Salisbury Doctors": { a: "Shop 6/660 Toohey Road, Salisbury", p: "07 3274 2888", h: "Mo-Fr 08:30-17:00; Sa 13:00-17:00", ph: "off", x: shut("2026-12-25", "2027-01-03"), t: till("2027-01-04", "Shut for Christmas till Monday 4 January 2027. In an emergency, ring 000."), w: "https://www.salisburydoctors.com/", s: "own", on: DEC },
   "Oak Chiropractic": { p: "07 3067 5511", h: "Mo-Th 08:00-11:00,15:00-19:00; Fr-Sa 08:00-11:00", u: "Su", w: "https://www.oakchiropractic.com.au/", s: "own", on: DEC },
@@ -201,6 +200,10 @@ export const DETAILS = {
   "Jessica James": { w: "https://www.jessicajames.com.au/", s: "own", on: XMAS },
   "Bureau of Beauty": { a: "Shop 6/26 Queens Way, Yeerongpilly", h: "Mo-Sa 09:30-17:00; Su 09:30-15:00", w: "https://www.fresha.com/a/bureau-of-beauty-yeerongpilly-yg-riverside-village-shop-6-26-queens-way-v6zl9jd3", s: "book", on: XMAS },
   "Jimmy Rods": { a: "T14/21 Queens Way, Yeerongpilly", p: "07 3260 1889", h: "Mo-Fr 09:00-17:30; Sa 08:00-16:00", t: "Walk in, or book.", w: "https://www.jimmyrods.com.au/locations-yeerongpilly", s: "own", on: XMAS },
+  // the real estate agents, each by the name its homes are listed under, so its card can say what it's selling (inverloch-sales.mjs has their numbers too)
+  "Ray White": { n: "Ray White Moorooka", k: "Real estate", a: "Shop 1, 398 Tarragindi Road", p: "07 3147 8130", w: "https://raywhitemoorooka.com.au/", s: "own", on: XMAS },
+  "ATLAS": { n: "Atlas Brisbane", k: "Real estate", a: "3/100 School Road, Yeronga", p: "1300 898 597", w: "https://www.atlas.com.au/office/brisbane", s: "own", on: XMAS },
+  "RE/MAX": { n: "REMAX HRG", k: "Real estate" },
   "Goodlife": { a: "Level 1, 25 Figtree Street, Yeerongpilly", p: "07 3845 0300", t: "Open 24 hours.", w: "https://www.goodlife.com.au/clubs/yeerongpilly/", s: "own", on: XMAS },
   "Figtree Social": { a: "25 Figtree Street, Yeerongpilly", p: "07 3477 9441", h: "Su-We 06:00-13:30; Th-Sa 06:00-13:30,18:00-20:30", t: "Dinner's on Thursday to Saturday.", w: "https://figtreesocial.com.au/", s: "own", on: XMAS },
   "PETAL PEDDLERS": { h: "Mo-Fr 03:45-11:00", t: "It only sells to the trade. Its number is 1300 998 881.", w: "https://www.petalpeddlers.com.au/contact/", s: "own", on: XMAS },
@@ -212,7 +215,6 @@ export const DETAILS = {
   "PHILCOMM": { k: "Two-way radios", a: "4/201 Evans Road, Salisbury", p: "07 3715 4999", w: "https://philcomm.com.au/locations/brisbane", s: "own", on: XMAS },
   "Storage King Salisbury": { p: "07 3214 7205", h: "Mo-Fr 09:00-17:00", t: "Those are the office's hours. You can get to your storage from 6 am to 9 pm every day.", w: "https://www.storageking.com.au/collections/storage-salisbury", s: "own", on: XMAS },
   "SJK COLLECTIVE": { p: "07 3870 9893", t: "The phone's answered 24 hours a day for urgent jobs.", w: "https://sjkcollective.com.au/contact-us/", s: "own", on: XMAS },
-  "PRINT SYSTEMS": { t: "Its website gives 4/32 Boyland Avenue, Coopers Plains now.", w: "https://www.printsystems.com.au/contact-us", s: "own", on: XMAS },
   "Bailey Print Group": { p: "07 3391 8777", h: "Mo-Fr 08:00-16:00", w: "https://www.baileyprintgroup.com.au/", s: "own", on: XMAS },
   "Edible Blooms": { t: "You can pick your order up here, and the parking's free.", w: "https://www.edibleblooms.com.au/collections/same-day-delivery-hampers-in-brisbane", s: "own", on: XMAS },
   "Dynamic Sport": { p: "07 3373 8770", h: "Mo-Fr 09:00-18:00", u: "Su", w: "https://dynamicsportphysio.com.au/", s: "own", on: XMAS },
@@ -263,7 +265,7 @@ export const plateLines = D => [...hours(D, new Date(0), MOOROOKA).filter(r => r
 export const PLATE = { w: 0.7, h: 0.44, nw: 0.46, nh: 0.2 };  // metres: the plate, and the number
 const S = 232, CW = Math.round(PLATE.w * S) + 4, CH = Math.round((PLATE.h + PLATE.nh) * S) + 8;
 // doors: [{ D, no, plate: [A, B, C, D], num: [A, B, C, D] }], each four corners (bottom left, bottom right, top right, top left) as you look at it, n the way it faces
-export function doorPart(doors, matrix) { if (!doors.length) return null; const cols = Math.floor(1024 / CW), rows = Math.ceil(doors.length / cols), c = document.createElement("canvas"); c.width = 1024; c.height = Math.ceil(rows * CH / 64) * 64; const g = c.getContext("2d"), P = [], N = [], U = [], FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+export function doorPart(doors, matrix) { if (!doors.length) return null; const cols = Math.floor(1024 / CW), rows = Math.ceil(doors.length / cols), c = document.createElement("canvas"); c.width = 1024; c.height = Math.ceil(rows * CH / 64) * 64; const g = c.getContext("2d", globalThis.anOnce), P = [], N = [], U = [], FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
   const quad = (Q, n, x, y, w, h) => { for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...Q[i]); N.push(n[0], 0, n[1]); U.push((x + (i === 1 || i === 2 ? w : 0)) / c.width, 1 - (y + (i < 2 ? h : 0)) / c.height); } };
   doors.forEach((d, i) => { const x = i % cols * CW + 2, y = Math.floor(i / cols) * CH + 2, w = Math.round(PLATE.w * S), h = Math.round(PLATE.h * S), L = plateLines(d.D);
     g.fillStyle = "#1c2126"; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 1.5; g.strokeRect(x + 4, y + 4, w - 8, h - 8); g.textBaseline = "middle";
@@ -274,4 +276,5 @@ export function doorPart(doors, matrix) { if (!doors.length) return null; const 
     if (d.no) { const nw = Math.round(PLATE.nw * S), nh = Math.round(PLATE.nh * S), ny = y + h + 4; g.fillStyle = "#1c2126"; g.fillRect(x - 1, ny - 1, nw + 2, nh + 2); g.fillStyle = "#ffffff"; g.font = `800 34px ${FONT}`; g.textAlign = "center"; g.fillText(d.no, x + nw / 2, ny + nh / 2 + 1, nw - 10); quad(d.num, d.n, x, ny, nw, nh); } });
   return { positions: new Float32Array(P), normals: new Float32Array(N), uvs: new Float32Array(U), matrix, color: [1, 1, 1], map: c, roughness: 0.6, doubleSide: false }; }
 
-export const install = (T, m, { root, fly, fronts, now }) => installShops(T, m, { root, fly, shops: list(fronts), town: MOOROOKA, ...(now ? { now } : {}) });
+// (homes: what a real estate agent's selling, off the for sale signs' list, as in Inverloch)
+export const install = (T, m, { root, fly, fronts, now, homes }) => installShops(T, m, { root, fly, shops: list(fronts), town: MOOROOKA, ...(now ? { now } : {}), ...(homes ? { homes } : {}) });

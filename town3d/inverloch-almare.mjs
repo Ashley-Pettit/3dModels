@@ -3,8 +3,9 @@
 //
 // The cafe's front, in inverloch-williams.mjs, came 7 m forward to the footpath with these: that's where the phone's own position, the childcare centre's fence and the brick pier beside the path
 // all put it. The upstairs room was lined up from both sides (3 px); the rest here is read off one photo at a time, so it's good to half a metre or so. The back of it all is a guess.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=7";
-import { at } from "./inverloch-childcare.mjs?v=1";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=13";
+import { at } from "./inverloch-childcare.mjs?v=9";
+import { topped } from "./inverloch-roof-tops.mjs?v=1";
 
 const P = (...q) => q.map(p => at(...p));
 // (the same measure as the childcare centre's: a metres west, b metres south)
@@ -33,7 +34,7 @@ export function build(K, T, m) {
   { const H = b => 3.42 + (24.86 - b) * .13, h0 = H(24.86), h1 = H(12.87), S = on([27.5, 24.76], [4.29, 24.86]), E = on([4.29, 24.86], [4.29, 12.87]), W = on([27.4, 12.86], [27.5, 24.76]), N = on([4.29, 12.87], [27.4, 12.86]);
     S.skin("block", GREY, [[0, -1.6], [S.L, -1.6], [S.L, h0], [0, h0]]); S.box(-.05, S.L + .05, .005, .1, h0 - .04, h0 + .12, 0x4a4f57); W.skin("block", GREY, [[0, -1.6], [W.L, -1.6], [W.L, h0], [0, h1]], [], { k: .92 }); N.skin("block", PALE, [[0, -1.2], [N.L, -1.2], [N.L, h1], [0, h1]], [], { k: .95 });
     E.wall("block", PALE, [[0, -1.2], [E.L, -1.2], [E.L, h1], [0, h0]], [{ at: [9.6, 10.6, -.1, 2.05], d: .08, door: 0x2f3338, jamb: 0x3f444b }]); { const u = 8.2, v = E.L - .02; E.flat(DARK, u, v, 3.05, 4.75, .02); for (const p of [8.75, 9.6]) E.box(p, p + .7, .021, .05, 3.5, 4.05, 0x76838c); }
-    K.plate([X(4.1, 25.05, h0 + .13), X(27.7, 24.95, h0 + .13), X(27.6, 12.7, h1 + .16), X(4.1, 12.7, h1 + .16)], 0x8d9194, { t: .1, edge: 0x4a4f57, eave: A });
+    topped(K, [X(4.1, 25.05, h0 + .13), X(27.7, 24.95, h0 + .13), X(27.6, 12.7, h1 + .16), X(4.1, 12.7, h1 + .16)], 0x8d9194, { t: .1, edge: 0x4a4f57, eave: A }, { units: 1, solar: [4, 2], busy: [[10, 15, 2.9], [13, 15, 2.9], [10, 18.3, 2.9], [13, 18.3, 2.9], [17.1, 15, 3.4], [7.2, 22.6, .5], [16.2, 21.4, .5], [17.6, 21.4, .5]].map(([a, b, r]) => [...at(a, b), r]) });
     for (const [a, b] of [[7.2, 22.6], [16.2, 21.4], [17.6, 21.4]]) { const [x, z] = at(a, b), y = G + H(b) + .1; K.pole(x, z, y, y + .34, .2, 0xb7bbbb); K.pole(x, z, y + .34, y + .5, .3, 0xc6c9c8); }
     // the room upstairs: timber boards to the south and north, dark iron down its sides, and a lower one beside it with a tipped roof
     const up = (a0, a1, b0, b1, top, back, f) => { const lo = 3.3; for (const [p, q, hex, l, r, w] of [[[a1, b1], [a0, b1], f[0], top, top, f[2] || []], [[a0, b1], [a0, b0], DARK, top, back, []], [[a0, b0], [a1, b0], f[1], back, back, f[3] || []], [[a1, b0], [a1, b1], DARK, back, top, []]]) { const F = on(p, q); F.wall("rib", hex, [[0, lo], [F.L, lo], [F.L, r], [0, l]], w.map(at4 => ({ at: at4, d: .07, jamb: 0x2b2f34, glass: pane() }))); } K.plate([X(a0 - .12, b1 + .12, top + .1), X(a1 + .12, b1 + .12, top + .1), X(a1 + .12, b0 - .12, back + .1), X(a0 - .12, b0 - .12, back + .1)], 0x4a4f57, { t: .12, edge: 0x3f444b, eave: A }); };

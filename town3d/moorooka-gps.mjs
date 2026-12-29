@@ -15,15 +15,16 @@
 export const GROUPS = ["Parks and playgrounds", "Sport", "Schools and community", "Help and services", "Getting around"];
 
 // The popular places, first in the list and in this order: the ones with no group below, and shops by the name the GPS has for them, which stay where MOO_FRONTS in app.html has them
-export const POPULAR = ["Woolworths", "BWS Moorooka Square", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Rannchhod Arcade", "Magic Mile"];
+export const POPULAR = ["Woolworths", "BWS Moorooka Square", "The Moorooka Prime signs", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Ranchhod Arcade", "Magic Mile"];
 // what else to find those shops by
-export const WORDS = { "Woolworths": "woolies supermarket groceries food", "BWS Moorooka Square": "bottle shop bottlo beer wine liquor", "The Willow Hotel": "pub beer bar", "Rannchhod Arcade": "ranchhod little africa african" };
+export const WORDS = { "Woolworths": "woolies supermarket groceries food", "BWS Moorooka Square": "bottle shop bottlo beer wine liquor", "The Willow Hotel": "pub beer bar", "Ranchhod Arcade": "rannchhod little africa african" };
 export const SAME = [];
 
 const PARK = GROUPS[0], SPORT = GROUPS[1], COMM = GROUPS[2], HELP = GROUPS[3], ROUND = GROUPS[4];
 const p = (group, text, sub, x, z, look, words = "", more = {}) => ({ group, text, sub, x, z, look, words, ...more });
 
 export const PLACES = [
+  p("", "The Moorooka Prime signs", "Fun things to do, a tour of the buttons, and places with a story", -231.6, -455, [-221.5, -455.5, 1.754], "help tutorial what to do start plane helicopter fun feedback", { label: "the Moorooka Prime signs, Durack Street" }),
   p("", "Moorvale shops", "The main street, Beaudesert Road", -138, -238, [-121.6, -249.2, 0.75], "main street shopping strip village town centre little africa"),
   p("", "Moorooka Square", "The shopping centre, Beaudesert Road and Durack Street", -198.9, -367.4, [-175, -352, 1], "shopping centre mall supermarket"),
   p("", "Magic Mile", "The car yards on Ipswich Road", -1010, -62, [-1013.1, -56.5, -1.2], "car yards cars dealers motors showrooms"),
@@ -43,7 +44,7 @@ export const PLACES = [
   p(PARK, "Victory Park", "Dogs off the lead, Evans Road and Beaudesert Road", -420, 916, [-417, 908, -3.12], "dog park dogs off leash evans road park small dogs fenced tap water bubbler"),
   p(PARK, "Stimpson Park", "War memorial, toilets and seats, Ipswich Road", -340, -950, [-343, -953, -2.72], "memorial australia remembers ww2 world war anzac pigeon tap water bubbler"),
   p(PARK, "Koala Park", "Community garden, picnic shelter and shared path, Vendale Avenue", 232, -462, [224.5, -469.5, 0.8], "picnic shelter walk bikeway tap water bubbler"),
-  p(PARK, "Luxworth Place", "Stage, seats and toilets by the shops, Beaudesert Road", -187, -295, [-186.4, -299.6, -2.48], "plaza square stage memorial seats tap water bubbler"),
+  p(PARK, "Luxworth Place", "Stage, seats and toilets by the shops, Beaudesert Road", -196.5, -301, [-189.4, -297, 1.058], "manmeet's paradise manmeets plaza square stage memorial seats tap water bubbler"),
   p(PARK, "Mayfield Gardens", "Bushland, a path and a seat, Tarragindi Road", 622, -134, [617, -135, -1.42], "bush walk garden greening"),
   p(PARK, "Toohey Forest", "Bushwalks and picnic tables, Toohey Road", 1478, 188, [1475.8, 186.6, -1.16], "bush walk walking tracks hike mountain bike lookout picnic tap water bubbler"),
   p(PARK, "Yeronga Memorial Park", "Playground and picnic tables, School Road, Yeronga", -306, -1474, [-304.5, -1462.5, 0.02], "yeronga park playground kids swings slide bbq barbecue picnic shelter war memorial anzac tap water bubbler"),
@@ -65,7 +66,7 @@ export const PLACES = [
   p(SPORT, "The netball courts", "Salisbury Recreation Reserve", 1205, 1540, [1180, 1513.5, 3.14], "netball southern districts russ hall park sports ground"),
 
   p(COMM, "Moorooka State School", "Sherley Street, heritage listed", -203.6, 131.6, [-213.5, 110, -2.71], "primary school"),
-  p(COMM, "St Brendan's School", "Catholic primary, 17 Hawtree Street", -650, 317.1, [-627, 318, 1.53], "primary school catholic saint brendans", { is: ["st brendan's primary school"] }),
+  p(COMM, "St Brendan's School", "Catholic primary school until the end of 2026, 17 Hawtree Street", -650, 317.1, [-627, 318, 1.53], "primary school catholic saint brendans", { is: ["st brendan's primary school"] }),
   p(COMM, "C&K Moorooka Kindergarten", "Behind the state school, Blomfield Street", -161.4, 399.5, [-149, 407.4, 0.59], "kindy kinder preschool c and k", { is: ["c&k moorooka"] }),
   p(COMM, "Moorooka Community Centre", "Hall and meeting room for hire, 40 Gainsborough Street", -487, 90, [-488.5, 67, -3.08], "public hall classes"),
   p(COMM, "The Clubhouse Moorooka", "Lawn bowls, cafe and bar, 76 Koala Road", 212, -365, [207.3, -358.8, -0.41], "bowls club bowling green bean on the green coffee trivia bingo community club"),
@@ -82,11 +83,11 @@ export const PLACES = [
   p(HELP, "Moorooka Ward Office", "Your councillor's office, 122 Beaudesert Road", -157, -373, [-174.2, -366, -1.16], "council councillor"),
   p(HELP, "Commonwealth Bank", "Moorooka Central, Beaudesert Road", -143.4, -285.6, [-143.8, -282.6, -0.57], "bank money cash commbank"),
   p(HELP, "Greencross Vets", "The vet, 111 Beaudesert Road", -228.5, -464.6, [-223.6, -451.8, 0.58], "vet animals pets"),
-  p(HELP, "Toilets at Luxworth Place", "By the shops, open in daylight", -191.5, -288, [-186.2, -292.4, 2.18], "toilet loo public toilets", { quiet: true }),
+  p(HELP, "Toilets at Luxworth Place", "By the shops, open in daylight", -195.4, -286.8, [-199.6, -291.4, -2.4], "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at Stimpson Park", "Open in daylight", -327, -923.5, [-334, -927.5, -1.85], "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at Toohey Forest", "Off Toohey Road, open in daylight", 1612, 265, [1603, 263, -1.89], "toilet loo public toilets", { quiet: true }),
 
-  p(ROUND, "Moorooka Station", "Shut till late 2027 while it's rebuilt. Take the 19 bus on Ipswich Road", -1138, 116, [-1131.4, 101, 2.279], "train railway station platform", { is: ["moorooka station (closed till late 2027)"] }),
+  p(ROUND, "Moorooka Station", "Shut till late 2027 while it's rebuilt. Take the 19 bus on Ipswich Road", -1138, 116, [-1133, 99.5, 2.576], "train railway station platform", { is: ["moorooka station (closed till late 2027)"] }),
   p(ROUND, "Rocklea Station", "Trains on the Beenleigh line", -1190, 1115, [-1190.2, 1105, -2.13], "train railway station platform"),
   p(ROUND, "Yeerongpilly Station", "Trains on the Beenleigh line", -1136, -1068, [-1125.5, -1060.5, 0.89], "train railway station platform"),
 
@@ -133,7 +134,7 @@ const STOPS = [
   ["40", "Andrew Avenue", "Pope Street", "west", "", 1405.9, -667.6, [1406.8, -670.9, 2.89]],
   ["35", "Durack Street", "Ipswich Road", "south", "", -593.9, -506.2, [-597.1, -507.5, -1.96]],
   ["34/33", "Durack Street", "Vale Street", "north", "", -460.8, -494.4, [-465.2, -494.5, -1.6]],
-  ["37", "Ipswich Road", "Forest Street", "east", "", -840.5, -313.6, [-852, -321.1, -2.15]],
+  ["37", "Ipswich Road", "Forest Street", "east", "", -844.3, -317, [-848.1, -312.6, -0.71]],
   ["38", "Ipswich Road", "Gainsborough Street", "east", "", -1010.3, -59.4, [-1013.1, -56.5, -0.77]],
   ["43", "Keats Street", "Brier Street", "south", "", -770.9, 230.9, [-766.9, 231, 1.56]],
   ["39", "Ipswich Road", "Keats Street", "east", "Moorooka Station", -1141.1, 223.7, [-1142.4, 226.9, -0.39]],
@@ -180,7 +181,7 @@ const STOPS = [
   ["40", "Andrew Avenue", "Pope Street", "east", "", 1424.8, -687, [1423.5, -683.7, -0.37]],
   ["", "Muriel Avenue", "Anson Street", "south", "", -1053.1, 921.9, [-1055.2, 919.1, -2.49]],
   ["33/34", "Durack Street", "Vale Street", "south", "", -465.2, -480.7, [-468.4, -482, -1.97]],
-  ["36", "Ipswich Road", "Lyon Street", "west", "", -748.5, -466.8, [-746, -469.1, 2.32]],
+  ["36", "Ipswich Road", "Lyon Street", "east", "", -742.9, -462.4, [-746.9, -457.6, -0.69]],
   ["43", "Keats Street", "Piers Street", "north", "", -778.3, 214, [-774.9, 214.4, 1.44]],
   ["42", "Keats Street", "Holmes Street", "south", "", -891.2, 208.7, [-886.7, 208.8, 1.54]],
   ["", "Muriel Avenue", "Anson Street", "north", "", -1017.3, 932.6, [-1014.6, 934.8, 0.89]],
@@ -224,7 +225,7 @@ const STOPS = [
   ["27", "Crichton Street", "Park Road", "north", "", -725.8, -1204.4, [-722.5, -1203.6, 1.33]],
   ["", "Beaudesert Road", "Muriel Avenue", "west", "Moorooka South", -568.7, 1119.9, [-566.8, 1117, 2.56]],
   ["", "Ipswich Road", "Beaudesert Road", "east", "Clifton Hill", -320.4, -1004.8, [-323.1, -1002.7, -0.9]],
-  ["39/38", "Ipswich Road", "Unwin Street", "west", "Moorooka Station", -1050.7, -40.8, [-1052.2, -37, -0.38]],
+  ["39/38", "Ipswich Road", "Unwin Street", "west", "Moorooka Station", -1051.8, -40.9, [-1053.9, -36.4, -0.44]],
   ["29", "Beaudesert Road", "Colebrook Avenue", "east", "Stimpson Park", -280.6, -958.7, [-280.5, -963.1, 3.12]],
   ["43", "Evans Road", "Tarragindi Road", "north", "", 497.6, 1134, [500.8, 1135.3, 1.18]],
   ["43", "Evans Road", "Pentex Street", "south", "", 651.6, 1184.3, [648.4, 1183, -1.96]],

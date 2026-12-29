@@ -19,7 +19,7 @@ test("every named shop has a card, with a name, an address and a front", () => {
 
 test("a detail always belongs to a shop that's there, and says who gave it", () => {
   for (const [k, D] of Object.entries(M.DETAILS)) { const [n, a] = k.split("@"); assert.ok(FRONTS.some(f => (!a || f.addr.startsWith(a)) && f.shops.some(q => q.n === n)), `${k} isn't in MOO_FRONTS`);
-    if (D.h || D.p || D.w || D.t) assert.ok(M.SAYS[D.s], `${k}: say where it came from`); if (D.p) assert.match(D.p, /^(07 \d{4} \d{4}|04\d\d \d{3} \d{3})$/, k); if (D.w) assert.match(D.w, /^https?:\/\//, k);
+    if (D.h || D.p || D.w || D.t) assert.ok(M.SAYS[D.s], `${k}: say where it came from`); if (D.p) assert.match(D.p, /^(07 \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, k); if (D.w) assert.match(D.w, /^https?:\/\//, k);
     if (D.h) { const W = S.week(D.h); assert.ok(W.some(d => d.length), k); for (const d of W) for (const [a0, b0] of d) assert.ok(b0 > a0, k); } } });
 
 test("no Google listing is a source, and no card says where Street View saw it", () => { assert.doesNotMatch(src.slice(src.indexOf("export const DETAILS")), /google\.com|goo\.gl/i); for (const s of L) assert.doesNotMatch(`${s.n} ${s.k} ${s.t || ""}`, /Google|Street View|upgrade for|love potion|sober you up|best chips/i, s.n); });
@@ -57,6 +57,19 @@ test("a tap opens the shop's own card close by, whoever else is on the wall", ()
 test("no shop's card is out of reach behind another's front", () => { const P = M.install({ walk: true, on: true }, { groundAt: () => 0 }, { root: new El("div"), fly: () => null, fronts: FRONTS });
   const hidden = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; return [1, 2, 3, 4, 5, 6, 7, 8, 9].some(k => { const q = P.find({ x: x0 + ux * l * k / 10 + uz * 4.5, z: z0 + uz * l * k / 10 - ux * 4.5, y: 1.6 }, [-uz, 0, ux])?.f.s; return q?.n === s.n && q.a === s.a; }); }));
   assert.deepEqual(hidden.map(s => s.n), []); });  // (Ampac's was, behind Greg's Office Furniture: 25 December 2026)
+
+test("from Sky view every front opens a card, its own but for two on one wall, and both towns load the same shops module", () => { const P = M.install({ walk: false, on: true }, { groundAt: () => 0 }, { root: new El("div"), fly: () => null, fronts: FRONTS });
+  const other = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / l, nz = -(x1 - x0) / l, x = (x0 + x1) / 2, z = (z0 + z1) / 2, d = [-nx * 30, -33, -nz * 30], n = Math.hypot(...d); return P.under({ x: x + nx * 30, y: 35, z: z + nz * 30 }, d.map(v => v / n), () => true)?.f.s.n === s.n; })); assert.ok(other.length < 9, other.map(s => s.n).join());
+  assert.equal(/inverloch-shops\.mjs\?v=(\d+)/.exec(src.slice(src.indexOf("import {")))[1], /inverloch-shops\.mjs\?v=(\d+)/.exec(app)[1]); });
+
+test("the yellow button suits what each business is, in both towns, and there's none where it'd be odd", () => { const says = n => S.asks(shop(n)), all = [...S.SHOPS, ...L];
+  for (const [n, t] of Object.entries({ "Roo Kitchen & Bar": "Order a coffee", "Domino's": "Order a pizza", "Kingz Barbershop": "Book a haircut", "Moorooka Motel": "Book a room", "Motorama Toyota": "Buy a car", "GM Smash Repairs": "Get a dent fixed", "Snap Laundromat": "Do your washing", "Moorooka Community Centre": "Hire the hall" })) assert.equal(says(n), t + " in real life", n);
+  for (const n of ["Zeitoon", "Slipstream", "Hiker Brewing Co."]) assert.equal(says(n), S.BOOKING, n);
+  // schools, childcare, funerals, churches, drink and tobacco, tests, banks, petrol, the councillor, and what only sells to the trade
+  const odd = /school|childcare|kindergarten|funeral|church|mosque|bottle shop|tobacconist|pathology|stoma|\bbank\b|petrol|servo|councillor|office$|fire (brigade|alarm)/i; for (const s of all) if (odd.test(s.k || "") && !/swim/i.test(s.k)) assert.equal(S.asks(s), "", `${s.n}: ${s.k}`);
+  for (const n of ["Moorooka State School", "Guardian", "Tony Hollands Funerals", "QML Pathology", "Moorooka Ward Office", "Petal Peddlers", "Commonwealth Bank", "Helios Brewing Co"]) { assert.ok(shop(n), n); assert.equal(says(n), "", n); }
+  for (const s of all) if (S.asks(s)) assert.ok(s.w || s.p, s.n); const used = new Set(all.map(s => S.asks(s))); assert.deepEqual(S.ASKS.filter(q => !used.has(q[1])).map(q => q[1]), [], "a line nothing uses");
+  assert.equal(/inverloch-shops\.mjs\?v=(\d+)/.exec(src.slice(src.indexOf("import {")))[1], /inverloch-shops\.mjs\?v=(\d+)/.exec(app)[1], "both towns load the same card"); });
 
 test("the app loads it, puts hours on the doors, and it adds no touch listeners", () => { for (const w of ["moorooka-shops.mjs?v=", "shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS })", "details.doorOf(s, f)", "details?.doorPart(doors, I)"]) assert.ok(app.includes(w), w); assert.doesNotMatch(src, /touch(start|move|end)|pointer(down|move|up)/);
   const doors = FRONTS.flatMap(f => f.shops.map(q => M.doorOf(q, f))).filter(Boolean); assert.ok(doors.length > 12 && doors.every(d => M.plateLines(d.D).length)); });

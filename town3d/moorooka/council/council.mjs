@@ -429,18 +429,20 @@ export async function create(ctx) {
   const legendDraw = () => { const rows = W?.legend || []; legendBox.hidden = !rows.length || info; const html = rows.map(([n, c]) => li(c, n)).join(""); if (legendBox.innerHTML !== html) legendBox.innerHTML = html; };
   // Layers and Pipes (Ash, 12 December 2026, after Logan's: "do apply the same in all towns making the necessary adjustments to make it suit
   // the local town"): with ctx.layers the one list is drawn as two, Pipes (the stormwater, sewer and water, on the Services button) and
-  // Layers (the flood, the property, and the rest, on the Layers button), as Logan's are. view() says which
-  const LAYERED = !!ctx.layers, PIPED = new Set(["storm", "sewer", "water"]), PROPERTY = new Set(["lots", "zone", "char"]); let only = null;
+  // Layers (the flood, the property, and the rest, on the Layers button), as Logan's are. view() says which.
+  // With homes for sale in town the pipes are in Layers as well, and For sale has the button Pipes had (ctx.pipesIn, with no ctx.btn: 28 December 2026, as in services.mjs)
+  const LAYERED = !!ctx.layers, PIPES_IN = !!ctx.pipesIn, PIPED = new Set(["storm", "sewer", "water"]), PROPERTY = new Set(["lots", "zone", "char"]); let only = null;
   const sec = t => `<p class="bs-eo-hd">${esc(t)}</p>`;
   const item = L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; };
   const floodItem = fl => `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation" + (ctx.floodLayers ? ", and the City Plan's flood overlays" : "")}</small></button>`;
   const arItem = `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`;
   const spotItem = () => `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"${info && pending("here") ? ' class="busy" aria-busy="true"' : ""}><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button><div data-svc-report></div>`;
   // (ctx.more: lines the town draws itself, only turned on and off from here, as in Logan's services.mjs: the homes for sale, inverloch-sales.mjs)
-  const moreItems = () => (ctx.more || []).map(q => `<button type="button" role="menuitemcheckbox" aria-checked="${!!q.on()}" data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join("");
+  // Ones with a head of their own, such as what's on, are under that, not Property
+  const moreItems = head => (ctx.more || []).filter(q => q.head === head).map(q => `<button type="button" role="${q.once ? "menuitem" : "menuitemcheckbox"}"${q.once ? "" : ` aria-checked="${!!q.on()}"`} data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join(""), moreHeads = () => [...new Set((ctx.more || []).map(q => q.head).filter(Boolean))].map(h => sec(h) + moreItems(h)).join("");
   const draw = () => { const fl = flood?.state?.() || "";
     if (LAYERED) { list.innerHTML = only === "layers"
-        ? (flood ? floodItem(fl) : "") + sec("Property") + moreItems() + shown.filter(L => PROPERTY.has(L.id)).map(item).join("") + spotItem()
+        ? (flood ? floodItem(fl) : "") + moreHeads() + (PIPES_IN ? sec("Pipes") + shown.filter(L => PIPED.has(L.id)).map(item).join("") + arItem : "") + sec("Property") + moreItems() + shown.filter(L => PROPERTY.has(L.id)).map(item).join("") + spotItem()
           + sec("Around town") + shown.filter(L => !PIPED.has(L.id) && !PROPERTY.has(L.id)).map(item).join("")
         : arItem + sec("Pipes") + shown.filter(L => PIPED.has(L.id)).map(item).join("") + spotItem();
       filled = ""; fill(); return; }
@@ -448,7 +450,7 @@ export async function create(ctx) {
       // See the pipes (Ash, 2 December 2026: "I want to add an ar feature where I can use my camera to see where pipes are in the real
       // world"): its own page, /moorooka/ar/ (ar/index.html), from the same data. It opens where you are here, for its preview. Second in the list, after Flood, so it's seen without scrolling
       + `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`
-      + moreItems() + shown.map(L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
+      + moreHeads() + moreItems() + shown.map(L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"${info && pending("here") ? ' class="busy" aria-busy="true"' : ""}><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button>`
       + `<div data-svc-report></div>`;
     filled = ""; fill(); };
@@ -459,12 +461,12 @@ export async function create(ctx) {
     if (note) note.textContent = (on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
       : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.")
       + (on.has("towers") ? " Phone towers: based on Australian Communications and Media Authority information." : ""); card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
-    legendDraw(); ctx.btn.setAttribute("aria-pressed", String(LAYERED ? [...on].some(id => PIPED.has(id)) : [...on].some(id => !FLOODS.has(id)) || info || !!ctx.more?.some(q => q.on())));  // (the flood layers press Flood)
+    legendDraw(); ctx.btn?.setAttribute("aria-pressed", String(LAYERED ? [...on].some(id => PIPED.has(id)) : [...on].some(id => !FLOODS.has(id)) || info || !!ctx.more?.some(q => q.on())));  // (the flood layers press Flood)
     // (Layers: pressed for anything of its own that's on, the flood and its overlays included)
-    if (LAYERED && ctx.eoBtn) ctx.eoBtn.setAttribute("aria-pressed", String([...on].some(id => !PIPED.has(id)) || info || !!flood?.state?.() || !!ctx.more?.some(q => q.on()))); };
+    if (LAYERED && ctx.eoBtn) ctx.eoBtn.setAttribute("aria-pressed", String([...on].some(id => PIPES_IN || !PIPED.has(id)) || info || !!flood?.state?.() || !!ctx.more?.some(q => q.on()))); };
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
     // (on a phone, turning one on closes the list so its pins can be seen)
-    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { mq.toggle(); draw(); showCard(); if (ctx.touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
+    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { if (mq.once) { ctx.closeList?.(); mq.toggle(); return; } mq.toggle(); draw(); showCard(); if (ctx.touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
     const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;

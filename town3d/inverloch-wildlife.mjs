@@ -118,7 +118,7 @@ export const PIECES = {
       S.tube(Array.from({ length: M }, (_, k) => at2(t - go * (1 - k / (M - 1)), mix(.045, end, k / (M - 1)), -.0055 + .002 * Math.sin(k * 1.2 + i * 2))), Array.from({ length: M }, (_, k) => wide * Math.sin(Math.PI * mix(.05, .88, k / (M - 1))) ** .7), c, 5); }
     S.bar(-.013, .013, -.0035, .0035, -.005, .005, C.clip, ([x, y, z]) => [.05 + x * .82 + y * .55, 1.646 - O - x * .6 + y * .82, .052 + z - x * .35]);
     return S; },
-  pelvis() { const S = shape(), O = BODY.seat; return S.loft([[.735, .06, .05, .05], [.76, .13, .09, .1], [.8, .161, .105, .121], [.86, .169, .109, .122], [.93, .163, .108, .112], [.99, .155, .1, .1]].map(r => [r[0] - O, r[1], r[2], r[3], 0, 0, 2.4]), 20, C.pants); },
+  pelvis() { const S = shape(), O = BODY.seat; return S.loft([[.735, .06, .05, .05], [.76, .13, .09, .1], [.8, .161, .105, .121], [.86, .163, .107, .114], [.93, .155, .103, .102], [.99, .145, .094, .09]].map(r => [r[0] - O, r[1], r[2], r[3], 0, 0, 2.2]), 20, C.pants); },
   thigh() { const S = shape(), L = BODY.thigh; S.loft([[.05, .03, .03, .03], [.035, .06, .06, .064], [0, .08, .082, .086], [-.08, .0815, .084, .086], [-.2, .071, .074, .073], [-.32, .061, .064, .061], [-L, .057, .061, .056], [-L - .035, .045, .05, .044], [-L - .052, .02, .022, .02]], 16, C.pants); S.bar(.066, .083, -.24, -.1, -.045, .05, C.seam); S.bar(.066, .0845, -.125, -.1, -.047, .052, C.pants); return S; },  // (with a pocket on the side)
   shin() { const S = shape(), L = BODY.shin; return S.loft([[.045, .026, .03, .026], [.03, .048, .054, .046], [0, .056, .061, .055], [-.1, .056, .058, .062], [-.2, .055, .056, .058], [-.3, .057, .058, .058], [-L + .02, .0605, .062, .061], [-L + .005, .061, .063, .061], [-L + .006, .05, .052, .05]], 16, (i) => i > 6 ? C.seam : C.pants); },
   // a boot, about the ankle, its toe to +z
@@ -165,24 +165,24 @@ const spot = (L, s) => { s = clamp(s, 0, L[L.length - 1][2]); let a = 0, b = L.l
 const heading = (L, s) => { const e = L[L.length - 1][2], a = spot(L, Math.max(0, s - .3)), b = spot(L, Math.min(e, s + .3)); return Math.atan2(b[0] - a[0], b[1] - a[1]); };
 
 // ---- what she does, over and over: a stop at the van, down to the beach, a go with the net, and back. Worked out from the time alone, so it's the same for everybody
-const PACE = 1.2, GO = .9, SWING = .4, VAN_STOP = 9, BEACH_STOP = 12.6, SQUAT = [[0, 0], [.7, 1], [.95, 1], [1.7, 0]];
+const PACE = 1.1, GO = .9, SWING = .4, HEEL = .72, VAN_STOP = 9, BEACH_STOP = 12.6, SQUAT = [[0, 0], [.7, 1], [.95, 1], [1.7, 0]];
 // a value that eases from one mark to the next: [[when, what], ...]
 const curve = (t, marks) => { if (t <= marks[0][0]) return marks[0][1]; for (let i = 1; i < marks.length; i++) if (t < marks[i][0]) return mix(marks[i - 1][1], marks[i][1], ease((t - marks[i - 1][0]) / (marks[i][0] - marks[i - 1][0]))); return marks[marks.length - 1][1]; };
 export function routine(ground) {
   const out = line(ROUTE.out), back = line(ROUTE.back), long = L => L[L.length - 1][2], secs = L => long(L) / PACE + GO, there = heading(out, 0), away = heading(out, long(out)), home = heading(back, 0), at = VAN.h, plan = []; let T = 0;
   const stage = (what, s, more) => { plan.push({ what, from: T, secs: s, ...more }); T += s; };
   stage("van", VAN_STOP, { yaw: at, at: ROUTE.out[0] }); stage("turn", 1.25, { yaw: at, by: wrap(there - at), at: ROUTE.out[0] }); stage("walk", secs(out), { L: out }); stage("beach", BEACH_STOP, { yaw: away, at: ROUTE.back[0] }); stage("turn", 1.7, { yaw: away, by: wrap(home - away), at: ROUTE.back[0] }); stage("walk", secs(back), { L: back, by: wrap(at - heading(back, long(back))) });
-  const N = 2 * Math.round(T / 1.04), STEP = T / N, find = t => { t = ((t % T) + T) % T; let i = plan.length - 1; while (i && plan[i].from > t) i--; return [plan[i], t - plan[i].from]; };
+  const N = 2 * Math.round(T / .96), STEP = T / N, find = t => { t = ((t % T) + T) % T; let i = plan.length - 1; while (i && plan[i].from > t) i--; return [plan[i], t - plan[i].from]; };
   // where her middle is over the ground, which way she faces, and how fast she's going
   const root = t => { const [p, s] = find(t); if (p.what !== "walk") return { x: p.at[0], z: p.at[1], yaw: p.yaw + (p.by ? p.by * ease(s / p.secs) : 0), v: 0, k: 0, p, s };
     const E = long(p.L), end = p.secs, k = s < GO ? PACE * s * s / (2 * GO) : s > end - GO ? E - PACE * (end - s) ** 2 / (2 * GO) : PACE * (s - GO / 2), v = PACE * clamp(Math.min(s, end - s) / GO, 0, 1), [x, z] = spot(p.L, k); return { x, z, yaw: heading(p.L, k) + (p.by || 0) * ease((s - end + 1.6) / 1.6), v, k, p, s }; };
-  // her feet: each comes down where she'll be over it half way through its time on the ground, and stays there until its next step. A step that goes nowhere isn't taken
-  const holds = [0, 1].map(f => { const L = []; for (let i = f; i < N; i += 2) { const up = i * STEP, land = up + SWING, r = root(land + (2 * STEP - SWING) / 2), s = f ? -1 : 1; L.push({ up, x: r.x + Math.cos(r.yaw) * s * BODY.wide, z: r.z - Math.sin(r.yaw) * s * BODY.wide, yaw: r.yaw + s * .1 }); }
+  // her feet: each comes down where she'll be over it a little before half way through its time on the ground, and stays there until its next step. A step that goes nowhere isn't taken
+  const holds = [0, 1].map(f => { const L = []; for (let i = f; i < N; i += 2) { const up = i * STEP, land = up + SWING, r = root(land + (2 * STEP - SWING) * .43), s = f ? -1 : 1; L.push({ up, x: r.x + Math.cos(r.yaw) * s * BODY.wide, z: r.z - Math.sin(r.yaw) * s * BODY.wide, yaw: r.yaw + s * .1 }); }
     for (let k = 0; k < 2; k++) L.forEach((q, i) => { const w = L[(i - 1 + L.length) % L.length]; q.still = Math.hypot(q.x - w.x, q.z - w.z) < .03 && Math.abs(wrap(q.yaw - w.yaw)) < .05; if (q.still) { q.x = w.x; q.z = w.z; q.yaw = w.yaw; } });
     for (const q of L) { const sx = Math.sin(q.yaw), cz = Math.cos(q.yaw), toe = ground(q.x + sx * .12, q.z + cz * .12), heel = ground(q.x - sx * .07, q.z - cz * .07); q.y = Math.max(ground(q.x, q.z), (toe * .07 + heel * .12) / .19); q.tip = Math.atan2(heel - toe, .19); } return L; });
   const foot = (f, t) => { t = ((t % T) + T) % T; const L = holds[f], i = Math.floor((t - f * STEP) / (2 * STEP)), n = L.length, q = L[(i + n) % n], w = L[(i - 1 + n) % n], e = L[(i + 1) % n], up = t - (i * 2 + f) * STEP, tilt = (h, a, z) => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw), p = h.tip + a; /* (turned about a point z along its sole) */ const fw = z - (z * Math.cos(p) - BODY.ankle * Math.sin(p)), hi = z * Math.sin(p) + BODY.ankle * Math.cos(p) - z * Math.sin(h.tip); return { x: h.x + s * fw, y: h.y + hi, z: h.z + c * fw, yaw: h.yaw, tip: p }; };
-    if (up < SWING && !q.still) { const k = up / SWING, a = tilt(w, .5, .11), b = tilt(q, -.2, -.05), g = ease(k); return { x: mix(a.x, b.x, g), y: mix(a.y, b.y, g) + Math.sin(Math.PI * k) * (.055 + (q.over || 0)), z: mix(a.z, b.z, g), yaw: w.yaw + wrap(q.yaw - w.yaw) * g, tip: mix(a.tip, b.tip, ease(k * 1.05 - .02)) }; }
-    const left = 2 * STEP - up; if (!e.still && left < .24) return tilt(q, .5 * ease(1 - left / .24), .11); if (!q.still && up < SWING + .1) return tilt(q, -.2 * (1 - ease((up - SWING) / .1)), -.05); return tilt(q, 0, 0); };
+    if (up < SWING && !q.still) { const k = up / SWING, a = tilt(w, HEEL, .11), b = tilt(q, -.2, -.05), g = ease(k); return { x: mix(a.x, b.x, g), y: mix(a.y, b.y, g) + Math.sin(Math.PI * k) * (.055 + (q.over || 0)), z: mix(a.z, b.z, g), yaw: w.yaw + wrap(q.yaw - w.yaw) * g, tip: mix(a.tip, b.tip, ease(k * 1.05 - .02)) }; }
+    const left = 2 * STEP - up; if (!e.still && left < .3) return tilt(q, HEEL * ease(1 - left / .3), .11); if (!q.still && up < SWING + .1) return tilt(q, -.2 * (1 - ease((up - SWING) / .1)), -.05); return tilt(q, 0, 0); };
   // (where the ground rises between two steps, that foot goes a bit higher to clear it)
   holds.forEach((L, f) => L.forEach((q, i) => { if (q.still) return; let need = 0; for (const k of [.2, .35, .5, .7]) { const a = foot(f, (i * 2 + f) * STEP + k * SWING), s = Math.sin(a.yaw), c = Math.cos(a.yaw), S = Math.sin(a.tip), K = Math.cos(a.tip); for (const z of [-.05, .115]) { const w = z * K - BODY.ankle * S, y = a.y - z * S - BODY.ankle * K; need = Math.max(need, (ground(a.x + s * w, a.z + c * w) + .012 - y) / Math.sin(Math.PI * k)); } } q.over = Math.min(.12, need); }));
   // how high the ground is under her middle: one smooth line along each walk (evened out over 40 cm each way, less towards its ends), so she never drops a step's worth at once
@@ -192,6 +192,13 @@ export function routine(ground) {
   const rest = p => { const c = Math.cos(p.yaw), s = Math.sin(p.yaw), x = p.at[0] + c * .335 + s * .03, z = p.at[1] - s * .335 + c * .03, a = ground(x + s * .2, z + c * .2), b = ground(x - s * .2, z - c * .2), l = ground(x + c * .13, z - s * .13), r = ground(x - c * .13, z + s * .13); return { x, z, yaw: p.yaw, y: Math.max((a + b) / 2, (l + r) / 2), tip: Math.atan2(b - a, .4), roll: Math.atan2(l - r, .26) }; };
   const crates = new Map(plan.filter(p => p.what === "van" || p.what === "beach").map(p => [p, rest(p)]));
   return { T, plan, STEP, root, foot, level, holds, crates, ground, out, back }; }
+
+// stopped at a spot to talk to you, facing `yaw`: a way round that goes nowhere, for `pose`. shuffle: how far through a step she is as she turns (0: both feet down)
+export const standing = (R, x, z, yaw, shuffle = 0) => { const p = { what: "stand", at: [x, z], yaw, secs: 1 }, y = R.ground(x, z), feet = [0, 1].map(f => { const s = f ? -1 : 1, h = { x: x + Math.cos(yaw) * s * BODY.wide, z: z - Math.sin(yaw) * s * BODY.wide, yaw: yaw + s * .1 }, sx = Math.sin(h.yaw), cz = Math.cos(h.yaw), toe = R.ground(h.x + sx * .12, h.z + cz * .12), heel = R.ground(h.x - sx * .07, h.z - cz * .07), tip = Math.atan2(heel - toe, .19), fw = BODY.ankle * Math.sin(tip);
+    return { x: h.x + sx * fw, y: Math.max(R.ground(h.x, h.z), (toe * .07 + heel * .12) / .19) + BODY.ankle * Math.cos(tip) + Math.max(0, Math.sin(shuffle + f * Math.PI)) * .05, z: h.z + cz * fw, yaw: h.yaw, tip }; });
+  const S = { T: 1, STEP: R.STEP, plan: [p], crates: new Map(), ground: R.ground, root: () => ({ x, z, yaw, v: 0, k: 0, p, s: 0 }), level: () => y, foot: f => feet[f] }; S.sunk = [stance(S, 0).over]; return S; };
+// one way of standing eased into another. (A piece that isn't there in one of them isn't slid in from nowhere)
+export const between = (A, B, k) => A.map((a, i) => { const b = B[i]; return a === GONE || b === GONE ? (k < .5 ? a : b) : a.map((v, j) => v + (b[j] - v) * k); });
 
 // ---- how she stands at any moment: a place for every piece, as the 16 numbers of its matrix
 const turn = (yaw, tip = 0, roll = 0) => { const f = [Math.sin(yaw), 0, Math.cos(yaw)], l = [f[2], 0, -f[0]], u = [0, 1, 0], z = add(f.map(k => k * Math.cos(tip)), u, -Math.sin(tip)), y = add(f.map(k => k * Math.sin(tip)), u, Math.cos(tip)); return { x: add(l.map(k => k * Math.cos(roll)), y, Math.sin(roll)), y: add(y.map(k => k * Math.cos(roll)), l, -Math.sin(roll)), z }; };
@@ -208,13 +215,15 @@ const stance = (R, t) => {
   const r = R.root(t), { p, s } = r, w = r.v / PACE, gy = R.level(t), F = turn(r.yaw), fwd = F.z, left = F.x, beat = (t / R.STEP) * Math.PI, stop = p.what === "van" || p.what === "beach", beach = p.what === "beach";
   // putting the crate down as she stops, and picking it up again before she goes. q: how low she is, onGround: she's let go of it
   const k = s < p.secs / 2 ? s : p.secs - s, q = stop ? curve(k, SQUAT) : 0, onGround = stop && k > .76, ready = beach ? curve(s, [[1.3, 0], [2.5, 1], [9.1, 1], [10.5, 0]]) : 0, low = beach ? curve(s, [[3, 0], [3.65, 1], [5.9, 1], [6.9, 0]]) : 0, mid = (a, b) => stop ? ease((s - a) / .9) * (1 - ease((s - b) / 1)) : 0, round = p.what === "van" ? mid(1.9, 5.7) : 0, twist = .58 * round - .16 * ready - .2 * low;
-  const slope = Math.atan2(R.level(t - .35) - R.level(t + .35), .7 * PACE) * w, tip = .035 + .045 * w - slope * .3 + .92 * q + .3 * low + .06 * ready, has = onGround ? 0 : 1 - q * .4, roll = .055 * has * (1 - q) - .2 * q;
+  const slope = Math.atan2(R.level(t - .35) - R.level(t + .35), .7 * PACE) * w, tip = -.01 + .015 * w - slope * .15 + .66 * q + .3 * low + .06 * ready, has = onGround ? 0 : 1 - q * .4, roll = .055 * has * (1 - q) - .2 * q;
   let seat = [r.x, gy + BODY.seat - .012 * w - .41 * q - .05 * low, r.z]; seat = add(add(seat, fwd, -.13 * q - .03 * low), left, .02 * w * Math.sin(beat + 1.1));
   const feet = [1, 0].map(f => R.foot(f, t)), hips = turn(r.yaw + twist * .6, tip * .3, roll * .4); let over = 0; feet.forEach((a, i) => { const h = hipAt(hips, seat, i), d = Math.hypot(h[0] - a.x, h[2] - a.z); over = Math.max(over, h[1] - a.y - Math.sqrt(Math.max(.01, REACH * REACH - d * d))); });
   return { r, p, s, w, gy, F, fwd, left, beat, stop, beach, k, q, onGround, ready, low, mid, round, twist, tip, roll, seat, feet, hips, over }; };
 // (that, worked out once for the whole way round and evened out, so her hips ease down before a long step and up after it. Never less than she needs: the most within 0.16 s, then smoothed inside that)
 const sink = (R, t) => { if (!R.sunk) { const n = Math.round(R.T * 50), at = i => (i + n) % n, over = Array.from({ length: n }, (_, i) => stance(R, i / n * R.T).over), near = (a, w, f) => a.map((_, i) => { let v = null; for (let j = -w; j <= w; j++) v = f(v, a[at(i + j)]); return v; }), even = a => near(a, 4, (v, x) => (v || 0) + x / 9); R.sunk = even(even(near(over, 8, (v, x) => v == null ? x : Math.max(v, x)))); }
   const n = R.sunk.length, x = (((t % R.T) + R.T) % R.T) / R.T * n, i = Math.floor(x); return mix(R.sunk[i % n], R.sunk[(i + 1) % n], x - i); };
+// (she walks upright, the crate or no crate: Ash, 28 December 2026, "linda looks a bit too much like a hunchback when carrying". It was her stride more than her back: a foot stayed down for 76 cm of ground, so her hips
+// had to ride 6 to 13 cm low the whole way. Short steps, and a heel that comes well up behind her (HEEL), keep her tall)
 export function pose(R, t, gaze) {
   const { r, p, s, w, gy, F, fwd, left, beat, stop, beach, k, q, onGround, ready, low, mid, round, twist, tip, roll, seat, feet, hips } = stance(R, t), up = [0, 1, 0], grip = stop ? 1 - ease((k - .78) / .4) : 1; seat[1] -= sink(R, t);
   // the net: on her shoulder, or `ready` in both hands out in front, then `low` on the sand. At the van she looks `round` at the beach, and waves
@@ -222,7 +231,7 @@ export function pose(R, t, gaze) {
   const swing = (() => { const d = i => (feet[i].x - r.x) * fwd[0] + (feet[i].z - r.z) * fwd[2]; return clamp((d(0) - d(1)) * .16, -.09, .09); })(), chest = turn(r.yaw - swing + twist, tip, roll), bent = ease((tip - .1) / .35), trunk = add(add(seat, fwd, .035 * bent), up, .035 * bent), M = [];  // (bent over, her vest sits a little forward of her hips, clear of her legs)
   M[0] = put(chest, trunk); M[2] = put(hips, seat);
   // her head keeps level, and looks where she's going, at the net, or back at the beach
-  const roam = w * (.16 * Math.sin(t * .62) + .1 * Math.sin(t * .27 + 1)), busy = Math.max(q, low, ready * .6), seen = (gaze?.k || 0) * (1 - busy), look = mix(roam + .55 * q + 1.18 * round + sweep * .5, gaze?.yaw || 0, seen), nod = mix(.05 + .5 * q + .42 * low + .16 * peek + .14 * ready - .04 * round, gaze?.tip || 0, seen), neck = out(chest, trunk, BODY.neck); M[1] = put(turn(r.yaw + look, nod + tip * .25, roll * .3 + .03 * Math.sin(t * .8)), neck);
+  const roam = w * (.16 * Math.sin(t * .62) + .1 * Math.sin(t * .27 + 1)), busy = Math.max(q, low, ready * .6), seen = (gaze?.k || 0) * (1 - busy), look = mix(roam + .55 * q + 1.18 * round + sweep * .5, gaze?.yaw || 0, seen), nod = mix(.01 + .4 * q + .42 * low + .16 * peek + .14 * ready - .04 * round, gaze?.tip || 0, seen), neck = out(chest, trunk, [0, BODY.neck[1] + .028, BODY.neck[2] - .012 * (1 - busy)]); M[1] = put(turn(r.yaw + look, nod + tip * .25, roll * .3 + .03 * Math.sin(t * .8)), neck);
   // legs
   feet.forEach((a, i) => { const side = i ? 1 : -1, h = hipAt(hips, seat, i), [b, c] = joint(h, [a.x, a.y, a.z], BODY.thigh, BODY.shin, add(turn(a.yaw).z, left, side * (.08 + .25 * q))), front = turn(a.yaw).z, n = 7 + i * 3; M[n] = limb(h, b, front, side); M[n + 1] = limb(b, c, front, side); M[n + 2] = put(turn(a.yaw, a.tip), c); });
   // the net
@@ -254,18 +263,20 @@ export function dress(body) { if (!art?.logo) return body; const S = shape(), li
   return { ...body, positions: long(body.positions, S.P, 3), normals: long(body.normals, S.N, 3), colors: long(body.colors, S.K, 3), uvs, map: art, onMesh: shared }; }
 // the logo, in before the town is (or not at all: everything else still comes)
 export async function load(base = import.meta.url) { if (art) return art; let logo = null; try { const im = new Image(); im.src = new URL("bunurong-wildlife-care.webp?v=1", base).href; await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 8000, new Error("too slow")))]); logo = im; } catch (e) { console.warn("Inverloch: Bunurong Wildlife Care's logo could not be loaded", e); }
-  art = paintArt(document.createElement("canvas"), logo); art.logo = !!logo; return art; }
+  art = paintArt(document.createElement("canvas"), logo); art.logo = !!logo; art.kept = true; return art; }  // (kept: her vest's logo is on other people's shirts too, and the next town uses it again)
 
-// ---- into the town. `van`: the van's own pieces (its body, then the two halves of its flash). `grid`: what you can't walk or drive through
+// ---- into the town. `van`: the van's own pieces (its body, then the two halves of its flash), if it's only to be looked at. In Explore it's one to drive, so the app has it (TOWN_RIDES)
+// and there are none here. `grid`: what you can't walk or drive through
 export function install(T, m, { van = [], grid = null } = {}) {
   const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt || !art) return P;
   const ground = (x, z) => T.footY ? T.footY(x, z) : m.groundAt(x, z), box = document.getElementById("bsTown") || document.body, nv = van.length, made = {}; let pool = {};
   // the van, on its four wheels
   const lay = () => { const [a, b, c, d] = [[.88, 1.6], [-.88, 1.6], [.88, -1.55], [-.88, -1.55]].map(p => ground(...beside(...p))); return put(turn(VAN.h, Math.atan2((c + d - a - b) / 2, 3.15), Math.atan2((a + c - b - d) / 2, 1.76)), [VAN.x, (a + b + c + d) / 4 + .015, VAN.z]); };
-  let R = routine(ground), body = lay(), start = 0, last = 0, gone = 0, flash = -1, on = true; const now0 = pose(R, Date.now() / 1000), gaze = { yaw: 0, tip: 0, k: 0 };
+  // (hold: stopped to talk, P.hold. She turns to you, and goes on from where she'd got to when you've finished, a bit quicker till she's back where everyone else sees her. behind: by how much, in seconds)
+  let R = routine(ground), body = lay(), start = 0, last = 0, gone = 0, flash = -1, on = true, behind = 0, hold = null; const clock = () => hold ? hold.t : Date.now() / 1000 - behind; const now0 = pose(R, Date.now() / 1000), gaze = { yaw: 0, tip: 0, k: 0 };
   // (the pieces that come in pairs are one shape used twice, on the graphics chip too. A town swapped in when the graphics change makes its own, from the first piece on)
   const list = [...van.map((q, i) => ({ ...q, matrix: i === 2 ? GONE : body })), ...ORDER.map((k, i) => ({ ...(made[k] ||= PIECES[k]().part({ map: art })), matrix: now0[i], onMesh(mesh) { if (!i) pool = {}; mesh.name = "linda-" + k; if (k === "foot" || k === "open") mesh.castShadow = false; if (pool[k]) { mesh.geometry.dispose(); mesh.geometry = pool[k]; } else pool[k] = mesh.geometry; shared(mesh); } }))]; list.apart = true;
-  const H = m.addParts(list); grid?.worldBox(VAN.x, VAN.z, VAN.h, 1.98, 5.1);
+  const H = m.addParts(list); if (nv) grid?.worldBox(VAN.x, VAN.z, VAN.h, 1.98, 5.1);
   const tag = Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: NAME, hidden: true }); box.append(tag); let said = "";
   // where a spot is on the screen, or null behind you (as the other locals' names)
   const seen = (c, x, y, z) => { const w = box.clientWidth, h = box.clientHeight, f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), F = [-Math.sin(c.yaw) * cp, Math.sin(c.pitch), -Math.cos(c.yaw) * cp], X = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)], Y = cross(X, F), d = [x - c.x, y - c.y, z - c.z], far = dot(d, F); return far < 1 ? null : [Math.round(w / 2 + dot(d, X) / far * f * h / 2), Math.round(h / 2 - dot(d, Y) / far * f * h / 2)]; };
@@ -274,13 +285,17 @@ export function install(T, m, { van = [], grid = null } = {}) {
     // the van's yellow lights, always on: one half, then the other, about four times a second
     const lit = nv > 2 && Math.hypot(c.x - VAN.x, c.z - VAN.z) < FAR ? Math.floor(now / 260) % 2 : flash; if (lit !== flash) { flash = lit; for (const i of [0, 1]) H.setMatrix(1 + i, i === lit ? body : GONE); }
     // (she's left where she is for the first while, however far off, so she's been drawn once behind the loading screen and nothing's sent to the graphics chip as you walk up)
-    const t = Date.now() / 1000, r = R.root(t), y = R.level(t), dx = c.x - r.x, dz = c.z - r.z, d = Math.hypot(dx, dz, c.y - y), near = d < NEAR || now - start < 15000;
+    const t = clock(), r = R.root(t), y = R.level(t), dx = c.x - r.x, dz = c.z - r.z, d = Math.hypot(dx, dz, c.y - y), near = d < NEAR || now - start < 15000;
     // (put away twice, 2 s apart: smallThings in join-parts.mjs switches what it had hidden back on once it sees it's moved)
-    if (!near) { if (on) { on = false; gone = now; away(); if (!tag.hidden) tag.hidden = true; } else if (gone && now - gone > 2000) { gone = 0; away(); } return; }
-    if (d > 45 && on && now - last < 45) return; const dt = Math.min(.1, (now - last) / 1000); last = now; on = true;
+    if (!near) { behind = 0; hold = null; if (on) { on = false; gone = now; away(); if (!tag.hidden) tag.hidden = true; } else if (gone && now - gone > 2000) { gone = 0; away(); } return; }
+    if (d > 45 && on && now - last < 45) return; const dt = Math.min(.1, (now - last) / 1000); last = now; on = true; const flat = Math.hypot(dx, dz); let way = r.yaw;
+    if (hold) { const h = hold, you = Math.atan2(dx, dz), off = wrap((h.done ? r.yaw : you) - h.yaw); if (Math.abs(off) > (h.done ? .02 : .6) && (h.done || flat > .6)) h.turning = true; if (h.turning) { const by = clamp(off, -3 * dt, 3 * dt); h.yaw += by; h.step += dt * 9; if (Math.abs(off) < .04) { h.turning = false; h.step = 0; } }
+      h.k = clamp(h.k + (h.done && !h.turning ? -dt : dt) / .4, 0, 1); behind = Date.now() / 1000 - h.t; if (h.done && h.k <= 0) hold = null; else way = h.yaw; } else if (behind) behind = Math.max(0, behind - dt * .35);
     // she looks at you when you're close, if you're not behind her
-    const to = wrap(Math.atan2(dx, dz) - r.yaw), flat = Math.hypot(dx, dz), want = flat > .5 && flat < 6 && Math.abs(to) < 1.5 ? .92 : 0; gaze.k += (want - gaze.k) * Math.min(1, dt * 3.5); if (want) { gaze.yaw += (clamp(to, -1.25, 1.25) - gaze.yaw) * Math.min(1, dt * 6); gaze.tip += (clamp(Math.atan2(y + 1.55 - c.y, flat), -.45, .45) - gaze.tip) * Math.min(1, dt * 6); }
-    const M = pose(R, t, gaze); for (let i = 0; i < M.length; i++) H.setMatrix(nv + i, M[i]);
+    const to = wrap(Math.atan2(dx, dz) - way), want = flat > .5 && flat < 6 && Math.abs(to) < 1.5 ? .92 : 0; gaze.k += (want - gaze.k) * Math.min(1, dt * 3.5); if (want) { gaze.yaw += (clamp(to, -1.25, 1.25) - gaze.yaw) * Math.min(1, dt * 6); gaze.tip += (clamp(Math.atan2(y + 1.55 - c.y, flat), -.45, .45) - gaze.tip) * Math.min(1, dt * 6); }
+    let M = pose(R, t, gaze); if (hold?.k) M = between(M, pose(standing(R, r.x, r.z, hold.yaw, hold.step), now / 1000, gaze), ease(hold.k)); for (let i = 0; i < M.length; i++) H.setMatrix(nv + i, M[i]);
     const s = d < 60 ? seen(c, r.x, y + 2.02, r.z) : null, where = s ? `translate(${s[0]}px, ${s[1]}px) translate(-50%, -100%)` : ""; if (tag.hidden !== !s) tag.hidden = !s; if (s && where !== said) tag.style.transform = said = where; };
   P.frame = () => { try { tick(); } catch (e) { P.frame = () => {}; tag.hidden = true; console.warn("Inverloch: Linda and the wildlife van stopped", e); } };  // (never the whole town with them)
-  P.dispose = () => { tag.remove(); try { H.remove(); } catch {} }; P.at = () => R.root(Date.now() / 1000); P.routine = () => R; return P; }
+  // stopped for a chat, or on her way again (inverloch-linda.mjs). Only where you are: everyone else sees her carry on
+  P.hold = yes => { if (yes) { if (hold) hold.done = false; else { const t = clock(), r = R.root(t); hold = { t, yaw: r.yaw, k: 0, step: 0, turning: false, done: false }; } } else if (hold) hold.done = true; };
+  P.dispose = () => { tag.remove(); try { H.remove(); } catch {} }; P.tag = tag; P.at = () => R.root(clock()); P.high = () => R.level(clock()); P.routine = () => R; return P; }

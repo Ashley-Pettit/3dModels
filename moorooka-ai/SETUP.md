@@ -52,6 +52,17 @@ Variables and Secrets). No code change or new publish is needed. Each question a
 The counts are kept in the Worker's memory, so they are best effort: Cloudflare can restart a Worker, which starts the
 counts again. That is why step 5's spend limit matters.
 
+## Class Compass uses the same key
+
+Class Compass, Ash's lesson planner (https://ashley-pettit.github.io/lessonideas/), writes its lessons with this Worker's Claude key (Ash, 27 December
+2026). So there's one key to look after, and it never leaves this Worker.
+
+- **How:** `ClassCompass` in `worker.src.js` passes a lesson on to Claude. It has no web address: only the `class-compass` Worker can call it, through a
+  service binding (its Settings > Bindings: `HEY_MOOROOKA`, service `hey-moorooka`, entrypoint `ClassCompass`).
+- **Cost:** Class Compass stops itself at US$0.30 a day. Both apps come out of the key's one monthly limit.
+- **If you take `ClassCompass` out, rename this Worker or delete the key,** Class Compass keeps going on Cloudflare's free AI. To check it:
+  https://class-compass.ashley-98e.workers.dev/health
+
 ## Turn Meet locals on (about 5 minutes, after the steps above)
 
 Meet locals is the noticeboard of neighbours keen to meet other locals. Until you do this the page says it isn't
@@ -138,6 +149,9 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
 
 - It works from prime3d.au and Ash's other addresses too: `SIGN_SITES` in `worker.src.js` lets them use `/signs` only. The chat, Meet
   locals and Local jobs still answer only the addresses in `ALLOWED_ORIGIN`. A new address for Explore goes in `SIGN_SITES`.
+  moorooka.prime3d.au and inverloch.prime3d.au went in on 26 December 2026: the vet's own short link, https://moorooka.prime3d.au/moorooka-vet, keeps you on that address, so the sign there never
+  showed a player's joke. **Paste the new `worker.js` into the Worker for it to work** (step 1, then Deploy). To check: `curl -sI -H "Origin: https://moorooka.prime3d.au" https://hey-moorooka.ashley-98e.workers.dev/signs`
+  should say 200, not 403.
 - To check it's on: https://hey-moorooka.ashley-98e.workers.dev/signs should say `{"signs":...}`, not `{"ok":true,...}` (an old Worker).
 - No moderation for now (Ash, 10 December 2026). Each visitor can change it at most once a minute, and the last 20 jokes are kept.
 - To take a bad one down: in Moorooka 3D as Ash, the sign's card has "Undo the last change", which puts the joke before it back.
@@ -149,6 +163,7 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
 The dated events at the top of Things to do are the `events` list in `data.js` (Ash, 23 December 2026: "Update things to do in moorooka with new events soon").
 Each has its dates and the end of that day's web address, and drops off by itself once its finish time has passed in Brisbane; the block hides when none are left.
 The Worker is told about them too, so "What's on this weekend?" can use them: after changing the list, paste in the new `worker.js` as well.
+The 3D town has them too, on the calendars at the places that are on its map: after changing the list, run `node tools/moorooka/whats_on.mjs --write` (a test fails until you do).
 The list runs to the end of March 2027, so it needs a top-up before then. Where to look:
 
 - The council's event search for Moorooka, Annerley, Yeronga, Coopers Plains and Tarragindi:
