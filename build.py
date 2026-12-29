@@ -54,7 +54,7 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
                  "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
                  "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
                  "alt": "A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime."},
-         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 4, "every": True,
+         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 5, "every": True,
                  "title": "Inverloch Prime: Inverloch, Victoria, in 3D",
                  "desc": "Walk, drive and fly around Inverloch in 3D. Visit the Rotary clock and the surf beach, or meet the local dinosaur. Free, in your browser, nothing to install.",
                  "alt": "Inverloch Prime: the Rotary clock and the war memorial on A'Beckett Street, in 3D.",
