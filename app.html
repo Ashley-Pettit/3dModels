@@ -2349,6 +2349,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-patch-meta a { color: #b8d3ff; text-underline-offset: 2px; }
 .bs-me .bs-me-patch-empty { margin: 8px; }
 .bs-me-lbl { font: 650 0.74rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.7); }
+.bs-name-tip { font-size: 1em; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
 .bs-me input { width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
 .bs-me-tops { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .bs-me-tops button { aspect-ratio: 1; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
@@ -12342,8 +12343,8 @@ const handle = async (m, post) => {
     //   freeze is even read (1.5 s in all, whatever happens).
     // A touch on a button is never taken for the thumb.
     // And you keep going while the phone has your thumb (Ash, 29 December 2026: "charging the phone causes the joystick issue. Can you prevent that so people can charge and play at the same time?"). A noisy charger
-    // makes an iPhone cancel a thumb that's still down, and it says nothing more about that thumb until it's lifted and pressed again. A page can't stop that. In that morning's log he was back on the stick 1.0 to
-    // 1.2 s after each one, and stood still for all but the first 0.4 s of it. So a cancelled Move thumb goes on for STICK_RIDE, then slows to a stop over STICK_EASE, and pressing the stick again takes over at once:
+    // makes an iPhone cancel a thumb that's still down, and it says nothing more about that thumb until it's lifted and pressed again. A page can't stop that. In that morning's log, when he pressed again it was 1.0 to
+    // 1.2 s after, and he'd stood still for all but the first 0.4 s of it. So a cancelled Move thumb goes on for STICK_RIDE, then slows to a stop over STICK_EASE, and pressing the stick again takes over at once:
     // on foot the way you were going, and in a car with your foot still down and the wheels coming straight. Never after a lift, which stops you there and then. The Look stick, reversing, and anything that flies or
     // climbs keep the 0.4 s: a view that turned by itself would be worse than one that stopped.
     const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500, STICK_RIDE = 1500, STICK_EASE = 1000;
@@ -12857,7 +12858,7 @@ const handle = async (m, post) => {
           // asking me for my name. On desktop combine name with the other initial stuff")
           // (and a name is needed to start: Start won't go with the box empty, on a phone or a computer. Ash, 18 December 2026, "Make it so a
           // person must type in their name at the start")
-          let inp = null, nameErr = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.required = true; inp.setAttribute("aria-required", "true"); inp.placeholder = "Type your name to start"; inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
+          let inp = null, nameErr = null; if (needName || desk) { const lab = nameLabel(el("label", "bs-wel-lbl", "Name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.required = true; inp.setAttribute("aria-required", "true"); inp.placeholder = "Type your name to start"; inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
             nameErr = el("p", "bs-wel-err", "Type your name to start."); nameErr.id = "bsWelNameErr"; nameErr.setAttribute("role", "alert"); nameErr.hidden = true;
             inp.oninput = () => { if (inp.value.replace(/[<>]/g, "").trim()) { nameErr.hidden = true; inp.removeAttribute("aria-invalid"); inp.removeAttribute("aria-describedby"); } };
             inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp, nameErr); }
@@ -13014,15 +13015,16 @@ const handle = async (m, post) => {
   // purpose, more the further out you tapped: 29 degrees past at the edge of a phone held upright and 99 on its side ("way too high"). It had been on trial on a computer since the night before, in the
   // middle 40% of the screen ("do an immediate rotate then walk or sprint there", then "maybe the word immediately was wrong, do a very fast rotate, check that it feels nice, make changes accordingly").
   // How it got to be what it was is in CLAUDE.md, under the sticks.
-  // Three tenths of a second for a spot 30 degrees round and four for 54, the edge of a 21:9 screen: by its square root, so a small one's no twitch and a big one's no whip. It's under way in two or
-  // three frames and eases to a stop (goSwing), and you set off as it settles, with 10 degrees to go, building up over a quarter of a second, so the one runs into the other. On the move already you don't
+  // A bit over a third of a second for a spot 30 degrees round and half for 54, the edge of a 21:9 screen: by its square root, so a small one's no twitch and a big one's no whip. A sixth softer since later that
+  // day (Ash: "Do a slightly softer turn when I click to move. Still quite fast"): it was 0.3 and 0.4 s, and got going quicker (0.42 and 0.18 below, and 0.75 in goSwing). It's under way in three
+  // or four frames and eases to a stop (goSwing), and you set off as it settles, with 10 degrees to go, building up over a quarter of a second, so the one runs into the other. On the move already you don't
   // stop for it: you only slow for a sharp one, as you'd plant a foot (goPace: off, how far there is still to turn).
   // Tap again part way round and it carries on from the speed it was turning at (m: that, against this turn's own, held to what can't take it past the spot), or the view hiccupped.
   // goFace: how far round, and how long it takes. goYaw: the way you face, p of the way through. (Without secs it's the slow turn, over 1.2 s: to face somebody who's talking to you, or what you tapped at the end of
   // a walk through a house)
   const GO_TURN = 1.2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
-  const GO_NEAR = 10 * Math.PI / 180, GO_EASE = 0.25, goSwing = (p, m = 0) => { const q = p ** 0.75; return q * q * (3 - 2 * q) + m * p * (1 - p) ** 2; };
-  const goFace = t => ({ turn: t, secs: bsClamp(0.42 * Math.sqrt(Math.abs(t)), 0.18, 0.75) }), goYaw = (Q, p) => Q.y0 + Q.turn * (Q.secs ? goSwing(p, Q.m) : goEase(p));
+  const GO_NEAR = 10 * Math.PI / 180, GO_EASE = 0.25, goSwing = (p, m = 0) => { const q = p ** 0.85; return q * q * (3 - 2 * q) + m * p * (1 - p) ** 2; };
+  const goFace = t => ({ turn: t, secs: bsClamp(0.5 * Math.sqrt(Math.abs(t)), 0.22, 0.9) }), goYaw = (Q, p) => Q.y0 + Q.turn * (Q.secs ? goSwing(p, Q.m) : goEase(p));
   const goPace = off => bsClamp(1 - (off - 0.7) / 1.5, 0.2, 1);
   // a click far off, 30 m or more, and you sprint there: 30% faster than the walk, easing back to it from 10 m out so you stop where you always have (Ash, 28 December 2026: "Regarding auto
   // walking. If I click far into the distance, plz auto sprint"; it was 50% faster, as Pandy's cordial is, until "sprint is a little bit too fast" that night). A mouse's only: he'd just asked for
@@ -13143,7 +13145,7 @@ const handle = async (m, post) => {
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
         G.y0 = F.yaw; G.t = 0; Object.assign(G, goFace(t)); G.face = F.yaw + G.turn; G.far = !!G.mouse && gd >= GO_FAR;
-        G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -1, 1.6); G.wait = Math.hypot(...(F.wv || [0, 0])) < 2; }  // (standing still: round to face it first, all but the last of it, then off. On the move already, you turn without stopping)
+        G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -0.7, 1.6); G.wait = Math.hypot(...(F.wv || [0, 0])) < 2; }  // (standing still: round to face it first, all but the last of it, then off. On the move already, you turn without stopping)
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       const turnP = () => G.p = Math.min(1, G.t / G.secs);
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP(), secs: G.secs, m: G.m }; F.goTo = null; }
@@ -13526,7 +13528,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=66", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=67", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -14164,6 +14166,7 @@ const handle = async (m, post) => {
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
       globalThis.anUltraShadow = lock !== "ultra" ? 0 : initialPreset === "ultra-standard" ? 1024 : 2048;  // (tools/town/shadows.py)
+      globalThis.anOnFoot = () => !!BS.town?.walk && !BS.town.car?.in;  // (Inverloch's trees are drawn a fifth less far while you're on foot: apply_trees_on_foot in tools/lidar/model_lidar.py)
       globalThis.anPlant = () => exLoad && !touch ? 12 : 3;  // (how much of a frame goes to replanting Inverloch's trees as it changes level, in ms: more behind a computer's loading screen, where there's nothing to see. tools/town/inverloch_high_in_place.py)
       globalThis.anHighShadow = light() || graphics && !touch ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High on a computer)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
@@ -21212,7 +21215,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=876b83b4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=23", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=24", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27372,14 +27375,25 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Charge and play", "Playing on a charger, an iPhone can let go of both sticks while your thumbs are still down. You keep walking now, or a car keeps its foot down with the wheels straight, until you press Move again: up to a second and a half, then it slows to a stop. Lift your thumb and you still stop straight away. Plug in, hold Move and try it", -35.2, -499.2, 1.25, -0.05],
+    ["Trees, a bit less far on foot", "On foot, trees change to their plainer shapes and stop being drawn a fifth nearer than they did, so there's less to draw. Look down the street and to the hills, then get in a car: they come back", -100, -342, 1.87, 0.0],
+    ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -35.2, -499.2, 1.25, -0.05],
+    ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -35.2, -499.2, 1.25, -0.05],
+    ["Escape Artist: gloat every 30 seconds", "Your first is ready 20 seconds after you take over, then every 30. It was once a minute, and not before two minutes in. With 2 of you it takes 5 seconds, with 3 it's 4.5, with 4 it's 4, and with 5 or more 3.5. Get away with it and you hear Haha, can't catch me! Catch somebody at it and it's Gotcha!", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: optional landmarks, +5 and gold", "The green arrow says Optional now, and what it's worth: 5 points, where it was 2, and you're gold for 5 seconds and twice as quick for 6 when you get there, the same as when you take over", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: speeds", "The escape artist slows by 1% for every 5 seconds free, where it was 1.5%. Behind on points you're 8% quicker for each, up to 80%. It was 5%, up to 50%. The getaway, for speed and turning, is still twice as much for 6 seconds: it was 2.5 times for a few hours on the night of the 28th, and 8 seconds before that", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: winners straight away", "They fly in as soon as the game's over, with your thumbs still on the sticks or not. It was about 5 seconds, and then not till you let go", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: no Lights or Code 1", "Both buttons are gone while there's a game on, for the police as well. Their lights and siren are on by themselves", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: Unstick only when you're stuck", "It came up every time you backed up from a standstill. Wedged in, it's there in a second and does itself a second later. If you could drive out, it waits 4 seconds and leaves it to you", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: Autodrive by itself", "Drive through its box and off you go, with nothing to press. It stops 35 m short of them now, not 20", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: bots stick to their dice", "One throw each time you come at one, and it covers everything: the roll, the swerve, a decoy and a magnet. On a no it holds its line. Dodge a police bot and it goes on past you now, and your own car rolls over again when you dodge", -221.2, -649.4, -0.13, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop, like the jetty's", -44.6, -308.7, -1.706, -0.08],
     ["The race: somebody to race", "On your own you've three bots to race now (pick 0 to 5 as you start), close to you however you drive, and your power-ups work on them. Ash is right here: say Let's race", -1581.9, 390.8, -0.47, 0.02],
     ["The race: no turning back", "Miss a gate and it's 3 seconds on your time, and on you go. Get stuck and you're back on the course in a couple of seconds. Clip a parked car and you barely slow down. The results come up after the banner, and Race again puts you straight back on the grid", -1581.9, 390.8, -0.47, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -35.2, -499.2, 1.25, -0.05],
     ["Escape Artist: the winners fly in", "When a game's over everyone flies in over town by car, 35 m up, the winner first in gold, with their names, their points and what they made gloating. Tap or click to go straight to Play again", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: power-ups", "As the escape artist, go through a yellow box with a question mark on it. Decoy: three more of you for 5 seconds, and a point for every cop who catches one. Magnet: drags the best cop off for 2 seconds, and the nearest. Rocket jump: 50 m up, at double speed. Fast gloat: the next takes 2 seconds. Bonus point: +1. You hold one at a time (3, or its button), the fewer your points the more you find, and it's gone when you change sides", -221.2, -649.4, -0.13, -0.05],
-    ["Escape Artist: Autodrive for the police", "More than 200 m from the escape artist in a car, now and then there's a yellow box ahead of you with Autodrive in it. It takes you there at up to triple speed and gives you the wheel back 20 m short", -221.2, -649.4, -0.13, -0.05],
-    ["Escape Artist: get to a landmark for +2", "Now and then the escape artist's told somewhere to get to, like the jetty, the skate park or Mitre 10. Follow the green arrow to the green light", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: Autodrive for the police", "More than 200 m from the escape artist in a car, now and then there's a yellow box ahead of you with Autodrive in it. It takes you there at up to triple speed and gives you the wheel back near them", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: get to a landmark for +2", "Now and then the escape artist's told somewhere to get to, like the jetty, the skate park or Mitre 10. Follow the green arrow to the green light. (5 points now)", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: clearer scores", "Everyone's points are in boxes of their own along the card at the top, yours in white, with the runner by whoever's the escape artist", -221.2, -649.4, -0.13, -0.05],
     ["On a computer: about half the memory", "If your computer slowed down for 12 seconds or so, the page built a whole second Inverloch beside the first to turn the graphics down, which is the likeliest reason it was closing on PCs. It changes the town you're in now: the sharpness and how far you see drop at once, and the far trees thin out over a few seconds. Once it's open it holds about half what it did. Nothing's different on a phone. Settings, Graphics says what it's on", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: gloat from your car", "Gloat works in a car now, going round on the spot, as well as on foot, but not in a plane. It's 4 seconds, not 5, and worth 4 points, not 5. From two minutes in, press Gloat with nobody near you. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
@@ -28149,6 +28163,8 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Charge and play", "Playing on a charger, an iPhone can let go of both sticks while your thumbs are still down. You keep walking now, or a car keeps its foot down with the wheels straight, until you press Move again: up to a second and a half, then it slows to a stop. Lift your thumb and you still stop straight away. Plug in, hold Move and try it", 5754.2, -13194.7, 0.292, -0.05],
+    ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", 5754.2, -13194.7, 0.292, -0.05],
+    ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", 5754.2, -13194.7, 0.292, -0.05],
     ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: you face it, then go", "Tap or click anywhere and you turn to face that spot, quickly and smoothly, then walk there. The view never swings past it now: with a phone on its side it went up to 99 degrees past. Already on the move, you keep going, and only slow down for a sharp turn. It's the same on a phone and a computer", 5754.2, -13194.7, 0.292, -0.05],
@@ -28273,6 +28289,8 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Charge and play", "Playing on a charger, an iPhone can let go of both sticks while your thumbs are still down. You keep walking now, or a car keeps its foot down with the wheels straight, until you press Move again: up to a second and a half, then it slows to a stop. Lift your thumb and you still stop straight away. Plug in, hold Move and try it", -168.7, -278.9, 0.265, -0.05],
+    ["Name, with a tip", "Open Settings: Player name says Name now, with (shown to others inside the model) beside it. The welcome card has it too", -168.7, -278.9, 0.265, -0.05],
+    ["Click to walk: a softer turn", "Click or tap a spot off to one side. You turn to face it a little more gently than before, still in under half a second, and then you're off", -168.7, -278.9, 0.265, -0.05],
     ["Fences don't stop you", "Walk or drive straight at it: you go through. No fence, path rail or low front wall stops you now, on foot or driving. House walls, trees and thick bush still do, and so does a rail at a drop", -51.1, -59.2, -0.188, -0.05],
     ["The race: no turning back", "Miss a gate or a ring and it's 3 seconds on your time, and on you go. Get stuck in the car and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Moorooka, then Start the race", -169, -292, 0.46, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -168.7, -278.9, 0.265, -0.05],
@@ -64799,6 +64817,8 @@ float anNoise(vec2 p) {
   // exSay(the usual words, Logan's) picks. (The town that's open, or before one is, the town this page is for.)
   function exSerious() { return (BS.town?.cfg?.place || document.querySelector('meta[name="an-explore"]')?.content) === "logan"; }
   function exSay(usual, serious) { return exSerious() ? serious : usual; }
+  // the box for your name, on the welcome card and in Settings (Ash, 29 December 2026: "Change player name to be Name - tip (shown to others inside the model)")
+  function nameLabel(label) { const tip = document.createElement("small"); tip.className = "bs-name-tip"; tip.textContent = " (shown to others inside the model)"; label.append(tip); return label; }
   // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
   // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
   // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
@@ -65898,9 +65918,9 @@ float anNoise(vec2 p) {
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
       // your player: the name over you and the colour of your top
-      const you = el("div", "bs-me-sec"), lab = el("label", "bs-me-lbl", exSay("Player name", "Your name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
+      const you = el("div", "bs-me-sec"), lab = nameLabel(el("label", "bs-me-lbl", "Name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
       inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); }; inp.onkeyup = e => e.stopPropagation();
-      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(exSay(`Your player name is ${playerName()}.`, `Your name is ${playerName()}.`), 2200); };
+      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(`Your name is ${playerName()}.`, 2200); };
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
@@ -80886,7 +80906,7 @@ float anNoise(vec2 p) {
         const xk = has("KeyX"), xNew = xk && !C.xWas; C.xWas = xk;
         { const k1 = has("Digit1", "Numpad1"), k2 = has("Digit2", "Numpad2"), k3 = has("Digit3", "Numpad3"); if (car.ses && car.own?.ladUp && car.boat) car.own.ladUp = false;
           if ((car.van && !car.fire || car.U?.amber) && k1 && !C.k1Was) vanLights();
-          if (sirens()) { if (k1 && !C.k1Was) sesLights(); if (k2 && !C.k2Was) sesCode1(); if (car.ses && k3 && !C.k3Was) sesRadioSet(!sesRadio);
+          if (sirens()) { if (!C.tagOn) { if (k1 && !C.k1Was) sesLights(); if (k2 && !C.k2Was) sesCode1(); } if (car.ses && k3 && !C.k3Was) sesRadioSet(!sesRadio);
           if (sesWail) { const want = has("Tab") ? 2 : 1; if (sesWail !== want) sesSet(sesLit, want); } } C.k1Was = k1; C.k2Was = k2; C.k3Was = k3; }  // (the SES lights, siren and radio)
         // (the potato hotrod has it too, every 5 s: Ash, 29 November 2026, "Add the 180 spin to the potato car with a 5 sec cd")
         const rodWait = car.hotrod ? Math.max(0, ROD_FLIP_CD - (performance.now() - (C.rodFlipAt || -1e9))) : 0;
@@ -82462,7 +82482,7 @@ float anNoise(vec2 p) {
       idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
-      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" || veh === "animal" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || car?.moto || car?.U?.on ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon" && veh !== "animal"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "animal" ? an.K.hand : veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" || veh === "animal" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && (!!car?.van && !car.fire || !!car?.U?.amber)); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && sirens()); sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon" && !(veh === "animal" && an.K.call); cooBtn.textContent = (veh === "animal" && an.K.call) || "Coo"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
+      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" || veh === "animal" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || car?.moto || car?.U?.on ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon" && veh !== "animal"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "animal" ? an.K.hand : veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" || veh === "animal" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && (!!car?.van && !car.fire || !!car?.U?.amber)); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && sirens()) || !!C.tagOn; sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon" && !(veh === "animal" && an.K.call); cooBtn.textContent = (veh === "animal" && an.K.call) || "Coo"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
       boostBtn.textContent = veh === "animal" ? an.K.jump : veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" || veh === "animal" ? "Space" : "Shift";
       if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal") { if (car?.moto || car?.U?.body) snd.thud(0.2); else snd.door(); engineOn(); } showKeys(veh === "animal" ? an.k : veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
@@ -82638,23 +82658,36 @@ float anNoise(vec2 p) {
       // seems to be showing too much")
       const now = performance.now(), S = walkStall;
       if (!S || now - S.last > 2000 || Math.hypot(x - S.x, z - S.z) > 1.5) { walkStall = { t: now, last: now, x, z }; return false; }
-      S.last = now; if (now - S.t < (C.tagOn ? 900 : 4000)) return false;
+      // (In Escape Artist it's after 0.9 s, but since 29 December 2026 only if you're hemmed in, with nowhere to step to: otherwise it's the 4 s, as out of a game. Ash: "Unstick is coming up when I'm not stuck or too early")
+      const hemmed = () => [0, 1, 2, 3, 4, 5, 6, 7].filter(k => walkClear(x + Math.sin(k * Math.PI / 4), z + Math.cos(k * Math.PI / 4))).length < 2;
+      S.last = now; if (now - S.t < (C.tagOn && hemmed() ? 900 : 4000)) return false;
       return showWalkPrompt(x, z);
     };
     // (above Spuds in a T-rex fight: Spuds is the one above Boost then, and Unstick sat right over it. Ash, 27 November 2026, "Move
     // things around to fit")
     const unPlace = () => { const o = $("bsFly")?.getBoundingClientRect(), sp = !spudBtn.hidden && spudBtn.getClientRects().length ? spudBtn.getBoundingClientRect() : null, r0 = boostBtn.getBoundingClientRect(), r = sp && sp.top < r0.top ? sp : r0; if (!o || !r.width) return; unBtn.style.left = Math.round(r.left + r.width / 2 - o.left) + "px"; unBtn.style.top = Math.round(r.top - o.top - 10) + "px"; };
-    const unReset = () => { un.f = un.b = -1e9; un.trail = []; un.at = null; unBtn.hidden = true; unBtn.classList.remove("walk"); unBtn.style.left = unBtn.style.top = ""; };
+    const unReset = () => { un.f = un.b = -1e9; un.trail = []; un.at = null; un.wAt = 0; unBtn.hidden = true; unBtn.classList.remove("walk"); unBtn.style.left = unBtn.style.top = ""; };
     // (stuck, now: pushing to go, forward or back, nearly all of the last 3 seconds, and the car's gone less than 2.5 m in all that
     // time, however it wriggled. It was forward and back both pushed in the last 8 s while staying within 6 m: too late against a wall
     // (pushing only forward never showed it), and too early in a fight or a tight turn. Ash, 27 November 2026: "Unstick often shows too
     // early or too late". Not while Drive for me is driving, or the car's flying or a boat)
-    // In a game of Escape Artist it's there after a second and a bit of getting nowhere, however you wriggle, and does itself a second after that (Ash, 28 December 2026: "I got stuck once in the
-    // game in the trees and had to wait ages for unstick")
-    const tagUnTick = (now, thr) => { const L = un.trail; if (!L.length || now - L[L.length - 1][0] > 100) { L.push([now, car.x, car.z, Math.abs(thr) > 0.4 && !auto ? 1 : 0]); while (now - L[0][0] > 1300) L.shift(); }
-      const held = F.numbTil > now, stuck = !held && now - L[0][0] > 1050 && L.reduce((n, q) => n + q[3], 0) >= L.length * 0.7 && L.every(q => Math.hypot(q[1] - car.x, q[2] - car.z) < 1.3) && !car.boat && !car.trick && !car.flip && !car.dodge && !!T.roadsAll;
-      if (stuck && !un.at) un.at = [car.x, car.z, now]; else if (un.at && (held || Math.hypot(car.x - un.at[0], car.z - un.at[1]) > 4 || now - un.at[2] > 6000)) un.at = null;
-      if (un.at && stuck && now - un.at[2] > 1000) { recover(); return; }
+    // In a game of Escape Artist there are two ways it comes up (Ash, 29 December 2026: "Unstick is coming up when I'm not stuck or too early. Consider if should have two triggers but not as fast if I'm not actually stuck"):
+    // - Wedged: a second of getting nowhere, and there's no way out, forwards or back (boxed). It's there at once and does itself a second later (since 28 December: "I got stuck once in the game in the trees and had to wait ages for unstick").
+    // - Not wedged, only getting nowhere, like up against a wall you could back off from: four seconds of it, or eight going back and forth in a spot 6 m across. And then it's yours to press: it never does itself.
+    // It was the first with no look at whether there was a way out. Backing up from a standstill only goes 1.2 m in the first second, so that alone brought it up, every time. (In the race it's still after a second, and does itself: it's
+    // quicker than turning round. But not while you're moving)
+    // boxed: it can't get a metre and a half either way, straight or glancing off what's there as it does, by the walls, parked cars and traffic that stop it. Another player's car doesn't count: it'll move. Looked at five times a second at most, and only while it's getting nowhere
+    const boxed = now => { if (now - (un.boxAt ?? -1e9) < 200) return un.box; un.boxAt = now; const kind = car.bus ? "bus" : car.moto ? "moto" : car.U?.body ? car.unit : "car", [wide, long] = townTrafficBodies[kind], W = T.invStatic || T.carWalls, SH = car.bus ? BUS : car.ses || car.fire ? TRUCK : car.moto ? MOTO : car.pts || CAR, h = car.h, STEP = 0.25;
+      const ok = (x0, z0, x, z) => inside(x, z) && (!W || W.canDrive(x0, z0, h, x, z, h, long, wide)) && (fits(SH, x, z, h) || !fits(SH, x0, z0, h)) && !((T.traffic?.travel?.(kind, x0, z0, h, x, z, h, car.y) ?? 1) < 1);
+      return un.box = ![1, -1].some(way => { let x = car.x, z = car.z; for (let went = 0; went < 1.5; went += STEP) { const a = [0, 0.29, -0.29, 0.57, -0.57, 0.87, -0.87].find(q => ok(x, z, x + Math.sin(h + q) * way * STEP, z + Math.cos(h + q) * way * STEP)); if (a == null) return false; x += Math.sin(h + a) * way * STEP; z += Math.cos(h + a) * way * STEP; } return true; }); };
+    const tagUnTick = (now, thr) => { const L = un.trail; if (!L.length || now - L[L.length - 1][0] > 100) { L.push([now, car.x, car.z, Math.abs(thr) > 0.4 && !auto ? 1 : 0]); while (now - L[0][0] > 8300) L.shift(); }
+      const held = F.numbTil > now, can = !held && !car.boat && !car.trick && !car.flip && !car.dodge && !!T.roadsAll;
+      // (pushing to go for that share of the last so many ms, and never more than so many metres from here)
+      const nowhere = (ms, far, share = 0.7) => { if (!can || now - L[0][0] < ms) return false; let n = 0, push = 0; for (let i = L.length - 1; i >= 0 && now - L[i][0] < ms + 250; i--) { if (Math.hypot(L[i][1] - car.x, L[i][2] - car.z) >= far) return false; n++; push += L[i][3]; } return push >= n * share; };
+      const wedged = nowhere(1050, 1.3) && (C.tagOn ? boxed(now) : Math.abs(car.v) < 1.5), stuck = wedged || (!!C.tagOn && (nowhere(4000, 1.6, 0.85) || nowhere(8000, 3)));
+      if (wedged) { un.wAt ||= now; un.wLast = now; } else if (now - (un.wLast || 0) > 500) un.wAt = 0;  // (how long it's been wedged, give or take a bounce)
+      if (stuck) un.at ||= [car.x, car.z, now]; else if (un.at && (held || Math.hypot(car.x - un.at[0], car.z - un.at[1]) > 4 || now - un.at[2] > 6000)) un.at = null;
+      if (wedged && now - un.wAt > 1000) { recover(); return; }
       const show = !!un.at; if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } };
     const unTick = (now, thr, hit) => { C.softWall = !!T.race?.quick?.();  /* (a race's walls are Escape Artist's softer ones) */ if (C.tagOn || C.softWall) return tagUnTick(now, thr); if (thr > 0.4) un.f = now; else if (thr < -0.4) un.b = now;
       if (!un.trail.length || now - un.trail[un.trail.length - 1][0] > 100) { un.trail.push([now, car.x, car.z, Math.abs(thr) > 0.4 && !auto ? 1 : 0]); while (now - un.trail[0][0] > UN_WIN + 150) un.trail.shift(); }
@@ -82847,9 +82880,10 @@ float anNoise(vec2 p) {
     // which look: the escape artist's (ordinary), or the police's. Its lights and siren go off with the paint
     C.copLook = civ => { if (copCar && copCar.civ !== civ) { if (car?.own === copCar && (sesLit || sesWail)) sesSet(false, false); copCar.civ = civ; if (!copCar.takenBy) showOwn(copCar); if (!civ && car?.own === copCar) sesSet(true, 1); }
       if (copJet && copJet.civ !== civ) { hideAll(copJet.parts, 3); copJet.civ = civ; copJet.parts = copJet.looks[civ ? 1 : 0]; showPlane(copJet); } };
-    // (Code 1 and Lights come and go with it, but not under a held thumb: the sticks)
+    // (No Code 1 or Lights in a game, whoever you are: the police have theirs going from the start. Ash, 29 December 2026: "Remove the lights and code 1 btn whilst in escape artist". They came and went as you changed sides, but not under a held thumb, so on a phone they were on the escape
+    // artist's car till both sticks were let go: "the police btns show until I release my fingers from joystick". Once the game's over they're back on a police car, with no thumb down)
     // (and never left flashing with nobody in it, however you came to be out of it)
-    const copTick = () => { if (!copCar) return; if (car?.own !== copCar) { if (copCar.lamps) showOwn(copCar); return; } const off = !sirens(); if (sesLtBtn.hidden !== off && !F.joys?.some(j => j.held())) sesLtBtn.hidden = sesSnBtn.hidden = off; };
+    const copTick = () => { if (!copCar) return; if (car?.own !== copCar) { if (copCar.lamps) showOwn(copCar); return; } const off = C.tagOn || !sirens(); if (sesLtBtn.hidden !== off && !F.joys?.some(j => j.held())) sesLtBtn.hidden = sesSnBtn.hidden = off; };
     // air support: out of whatever you're in, and into the plane, already flying, `back` metres behind whoever's up there, nose to them
     C.copAir = (q, back = 150) => { if (F.numbTil > performance.now()) return false; C.copReady(); const P = copJet; if (!P || plane === P) return false; if (veh) leave(false); if (veh || !T.walk || T.tween) return false;
       const x = bsClamp(q.x - Math.sin(q.h) * back, F.lim[0] + 5, F.lim[1] - 5), z = bsClamp(q.z - Math.cos(q.h) * back, F.lim[2] + 5, F.lim[3] - 5); Object.assign(P, { x, z, h: Math.atan2(q.x - x, q.z - z), takenBy: null, goHome: false, pow: null, powHeld: false, trick: null, roll: 0, ap: null });

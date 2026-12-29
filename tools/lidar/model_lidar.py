@@ -1425,6 +1425,24 @@ def apply_far_ground(b):
     return b[:at] + code + b[at:]
 
 
+TREES_FOOT_MARK = "/*anTreesFoot1*/"
+# how much of each distance is left when you're on foot
+TREES_FOOT = 0.8
+
+
+def apply_trees_on_foot(b):
+    """Inverloch's: on foot, the trees change to their plainer shapes, and stop being drawn, a fifth nearer than they did (Ash, 29 December 2026: "If on foot, decrease the
+    render trees distance a bit"). At High that's 188, 568 and 3,040 m, where it was 235, 710 and 3,800; at Low, on a phone, 80, 304 and 1,760, from 100, 380 and 2,200. From
+    head height the far ones are behind houses and hills anyway. Driving, flying and in Sky view nothing's different. The app says which it is (`anOnFoot`), asked when the
+    trees pick their level, as they do each frame. Nothing's loaded or let go of: it's which of the shapes already there are shown."""
+    if TREES_FOOT_MARK in b:
+        return b
+    look = re.compile(r"(\(_=this\.trees\)==null\|\|_\.updateLod\(([\w$]+)\.position,u,)f\.trees\),")
+    if len(look.findall(b)) != 1:
+        raise SystemExit("Can't find where the trees pick their level (%d matches)." % len(look.findall(b)))
+    return look.sub(lambda q: "%s%sglobalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>q*%s)):f.trees)," % (q.group(1), TREES_FOOT_MARK, TREES_FOOT), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1460,7 +1478,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_far_ground(apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))
+            out = apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
