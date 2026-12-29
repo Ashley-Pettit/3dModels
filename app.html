@@ -21021,7 +21021,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
     const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
@@ -21436,7 +21436,7 @@ const handle = async (m, post) => {
         if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T), share: townShareUrl } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
-        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
+        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = toast; T.players.tell = d => T.peers?.oval?.(d); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
@@ -65948,6 +65948,7 @@ float anNoise(vec2 p) {
     // theirs are, gone after 4 s without a word
     let sendLadder = null; P.ladder = at => { try { sendLadder?.(at); } catch {} };  // (the SES ladder: [x, z, h, kind, y], or 0 when it's down)
     P.ladders = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.ladder && now - q.ladder.t < 6000 && q.b && q.b.k !== "none") L.push({ id, ...q.ladder }); return L; };
+    let sendOval = null; P.oval = d => { try { sendOval?.(d); } catch {} };  // (the helicopter, the ambulance and its patient on Inverloch's footy oval, so everybody there sees the same: together in inverloch-landing.mjs)
     // the Kit's things put down (townSiteKit): [[kind, x, z, heading, age in s], ...], every 5 s; what each player last sent
     let sendKit = null; P.kit = list => { try { sendKit?.(list); } catch {} };
     P.kits = () => { const L = []; for (const [id, q] of peers) if (q.kit) L.push({ id, ...q.kit }); return L; };
@@ -66649,6 +66650,7 @@ float anNoise(vec2 p) {
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
         room.onPeerJoin(id => { try { tell(id); if (lastSent) sendPose(lastSent, id); } catch {} }); room.onPeerLeave(drop);
         { const [sl, gl] = room.makeAction("ladder"); sendLadder = sl; gl((raw, id) => { const q = peers.get(id); if (!q) return; q.ladder = Array.isArray(raw) && raw.length >= 5 && raw.slice(0, 5).every(Number.isFinite) && (raw[3] === 1 || raw[3] === 2) ? { x: raw[0], z: raw[1], h: raw[2], k: raw[3], y: raw[4], t: performance.now() } : null; }); }
+        { const [so, go] = room.makeAction("oval"); sendOval = so; go((raw, id) => { try { T.players?.heard?.(raw, id); } catch (e) { console.warn("Town model: a word from the oval", e); } }); }
         { const [sk, gk] = room.makeAction("kit"); sendKit = sk; gk((raw, id) => { const q = peers.get(id); if (!q || !Array.isArray(raw)) return;
           q.kit = { t: performance.now(), list: raw.slice(0, 40).filter(a => Array.isArray(a) && a.length >= 5 && a.slice(0, 5).every(Number.isFinite) && a[0] >= 0 && a[0] < 6 && a[4] >= 0 && a[4] < 1800 && Math.abs(a[1]) < 2e4 && Math.abs(a[2]) < 2e4).map(a => a.slice(0, 5)) }; }); }
         const [sd, gd] = room.makeAction("arlo"); sendArlo = sd; gd((raw, id) => { const q = peers.get(id); if (!q) return; q.arlo = Array.isArray(raw) && raw.length >= 3 && raw.slice(0, 3).every(Number.isFinite) ? { x: raw[0], z: raw[1], h: raw[2], t: performance.now() } : null; });
@@ -66660,7 +66662,7 @@ float anNoise(vec2 p) {
     P.setPrivate = on => { on = !!on; if (on === solo) return true;
       if (T.tag?.active?.() || T.race?.active?.()) { toast("Finish the game you're in, or leave it, then change private mode.", 3400, true); return false; }
       solo = on; townPrivateKeep(on); clearTimeout(joining); lastSent = null; invArrive = null;
-      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendKit = sendArlo = null; P.tagSend = null; }
+      if (on) { for (const [id, q] of [...peers]) if (!q.bot) drop(id); try { room?.leave(); } catch {} room = sendPose = sendName = sendEmote = sendChat = sendInvite = sendPotion = sendPower = sendRace = sendRex = sendSwap = sendRide = sendLadder = sendOval = sendKit = sendArlo = null; P.tagSend = null; }
       else { soloId = null; join(200); }
       return true; };
     // what I am doing now, as seven small numbers
