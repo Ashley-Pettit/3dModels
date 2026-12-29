@@ -24,8 +24,8 @@ test("whole words come before beginnings, and the small ones after", () => {
 
 test("the nearest comes first when they fit as well as each other", () => { assert.equal(first("toilets", -2441, 1030)[0], "Toilets at the surf beach"); assert.equal(first("toilets", 960, -280)[0], "Toilets at the Angling Club"); });
 
-test("Jump stands you where the link to the same place does", () => { const at = links.map(p => [p.at[0], p.at[1], p.at[2]].join()), looks = PLACES.filter(p => p.look); assert.ok(looks.length >= 8);
-  for (const p of looks) assert.ok(at.includes(p.look.join()), `${p.text}: ${p.look}`); });
+test("Jump stands you where the link to the same place does, where it has one", () => { const at = links.map(p => [p.at[0], p.at[1], p.at[2]].join()), looks = PLACES.filter(p => p.look), bare = n => n.toLowerCase().replace(/^the /, ""); assert.ok(looks.length >= 8);
+  const own = looks.filter(p => !at.includes(p.look.join())), names = links.map(p => bare(p.name)); assert.ok(looks.length - own.length >= 8); for (const p of own) assert.ok(!names.includes(bare(p.text)), `${p.text}: ${p.look}, and its link stands somewhere else`); });
 
 test("the words are for places the app has, and the app uses the list", () => {
   assert.ok(popular.length >= 19, `${popular.length}`); for (const n of Object.keys(WORDS)) assert.ok(popular.some(p => p.text === n), n); for (const n of SAME) assert.equal(n, n.toLowerCase());

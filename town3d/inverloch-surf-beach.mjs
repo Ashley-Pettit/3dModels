@@ -5,8 +5,8 @@
 // it's 250 m, in rows 1.2 m apart.
 // Everything's built once, as the town opens. In play, `frame` only picks which of its five pieces are near enough to draw.
 
-import { installBeachDay, near, on } from "./inverloch-beach-day.mjs?v=1";
-export const day = { near, on };                 // (where the people, towels and umbrellas on the sand are: the model leaves out its own there)
+import { installBeachDay, near, on, fewer } from "./inverloch-beach-day.mjs?v=2";
+export const day = { near, on, fewer };                 // (where the people, towels and umbrellas on the sand are: the model leaves out its own there)
 
 const X0 = -2560, STEP = 10;                      // the flat top of the dune every 10 m going east: its landward edge and its seaward one (z runs south)
 const TOP = [[1100.1, 1124.1], [1102, 1125.8], [1100.5, 1124.1], [1098.9, 1122.4], [1097.4, 1120.7], [1095.8, 1119], [1089.4, 1112.4], [1076.5, 1099.4], [1068.3, 1091], [1068, 1090.5], [1068, 1090.4], [1068, 1090.2], [1068, 1090.1], [1068, 1089.9], [1068, 1089.8], [1068, 1089.6], [1068.2, 1089.6], [1064, 1090.2], [1048, 1090.6], [1046, 1091.4], [1046, 1091.6], [1046, 1091.2], [1045, 1090.8], [1044, 1090.4], [1043, 1090], [1042, 1089.6], [1041.5, 1089.2]];   // (from -2400 on it's further in since 28 December 2026: tools/inverloch/surf_club_shore.py)

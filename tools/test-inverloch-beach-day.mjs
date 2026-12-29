@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
-import * as D from "../town3d/inverloch-beach-day.mjs?v=1";
+import * as D from "../town3d/inverloch-beach-day.mjs?v=2";
 import { fights } from "./flicker/planes.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url)), app = read("app.html").toString(), model = read("town3d/inverloch-model-v78-13cee243.js").toString();
@@ -44,3 +44,6 @@ test("the page and the model know about it", () => {
   assert.ok(model.includes("/*anOwnBeach1*/if(!globalThis.anOwnBeach){") && model.includes("&&!globalThis.anOwnBeach?.near(") && model.split("globalThis.anOwnBeach?.on(").length === 3); assert.match(app, /globalThis\.anOwnBeach = duneAsset\?\.day \|\| null;/); assert.match(app, /TOWN_ASKED = \[[^\]]*"anOwnBeach"/); assert.match(app, /installSurfBeach\(T, m, \{ small: BS_PASSIVE \}\)/); assert.match(app, /\|\| duneAsset\.day\.near\(x, z\)/);
   const b = app.match(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), unit: "bigbuggy"/); assert.deepEqual([+b[1], +b[2]], D.BUGGY); assert.ok(Math.cos(+b[3]) > .95, "facing the sea");
   for (const [x, z] of [[-2482.5, 1097.5], [-2436, 1127], [-2570, 1120]]) assert.ok(D.on(x, z)); for (const [x, z] of [[-200, -340], [-2436, 1050], [-2100, 1130]]) assert.ok(!D.on(x, z)); });
+
+test("one in five of the town's ordinary people is left on this beach, the same ones from the numbers the model keeps, and nobody's left out anywhere else", () => { let n = 0, out = 0; for (let x = -2570; x < -2310; x += 1.31) for (let z = 1095; z < 1150; z += 1.17) { const o = D.fewer(x, z); n++; out += o; assert.equal(o, D.fewer(Math.fround(x), Math.fround(z))); }
+  assert.ok(Math.abs(out / n - .8) < .01, `${out / n}`); for (let x = -480; x < 460; x += 7.31) for (let z = -720; z < 180; z += 6.17) assert.ok(!D.fewer(x, z)); assert.match(app, /duneAsset\.day\.near\(x, z\) \|\| duneAsset\.day\.fewer\(x, z\); \}/); });
