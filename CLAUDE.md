@@ -424,6 +424,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   issues. Put the message on cooldown for 2 mins once shown. If dismissed cooldown 10 minutes". A drop is the phone taking a thumb for good (both at once is one), never a lift or one given back. It goes by itself after 9 s, and the cooldown's kept on the phone (`an3d-chg`).
   - *What holds the stick isn't touched:* `chg` is only told once a stick has let go, inside a `try`. The note's always laid out, and comes up only with nothing on the glass. It fades by its own CSS animation, so nothing's written under a thumb. Its one touch listener, on its cross, is passive. No timer or fetch.
   - It says "may" because a drop can be something else, like a hand on the bar at the bottom. So a player who sees it isn't always charging. **Not seen on his iPhone yet: if a stick drops only as the note comes up, take out the two `chg(` calls in `end`.**
+- **29 December 2026: Chat and Emote are one button** (all three towns, `townTalk`). It changes less under a held thumb than the two did: they came and went as other people did, and this one waits until no thumb is on a stick. One listener, on the emotes, and it's passive. No timer, fetch or page
+  layout change while you play. **Not confirmed on his iPhone yet.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

@@ -10051,3 +10051,23 @@ Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, n
 - **New on it:** a winch over the back door on the right with its hook hanging, and a searchlight under the nose on the left.
 - 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
 - `node --test tools/test-inverloch-helicopter.mjs`
+
+## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
+
+Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
+
+- **The paint:** white over sea blue, a sunset line where they meet, waved like water and rising to the tail, and the sun over two waves on the fin. SCENIC FLIGHTS is on both sides, on top of the wing (read from behind, as you fly it) and under it (read from the ground as it comes towards you). It's made up: no real operator's name, and no registration.
+- **The letters** are the helicopter's dots, now in one table for both (`TOWN_DOTS`, with N, I, G, H and T added). `townWord` makes a word out of as few bars as it can for a flat place.
+- 1,860 triangles, where it was 750, in the same three draws. Its size, its wheels, what it bumps into and how it flies haven't changed.
+- `node --test tools/test-inverloch-scenic-plane.mjs`
+
+## Explore: the emotes are under Chat (all three towns, 29 December 2026)
+
+Ash: "Merge emotes under chat". There were two buttons, Emote and Chat, and Chat was in Emote's menu as well. Now there's Chat, where Emote was: just under Get in the car on a phone, top left on a computer. `townTalk` in `app.html`.
+
+- **Pressing it** opens the box to type in, as Chat did, with the emotes under it, four to a row, clear of an iPhone's keyboard whichever way up it's held. Pick one and you do it. A love potion, when you've got one, is over them.
+- **On a computer** Enter opens it ready to type. T opens it without the cursor in the box, so 1 to 7 pick an emote, and they still do with it shut. Esc, or a click anywhere else while you're typing, shuts it.
+- **When it shows:** while anyone else is in town. Chat used to come and go as you walked within 200 m of someone, with Emote always there. It doesn't come or go under a held thumb now, which Emote and Chat both did. In a car or anything else, and as the possum, it's the box by itself, as it was.
+- **The iPhone app** has no typed chat (App Store guideline 1.2), so there the button says Emote and opens only those. Its Chat button, which did nothing, is gone.
+- On a phone on its side, Get in the car, Be the possum and Ladder each come down one place, into the gap.
+- `node --test tools/test-emotes-under-chat.mjs`. Every way of opening and shutting it was tried in the built town at phone size, both ways up, and on a computer. **Not tried on an iPhone.**
