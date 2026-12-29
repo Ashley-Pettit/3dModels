@@ -34,7 +34,7 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
     const stand = async (x, z, yaw, pitch) => { const at = () => p.evaluate(([x, z, yaw, pitch]) => { const F = BS.fly;
       if (!BS.town.walk) F.hot?.f?.(); F.pos.set(x, (F.heightAt?.(x, z) ?? F.pos.y - 1.7) + 1.7, z); F.yaw = yaw; F.pitch = pitch; }, [x, z, yaw, pitch]);
       await at(); await p.waitForTimeout(4000); await at(); };
-    await stand(-183.5, -348.3, -0.574, 0.02); await shot('2-clock');
+    await stand(-189.3, -355, -1.211, 0.08); await shot('2-clock');
     // then a few steps to the first parked car, into it, and down A'Beckett Street towards the bakery by itself
     // (one was parked beside you at the clock's spot until 28 December 2026: the kerb comes out there now, with garden beds along it)
     await stand(-189.5, -349, 0.4, 0);

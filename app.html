@@ -7838,53 +7838,43 @@ const handle = async (m, post) => {
     for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(2 + rnd(i * 3) * 3, 3 + rnd(i * 5) * 3, 0.7, 7), rockDark); r.position.set(4 + rnd(i * 7) * 22, 0.1, -14 - rnd(i * 11) * 14); bch.add(r); }
     // END WEATHER_SCENES
     }
-    // The Rotary clock from A'Beckett Street, matched to photos: a gold gear-shaped clock (blue band, gold spokes, a white
-    // Roman-numeral dial) with a navy gear behind it, on twin teal poles that carry a black gaff-rigged ketch on top. Its
-    // plaza sits in the town centre with the four mosaic blocks and grasses. The hands show the scene's time and the
-    // faces glow at night.
+    // The Rotary clock from A'Beckett Street, off Google's street-level pictures of October 2025: two clocks back to back on twin teal poles, each a gold
+    // 24-tooth cog with a blue band and a white Roman-numeral dial, navy behind, and a black two-masted ship over them, its bow to the beach. (It had one
+    // gold cog and one navy one, of 26 teeth, till 29 December 2026.) The hands show Inverloch's time and the faces glow at night.
     {
       const houseLights = townLights, inv = twn;  // everything in town goes in the town view
-      const clk = new THREE.Group(), teal = new THREE.MeshStandardMaterial({ color: 0x3b8f86, roughness: .5, metalness: .3 });
+      const clk = new THREE.Group(), teal = new THREE.MeshStandardMaterial({ color: 0x8fd0c8, roughness: .78, metalness: 0 });
       const gold = new THREE.MeshStandardMaterial({ color: 0xffb53a, roughness: .45, metalness: 0, emissive: 0x8a5200, emissiveIntensity: .6 }), black = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: .6, side: THREE.DoubleSide });
       const tower = new THREE.Group(); tower.scale.setScalar(0.4); clk.add(tower);  // the clock at its real size: a little taller than the street lamps
-      const CY = 13.4, Ro = 2.55, Ri = 2.18;  // the clock's centre, and its gear's tips and roots
-      // the two teal poles run up the clock's middle and carry the ship on top
-      // (in two lengths, below and above the dial, so they don't poke through either face)
-      [-0.78, 0.78].forEach(x => { const h = Math.sqrt(Ri * Ri - x * x), lo = CY - h;  // h: half the dial's height at this pole
-        const a = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, lo, 10), teal); a.position.set(x, lo / 2, 0); tower.add(a);
-        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, Ro + 0.5 - h, 10), teal); b.position.set(x, CY + (h + Ro + 0.5) / 2, 0); tower.add(b); });
-      const brace = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.12, 0.12), teal); brace.position.set(0, CY * 0.38, 0); tower.add(brace);
-      // a gear outline: n teeth, square ("sq") or tapered
-      const gear = (n, ro, ri, sq, holeR) => { const sh = new THREE.Shape(), step = Math.PI * 2 / n;
-        for (let k = 0; k < n; k++) { const a0 = k * step, w = sq ? 0.3 : 0.17, t = sq ? 0.29 : 0.12;
+      const CY = 14.85, Ro = 2.55, Ri = 2.09, PX = 0.73;  // the clocks' centre, their cogs' tips and roots, and how far each pole is from the middle
+      // the two teal poles run up between the two clocks and carry the ship on top
+      [-PX, PX].forEach(x => { const h = CY + Ro * 1.083, a = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.24, h, 14), teal); a.position.set(x, h / 2, 0); tower.add(a); });
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(PX * 2, 0.09, 0.09), teal); brace.position.set(0, CY * 0.57, 0); tower.add(brace);
+      // a gear outline: n teeth, narrower at the tip
+      const gear = (n, ro, ri, thick, holeR) => { const sh = new THREE.Shape(), step = Math.PI * 2 / n;
+        for (let k = 0; k < n; k++) { const a0 = k * step, w = 0.37, t = 0.26;
           const pts = [[a0 - step / 2, ri], [a0 - step * w, ri], [a0 - step * t, ro], [a0 + step * t, ro], [a0 + step * w, ri]];
           pts.forEach(([ang, r], j) => { const x = Math.cos(ang) * r, y = Math.sin(ang) * r; (k || j) ? sh.lineTo(x, y) : sh.moveTo(x, y); }); }
         if (holeR) { const h = new THREE.Path(); h.absarc(0, 0, holeR, 0, Math.PI * 2, true); sh.holes.push(h); }
-        const g2 = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false, curveSegments: 4 }); g2.translate(0, 0, -0.15); return g2; };
-      // The historic views show the navy cog behind the gold cog, with daylight around the inset clock housing.
+        const g2 = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false, curveSegments: 6 }); g2.rotateZ(step / 2); return g2; };
       const navy = new THREE.MeshStandardMaterial({ color: 0x1f2f86, roughness: .55, metalness: .1 });
-      const frontZ = 0.36, backZ = -0.36;
-      const back = new THREE.Mesh(gear(26, Ro, Ri, true), navy);
-      back.scale.z = 0.6; back.position.set(0, CY, backZ); back.rotation.z = Math.PI / 26; tower.add(back);
-      const front = new THREE.Mesh(gear(26, Ro, Ri, true, 2.05), gold);
-      front.position.set(0, CY, frontZ); tower.add(front);
-      const housing = new THREE.Mesh(new THREE.CylinderGeometry(2.04, 2.04, frontZ - backZ, 32), navy);
-      housing.rotation.x = Math.PI / 2; housing.position.y = CY; tower.add(housing);
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1.1, 24), navy); housing.rotation.x = Math.PI / 2; housing.position.y = CY; tower.add(housing);  // (the works, between the poles)
       const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d", window.anOnce), C = 256;
-      g.fillStyle = "#e9ad2c"; g.beginPath(); g.arc(C, C, C, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#1d3fa0"; g.beginPath(); g.arc(C, C, C * 0.93, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#e9ad2c"; g.lineWidth = 9; g.beginPath(); g.arc(C, C, C * 0.885, 0, Math.PI * 2); g.stroke();
-      g.lineWidth = 10; g.beginPath(); g.arc(C, C, C * 0.665, 0, Math.PI * 2); g.stroke();
-      { g.fillStyle = "#f0b432"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 34px system-ui, Arial, sans-serif";
-        const arc = (txt, mid, r, out) => { const step = 0.112; [...txt].forEach((ch, i) => { const a = mid + (i - (txt.length - 1) / 2) * step * (out ? 1 : -1);
-          g.save(); g.translate(C + Math.cos(a) * r, C + Math.sin(a) * r); g.rotate(a + (out ? Math.PI / 2 : -Math.PI / 2)); g.fillText(ch, 0, 0); g.restore(); }); };
-        arc("ROTARY", -Math.PI / 2, C * 0.775, true); arc("INTERNATIONAL", Math.PI / 2, C * 0.775, false); }
-      g.fillStyle = "#16181d"; g.beginPath(); g.arc(C, C, C * 0.645, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#f7f6f1"; g.beginPath(); g.arc(C, C, C * 0.625, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#1b1d22"; for (let k = 0; k < 60; k++) { const a2 = k / 60 * Math.PI * 2, big = k % 5 === 0; g.lineWidth = big ? 4 : 1.6; g.beginPath(); g.moveTo(C + Math.cos(a2) * C * (big ? 0.56 : 0.585), C + Math.sin(a2) * C * (big ? 0.56 : 0.585)); g.lineTo(C + Math.cos(a2) * C * 0.605, C + Math.sin(a2) * C * 0.605); g.stroke(); }
+      const ring = (c, r) => { g.fillStyle = c; g.beginPath(); g.arc(C, C, C * r, 0, Math.PI * 2); g.fill(); };
+      ring("#e9ad2c", 1); ring("#2146b0", 0.965); ring("#e9ad2c", 0.735); ring("#4b423a", 0.71);
+      // ROTARY over the dial and INTERNATIONAL under it, each letter its own width along the band, with a gold bar at each end
+      { g.fillStyle = g.strokeStyle = "#f0b432"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 54px system-ui, Arial, sans-serif"; g.lineWidth = 9;
+        const band = (txt, up, span, bar) => { const r = C * 0.852, w = [...txt].map(ch => g.measureText(ch).width + 5), sum = w.reduce((a, b) => a + b, 0), k = Math.min(1, span * r / sum), mid = up ? -Math.PI / 2 : Math.PI / 2; let at = -sum / 2;
+          [...txt].forEach((ch, i) => { const a = mid + (at + w[i] / 2) * (up ? 1 : -1) * k / r; at += w[i]; g.save(); g.translate(C + Math.cos(a) * r, C + Math.sin(a) * r); g.rotate(a + (up ? Math.PI / 2 : -Math.PI / 2)); g.scale(k, 1); g.fillText(ch, 0, 2); g.restore(); });
+          for (const d of [-bar, bar]) { const a = mid + d; g.beginPath(); g.moveTo(C + Math.cos(a) * C * 0.72, C + Math.sin(a) * C * 0.72); g.lineTo(C + Math.cos(a) * C * 0.98, C + Math.sin(a) * C * 0.98); g.stroke(); } };
+        band("ROTARY", true, 0.94, 0.56); band("INTERNATIONAL", false, 2.12, 1.125); }
+      ring("#f7f6f1", 0.632);
+      g.strokeStyle = "#5b5e66"; g.lineWidth = 1.5; for (const r of [0.592, 0.618]) { g.beginPath(); g.arc(C, C, C * r, 0, Math.PI * 2); g.stroke(); }
+      for (let k = 0; k < 60; k++) { const a2 = k / 60 * Math.PI * 2; g.lineWidth = k % 5 ? 1.2 : 3; g.beginPath(); g.moveTo(C + Math.cos(a2) * C * 0.592, C + Math.sin(a2) * C * 0.592); g.lineTo(C + Math.cos(a2) * C * 0.618, C + Math.sin(a2) * C * 0.618); g.stroke(); }
+      // the numerals: tall and narrow, so each has its own room (XI ran into XII, and VI into VII, till 29 December 2026)
       const ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-      g.fillStyle = "#1b1d22"; g.font = "700 46px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      for (let n = 0; n < 12; n++) { const a2 = n / 12 * Math.PI * 2 - Math.PI / 2; g.save(); g.translate(C + Math.cos(a2) * C * 0.465, C + Math.sin(a2) * C * 0.465); g.rotate(a2 + Math.PI / 2); g.fillText(ROMAN[n], 0, 0); g.restore(); }
+      g.fillStyle = "#1b1d22"; g.font = "700 50px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      for (let n = 0; n < 12; n++) { const a2 = n / 12 * Math.PI * 2 - Math.PI / 2, k = Math.min(0.62, 44 / g.measureText(ROMAN[n]).width); g.save(); g.translate(C + Math.cos(a2) * C * 0.505, C + Math.sin(a2) * C * 0.505); g.rotate(a2 + Math.PI / 2); g.scale(k, 1); g.fillText(ROMAN[n], 0, 2); g.restore(); }
       const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
       const faceMat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xfff1d0, emissiveIntensity: 0, roughness: .55 });
       const handShape = (reach, half, tail) => {
@@ -7894,31 +7884,30 @@ const handle = async (m, post) => {
         geometry.translate(0, 0, -0.02);
         return geometry;
       };
-      const hourHand = handShape(0.65, 0.078, 0.20), minuteHand = handShape(1.03, 0.046, 0.23), hands = [];
-      [[0, frontZ + 0.16], [Math.PI, backZ - 0.10]].forEach(([ry, z]) => {
-        const side = new THREE.Group(); side.rotation.y = ry; side.position.set(0, CY, z);
-        side.add(new THREE.Mesh(new THREE.CircleGeometry(Ri + 0.02, 64), faceMat));
-        const mount = (geometry, depth) => {
-          const pivot = new THREE.Group(); pivot.position.z = depth;
-          pivot.add(new THREE.Mesh(geometry, black)); side.add(pivot);
-          return pivot;
-        };
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 12), black);
-        hub.rotation.x = Math.PI / 2; hub.position.z = 0.095; side.add(hub);
-        hands.push([mount(hourHand, 0.043), mount(minuteHand, 0.065)]); tower.add(side);
-      });
-      // the ship on top: a black gaff-rigged ketch sailing right, fixed to the tops of the poles
-      const V = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+      const hourHand = handShape(0.76, 0.085, 0.22), minuteHand = handShape(1.18, 0.05, 0.26), hands = [];
+      const bezel = new THREE.MeshStandardMaterial({ color: 0x5a4f45, roughness: .5, metalness: .2 }), plate = gear(24, Ro, Ri, 0.13, 1.2), cog = gear(24, Ro, Ri, 0.1, 1.3), rim = new THREE.TorusGeometry(1.40, 0.06, 6, 40);
+      // one clock each way, the same: the navy back of its cog, the gold front, the dial in its dark ring, the hands
+      for (const ry of [0, Math.PI]) {
+        const side = new THREE.Group(); side.rotation.y = ry; side.position.set(0, CY, 0);
+        const on = (geometry, material, z) => { const o = new THREE.Mesh(geometry, material); o.position.z = z; side.add(o); return o; };
+        on(plate, navy, 0.52); on(cog, gold, 0.65); on(new THREE.CircleGeometry(Ri - 0.01, 64), faceMat, 0.79); on(rim, bezel, 0.80);
+        const mount = (geometry, depth) => { const pivot = new THREE.Group(); pivot.position.z = depth; pivot.add(new THREE.Mesh(geometry, black)); side.add(pivot); return pivot; };
+        on(new THREE.CylinderGeometry(0.1, 0.1, 0.17, 12), black, 0.875).rotation.x = Math.PI / 2;
+        hands.push([mount(hourHand, 0.85), mount(minuteHand, 0.91)]); tower.add(side);
+      }
+      // the ship on top, on a bar across the poles: three narrow jibs, a tall main with its topsail, a gap, and the small mizzen right aft. Each spot is [across, up] in
+      // hundredths of the drawing's units from the clocks' centre, the bow to the right
+      const iron = new THREE.MeshStandardMaterial({ color: 0x25292e, roughness: .6, side: THREE.DoubleSide }), V = pts => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x / 100, y / 100)));
       const shipShapes = [
-        V([[-1.95, 0.32], [-1.7, 0.02], [1.15, 0.02], [1.75, 0.42], [1.2, 0.36], [-1.4, 0.36]]),            // hull with a raised bow
-        V([[1.62, 0.4], [2.45, 0.6], [2.45, 0.66], [1.62, 0.48]]),                                          // bowsprit
-        V([[0.22, 0.42], [0.3, 0.42], [0.3, 3.05], [0.22, 3.05]]), V([[-1.12, 0.42], [-1.05, 0.42], [-1.05, 2.25], [-1.12, 2.25]]),  // masts
-        V([[-0.92, 0.55], [0.12, 0.55], [0.12, 2.85], [-0.72, 2.2]]),                                       // mainsail (gaff)
-        V([[0.42, 0.56], [1.45, 0.52], [0.42, 2.95]]), V([[1.55, 0.55], [2.35, 0.62], [0.5, 2.6]]),          // two headsails out to the bowsprit
-        V([[-1.85, 0.5], [-1.2, 0.5], [-1.2, 2.1], [-1.7, 1.75]]),                                          // mizzen
-      ];
-      const ship = new THREE.Mesh(new THREE.ExtrudeGeometry(shipShapes, { depth: 0.06, bevelEnabled: false }), black);
-      ship.position.set(-0.15, CY + Ro + 0.45, -0.03); ship.scale.set(0.70, 0.71, 1.02); tower.add(ship);
+        [[134, 326], [115, 318], [62, 308], [-4, 303], [-54, 304], [-100, 307], [-92, 296], [-82, 285], [-49, 280], [100, 284], [111, 300], [123, 315]],  // hull
+        [[203, 351], [134, 329], [122, 320], [203, 346]], [[66, 307], [61.5, 307], [61.5, 524], [66, 524]], [[-49.5, 304], [-53.5, 304], [-53.5, 446], [-49.5, 446]],  // bowsprit and masts
+        [[61.5, 522], [45, 504], [31, 484], [61.5, 432]], [[61.5, 328], [61.5, 418], [7, 490], [-5, 442], [-18, 380], [-30, 337], [18, 331]],  // topsail and mainsail
+        [[189, 353], [97, 430], [115, 386], [124, 367], [160, 353]], [[156, 346], [87, 417], [100, 380], [111, 355], [140, 346]], [[133, 334], [75, 404], [77, 336]],  // jibs
+        [[-55, 324], [-55, 418], [-81, 452], [-89, 392], [-96, 339]], [[-43, 314], [-62, 314], [-62, 304], [-43, 304]],  // mizzen, and the house on deck
+        [[203, 350], [63, 524], [66, 524], [203, 347]], [[160, 352], [64, 456], [66, 456], [160, 349]],  // stays
+      ].map(V);
+      const ship = new THREE.Mesh(new THREE.ExtrudeGeometry(shipShapes, { depth: 0.1, bevelEnabled: false }), iron); ship.position.set(0, CY, -0.05); tower.add(ship);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.07, 0.34), iron); bar.position.set(0.17, CY + Ro * 1.083 + 0.035, 0); tower.add(bar);
       // the plaza: red brick, a garden bed of grasses and the four mosaic blocks
       const brick = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.3, 6.4), new THREE.MeshStandardMaterial({ color: 0xa4523f, roughness: 1 })); brick.position.set(-2.3, 0.15, -0.6); clk.add(brick);  // sized to the bed and blocks, so it stays off the road
       const bed = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.45, 18), new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 1 })); bed.position.set(0, 0.4, -0.3); clk.add(bed);
@@ -7979,7 +7968,7 @@ const handle = async (m, post) => {
         const off = melOff() * 1000, d = new Date(Date.now() + off),  // (the real time, Inverloch's: the scene's own time is held at midday when a town opens, and the hands stood still at it. Ash, 15 December 2026: "The clock used to tell the time but doesn't anymore")
         m = d.getUTCMinutes() + d.getUTCSeconds() / 60, h = (d.getUTCHours() % 12) + m / 60;
         hands.forEach(([hh, mm]) => { hh.rotation.z = -h / 12 * Math.PI * 2; mm.rotation.z = -m / 60 * Math.PI * 2; });
-        faceMat.emissiveIntensity = lit * 0.85;
+        faceMat.emissiveIntensity = Math.max(0.28, lit * 0.85);  // (a little by day as well: a wall gets a fifth of the light the ground does here, and the white dials came out grey)
         if (W.invGlass) W.invGlass.emissiveIntensity = lit * 0.55;
         if (W.invHomeGlass) W.invHomeGlass.emissiveIntensity = lit * 0.55;
         if (W.invShopWin) W.invShopWin.emissiveIntensity = lit * 0.8;
@@ -9432,6 +9421,7 @@ const handle = async (m, post) => {
           if (arcade) { x = 61.06; z = 31.35; }  // (10 A'Beckett Street's: at the kerb by Homes & Acreage, not in front of the arcade's doors)
           if (Math.hypot(x - 95.5, z - 34.2) < 1) { x -= 0.18; z += 1.2; }  // (by the fenced block at 8 A'Beckett: at the kerb. It stood in the middle of the footpath, inside a tree that isn't there in life)
           if (x > -75 && x < -48 && z > 28) { x += 0.27; z -= 2.34; }  // (and the one near Alma Street, where the path is 5 m wide: at the kerb, not in the middle)
+          if (Math.hypot(x - 22, z - 25.5) < 2.5) return;  // (there's no lamp on the clock's corner. One leaned over the clock till 29 December 2026)
           civicPosts.push([x,z,.11]);
           put(fu, new THREE.CylinderGeometry(0.08, 0.11, 6.2, 8), 0x2f7a72, mtx(x, G0 + 3.1, z, 0));
           // A semicircle in the vertical plane of the road normal joins the pole top to the shade.
@@ -21173,7 +21163,7 @@ const handle = async (m, post) => {
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
     const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=5", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21204,7 +21194,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=16" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=17" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -22796,7 +22786,7 @@ const handle = async (m, post) => {
             if (distance <= 65) {
               F.goTo = null;
               F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]);
-              F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, distance), -1.45, 1.45);
+              F.pitch = bsClamp(Math.atan2(ground(...clock) + 4.9 - F.pos.y, distance), -1.45, 1.45);
             }
             jump.focus({ preventScroll: true }); return;
           }
@@ -23746,7 +23736,7 @@ const handle = async (m, post) => {
             if (T.race) games.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
             if (T.tag) games.push(it("Escape Artist", T.tag.sub(), () => T.tag?.open()));
             if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) games.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
-            if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
+            if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 4.9 - F.pos.y, d), -1.45, 1.45); }));
             // Inverloch's golden plane and helicopter once you've unlocked them: the way to each (they're somewhere different each visit)
             for (const heli of [false, true]) { const P = T.cfg?.place === "inv" && townPerks().goldPlane && (T.car?.planes || []).find(P => P.gold && !!P.heli === heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0, name = heli ? "The golden helicopter" : "The golden plane";
               if (P && d > 12) out.push(it(name, `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, name))); }
@@ -23983,11 +23973,14 @@ const handle = async (m, post) => {
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
   const TOWN_MEMORIAL = [17.2, 18.0, Math.PI - 0.115];  // the memorial: where it stands and which way it faces (the lawn)
-  // The Rotary clock as in Ash's map and Street View (13 November 2026): it stands where Google Maps marks "Inverloch Mosaic
-  // Art", in the garden on the corner of the plaza, 3 m east and 11 m south of the memorial. Its faces look up and down
-  // A'Beckett Street (west and east), its ship sails south, and it is about 2.1 m across, its dial's foot 4.4 m up.
-  const TOWN_CLOCK = [20.29, 28.2, -1.45];          // where it stands (7.8 m from the middle of A'Beckett Street: its garden's kerb is the edge of the lane), and which way its faces look
-  const TOWN_CLOCK_SIZE = 0.7;                       // the model's clock at its real size (the weather's is drawn bigger)
+  // The Rotary clock. Measured on 29 December 2026 off five of Google's street-level pictures of October 2025 (the bearings to it cross within half a metre) and the
+  // state's aerial photo: its poles stand on the brick, at the back of the garden along A'Beckett Street, a metre west and 13 m south of the memorial. Its two
+  // faces look straight up and down the street, its ship sails south, and it's 1.7 m across the cogs, 4.7 m up to the middle of the dials and 6.4 m to the masthead.
+  // (Till then it was 4 m further east, where Google Maps has its pin, turned 13 degrees off the street, and a fifth too big.)
+  const TOWN_CLOCK = [16.75, 28.79, -1.686];         // where it stands, and which way its western face looks
+  const TOWN_CLOCK_SIZE = 0.568;                     // the model's clock at its real size (the weather's is drawn bigger)
+  // the middles of the four mosaic blocks, the nearest the clock first: each square to the street, as the clock is, and stepped off to the north-east
+  const TOWN_BLOCKS = [0, 1, 2, 3].map(k => [TOWN_CLOCK[0] + .82 + .69 * k, TOWN_CLOCK[1] - .78 - .725 * k]);
   // a across the plaza (along the street, east), b down it (towards the street): from the town's metres
   const townPlazaAB = (x, z) => { const [ox, oz, t] = TOWN_PLAZA, dx = x - ox, dz = z - oz; return [dx * Math.cos(t) + dz * Math.sin(t), -dx * Math.sin(t) + dz * Math.cos(t)]; };
   const townOnPlaza = (x, z) => { const [a, b] = townPlazaAB(x, z); return (a > -5.8 && a < 5.1 && b > -4.2 && b < 3.4) || (a > -5.8 && a < 1.5 && b >= 3.4 && b < 12.15) || (a >= 1.5 && a < 5.8 && b > 7.7 && b < 12.15); };
@@ -27412,6 +27405,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Rotary clock, put right", "It stands where it really does now, 4 m further west, square to the street and its real size (it was a fifth too big). Both sides have a gold cog of 24 teeth, the numerals don't run into each other, and the ship has its proper sails", -189.3, -355, -1.211, 0.13],
+    ["The clock's pictures and gardens", "The four blocks step off to the north-east as they do in life (they ran the other way), and the two plates are between the poles. The gardens, the way out to the crossing and the rounded corner into Reilly Street are off the aerial photo. The 40 sign's in the garden: it stood in the road", -174.3, -354.6, 0.72, -0.12],
     ["The crossings at the roundabout by the BP line up", "The footpaths on every corner come down to the kerb straight across from the gap in the island, as they really do, with white dots at each. They were up to 11 m out. The gaps have clean edges from Sky view as well", 6.4, -624.75, 1.426, -0.18],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -35.2, -499.2, 1.25, -0.05],
     ["Roofs in the town centre", "Fly over A'Beckett, Williams and Reilly Streets: the plain flat roofs have ribbed sheeting, a gutter and capping round the edge, skylights, vents, fans on the air conditioners, and solar panels on some", -72, -330, 0.0, -0.75],
@@ -27739,7 +27734,7 @@ const handle = async (m, post) => {
     ["Tap to read signs: small from far, bigger up close", "The war memorial, A'Beckett Street: walk up to it and back off. The yellow sign grows as you get near, up to about a third of a phone's width, and hangs above the plaque, not across it. The other landmarks' do the same", -178.36, -357.4, 0.1, 0.03],
     ["Order a coffee in real life", "Walk up to The Local and tap it: the yellow button goes straight to its website. The other businesses have one that suits them, such as book a haircut, hire a bike, order groceries or find a home. One with no website rings instead", -40.91, -339.87, -1.713, 0.04],
     ["Walk into the bottle shop's drive-through", "There was a wall across the Thirsty Camel's drive that you couldn't see: cars got in, you didn't on foot. It's gone. Walk straight ahead, under the green canopy to the yard behind", -119.4, -339.5, 3.060, 0.02],
-    ["Tap an artwork from twice as far", "4 m now, where it was 2, for every mural, mosaic and sculpture whose artist we credit. You're 3.6 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -174.74, -362.83, 2.356, -0.2],
+    ["Tap an artwork from twice as far", "4 m now, where it was 2, for every mural, mosaic and sculpture whose artist we credit. You're 3.3 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -175.75, -358.9, 1.456, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", 150.2, -583.7, 3.017, -0.04],
     ["The plane is at the old airfield", "Off Rod's map: Inverloch Airfield, north of town, off a 2025 aerial. The mown strip is 1,100 m long between its wire fences, with the track down to the hangar, and the plane points down it ready to go", 690.0, -2690.0, 1.048, -0.03],
     ["Want to join the SES?", "Out the front of 23 Bear Street, from Rod's links. Walk up to the sign and tap it: a little about the unit, and a button to its own page. The next four are the same", -998.6, -870.6, 1.965, -0.05],
@@ -27799,7 +27794,7 @@ const handle = async (m, post) => {
     ["Scouts round the fire", "Outside the scout hall on Reilly Street: three toast marshmallows, two sit on the log, and their leader in the big hat waves when you walk up", -146.3, -573.03, .952, -.1],
     ["The postie stands on the asphalt, facing the street", "By the Post Office's door, 68 Dixon Street. He was 17 cm down in it, and faced the wall till you were close", -1151, -607.5, 0.052, -0.08],
     ["The primary school's name, tidied up", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL is one steel all the way along, evenly spaced, with no letter folded round a bend, and it stays sharp up close. The wall behind it is one piece, and the little pine doesn't cover it", -160.8, -640.8, -.45, -.02],
-    ["Who made the clock's pictures", "By the Rotary clock: walk up to a picture until you're within 4 m, then tap it for the artist's name. There are eight now, one on each side of each block, on the real eight subjects. They're simple drawings of our own, as the real mosaics belong to their artists", -176.6, -363.1, 2.331, -0.35],
+    ["Who made the clock's pictures", "By the Rotary clock: walk up to a picture until you're within 4 m, then tap it for the artist's name. There are eight now, one on each side of each block, on the real eight subjects. They're simple drawings of our own, as the real mosaics belong to their artists", -176.4, -358.98, 1.456, -0.35],
     ["Who painted The Local's wave", "Walk right up to the black and white wall and tap it: Rohan Manhal. Serious Surf Stuff's lane, the Community House, the skate park and the bird seat at the environment centre do it too", -30.8, -344.1, 3.044, 0.1],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
     ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
@@ -28132,7 +28127,7 @@ const handle = async (m, post) => {
     ["A'Beckett's shops across from the pub", "The north side from the west: 6-8 (to let), Inlet Fish & Chips, Inverloch Palace with its lanterns, Stockdale & Leggo round the corner, then A Slice of Paradise's bakery on Williams Street. The fronts go wall to wall and up over the grey", -79.6, -339.2, -0.08, -0.03],
     ["The kerb past the pokies curves again", "The straight kerb out in the lane is gone: the kerb eases in from Barry Plant's to the road's own curving line, as it did. The beer garden's planters stand along it (see the Espy's beer garden, above)", -112, -344, -2.29, -0.08],
     ["No cars near corners", "127 more parked cars came out: none within 20 m of where streets meet, counting streets that cross or end against another's side. Here, Freda Street at Golf Street", -716, -436, -0.48, -0.06],
-    ["The Rotary clock tells the time", "Its hands show Inverloch's time again: they'd stood still at the hour the scene opens at", -183.5, -348.3, -0.574, 0.0],
+    ["The Rotary clock tells the time", "Its hands show Inverloch's time again: they'd stood still at the hour the scene opens at", -189.3, -355, -1.211, 0.13],
     ["Branches on the park trees", "The gums and scrub away from the road have branches up from the trunk into each clump of leaves, as the roadside ones do, so the leaves don't float. Here, Rainbow Park", 24.4, -208.7, 2.415, 0.05],
     ["No cars parked in the street or at corners", "88 parked cars came out: any on a street's asphalt within 12 m of where streets meet, out in a travel lane, or turned across the street. Here, A'Beckett Street at Alma Street", -255, -372, 2.04, -0.06],
     ["The Local's footpath and shop windows", "2-4 Williams Street stands 2 m further back, so there's a concrete footpath from its wall to the kerb (at The Local the wall was a metre from the road). The Local, Inver Convenience and Inver Accessories have the town centre's shopfronts: a tiled riser, what's inside behind the glass, aluminium framing, a glazed door and a transom", -44, -347, -2.40, -0.04],
@@ -28168,7 +28163,7 @@ const handle = async (m, post) => {
     ["The footpath by Barry Plant, smoothed", "Where the footpath in front of Barry Plant's row eases out into the street, its kerb is one straight line now, easing over 6 m (it stepped out a metre at a time)", -152.73, -336.71, -1.571, -0.1],
     ["Homes & Acreage's yard", "From Ash's photos: the open yard between Soleil and The Larder, back to Homes & Acreage's grey shed and black sign, with the green garden shed, a small skip, wheelie bins along both sides, TerryWhite's cream block and the meters and air conditioners on The Larder's wall (it was drawn as a shopfront)", -137.77, -405.63, 2.98, 0.04],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
-    ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -183.5, -348.3, -0.574, 0.0],
+    ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -189.3, -355, -1.211, 0.13],
     ["The skate park's letters, a touch darker", "The cream of the letters and their orange stripes a little darker, so they read against the hall's cream sheeting behind", -147.8, -443.8, 1.739, 0.02],
     ["People out walking", "About two in three of the people round town stroll a few metres up and back, along the footpaths, the jetty, the sand and the grass, instead of standing still. Here, on the surf beach", -2566.0, 1154.0, 0.785, -0.15],
     ["Fire hydrants only when you need them", "The hydrants' yellow lids and marker posts show only in Rescue 31 (the truck or the boat) or with Water on in Layers; the rest of the time they're hidden. One is just in front of you here", -175.40, -350.60, 0.540, -0.3],
@@ -37456,7 +37451,7 @@ const handle = async (m, post) => {
       if (ownCars) try { const cars = W.invParked.filter(([x, z]) => townInBlock(x, z) && !townOnPlaza(x, z) && Math.hypot(x - TOWN_CLOCK[0], z - TOWN_CLOCK[1]) > 5.5)
         .map(([x, z, yaw, colour, kind]) => { const [X, Z] = block.at(x, z); return { x: X, z: Z, heading: yaw, colour, kind }; });
         m.addCars(cars); if (!m.parkedCarBlockers) collision.addCars(cars); } catch (e) { console.warn("Town model: the town centre's parked cars couldn't be added", e); }
-      standAt("the clock", 11.5, 33.5, TOWN_CLOCK[0], TOWN_CLOCK[1], 0.16);  // from beside the car park, as in Street View: the clock in front, the memorial to the left
+      standAt("the clock", 8, 34.1, TOWN_CLOCK[0], TOWN_CLOCK[1], 0.16);  // from beside the car park, as in Street View: the clock in front, the memorial to the left
       // (where to stand from the whole bakery frontage, as the town's map has it: since the bakery and Alex Scott's were split, the
       // middle of the bakery's own front put the spot 5.5 m east, inside the chemist's corner. Looking at the bakery's own front)
       const pie = D.u.find(u => /PIEMAN/.test(u[9] || "")), pie2 = (W.invRetailUnits || D.u).find(u => /PIEMAN/.test(u[9] || "")) || pie;
@@ -37493,7 +37488,7 @@ const handle = async (m, post) => {
         for (const {q} of polys) collision.polygon(Array.from({ length: q.length / 2 }, (_,i) => [q[2*i],q[2*i+1]]));
         T.solid = (x, z) => polys.some(({ q, x0, x1, z0, z1 }) => { if (x < x0 || x > x1 || z < z0 || z > z1) return false; let c = false;
           for (let a = 0, b = q.length - 2; a < q.length; b = a, a += 2) if ((q[a + 1] > z) !== (q[b + 1] > z) && x < (q[b] - q[a]) * (z - q[a + 1]) / (q[b + 1] - q[a + 1]) + q[a]) c = !c; return c; }); }
-      try { townModelExtras(m, block, THREE, W, collision); } catch (e) { console.warn("Town model: the clock's plaza, café tables and signs couldn't be added", e); } }
+      try { townModelExtras(m, block, THREE, W, collision, T.invCivicFoot ??= []); } catch (e) { console.warn("Town model: the clock's plaza, café tables and signs couldn't be added", e); } }
     // without it, the Rotary clock alone, on a garden bed at the corner of A'Beckett and Reilly Streets
     else if (W.invClock) { const [x, z] = m.fromLatLon(...townLL(D.c[0], D.c[1])), top = m.addPad({ x, z, radius: 2.7, color: [0.19, 0.3, 0.12], lift: 0.3 });
       const place = new THREE.Matrix4().makeTranslation(x - D.c[0], top - G0, z - D.c[1]);
@@ -49845,9 +49840,9 @@ const handle = async (m, post) => {
   // a flat piece w by h with picture i of the clock's eight on it (W.invArt: 4 across, 2 down)
   const invArtPane = (THREE, w, h, i) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % 4 + .004 + uv.getX(k) * .992) / 4, (1 - (i >> 2) + .004 + uv.getY(k) * .992) / 2); return g; };
 
-  // Things made for the model's town centre alone. The foot of the Rotary clock as in photos of it: brick paving, a planted
-  // bed of tussock grasses and low shrubs round the two poles, their broad teal bases, and the four mosaic blocks in a row out
-  // the front, towards the library (their pictures are the weather's own). Then tables and chairs outside the bakery and The
+  // Things made for the model's town centre alone. The foot of the Rotary clock as in photos of it: brick paving, the gardens along
+  // the street and round the corner, the two poles' teal bases with the plates between them, and the four mosaic blocks stepped off to
+  // the north-east (their pictures are the weather's own). Then tables and chairs outside the bakery and The
   // Larder, and the signs either side of the zebra crossing.
   // 20–22 Jazmine Court. Only the surveyed dark-roofed main envelope.
   function invJazmineCourt20Main(T, model, THREE) {
@@ -50982,7 +50977,7 @@ const handle = async (m, post) => {
     grid.polygon(walls.map(world));
   }
 
-  function townModelExtras(m, block, THREE, W, collision) {
+  function townModelExtras(m, block, THREE, W, collision, foot) {
     const D = INV_TOWN, FOOT = 0.26, v = new THREE.Vector3(), M = new THREE.Matrix4(), N = new THREE.Matrix3(), c = new THREE.Color(), parts = [];
     // a mesh to fill: plain colours for each shape, or one picture over all of it
     const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
@@ -51419,66 +51414,78 @@ const handle = async (m, post) => {
     }
     { const [ox, oz, t] = TOWN_PLAZA, pl = (a, b) => [ox + Math.cos(t) * a - Math.sin(t) * b, oz + Math.sin(t) * a + Math.cos(t) * b];
       const slab = (a, b, w, d, bk, colour, h = PL) => { const [x, z] = pl(a, b); add(bk, box(w, h, d), colour, x, h / 2, z, -t); };
-      // (an L: the broad piece by the lawn, a leg down the west side to the street, and a strip along the kerb; the corner
-      // between them is the bed under the big tree)
-      const brick = (a, b, w, d) => { const [x, z] = pl(a, b); brickPad(x, z, w, d, PL, -t); };
-      brick(-0.35, -0.25, 10.3, 7.3); brick(-2.0, 7.6, 7.0, 8.4);
-      [[-0.35, -4.05, 10.9, 0.3], [-5.65, 3.95, 0.3, 15.7], [4.95, -0.25, 0.3, 7.3], [3.2, 3.55, 3.8, 0.3], [1.65, 5.7, 0.3, 4.0], [3.5, 7.85, 4.0, 0.3], [5.35, 9.9, 0.3, 3.8], [-0.15, 11.95, 11.3, 0.3],
-        [-2.1, 3.55, 6.8, 0.24], [-0.6, 1.265, 1.5, 4.33]].forEach(([a, b, w, d]) => slab(a, b, w, d, bits, 0xd6c8a8, PL + 0.015));
+      // you stand on the paving, not 20 cm down in it: the walking heights (townModelBlock's list) get every flat piece here
+      const stand = (ring, y = PL) => { for (let i = 1; i + 1 < ring.length; i++) for (const p of [ring[0], ring[i], ring[i + 1]]) { const [X, Z] = block.at(...pl(...p)); foot.push(X, y, Z); } };
+      // a flat piece of any outline, [a, b] a corner, from one height to another
+      const plate = (bk, colour, ring, y1, y0 = 0, hole) => { const sh = new THREE.Shape(ring.map(([a, b]) => new THREE.Vector2(a, -b))); if (hole) sh.holes.push(new THREE.Path(hole.map(([a, b]) => new THREE.Vector2(a, -b))));
+        const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }), U = g.attributes.uv; g.rotateX(-Math.PI / 2); for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) / 1.6, U.getY(i) / 1.6); add(bk, g, colour, ox, y0, oz, -t); };
+      const rect = (a0, a1, b0, b1) => [[a0, b0], [a1, b0], [a1, b1], [a0, b1]];
+      // the memorial's end: brick, edged with pale concrete
+      { const [x, z] = pl(-0.35, -0.25); brickPad(x, z, 10.3, 7.3, PL, -t); }
+      [[-0.35, -4.05, 10.9, 0.3], [-5.65, 3.95, 0.3, 15.7], [4.95, -0.25, 0.3, 7.3], [3.75, 3.55, 4.9, 0.3], [-2.1, 3.55, 6.8, 0.24], [-0.6, 1.265, 1.5, 4.33]].forEach(([a, b, w, d]) => slab(a, b, w, d, bits, 0xd6c8a8, PL + 0.015));
+      // the clock's end, as it was in October 2025 (street-level pictures and the aerial photo: see TOWN_CLOCK). The path across to the car park, a row of brick down each side;
+      // the brick square the clock and its pictures stand on, a grey panel let into it; the way out to the crossing; and the corner rounded off into Reilly Street, planted
+      plate(pavement, 0, rect(-5.5, 5.75, 3.7, 3.95), PL); plate(bits, 0xbdb7ab, rect(-5.5, 5.75, 3.95, 5.95), PL);
+      const GREY = rect(3.9, 5.7, 6.9, 10.6), WAY = [[-5.5, 5.95], [5.75, 5.95], [5.75, 7.15], [6.4, 7.15], [6.4, 12.1], [3.3, 12.1], [3.3, 10.75], [-2.2, 10.75], [-2.2, 6.2], [-5.5, 6.2]];
+      plate(pavement, 0, WAY, PL, 0, GREY); plate(bits, 0x8f8d88, GREY, PL);
+      plate(bits, 0xb8805a, rect(3.7, 6.0, 11.25, 11.85), PL + 0.012, PL - 0.05);  // the studs at the kerb, for people who can't see it
+      for (const R of [rect(-5.8, 5.1, -4.2, 3.4), rect(-5.5, 5.75, 3.4, 6.2), rect(-2.2, 5.75, 6.2, 10.75), rect(5.75, 6.4, 7.15, 12.1), rect(3.3, 5.75, 10.75, 12.1)]) stand(R); for (const R of [rect(-5.8, -2.2, 6.2, 12.1), rect(-2.2, 3.3, 10.75, 12.1), [[6.4, 7.15], [11, 7.15], [10.05, 9.9], [8.8, 11.6], [7.3, 12.1], [6.4, 12.1]]]) stand(R, PL + 0.1);
+      // the kerbs to the road: along A'Beckett Street to the way out, level there, then round the corner
+      const CURVE = [[6.4, 12.11], [7.3, 12.11], [8.0, 11.98], [8.8, 11.6], [9.5, 10.9], [10.05, 9.9], [10.4, 8.8], [10.75, 7.8], [11.1, 7.12]], inset = (P, d) => P.map((p, i) => { const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]); return [p[0] + (r[1] - q[1]) / l * d, p[1] - (r[0] - q[0]) / l * d]; });
+      const IN = inset(CURVE, 0.22); plate(bits, 0xcfcac0, [...CURVE, ...IN.slice().reverse()], PL + 0.14);
+      plate(bits, 0xcfcac0, rect(-5.81, 3.3, 11.89, 12.11), PL + 0.14); plate(bits, 0xcfcac0, rect(-5.81, -5.59, 7, 11.89), PL + 0.14);
+      // the two gardens: bark, a course of brick stood up along the paving, then what grows in them
+      const BARK = PL + 0.1, bark = 0x6b5140;
+      plate(bits, bark, [[-5.5, 6.2], [-2.4, 6.2], [-2.4, 10.95], [3.1, 10.95], [3.1, 11.89], [-5.5, 11.89]], BARK);
+      plate(pavement, 0, [[-2.4, 6.2], [-2.2, 6.2], [-2.2, 10.75], [3.3, 10.75], [3.3, 11.89], [3.1, 11.89], [3.1, 10.95], [-2.4, 10.95]], PL + 0.17);
+      plate(bits, bark, [[6.6, 7.15], ...IN.slice().reverse().map(([a, b], i) => i ? [a, b] : [a, 7.15]).filter(([a]) => a > 6.6), [6.6, 11.88]], BARK); plate(pavement, 0, rect(6.4, 6.6, 7.15, 11.89), PL + 0.17);
       const thing = (geo, colour, a, y, b, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const [x, z] = pl(a, b); add(bits, geo, colour, x, y, z, -t + ry, rx, rz, sx, sy, sz); };
-      // seats (one by the memorial, one on the kerb strip), a bin, and the kerb's row of bollards
-      [[3.9, 1.6, -Math.PI / 2], [-3.6, 10.9, Math.PI]].forEach(([a, b, r]) => { const c = Math.cos(r), sn = Math.sin(r);
+      // a seat by the memorial, and the bin on the lawn's edge
+      [[3.9, 1.6, -Math.PI / 2]].forEach(([a, b, r]) => { const c = Math.cos(r), sn = Math.sin(r);
         collision.box(...pl(a,b),r-t,1.8,.62);
         for (let k = 0; k < 4; k++) thing(box(1.8, 0.04, 0.11), 0x8a6a45, a + sn * (k * 0.13 - 0.2), PL + 0.46, b + c * (k * 0.13 - 0.2), r);
         for (let k = 0; k < 3; k++) thing(box(1.8, 0.1, 0.035), 0x8a6a45, a - sn * 0.3, PL + 0.6 + k * 0.14, b - c * 0.3, r, -0.12);
         [-0.8, 0.8].forEach(o => { thing(box(0.06, 0.46, 0.5), 0x2d3033, a + c * o, PL + 0.23, b - sn * o, r); thing(box(0.06, 0.5, 0.05), 0x2d3033, a + c * o - sn * 0.3, PL + 0.7, b - sn * o - c * 0.3, r, -0.12); }); });
-      collision.post(...pl(.9,5.2),.3);
-      thing(rod(0.27, 0.9, 12, 0.3), 0x2f5a3a, 0.9, PL + 0.45, 5.2); thing(rod(0.31, 0.06, 12), 0x24452d, 0.9, PL + 0.93, 5.2);
-      slab(-2.0, 5.0, 7.0, 2.0, bits, 0xbfb8a8, PL + 0.02);  // the concrete walk across the brick
-      [[-0.15, 12.0, 11.5, 0.22], [-5.7, 9.445, 0.22, 4.89], [5.5, 9.9, 0.22, 3.98], [3.5, 7.8, 4.2, 0.22], [1.6, 9.9, 0.22, 3.98]].forEach(([a, b, w, d]) => slab(a, b, w, d, bits, 0xcfcac0, PL + 0.14));  // a raised kerb where the plaza and its garden meet the road
-      [[-4.9, 11.3], [1.0, 11.3]].forEach(([a, b]) => { collision.box(...pl(a,b),-t,.16,.16);
-        thing(box(0.16, 1.0, 0.16), 0x8a7a5e, a, PL + 0.5, b); });        // timber posts at the kerb
-      // planting: the mulched bed under the big tree in the plaza's corner, and a strip along its west side
-      const blade = new THREE.ConeGeometry(0.07, 1, 3), bush = new THREE.IcosahedronGeometry(0.5, 1), GR = [0x6f8f3c, 0xb7a258, 0x587a34, 0xc2ad62];
-      const bed = (a, b, w, d) => { thing(box(w, 0.12, d), 0x4a3a2c, a, 0.14, b); const n = Math.round(w * d / 1.3);
-        for (let k = 0; k < n; k++) { const pa = a + (rnd(k * 3.1 + a) - 0.5) * (w - 0.6), pb = b + (rnd(k * 5.7 + b) - 0.5) * (d - 0.6);
-          if (k % 3 === 0) { const q = 0.7 + rnd(k + 9) * 0.5; thing(bush, [0x355a2b, 0x40662f][k % 6 ? 0 : 1], pa, 0.2 + 0.26 * q, pb, k, 0, 0, 1.15 * q, 0.7 * q, q); continue; }
-          const h = 0.6 + rnd(k + 60) * 0.5; for (let jj = 0; jj < 9; jj++) { const tt = jj / 9 * Math.PI * 2, lean = 0.28 + rnd(k * 7 + jj) * 0.3; thing(blade, GR[k % 4], pa + Math.cos(tt) * 0.12, 0.2 + h * 0.46, pb + Math.sin(tt) * 0.12, 0, Math.sin(tt) * lean, -Math.cos(tt) * lean, 1, h, 1); } } };
-      bed(3.6, 5.7, 3.6, 4.0); bed(-6.5, 0.95, 1.2, 4.5);
-      // the garden on the corner, inside its kerb: mulch, shrubs, tussocks and a few in flower
-      slab(3.55, 9.9, 3.7, 4.0, bits, 0x5a4a3a, PL + 0.06); bed(3.55, 9.9, 3.5, 3.8);
-      [[2.6, 11.0], [4.6, 9.0], [4.7, 10.6]].forEach(([a, b], k) => thing(bush, 0xd98ab0, a, 0.2 + 0.3, b, k, 0, 0, 0.9, 0.6, 0.8)); }
+      collision.post(...pl(-7.6,2.2),.3);
+      thing(rod(0.27, 1.0, 12, 0.3), 0x2f5a3a, -7.6, 0.6, 2.2); thing(rod(0.31, 0.06, 12), 0x24452d, -7.6, 1.13, 2.2);
+      // planting. A shrub is a round of small leafy clumps over a dark middle, a tussock a fan of thin blades
+      const blade = new THREE.ConeGeometry(0.035, 1, 3), core = new THREE.IcosahedronGeometry(1, 1);
+      // (a shrub's leaves: short sprigs all over a dome, each pointing out and lit as the dome is, in three lots so each lot can have its own green)
+      const sprigs = [0, 1, 2].map(lot => { const P = [], N = [], o = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Vector3(), n = 78;
+        for (let i = 0; i < n; i++) { const up = 1.12 * (i + 0.5) / n - 0.12, an = i * 2.4 + lot * 2.1, r = Math.sqrt(Math.max(0.05, 1 - up * up)), k = 0.86 + 0.2 * rnd(i * 5 + lot * 31); o.set(Math.cos(an) * r, up, Math.sin(an) * r).normalize();
+          u.set(-Math.sin(an), 0.35 * (rnd(i + lot) - 0.5), Math.cos(an)).normalize(); w.crossVectors(o, u).normalize(); const tip = [o.x * (k + 0.2) + (rnd(i * 3 + lot) - 0.5) * 0.16, o.y * (k + 0.2), o.z * (k + 0.2) + (rnd(i * 7 + lot) - 0.5) * 0.16], foot3 = [0, 1, 2].map(j => { const t = j * 2.0944 + i; q.copy(o).multiplyScalar(k - 0.12).addScaledVector(u, Math.cos(t) * 0.17).addScaledVector(w, Math.sin(t) * 0.17); return [q.x, q.y, q.z]; });
+          for (let j = 0; j < 3; j++) for (const [v3, lift] of [[foot3[j], 0], [foot3[(j + 1) % 3], 0], [tip, 0.35]]) { P.push(...v3); q.set(v3[0], v3[1] + 0.25 + lift, v3[2]).normalize(); N.push(q.x, q.y, q.z); } }
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); return g; });
+      const shrub = (a, b, w, h, hues, seed) => { thing(core, hues[0], a, BARK + h * 0.4, b, seed, 0, 0, w * 0.43, h * 0.46, w * 0.43); sprigs.forEach((g, i) => thing(g, hues[1 + i], a, BARK + h * 0.12, b, seed * 1.7, 0, 0, w * 0.46, h * 0.74, w * 0.46)); };
+      const tussock = (a, b, h, hues, seed) => { for (let j = 0; j < 30; j++) { const an = j * 2.4 + seed, lean = 0.12 + 0.75 * (j / 30), l = h * (1.1 - 0.35 * (j / 30)) * (0.85 + 0.3 * rnd(j + seed * 9)), o = 0.05 + l * 0.5 * Math.sin(lean);
+          thing(blade, hues[j % hues.length], a + Math.cos(an) * o, BARK + l * 0.5 * Math.cos(lean) - 0.02, b + Math.sin(an) * o, 0, Math.sin(an) * lean, -Math.cos(an) * lean, 1, l, 1); } };
+      const GREEN = [0x2f4a2a, 0x4f7043, 0x3f6138, 0x5f7d4c], RUST = [0x3f3a22, 0x74703a, 0x8a6a3c, 0x5f6b38], PLUM = [0x3b1626, 0x6a2740, 0x55203a, 0x7a3348], DAISY = [0x4a5a3c, 0xb99ac8, 0x6d8050, 0xc9aed6], GOLD = [0xa9a23f, 0x8f9a3c, 0xc0b050, 0x75862f], REED = [0x6f8a3c, 0x55753a, 0x8a9a4a];
+      [[-2.95, 6.85, 1.2, 0.95, PLUM], [-4.75, 10.1, 1.1, 0.75, GREEN], [-4.1, 11.15, 1.25, 0.8, GREEN], [-1.95, 11.42, 0.95, 0.7, RUST], [-0.1, 11.42, 1.0, 0.7, GREEN], [0.95, 11.4, 1.0, 0.8, GREEN], [1.95, 11.42, 0.95, 0.75, RUST],
+        [7.55, 8.05, 1.5, 1.05, RUST], [8.95, 8.35, 1.6, 1.1, GREEN], [7.5, 9.7, 1.35, 0.95, RUST], [9.0, 9.75, 1.15, 0.6, DAISY]].forEach(([a, b, w, h, hues], i) => shrub(a, b, w, h, hues, i + 1));
+      [[-4.7, 7.3, 0.7, REED], [-3.3, 8.2, 0.6, GOLD], [-4.6, 8.7, 0.75, REED], [-3.2, 9.5, 0.7, GOLD], [-5.0, 11.4, 0.6, GOLD], [-3.05, 11.3, 0.75, GOLD], [2.7, 11.4, 0.7, GOLD],
+        [10.1, 7.7, 0.7, REED], [7.25, 11.1, 0.75, GOLD], [8.3, 10.95, 0.7, GOLD], [9.95, 9.0, 0.6, GOLD], [6.95, 8.95, 0.5, REED]].forEach(([a, b, h, hues], i) => tussock(a, b, h, hues, i + 1));
+      // the two timber posts by the way out, each with a pointed cap, and the blue mark on the first
+      [[3.55, 11.55, 1], [6.8, 10.45, 0]].forEach(([a, b, mark]) => { collision.box(...pl(a, b), -t, .17, .17); const y = mark ? PL : BARK;
+        thing(box(0.16, 1.0, 0.16), 0x8f8069, a, y + 0.5, b); thing(new THREE.CylinderGeometry(0.02, 0.113, 0.09, 4), 0x8f8069, a, y + 1.045, b, Math.PI / 4); if (mark) thing(rod(0.055, 0.02, 14), 0x3f78c4, a, y + 0.74, b + 0.09, 0, Math.PI / 2); });
 
-    // ---- the foot of the clock, in its own frame: a across (to the right, seen from the lawn side), b out towards the lawn
-    if (W.invClock) { const cr = TOWN_CLOCK[2], at = (a, b) => [TOWN_CLOCK[0] + Math.cos(cr) * a + Math.sin(cr) * b, TOWN_CLOCK[1] - Math.sin(cr) * a + Math.cos(cr) * b];
-      const put = (bk, geo, colour, a, y, b, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const [x, z] = at(a, b); add(bk, geo, colour, x, y, z, cr + ry, rx, rz, sx, sy, sz); };
-      // the bed: a stone edge, mulch, tussock grasses (green and straw-gold) and low dark shrubs
-      const disc = rod(1, 1, 28);
-      put(bits, disc, 0xbdb6a6, 0, PL + 0.07, -0.4, 0, 0, 0, 2.25, 0.14, 1.55); put(bits, disc, 0x4a3a2c, 0, PL + 0.11, -0.4, 0, 0, 0, 2.1, 0.22, 1.4);
-      const BED = PL + 0.22, blade = new THREE.ConeGeometry(0.07, 1, 3), GRASS = [0x6f8f3c, 0xb7a258, 0x587a34, 0xc2ad62, 0x7b9a45];
-      for (let k = 0; k < 18; k++) { const ang = k / 18 * Math.PI * 2 + rnd(k) * 0.4, rr = 0.4 + rnd(k + 40) * 0.55, a = Math.cos(ang) * 1.85 * rr, b = -0.4 + Math.sin(ang) * 1.15 * rr;
-        if (Math.hypot(Math.abs(a) - 0.452 * TOWN_CLOCK_SIZE, b) < 0.4) continue;  // not on the poles
-        const h = 0.7 + rnd(k + 80) * 0.5, colour = GRASS[k % GRASS.length];
-        for (let j = 0; j < 11; j++) { const tt = j / 11 * Math.PI * 2, lean = 0.28 + rnd(k * 11 + j) * 0.3;
-          put(bits, blade, colour, a + Math.cos(tt) * 0.13, BED + h * 0.46, b + Math.sin(tt) * 0.13, 0, Math.sin(tt) * lean, -Math.cos(tt) * lean, 1, h, 1); } }
-      const bush = new THREE.IcosahedronGeometry(0.5, 1);
-      [[-1.5, -0.6, 0.8], [1.5, -0.5, 0.85], [-0.1, -1.3, 0.9]].forEach(([a, b, k], i) => put(bits, bush, [0x355a2b, 0x2f4f29, 0x40662f][i % 3], a, BED + 0.28 * k, b, i, 0, 0, 1.2 * k, 0.72 * k, 1.05 * k));
-      // the poles' feet: a broad teal base with a collar round its top, on a flange
-      const K = TOWN_CLOCK_SIZE;
-      for (const a of [-.452*K,.452*K]) collision.post(...at(a,0),.3*K);
-      [-0.452 * K, 0.452 * K].forEach(a => { put(bits, rod(0.3 * K, 0.1, 14), 0x2c6f68, a, BED + 0.05, 0); put(bits, rod(0.22 * K, 1.25 * K, 14, 0.2 * K), 0x3b8f86, a, BED + 0.72 * K, 0);
-        put(bits, rod(0.255 * K, 0.08, 14), 0x2c6f68, a, BED + 1.36 * K, 0); put(bits, rod(0.24 * K, 0.06, 14), 0x2c6f68, a, BED + 0.5 * K, 0); });
-      // the four mosaic blocks: concrete wedges in a row running north-west from the poles towards the memorial, a picture on each sloping face
-      const pic = W.invArt ? mesh({ map: townKept(W.invArt), roughness: 0.4, metalness: 0.1 }) : null;  // (one sheet, a cell for each side: invArtPane)
-      const wedge = new THREE.ExtrudeGeometry(new THREE.Shape([[-0.37, 0], [0.37, 0], [0.13, 1.02], [-0.13, 1.02]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.96, bevelEnabled: false });
-      wedge.translate(0, 0, -0.48); wedge.rotateY(Math.PI / 2);
-      const tilt = Math.atan2(0.24, 1.02), ry = -Math.PI / 4;
-      for (let k = 0; k < 4; k++) { const x = TOWN_CLOCK[0] - 1.0 - k * 0.82, z = TOWN_CLOCK[1] - 1.0 - k * 0.82;
-        collision.box(x,z,ry,1.04,.82);
-        add(bits, wedge, 0xcfcbc1, x, PL, z, ry); add(bits, box(1.0, 0.05, 0.3), 0xdedad0, x, PL + 1.045, z, ry); add(bits, box(1.04, 0.06, 0.82), 0xb9b4a8, x, PL + 0.03, z, ry);
-        [1, -1].forEach(sd => { const off = (0.25 + 0.012) * sd, px = x + Math.sin(ry) * off, pz = z + Math.cos(ry) * off;
-          if (pic) add(pic, invArtPane(THREE, 0.76, 0.8, k + (sd > 0 ? 4 : 0)), 0, px, PL + 0.52, pz, ry + (sd > 0 ? 0 : Math.PI), -tilt, 0);
-          else add(bits, box(0.76, 0.8, 0.01), 0x3f78c4, px, PL + 0.52, pz, ry, -tilt * sd, 0); }); }
+      // ---- the foot of the clock, in its own frame: a along its two poles, b out to the west
+      if (W.invClock) { const cr = TOWN_CLOCK[2], at = (a, b) => [TOWN_CLOCK[0] + Math.cos(cr) * a + Math.sin(cr) * b, TOWN_CLOCK[1] - Math.sin(cr) * a + Math.cos(cr) * b];
+        const put = (bk, geo, colour, a, y, b, ry = 0, rx = 0) => { const [x, z] = at(a, b); add(bk, geo, colour, x, y, z, cr + ry, rx); };
+        // each pole's a little stouter to waist height, with two rings where it narrows, on a flange
+        const POLE = 0.73 * 0.58 * TOWN_CLOCK_SIZE, TEAL = 0x8fd0c8; collision.box(...TOWN_CLOCK, POLE * 2 + .24, .26);
+        for (const a of [-POLE, POLE]) { put(bits, rod(0.15, 0.03, 16), TEAL, a, PL + 0.015, 0); put(bits, rod(0.1, 1.12, 16), TEAL, a, PL + 0.56, 0); for (const y of [0.98, 1.12]) { put(bits, rod(0.118, 0.022, 16, 0.128), TEAL, a, PL + y - 0.023, 0); put(bits, rod(0.128, 0.022, 16, 0.105), TEAL, a, PL + y - 0.001, 0); } }
+        // two plates between them, a small one over a long one, with writing on each side (it can't be read in the pictures, so it's only lines here)
+        const pc = document.createElement("canvas"); pc.width = 96; pc.height = 256; { const g = pc.getContext("2d"); g.fillStyle = "#d9dcd9"; g.fillRect(0, 0, 96, 256); g.fillStyle = "#7d8388"; for (let i = 0; i < 24; i++) { if (i === 6) continue; const w = i === 0 || i === 7 ? 64 : 30 + rnd(i * 7) * 40; g.fillRect(48 - w / 2, 7 + i * 10.2, w, i === 0 || i === 7 ? 4 : 2); } }
+        const words = mesh({ map: pc, roughness: 0.6 }); for (const [y, h, v0, v1] of [[0.875, 0.16, 0.74, 1], [0.4, 0.62, 0, 0.73]]) { put(bits, box(0.27, h, 0.016), 0xc9cdca, 0, PL + y, 0);
+          for (const sd of [1, -1]) { const g = new THREE.PlaneGeometry(0.25, h - 0.02), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setY(i, v0 + U.getY(i) * (v1 - v0)); put(words, g, 0, 0, PL + y, sd * 0.02, sd > 0 ? 0 : Math.PI); } }
+        // the four mosaic blocks: concrete wedges stepped off to the north-east of the clock, square to the street as it is, a picture on each sloping face
+        const pic = W.invArt ? mesh({ map: townKept(W.invArt), roughness: 0.4, metalness: 0.1 }) : null;  // (one sheet, a cell for each side: invArtPane)
+        const wedge = new THREE.ExtrudeGeometry(new THREE.Shape([[-0.275, 0], [0.275, 0], [0.07, 1.0], [-0.07, 1.0]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.92, bevelEnabled: false });
+        wedge.translate(0, 0, -0.46); wedge.rotateY(Math.PI / 2); const tilt = Math.atan2(0.205, 1.0), half = y => 0.275 - 0.205 * y;
+        TOWN_BLOCKS.forEach(([x, z], k) => { collision.box(x, z, cr, .92, .56); add(bits, wedge, 0xbab5a9, x, PL, z, cr);
+          for (const sd of [1, -1]) { const out = (y, o) => { const d = (half(y) + o) * sd; return [x + Math.sin(cr) * d, PL + y, z + Math.cos(cr) * d, cr + (sd > 0 ? 0 : Math.PI), -tilt, 0]; };
+            if (pic) add(pic, invArtPane(THREE, 0.74, 0.74, k + (sd > 0 ? 4 : 0)), 0, ...out(0.55, 0.012)); else add(bits, new THREE.PlaneGeometry(0.74, 0.74), 0x3f78c4, ...out(0.55, 0.012));
+            add(bits, box(0.2, 0.045, 0.012), 0xeceae4, ...out(0.963, 0.008)); } }); }
     }
 
     // ---- the war memorial, as in photos of it: a tall tapering concrete obelisk with a pyramid top on a big square plinth,
@@ -51529,25 +51536,22 @@ const handle = async (m, post) => {
         if (flag) put(flag, new THREE.PlaneGeometry(1.8, 0.9), 0, a + Math.cos(r) * 0.95, PL + 8.9, b - Math.sin(r) * 0.95, r); });
     }
 
-    // ---- the last touches from Street View: the speed and bike-lane signs on their post at the kerb, the parking sign, the
-    // round-topped information post and the purple shrub by the clock, more shrubs along the kerb in front of it, and the
+    // ---- the last touches from Street View: the speed and bike-lane signs on their post in the clock's garden, the parking sign, and the
     // visitor information signs on the library's corner
     { const sign = (w, h, draw) => { const c = document.createElement("canvas"); c.width = Math.round(w * 220); c.height = Math.round(h * 220); draw(c.getContext("2d"), c.width, c.height); return mesh({ map: c, roughness: 0.6, doubleSide: true }); };
-      const [cx, cz] = TOWN_CLOCK, post = (x, z, h) => { collision.post(x,z,.035); add(bits, rod(0.035, h), 0x9aa2a6, x, PL + h / 2, z); };
-      post(cx + 2.6, cz + 2.0, 3.0);
-      add(sign(0.6, 0.8, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = "#d21f26"; g.lineWidth = w * 0.1; g.beginPath(); g.arc(w / 2, h * 0.45, w * 0.36, 0, 7); g.stroke();
-        g.fillStyle = "#111"; g.font = `700 ${w * 0.42}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("40", w / 2, h * 0.46); }), new THREE.PlaneGeometry(0.6, 0.8), 0, cx + 2.6, PL + 2.6, cz + 2.04, 0);
-      add(sign(0.5, 0.85, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = "#111"; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle";
-        g.lineWidth = 5; [[0.33, 0.28], [0.67, 0.28]].forEach(([a, b]) => { g.beginPath(); g.arc(w * a, h * b, w * 0.13, 0, 7); g.stroke(); }); g.beginPath(); g.moveTo(w * 0.33, h * 0.28); g.lineTo(w * 0.5, h * 0.17); g.lineTo(w * 0.67, h * 0.28); g.stroke();
-        g.font = `700 ${w * 0.24}px system-ui, sans-serif`; g.fillText("LANE", w / 2, h * 0.58); g.fillText("END", w / 2, h * 0.82); }), new THREE.PlaneGeometry(0.5, 0.85), 0, cx + 2.6, PL + 1.7, cz + 2.04, 0);
-      post(cx - 2.4, cz - 3.6, 2.6);
-      add(sign(0.45, 0.6, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#1f7a3a"; g.font = `700 ${w * 0.6}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("2P", w / 2, h * 0.4);
-        g.strokeStyle = "#1f7a3a"; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); }), new THREE.PlaneGeometry(0.45, 0.6), 0, cx - 2.4, PL + 2.25, cz - 3.56, 0);
-      add(bits, box(0.2, 1.1, 0.2), 0x8a7a5e, cx + 1.3, PL + 0.55, cz + 1.6); add(bits, rod(0.09, 0.02, 12), 0x3f78c4, cx + 1.3, PL + 0.9, cz + 1.71, 0, Math.PI / 2);
-      collision.box(cx+1.3,cz+1.6,0,.2,.2);
-      const bush = new THREE.IcosahedronGeometry(0.5, 1);
-      add(bits, bush, 0x5a2f4a, cx - 3.0, PL + 0.5, cz + 1.15, 0, 0, 0, 1.4, 1.0, 1.3);  // (at the end of the kerb's row: it stood in front of two of the clock's pictures)
-      [[-1.6, 0.9, 0.8], [-0.6, 1.25, 0.9], [0.5, 1.25, 0.8], [-2.0, 0.1, 0.8]].forEach(([dx, dz, k], i) => add(bits, bush, [0x355a2b, 0x40662f, 0x2f4f29][i % 3], cx + dx, PL + 0.3 * k, cz + dz, i, 0, 0, 1.3 * k, 0.8 * k, 1.1 * k));
+      // (both face west, to whoever's coming up A'Beckett Street on this side, with a plain back. The first stood out in the road till 29 December 2026)
+      const [cx, cz, cr] = TOWN_CLOCK, post = (x, z, h) => { collision.post(x,z,.035); add(bits, rod(0.035, h), 0x9aa2a6, x, PL + h / 2, z); };
+      const west = (x, z, y, w, h, ry, draw) => { const o = (d, dy) => [x + Math.sin(ry) * d, PL + dy, z + Math.cos(ry) * d, ry]; add(bits, box(w, h, 0.012), 0xa8adb0, ...o(0.045, y)); add(sign(w, h, draw), new THREE.PlaneGeometry(w - 0.01, h - 0.01), 0, ...o(0.063, y)); };
+      const middle = (g, px) => { g.font = `700 ${px}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; };
+      const [sx, sz] = [cx - 1.08, cz + 1.11]; post(sx, sz, 2.35);
+      west(sx, sz, 1.5, 0.5, 1.56, cr, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); const u = w;  // the 40 sign over the bike lane's end: three plates, one picture
+        g.strokeStyle = "#d21f26"; g.lineWidth = u * 0.11; g.beginPath(); g.arc(u / 2, u * 0.52, u * 0.36, 0, 7); g.stroke(); g.fillStyle = "#111"; middle(g, u * 0.44); g.fillText("40", u / 2, u * 0.54);
+        g.strokeStyle = "#111"; g.lineWidth = u * 0.03; g.strokeRect(u * 0.03, u * 1.24, u * 0.94, u * 1.32); g.strokeRect(u * 0.03, u * 2.66, u * 0.94, u * 0.42); g.fillStyle = "#a8adb0"; g.fillRect(0, u * 1.17, w, u * 0.04); g.fillRect(0, u * 2.59, w, u * 0.04); g.fillStyle = "#111";
+        g.lineWidth = u * 0.045; for (const a of [0.29, 0.71]) { g.beginPath(); g.arc(u * a, u * 1.8, u * 0.15, 0, 7); g.stroke(); } g.beginPath(); for (const [i, [a, b]] of [[0.29, 1.8], [0.42, 1.56], [0.65, 1.56], [0.49, 1.8], [0.29, 1.8]].entries()) i ? g.lineTo(u * a, u * b) : g.moveTo(u * a, u * b); g.moveTo(u * 0.49, u * 1.8); g.lineTo(u * 0.4, u * 1.47); g.moveTo(u * 0.71, u * 1.8); g.lineTo(u * 0.62, u * 1.42); g.lineTo(u * 0.72, u * 1.42); g.stroke();
+        middle(g, u * 0.31); g.fillText("LANE", u / 2, u * 2.25); g.fillText("END", u / 2, u * 2.88); });
+      const [px, pz] = [cx - 2.69, cz - 4.07]; post(px, pz, 2.45);  // by the plum-coloured shrub: two hours, with a permit
+      west(px, pz, 2.1, 0.42, 0.56, cr - 0.35, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = "#1f7a3a"; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8); middle(g, w * 0.46); g.fillText("2P", w / 2, h * 0.26);
+        g.fillStyle = "#1c5fb0"; g.fillRect(w * 0.27, h * 0.48, w * 0.46, w * 0.46); g.fillStyle = g.strokeStyle = "#ffffff"; g.lineWidth = w * 0.045; g.beginPath(); g.arc(w * 0.47, h * 0.54, w * 0.04, 0, 7); g.fill(); g.beginPath(); g.moveTo(w * 0.47, h * 0.59); g.lineTo(w * 0.49, h * 0.69); g.lineTo(w * 0.59, h * 0.69); g.lineTo(w * 0.64, h * 0.77); g.stroke(); g.beginPath(); g.arc(w * 0.49, h * 0.7, w * 0.11, 0.35, 3.9); g.stroke(); });
       if (D.lib && !globalThis.anHub) {  // (inverloch-hub.mjs has the real rail and flag. There's no yellow sign in the middle of the path: Rod's photos, 26 December 2026)
         const [ex, ez, , , nx, nz] = D.lib, face = Math.atan2(nx, nz);
         const at = (along, out) => [ex + nz * along + nx * out, ez - nx * along + nz * out];
