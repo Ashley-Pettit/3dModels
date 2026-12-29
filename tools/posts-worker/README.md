@@ -13,9 +13,10 @@ suggestions, crash notes and visit counts stopped quietly. Ash chose a Worker of
   never the address); posts kept 24 hours (what's kept for longer is filed as it comes in: "What's kept", below).
 - **No live stream (`/sse`):** only the old news-app chat used it, and this site has no news.
 
-`worker.js` here is the copy of record. It was deployed by hand in the Cloudflare dashboard (Edit code, paste, Deploy)
-as one minified line; to change it, edit `worker.js`, minify it (`npx esbuild worker.js --minify --format=esm`), paste and
-deploy, then commit the change here.
+`worker.js` here is the copy of record. To change it, edit it, run its test, and put it live from this folder with
+`npx wrangler@4 deploy`, on a computer signed in to Ash's Cloudflare account (`npx wrangler@4 login`, once); then commit it here.
+`wrangler.toml` has its name and its database. `npx wrangler@4 rollback` puts the last one back. (Until 29 December 2026 it was pasted into
+the Cloudflare dashboard by hand, as one minified line. That still works: Edit code, paste, Deploy.) A new one goes live before the app that needs it.
 
 ## What's kept (29 December 2026)
 

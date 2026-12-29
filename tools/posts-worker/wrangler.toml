@@ -1,0 +1,13 @@
+# Putting worker.js live: `npx wrangler@4 deploy` in this folder, signed in to Ash's Cloudflare account (`npx wrangler@4 login`).
+# It's the same Worker, address and database as before; only the code changes. To go back: `npx wrangler@4 rollback`.
+name = "explore-posts"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+workers_dev = true
+preview_urls = false
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "explore-posts"
+database_id = "01283a25-64b0-49e5-9670-a01bb0ceea4f"

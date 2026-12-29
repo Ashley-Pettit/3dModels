@@ -32,7 +32,7 @@
 // Who's visited is only for Ash (his choice, 29 December 2026: "Prepare, then go private"): it has the names players typed. So that list, and
 // the last day's visits (/<the visits' topic>/json), need the map edits password. Sending a visit doesn't.
 // Table: kept(kind, id, time, n, j), kind being note, report, home or visit. n: a visit's length in seconds.
-// Deployed by hand in the Cloudflare dashboard; this file is the copy of record (tools/posts-worker/README.md).
+// This file is the copy of record; README.md beside it says how to put it live.
 
 const BOARD = "explore-inverloch-board-v7k3q", USAGE = "explore-3dmodels-usage-v6q3p";
 const TOPICS = new Set([
