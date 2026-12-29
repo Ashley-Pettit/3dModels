@@ -5836,6 +5836,9 @@ then go private"):
 - **Old links are sent on** by a small public repository, Ashley-Pettit/Ashley-Pettit.github.io, which GitHub gives every address here that has no pages of its own.
   `tools/forward/make.py` writes it from a built site: a tiny page for each address people have been given, with its title and picture, and a `404.html` for the rest.
   It only answers for `/3dModels/` once this repository's own pages are gone.
+- **Inverloch's old links are sent on already** (Ash, later that day: "fix the old url for inverloch prime with a redirect"). `pages.yml` puts the same tiny pages over Inverloch's in the github.io
+  copy (`make.py --here _site inverloch`): the town, its place links, the plain page, the T-rex invite and the links the game shares, each to its own address on inverloch.prime3d.au with whatever follows it
+  (`?at=`, `?join=`). What goes to prime3d.au isn't touched. A name or settings saved at the old address stay there, and one added to a Home Screen from it opens the new one in a browser bar: add it again.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
