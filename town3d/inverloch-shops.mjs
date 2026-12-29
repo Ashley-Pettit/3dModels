@@ -281,9 +281,9 @@ const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walk
 const CLOSE = 5;  // how close you have to be for its card (m from its front). Further off, a tap on it walks you up to it, and the next one opens the card
 // (Ash, 23 December 2026: "I should only see the shop info screen if I click it and I'm close to the shop". 8 m at first, then "make it 5")
 // Sky view (Ash, 26 December 2026: "On sky view I want to be able to click businesses for hours and bookings"): a tap on a business's front, its verandah or its roof opens its card, from as far
-// off as SKY. Nothing's walked to. A roof has no name on it, so it goes by whose front it's behind: NEAR behind it, and on back to DEEP while there's building there (not every shop's walls
+// off as SKY (160 m till 30 December 2026. Ash: "Decrease sky view click distance", then "20m"). Nothing's walked to. A roof has no name on it, so it goes by whose front it's behind: NEAR behind it, and on back to DEEP while there's building there (not every shop's walls
 // are in a town's map of them, so the first NEAR metres don't ask)
-export const SKY = 160, NEAR = 10, DEEP = 32;
+export const SKY = 20, NEAR = 10, DEEP = 32;
 export const SETTLE = 400; // how long a card that's just come up can't be pressed (ms)
 const ROOF = 4;  // (about where a shop's roof is, over the street)
 // homes: what a real estate agent has for sale, if the town has its for sale signs (inverloch-sales.mjs, P.homesOf)
