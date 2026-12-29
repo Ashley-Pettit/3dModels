@@ -3188,10 +3188,13 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   body.bstown.bsplane .bs-ud { left: auto; right: var(--tr); bottom: var(--tb); transform: none; } body.bstown.bsplane .bs-udb { width: 76px; height: 66px; }
   body.bsplane { --row: 150px !important; } body.bsplane:has(:is(.bs-boost, .bs-hboost):not([hidden])) { --row: 236px !important; } body.bsplane:has(.bs-spud:not([hidden])) { --row: 322px !important; }
   body.bsplane #bsFly :is(.bs-boost, .bs-hboost, .bs-spud) { --up: 150px; } body.bsplane:has(.bs-spud:not([hidden])) #bsFly .bs-hboost { --up: 236px; } body:has(.bs-roll:not([hidden])) #bsFly .bs-flip.spin { --n: 1; }
-  /* so what's in the middle is where it is in a car: Get out, Chat over it, Swap seats over that */
-  body.bsplane .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-inset-bottom)); } body.bsplane .bs-fly-x.bs-chat { left: var(--mid) !important; bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
-  body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { left: var(--mid); bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(240px + env(safe-area-inset-bottom)); } body.bsdrive .bs-swap-pick { bottom: calc(212px + env(safe-area-inset-bottom)); max-height: 34vh; }
-  body.bsplane .bs-fly-x.bs-car.remote { white-space: normal; width: 112px; height: 46px; line-height: 1.1; padding: 0 10px; }
+  /* Chat and Get out are round as well (Ash, 29 December 2026: "the new mobile btns for inverloch are nice, consider similar for chat and get out"), a size down, as you tap them and hold the others. In whatever you're in, Get out's
+     level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place, and Get in is still a long one: it says what you're getting in */
+  #bsFly .bs-chat, body:is(.bsdrive, .bsplane) #bsFly .bs-car { box-sizing: border-box; width: 64px; min-width: 0; height: 64px; padding: 0 3px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5);
+    font: 800 0.78rem/1.12 var(--ui); white-space: normal; text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28); }
+  body:is(.bsdrive, .bsplane) #bsFly .bs-car { left: var(--mid); bottom: var(--tb); } body:is(.bswalk, .bsdrive, .bsplane) #bsFly .bs-chat { left: var(--mid); bottom: calc(var(--tb) + 72px); }
+  body:is(.bsdrive, .bsplane) #bsFly .bs-car.remote { font-size: 0.68rem; }  /* (Put the remote down, on three lines) */
+  body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { left: var(--mid); bottom: calc(var(--tb) + 144px); transform: translateX(-50%); } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(240px + env(safe-area-inset-bottom)); } body.bsdrive .bs-swap-pick { bottom: calc(212px + env(safe-area-inset-bottom)); max-height: 34vh; }
   .bs-kit { right: calc(var(--tr) + 106px); }
   body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 106px; }  /* (Escape Artist has its own there: town3d/escape-artist.mjs) */
   #bsFly .bs-edit { --up: 138px; } body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 190px; }
@@ -3199,8 +3202,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
 }
 /* held upright: the middle buttons go between the stick and the corner, not up against the stick, and on foot the Ladder and the Kit are in the column, over Sprint */
 @media (pointer: coarse) and (orientation: portrait) {
-  body.bsdrive { --mid: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(18px, env(safe-area-inset-right)) - 76px) / 2); }
-  body.bsdrive .bs-fly-x:is(.bs-car, .bs-chat, .bs-plant) { left: var(--mid) !important; }
+  body:is(.bswalk, .bsdrive) { --mid: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(18px, env(safe-area-inset-right)) - 76px) / 2); }
+  html.inapp body:is(.bswalk, .bsdrive) { --mid: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(18px, env(safe-area-inset-right)) - 76px) / 2 + 10px); }  /* (in Facebook's browser the stick's further in) */
+  body.bsdrive .bs-fly-x.bs-plant { left: var(--mid) !important; }
   body.bstown #bsFly .bs-ladderb:not(.veh) { inset: auto var(--tr) calc(var(--tb) + 86px) auto !important; transform: none !important; } body.bstown #bsFly .bs-kitb.ses { margin-bottom: 52px; }
 }
 /* a short phone, or one with its browser's bars showing: the drone's Home and Circle beside the column, not up under Go to */
@@ -3213,11 +3217,19 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   body.bsplane:has(:is(.bs-boost, .bs-hboost):not([hidden])) { --row: 86px !important; } body.bsplane:has(.bs-spud:not([hidden])) { --row: 0px !important; --col: 172px; }
   body.bstag:not(.bsplane) #bsFly .bs-flip:not(.bs-spud) { --in: 196px; }
   body.bsdrone #bsFly :is(.bs-dfollow, .bs-dhome, .bs-dcircle) { --in: 196px; --up: calc(var(--n) * 52px); } #bsFly .bs-dhome { --n: 0; } #bsFly .bs-dfollow { --n: 1; } #bsFly .bs-dcircle { --n: 2; }
-  body.bsplane .bs-fly-x.bs-car.remote { left: auto; right: calc(var(--tr) + 316px); transform: none; }
-  body.bsplane .bs-fly-x.bs-chat { bottom: calc(10px + env(safe-area-inset-bottom)) !important; } body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
+  /* Chat and Get out side by side, not up over what you're driving, and clear of the drone's column and Escape Artist's. On foot, Get in is where Get out will be */
+  body { --pair: min(50%, 100% - var(--tr) - 360px); }
+  body:is(.bswalk, .bsdrive, .bsplane) #bsFly .bs-chat { left: calc(var(--pair) - 36px); bottom: var(--tb); } body:is(.bsdrive, .bsplane) #bsFly .bs-car { left: calc(var(--pair) + 36px); }
+  body.bswalk:not(.bsdrive, .bsplane) #bsFly .bs-car { left: calc(var(--pair) + 4px); bottom: calc(var(--tb) + 13px); transform: none; }
+  body.bsracing.bsdrive #bsFly .bs-chat { left: calc(var(--pair) - 80px); }  /* (a race's picker comes up beside it) */
+  body.bsdrive .bs-fly-x.bs-swap, body.bsplane .bs-fly-x.bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
   #bsFly .bs-edit, body:has(.bs-kitb.ses:not([hidden])) #bsFly .bs-edit { --up: 86px; } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(116px + env(safe-area-inset-bottom)); }
   body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { right: calc(var(--tr) + 86px) !important; }  /* (the golden possum's Up and Down, beside Boost) */
   #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 86px; bottom: var(--tb); } body:has(#bsFly .bs-flip:not([hidden])) #bsFly :is(.bs-race-item, .bs-race-pick) { --in: 190px; } #bsFly .bs-race-pick { max-height: calc(100% - 80px); overflow: auto; box-sizing: border-box; }
+}
+/* a small phone on its side with the Dodges up beside the stick: no room for Chat and Get out side by side, so Chat's over it */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-width: 700px) {
+  body:has(.bs-dodge:not([hidden])) #bsFly :is(.bs-chat, .bs-car) { left: calc(50% - 19px) !important; } body:has(.bs-dodge:not([hidden])) #bsFly .bs-chat { bottom: calc(var(--tb) + 72px) !important; } body:has(.bs-dodge:not([hidden])) #bsFly .bs-swap { bottom: calc(var(--tb) + 144px); }
 }
 </style>
 
@@ -27490,6 +27502,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", -159.3, -346.5, 3.02, 0.05],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", -185.6, -348.4, -0.44, 0.03],
     ["Get in any vehicle from Sky view, from 15 m", "There's a row of cars here. Go up to Sky view and zoom down till you're within 15 m of it across the ground, and 20 m up or less. Click it and the yellow ring goes round it; click again and you're in. It was 11 m for a car. Everything you can get in does the same: motorbikes, boats, the bus, planes and helicopters, all from their sides", -159.3, -346.5, 3.02, 0.05],
     ["Artworks, from Sky view", "Press Sky view here, zoom down over the blocks by the Rotary clock and click a picture: it says what it's called and who made it, without you landing. Every mural and sculpture whose artist we credit does the same. Zoom right in: it works from 20 m off now, where it was 150. Fly away, or click something else, and the card goes", -173.76, -358.67, 1.456, -0.14],
@@ -28403,6 +28416,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", 5816.9, -13318.1, 1.951, -0.5],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", 5754.2, -13194.7, 0.292, -0.05],
     ["Get in any vehicle from Sky view, from 15 m", "One's parked just here. Go up to Sky view and zoom down till you're within 15 m of it across the ground, and 20 m up or less. Click it and the yellow ring goes round it; click again and you're in. It was 11 m for a car. Everything you can get in does the same: motorbikes, boats, the bus, planes and helicopters, all from their sides", 5816.9, -13318.1, 1.951, -0.5],
     ["A nicer stick", "On a phone, bottom left. A clear dish you can see the town through, a crisp edge, four small arrows and a rounded thumb piece. It's the same size, in the same place, and works as it did", 5816.9, -13318.1, 1.951, -0.5],
@@ -28572,6 +28586,7 @@ const handle = async (m, post) => {
   // ones are in new-to-check/ (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Chat and Get out are round, on a phone", "Get in a car on a phone. Get out is a round white button beside the stick, with Chat over it, in the same look as Boost and the Handbrake. Turn the phone on its side and they're next to each other, so they aren't over your car. Chat's there when someone else is in town", 390.5, 44.5, -2.486, -0.12],
     ["Photo saved, and where", "On a computer in Chrome or Edge, press Z. A card on the left says it's saved and which folder it's in. Show folder opens that folder, click the picture to see it big and copy it, and Change folder picks another. The first time, choosing the folder goes dark behind and says what to press, so you don't click on the game and set off Windows' error sound", -221.5, -455.5, 1.754, 0.02],
     ["Get in any vehicle from Sky view, from 15 m", "There are some parked near here. Go up to Sky view and zoom down till you're within 15 m of it across the ground, and 20 m up or less. Click it and the yellow ring goes round it; click again and you're in. It was 11 m for a car. Everything you can get in does the same: motorbikes, boats, the bus, planes and helicopters, all from their sides", 390.5, 44.5, -2.486, -0.12],
     ["Artworks, from Sky view", "Press Sky view here, zoom down and click Cooktown Orchid, the painted box by the crossing at 139 Beaudesert Road: it says who painted it, without you landing. The other painted boxes do the same. Zoom right in: it works from 20 m off now, where it was 150", -162.1, -281.05, 2.143, -0.14],
