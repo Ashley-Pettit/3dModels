@@ -21317,7 +21317,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=15", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=125", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=126", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -27533,6 +27533,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The primary school's way in, with no gaps", "Bayview Avenue. The concrete block under the narrow pane meets the glass, the ramp's white wall runs on to the yellow frame, and there's a sill under every door. There was grass showing through all three", -154.9, -647.6, 0.05, -0.2],
+    ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Just you, Always up.", -183.6, -375.4, 2.36, 0.1],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
@@ -27647,7 +27649,7 @@ const handle = async (m, post) => {
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -247.5, -437.2, 1.712, -0.06],
     ["The motel's back wing", "The Motel on A'Beckett goes round the corner at the end of its drive now, as in Rod's photos over the back fence: cream blocks, one tiled roof with blue gutters, two more rooms on a verandah, the blue gate, and the gas cylinders behind. It was lawn", -296.2, -427.5, -0.027, 0.02],
     ["Across the road from Mitre 10", "From Rod's photos: the street lights, the young trees, two old gums, the picnic tables and the bus shelter on the grass, and over the highway the green sign with the big gums behind it. It was a row of round made-up trees", -1098.5, -999.3, 0.03, 0.04],
-    ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree goes here on the lawn, and it's only there while that's on. It's made up, as nobody's sent a photo of one", 27, -204, -1.816, 0.08],
+    ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree's the real one now, out the front of The Hub", 27, -204, -1.816, 0.08],
     ["The vacant land's fence stops you", "16 The Esplanade, across from The Inlet: the black pickets out the front and the mesh round the back were only drawn, and you drove or walked straight through them", -40, -190, -0.11, -0.08],
     ["The Esplanade's line round the bend", "From Rod's photos: one white line with no gaps, round past The Ripple and the yacht club, where it was dashes", 70, -209, -1.78, -0.12],
     ["Bayview Avenue's bike lanes", "Between Reilly Street and the BP, from Rod's photos: a white line in from each kerb, and dashes across the BP's drive", -70, -627.2, 1.641, -0.1],
@@ -32803,22 +32805,26 @@ const handle = async (m, post) => {
   // The Family Carnival's the same, by its own button (Ash, 27 December 2026: "have a btn to turn it on like the market day btn"), in a layer of its own, within 400 m of the reserve
   function invCarnivalDay(T) { return invKept(T, { layer: "inverloch-carnival", at: [-172, -536], has: () => !!T.carnival, set: (on, pose) => T.carnival.setEnabled(on, pose), stand: () => T.carnivalBtn,
     sorry: "The carnival couldn't be saved for everyone yet. It'll keep trying while you're here." }); }
-  // The town's Christmas tree, on the lawn at The Glade (inverloch-xmas-tree.mjs). It has no big button: it's up for everyone while Ash has it always up, below, and not otherwise. Nothing of it's fetched till then,
+  // The town's Christmas tree, out the front of The Hub, from Rod's photos (inverloch-xmas-tree.mjs). It has no big button: it goes up and comes down with the time of year, and Ash can switch it for everyone, below. Nothing of it's fetched till it's up,
   // and it goes up once it's here (setEnabled says false meanwhile, so it's asked again). (get: how it's fetched; the test hands in its own)
-  function invXmas(T, m, cfg, get = base => import(new URL("inverloch-xmas-tree.mjs?v=1", base))) {
+  function invXmas(T, m, cfg, get = base => import(new URL("inverloch-xmas-tree.mjs?v=2", base))) {
     let tree = null, busy = false, failedAt = -Infinity, dead = false;
     const load = () => { if (busy || performance.now() - failedAt < 60000) return; busy = true;
       get(new URL(cfg.assets, document.baseURI)).then(mod => { if (dead || T.dead || BS.town !== T) return; tree = mod.installXmasTree(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), small: BS_PASSIVE }); if (exLoad) T.xmasDay?.follow(); })
         .catch(error => { failedAt = performance.now(); console.warn("Inverloch: the Christmas tree couldn't be loaded", error); }).then(() => { busy = false; }); };
     return { get enabled() { return !!tree?.enabled; }, setEnabled: (on, pose) => tree ? tree.setEnabled(on, pose) : on ? (load(), false) : true, frame: () => tree?.frame(performance.now(), BS.fly?.pos), dispose: () => { dead = true; tree?.dispose(); } };
   }
-  function invXmasDay(T) { return invKept(T, { layer: "inverloch-xmas", at: [41, -200.5], has: () => !!T.xmas, set: (on, pose) => T.xmas.setEnabled(on, pose),
+  function invXmasDay(T) { return invKept(T, { layer: "inverloch-xmas", at: [-188.3, -370.6], has: () => !!T.xmas, set: (on, pose) => T.xmas.setEnabled(on, pose), season: invXmasSeason,
     sorry: "The Christmas tree couldn't be saved for everyone yet. It'll keep trying while you're here." }); }
+  // Rod, 28 December 2026: "can be enabled/disabled by admin or time of year", and Ash: "There should be an admin control to turn it on or off". Up from 1 December to 6 January, Inverloch's time:
+  // [whether it's up now, when that last changed]
+  function invXmasSeason(now = Date.now()) { const day = 11 * 36e5, y = new Date(now + day).getUTCFullYear(); return [[Date.UTC(y, 11, 1), true], [Date.UTC(y, 0, 7), false], [Date.UTC(y - 1, 11, 1), true]].map(([t, up]) => [up, t - day]).find(q => q[1] <= now); }
+  // (season: for what goes up and comes down with the time of year. The day it changes counts as a press, so Ash's own switch wins from when he uses it until the next of those days)
   // (layer: what it's kept as. at: the middle of it. has: whether it's here to be switched. set: on or off, given where you are, and whether that worked. stand: its big button, if it has one)
   // Always up (Rod, 28 December 2026: "Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear", and Ash:
   // "yes both"): Ash's switches in Settings, Just you (S.keep). It's kept as a 2 where a press is a 1, which a page from before this reads as on. While it is, S.kept says so: the stand with its big button is gone
   // for everybody, and so are the players' own switches in Settings
-  function invKept(T, { layer, at: MID, has, set, sorry, stand = () => null }) {
+  function invKept(T, { layer, at: MID, has, set, sorry, stand = () => null, season = null }) {
     const S = { on: null, kept: false, at: 0, dead: false }, API = EDITS_API + layer;
     let seen = 0, asked = -Infinity, look = 0, busy = null, owed = null, sending = false, sentAt = -Infinity, told = false;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
@@ -32826,6 +32832,7 @@ const handle = async (m, post) => {
     S.shared = () => /^ash(ley)?$/i.test(playerName().trim());
     S.refresh = () => busy ||= (async () => { asked = performance.now();
       try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) { S.at = q[1]; S.on = !!q[0]; S.kept = q[0] === 2; } } catch {}
+      const due = season?.(); if (due && due[1] > S.at) { S.at = due[1]; S.on = S.kept = due[0]; }
       busy = null; })();
     const send = async () => { if (sending || !owed || S.dead) return; sending = true; sentAt = performance.now(); const q = owed; let bad = -1;
       try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Name": playerName() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
@@ -66297,12 +66304,12 @@ float anNoise(vec2 p) {
         try { if (on) localStorage.removeItem("an3d-games"); else localStorage.setItem("an3d-games", "off"); } catch {} sync(); toast(`${exSay("Games", "Extras")} are ${on ? "back on" : "off on this device"}.`, 2400, true); };
       section.append(sw); return section; };
     // what's always up, for everybody (invKept): Ash's, as his is the only name it's kept for
-    const seasonSection = () => { const L = [["Market day", T.marketDay, "The stalls at The Glade", "The stalls are", true], ["Carnival", T.carnivalDay, "The rides on the reserve", "The carnival's", true], ["Christmas tree", T.xmasDay, "On the lawn at The Glade", "The tree's"]].filter(q => q[1]); if (!L.length) return null;
+    const seasonSection = () => { const L = [["Market day", T.marketDay, "The stalls at The Glade", "The stalls are", true], ["Carnival", T.carnivalDay, "The rides on the reserve", "The carnival's", true], ["Christmas tree", T.xmasDay, "Out the front of The Hub", "The tree's"]].filter(q => q[1]); if (!L.length) return null;
       const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Always up, for everyone"));
       for (const [name, day, where, it, big] of L) { const sw = el("button", "bs-me-show"), lab = el("span", "", name), sync = () => sw.setAttribute("aria-checked", String(day.kept)); sw.type = "button"; sw.setAttribute("role", "switch"); lab.append(el("small", "", where)); sw.append(lab, el("i")); sync(); day.refresh().then(sync);
-        sw.onclick = () => { const on = !day.kept; if (!day.keep(on)) return toast("Only Ash can change this.", 2600, true); sync(); toast(on ? `${it} up for everyone, all the time${big ? ", and the big button's gone" : ""}.` : `${it} packed away for everyone${big ? ", and the big button's back" : ""}.`, 3600, true); };
+        sw.onclick = () => { const on = !day.kept; if (!day.keep(on)) return toast("Only Ash can change this.", 2600, true); sync(); toast(on ? `${it} up for everyone${big ? ", all the time, and the big button's gone" : ""}.` : `${it} packed away for everyone${big ? ", and the big button's back" : ""}.`, 3600, true); };
         section.append(sw); }
-      section.append(el("p", "", "On: it's there all the time, and its big on and off button goes. Off: it's packed away, and the button's back. The tree has no button.")); return section; };
+      section.append(el("p", "", "On: it's there all the time, and its big on and off button goes. Off: it's packed away, and the button's back. The tree has no button: it goes up by itself on 1 December and comes down on 7 January, and this switch puts it up or packs it away any other time.")); return section; };
     const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
       for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, place === "moo" ? "Trains, workshops, crossings, cafés and the birds, quietly, when you're near them." : "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
         toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle, el("p", "", text)); }
