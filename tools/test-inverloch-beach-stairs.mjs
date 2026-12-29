@@ -5,9 +5,10 @@ import { readFileSync } from "node:fs";
 import { place, along, inside, toLine } from "./inverloch/places-stub.mjs";
 import { WEST } from "./inverloch/land.mjs";
 import { LINE, WIDE, RISE, stairs } from "../town3d/inverloch-beach-stairs.mjs?v=2";
-import * as E from "../town3d/inverloch-eagles.mjs?v=3";
+import * as E from "../town3d/inverloch-eagles.mjs?v=4";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import * as coast from "../town3d/inverloch-coast.mjs";
+import * as shack from "../town3d/inverloch-shack-bay.mjs?v=2";
 import { fights } from "./flicker/planes.mjs";
 const LEND = { lend: Object.keys(list.PLACES).filter(n => n !== "eagles") }, WAYS = Object.entries(WEST).map(([name, land]) => ({ name, land, S: stairs(land), ...place(["eagles"], { small: name === "Medium", land, ...LEND }) })), say = p => p.map(v => v.toFixed(1)).join(", ");
 const TOP = [-5255, 3590.2], SAND = [-5207.5, 3499.4], text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -23,4 +24,8 @@ test("the rails stop you the whole way down both sides, and at neither end", () 
 test("it's where the aerial has it: from the end of the gravel, 106 m, to the sand; and the board's in the open", () => { assert.ok(Math.abs(WAYS[0].S.far - 106.2) < 1); assert.ok(WIDE >= 1.9 && WIDE <= 2.2); assert.ok(toLine([...E.LAWNS[2], E.LAWNS[2][0]], ...LINE[0]) > 1.5); const board = [-5249.06, 3588.85];  // what stands between the board and anyone reading it from the path
   for (const { walls } of WAYS) for (const w of walls.filter(w => w.fence)) for (const from of [[-5254, 3590.5], [-5252, 3588.2], [-5253.5, 3588.5], [-5251.5, 3589.5]]) for (const p of along([from, [board[0] - .3, board[1]]], .05)) assert.ok(!inside(w, ...p), `a fence in front of the board at ${say(p)}`); });
 test("no two surfaces share a spot on the ground that's there, it's light, and the old loose boards are gone", () => { for (const { name, parts, made } of WAYS) { assert.deepEqual(fights(parts).map(f => `${name}: ${f.area} at ${f.at}: ${f.of}`), []); assert.ok(made.triangles < (name === "Medium" ? 29000 : 39000), `${name}: ${made.triangles} triangles`); } assert.equal(coast.STAIRS, undefined); });
-test("New to check takes you to the top of them, on the gravel, looking down them", () => { const [title, what, x, z, yaw] = JSON.parse(text("new-to-check/eagles-nest-stairs.json")).inv, off = yaw - Math.atan2(x - LINE[0][0], z - LINE[0][1]); assert.match(title, /Eagles Nest/); assert.ok(what.length > 40); assert.ok(Math.abs(off) < .25, off.toFixed(2)); for (const { room } of WAYS) assert.ok(room(x, z) > .8); });
+test("New to check takes you to the top of them, on the gravel, looking down them", () => { const [title, what, x, z, yaw] = JSON.parse(text("new-to-check/eagles-nest-stairs-no-tree.json")).inv, off = yaw - Math.atan2(x - LINE[0][0], z - LINE[0][1]); assert.match(title, /Eagles Nest/); assert.ok(what.length > 40); assert.ok(Math.abs(off) < .25, off.toFixed(2)); for (const { room } of WAYS) assert.ok(room(x, z) > .8); });
+test("none of the trees the model scatters stands on either beach's stairs, or hangs over their rails", () => { const T = new Int16Array(new Uint8Array(Buffer.from(JSON.parse(text("town3d/wider/town.json")).trees, "base64")).buffer), out = list.clearings.map(c => c.latLon.map(([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5])); let by = 0;
+  // (each is x and z in quarter metres, then its kind and its height in tenths; the widest any kind's leaves go is .82 of the height, and the model stretches them up to 1.2 times)
+  for (const [name, L] of [["Eagles Nest", LINE], ["Shack Bay", shack.LINE]]) for (let i = 0; i < T.length; i += 3) { const p = [T[i] / 4, T[i + 1] / 4], far = toLine(L, ...p); if (far > WIDE / 2 + .07 + (T[i + 2] & 255) / 10 * .82 * 1.2) continue; by++; assert.ok(out.some(r => inside(r, ...p)), `${name}: a tree ${far.toFixed(1)} m from the middle of the stairs, at ${say(p)}`); }
+  assert.equal(by, 2); });

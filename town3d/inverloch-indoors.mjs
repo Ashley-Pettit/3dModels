@@ -1,7 +1,7 @@
 // Getting about indoors, in Inverloch: 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, and the arcades at 10 and 7 A'Beckett Street (Ash, 29 December 2026: "Do 2 3 5. Also do this for inside
 // the hub and the two arcades"). Three things:
 //   - A doorway's something to click or tap. One goes through it, to a step or two inside the next room, and turns you to face into it. Click the floor you can see through one and you go there, as you did.
-//   - The top right corner says which room you're in, with a button to leave, where street names, Tide, Layers and For sale are outside. They do nothing in there.
+//   - The top right corner says which room you're in, with a button to leave (on a computer only, since 30 December 2026), where street names, Tide, Layers and For sale are outside. They do nothing in there.
 //   - You stop a step back from a wall (1.3 m from your eyes) instead of right up against it, where all you'd see is paint.
 // And (Ash, later that day: "When inside a building slow my movement down more. Make it easy to navigate") you walk slowly in all six (PACE), and The Hub and the arcades have what the houses had: a click on the floor
 // goes round the corners in the way, the view opens out on a phone held upright, and you stay in your own eyes in there.
@@ -16,6 +16,8 @@ import * as arcade from "./inverloch-arcade.mjs?v=4";
 import * as scott from "./inverloch-scott-arcade.mjs?v=4";
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
+// how far a swipe turns you in there, of what it does outside (Ash, 30 December 2026: "When inside a building, the swipe pivot on mobile ... Increase by amount 20% from current"). It was the same as outside. A finger's only: app.html's pointermove
+export const SWIPE = 1.2;
 // how fast you walk in there, of what you do outside: 2.4 m/s with the stick or a tap in a house, 4.4 in The Hub and the arcades, which are longer. (3.6 and 11, as outside, until 29 December 2026; 2.4 and 3.1 that
 // afternoon; 3 and 5.5 that evening, "Inside a building is now a bit too slow. Somewhere in between"; then, that night, "Slow down movement inside buildings by another 20%")
 export const PACE = { house: .216, hall: .4 }, LENS = 1.5;   // and how far in from the door the view's opened right out
@@ -60,7 +62,8 @@ const CSS = `.bs-indoor { display: none; pointer-events: auto; position: absolut
 .bs-indoor button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #1b1830; font: 700 .82rem var(--ui); cursor: pointer; touch-action: manipulation; } .bs-indoor button:hover { background: #ffd166; } .bs-indoor button:focus-visible { outline: 3px solid #7ed0ff; outline-offset: 2px; }
 body.bstown.bswalk.bsindoor .bs-indoor { display: flex; } body.bstown.bsindoor .bs-slides, body.bsfly.flypeek .bs-indoor, body.bsracing .bs-indoor, body.bsboss .bs-indoor { display: none !important; }
 @media (min-width: 1000px) { .bs-indoor { top: calc(14px + env(safe-area-inset-top)); right: calc(24px + var(--bs-jumpw, 104px)); } }
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .bs-indoor { top: calc(14px + env(safe-area-inset-top)); right: calc(max(16px, env(safe-area-inset-right)) + 120px); max-width: 250px; } .bs-indoor small { display: none; } }`;
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .bs-indoor { top: calc(14px + env(safe-area-inset-top)); right: calc(max(16px, env(safe-area-inset-right)) + 120px); max-width: 250px; } .bs-indoor small { display: none; } }
+@media (pointer: coarse) { .bs-indoor { padding: 3px 14px; } .bs-indoor button { display: none; } }`;   // (no Leave on a phone, only which room you're in: Ash, 30 December 2026, "Remove the leave now btn on mobile whilst inside a structure")
 
 export function installIndoors(T, m, { root, fly, to, floor, menu = () => false, names = () => null }) {
   const L = places({ to }), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }, style = el("style", "", CSS), box = el("div", "bs-indoor"), words = el("span"), room = el("b"), name = el("small"), out = el("button"); document.head.append(style);
@@ -105,6 +108,7 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false,
   Q.wide = (x, z) => { const P = Q.hall(x, z); if (!P) return 0; const [u, w] = P.from(x, z); let k = 1; for (const d of P.doors) if (d.out) { const s = Math.max(0, Math.abs((u - d.c[0]) * d.t[0] + (w - d.c[1]) * d.t[1]) - d.half), n = Math.abs((u - d.c[0]) * d.n[0] + (w - d.c[1]) * d.n[1]); k = Math.min(k, Math.hypot(s, n) / LENS); } return k; };
   // a click on the floor in one, with a corner in the way: the way round it. Null if you can go straight there
   Q.way = (x0, z0, x1, z1) => { const P = Q.hall(x0, z0); if (!P || !Q.hall(x1, z1)) return null; const r = way(P, x0, z0, x1, z1); return r?.length > 1 ? r : null; };
+  Q.swipe = (x, z) => !Q.dead && (Q.hall(x, z) || T.openHouse?.holds(x, z)) ? SWIPE : 1;
   Q.dispose = () => { Q.dead = true; hush(false); show(null); box.remove(); style.remove(); };
   return Q;
 }
