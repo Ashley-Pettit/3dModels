@@ -457,6 +457,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   computer), and go back to that as it stops. **Not confirmed on his iPhone yet: if a stick drops only while the drone's following a person, take out the `folkSmooth()` call first.**
 - **29 December 2026: Inverloch's old town centre goes once the town's open, by itself** (`bsSpent` in `app.html`): 39 MB less held on a phone. It's done once, behind the loading screen. No listener, timer, fetch or page change, and nothing's sent, loaded or let go of once you're playing. But it's about memory on a phone, as 14 December's were. **Not confirmed on his iPhone
   yet: if a stick drops in Inverloch and not in Moorooka, take the `bsSpent(T)` call out first, then the 1 km limit (above).**
+- **29 December 2026: the joined-up pieces' spare copies go, by itself** (Inverloch only: `spare` in `town3d/join-parts.mjs`). It's memory on a phone, as 14 December's were: about 20 MB, and **this one can let go while you're playing**, whenever the browser next clears up after itself: a few lists the page can't reach any more, never a picture, and nothing's
+  sent to the graphics chip or drawn again. No listener, timer, fetch or page change. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take the `Gone` registry out of `joinParts` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

@@ -8524,6 +8524,8 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
   every picture the town shares with it is on the graphics chip (`T.pair.sentAll`). Where each thing stands stays: the clock, flags and wombats still follow it. Opened again in the same page, Inverloch builds it again first (`bsAgain`). **So nothing may read `W.inv...`'s shapes or pictures once the town's open**: do it as the town's
   set up. `tools/test-inverloch-old-centre-goes.mjs`.
+- **The spare copies of the joined-up pieces go** (`spare` in `join-parts.mjs`). When small pieces are joined into a big one, their shapes were kept as well, in case one had to be taken out again: 22 MB. A big piece's lists now go once nothing in the page can still reach any of the pieces in it (the browser says when,
+  through a `FinalizationRegistry`): 449 of 502 did. Phone 117 to 97 MB of lists, computer 133 to 114. A piece that can still be moved, lit or taken out keeps its own. `tools/test-inverloch-join-parts.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -10171,6 +10173,18 @@ Not the view swinging round behind you as you walk, and not what a click does. I
 - **`over` in the modules** (for sale signs, claimed houses, landmarks, Prime's signs, bins, artworks, Linda) is a click's own test without the doing: it opens, shuts and presses nothing. Something new to click needs one too, or the hand stays open over it.
 
 Nothing's different on a phone: `F.simple` is never on there, and no touch or pointer listener was added or changed.
+
+## Explore: arrows to turn, at the sides of the screen (all three towns, on a computer, 29 December 2026)
+
+Ash, on foot with Use mouse, hard up against a wall: "with the mouse only i have no way to turn. To fix this if i move my cursor hard right I want to see a right arrow button to pivot me right. same for left". With a wall
+filling the screen there was nowhere to click, and nothing said that holding the left button and dragging looks round. The rest is ours:
+
+- **`F.on.edge`** shows `#bsTurnL` or `#bsTurnR` while the mouse is over the view and within 110 to 180 px of that side, at any height. It's looked at with the pointer, eight times a second. Only with Use mouse, on foot: not in Sky
+  view, a car, a plane or a map tool, nor while you're dragging. A press right out at the edge of the screen counts.
+- **`edgeTurn`**: a click is an eighth of a turn, held it keeps going round at 1.9 radians a second, and it eases to a stop. Two clicks are a quarter. If you're walking to a spot you clicked, you carry on walking.
+- **Nothing on a phone.** They're `display: none` without a mouse, and no listener's added. The frame has one more `if`. The sticks' code isn't touched.
+- They need `pointer-events: auto`: what they sit in lets presses through to the town.
+- `tools/test-inverloch-turn-arrows.mjs`.
 
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
