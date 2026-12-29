@@ -10533,6 +10533,20 @@ In every town, in `app.html`.
   wing, on dry ground, with nothing in the way, and never in front where it takes off. The kangaroo and the other animals you can be are the same ("same for kangaroo plz"), 3.4 m to its side, wherever it's got to. Everything else you can get into still goes by the nearest road, unless that's over 15 m off. With Autodrive or You drive, the car's put beside the plane once the road runs out. On foot, Jump stood you inside the plane: now you're by its door.
 - `node --test tools/test-go-beside.mjs tools/test-inverloch-players.mjs`.
 
+### Go to a player with what you're in (29 December 2026)
+
+Ash: "if i use go to a player whilst in a vehicle, keep my vehicle. Unless they are in a vehicle. if they are ride with them as the passenger". In every town, in `app.html`.
+
+- **One way of doing it** (`T.joinPlayer`): Players in town in Go to, Go to them and Join (the person button, or a tap on their name), saying yes to an invite, and an invite's link. Go to them and Join used to get you out of your car first, and Go to's list said you were with them and left the car where it was.
+- **They're on foot, or in something with no seat for you** (a motorbike, a jet ski, an animal, the drone, a spud car with its turret taken): what you're in comes too (`C.bringTo`, then `takeTo`, as a jump to a place does). A car's put 3.4 m to their side, facing the way they do, with no wall between you, not in a building you
+  can walk into and not on top of anybody else; further off if it has to be. No room, or they're indoors: the nearest road, and it says how far off they are. A plane or a helicopter's in the air, coming up to them. From Sky view, with your car parked under you, you're back in it first.
+- **They're driving or flying:** you ride with them, as before, and your car's left where it was. A plane you leave in the air goes back to where it lives.
+- **They're somebody's passenger:** you get in with whoever's driving. A passenger had nowhere of their own to be sent as, so they weren't in Go to's list and Go to them couldn't find them. Now their word of where they are says whose passenger they are (`a[9]`, where the drone's pilot has theirs; `P.driverOf`), and older copies
+  of the app take no notice of it. Somebody on the town's own bus still can't be found: each phone has a bus of its own.
+- **On foot in the end:** when what you're in can't come (the drone, the dolphin, somebody else's car). In a race or Escape Artist you're told to leave it first, from Go to's list as well now.
+- **On a phone:** no listener, timer, fetch or page change, and nothing until you press it. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-go-to-player.mjs tools/test-go-beside.mjs`.
+
 ### The drone's at Pensioners Point, and there's a second at Eagles Nest (29 December 2026)
 
 Ash: "move the drone remote control to the penisoners point pinic table. Add another one near the teleport point for eagles nest". The remote was on the lawn out the front of The Hub.
@@ -10685,6 +10699,18 @@ Ash, with a picture of "Rod is here, in Sky view" and Rod's name still over a sp
 - **Go to** still has them, marked "In Sky view", and takes you to where they went up from. It says so, as there's nobody there to see.
 - **Coming down,** they're put straight where they land. What's sent while your view's still on its way there is where it's going (`mine`): it was the spot under the view, so they slid across the ground to get there.
 - `node --test tools/test-inverloch-sky-view-players.mjs`, and two players in the built Inverloch through a stand-in for the message brokers: on foot, in a car and on a motorbike, up and down again, and one joining with the other already up. **Not tried on an iPhone.**
+
+## Go to finds what you mean (29 December 2026)
+
+Ash, with a picture of "pizza" finding Teepees and the fried chicken shop: "this search is a bit dumb", then "plane, helicopter if entered, the first result should be the vehicle itself". It looked for the very letters typed, in one order, and what
+came first was what came first in the list. The chicken shop still had "pizza" behind it from when it was Paradise Pizza. All three towns, in `townGps` in `app.html`: `exact` is the old search, `local` is what's shown.
+
+- **Something to get in or on comes first:** the nearest one (`RIDE`, `rideable`), by its kind from four letters in, or by its name ("police car").
+- **What a place is** counts for more than the words behind it, then the nearest. More than one word can be in any order, and can take in the address ("cafe williams street").
+- **The talk's left out** ("pizza near me": `TALK`), a slip's put right when nothing fits as typed (`mend`), and a few words that aren't on anyone's sign have others (`SAY`: loo, servo, atm). **Add to `SAY` when somebody types a word and gets nothing.**
+- **Food** (`EATS`) is everywhere that feeds you, nearest first; dinner's only the ones for that. A dish with little to show (`DISH`) has other places to eat under it, with a heading of its own.
+- Each result says how far it is. An address that starts with a number is looked up as typed.
+- `node --test tools/test-inverloch-search.mjs`. To see what a few words find: `SHOW="pizza,loo,plane" node --test tools/test-inverloch-search.mjs`.
 
 ## Inverloch: The Hub up close (29 December 2026)
 
