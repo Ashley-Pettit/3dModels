@@ -25,7 +25,7 @@ test("every change to the game that went into main in the last 7 days is in them
 });
 
 test("they're small enough to be in every page, give nothing away, and quote nobody", () => { const L = notes(here), s = JSON.stringify(L); assert.ok(s.length < 250000, `${s.length}`); assert.equal(new Set(L.map(q => q.sha)).size, L.length);
-  for (const q of L) { assert.match(q.sha, /^[0-9a-f]{7}$/); assert.ok(q.subject && !/^Merge (pull request|branch|remote)|\[skip ci\]|hold for ash/i.test(q.subject), q.subject); assert.ok(Number.isFinite(Date.parse(q.date))); assert.ok(!/Co-Authored-By|Claude-Session/i.test(q.body), q.body);
+  for (const q of L) { assert.match(q.sha, /^[0-9a-f]{7}$/); assert.ok(q.subject && !/^Merge (pull request|branch|remote)|\[skip ci\]|hold for ash/i.test(q.subject), q.subject); assert.ok(!/\bAsh(?: said)?[:,] ?["“\d]|Merge pull request/.test(q.subject + q.body), q.subject + q.body); assert.ok(Number.isFinite(Date.parse(q.date))); assert.ok(!/Co-Authored-By|Claude-Session/i.test(q.body), q.body);
     for (const line of [q.subject, ...q.body.split("\n")]) assert.ok(!/gold(en)? car\b.*\b(hid|behind|beside|shed|pub)/i.test(line), line); } });
 
 // a little repository of its own, with what used to go missing
@@ -41,8 +41,8 @@ test("a busy day, one written long before it went in, several in one, and what's
   merge(branch("main", [at(20, 201), "tools/test-x.mjs", "A test"], [at(20, 202), "town3d/README.md", "The notes"]), at(20, 203), "The tests are quicker");
   merge(branch("main", [at(20, 204), "app.html", "Addresses"]), at(20, 205), "Behind the scenes: new addresses");
   merge(branch("main", [at(20, 206), "town3d/car.mjs", "Inverloch: the golden car is hidden behind the pub's shed\n\nBehind the shed."]), at(20, 207), "Inverloch: the golden car is hidden behind the pub's shed");
-  merge(branch("main", [at(20, 208), "town3d/a.mjs", "The jetty has lights\n\nAsh: \"lights please\""], [at(20, 209), "town3d/b.mjs", "The boats rock"], [at(20, 210), "tools/test-b.mjs", "Its test"]), at(20, 211), "Hold for Ash: the jetty (hold for Ash)");
-  const [, b] = branch("main", [at(20, 212), "town3d/c.mjs", "Swans on the lagoon"]); run(at(20, 213), "merge", "--no-ff", "-m", `Merge branch '${b}'`, b); merge(branch("main", [at(20, 214), "town3d/d.mjs", "Test drive any car"]), at(20, 215), "Test drive any car");
+  merge(branch("main", [at(20, 208), "town3d/a.mjs", "The jetty has lights\n\nAsh: \"lights please\""], [at(20, 209), "town3d/b.mjs", "The boats rock"], [at(20, 210), "tools/test-b.mjs", "Its test"]), at(20, 211), "Hold for Ash: the jetty (hold for Ash) (Ash: \"Fix the jetty\")");
+  const [, b] = branch("main", [at(20, 212), "town3d/c.mjs", "Swans on the lagoon"]); run(at(20, 213), "merge", "--no-ff", "-m", `Merge branch '${b}'`, b); merge(branch("main", [at(20, 214), "town3d/d.mjs", "Test drive any car"]), at(20, 215), "Test drive any car (Ash, 20 December 2026)");
   merge(held, at(21), "The board's button goes at 4 m"); save(at(21, 1), "local/one.json", "Straight in, with one line (#99)");
   const L = notes(dir); assert.deepEqual(L.map(q => q.subject), ["Straight in, with one line", "The board's button goes at 4 m", "Test drive any car", "Swans on the lagoon", "The jetty", "Inverloch: a change to the golden car", "Inverloch: the pub"]);
   assert.equal(Date.parse(L[1].date), Date.parse(at(21)), "when it went in, not when it was written"); assert.equal(L[4].body, "• The jetty has lights\n• The boats rock"); assert.equal(L[5].body, ""); assert.ok(!JSON.stringify(L).includes("shed"));

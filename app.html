@@ -66112,7 +66112,7 @@ float anNoise(vec2 p) {
           entry.append(details);
           return entry;
         };
-        const fold = (on, mine) => {
+        const fold = ([on, mine], i) => {
           const box = el("details", "bs-me-patch-day"), head = el("summary", "", on || "Earlier"), list = el("ol", "bs-me-patch-list"), more = el("button", "bs-me-go bs-me-patch-more", "");
           head.append(el("small", "", `${mine.length} change${mine.length === 1 ? "" : "s"}`));
           list.setAttribute("role", "list");
@@ -66127,13 +66127,12 @@ float anNoise(vec2 p) {
           more.onclick = () => next()?.querySelector("summary").focus({ preventScroll: true });
           box.append(head, list, more);
           box.ontoggle = () => { if (box.open && !shown) next(); };
+          if (!i) { next(); box.open = true; }
           return box;
         };
         const byDay = new Map();
         for (const commit of commits) { const on = day(new Date(commit.date)); if (!byDay.has(on)) byDay.set(on, []); byDay.get(on).push(commit); }
-        const folds = [...byDay].map(([on, mine]) => fold(on, mine));
-        folds[0].open = true;
-        section.append(...folds);
+        section.append(...[...byDay].map(fold));
         if (isAsh()) section.append(github("bs-me-patch-old", "Older changes are on GitHub", "commits/main"));
       };
       // Let the browser handle disclosure keys without passing them into the game.

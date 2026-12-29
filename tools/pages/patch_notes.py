@@ -23,7 +23,7 @@ MAIN = re.compile(r"(?:Merge (?:remote-tracking )?(?:branch )?|Bring (?:in )?)'?
 # the same sort, from the week before that rule (they're too old to show from 5 January 2027: take this out then)
 BEHIND_BEFORE = {1537, 1748, 1752, 1992, 1996, 2000}
 # A line under a title is left out for less, as the title still says what changed
-LOOKING_AFTER = re.compile(r"New to check|\btests?\b|\bnotes\b|\bmain\b(?! street)|\bclash|README|hand-over", re.I)
+LOOKING_AFTER = re.compile(r"New to check|\btests?\b|\bnotes\b|\bmain\b(?! street)|\bclash|README|hand-over|Merge pull request", re.I)
 # Where the golden car's hidden is for players to find out (Ash, 29 December 2026: "move the golden car somewhere not so obvious")
 SECRET = re.compile(r"\b(?:the )?gold(?:en)? car\b", re.I)
 PLACE = re.compile(r"\b(?:hid\w*|behind|beside|under|by|near|at|in|on|off|to|park\w*|mov\w*)\b", re.I)
@@ -34,7 +34,8 @@ def of_the_game(files):
 
 
 def title(text):
-    text = re.sub(r"\s*(?:\[skip ci\]|\(hold for Ash[^)]*\)|\(#\d+(?:, *#\d+)*\))", "", text.strip(), flags=re.I)
+    # (without what's only for us: what's on hold, the numbers, and what Ash said or when, as in (Ash: "Polish this"))
+    text = re.sub(r"\s*(?:\[skip ci\]|\((?:hold for )?Ash\b[^)]*\)|\(#\d+(?:, *#\d+)*\))", "", text.strip(), flags=re.I)
     text = re.sub(r"^Hold(?: for Ash)?:\s*", "", text)
     if SECRET.search(text) and PLACE.search(SECRET.sub("", text)):
         town = re.match(r"(?:Inverloch|Moorooka|Logan): ", text)
