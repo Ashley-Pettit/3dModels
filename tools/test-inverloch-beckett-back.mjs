@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, PLACES, LANDS } from "./inverloch/places-stub.mjs";
-import * as B from "../town3d/inverloch-beckett-back.mjs?v=5";
+import * as B from "../town3d/inverloch-beckett-back.mjs?v=6";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-beckett-back.mjs"), say = p => p.map(v => v.toFixed(1)).join(", "), gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -33,6 +33,12 @@ test("you can walk from the street down the arcade, along the back, round the gu
   for (const { small, room } of BOTH) { for (const [n, l] of Object.entries(W)) { const [r, p] = along(l, .1).reduce((m, p) => { const r = room(...p); return r < m[0] ? [r, p] : m; }, [9, null]); assert.ok(r > .4, `${n}: ${r.toFixed(2)} m at ${say(p)} (${say(uo(...p))})${on(small)}`); }
     for (const p of [at(-8.8, -1), at(-6, -3), at(-2.2, -2), at(4, -1), at(14.2, -5), at(20, -4), at(1.2, -2.9), at(1.8, .2), at(6.5, 1.8), at(10.5, 2.4), at(12.9, 2.5), at(...GUM), [-131, -312.6], B.KEGS, B.LIFT, B.STORE.at, S(-5, -16)]) assert.equal(room(...p), 0, `you can walk through ${say(p)}${on(small)}`);
     for (const l of [SLATS, PALINGS, B.GAP]) for (const p of along(l, .3)) assert.ok(room(...p) < .15, `there's a hole in the fence at ${say(p)}`); } });
+
+// Ash, 29 December 2026, of the maroon rail at the back of the arcade: "this pink fence should be straight and against the wood"
+test("the rail runs straight along the palings, level and hard up against them, with nothing of it out on the pavers", () => {
+  const F = [at(...B.PALING[0]), at(...B.PALING[1])], off = p => toLine(F, p[3], p[4]); for (const Q of ALONE) { const near = dots(Q).filter(([u, o, h]) => u > .3 && u < 2 && o > .42 && o < 2.94 && h > .3 && h < 1.3); assert.ok(near.length > 50);
+    for (const p of near) assert.ok(off(p) < .14, `something's ${off(p).toFixed(2)} m out from the palings at ${say(p.slice(0, 3))}`);
+    for (const h of [.74, 1.12]) { const y = Q.land(...at(1.8, 1.8)) + h, R = near.filter(p => Math.abs(p[5] - y) < .03 && off(p) > .07); assert.ok(R.length > 8 && Math.min(...R.map(p => p[1])) < .5 && Math.max(...R.map(p => p[1])) > 2.88, `the rail ${h} m up`); assert.ok(Math.max(...R.map(p => p[5])) - Math.min(...R.map(p => p[5])) < .051, "it isn't level"); } } });
 
 test("and there's room to drive it, from the street right through to the car park, with nothing parked in the way", () => {
   for (const { small, room } of BOTH) for (const p of along(WAY, .2)) assert.ok(room(...p) > 1.05, `${room(...p).toFixed(2)} m at ${say(p)}${on(small)}`);
