@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-bp-corner.mjs?v=4";
+import * as S from "../town3d/inverloch-bp-corner.mjs?v=5";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), xz = r => r.map(([x, z]) => [x, z]), loop = r => [...r, r[0]];
 const BOTH = [false, true].map(small => ({ small, ...place(["bpCorner"], { small, lend: ["reserveWayIn"] }) }));
@@ -23,9 +23,9 @@ test("the island's out of the way of the traffic on both sides, and only its pol
 test("the poles and signs on the BP's side are well clear of anything driving past", () => {
   for (const p of [...S.SIGN, S.LIGHT, S.GUIDE]) for (const r of roads) assert.ok(toLine(r.line, ...p) > 3, `${say(p)} is ${toLine(r.line, ...p).toFixed(2)} m from the middle of a lane`); });
 
-test("its white lines go round the island, not over it (tools/inverloch/road-lines.mjs puts them in with the town's paint)", () => {
-  const mine = S.strokes(); assert.ok(mine.length > 12, `${mine.length}`); assert.match(text("tools/inverloch/road-lines.mjs"), /bpCorner/);
-  for (const [a, b, c, d] of mine) for (const part of [S.NORTH, S.SOUTH]) for (const t of [.1, .5, .9]) assert.ok(!inside(xz(part), a + (c - a) * t, b + (d - b) * t), `a line runs over the island at ${say([a, b])}`); });
+test("the dashes past the BP's drive are the town painter's, and clear of the island, whose own lines are the ring's (inverloch-bayview-ring.mjs)", () => {
+  const mine = S.strokes(); assert.equal(mine.length, 5); assert.match(text("tools/inverloch/road-lines.mjs"), /bpCorner/);
+  for (const [a, b, c, d] of mine) for (const part of [S.NORTH, S.SOUTH]) for (const t of [.1, .5, .9]) assert.ok(toLine(loop(xz(part)), a + (c - a) * t, b + (d - b) * t) > 2, `one's by the island at ${say([a, b])}`); });
 
 test("number 23 stands where the shop was, clear of the street, the BP's fence and the house behind", () => {
   const own = town.b || town.buildings, near = (own || []).length; assert.ok(near > 100, "the town's houses"); assert.ok(S.gone(-46, -573.02)); assert.ok(!S.gone(-46, -585) && !S.gone(-60, -573));

@@ -25,20 +25,16 @@ export const art = {
   korum: [2.4, .46, 60, (g, w, h, { box, text }) => { box("#dfe6df", 0, 0, w, h); box("#1f6a43", 3, 3, w - 6, h - 6); g.fillStyle = "#e6ebe4"; g.beginPath(); for (const [i, [x, y]] of [[.035, .5], [.085, .18], [.105, .18], [.068, .5], [.105, .82], [.085, .82]].entries()) g[i ? "lineTo" : "moveTo"](w * x, h * y); g.fill(); text("C441", w * .21, h * .53, h * .54, w * .17, "#e3c84c", { weight: 800 }); text("Korumburra", w * .56, h * .53, h * .58, w * .48, "#e6ebe4", { weight: 700 }); text("28", w * .9, h * .53, h * .58, w * .12, "#e6ebe4", { weight: 700 }); }, false, 1],
 };
 
-// ---- the white paint, [x, z, x, z, how wide], which tools/inverloch/road-lines.mjs puts in with the rest of the town's: round the island, the two lines behind it running into one, the give way dashes over to the
-// BP's corner, and the short dashes along the edge of the road past its drive
-export const strokes = () => { const out = [], run = (pts, w) => pts.slice(1).forEach((p, i) => out.push([...pts[i], ...p, w]));
-  run([[-12.72, -591.35], [-13.2, -595.25], [-8.72, -593.52]], .15); run([[-12.68, -589.5], [-12.52, -580.35]], .15); run([[-10.12, -589.6], [-11.35, -585.2], [-12.4, -581.2]], .15);
-  const Q = line([-14.2, -595.9], [-19.25, -599.65]); for (let u = 0; u + .6 < Q.L + .01; u += (Q.L - .6) / 5) out.push([...Q.at(u), ...Q.at(u + .6), .3]);
-  for (const [x, z] of [[-16.65, -584.6], [-16.7, -580.7], [-17.1, -576.7], [-17.6, -572.7], [-18.15, -568.7]]) out.push([x, z - .5, x - .05, z + .5, .15]);
-  return out; };
+// ---- the white paint, [x, z, x, z, how wide], which tools/inverloch/road-lines.mjs puts in with the rest of the town's: the short dashes along the edge of the road past the BP's drive. (Round the island it's
+// inverloch-bayview-ring.mjs's, with the other three's)
+export const strokes = () => [[-16.65, -584.6], [-16.7, -580.7], [-17.1, -576.7], [-17.6, -572.7], [-18.15, -568.7]].map(([x, z]) => [x, z - .5, x - .05, z + .5, .15]);
 
 // ---- a traffic island, for this one and the other three round the roundabout (inverloch-bayview-ring.mjs). parts: its kerbs at the road, corners as above, the inside filled with `fill` (one of the kit's kinds of
 // ground), or concrete right over for a part with `solid` on it; cross: the flat bit you walk through; pads: the white dots there, [x, z, how far round, wide, long]; up: how high the street is over the land
 export const ROAD = .29, UP = .14;
 const KERB = 0x9c978b, SIDE = 0x8a857a;
-// a kerb's outline d metres in, its corners rounded to suit, so there are as many points in each and none of them cross
-const within = (ring, d) => { const n = ring.length, turn = Math.sign(ring.reduce((t, p, i) => { const q = ring[(i + 1) % n]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)), side = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l * turn, (b[0] - a[0]) / l * turn]; };
+// a kerb's outline d metres in (or out, if it's less than nothing), its corners rounded to suit, so there are as many points in each and none of them cross
+export const within = (ring, d) => { const n = ring.length, turn = Math.sign(ring.reduce((t, p, i) => { const q = ring[(i + 1) % n]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)), side = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l * turn, (b[0] - a[0]) / l * turn]; };
   return ring.map((p, i) => { const u = side(ring[(i + n - 1) % n], p), v = side(p, ring[(i + 1) % n]), k = d / (1 + u[0] * v[0] + u[1] * v[1]); return [p[0] + (u[0] + v[0]) * k, p[1] + (u[1] + v[1]) * k, Math.max(.02, (p[2] || 0) - d * .7)]; }); };
 // (S: what its concrete goes into. The streets are drawn a touch nearer than they are, so nothing shows through them: anything only a few cm over one, seen from far up, went under it in jagged bits. So this
 // has to be drawn nearer still: Ash, 29 December 2026, from Sky view, "Render distance issue". over: how high the road is at a spot, since the way through has to clear the lanes beside it too)
@@ -47,9 +43,9 @@ export function isle(K, { parts, cross, pads = [], fill = "sand", up = ROAD }, S
   for (const part of parts) {
     // (a long side goes in lengths of 2.5 m or so, so it lies along the ground)
     const base = outline({ ring: within(part, 0) }), n = base.length, cuts = base.map((p, i) => Math.max(1, Math.round(line(p, base[(i + 1) % n]).L / 2.5))), round = d => outline({ ring: within(part, d) }).flatMap((p, i, R) => Array.from({ length: cuts[i] }, (_, k) => [0, 1].map(j => p[j] + (R[(i + 1) % n][j] - p[j]) * k / cuts[i])));
-    const steps = [[0, -.16], [0, .02], [.2, UP], ...(part.solid ? [] : [[.32, UP], [.32, UP - .06]])].map(([d, h]) => [round(d), h]), N = steps[0][0].length;
+    const steps = [[0, -.16], [0, .02], [.12, UP], ...(part.solid ? [] : [[.24, UP], [.24, UP - .06]])].map(([d, h]) => [round(d), h]), N = steps[0][0].length;
     for (let i = 0; i < N; i++) for (let k = 0; k + 1 < steps.length; k++) { const j = (i + 1) % N, [A, a] = steps[k], [B, b] = steps[k + 1]; K.quad(S, at(A[i], a), at(A[j], a), at(B[j], b), at(B[i], b), rgb(k % 3 ? KERB : SIDE, k === 2 ? 1.06 : 1)); }
-    if (part.solid) { const A = steps[2][0], c = [0, 1].map(k => A.reduce((t, p) => t + p[k] / N, 0)); A.forEach((p, i) => K.up(S, at(p, UP), at(A[(i + 1) % N], UP), at(c, UP), rgb(KERB, 1.06))); } else K.lay(fill, within(part, .3).map(([x, z]) => [x, z]), up + UP - .03);
+    if (part.solid) { const A = steps[2][0], c = [0, 1].map(k => A.reduce((t, p) => t + p[k] / N, 0)); A.forEach((p, i) => K.up(S, at(p, UP), at(A[(i + 1) % N], UP), at(c, UP), rgb(KERB, 1.06))); } else K.lay(fill, within(part, .22).map(([x, z]) => [x, z]), up + UP - .03);
     K.floor(base, (x, z) => ground(x, z) + up + UP - .02); }
   // the way through, in sixteen pieces, so it lies along the ground too
   const R = cross, n = 4, mix = (u, v) => [0, 1].map(k => (R[0][k] * (1 - u) + R[1][k] * u) * (1 - v) + (R[3][k] * (1 - u) + R[2][k] * u) * v), P = (i, j) => mix(i / n, j / n);
