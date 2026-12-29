@@ -10855,7 +10855,7 @@ bench on the deck; the kerb by the hall, which the aerial has up to a metre near
 
 Ash, with a picture of the four blocks by the Rotary clock from the air: "allow click from sky view". Clicking one there did nothing: the card only came up on foot.
 
-- **Click or tap** any artwork whose artist we credit, in Inverloch or Moorooka, from up to 150 m off (`SKY`, as for the landmarks), and its card opens where you are. A click on anything else puts it away, and so does flying half as far again, or landing. `A.skyTap` in `artworks.mjs`.
+- **Click or tap** any artwork whose artist we credit, in Inverloch or Moorooka, from up to 20 m off (`SKY`, straight from the view: 150 for its first hour, as for the landmarks, then Ash: "20m"), and its card opens where you are. A click on anything else puts it away, and so does flying 12 m, or landing. `A.skyTap` in `artworks.mjs`.
 - **Straight on one comes first**, before the Prime signs, the landmarks and the businesses, as on foot: so a mural on a shop's wall says who painted it, and the rest of the shop is still the shop. Within a fingertip of one (20 px, or 10 with a mouse, and 20 cm for a block's top) comes last, before only the kangaroo's 8 m.
 - **Only a side you can see:** not a wall's from behind it, nor through a building (`C.skySees` in `townCar`, by what a click on a car stops at).
 - No new listener, timer or fetch: it's in the tap Sky view already had, and nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
@@ -10867,10 +10867,10 @@ click in Sky view got you into nothing (22 November 2026).
 
 - **`C.skyClick`** (`townCar`, in `app.html`) is asked by Sky view's own click or tap, before the double click that zooms: so there's no new listener, and the second click doesn't zoom in. The first puts up on foot's own yellow ring and Drive
   button for 3 seconds (`pick`; a phone has the ring and a line instead of the button); the second, or the button, stands you beside it on foot and gets you in (`skyIn`).
-- **Within 11 m** (5, then 9, that evening: below) is across the ground from the view to the car's sides, with the view 16 m up or less (10, then 14): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
+- **Within 15 m** (5, then 9, then 11, that evening: below) is across the ground from the view to its sides, with the view 20 m up or less (10, then 14, then 16): Sky view zooms to about 6 m from the ground, so that's zoomed right in. Or it's from where you left yourself standing, however high the view
   is, so you can go up from beside a car and get in it from there. Higher or further off, a click does what it did.
-- **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. For
-  those that aren't cars it's 4 m more than on foot (15 m for a plane). The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
+- **What it works on:** parked cars, the ones driving round, the hotrod and the others of ours, motorbikes, boats, the bus when it's stopped, planes, helicopters, the drone's remote, the possum, the pigeon, and another player's ride. All
+  of them from 15 m off their sides, or 4 m more than on foot if that's further. The kangaroo keeps its own question. What you left yourself in counts too: "Get back in".
 - **Not through a building:** the click's line stops at the first solid one. A verandah isn't solid, so a car under one can still come up.
 - **Not:** in a race, in Escape Artist (there's no Sky view in it), with Drive me there on, or with a thumb on a stick.
 
@@ -10969,6 +10969,8 @@ Ash: "in the helicopter I want a way to be able to turn the blades off". Every h
 - Ash: "increase click distance for the artists paintings by 2m". `NEAR` in `artworks.mjs` went from 4 m to 6, for every credited mural, mosaic, sculpture and painted box in both towns. An hour later, "add another 2m": it's 8 m, and the card stays until you're 11 m off.
 - Ash: "increase click distance on fly to get into vehicles by 4m". From Sky view: 9 m from a car's sides (`SKY_NEAR`), and `SKY_MORE` is the 4 m on top of on foot's for a plane, a helicopter or a bus. The view can be 14 m up (`SKY_LOW`):
   that it's 4 m more as well is our guess. On foot nothing's changed. Later that night, "Also increase click for car by 2m on sky view": 11 m, and 16 m up. A plane, a helicopter and a bus are as they were across the ground.
+- Ash, later still, of New to check's notes: "20m", so artworks from Sky view are 20 m, where they were 150. Then "enter car from 15m is sky view", and "vehicle*": 15 m for everything you can get in, from its sides (a plane, a helicopter and a bus were measured
+  from their middles, so their noses and wings used up most of it). The view can be 20 m up: the same 4 m more, and still our guess.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
 

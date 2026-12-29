@@ -6,7 +6,7 @@
 // One whose maker isn't known isn't in the list. Add one with the page its maker's name came from.
 export const NEAR = 8;     // how close you have to be (m, from you to the artwork)
 export const LEAVE = 11;   // and how far off its card goes away
-export const SKY = 150;    // in Sky view, how far off you can tap one (m), as for the landmarks and the Prime signs
+export const SKY = 20;     // in Sky view, how far off you can tap one (m, straight from the view). 150 for its first hour, as for the landmarks and the Prime signs; then Ash, 29 December 2026: "20m"
 export const UNDER = .12, OVER = .06; // how far below and above one a click still counts as on it (m). It was 25 cm each way: the ground in front opened it, and so did the picture on the block behind
 const side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
 // a side of one: from a to b, left to right as you face it, and how high it goes from the ground
@@ -100,9 +100,9 @@ export function install(T, m, place, { root, canvas, fly }) {
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), art = hit(list, floor, F.pos, c, d.map(v => v / l));
     if (!art || art === A.art) { A.close(); return false; } A.open(art); return true; };  // (a click on the one that's open shuts it, and walks you there)
   A.over = (eye, way) => { const F = fly(); return !A.dead && !!F && foot() && list.some(art => far(art) <= NEAR) && ![null, A.art].includes(hit(list, floor, F.pos, eye, way)); };  // (is there one under the pointer? Only looked at)
-  // a click or tap in Sky view (eye and way: the line it makes; pad: as in skyHit; clear(d): is there no building in the way for the first d metres?). It opens where you are, and shuts once the view's gone half as far again, or you've landed
+  // a click or tap in Sky view (eye and way: the line it makes; pad: as in skyHit; clear(d): is there no building in the way for the first d metres?). It opens where you are, and shuts once the view's gone 12 m from there, or you've landed
   A.skyTap = (eye, way, pad = 0, clear = () => true) => { if (A.dead || T.walk || held()) return false; const q = skyHit(list, floor, eye, way, pad); if (!q || !clear(q.t - 1.2)) { A.close(); return false; }
-    A.open(q.art); A.sky = { x: eye.x, y: eye.y, z: eye.z, far: Math.max(12, q.t * .5) }; return true; };
+    A.open(q.art); A.sky = { x: eye.x, y: eye.y, z: eye.z, far: 12 }; return true; };
   let last = 0; A.frame = () => { if (!A.art || A.dead) return; const t = performance.now(); if (t - last < 250 || held()) return; last = t; const S = A.sky, p = fly()?.pos;
     if (S ? T.walk || T.car?.in || !p || Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z) > S.far : !foot() || far(A.art) > LEAVE) A.close(); };
   A.dispose = () => { A.dead = true; card.remove(); style.remove(); };
