@@ -5513,6 +5513,13 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
 
+## Inverloch: fewer people again, and a quarter fewer parked cars (29 December 2026)
+
+- Ash: "another 30% less people walking around me in inverloch plz, save on memory", then "remove about 25% of parked cars aswell".
+- **People:** 195 about town, now 136 (`invFewer`, 0.51), and 3 walk near you on a phone, 5 on a computer (4 and 7). **Parked cars:** 1,791 showing, now 1,336 (`invFewerCars`), by where they stand, the same ones for everybody. Cars put down with the pencil stay.
+- **They're never made** (`apply_fewer` in `tools/lidar/model_lidar.py`). People who'd been left out were still made, a thousandth of the size, and moved with the rest. Cars drop out before the lists you walk into, get into and hide.
+- **It saves little memory**, about 190 KB on a phone at Medium: they all share the same few shapes. What it saves is drawing: 3 to 4% fewer triangles there.
+
 ## Inverloch: what's on the town centre's flat roofs (29 December 2026)
 
 - Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
