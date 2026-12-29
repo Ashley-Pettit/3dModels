@@ -109,20 +109,6 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
-## Patch notes: your pull request's title is what players read
-
-Patch notes (Settings, About) list every change to the game from the last 7 days, one line for each pull request, by when it was merged. Nobody writes
-them: `tools/pages/patch_notes.py` reads them from the history as the pages are built. So:
-
-- **Give the pull request a title a player would understand:** what's different, and where. "Inverloch: the jetty's lights come on at dusk", not "Fix emissive flag in jetty.mjs".
-- **If it's only work behind it** (addresses, publishing, the Worker, tests) but it touches the game's files, start the title with "Behind the scenes:" and it's left out. Pull requests that only
-  touch tests, tools or notes are left out by themselves. If somebody playing could notice it, it isn't behind the scenes.
-- **Never say where something's hidden,** the golden car above all: every player can read it.
-- With several changes in one pull request, give each its own commit with a plain first line: those are listed under the title. What's under a commit's first line isn't shown.
-
-Where this comes from: on 29 December 2026 Ash said "i feel the patch notes is often missing things?", and chose "Yes, rebuild them" when shown why. The bullet points are Claude's reading of that; if Ash
-words it differently, his wording wins.
-
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's

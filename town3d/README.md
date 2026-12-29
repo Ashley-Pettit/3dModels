@@ -5819,7 +5819,7 @@ have hidden them. Step 3 of getting ready for that (Ash: "Prepare, then go priva
 page, script and style it publishes (`tools/notes/strip.mjs`). The files here keep them all, so write them as before.
 
 - **Only comments go.** A real JavaScript reader (acorn, kept beside it) says where each one is, and what's left has to read back as the same code, piece
-  by piece, on the same lines, or the build stops. Words the game shows, licences and the patch notes stay.
+  by piece, on the same lines, or the build stops. Words the game shows and licences stay.
 - **It takes about 15 s.** `BUILD_NOTES=1 python3 build.py ...` leaves them in, for a quicker try.
 
 ### Straight to prime3d.au (29 December 2026)
