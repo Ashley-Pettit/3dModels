@@ -10042,6 +10042,19 @@ Ash, with a picture of what the middle sign opens: "Polish this". It was three w
 - Moorooka has no video, so its card is just the two rows.
 - What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
 
+## Explore: a better drone (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Improve the drone". It was eleven boxes with a silent rotor that went round the body, not four that went round their own motors.
+
+- **It's a proper quadcopter** (`townDroneParts` in `app.html`, made up after no make or model): a rounded body with a stripe, four arms with a motor, a leg and a light on each, white in front and red behind, two eyes and a camera under the nose. About 1,000 triangles. The remote (`townRemoteParts`) has a screen, sticks and aerials.
+- **The rotors** are still blades on the ground and a blur in the air, as the helicopter's are. The motors are at the corners of a square, so the shimmer is a quarter turn of all four about the middle.
+- **Camera** (X on a computer): what the drone's camera sees, level however it leans. The right stick or the mouse points it. With it on, the left stick flies forward and back and turns, as the keys do. The button's the pigeon's Coo, in the same place. The frame round the picture is there from the start and only fades in.
+- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It tips forward to go and back to stop, drifts a little as it hangs there, and bounces softly off what it hits, where it stopped dead.
+- **It flew in circles** if you were looking off to one side: the view went round with the drone and the drone went after the view. Once you've turned the view yourself it stays put while a stick's flying, so forward is where you're looking. If you haven't, it goes round behind the drone straight away.
+- **In Inverloch it faces away from you** when you walk up to it (`away`), so you take off from behind it and see the remote's screen.
+- **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
+- Other players see the new one, with its blur. Beta has the old one.
+- `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
