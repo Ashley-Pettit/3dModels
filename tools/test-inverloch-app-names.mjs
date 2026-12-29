@@ -41,7 +41,7 @@ test("no letters and no Tell the team form in the app: both send the name you ty
 test("its Settings have the privacy page, a way to reach us, and nothing about sending your name", () => {
   const about = cut("      const APP_PAGES = ", "      // suggested map changes"), draw = win => new Function("window", "el", about + "\nreturn { priv, help };")(win, () => ({ innerHTML: "" })), app1 = draw({ EXPLORE_APP: "ios" }), web = draw({});
   for (const page of ["privacy", "support"]) { assert.ok((app1.priv.innerHTML + app1.help.innerHTML).includes(`https://prime3d.au/inverloch-3d/${page}/`), page); assert.ok(readFileSync(new URL(`../app-ios/pages/${page}/index.html`, import.meta.url), "utf8").includes("Inverloch Prime")); }
-  assert.ok(!/sends its player name/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends its player name/); assert.equal(web.help, null);
+  assert.ok(!/sends the name you typed/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends the name you typed/); assert.equal(web.help, null);
 });
 
 test("the noticeboard stands there in the app with nobody's notes: none fetched, no button, nothing to open", () => {
