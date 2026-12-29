@@ -5513,6 +5513,14 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
 
+## Inverloch: what's on the town centre's flat roofs (29 December 2026)
+
+- Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
+  the sheeting's ribs across the short way, clear sheets, vents, a hatch, fans on its air conditioners, and solar panels on about one in three.
+- `roofDetail` in `app.html` (`globalThis.anRoofDetail`) draws it. Used by the model's own flat roofs within 420 m of the middle of town (`apply_roofs` in `tools/lidar/model_lidar.py`), the arcade's block, FoodWorks, and
+  Williams Street's shops (`body` in `inverloch-williams.mjs`). **What's on each is made up**, by its own dice, the same every time. Redo a roof from a picture and it goes with the building it was on.
+- It goes in the same piece as its building: no more draws, and up to 1% more triangles with the whole centre in view at High. A phone gets half as many (`anRoofFew`): at most 0.4% more at Medium.
+- `tools/test-inverloch-roofs.mjs`: it stays on the roof, faces up, and nothing on it is in the same place as anything else.
 ## Inverloch: the footy and netball players drawn less far on foot (29 December 2026)
 
 - Ash: "On foot render the netball and footy players distance decreased". On foot they're drawn, and play, within 135 m of the reserve, a quarter less than the 180 m it still is driving, flying and in Sky view (`ON_FOOT` and `NEAR` in `inverloch-players.mjs`; `globalThis.anOnFoot` in `app.html` says which it is).
@@ -10042,6 +10050,19 @@ Ash, with a picture of what the middle sign opens: "Polish this". It was three w
 - Moorooka has no video, so its card is just the two rows.
 - What each one does hasn't changed. Pictured at 390, 320 and 1280 px across and 844 by 390. **Not tried on an iPhone.**
 
+## Explore: a better drone (Inverloch and Moorooka, 29 December 2026)
+
+Ash: "Improve the drone". It was eleven boxes with a silent rotor that went round the body, not four that went round their own motors.
+
+- **It's a proper quadcopter** (`townDroneParts` in `app.html`, made up after no make or model): a rounded body with a stripe, four arms with a motor, a leg and a light on each, white in front and red behind, two eyes and a camera under the nose. About 1,000 triangles. The remote (`townRemoteParts`) has a screen, sticks and aerials.
+- **The rotors** are still blades on the ground and a blur in the air, as the helicopter's are. The motors are at the corners of a square, so the shimmer is a quarter turn of all four about the middle.
+- **Camera** (X on a computer): what the drone's camera sees, level however it leans. The right stick or the mouse points it. With it on, the left stick flies forward and back and turns, as the keys do. The button's the pigeon's Coo, in the same place. The frame round the picture is there from the start and only fades in.
+- **How it flies:** still 35 km/h, and 56 on Boost, which climbs faster now as well (6.5 m/s, from 4). It tips forward to go and back to stop, drifts a little as it hangs there, and bounces softly off what it hits, where it stopped dead.
+- **It flew in circles** if you were looking off to one side: the view went round with the drone and the drone went after the view. Once you've turned the view yourself it stays put while a stick's flying, so forward is where you're looking. If you haven't, it goes round behind the drone straight away.
+- **In Inverloch it faces away from you** when you walk up to it (`away`), so you take off from behind it and see the remote's screen.
+- **It buzzes** (`eng.drone` in the engine's sound), about a third as loud as a car. Nobody has listened to it yet.
+- Other players see the new one, with its blur. Beta has the old one.
+- `node --test tools/test-inverloch-drone.mjs`. Flown in Chrome at 390x664 with the sticks' numbers set by a script, in both towns. **Not tried on an iPhone, or with a real thumb.**
 ## Explore: the helicopter's a surf rescue one (all three towns, 29 December 2026)
 
 Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, new paint, in `townHeliParts` (`app.html`), for yours and everyone else's. The golden one is the same to the last triangle.
