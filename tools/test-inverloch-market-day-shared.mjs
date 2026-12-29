@@ -17,12 +17,12 @@ const worker = (layer = 'inverloch-market') => { const W = { rows: [], gets: 0, 
     if (!/^ash(ley)?$/i.test(o.headers['X-Edits-Name'])) return { ok: false, status: 401 };
     const e = JSON.parse(o.body); assert.equal(e.town, layer); assert.ok(Array.isArray(e.paint) && typeof e.gone === 'object'); W.rows.push(...e.paint); return { ok: true, status: 200 }; };
   return W; };
-const player = (W, name, make = 'invMarketDay', x = 0, z = -190) => { let now = 100000; const P = { toasts: [], sets: [], held: false, blocked: false };
+const player = (W, name, make = 'invMarketDay', x = 0, z = -190, INV_UP = 0) => { let now = 100000; const P = { toasts: [], sets: [], held: false, blocked: false };
   P.market = { enabled: false, setEnabled(model, on, pose) { P.sets.push([on, pose]); if (on && P.blocked) return false; this.enabled = on; return true; } };
   P.T = { on: true, walk: true, pair: { cur: {} }, ...(make === 'invMarketDay' ? { glade: { market: P.market } } : { carnival: { get enabled() { return P.market.enabled; }, setEnabled: (on, pose) => P.market.setEnabled(null, on, pose) } }) };
   P.BS = { town: P.T, fly: { pos: { x, y: 6, z }, joys: [{ held: () => P.held }], touches: new Map() } };
   P.doc = { hidden: false };
-  P.app = { BS: P.BS, exLoad: null, EDITS_API: 'https://worker.test/edits/', INV_GLADE_AT: [18.6, -178.55], performance: { now: () => now },
+  P.app = { BS: P.BS, exLoad: null, EDITS_API: 'https://worker.test/edits/', INV_GLADE_AT: [18.6, -178.55], INV_UP, performance: { now: () => now },
     document: P.doc, fetch: W.fetch, playerName: () => name, toast: t => P.toasts.push(t) }; P.day = vm.runInNewContext(source + ';' + make, P.app)(P.T, {});
   P.tick = async (ms = 1000) => { now += ms; P.day.frame(); await settle(); };
   P.press = on => { P.market.enabled = on; return P.day.pressed(on); };
@@ -108,3 +108,18 @@ test("always up, from the other end of town: it goes up on Ash's screen once he'
   const W = worker(), ash = player(W, 'Ash'); ash.stand = []; ash.T.gladeBtn = { away: off => ash.stand.push(off) }; const glade = ash.T.glade; ash.T.glade = null; ash.BS.fly.pos.x = 2000; ash.day.keep(true); await settle(); assert.equal(W.rows.length, 1); assert.deepEqual([ash.sets.length, ash.stand.length], [0, 0]);
   ash.T.glade = glade; await ash.tick(); assert.equal(ash.sets.length, 0); ash.BS.fly.pos.x = 0; ash.held = true; await ash.tick(); assert.equal(ash.sets.length, 0); ash.held = false; await ash.tick(); assert.deepEqual([ash.market.enabled, ash.stand.at(-1)], [true, true]);
   ash.held = true; ash.day.keep(false); await settle(); assert.deepEqual([ash.market.enabled, W.rows.at(-1)[0]], [true, 0], 'saved, and waiting for the thumb'); ash.held = false; await ash.tick(); assert.deepEqual([ash.market.enabled, ash.stand.at(-1)], [false, false]); });
+
+// Rod, 30 December 2026: "For now, suggest that the glade market & carnival are on by default each time at startup. Much more interesting", and Ash: "Do all these". (INV_UP: when that began. The tests above are without it)
+const UP = Date.now() - 60000, BOTH = [['inverloch-market', 'invMarketDay', 0, -190], ['inverloch-carnival', ...CARNIVAL]];
+test("both are up as the town opens, whatever was pressed before that began, and with their buttons still there", async () => {
+  for (const [layer, make, x, z] of BOTH) { const W = worker(layer), one = name => { const p = player(W, name, make, x, z, UP); p.stand = []; p.T[make === 'invMarketDay' ? 'gladeBtn' : 'carnivalBtn'] = { away: off => p.stand.push(off) }; return p; }; W.rows.push([1, UP - 5000], [0, UP - 4000]);
+    const early = one('Tom'); early.app.exLoad = {}; early.day.early(); await settle(); assert.deepEqual([early.market.enabled, early.day.kept], [true, false], layer);
+    const tom = one('Tom'); await tom.tick(); await tom.tick(); assert.equal(tom.market.enabled, true, layer); assert.ok(tom.stand.every(off => off === false), 'its button stays'); for (let i = 0; i < 4; i++) await tom.tick(31000); assert.equal(tom.sets.length, 1, 'once');
+    // packed away by a visitor: on their own screen, till they next open the town
+    assert.equal(tom.press(false), false); await tom.tick(31000); await tom.tick(); assert.equal(tom.market.enabled, false, "it isn't put back up on them"); assert.equal(W.posts, 0); const again = one('Tom'); await again.tick(); await again.tick(); assert.equal(again.market.enabled, true, 'back the next time'); } });
+test("Ash still has the say: packed away by him since, it's away for everyone", async () => {
+  for (const [layer, make, x, z] of BOTH) { const W = worker(layer), one = name => player(W, name, make, x, z, UP), ash = one('Ash'), tom = one('Tom'); for (const p of [ash, tom]) { await p.tick(); await p.tick(); assert.equal(p.market.enabled, true); }
+    assert.equal(ash.press(false), true); await settle(); await tom.tick(31000); await tom.tick(); assert.equal(tom.market.enabled, false); const late = one('Rod'); await late.tick(); await late.tick(); assert.equal(late.sets.filter(q => q[0]).length, 0, 'nor for a moment, for somebody who comes later'); assert.equal(late.market.enabled, false); } });
+test("they're up if the Worker doesn't answer, too; and the page has them both so", async () => {
+  const W = worker(); W.down = true; const tom = player(W, 'Tom', 'invMarketDay', 0, -190, UP); await tom.tick(); await tom.tick(); assert.equal(tom.market.enabled, true);
+  assert.equal(host.split(', opens: INV_UP, ').length, 3); assert.equal(new Function(host.match(/const INV_UP = [^;\n]+;/)[0] + ' return INV_UP;')(), Date.UTC(2026, 11, 29, 22)); assert.ok(!/invKept\(T, \{ layer: "inverloch-xmas"[^\n]*opens/.test(host), "the Christmas tree goes by the time of year"); });
