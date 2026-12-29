@@ -11087,6 +11087,8 @@ Ash: "the new mobile btns for inverloch are nice, consider similar for chat and 
 - **Held upright,** Get out is level with the bottom of the stick and the corner, Chat's over it and Swap seats over that. On foot Chat's in the same place, further off the stick than it was.
 - **On its side** they're side by side at the bottom (`--pair`), where they were one over the other in front of what you're driving. Get in comes up where Get out will be.
 - **Get in is still a long one,** as it says what you're getting in. A computer's buttons aren't changed.
+- **And tidied up** (30 December, "also polish get in the car btn", "you can drop 'the' if needed"). 44 px high where it was 38, with the same rim, shadow and lettering, lined up over Chat, and it eases in. On a phone it says Get in car, not Get in the car (a computer's still says "the"), a long name takes two lines, and it's kept narrow
+  beside the Kit. Be the possum matches, over it.
 
 ## Explore: the stick's new look (all three towns, 29 December 2026)
 
@@ -11149,3 +11151,18 @@ Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett S
   - Ray White: raywhiteinverloch.com.au's homes for rent.
 - **Our guesses:** where in each window they are. We've no photo of what's in them now. The three windows in the arcade had their blinds down, and don't any more.
 - **An agent moves its page?** Change `go` in `AGENTS`, and `CHECKED`. `tools/test-inverloch-agent-windows.mjs` checks it's on the same site as the agent's business card (`inverloch-shops.mjs`), not that it opens.
+
+## Inverloch on High on a phone that's up to it (30 December 2026)
+
+Ash: "I ideally want high end phones running on high". Auto stopped at Medium on every phone, from when High was a second town built beside the first. In Inverloch it hasn't been since 29 December: it's Medium with all of the trees, drawn sharper (2 pixels to 1.3) and further off.
+
+- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 2), as Medium was all it could get.
+- **An Android phone that says it has 8 GB** opens as it did, and Auto takes it up once it's kept 51 frames a second on Medium for half a minute of moving about. From then on it opens on High. Memory alone doesn't say how quick one is.
+- **If it can't keep up it comes down to Medium,** after about 12 seconds under 40 frames a second (27 is for the other levels: a phone on High has somewhere to go), and opens there next time.
+- **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
+- **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
+- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
+- **Weighed on a simulated iPhone 17,** twice each on a first visit and a later one (`claude/ios-memory-inv-high-weigh`, `-times`): the most the page and its graphics held was 1,198 to 1,232 MB on Medium, and 1,262 to 1,297 on High. About 70 MB, or 6%, more. It opened in 52 to 74 s on Medium and 56 to 68 on High, so no slower (that Mac was very busy). All four on High came down to Medium in the same town when the Mac couldn't keep up.
+- **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
+- If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
+- `node --test tools/test-inverloch-high-on-phones.mjs`
