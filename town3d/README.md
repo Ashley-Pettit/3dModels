@@ -9810,10 +9810,7 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
 - **How it's kept:** in the same layers as a press (`invKept`: `inverloch-market`, `inverloch-carnival`), as a 2 where a press is a 1. A page from before this reads a 2 as on, so it shows it, with its button. The Worker didn't change.
 - **As with a press,** it goes up behind the loading screen if the answer's in time. After that it's asked for every 30 s within 400 m, and nothing goes up, comes down or goes under a thumb on a stick, or in a race, a T-rex fight or
   Escape Artist. The stand waits till what it switches is up, so if you're standing where a stall goes there's still a button.
-- **The Christmas tree** (`inverloch-xmas-tree.mjs`) is on the flat of the lawn at The Glade, clear of every stall: there's 1.7 m or more to walk round its fence on market day. It has no button: it's there while that switch is on
-  and not otherwise (`inverloch-xmas`), and nothing of it's fetched or made till then. 8.5 m to the top of its star, about 4,900 triangles (3,300 on a phone) in five draws, and one small picture for its sign. Its two strings of lights
-  take turns, about once a second, within 160 m. You can't walk through the fence, and it won't go up on top of you.
-- **It's made up.** Inverloch's carols are sung at The Glade each December, but there's no photo of a tree to go by.
+- **The Christmas tree** (`inverloch-xmas-tree.mjs`) was a made-up one at The Glade for a day. Rod's photos of the real one came that afternoon: see "Inverloch: the Christmas tree out the front of The Hub", at the end.
 - `post` in `src/explore/collision.mjs` hands back what it put up now, so the stand's can be switched off (`hidden`).
 - Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
@@ -10459,3 +10456,28 @@ Ash: "move the drone remote control to the penisoners point pinic table. Add ano
   while you fly. So everything a drone does (Follow, Home, one each, you at the remote) goes for both. Moorooka's one is as it was. Both are in Go to and New to check, and the Prime sign's Fly the drone goes to Pensioners Point.
 - **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
+
+## Inverloch: the Christmas tree out the front of The Hub (29 December 2026)
+
+Rod, with four photos he took on 28 December: "Create model of the Christmas tree that can be enabled/disabled by admin or time of year". Ash: "render the inverloch xmas tree from rods photos on whatsapp" and "There should be an admin control to turn
+it on or off". It takes over from the made-up one at The Glade, on the same switch.
+
+- **What it is** (`town3d/inverloch-xmas-tree.mjs`): a slim tree 5.15 m tall on a red drum with a gold rim, red and gold baubles, small warm lights, no star, inside a white picket fence two metres square. Its top leans 20 cm to the east, as the real one's does.
+- **How it was measured.** The four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner post and flagpoles, which were measured already. The memorial's own flagpoles and stones were left free, and came out
+  up to 4 m further north than the town has them, so they're worth another look one day. The outline (`OUT`) is read off the closest photo.
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Just you, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
+  his switch wins until the next of those days: packed away on 29 December, it's back the next 1 December. If the Worker doesn't answer it goes by the date.
+- **Nothing of it's fetched while it's away.** Up, it's one small file and four draws, behind the loading screen if the answer's in time and otherwise as Market day is: within 400 m, with no thumb on a stick. About 11,600 triangles, 8,300 on a phone, made in about 30 ms. No picture, listener or
+  timer. Its two strings of lights take turns, about once a second, within 160 m.
+- **You can walk through the fence, not the tree,** and it won't go up on top of you.
+- **Guessed:** the side nobody photographed, where each bauble hangs, and that the lights twinkle.
+- Tests: `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-always-up.mjs`. **Not tried on his iPhone yet: if a stick drops only near The Hub, have him switch the tree off before taking any code out.**
+
+## Inverloch: the primary school's way in, with no gaps (29 December 2026)
+
+Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
+
+- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
+- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
