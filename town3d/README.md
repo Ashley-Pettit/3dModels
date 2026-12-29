@@ -10444,6 +10444,17 @@ Ash: "needs a confirmation once photo is taken, saved to X with an easy way for 
   says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
 - `node --test tools/test-inverloch-drone.mjs`.
 
+### An album for photos, on Ash's switch (all three towns, on a computer, 30 December 2026)
+
+Ash: "If I left click while the download box is opening or closing and for a while after I get an error sound", then, with an album built as well, "Have you built both? Give me an admin toggle to switch in settings".
+
+- **The switch:** Settings, Just you, **Taking photos**, Keep photos in an album (`photoSec`). It's Ash's only, kept in that browser (`an3d-album`), and works there and then. Off, and for everybody else, photos go to your computer as above.
+- **The noise:** Chrome locks its own window while a file box of Windows' is up, and goes on locking it after the box has shut, till the box's own program is done. A click on a locked window makes the sound, and a page can't stop that. So the cure is no box. **Not heard on a PC from here.**
+- **The album** (`town3d/photo-album.mjs`): a photo goes in it the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** too, under Controls, while the switch is on. Newest first; one big, with Copy picture, Save to computer and Delete (two presses, and only from the album).
+- **A folder on your computer,** if you want one: chosen once in the album, and then every photo goes there as well by itself, the ones you've already taken too. That's the only box, and you press for it. It's the same one the other way uses, so choosing it in either does for both.
+- **When he picks:** the notes at `picDesk` in `app.html` say what to change to give everybody the album, and what to take out if it's not wanted.
+- `node --test tools/test-photo-album.mjs`.
+
 ### A shutter sound (all three towns, 29 December 2026)
 
 Ash: "play a camera sound if picture is taken". `snd.shutter`: four short ticks of noise and a soft knock, open and then shut a tenth of a second on, made as it plays, so there's no recording to fetch or decode. It's played as the picture's really been read, not as you press, on a phone's drone too, and it's off when the game's sound is.
