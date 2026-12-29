@@ -953,7 +953,7 @@ standard plane", and of Logan's corner note "remove the bottom right disclaimer"
 - **Inverloch:** a plane, a red car and the golden car on the lawn by The Hub, off A'Beckett Street. **Logan:** the
   same on the lawn out the front of the council, where you start. All are in Jump to. Get in shows when walking.
 - **The golden plane** in those two stands on open ground from the town's `roam` list (parks, ovals, a point), a
-  different one each visit, skipping any under water. It is not in Jump to.
+  different one each visit, skipping any under water. It is not in Jump to. (Since 29 December 2026 it has a place of its own: "The golden plane's place", at the end.)
 - **Logan's model** gained `addParts` (ai-forge branch `claude/logan-drive`, on top of `claude/logan-no-704-pin`);
   `logan-model.js` is rebuilt from it (`?v=30`), the data files unchanged.
 - **Golden car and plane:** now a fifth better than the standard ones (`GOLD = 1.2`): top speed, push, turn and boost.
@@ -10306,11 +10306,11 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Hold the left button | Takes off by itself, and flies where you point | The same |
 | Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
 | Hold the right button | Slows down, lands and stops | Pivots on the spot as you drag (since later that day. Ash: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot") |
-| Scroll | Faster, slower | Up, or down to land |
+| Scroll | Faster, slower | Up, or down to land (the helicopter lands with the left button too, pointed down) |
 | Hold both and drag | Look around | The same |
 
 - **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
-- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up rather than hitting the ground. The helicopter does till you've aimed level once, or let go: after that, aimed down, it comes right down, slows and lands (Ash, that evening: "allow left click to land the helicopter if i aim down"), and it stays down while you hold (`mayLand`, `sat`). The drone lifts to 2 m off the ground, then goes as low as you point it, down to 40 cm (it was 2 m. Ash, later that day: "the drone should be able to go a bit lower even when using just the left click mouse. It seems to have a min height"). Scroll down or C still lands it.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
@@ -10336,7 +10336,7 @@ Ash: "don't autostart the plane rings quest. It should start if I speak with the
 - **The course** (`INV_SKY`) is always the same, a scenic flight of about 10.5 km: the BMX track, the Angling Club, the jetty, the Rotary clock, Pensioners Point, Ayr Creek's lagoon, the surf club, the wreck of the Amazon, The Caves and Eagles Nest, where it ends. (For its first day it went over paddocks and hills to get back to the strip. Ash,
   29 December 2026: "keep the rings over more interesting things, no need to end back at skip".) Each ring says what the next one's over. 4:10 (4:40 on a phone), against about 2:50 flat out. The rings are bigger than Moorooka's (you've 14 m either side of the middle, not 8.5), as they're half a kilometre apart and more.
 - **The prize** is your best time, kept on the device (`skyBest2`), and Skip tells you it. And if you go back to Skip, then or any other day, he gives you the golden plane (`C.skyPrize`, `skyGold`; Ash: "if i do go back to skip give me the golden plane. Same thing just make it golden, 20% faster, with a boost, 360"): talk to him, or
-  pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane somewhere different each visit, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
+  pull up within 60 m of him. It stands across the strip from his own every visit after. The possum's mission still brings out the golden plane, there too since that evening, and the golden helicopter, which Skip doesn't. Moorooka's prize is as it was.
 - **It's Skip's plane in gold** from nose to tail, name and all (`townPlaneParts("gold")`, Inverloch only). It was white with gold trim, as Moorooka's and Logan's still are.
 - **The golden plane's 360** (X, or the button Boost sits with; `canRoll`, Inverloch only, not in Escape Artist): a roll right round, every 3 seconds. Only how it's drawn rolls. The fifth faster and the boost it already had.
 - **From what's really there:** the strip's 1,100 m of grass about a nautical mile north of town ([pilots' notes on YIVE](https://www.recreationalflying.com/threads/tips-on-yive-inverloch-airfield.48122/)).
@@ -10370,7 +10370,8 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 
 Ash: "add to drone some drone like features like auto track a person or car".
 
-- **Follow** (V on a computer): point the drone at someone and press it. It picks whoever's nearest the middle of the picture, within 100 m and in plain sight: people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Yellow corners show who it's on.
+- **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
+  You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
 - **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
 - **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
@@ -10482,3 +10483,13 @@ Ash, with a picture of the yellow glass front: "fix", "school". Grass showed thr
 - **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
 - **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
 - **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
+
+### The golden plane's place (29 December 2026)
+
+Ash: "move the golden plane when it spawns to somewhere that makes sense". It stood on one of six lawns, a different one each visit and facing any way, which was as often as not in the middle of town with no room to take off. Which place is ours to say:
+
+- **Inverloch:** the old airfield, across the strip from the scenic flights plane and pointing the same way with 900 m to go: where Skip hands it over (`INV_SKY.gold`). So it's in the one place however you unlocked it, by his rings or the possum's mission, and it's hidden till then, as before.
+- **Logan** has no airfield: beside the plane on the big lawn in Civic Centre Park, pointing the same way.
+- **Moorooka's** hasn't moved. It already had its own, on a sports ground.
+- It's `goldPlane` in `TOWN_RIDES`. The golden helicopter needs no run, so it still turns up on open ground, somewhere different each visit (`roam`).
+- `node --test tools/test-inverloch-airfield.mjs`.
