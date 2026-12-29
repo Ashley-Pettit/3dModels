@@ -10927,6 +10927,24 @@ differently). None of the photos is in the repo.
 **Guesses.** The far end and the low part beside it, the west side past the fourth window, how high the trees are and which way they lean, and which cars are parked. **Left out:** the rector's name and number and the web address on the sign, the
 notices in the porch, number plates, and the tents and trailers people had there that day.
 
+## Inverloch: Eagles Nest, from Rod's photos (29 December 2026)
+
+Rod, 28 December 2026: 82 photos of Eagles Nest, the car park, the lookouts and the stairs. The town had a plain car park there, a made-up park with a plaza behind the lookout, and a path up to 10 m out of place. It's `inverloch-eagles.mjs`
+now (`eagles` in Rod's list, last, and a piece of its own like the church: in `APART`). None of the photos is in the repo.
+
+- **Lined up:** each photo knows where it was taken to about 2 m. The shelter, its concrete, the seats and the two tall signs were worked out from six of the photos together; the asphalt, the painted bays, the grass, the paths and the rails
+  are off the state's aerial.
+- **The shelter:** three steel arches on two folded legs, 7 m apart, the front one 3.7 m up and leaning out, with 37 timber battens over them (26 on a phone), on a round of concrete with two curved seats.
+- **The car park:** one way round the scrub in the middle, 29 bays in four rows, the lane in with cars parked along it, the grass with the timber-edged pit in it, the timber rails and posts, the arrows, and the shared zone and Eagles Nest signs.
+  `inverloch-lots.mjs` doesn't have one there any more.
+- **The big lookout** (`inverloch-lookout.mjs`) is where it really is, 6 to 10 m south and west of where it was, and its walkway is straight. The wood's a darker brown, as in the photos. The drone, the drone table and the trail bike moved with it.
+- **The small lookout** over the west beach, with its rail, and **the top of the stairs** where the aerial has it, with the two grey rails and the blue board. The brown EAGLES NEST board that was there was made up, so it's gone.
+- **The bush** is crowns and flat cut-outs, thick from the path and light to draw: about 32,000 triangles for all of it, 22,000 on a phone.
+- **What stops you:** the shelter's legs, the seats, the thick bush, and the small lookout's rail, which has the drop behind it. The timber rails and posts don't.
+
+**Guesses.** How high the bush is and which bushes stand where, the small lookout's shape and spot (2 m or so), which bays have a car in them, and the lettering too small to read. **Left out:** the Bunurong artists' work and the stories on the
+signs, the pictures etched in the concrete, number plates, and the people there that day.
+
 ## The helicopter's blades, off and on (29 December 2026)
 
 Ash: "in the helicopter I want a way to be able to turn the blades off". Every helicopter in all three towns has a **Blades off** button, and R does it on a computer.
@@ -10978,21 +10996,3 @@ So a place whose spot on the map is the middle of its building (the RSL, the Bow
   in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
 - **Every shop** faces its own front when you land, 3.4 m out, in Moorooka too. Three shops there are on a lane narrower than that (Salina, Red Sea and Dinder Kitchen) and stood you in the wall across from them: you're closer in now.
 - **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.
-
-## Inverloch: Eagles Nest, from Rod's photos (29 December 2026)
-
-Rod, 28 December 2026: 82 photos of Eagles Nest, the car park, the lookouts and the stairs. The town had a plain car park there, a made-up park with a plaza behind the lookout, and a path up to 10 m out of place. It's `inverloch-eagles.mjs`
-now (`eagles` in Rod's list, last, and a piece of its own like the church: in `APART`). None of the photos is in the repo.
-
-- **Lined up:** each photo knows where it was taken to about 2 m. The shelter, its concrete, the seats and the two tall signs were worked out from six of the photos together; the asphalt, the painted bays, the grass, the paths and the rails
-  are off the state's aerial.
-- **The shelter:** three steel arches on two folded legs, 7 m apart, the front one 3.7 m up and leaning out, with 37 timber battens over them (26 on a phone), on a round of concrete with two curved seats.
-- **The car park:** one way round the scrub in the middle, 29 bays in four rows, the lane in with cars parked along it, the grass with the timber-edged pit in it, the timber rails and posts, the arrows, and the shared zone and Eagles Nest signs.
-  `inverloch-lots.mjs` doesn't have one there any more.
-- **The big lookout** (`inverloch-lookout.mjs`) is where it really is, 6 to 10 m south and west of where it was, and its walkway is straight. The wood's a darker brown, as in the photos. The drone, the drone table and the trail bike moved with it.
-- **The small lookout** over the west beach, with its rail, and **the top of the stairs** where the aerial has it, with the two grey rails and the blue board. The brown EAGLES NEST board that was there was made up, so it's gone.
-- **The bush** is crowns and flat cut-outs, thick from the path and light to draw: about 32,000 triangles for all of it, 22,000 on a phone.
-- **What stops you:** the shelter's legs, the seats, the thick bush, and the small lookout's rail, which has the drop behind it. The timber rails and posts don't.
-
-**Guesses.** How high the bush is and which bushes stand where, the small lookout's shape and spot (2 m or so), which bays have a car in them, and the lettering too small to read. **Left out:** the Bunurong artists' work and the stories on the
-signs, the pictures etched in the concrete, number plates, and the people there that day.
