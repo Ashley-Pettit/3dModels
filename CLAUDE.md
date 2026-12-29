@@ -108,6 +108,20 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
+## Patch notes: your pull request's title is what players read
+
+Patch notes (Settings, About) list every change to the game from the last 7 days, one line for each pull request, by when it was merged. Nobody writes
+them: `tools/pages/patch_notes.py` reads them from the history as the pages are built. So:
+
+- **Give the pull request a title a player would understand:** what's different, and where. "Inverloch: the jetty's lights come on at dusk", not "Fix emissive flag in jetty.mjs".
+- **If it's only work behind it** (addresses, publishing, the Worker, tests) but it touches the game's files, start the title with "Behind the scenes:" and it's left out. Pull requests that only
+  touch tests, tools or notes are left out by themselves. If somebody playing could notice it, it isn't behind the scenes.
+- **Never say where something's hidden,** the golden car above all: every player can read it.
+- With several changes in one pull request, give each its own commit with a plain first line: those are listed under the title. What's under a commit's first line isn't shown.
+
+Where this comes from: on 29 December 2026 Ash said "i feel the patch notes is often missing things?", and chose "Yes, rebuild them" when shown why. The bullet points are Claude's reading of that; if Ash
+words it differently, his wording wins.
+
 ## Never put two things in the same space
 
 Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
@@ -426,6 +440,8 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **29 December 2026, midday: Escape Artist's zone, awards and game length** (Inverloch, only in a game of it, `town3d/escape-zone.mjs`). The sticks' code isn't touched, and there's no listener or timer (one more small recording comes with the radio's, as the countdown starts). New in play: a see-through wall of five shapes (about 1,000 triangles, made as the game starts, out of sight till the last two minutes and only
   moved), and an orange edge to the screen, laid out from the start and only shown or not. The awards are written into the winners' own layer, which can be up with a thumb still down. **Not confirmed on his iPhone yet: if a stick drops only in the last two minutes of a game, take out the `zone.make()` calls first; if it's only slow then, it's the wall being
   drawn over the whole screen.**
+- **29 December 2026: Escape Artist's Look back** (Inverloch, only in a game of it, `town3d/escape-mirror.mjs`). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, on the right beside Gloat and Dodge, always laid out and only shown or not, its touch listeners all passive, held with
+  one thumb while the other's on Move; and while it's held the picture's taken from the other way (`m.setCamera`, once more a frame), so the town behind you is drawn all at once, as it is when you turn round. **Not confirmed on his iPhone yet: if a stick drops only as Look back is pressed or let go, take the `T.tag?.look?.()` call out first.**
 - **29 December 2026: bots in the race, and no turning back** (Inverloch and Logan the bots, all three the rest). The sticks' code isn't touched, and there's no new listener or timer in play. New in play: the bots, drawn as other players are; Unstick can come up after a second and goes by itself, as in Escape Artist; and one small file's fetched as the race's panel opens.
   **Not confirmed on his iPhone yet: if a stick drops only in a race, have him race with 0 bots first.**
 - **28 December 2026, night: where a tap on the ground sends you, by itself** (all three towns, `goSpot` in `app.html`, `trace` in `src/explore/collision.mjs`). It's worked out on the paving, not the bare ground under it, and in Inverloch it stops at a house, a car or a fence. Under a millisecond, once, as the finger lifts. Nothing about when a tap
@@ -466,6 +482,7 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **29 December 2026: The Hub up close, by itself** (Inverloch only: `town3d/inverloch-hub-close.mjs`, `T.hubClose`). The sticks' code isn't touched, and there's no listener, timer, fetch or page change. It's 9 pieces, made and sent to the graphics chip behind the loading screen, and moved into
   place within 14 m of The Hub and away again past 18. At phone size, walking up and in sent the chip no picture and no shape. But it's about 34,000 more triangles and 8 MB more of pictures on a phone, as Inverloch opens. The iPhones that stay on Low don't load it. **Not confirmed on his iPhone yet: if a stick
   drops only at The Hub, or Inverloch starts closing as it opens, take the `installHubClose` line out of `app.html` first (and `close: !!nearAsset` with it, or the stacked chairs go).**
+  Later that night, the library's end of its lobby: about 4,000 more triangles on a phone and a cupboard, a board and a bin that stop you, sent behind the loading screen with the rest. Nothing new in play.
 - **29 December 2026: the oval clears for a helicopter, and an ambulance comes on** (Inverloch only: `town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, called from `inverloch-players.mjs`). No listener, timer, fetch or page change. In play it's a few small shapes, all but the ambulance only drawn while a helicopter's over the oval, and one message once a minute at most.
   The same day, Get out works when you've almost landed and Go to puts your car beside the plane: only as you press them. **Not confirmed on his iPhone yet.**
 - **29 December 2026: nothing built is drawn past 1 km on foot, by itself** (Inverloch only: `farThings` in `town3d/join-parts.mjs`, `T.far`). Less is drawn. No listener, timer, fetch or page change, and nothing's sent to the graphics chip as a piece comes back: on a phone it all went there behind the loading screen. It's worked out three times a second, in under a
@@ -486,8 +503,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   screen. The town centre's close-up can still arrive as you walk in, as it always has, a quarter of the size and with nothing for the chip to work out. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take the `packing` line out of `townModelOpen` in `app.html` first** (the pictures then load as they did).
 - **29 December 2026: another player in Sky view isn't left standing in the town** (all three towns, `upTop` in `townPeers`). The sticks' code isn't touched, and no listener, timer, fetch or page change is new. In play, their figure goes as they go up and is made again as they come down, thumbs down or not, as it already was when they got in or out of a
   car. **Not confirmed on his iPhone yet: if a stick drops only as somebody comes back from Sky view, take the `gone(q.b) ? "none"` out of `P.frame` first.**
-- **29 December 2026: Escape Artist's Look back** (Inverloch, only in a game of it, `town3d/escape-mirror.mjs`). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, on the right beside Gloat and Dodge, always laid out and only shown or not, its touch listeners all passive, held with
-  one thumb while the other's on Move; and while it's held the picture's taken from the other way (`m.setCamera`, once more a frame), so the town behind you is drawn all at once, as it is when you turn round. **Not confirmed on his iPhone yet: if a stick drops only as Look back is pressed or let go, take the `T.tag?.look?.()` call out first.**
+- **29 December 2026: the helicopter's Blades off** (all three towns, only while you're in a helicopter). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, there from getting in to getting out, its one touch listener passive. With the blades off the stick does
+  nothing **on purpose**, till you press Blades on or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
