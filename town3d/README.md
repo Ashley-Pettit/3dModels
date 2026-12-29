@@ -8054,6 +8054,17 @@ Ash: "make escape artist last 10 mins, plane at 1 min left. Make the make alt in
 - **Bots** are 5% slower again (`BOT.quick`).
 - An old copy of the page in the same game stops at five minutes, and needs a reload.
 
+### Look back (29 December 2026)
+
+Ash: "in escape artist i want a button that quickly shows me whats behind me, like press and hold something to check my mirror". `escape-mirror.mjs`: hold Look back, or F on a computer, and the view's the other way round until it's let go of.
+
+- **For everyone in the game**, from the countdown to the end, on foot and in anything. In a car it's from in front, looking back over the roof, as car games do it, so you can see how near they are. With no room in front (your nose to a wall) it's over the tail instead, and stays there till you let go.
+  On foot it's your own eyes turned round, or from in front of you if you're zoomed out.
+- **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
+  told, so you carry on the way you were going, and letting go puts it back in the one frame.
+- **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
+- **The button** is low on the right on a phone, where the Look stick was, under your right thumb, and over Dodge on a computer. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
+
 ### Its bots (27 December 2026)
 
 Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a bot, on the game's card, puts one in (up to three), so there's a game with nobody else about. `escape-bot.mjs` is how it gets about, and the rest is in `escape-artist.mjs`.
