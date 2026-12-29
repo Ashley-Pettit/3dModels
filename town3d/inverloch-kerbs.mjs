@@ -7,7 +7,8 @@
 //
 //   drive   a painted driveway: the kerb drops to 1 cm, and the ground still comes up to it
 //   ramp    a footpath: flush, with a ramp of concrete down to the path
-//   flat    a driveway somebody's built that the kerb's to go right across, flush, however wide it is (the BP's)
+//   flat    a driveway somebody's built that the kerb's to go right across, flush, however wide it is (the BP's), or one of the town's own lanes or drives turning off: those come with the way they
+//           run and what they're made of, and have a ramp from the kerb down to them. (The kerb stopped dead each side of a lane: Ash, 29 December 2026, "Fix the list known issues")
 //   apron   a driveway someone has built in front of a house, or paving with a kerb of its own. Not in the plan: found by `seen`, which looks at every
 //           piece as it's added to the town. Up to 9 m of it, the kerb goes flush and the grass stops; more than that, the kerb stops as well
 //   walk    a footpath running right along behind the kerb: concrete from one to the other, and no grass (The Esplanade, along The Glade)
@@ -21,13 +22,14 @@ const REACH = 2.6;                                                           // 
 const TILE = 240, CELL = 16;
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, rgb = (...c) => c.map(lin);
 const GREY = rgb(.62, .6, .55), PALE = rgb(.8, .78, .73), PATH = [.517, .498, .456];  // (a ramp the colour the model's footpaths come out, seen from above at midday: 196, 190, 176)
+const LANE = { 1: [.438, .345, .201], 3: PATH };  // (and the colours its lanes do, the same way: gravel and concrete. Asphalt ones are laid with the asphalt, `tar`)
 const key = (i, j) => (i + 4096) * 16384 + j + 4096;
 
 // the plan, unpacked: centimetres to metres, steps to places
 export function unpack(plan) {
   const line = p => { const out = new Float64Array(p.length); let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; out[i] = x / 100; out[i + 1] = z / 100; } return out; };
   const runs = plan.runs.map(r => { const p = line(r.p), n = p.length / 2, far = new Float64Array(n); for (let i = 1; i < n; i++) far[i] = far[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]);
-    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), flat: m(r.flat), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), walk: (r.walk || []).map(m), cover: [], tar: [], mine: [] }; });
+    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), flat: m(r.flat), lane: (r.flat || []).filter(q => q.length > 2).map(([a, b, x, z, of]) => [a / 100, b / 100, x / 100, z / 100, LANE[of] || "tar"]), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), walk: (r.walk || []).map(m), cover: [], tar: [], mine: [] }; });
   const corners = plan.corners.map(([p, marks, tris]) => { const q = line(p), n = marks.length; let x = 0, z = 0, k = 0; for (let i = 0; i < n; i++) if (marks[i] === "-") { x += q[i * 2]; z += q[i * 2 + 1]; k++; } return { p: q, marks, tris, x: x / (k || 1), z: z / (k || 1), taken: false }; });
   const under = (plan.under || []).map(([h, p, tris]) => ({ h: h / 100, p: line(p), tris }));
   return { runs, corners, under };
@@ -111,7 +113,7 @@ export function makeKerbs(plan, { road, ground }) {
   // The kerbs, in squares: { x, z, kerb: { pos, col, idx }, bank: { pos, idx } }. The corners have to be in first
   const laid = [], laidCells = new Map();
   function build() {
-    const tiles = new Map(), stats = { metres: 0, aprons: 0, own: 0, moved: 0, left: 0 };
+    const tiles = new Map(), tar = [], stats = { metres: 0, aprons: 0, own: 0, moved: 0, left: 0 };
     const tile = (x, z) => { const i = Math.floor(x / TILE), j = Math.floor(z / TILE), k = key(i, j); let t = tiles.get(k); if (!t) tiles.set(k, t = { x: (i + .5) * TILE, z: (j + .5) * TILE, kerb: { pos: [], col: [], idx: [] }, bank: { pos: [], idx: [] } }); return t; };
     for (const r of runs) {
       const N = r.far.length, cover = joinSpans(r.cover).filter(([a, b]) => b - a > 1), asked = ([a, b]) => r.flat.some(([c, d]) => a < d && b > c), own = [...cover.filter(q => q[1] - q[0] > OWN && !asked(q)), ...joinSpans(r.mine)], apron = [...[...cover, ...joinSpans(r.tar).filter(([a, b]) => b - a > 1)].filter(([a, b]) => b - a <= OWN), ...r.flat].map(([a, b]) => [a - .08, b + .08]); stats.aprons += apron.length; stats.own += own.length;
@@ -134,7 +136,9 @@ export function makeKerbs(plan, { road, ground }) {
         // the same street carrying on past where it's meant to end, not a path beside it, which is lower
         else if (!inCut) { const low = y - ground(x - nx * .06, z - nz * .06) < ASPHALT, more = o => { const q = over(o); return !!q && (q[1] >= ASPHALT || low && q[1] > .03 && q[0] > y - .08); };
           if (more(.35)) { let o = .5; while (o < REACH && more(o)) o += .15; if (o >= REACH) return null; e = half(o - .15, o, more); y = tar(e - .06); if (y == null || more(e + .35)) return null; stats.moved++; } }
-        const out = o => [x + nx * (e + o), z + nz * (e + o)], y0 = channel(x + nx * (e - CHANNEL), z + nz * (e - CHANNEL), y), end = r.round ? 9 : Math.min(s, r.long - s);
+        // (across a lane's opening it's as high as the street: a lane lies 6 cm lower, and where the street's edge falls a hand short, on a bend, the kerb dipped to the lane in the middle of it)
+        const lane = inCut && r.lane.some(([a, b]) => s > a - .1 && s < b + .1); if (lane) { const q = tar(e - .35); if (q != null && q > y + .025) y = q; }
+        const out = o => [x + nx * (e + o), z + nz * (e + o)], y0 = Math.max(channel(x + nx * (e - CHANNEL), z + nz * (e - CHANNEL), y), lane ? y - .02 : -99), end = r.round ? 9 : Math.min(s, r.long - s);
         let up = Math.min(1, end / EASE), grow = Math.min(1, end / FEATHER); for (const [a, b, low] of dropAt(s)) { const o = s < a ? a - s : s > b ? s - b : 0; if (o < EASE) up = Math.min(up, low + (1 - low) * o / EASE); } for (const q of cuts) { const o = s < q[0] ? q[0] - s : s > q[1] ? s - q[1] : 0; if (o < FEATHER) grow = Math.min(grow, o / FEATHER); }
         const along = g => { let k = 0; while (k < g.length - 1 && g[k + 1][0] < s) k++; const a = g[k], b = g[Math.min(k + 1, g.length - 1)]; return b[0] > a[0] ? a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))) : a[1]; };
         let w = BANK; for (const [, , g] of grassAt(s)) w = Math.min(w, along(g)); const path = walkAt(s).find(([a, b]) => s > a - .02 && s < b + .02); if (path) w = along(path[2]);
@@ -169,13 +173,16 @@ export function makeKerbs(plan, { road, ground }) {
       // (they run the way the path runs, and end square across it: they were square to the kerb, so where a path meets a corner at an angle its ramp stuck out
       // either side of it. Ash, 23 December 2026: "Looks blocky")
       // (and at the back of the kerb they're a centimetre over it. They were level with it, so where a street bends or dips a sliver of the kerb came through: Mariner Place, 29 December 2026)
-      for (const [a, b, dx, dz] of r.ramp) { const m = (a + b) / 2; if ([...own, ...apron].some(q => m > q[0] && m < q[1])) continue;
+      // (a lane's goes down to the lane, which lies 6 cm or so under the street. Where somebody's paved over it, that's the way up already)
+      const paved = [...cover, ...joinSpans(r.tar)];
+      for (const [a, b, dx, dz, lane] of [...r.ramp, ...r.lane]) { const m = (a + b) / 2; if ([...own, ...(lane ? paved : apron)].some(q => m > q[0] && m < q[1])) continue;
         const at = []; for (let s = a, n = Math.max(2, Math.ceil((b - a) / .5)), k = 0; k <= n; k++, s = a + (b - a) * k / n) { let i = 1; while (i < N - 1 && r.far[i] < s) i++; at.push(station(s, i, 0)); } if (at.some(q => !q)) continue;
-        const mid = at[at.length >> 1], [wx, wz] = dx || dz ? [dx, dz] : [mid.nx, mid.nz], go = q => Math.max(.4, wx * q.nx + wz * q.nz), end = Math.max(...at.map(q => q.x * wx + q.z * wz + BACK / go(q))) + BANK, fx = mid.x + wx * (end - mid.x * wx - mid.z * wz), fz = mid.z + wz * (end - mid.x * wx - mid.z * wz), f = road(fx, fz); if (f != null && f > mid.y - .05 && f - ground(fx, fz) > ASPHALT) continue;
-        const e = at.map(q => { const k = BACK / go(q), l = end - q.x * wx - q.z * wz, X = q.x + wx * l, Z = q.z + wz * l; return [[q.x - q.nx * .02, q.y + .012, q.z - q.nz * .02], [q.x + wx * k, q.y + .024, q.z + wz * k], [X, ground(X, Z) + .122, Z]]; });
-        const t = tile(e[0][0][0], e[0][0][2]).kerb, o = t.pos.length / 3; for (const q of e) for (const v of q) { t.pos.push(...v); t.col.push(...PATH); } for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) { const u = o + k * 3 + j; t.idx.push(u, u + 4, u + 1, u, u + 3, u + 4); } }
+        const mid = at[at.length >> 1], [wx, wz] = dx || dz ? [dx, dz] : [mid.nx, mid.nz], go = q => Math.max(.4, wx * q.nx + wz * q.nz), end = Math.max(...at.map(q => q.x * wx + q.z * wz + BACK / go(q))) + BANK, fx = mid.x + wx * (end - mid.x * wx - mid.z * wz), fz = mid.z + wz * (end - mid.x * wx - mid.z * wz), f = road(fx, fz); if (lane ? f == null || f > mid.y - .02 : f != null && f > mid.y - .05 && f - ground(fx, fz) > ASPHALT) continue;
+        const e = at.map(q => { const k = BACK / go(q), l = end - q.x * wx - q.z * wz, X = q.x + wx * l, Z = q.z + wz * l; return [[q.x - q.nx * .02, q.y + .012, q.z - q.nz * .02], [q.x + wx * k, q.y + .024, q.z + wz * k], [X, lane ? (road(X - wx * .1, Z - wz * .1) ?? f) + .012 : ground(X, Z) + .122, Z]]; });
+        if (lane === "tar") { for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) tar.push(...e[k][j], ...e[k + 1][j + 1], ...e[k][j + 1], ...e[k][j], ...e[k + 1][j], ...e[k + 1][j + 1]); continue; }
+        const t = tile(e[0][0][0], e[0][0][2]).kerb, o = t.pos.length / 3; for (const q of e) for (const v of q) { t.pos.push(...v); t.col.push(...(lane || PATH)); } for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) { const u = o + k * 3 + j; t.idx.push(u, u + 4, u + 1, u, u + 3, u + 4); } }
     }
-    return { tiles: [...tiles.values()], stats };
+    return { tiles: [...tiles.values()], stats, tar: new Float32Array(tar) };
   }
   const TONE = [GREY, GREY, PALE, PALE];
   function lay(t, a, b, stats) {
@@ -218,7 +225,8 @@ export function installKerbs(T, m, plan) {
       const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -1, -2) }]);
       // (lit as if they were flat, and drawn from above only: a splinter of one that stands nearly on end between two streets was a black line across the mouth of Goroke Street, 26 December 2026)
       if (corner.length) m.addParts([{ positions: corner, normals: up(corner.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, onMesh: d => pull(d, -2, -4) }]);
-      const { tiles: list, stats } = kerbs.build(); soil = earth(); room = m.insides?.()?.scene;
+      const { tiles: list, stats, tar } = kerbs.build(); soil = earth(); room = m.insides?.()?.scene;
+      if (tar.length) m.addParts([{ positions: tar, normals: up(tar.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, onMesh: d => pull(d, -3, -6) }]);
       const [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)
       const parts = [], keep = (me, town, d) => { if (me.town !== town) { me.town = town; me.meshes = []; me.on = true; } me.meshes.push(d); };  // (town: 0 for the one it opens with, 1 for the next)
       for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], bank: null, fresh: false, town: 0 }; let laid = 0, sown = 0; tiles.push(me);
