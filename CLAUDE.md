@@ -443,6 +443,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   and Leave, for Tide, Layers and For sale), only with no finger down; the way round The Hub or an arcade is worked out once, as you first go in, then too; and a tap on a doorway walks you through it. **Not confirmed on his iPhone yet: if a stick drops only in one of those, or just after going in or out, take out `T.indoors?.frame()` first.**
 - **29 December 2026: the oval clears for a helicopter, and an ambulance comes on** (Inverloch only: `town3d/inverloch-landing.mjs` and `town3d/inverloch-ambulance.mjs`, called from `inverloch-players.mjs`). No listener, timer, fetch or page change. In play it's a few small shapes, all but the ambulance only drawn while a helicopter's over the oval, and one message once a minute at most.
   The same day, Get out works when you've almost landed and Go to puts your car beside the plane: only as you press them. **Not confirmed on his iPhone yet.**
+
+- **29 December 2026: nothing built is drawn past 1 km on foot, by itself** (Inverloch only: `farThings` in `town3d/join-parts.mjs`, `T.far`). Less is drawn. No listener, timer, fetch or page change, and nothing's sent to the graphics chip as a piece comes back: on a phone it all went there behind the loading screen. It's worked out three times a second, in under a
+  millisecond. **Not confirmed on his iPhone yet: if a stick drops in Inverloch only on foot, take the `T.far?.(` call out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
