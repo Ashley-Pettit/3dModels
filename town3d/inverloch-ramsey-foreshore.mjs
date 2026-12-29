@@ -7,8 +7,8 @@
 //
 // The town's own path is 2 or 3 metres nearer the sea along here than the real one, and its street 3 metres nearer the houses, so there's a little more grass on both sides.
 // Guesses: which tree is which inside the bush, everything between it and the beach (the aerial alone), and how high the tall ones are. Not here: the folding sign by the pole, and everybody in the photos.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=14";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=3";
 
 // the shared path, down the middle (town.json's)
 export const PATH = [[-120.9, -134.4], [-133.2, -126], [-140, -121.7], [-145, -119.9], [-152, -118.6], [-157, -116.7], [-161, -113.9], [-166.2, -109.4], [-172.6, -103.6], [-177.4, -98.9], [-184.5, -90.4], [-190, -84.6], [-199.7, -73.1], [-206.5, -65.6], [-220.9, -52.7]];

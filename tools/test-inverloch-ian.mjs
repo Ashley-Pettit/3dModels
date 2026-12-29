@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, inside, toLine } from "./inverloch/places-stub.mjs";
 import * as I from "../town3d/inverloch-ian.mjs";
-import * as L from "../town3d/inverloch-lions-stall.mjs?v=6";
+import * as L from "../town3d/inverloch-lions-stall.mjs?v=7";
 import { createGladeMarket } from "../town3d/glade-market.mjs";
 import { gladeWalkingRoute } from "../town3d/glade-walking.mjs";
 

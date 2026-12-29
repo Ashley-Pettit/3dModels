@@ -4,7 +4,7 @@
 //
 // The roof's corners are off the state's aerial photo; the posts, heights and what's under it are off Rod's photos, two of which were solved for where they were taken from: ten points on it come out within
 // 10 cm. The phone says those were taken with its widest lens (13 mm), and they weren't: they fit at 24. Guesses: the frame up under the roof, and the far sides of the barbecue. The round signs are plain ones of our own with the club's name on, not its badge.
-import { bits } from "./inverloch-bits.mjs?v=4";
+import { bits } from "./inverloch-bits.mjs?v=5";
 
 const AT = [59.29, -194.28], TURN = .208, C = Math.cos(TURN), S = Math.sin(TURN), LONG = 4.22, OUT = 2.95;
 // u: along it from the middle, east; v: across it, towards the beach

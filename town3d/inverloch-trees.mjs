@@ -1,6 +1,6 @@
 // A tree you can see through, for the places Rod photographed: stems from the foot, each with its bent arms, and a bunch of leaves on the end of every one. There's no dark lump in the middle of it, as the
 // scrub's trees have (inverloch-scrub.mjs), so it's for where you walk underneath. About 100 to 400 triangles. It rolls the scrub's dice, not the kit's.
-import { HUES } from "./inverloch-scrub.mjs?v=2";
+import { HUES } from "./inverloch-scrub.mjs?v=3";
 
 export const trees = (K, G) => { const { ground, small } = K, { span } = G;
   // at a spot, how high. `stems`: which way each one leans, how far, and how low its outside arms hang (0 to 1); `low`: how far up they fork; `head`: how big a bunch is; `bloom`: 1 for flowers on it

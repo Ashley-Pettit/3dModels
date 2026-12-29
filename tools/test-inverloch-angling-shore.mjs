@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as S from "../town3d/inverloch-angling-shore.mjs?v=2";
-import * as C from "../town3d/inverloch-angling-club.mjs?v=4";
+import * as C from "../town3d/inverloch-angling-club.mjs?v=5";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
 import { fights } from "./flicker/planes.mjs";
 const read = f => readFileSync(new URL("../" + f, import.meta.url)), text = f => read(f).toString("utf8"), app = text("app.html"), SRC = text("town3d/inverloch-angling-shore.mjs"), CLUB = text("town3d/inverloch-angling-club.mjs"), town = JSON.parse(text("town3d/town.json")), say = p => (p || []).map(v => v.toFixed(1)).join(", ");

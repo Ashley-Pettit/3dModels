@@ -18,8 +18,8 @@
 // The arcade itself is in inverloch-scott-arcade.mjs, from the street to the glass here, with the pavers and the wall that steps in on the right: its w is LEN more than o.
 //
 // The wall's own measure: u metres east along it from the middle of the arcade, o out from it towards the car park.
-import { line, four, clear } from "./inverloch-kit.mjs?v=13";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { line, four, clear } from "./inverloch-kit.mjs?v=14";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
 import { topped } from "./inverloch-roof-tops.mjs?v=1";
 
 export const LEN = 33.3;   // (how far in the building's back is from its shopfronts)
