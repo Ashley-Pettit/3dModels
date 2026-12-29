@@ -10,7 +10,7 @@
 // 0 is a street where the data has two days and can't say which house is which: those bins stay in, and the card says to look it up.
 //
 // The model asks globalThis.anBinNight(day) as it draws each yard. Nothing's looked up while you play, and there's nothing to listen for but the taps that Explore already hands on.
-import { hit, iso, state, draw, CLOSE } from "./inverloch-bins.mjs?v=3";
+import { hit, iso, state, draw, CLOSE } from "./inverloch-bins.mjs?v=4";
 export { draw };  // (a bin's shape is the same in both towns)
 
 export const SOURCE = "https://www.brisbane.qld.gov.au/bins-waste-and-recycling/waste-and-recycling-bins/bin-collections";
