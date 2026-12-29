@@ -10,11 +10,11 @@
 import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
 import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=2";
 
-// down the middle of it, from the kerb by the light to the bend past the last photo. Then the map's own line as far as the kerb on Surrey Place (it's gravel there on the aerial too), with nothing of ours beside it. Past that it's the map's own path
+// down the middle of it, from the kerb by the light to the bend past the last photo. Then on to the concrete at the kerb on Surrey Place, off the aerial. What's beside that, and everything past the street, is in inverloch-ayr-creek.mjs
 export const PATH = [[-1869.9, -554.3], [-1866, -553.6], [-1856, -553.6], [-1851, -553.4], [-1846, -552.6], [-1840, -551], [-1834, -549.4], [-1828, -548.1], [-1820, -547.9], [-1809, -548.6], [-1800, -549.6], [-1794.5, -550.2], [-1790.5, -549.8], [-1787, -547.8], [-1782, -545], [-1777.5, -541.9], [-1772.5, -539.5], [-1767.5, -538.3], [-1762, -538], [-1755.5, -538.7], [-1750, -539.1], [-1745, -538.4], [-1740, -537.6], [-1733, -536.9], [-1724, -536.2], [-1717, -535.2], [-1711, -533.9], [-1704, -532.2], [-1697.5, -531], [-1690, -529.4], [-1684, -528.5], [-1680, -528], [-1674, -527.3], [-1665, -527], [-1656, -527.9], [-1650, -527.8], [-1643, -526.8], [-1636, -525], [-1628, -521.9], [-1624.4, -520.9], [-1613.2, -518.6]];
-export const REST = [[-1613.2, -518.6], [-1596.9, -516.9], [-1584.7, -517.9], [-1572.4, -516.2], [-1566.4, -515.16]];
-const long = P => P.slice(1).reduce((s, p, i) => s + line(P[i], p).L, 0), back = P => [...P].reverse();
-const part = (P, a, b) => { const out = []; let l = 0; for (let i = 0; i + 1 < P.length; i++) { const Q = line(P[i], P[i + 1]), u = Math.max(0, a - l), v = Math.min(Q.L, b - l); if (v - u > .05) { if (!out.length) out.push(Q.at(u)); out.push(Q.at(v)); } l += Q.L; } return out; };
+export const REST = [[-1613.2, -518.6], [-1606, -517.7], [-1598, -516.9], [-1590, -516.3], [-1582, -516.35], [-1575, -516], [-1570, -515.1], [-1568.5, -514.8]];
+export const long = P => P.slice(1).reduce((s, p, i) => s + line(P[i], p).L, 0), back = P => [...P].reverse();
+export const part = (P, a, b) => { const out = []; let l = 0; for (let i = 0; i + 1 < P.length; i++) { const Q = line(P[i], P[i + 1]), u = Math.max(0, a - l), v = Math.min(Q.L, b - l); if (v - u > .05) { if (!out.length) out.push(Q.at(u)); out.push(Q.at(v)); } l += Q.L; } return out; };
 // ---- the back fences: straight, along the ends of the yards. The first two yards' is plain; from the gate east it has the woven strip on top
 export const fenceAt = x => -541 + .126 * (x + 1816);
 export const FENCE = [-1816.3, -1697.2], WEAVE = [-1773, -1721], GATE = -1779.4;
@@ -68,15 +68,39 @@ export const art = {
 };
 
 export const SEED = 53;
-export function build(K) {
-  const { ground, small, rgb, solid } = K;
+// how the track's bush and trees are drawn, for this and for the rest of it past Surrey Place (inverloch-ayr-creek.mjs)
+export const growing = (K, seed) => {
+  const { ground, small } = K;
   // Two cut-outs that cross at a very small angle flicker where they do, so each is held up to the ones near it as it's stood up, and turned 3 degrees, or 6, if it's nearly in line with one (as by Ramsey Boulevard)
   const stood = new Map(), up3 = (a, b, d) => { const p = b.map((v, i) => v - a[i]), q = d.map((v, i) => v - a[i]), n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], l = Math.hypot(...n) || 1; return n.map(v => v / l); }, cell = (x, z) => Math.floor(x / 4) + "," + Math.floor(z / 4);
   const stands = (name, a, b, c, d, k) => { const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2, near = []; for (const i of [-4, 0, 4]) for (const j of [-4, 0, 4]) near.push(...stood.get(cell(mx + i, mz + j)) || []); const w = Math.hypot(b[0] - a[0], b[2] - a[2]) / 2 + .3; let Q = [a, b, c, d], n;
     for (let t = 0; t < 9; t++) { n = up3(Q[0], Q[1], Q[3]); if (!near.some(o => Math.hypot(o.x - mx, o.z - mz) < w + o.w && Math.abs(n[0] * o.n[0] + n[1] * o.n[1] + n[2] * o.n[2]) > .999 && (D => Math.min(...D) < .004 && Math.max(...D) > -.004)(Q.map(p => o.n[0] * (p[0] - o.p[0]) + o.n[1] * (p[1] - o.p[1]) + o.n[2] * (p[2] - o.p[2]))))) break; const e = (t % 2 ? -1 : 1) * .055 * (t + 1), C = Math.cos(e), S = Math.sin(e); Q = Q.map(([x, y, z]) => [mx + (x - mx) * C - (z - mz) * S, y, mz + (x - mx) * S + (z - mz) * C]); }
     const key = cell(mx, mz); (stood.get(key) || stood.set(key, []).get(key)).push({ x: mx, z: mz, w, n, p: Q[0] }); K.pic(name, ...Q, k); };
-  const G = scrub({ ...K, pic: stands }, { seed: SEED }), { span, rnd, pick } = G, up = ([x, z], h) => [x, ground(x, z) + h, z];
+  const G = scrub({ ...K, pic: stands }, { seed }), { span, rnd, pick } = G, up = ([x, z], h) => [x, ground(x, z) + h, z];
   const sheet = (name, [x, z], n, w, h, y, k, lean = 0) => { const u = [n[1], -n[0]], s = rnd() < .5 ? -1 : 1, g = ground(x, z) + y, P = (e, t) => [x + u[0] * w / 2 * e * s + n[0] * lean * t, g + h * t, z + u[1] * w / 2 * e * s + n[1] * lean * t]; stands(name, P(-1, 0), P(1, 0), P(1, 1), P(-1, 1), k); };
+  // ==== the trees. A clump of leaves: a small dark middle, cut-outs through it that hang below it, and more round the outside
+  const shade = (H, k) => H.reduce((n, c, i) => n * 256 + Math.round(255 * c * k[i]), 0);
+  const crown = ([x, y, z], R, H, k = 1) => { const a = rnd() * 3.14, hang = (m, q, w, h, y0) => sheet("ripple.clump", q, m, w, h, y0 - ground(...q), H.map(v => v * k * span(.82, 1.08))); K.leaves(x, y + R * .08, z, R * .6, R * .42, shade(H, [.42, .5, .37]), { rough: .24, n: 5 });
+    for (let i = 0, n = small ? 2 : 3; i < n; i++) { const t = a + i * 3.1416 / n; hang([Math.cos(t), Math.sin(t)], [x, z], R * span(2.2, 2.7), R * span(1.2, 1.45), y - R * .72); } for (let i = 0, n = small ? 2 : 4; i < n; i++) { const t = a + .5 + i * 6.283 / n, m = [Math.cos(t), Math.sin(t)]; hang(m, [x + m[0] * R * .62, z + m[1] * R * .62], R * span(1.6, 2.1), R * span(.95, 1.25), y - R * span(.45, .75)); }
+    if (rnd() < .45) sheet("gladeBush.top", [x, z], [Math.cos(a + 1), Math.sin(a + 1)], R * span(1.8, 2.3), R * span(1, 1.3), y + R * .1 - ground(x, z), H.map(v => Math.min(1, v * 1.55 * k))); };
+  // a gum: a trunk that forks, arms out to the sides that turn up at the ends, and two clumps on each
+  const gum = ([x, z, h, wide, r], { lean = [0, 0], a0 = 0, arms = 5, bark = 0x51443a, hue = "olive", fork = .34, head = 1.7, limbs = [], burl = 0 } = {}) => { const g = ground(x, z), P = (a, d, y) => [x + lean[0] * y / h + Math.cos(a) * d, g + y, z + lean[1] * y / h + Math.sin(a) * d], H = HUES[hue], top = P(a0, h * .02, h * fork);
+    K.limb(P(a0, 0, -.25), P(a0, .02, .55), r * 1.5, r * 1.02, bark, .94); K.limb(P(a0, .02, .55), P(a0 + 1, r * .12, h * fork * .55), r * 1.02, r * .86, bark); K.limb(P(a0 + 1, r * .12, h * fork * .55), top, r * .86, r * .7, bark, .96);
+    if (burl) K.leaves(...P(a0 + burl, r * 1.2, h * fork * .86), .34, .3, 0x4c4038, { rough: .3, n: 6 });
+    for (const [a, y, l, q] of limbs) { const A = P(a, r * .3, y), B = P(a + .1, l, y + l * .35); K.limb(A, B, q * 1.15, q, bark); K.leaves(...B, q * 1.2, q * 1.05, 0xa98f6e, { rough: .2, n: 5 }); }
+    // (the middle of it goes on up, and the arms come off that at different heights)
+    const mid = P(a0 + 2, wide * .1, h * (fork + (.9 - fork) * .45)), tip = P(a0 + 3.4, wide * .16, h * .86); K.limb(top, mid, r * .7, r * .46, bark, .98); K.limb(mid, tip, r * .46, r * .14, bark, .95); crown(tip, head * .95, H);
+    for (let i = 0; i < arms; i++) { const a = a0 + i * 2.4 + span(-.3, .3), f = (i + span(.1, .6)) / arms * .85, A = top.map((v, q) => v + (mid[q] - v) * f), low = h * (fork + (.9 - fork) * .45 * f), up2 = h * .92 - low, E = P(a, wide * span(.42, .58), low + up2 * span(.22, .4)), T = P(a + span(-.45, .45), wide * span(.78, .98), low + up2 * span(.42, .72)), R = head * span(.82, 1.08); K.limb(A, E, r * .46, r * .28, bark, .98); K.limb(E, T, r * .28, r * .09, bark, .95); crown(T, R, H); if (!small || i % 2) crown(P(a + span(-.6, .6), wide * span(.4, .62), low + up2 * span(.44, .7)), R * .74, H, .92); }
+    K.plant(x, z, r * 1.2); };
+  // the thin ones: a few stems fanning out of one foot, each with a bend in it, and flat dark crowns
+  const thin = (x, z, h, wide, i) => { const g = ground(x, z), a0 = rnd() * 6.28, n = small ? 3 : 4, H = HUES[pick(["ayr", "tea", "olive", "dark"])], hex = [0x8f8475, 0x7b7063, 0x9d9282, 0x685e52][i % 4]; for (let j = 0; j < n; j++) { const a = a0 + j * 6.283 / n + span(-.5, .5), e = a + span(-.7, .7), d = wide * span(.45, .95), y = span(.68, .86), k = [x + Math.cos(a) * d * .5, g + h * span(.26, .4), z + Math.sin(a) * d * .5], t = [x + Math.cos(a) * d * .55 + Math.cos(e) * d * .45, g + h * y, z + Math.sin(a) * d * .55 + Math.sin(e) * d * .45], r = span(.04, .075); K.limb([x + Math.cos(a) * .16, g - .2, z + Math.sin(a) * .16], k, r * 1.25, r, hex); K.limb(k, t, r, r * .45, hex, .95); crown([t[0], t[1] + h * .04, t[2]], wide * span(.42, .56), H); }
+    K.plant(x, z, .18); };
+  return { G, stands, sheet, up, crown, gum, thin };
+};
+
+export function build(K) {
+  const { ground, small, rgb, solid } = K;
+  const { G, sheet, up, gum, thin } = growing(K, SEED), { span, rnd, pick } = G;
 
   // ==== the ground: dark litter under the bush, brown mulch in the beds, then the track: dead grass down both sides of it, and pale gravel, a little wider here and narrower there
   for (const [n, d] of [["n1", DEEP], ["n2", 3], ["n3", DEEP], ["s1", 3.4], ["s2", 3.4]]) for (const q of behind(EDGE[n], d)) K.lay(0x4a4231, q, .004);
@@ -113,26 +137,10 @@ export function build(K) {
   for (const [x, z, r, h, hue] of BUSHES) { G.alone(x, z, r, h, hue, 1.04); K.plant(x, z, r * .6); }
 
   // ==== the trees. A clump of leaves: a small dark middle, cut-outs through it that hang below it, and more round the outside
-  const shade = (H, k) => H.reduce((n, c, i) => n * 256 + Math.round(255 * c * k[i]), 0);
-  const crown = ([x, y, z], R, H, k = 1) => { const a = rnd() * 3.14, hang = (m, q, w, h, y0) => sheet("ripple.clump", q, m, w, h, y0 - ground(...q), H.map(v => v * k * span(.82, 1.08))); K.leaves(x, y + R * .08, z, R * .6, R * .42, shade(H, [.42, .5, .37]), { rough: .24, n: 5 });
-    for (let i = 0, n = small ? 2 : 3; i < n; i++) { const t = a + i * 3.1416 / n; hang([Math.cos(t), Math.sin(t)], [x, z], R * span(2.2, 2.7), R * span(1.2, 1.45), y - R * .72); } for (let i = 0, n = small ? 2 : 4; i < n; i++) { const t = a + .5 + i * 6.283 / n, m = [Math.cos(t), Math.sin(t)]; hang(m, [x + m[0] * R * .62, z + m[1] * R * .62], R * span(1.6, 2.1), R * span(.95, 1.25), y - R * span(.45, .75)); }
-    if (rnd() < .45) sheet("gladeBush.top", [x, z], [Math.cos(a + 1), Math.sin(a + 1)], R * span(1.8, 2.3), R * span(1, 1.3), y + R * .1 - ground(x, z), H.map(v => Math.min(1, v * 1.55 * k))); };
-  // a gum: a trunk that forks, arms out to the sides that turn up at the ends, and two clumps on each
-  const gum = ([x, z, h, wide, r], { lean = [0, 0], a0 = 0, arms = 5, bark = 0x51443a, hue = "olive", fork = .34, head = 1.7, limbs = [], burl = 0 } = {}) => { const g = ground(x, z), P = (a, d, y) => [x + lean[0] * y / h + Math.cos(a) * d, g + y, z + lean[1] * y / h + Math.sin(a) * d], H = HUES[hue], top = P(a0, h * .02, h * fork);
-    K.limb(P(a0, 0, -.25), P(a0, .02, .55), r * 1.5, r * 1.02, bark, .94); K.limb(P(a0, .02, .55), P(a0 + 1, r * .12, h * fork * .55), r * 1.02, r * .86, bark); K.limb(P(a0 + 1, r * .12, h * fork * .55), top, r * .86, r * .7, bark, .96);
-    if (burl) K.leaves(...P(a0 + burl, r * 1.2, h * fork * .86), .34, .3, 0x4c4038, { rough: .3, n: 6 });
-    for (const [a, y, l, q] of limbs) { const A = P(a, r * .3, y), B = P(a + .1, l, y + l * .35); K.limb(A, B, q * 1.15, q, bark); K.leaves(...B, q * 1.2, q * 1.05, 0xa98f6e, { rough: .2, n: 5 }); }
-    // (the middle of it goes on up, and the arms come off that at different heights)
-    const mid = P(a0 + 2, wide * .1, h * (fork + (.9 - fork) * .45)), tip = P(a0 + 3.4, wide * .16, h * .86); K.limb(top, mid, r * .7, r * .46, bark, .98); K.limb(mid, tip, r * .46, r * .14, bark, .95); crown(tip, head * .95, H);
-    for (let i = 0; i < arms; i++) { const a = a0 + i * 2.4 + span(-.3, .3), f = (i + span(.1, .6)) / arms * .85, A = top.map((v, q) => v + (mid[q] - v) * f), low = h * (fork + (.9 - fork) * .45 * f), up2 = h * .92 - low, E = P(a, wide * span(.42, .58), low + up2 * span(.22, .4)), T = P(a + span(-.45, .45), wide * span(.78, .98), low + up2 * span(.42, .72)), R = head * span(.82, 1.08); K.limb(A, E, r * .46, r * .28, bark, .98); K.limb(E, T, r * .28, r * .09, bark, .95); crown(T, R, H); if (!small || i % 2) crown(P(a + span(-.6, .6), wide * span(.4, .62), low + up2 * span(.44, .7)), R * .74, H, .92); }
-    K.plant(x, z, r * 1.2); };
   gum(GUMS.first, { a0: 3.6, lean: [-1.2, -.5], arms: 4, fork: .3, bark: 0x564a40, hue: "ayr", head: 1.3 }); gum(GUMS.arch, { a0: 5.6, lean: [1.4, .3], arms: small ? 4 : 5, fork: .26, bark: 0x5a4f46, hue: "ayr", head: 1.6 });
   gum(GUMS.twin, { a0: 2.6, lean: [.5, -.4], arms: small ? 5 : 6, fork: .16, bark: 0x453b35, head: 2.1 }); gum(GUMS.bend, { a0: 5, lean: [1.1, .4], arms: small ? 4 : 5, fork: .42, bark: 0x433934 }); gum(GUMS.sawn, { a0: 1.9, lean: [-.3, .3], arms: small ? 4 : 5, fork: .36, bark: 0x685a4d, limbs: [[-.7, 2.5, .8, .19]] }); gum(GUMS.second, { a0: .6, lean: [-.6, .2], arms: 4, bark: 0x5a4a3f });
   gum(GUMS.pile, { a0: 3.4, lean: [-.4, 0], arms: small ? 5 : 6, fork: .26, bark: 0x776355, head: 2.1 }); gum(GUMS.north, { a0: 1.2, lean: [.3, .5], arms: small ? 5 : 6, fork: .2, bark: 0x857668, head: 2 }); gum(GUMS.south, { a0: 0, arms: 4, fork: .46, bark: 0x4b423b, head: 1.5 }); gum(GUMS.burl, { a0: 3.7, lean: [-1.5, -.2], arms: small ? 4 : 5, fork: .4, bark: 0x4e463f, burl: .2, head: 1.9 });
   gum(GUMS.fork, { a0: 5.4, arms: 5, fork: .12, bark: 0x5c4a3e, head: 1.7 }); gum(GUMS.junction, { a0: 1.5, lean: [.4, 1.2], arms: small ? 5 : 6, fork: .3, bark: 0x7d6e60, head: 2 }); gum(GUMS.net, { a0: 2, lean: [0, .3], arms: small ? 4 : 5, fork: .4, bark: 0x6f6257, head: 1.8 });
-  // the thin ones: a few stems fanning out of one foot, each with a bend in it, and flat dark crowns
-  const thin = (x, z, h, wide, i) => { const g = ground(x, z), a0 = rnd() * 6.28, n = small ? 3 : 4, H = HUES[pick(["ayr", "tea", "olive", "dark"])], hex = [0x8f8475, 0x7b7063, 0x9d9282, 0x685e52][i % 4]; for (let j = 0; j < n; j++) { const a = a0 + j * 6.283 / n + span(-.5, .5), e = a + span(-.7, .7), d = wide * span(.45, .95), y = span(.68, .86), k = [x + Math.cos(a) * d * .5, g + h * span(.26, .4), z + Math.sin(a) * d * .5], t = [x + Math.cos(a) * d * .55 + Math.cos(e) * d * .45, g + h * y, z + Math.sin(a) * d * .55 + Math.sin(e) * d * .45], r = span(.04, .075); K.limb([x + Math.cos(a) * .16, g - .2, z + Math.sin(a) * .16], k, r * 1.25, r, hex); K.limb(k, t, r, r * .45, hex, .95); crown([t[0], t[1] + h * .04, t[2]], wide * span(.42, .56), H); }
-    K.plant(x, z, .18); };
   THIN.forEach(([x, z, h, w], i) => thin(x, z, h, w, i));
   // the dark one that goes right over the track at its east end, and the paperbark across from the palings: a pale trunk with its bark hanging off
   G.tree(...ARCH, 9.5, 6.4, { bark: 0x4b4138, hue: "dark", trunks: 3, n: small ? 6 : 9, r: .2, from: .36 }); K.plant(...ARCH, .3);
