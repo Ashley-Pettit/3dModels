@@ -3513,7 +3513,7 @@ yellow path only show the path to the next checkpoint."
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
   - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
-    intuitive and nice"). Three tenths of a second for a spot 30 degrees round and four for 54, easing in and out; you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
+    intuitive and nice"). A bit over a third of a second for a spot 30 degrees round and half for 54, easing in and out (a sixth softer since later that day: "Do a slightly softer turn when I click to move. Still quite fast"); you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
     `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
     past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
