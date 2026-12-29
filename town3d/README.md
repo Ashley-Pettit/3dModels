@@ -6850,6 +6850,9 @@ Ash: "inlet fish and chips could be a touch better". Held up against Google Stre
 - **Also:** three units on the roof, and brick with a black board over it where there was a metre and a half of bare wall between the red wall and Inverloch Palace.
 - **What it costs:** about 2,400 triangles, and 128 more rows of the second shared picture (3,456 now): 1 MB on a computer, less on a phone. No listener, timer or fetch.
 
+**The green line along the front of the paving (30 December 2026,** from Ash's list of known issues). The paving lies 1.5 cm over the footpath and is a sheet with nothing under its edge, so from over the road you saw the grass below through the gap. `LIP` fills it: a strip of the kerb's colour, 1 cm back from the edge and just lower than the footpath, so nothing's
+in the same space. The paving also stopped 12 cm short of the red wall, with bare grass at its foot: it reaches the wall now. `tools/test-inverloch-abeckett-footpath.mjs`
+
 ## Moorooka: Woolworths' front, up close (24 December 2026)
 
 Ash, with a picture from his phone: "Do here. Near post office, there is maybe a bws here?" Between the post office's car park and the clinics, Moorooka Square was a long pale wall with signs stuck on it. It's in `moorooka-strip.mjs`
@@ -10509,6 +10512,8 @@ Good to know:
   the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
 - `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
 
+**The names out in the town (30 December 2026).** "Primary School", and "The Hub" from inside The Hub, showed through the walls (Ash's list of known issues). They fade while you're in a room of any of the six buildings, and come back as you leave, or go up to Sky view (`hush`). A doorway counts as the room you came from.
+
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
 Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
@@ -11214,9 +11219,9 @@ Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett S
 
 Ash: "I ideally want high end phones running on high". Auto stopped at Medium on every phone, from when High was a second town built beside the first. In Inverloch it hasn't been since 29 December: it's Medium with all of the trees, drawn sharper (2 pixels to 1.3) and further off.
 
-- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 2), as Medium was all it could get.
+- **An iPhone with 8 GB or more** (`window.anPhone`'s newer: the 15 Pro and everything since) opens straight on High. One build, not Low with more trees planted after it. What it had settled on before is forgotten once (`hz` 3), as Medium was all it could get.
 - **An Android phone that says it has 8 GB** opens as it did, and Auto takes it up once it's kept 51 frames a second on Medium for half a minute of moving about. From then on it opens on High. Memory alone doesn't say how quick one is.
-- **If it can't keep up it comes down to Medium,** after about 12 seconds under 40 frames a second (27 is for the other levels: a phone on High has somewhere to go), and opens there next time.
+- **If it can't keep up it comes down to Medium,** after about 12 seconds under 27 frames a second, as every level does, and opens there next time. It was 40 for High on a phone at first. Ash's came down to Medium that morning, and offered 27 (High more often, maybe choppier) he said yes.
 - **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
 - **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
 - **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
