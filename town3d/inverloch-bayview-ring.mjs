@@ -8,7 +8,7 @@ import { line, inside, paint } from "./inverloch-kit.mjs?v=13";
 import { isle, pole, GAP, NORTH, SOUTH, CROSS } from "./inverloch-bp-corner.mjs?v=4";
 
 export const MID = [-7.86, -607.93];
-// (the model draws none of its own on this ring. The page still draws the garden in the middle, so this isn't `ownIslands`)
+// (the model draws none of its own on this ring. The middle's inverloch-bayview-middle.mjs's)
 export const ownSplitters = (x, z) => Math.hypot(x - MID[0], z - MID[1]) < 3;
 const ease = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 // ---- the islands. parts: each kerb at the road, [x, z, how round the corner is]; cross: the way through; pads: the white dots; pole: where it stands and the way it faces;

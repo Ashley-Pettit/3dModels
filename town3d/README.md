@@ -5513,6 +5513,13 @@ Ash: "Try 3 and 7". 3 was "Thin out two over-detailed patches", left from the la
 
 Test: `tools/test-inverloch-netball-surface.mjs`.
 
+## Inverloch: fewer people again, and a quarter fewer parked cars (29 December 2026)
+
+- Ash: "another 30% less people walking around me in inverloch plz, save on memory", then "remove about 25% of parked cars aswell".
+- **People:** 195 about town, now 136 (`invFewer`, 0.51), and 3 walk near you on a phone, 5 on a computer (4 and 7). **Parked cars:** 1,791 showing, now 1,336 (`invFewerCars`), by where they stand, the same ones for everybody. Cars put down with the pencil stay.
+- **They're never made** (`apply_fewer` in `tools/lidar/model_lidar.py`). People who'd been left out were still made, a thousandth of the size, and moved with the rest. Cars drop out before the lists you walk into, get into and hide.
+- **It saves little memory**, about 190 KB on a phone at Medium: they all share the same few shapes. What it saves is drawing: 3 to 4% fewer triangles there.
+
 ## Inverloch: what's on the town centre's flat roofs (29 December 2026)
 
 - Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
@@ -10039,8 +10046,19 @@ eastern one was too small for it to draw, so there was only the triangle. And it
 - **`isle` and `pole`,** in `inverloch-bp-corner.mjs`, draw any island like these: give it the kerb's corners, the way through and the pads. The gravel is the town's own ground, where it was flat triangles of five browns, and the kerb's corners don't fold over themselves any more.
 - **The model leaves its own out** where a place on the list says so with `ownSplitters`, asked with the middle of the ring. That's `ownIslands`, but the page still draws the garden in the middle.
 - **The paint:** the town's painter leaves these three ways in alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`). Its line down the middle of each street stops where this one's two lines start.
-- **Not done:** the real middle is gravel, with a cross of bluestone paths, bollards and shrubs, and no tree. Ours is still the made-up garden the page draws on every ring.
+- **The middle** is `inverloch-bayview-middle.mjs`'s, below.
 - `node --test tools/test-inverloch-bayview-ring.mjs`, among it that there's asphalt under every spot between the lanes.
+
+## Inverloch: the middle of the roundabout by the BP (29 December 2026)
+
+Told that the real middle is gravel with a bluestone cross and no tree, and asked if ours should be changed to match, Ash said "Yes".
+
+- **`inverloch-bayview-middle.mjs`** (`bayviewMiddle`, on Rod's list): a pale kerb, a band of concrete, gold gravel in four quarters, the cross with a wider middle, sixteen posts (eight round the middle, two more out along each arm), seventeen shrubs and one spiky plant
+  in the very middle. `ownIslands` keeps the page's garden, its tree and its black arrow boards off that ring, and the give way signs it put on the verge: each island has its own on its pole.
+- **Off the aerial** (Vicmap, no date given), to about 20 cm: where each thing is, how big round, and its colour. The town's ring is 65 cm smaller than the real one, so the concrete is that much narrower and the rest is life size.
+- **Guesses:** that the grey paving is bluestone, the kinds of plants, and the heights (from their shadows, about: posts 1.1 m, shrubs up to 1.2 m).
+- You can step up and walk across it. The posts and the bigger shrubs stop you, and a car.
+- `node --test tools/test-inverloch-bayview-middle.mjs`.
 
 ## Learn about Inverloch Prime: the card, polished (Inverloch and Moorooka, 29 December 2026)
 
@@ -10088,6 +10106,25 @@ Ash: "Make the chopper styled like surf life saving chopper". Same helicopter, n
 - 3,920 triangles, where it was 3,350, in the same five draws. What it's like to fly, its size and what it bumps into haven't changed.
 - `node --test tools/test-inverloch-helicopter.mjs`
 
+## Inverloch: getting about indoors (29 December 2026)
+
+Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the hub and the two arcades". So in 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, and the arcades at 10 and 7 A'Beckett Street
+(`town3d/inverloch-indoors.mjs`):
+
+- **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
+  card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
+- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+  the rest, facing away. In a game you walk it.
+- **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
+
+Good to know:
+
+- Which room is where, and the ways through, are worked out from each building's own file (its `ROOMS`, `WALLS`, `DOORS`), so if you change one there it's changed here. The Hub's and the arcades' rooms are listed in `places`, from those
+  files' numbers. If you raise one of those files' `?v=`, raise it here too (the test says).
+- The houses find their way with their own finder. The Hub and the arcades use the same one, on the town's walls, made once as you first go in (about 60 ms on a slow machine, with nothing touching the screen).
+- Not done: zooming out indoors still puts the camera up in the roof.
+- `node --test tools/test-inverloch-indoors.mjs`. In the built town, every doorway in all six was clicked from both sides, and Leave from each.
+
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
 Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
@@ -10121,3 +10158,59 @@ the street from the gaps in the islands, which were right.
 - **The jagged edges** ("Render distance issue", the same day): the concrete in the gaps was 0.5 to 2 cm over the lanes beside it, and the streets are drawn a little nearer than they are, so from far up bits of road came through. All
   four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.
 - `node --test tools/test-inverloch-bayview-ring.mjs`: every gap has a path to the kerb in line with it on both sides, and clears the road by 3 cm or more.
+
+### Tap to read signs, from Sky view (29 December 2026)
+
+Ash, with a picture of the wreck of the Amazon's board from the air: "I want to be able to press this from sky view and similarly the ones like on the war memorial". On foot nothing's changed.
+
+- **Tap** a board, a landmark or its yellow sign in Sky view, or within a fingertip of it (20 px, or 10 with a mouse), from up to 150 m off, and its story opens where you are. A tap anywhere else puts it away, and so does flying half as
+  far again. `P.skyTap` in `inverloch-landmarks.mjs`, for Inverloch and Moorooka. (Logan has none of these.)
+- **The yellow sign** shows from the air as well now: over whichever landmark's nearest the middle of the view, from 100 m, turned square on to you, about a fifth of a phone's width. The size and how far are ours.
+- A for sale sign or a what's on calendar still comes first, then these, then a business. With Drive me there on, a tap still drives you there.
+- No new listener: it's in the tap Sky view already had for businesses. Nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-landmarks.mjs`. **Not tried on an iPhone.**
+
+### The spud car's hiding (29 December 2026)
+
+Ash: "Move the spud car to be somewhere a bit hidden". Inverloch's potato hotrod stood on the corner of A'Beckett Street, by the golden car. It's in the gap between the green food truck and the blue container now, up the drive beside
+The Hub, nose out: the truck hides it from the street, the container from the oval and the trees from the club's car park, so you see it only from the drive beside it. Where to hide it is ours. Go to, the boss fight and an invite to one
+all take you there as before. Moorooka's (the Woolworths car park) and Logan's (behind the council) stay where they are. `node --test tools/test-inverloch-spud-car.mjs`.
+
+## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
+
+Ash, over ten minutes: "remove collison from flagpoles like the ones outside the real estate near clocktower", "remove collison from these sorts of things on the ground" (with a picture of the timber edging round the car park by the skate
+park), and "remove collison from small trees and bushes". On foot and driving. It takes over from "Not trees" the day before.
+
+- **Lets you through now:** logs, low walls, edging, planters, garden beds, long tables, hedges, the edge of the bush, every bush, and trees up to about 8 m. The flagpoles never stopped anybody: the garden bed they stand in did.
+- **Still stops you:** a building, a parked car or boat trailer, a tree over about 8 m, a pool, a shed or a container, and a rail or a low wall with a drop of 75 cm or more beside it. Where to draw those lines is ours.
+- **How:** everything solid in the finished town was measured (how high it is along its edge and inside it, whether there's anything over it, the drop beside it). `LOW` in `inverloch-fences.mjs` (636) and `moorooka-fences.mjs` (124) has the middles of
+  what lets you through, and `BIG` (336 and 17) those of the big trees, which are all of `plant` that stops you. `fences` in `src/explore/collision.mjs` goes by them.
+- **A new one:** something low or a bed, `fence: true` on its corners. A bush or a small tree, `plant` as ever. A big tree, `grid.plant(x, z, r, undefined, true)`, or `tall: true` beside `tree` on its corners.
+- Nothing's put down standing in any of them (`taken`), and going through one in Escape Artist makes its crunch.
+- `node --test tools/test-fences.mjs`.
+
+### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
+
+- **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
+  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
+- **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
+  the right of the headings. The scrollbar's thin, too.
+- `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
+
+### Flying with just the mouse, one way for all three (29 December 2026)
+
+Ash: "try to make the drone controls simpler on use mouse controls", then "try to do the same for helicopter and plane". On a computer with Use mouse, in every town. The way it works is ours:
+
+| Do this | Plane | Helicopter, drone |
+|---|---|---|
+| Hold the left button | Takes off by itself, and flies where you point | The same |
+| Let go | Flies on, straight and level, at the speed it was going | Pulls up and hovers |
+| Hold the right button | Slows down, lands and stops | Comes straight down and lands |
+| Scroll | Faster, slower | Up, down |
+| Hold both and drag | Look around | The same |
+
+- **Where you point** (`flyAt`): inside the ring in the middle of the view is straight ahead and level. Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
+- The helicopter in the boss fight keeps its own way: the left button fires there.
+- `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.
