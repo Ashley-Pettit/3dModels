@@ -45,7 +45,7 @@ JOBS = {
              "Tutoring and lessons", "Tech help", "Errands and deliveries", "Painting", "Car help", "Events and catering",
              "Other"],
 }
-APP_URL = "https://ashley-pettit.github.io/3dModels/hey-moorooka/"   # was /moorooka-ai/ until 23 December 2026 (see OLD_JUMP)
+APP_URL = "https://moorooka.prime3d.au/hey-moorooka/"   # was /moorooka-ai/ until 23 December 2026 (see OLD_JUMP)
 
 # The address was /moorooka-ai/ until 23 December 2026 (Ash: "can we try to remove 'ai' from the urls"). The old one still works:
 # a browser is sent on, keeping what comes after the address (a shared job, #jobs), and an app already on someone's home screen

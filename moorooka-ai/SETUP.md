@@ -9,13 +9,13 @@ then Deploy). The page publishes by itself; the Worker doesn't. Until it's paste
 instructions. Since 6 December 2026 the chat drafts job posts and shows matching jobs (JOBPOST / JOBFIND lines in
 `knowledge.md`); an older Worker still works, and the page then guesses from the question instead.
 
-The app lives at https://ashley-pettit.github.io/3dModels/hey-moorooka/ and is built from this folder by the site's
+The app lives at https://moorooka.prime3d.au/hey-moorooka/ and is built from this folder by the site's
 `build.py` (which runs `moorooka-ai/build.py`). The Local directory is rebuilt every time from the Moorooka 3D model's
 shop signs and the weekly OpenStreetMap food list, so it grows as Explore does.
 
 ## Try the AI on your own phone today (no server)
 
-1. Open https://ashley-pettit.github.io/3dModels/hey-moorooka/?admin
+1. Open https://moorooka.prime3d.au/hey-moorooka/?admin
 2. Paste your Haiku API key into "Test API key" and tap Save settings. It stays on that phone only.
 
 ## Turn the AI on for everyone (about 15 minutes)
@@ -23,10 +23,10 @@ shop signs and the weekly OpenStreetMap food list, so it grows as Explore does.
 The API key must never go in the public page, or anyone could copy it. A small free Cloudflare Worker holds it.
 
 1. https://dash.cloudflare.com > Workers & Pages > Create > Worker. Name it `hey-moorooka`, paste in `worker.js`
-   (it's built next to the page: https://ashley-pettit.github.io/3dModels/hey-moorooka/worker.js), then Deploy.
+   (it's built next to the page: https://moorooka.prime3d.au/hey-moorooka/worker.js), then Deploy.
 2. Worker > Settings > Variables and Secrets:
    - Secret `ANTHROPIC_API_KEY` = your Haiku key
-   - Variable `ALLOWED_ORIGIN` = `https://ashley-pettit.github.io`
+   - Variable `ALLOWED_ORIGIN` = `https://moorooka.prime3d.au,https://prime3d.au,https://ashley-pettit.github.io`
 3. Open the Worker's address (like `https://hey-moorooka.<you>.workers.dev`) in a browser. It should show
    `{"ok":true,"app":"Hey Moorooka",...}`.
 4. The Worker lives at https://hey-moorooka.ashley-98e.workers.dev (the default in build.py). To move it, set the
