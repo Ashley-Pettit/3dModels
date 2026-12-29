@@ -10101,6 +10101,7 @@ the street from the gaps in the islands, which were right.
 - **Where they are:** off the state's aerial photo (Vicmap, a pixel is 12 cm there), in `invCentreFootpaths` in `app.html`. Each comes to the kerb in line with an island's gap, with a pad of white dots, and the kerb drops
   there by itself. The north-west and north-east corners' paths are new; on the BP's corner there's a way over that wasn't there, and one that wasn't real is gone.
 - **Not quite where it is:** the path past number 28's garden wall runs beside the kerb in the photo, about 2 m further out than here, where the wall was built to the old line. Only its ways over have moved.
+- **Signs:** the app's own give way signs on the other three corners are gone (`INV_OWN_SIGNS`). Each island has one, and two of these stood in the new paths.
 - **People** walk on them: "the roundabout by the BP" in `tools/walkers/own_paths.py`. They stop at the kerb, as they do everywhere: nobody walks over a street.
 - **The jagged edges** ("Render distance issue", the same day): the concrete in the gaps was 0.5 to 2 cm over the lanes beside it, and the streets are drawn a little nearer than they are, so from far up bits of road came through. All
   four islands' concrete is one piece now, in `inverloch-bayview-ring.mjs`, drawn nearer than the road is, and its way through is 4.5 cm over the higher of the lanes.

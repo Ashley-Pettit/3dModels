@@ -29,6 +29,12 @@ test("a footpath comes to the kerb on both sides of the road in line with the wa
     const ends = kerb.map(p => [(p[0] - c[0]) * street[0] + (p[1] - c[1]) * street[1], (p[0] - c[0]) * along[0] + (p[1] - c[1]) * along[1]]).filter(([d]) => Math.abs(d) < 10).filter(([, o]) => Math.abs(o) < 3.2);
     if (n !== "the BP's") for (const s of [-1, 1]) assert.ok(ends.some(([d]) => d * s > 3), `the ${n} one: no path to the kerb on one side (${ends.map(say)})`); else assert.ok(ends.some(([d]) => d > 3), "the BP's: none on its east side"); } });
 
+// (the app's own stood on the verges as well, two of them in the middle of the new paths)
+test("nothing else says give way on the verges: each island has its own sign", () => {
+  const own = JSON.parse(app.match(/INV_OWN_SIGNS = (\[\[.+?\]\]);/)[1]), [cx, cz, s, w] = [-7.856, -607.931, 11.045 + 4.25 + 3.5, .9]; assert.equal(own.length, 4);
+  // (where townRoundabouts would put them: which way each street comes in, and how wide it is)
+  for (const [a, wide] of [[1.5163, 17.818], [-.1504, 20.274], [2.9656, 18.909], [-1.8039, 18.994]]) { const [ux, uz] = [Math.sin(a), Math.cos(a)], p = [cx + ux * s - uz * (wide / 2 + w), cz + uz * s + ux * (wide / 2 + w)]; assert.ok(own.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1), `one at ${say(p)}`); } });
+
 // The same day, from Sky view: "Render distance issue". The concrete was 0.5 to 2 cm over the lanes beside it, and the streets are drawn nearer than they are
 test("the way through each island clears the road by 3 cm or more, and is drawn nearer than the road is", () => {
   const land = LANDS.Medium, { parts } = place(["bayviewRing"], { small: true, lend }), own = parts.filter(p => p.colors && !p.onGround && p.onMesh), d = { material: {} }; const isles = own.find(p => { p.onMesh(d); return d.material.polygonOffsetFactor === -3; }); assert.ok(isles, "the islands' own piece"); assert.ok(d.material.polygonOffsetUnits <= -6);

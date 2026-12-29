@@ -25799,7 +25799,7 @@ const handle = async (m, post) => {
   // to this (roundaboutIslands: false). Each: [x, z, R, streets, the island's radius, the asphalt's height over the ground, the ring's width].
   const invRings = m => (m.roundabouts() || []).map(o => [o.x, o.z, o.r, o.streets, o.island, o.lift, o.w]);
   // (give way signs that stand on their street's own island instead, so there's none on the verge: Williams Street by the BP, in town3d/inverloch-bp-corner.mjs)
-  const INV_OWN_SIGNS = [[-21.8, -591.4]];
+  const INV_OWN_SIGNS = [[-21.8, -591.4], [-23.7, -622.4], [5.6, -624.6], [10.4, -597.1]];  // (and the same roundabout's other three, in inverloch-bayview-ring.mjs)
   function townRoundabouts(T, m, rings = MOO_RINGS, own = []) {
     const THREE = BS.B.THREE, P = [], C = [], SP = [], SU = [];
     const lin = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
