@@ -9140,15 +9140,7 @@ const handle = async (m, post) => {
           put(nb, new THREE.BoxGeometry(0.5, 0.06, 0.05), 0x2d2f31, m(5, F0 + 0.45, 5.08));  // the garage door's handle
           put(nb, new THREE.BoxGeometry(5.6, 0.12, 0.1), 0xd8d2c2, m(5, F0 + 2.48, 5.06));  // its head
           [[-9.3, 5.2], [1.3, 5.2]].forEach(([x, z]) => brick(0.5, 0.9, 0.5, x, F0 + H1 + 0.45 + 0.15, z));  // brick piers under the balcony posts
-          // the bins out on the kerb for collection: red lid and yellow lid
-          W.invNormanBins = [[0xc8302c, 7.4], [0xe6c228, 8.3]].map(([colour, u]) => {
-            const v = 15, bin = bag();
-            put(bin, new THREE.BoxGeometry(.6, .95, .7), 0x2f6b3a, mtx(0, .475, 0, 0));
-            put(bin, new THREE.BoxGeometry(.64, .06, .76), colour, mtx(0, .975, 0, 0));
-            const mesh = done(bin, { side: THREE.DoubleSide });
-            mesh.applyMatrix4(m(u, G0 + .025, v));
-            return { mesh, u, v };
-          });
+          // (its bins are the town's own, out on bin night with everyone else's: NORMAN in inverloch-bin-streets.mjs)
           // kangaroo paws and a grass tree among the natives
           for (let i = 0; i < 6; i++) { const x = -8.5 + i * 0.5, z = 9.4; put(nt, new THREE.CylinderGeometry(0.02, 0.02, 1.1, 4), 0x5e7a3c, m(x, G0 + 0.75, z)); put(ntl, new THREE.ConeGeometry(0.08, 0.3, 5), i % 2 ? 0xd2452c : 0xe8a52a, m(x, G0 + 1.4, z, 0, 1, 1, 1, Math.PI)); }
           put(nt, new THREE.CylinderGeometry(0.22, 0.26, 1.1, 8), 0x2a2420, m(-6.2, G0 + 0.65, 7.2)); for (let i = 0; i < 14; i++) put(ntl, new THREE.ConeGeometry(0.03, 1.1, 3), 0x8a9a52, m(-6.2 + Math.sin(i) * 0.15, G0 + 1.6, 7.2 + Math.cos(i) * 0.15, i * 0.45, 1, 1, 1, 0.6));
@@ -9158,34 +9150,6 @@ const handle = async (m, post) => {
           // the driveway: exposed aggregate up to the garage, stamped red concrete out to the street
           skin.floor("aggregate", 5.2, G0+.09, 8.1, 6.6, 6.2);
           skin.floor("paving", 5.2, G0+.095, 13.3, 7.4, 4.3);
-          // the white wildlife-rescue van (a long-wheelbase HiAce), nose to the garage and its back to the street as in the photo
-          { const van = bag(), vanRoot = W.invNormanVan = new THREE.Group(); TG.add(vanRoot);
-            const vm = (lx, ly, lz, ry = 0) => m(6.4 + lx, ly, 8.6 + lz, ry);
-            const prof = new THREE.Shape([[2.45, 0.32], [2.5, 0.75], [2.38, 1.08], [2.05, 1.2], [1.55, 2.0], [1.3, 2.08], [-2.45, 2.08], [-2.5, 1.9], [-2.5, 0.32]].map(([x, y]) => new THREE.Vector2(x, y)));
-            const vg = new THREE.ExtrudeGeometry(prof, { depth: 1.88, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }); vg.translate(0, 0, -0.94); vg.rotateY(Math.PI / 2);  // nose to -z
-            put(van, vg, 0xf4f4f1, vm(0, G0, 0));
-            const dk = 0x232a31, gr = 0x3c4045;
-            // windscreen, front side windows, the long side windows, the back windows
-            { const an = Math.atan2(0.5, 0.8); put(van, new THREE.BoxGeometry(1.8, 0.92, 0.05), dk, vm(0, G0 + 1.62, -1.83).multiply(new THREE.Matrix4().makeRotationX(-an))); }
-            [-1, 1].forEach(sd => { put(van, new THREE.BoxGeometry(0.05, 0.62, 0.8), dk, vm(sd * 0.99, G0 + 1.68, -1.05)); put(van, new THREE.BoxGeometry(0.05, 0.55, 2.6), dk, vm(sd * 0.99, G0 + 1.7, 0.85));
-              put(van, new THREE.BoxGeometry(0.03, 1.35, 0.02), 0xcfcfcb, vm(sd * 1.0, G0 + 1.25, -0.6)); put(van, new THREE.BoxGeometry(0.03, 0.02, 1.0), 0xcfcfcb, vm(sd * 1.0, G0 + 0.85, -0.05));  // sliding door seams, handle line
-              put(van, new THREE.BoxGeometry(0.18, 0.24, 0.1), 0x1f2124, vm(sd * 1.08, G0 + 1.55, -1.45)); put(van, new THREE.BoxGeometry(0.06, 0.06, 0.18), 0x1f2124, vm(sd * 1.02, G0 + 1.5, -1.5));  // mirrors
-              put(van, new THREE.BoxGeometry(0.06, 0.12, 4.3), gr, vm(sd * 0.98, G0 + 0.42, 0)); });  // rubbing strips
-            [-0.48, 0.48].forEach(a => put(van, new THREE.BoxGeometry(0.78, 0.6, 0.05), dk, vm(a, G0 + 1.68, 2.53)));
-            put(van, new THREE.BoxGeometry(0.02, 1.55, 0.05), 0xcfcfcb, vm(0, G0 + 1.15, 2.54));  // the barn doors' join
-            put(van, new THREE.BoxGeometry(1.95, 0.24, 0.22), gr, vm(0, G0 + 0.42, 2.55)); put(van, new THREE.BoxGeometry(1.95, 0.24, 0.22), gr, vm(0, G0 + 0.45, -2.55));  // bumpers
-            [-0.82, 0.82].forEach(a => { put(nl, new THREE.BoxGeometry(0.2, 0.5, 0.06), 0xb81d22, vm(a, G0 + 1.05, 2.55)); put(nl, new THREE.BoxGeometry(0.38, 0.16, 0.06), 0xf2efe6, vm(a, G0 + 0.92, -2.54)); });  // tail lights, headlights
-            put(van, new THREE.BoxGeometry(1.1, 0.26, 0.05), 0x2b2e31, vm(0, G0 + 0.8, -2.53)); put(van, new THREE.BoxGeometry(0.5, 0.14, 0.03), 0xf2f2ee, vm(0, G0 + 0.75, 2.67));  // grille, number plate
-            [[-0.92, 1.55], [0.92, 1.55], [-0.92, -1.6], [0.92, -1.6]].forEach(([a, b]) => { put(van, new THREE.CylinderGeometry(0.37, 0.37, 0.24, 14).rotateZ(Math.PI / 2), 0x17181a, vm(a, G0 + 0.37, b));
-              put(van, new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10).rotateZ(Math.PI / 2), 0xa9adb1, vm(a, G0 + 0.37, b)); put(van, new THREE.CylinderGeometry(0.45, 0.45, 0.2, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI / 2), 0x2b2e31, vm(a * 1.02, G0 + 0.4, b)); });
-            [-0.7, 0.7].forEach(a => put(van, new THREE.BoxGeometry(0.06, 0.06, 3.8), 0x55595c, vm(a, G0 + 2.18, 0.2))); [-1.3, 0, 1.3].forEach(b => put(van, new THREE.BoxGeometry(1.5, 0.05, 0.06), 0x55595c, vm(0, G0 + 2.2, b)));  // roof racks
-            // "WILDLIFE" in green and yellow: on the back window (as in the photo) and down both sides
-            const wl = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d", window.anOnce); g.fillStyle = "#cfe63a"; g.fillRect(0, 0, 512, 96);
-              g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 512, 10); g.fillRect(0, 86, 512, 10); g.font = "900 64px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("WILDLIFE", 256, 50);
-              const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); })();
-            const decal = (w, h, x, y, z, ry) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wl); d.applyMatrix4(vm(x, y, z, ry)); vanRoot.add(d); };
-            decal(0.62, 0.13, 0.48, G0 + 1.48, 2.57, 0); decal(2.4, 0.42, 1.0, G0 + 1.1, 0.4, Math.PI / 2); decal(2.4, 0.42, -1.0, G0 + 1.1, 0.4, -Math.PI / 2);
-            vanRoot.add(done(van, { side: THREE.DoubleSide })); }
           // the garden: lawn at the street, a deep bed of natives (grey-green, white-flowering), pink daisies, a gum or two
           put(ng, new THREE.BoxGeometry(10.5, 0.04, 5), 0x6a9a4e, m(-4, G0 + 0.04, 12.8));
           put(nb, new THREE.BoxGeometry(10.5, 0.2, 5.4), 0x5a4030, m(-4, G0 + 0.1, 7.9));
@@ -21352,7 +21316,7 @@ const handle = async (m, post) => {
     // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
     const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
     const binning = inv ? import(new URL("inverloch-bins.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async q => { T.binsFar = null;  // (and the rest of the streets', on the two days they're out: Ash, 29 December 2026)
-        if ([0, 1, 2].some(q.out(new Date(), binShow))) try { T.binsFar = await import(new URL("inverloch-bin-streets.mjs?v=2", new URL(cfg.assets, document.baseURI))); } catch (error) { console.warn("Inverloch: the other streets' bins could not be loaded", error); } return q; }).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+        if ([0, 1, 2].some(q.out(new Date(), binShow))) try { T.binsFar = await import(new URL("inverloch-bin-streets.mjs?v=3", new URL(cfg.assets, document.baseURI))); } catch (error) { console.warn("Inverloch: the other streets' bins could not be loaded", error); } return q; }).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
@@ -28067,7 +28031,7 @@ const handle = async (m, post) => {
     ["Behind the Warrawee, off Rod's photos", "In off Bolding Place: the green shed with two roller doors (it was a house), the club's pale brick back rooms, two green tanks with posts round them, the hatched bay and the ramp to the side door", -271.22, -448.41, 2.754, 0.02],
     ["Mini golf and the kebab van", "20 A'Beckett: the orange Mini Golf sign over its yellow gate, the wire and the overgrown course behind it. Invy Kebab's van is end on to the street now, with the tent and the container beside it", -267.17, -371.20, -0.240, 0.05],
     ["Coffee at Bev's, down the back", "The green cabin with its counter and deck, timber tables on the gravel, the cream fence, the blue container behind, and further back a rusty trailer", -247.57, -424.48, 1.158, 0.02],
-    ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and it's the same as the one at 11 Norman Road. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
+    ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and drive it. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
     ["The RSL's flag and front walls", "From the street: the flag on its pole over the lawn, planters of marigolds, and dark panels between cream posts", -340.88, -466.96, 3.115, 0.06],
@@ -28110,7 +28074,7 @@ const handle = async (m, post) => {
     ["Who painted The Local's wave", "Walk right up to the black and white wall and tap it: Rohan Manhal. Serious Surf Stuff's lane, the Community House, the skate park and the bird seat at the environment centre do it too", -30.8, -344.1, 3.044, 0.1],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
     ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
-    ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate, and on the van at 11 Norman Road too. Its link to send: /pensioners-point", -344.2, 107.2, -2.455, -.05],
+    ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate. Its link to send: /pensioners-point", -344.2, 107.2, -2.455, -.05],
     ["Andy the mechanic, by the Post Office", "Out the front of L.A. Auto Service, 66 Dixon Street. Walk up to him, or pull up beside him in a car, and pick one of the five upgrades Moorooka's mechanic has: Turbo, Launch control, Bigger nitro tank, Quick refill or Sports tyres. One at a time, and you can swap whenever you like. Rescue 31 (on land) and the fire truck can pull up too", -1131.5, -599.4, 0.122, -0.03],
     ["For sale signs in the agents' colours", "Williams Street: a yellow Ray White sign beside a light blue @realty one. Red is Stockdale & Leggo, dark blue Barry Plant, black the smaller agencies and green a sale by the owner. Tap a sign and its card says who it's listed with. The pins match: press For sale, in the top row", -21, -508, -0.623, -0.03],
     ["Kids at the skate park", "One rolls the length of the park and back over the stepped box, with a hop off the end and a kick turn at each ramp. Watch for a minute", -191.5, -445.4, 1.14, -.06],
@@ -28461,11 +28425,10 @@ const handle = async (m, post) => {
     ["The Market day button made over", "No more striped awning or single post: a farmers' market sign on two timber posts, a cream board, a little green steel roof with bunting and festoon bulbs, on a paved pad, and the yellow button on its own painted steel lectern in front", 13.6, -213.4, -2.613, -0.2],
     ["Shopfronts past the town centre, rebuilt", "The 13 shops outside the main block now look like the town centre's: a rendered or brick face up to a capped parapet, a tiled riser, what's inside behind the glass (tables, shelves, racks, listings), a glazed door with its OPEN sign, a sloping lined verandah on steel posts, a blade sign under it, a footpath, and café tables out the front of the food shops", -79.71, -344.74, 0.81, 0.05],
     ["The Market day button's post out of the button", "The timber post came up through the middle of the yellow button. It now stands behind the console, which sits on a bracket off its front, and the sign went up a little and the striped awning a good bit more", 13.6, -213.4, -2.613, -0.2],
-    ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -1581, 408, 0.927, -0.1],
+    ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -337.64, 124.08, -1.674, -.08],
     ["Mookah", "Mookah's own website puts it at 11 A'Beckett, so it now has one of that row's two unnamed shops (which one is a best guess)", -226.82, -362.31, -2.479, 0.06],
     ["Inverloch Palace", "The grey wall between Inlet Fish & Chips and Stockdale & Leggo is 2 A'Beckett, where Inverloch Palace is listed, so it now has a shopfront with its name", -73.62, -340.22, -0.227, 0],
     ["Offices up A'Beckett", "Signs on posts out the front for Ian Symonds & Associates (23 A'Beckett) and the A'Beckett St Medical Centre (25). Their spots are estimates, about 22 m a lot on from 11 A'Beckett", -335.74, -364.57, 3.012, 0],
-    ["The wildlife van, to drive", "Bunurong Wildlife Care's van in the driveway of 11 Norman Road is yours to drive now: get in, back it out, and press Lights (1) for its flashing yellow lights, a bar on the roof and two at the back. Other people see them flash too", -1589.9, 392.3, 2.675, -0.08],
     ["A footpath along the Ramsey Boulevard shops", "From the hotel past Paradise Pizza, Inverloch Fish & Chips and MK Thai to Beach Box there was grass between the shops and the kerb. Now it is a concrete footpath with a kerb", -91.91, -292.79, 2.502, -0.15],
     ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Ray White and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
     ["The footpath by Barry Plant, smoothed", "Where the footpath in front of Barry Plant's row eases out into the street, its kerb is one straight line now, easing over 6 m (it stepped out a metre at a time)", -152.73, -336.71, -1.571, -0.1],
@@ -37915,28 +37878,21 @@ const handle = async (m, post) => {
       // Each native world owns these terrain-fitted vertices. Prepare them off screen on a swap.
       const fit = native => {
         const lawn = normanLawn(native, bounds, W.invNormanPaving);
-        for (const { mesh, u, v } of W.invNormanBins) normanGroundBin(native, lawn, mesh.geometry, u, v - zc, THREE);
         normanFoundations(native, lawn, houseParts, zc, THREE);
         return lawn;
       };
-      const L = fit(T.pair.cur), place = new THREE.Matrix4(), vanPlace = new THREE.Matrix4(), vanU = 6.4, vanV = 8.6 - zc;
+      const L = fit(T.pair.cur), place = new THREE.Matrix4();
       (T.pads ||= []).push(L);
       const align = () => {
         place.makeTranslation(x - hx, L.top - G0, z - hz).premultiply(L.lean);
-        vanPlace.copy(place);
-        const vanPlane = L.top + L.gu * vanU + L.gv * vanV;
-        vanPlace.elements[13] += L.surfaceAt(vanU, vanV, vanPlane) - vanPlane;
       };
       align();
       skip.add(W.invNormanGround);  // the full-town terrain and road supply these surfaces
       skip.add(W.invNormanPaving.mesh);
-      W.invNormanBins.forEach(({ mesh }) => skip.add(mesh));
-      W.invNormanVan.traverse(o => skip.add(o));
       const moveHouse = lot(W.invHouse, half, zBack, zFront, place, skip);
-      // (the wildlife van isn't drawn here any more: it's a ride, townVanParts, that stands where it was. Ash, 13 December 2026)
       if (m.buildingBlockers) {
         const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
-        // House, garage and rear wing use the same bearing as the lot. (The rescue van is a ride now, solid where it stands: invCivicCollision's own)
+        // House, garage and rear wing use the same bearing as the lot.
         for (const [u,v,w,l] of houseParts) {
           grid.worldBox(x + Math.cos(ry)*u + Math.sin(ry)*v, z - Math.sin(ry)*u + Math.cos(ry)*v, ry, w, l);
         }
@@ -39114,20 +39070,6 @@ const handle = async (m, post) => {
       return Math.max(fallback, y);
     };
     return { x, z, c, s, hw, hd, top, gu, gv, lean, surfaceAt };
-  }
-  function normanGroundBin(m, lawn, geometry, u, v, THREE) {
-    const { c, s, x, z, surfaceAt } = lawn;
-    const wx = x + c*u + s*v, wz = z - s*u + c*v;
-    const feet = [[-.3,-.35],[.3,-.35],[-.3,.35],[.3,.35]].map(([du,dv]) => {
-      const bed = m.groundAt(wx + c*du + s*dv, wz - s*du + c*dv);
-      return [du, dv, surfaceAt(u + du, v + dv, bed)];
-    });
-    const gu = (feet[1][2] + feet[3][2] - feet[0][2] - feet[2][2]) / 1.2;
-    const gv = (feet[2][2] + feet[3][2] - feet[0][2] - feet[1][2]) / 1.4;
-    const y = Math.max(...feet.map(([du,dv,gy]) => gy - gu*du - gv*dv)) + .004;
-    const matrix = new THREE.Matrix4().set(c,0,s,wx, gu,1,gv,y, -s,0,c,wz, 0,0,0,1);
-    const a = geometry.attributes;
-    m.addParts([{ positions: a.position.array, normals: a.normal.array, colors: a.color.array, roughness: .9, matrix: matrix.elements }]);
   }
   function normanFoundations(m, lawn, houseParts, zc, THREE) {
     const { c, s, x, z, top, gu, gv, surfaceAt } = lawn;
@@ -64433,12 +64375,11 @@ float anNoise(vec2 p) {
         // It was right on the corner of A'Beckett Street, by the golden car, until 29 December 2026 (Ash: "Move the spud car to be somewhere a bit hidden"). Now it's in the gap between the green food truck and the
         // blue container, 60 m up the drive beside The Hub, nose out: the truck hides it from the street and the container from the oval, so you see it only from the drive beside it
         { x: -257.8, z: -435.75, h: Math.PI / 2, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, tucked in between the green food truck and the blue container, up the drive beside The Hub. Get in if you dare" },
-        // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"):
-        // where the town model drew it, nose to the garage in the driveway of 11 Norman Road (townModelGuests no longer draws it there)
-        { x: -1594.05, z: 400.29, h: -0.4668, van: true, name: "The wildlife van", what: "Bunurong Wildlife Care's van, in the driveway of 11 Norman Road, nose to the garage: back it out. Lights (1) turns its flashing yellow lights on and off" },
+        // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"). There was one in the driveway of 11 Norman Road too, until
+        // 30 December 2026 (Ash: "Remove wildlife van from 11 normal rd. Keep the other wildlife van"), so Linda's is the only one:
         // Linda's own, beside her at Pensioners Point, the same in every way (Ash, 25 December 2026: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It was only for looking at.
-        // Where inverloch-wildlife.mjs has it (VAN). `beacon`: its yellow lights flash while it's parked there, as she left them. After the first in this list, as whatever wants "the" van takes that one
-        { x: -332.57, z: 124.61, h: -0.5495, van: true, beacon: true, name: "Linda's van", what: "Linda's wildlife van, in a parking bay at Pensioners Point with its yellow lights going. The same as the one in Norman Road: Lights (1) turns them off and on" },
+        // Where inverloch-wildlife.mjs has it (VAN). `beacon`: its yellow lights flash while it's parked there, as she left them.
+        { x: -332.57, z: 124.61, h: -0.5495, van: true, beacon: true, name: "Linda's van", what: "Linda's wildlife van, in a parking bay at Pensioners Point with its yellow lights going: Lights (1) turns them off and on" },
         // the brigade's pumper (Ash, 24 December 2026: "Make able to drive fire truck"): in the station's open bay, nose to the street, where inverloch-abeckett-top.mjs used to draw it
         // (its STATION.truck, by at()). `van` as well, since it goes about as the van does; its lights and siren are the SES truck's (sesSet)
         { x: -359.319, z: -400.056, h: -0.1323, van: true, fire: true, name: "The fire truck", what: "Inverloch brigade's pumper, in the open bay of the fire station, 28 A'Beckett Street. Drive it straight out. Code 1 (2) is siren and lights, Lights (1) is lights only" },
