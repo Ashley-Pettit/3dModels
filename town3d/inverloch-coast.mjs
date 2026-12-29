@@ -4,8 +4,8 @@
 //
 // Eagles Nest is a sandstone stack on a rock platform off the headland. Where it is, how long, how wide and how high are from Geoscience Australia's LiDAR
 // (5 m, CC BY 4.0): about 46 m long and 15 m wide at the foot, with two spires, 1.4 m above the sea at its base. How it's worn (a pale blocky foot, thin pitted
-// spires) was looked at in photos and drawn by hand; no picture of anyone's is in here. The stairs and the cave are where
-// OpenStreetMap has them (ODbL); the other hollows are placed along the same cliffs by eye. Heights are drawn 1.5 times, as the ground's are.
+// spires) was looked at in photos and drawn by hand; no picture of anyone's is in here. The cave is where
+// OpenStreetMap has it (ODbL); the stairs down to the beaches are inverloch-beach-stairs.mjs's; the other hollows are placed along the same cliffs by eye. Heights are drawn 1.5 times, as the ground's are.
 const VEX = 1.5;
 export const NEST = { x: -5107, z: 3795, dir: [.263, .965], base: 1.4 };
 const nest = (p, q) => [NEST.x + NEST.dir[0] * p - NEST.dir[1] * q, NEST.z + NEST.dir[1] * p + NEST.dir[0] * q];
@@ -14,8 +14,6 @@ export const BODY = [[-2, 0, 0, 25, 9.8], [.4, 0, 0, 23.6, 8.8], [1.5, 0, 0, 22.
 export const SPIRES = [
   [[4.6, 8.4, 0, 5, 3.3], [6.4, 8.6, 0, 3.7, 2.6], [8, 8.8, .1, 2.8, 2.1], [9.4, 8.6, .2, 2.4, 1.8], [10.8, 8.9, .2, 2.2, 1.6], [12.2, 9.1, .1, 1.9, 1.35], [13.4, 9.3, .1, 1.35, 1.05], [14.2, 9.2, .1, .7, .6], [14.5, 9.2, .1, .15, .15]],
   [[4.6, -8.6, .2, 5.8, 3.6], [6.4, -8.6, .3, 4.5, 2.8], [7.8, -8.4, .4, 3.3, 2.1], [9, -8.5, .4, 2.4, 1.6], [10, -8.8, .3, 1.7, 1.3], [10.8, -8.7, .3, .9, .7], [11.1, -8.7, .3, .2, .2]]];
-// the way down the cliff at Shack Bay (path 31), a line of [x, z]. (Eagles Nest's was here till 30 December 2026: inverloch-beach-stairs.mjs)
-export const STAIRS = [[[-6333.6, 3921.3], [-6309.8, 3921.8], [-6292.7, 3933.1], [-6276, 3924.5], [-6262, 3916.8]]];
 // the foot of the cliffs round The Caves, west to east then north (the sea on the right), and the caves in them: near [x, z], how wide and high (metres)
 export const FOOT = [[-4396, 2866.5], [-4384, 2867.5], [-4370, 2868], [-4356, 2867.5], [-4343, 2867], [-4334, 2862], [-4328.5, 2852], [-4325, 2841], [-4324, 2829], [-4324.5, 2817], [-4322.5, 2805], [-4321, 2791], [-4321, 2778], [-4323, 2766]];
 export const CAVES = [{ at: [-4379, 2868], w: 6.4, h: 3.5 }, { at: [-4354, 2867], w: 9, h: 4.6 }, { at: [-4324, 2828], w: 7.6, h: 4.1 }, { at: [-4321, 2793], w: 5.6, h: 3.1 }];
@@ -42,8 +40,7 @@ export function installCoast(THREE, m, { grid } = {}) {
     const e = V[V.length - 1], mid = [0, 1, 2].map(i => e.reduce((s, q) => s + q[i], 0) / segs); for (let k = 0; k < segs; k++) tri(S, e[k], mid, e[(k + 1) % segs], rock(mid[0], (mid[1] - base) / VEX, mid[2], top)); return V; };
   const box = (S, c, ax, w, h, d, y0, hex, k = 1) => { const [ux, uz] = ax, P = (a, b, y) => [c[0] + ux * a - uz * b, y, c[1] + uz * a + ux * b], lo = [P(-w / 2, -d / 2, y0), P(w / 2, -d / 2, y0), P(w / 2, d / 2, y0), P(-w / 2, d / 2, y0)], hi = lo.map(p => [p[0], y0 + h, p[2]]);
     quad(S, hi[3], hi[2], hi[1], hi[0], rgb(hex, k)); quad(S, lo[0], lo[1], lo[2], lo[3], rgb(hex, k * .6)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(S, lo[j], lo[i], hi[i], hi[j], rgb(hex, k * (i % 2 ? .82 : .94))); } };
-  const beam = (S, a, b, t, hex, k = 1) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * t, nz = dx / l * t, R = p => [[p[0] - nx, p[1] - t, p[2] - nz], [p[0] + nx, p[1] - t, p[2] + nz], [p[0] + nx, p[1] + t, p[2] + nz], [p[0] - nx, p[1] + t, p[2] - nz]], A = R(a), B = R(b); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(S, A[i], A[j], B[j], B[i], rgb(hex, k * [.6, .85, 1, .85][i])); } };
-  const WOOD = 0x9a8264, POST = 0x84705a, GREENS = [0x5d7040, 0x6b7d49, 0x51633a, 0x7a8a55];
+  const GREENS = [0x5d7040, 0x6b7d49, 0x51633a, 0x7a8a55];
   const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed().attributes.position.array;
   const lump = (S, x, y, z, rx, ry, rz, t) => { const key = new Map(), a = rnd() * 6.28, o = i => { const k = [0, 1, 2].map(j => ico[i + j].toFixed(2)).join(); let w = key.get(k); if (w === undefined) key.set(k, w = .72 + rnd() * .5); const X = ico[i] * rx * w, Z = ico[i + 2] * rz * w; return [x + X * Math.cos(a) + Z * Math.sin(a), y + ico[i + 1] * ry * w, z - X * Math.sin(a) + Z * Math.cos(a)]; }; for (let i = 0; i < ico.length; i += 9) { const k = .82 + rnd() * .3; tri(S, o(i), o(i + 3), o(i + 6), t.map(v => v * k)); } };
   const parts = [], id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], made = (S, more) => { if (S.P.length) parts.push({ positions: new Float32Array(S.P), colors: new Float32Array(S.C), ...(S.U.length ? { uvs: new Float32Array(S.U) } : {}), roughness: .92, doubleSide: true, matrix: id, ...more }); };
@@ -91,15 +88,6 @@ export function installCoast(THREE, m, { grid } = {}) {
     let run = []; const shut = () => { if (run.length > 1) for (let i = 0; i + 1 < run.length; i += 3) { const a = run[i], b = run[Math.min(i + 3, run.length - 1)], w = q => { const p = put(q, 1, face(q, 1)), e = put(q, 1, 0); return [[p[0], p[2]], [e[0], e[2]]]; }, [p, q] = [w(a), w(b)]; grid?.polygon([p[0], q[0], q[1], p[1]]); } run = []; };
     for (const q of line) inCave(q.d, .6, .96) ? shut() : run.push(q.d); shut();
     for (let i = 0; i < 46; i++) { const d = 4 + rnd() * (far - 8), o = face(d, .3) + .5 + rnd() * rnd() * 9, r = .25 + rnd() * rnd() * 1.1; if (inCave(d, .5, .9) && o < OUT + 3) continue; const p = put(d, 0, o); lump(S, p[0], ground(p[0], p[2]) + r * .2, p[2], r * 1.3, r * .8, r, mix(WETROCK, TAN, rnd() * .8)); }
-    made(S); }
-
-  // ---- the stairs down to the beach at Shack Bay: timber treads with a rail each side
-  for (const line of STAIRS) { const S = sheet(), wide = 1.7; let far = 0; const seg = line.slice(1).map((b, i) => { const a = line[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = { a, l, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], from: far }; far += l; return s; });
-    const on = d => { const s = seg.find(q => d <= q.from + q.l) || seg[seg.length - 1], t = d - s.from; return { x: s.a[0] + s.u[0] * t, z: s.a[1] + s.u[1] * t, u: s.u }; };
-    // each tread on the highest ground under it, never climbing back up on the way down
-    const N = Math.round(far / .55), T = Array.from({ length: N + 1 }, (_, i) => { const q = on(far * i / N); q.y = Math.max(...[-.8, 0, .8].map(s => ground(q.x - q.u[1] * s, q.z + q.u[0] * s))) + .16; return q; });
-    T.forEach((q, i) => { box(S, [q.x, q.z], q.u, .5, .1, wide, q.y - .1, WOOD, .9 + rnd() * .2); const nx = T[i + 1]; if (nx && Math.abs(nx.y - q.y) > .14) box(S, [(q.x + nx.x) / 2, (q.z + nx.z) / 2], q.u, .06, Math.abs(nx.y - q.y), wide, Math.min(q.y, nx.y) - .06, WOOD, .7); });
-    for (const s of [-1, 1]) { let was = null; for (let i = 0; i <= N; i += 4) { const q = T[i], p = [q.x - q.u[1] * s * (wide / 2 + .06), q.y, q.z + q.u[0] * s * (wide / 2 + .06)]; box(S, [p[0], p[2]], q.u, .1, 1.55, .1, p[1] - .5, POST); if (was) for (const h of [1, .52]) beam(S, [was[0], was[1] + h, was[2]], [p[0], p[1] + h, p[2]], .045, WOOD, .95); was = p; } }
     made(S); }
 
   // ---- a routed timber sign at each car park (plain words: nobody's badge)

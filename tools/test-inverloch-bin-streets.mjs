@@ -4,13 +4,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
 const read = n => readFileSync(new URL("../" + n, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/inverloch-bin-streets.mjs");
-const S = await import("../town3d/inverloch-bin-streets.mjs"), B = await import("../town3d/inverloch-bins.mjs"), homes = S.unpack(S.HOMES), at = s => new Date(s);
+const S = await import("../town3d/inverloch-bin-streets.mjs"), B = await import("../town3d/inverloch-bins.mjs"), homes = [S.NORMAN, ...S.unpack(S.HOMES)], at = s => new Date(s);
 
 test("nearly every home has a row, each clear of the next and of the middle of town's", () => { assert.ok(homes.length > 3500, `${homes.length} homes`); const cells = new Map(), put = (x, z) => { const i = Math.floor(x / 4), j = Math.floor(z / 4); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of cells.get(i + a + "_" + (j + b)) || []) assert.ok(Math.hypot(q[0] - x, q[1] - z) > 3, `two rows together at ${x}, ${z}`); const k = i + "_" + j; (cells.get(k) || cells.set(k, []).get(k)).push([x, z]); };
   for (const [x, z] of B.SPOTS) put(x, z); for (const [x, z, t] of homes) { assert.ok([x, z, t].every(Number.isFinite) && Math.abs(x) < 6500 && Math.abs(z) < 3500); put(x, z); } });
 test("the ones that go that week, and none on the other five days", () => { const on = (day, show) => S.row(B.out(at(day), show)); assert.deepEqual(on("2026-12-29T12:00:00+11:00"), [[1, 1], [2, 1]]); assert.deepEqual(on("2026-12-30T09:00:00+11:00"), [[1, 2], [2, 2]]); assert.deepEqual(on("2027-01-05T12:00:00+11:00"), [[0, 1], [1, 1], [2, 1]]); assert.deepEqual(on("2027-01-01T12:00:00+11:00"), []); assert.equal(S.row(null).length, 3); });
 test("nothing in a row flickers, shut or emptied, and it's light", () => { for (const how of [1, 2]) for (const n of [1, 2, 3]) { const q = S.shape([0, 1, 2].slice(0, n).map(k => [k, how]), B.draw); assert.equal(q.pos.length / 9, n * (how > 1 ? 48 : 28)); assert.equal(q.nor.length, q.pos.length); assert.deepEqual(fights([{ positions: q.pos, colors: q.col }]), []); } });
 test("on a hill every bin's on the ground, and upright", () => { const hill = (x, z) => 5 + x * .1 + z * .04; for (const n of [1, 2, 3]) for (const t of [0, 1, 2.5, -2]) { const r = S.stand([10, 20, t], n, hill); for (let j = 0; j < n; j++) { const a = (j - (n - 1) / 2) * S.APART, x = r.x + a * r.c, z = r.z - a * r.s, up = r.y + a * r.climb - hill(x, z); assert.ok(up > -.01 && up < .06, `${up} up`); } } });
+
+// Ash, 30 December 2026: "Fix bins at 11 normal rd". The house drew its own two: always out, always red and yellow, and on the driveway
+test("11 Norman Road's go by the calendar with everyone else's, beside its driveway", () => { assert.ok(!app.includes("invNormanBins"), "the house draws none of its own"); assert.match(src, /homes = \[NORMAN, \.\.\.unpack\(HOMES\)\]/);
+  // the driveway's 7.4 m across, its middle 1.2 m from where the van stood, and the house is the way NORMAN faces
+  const [x, z, t] = S.NORMAN, across = (x + 1594.05) * Math.cos(t) - (z - 400.29) * Math.sin(t); assert.ok(Math.abs(across) > 2.5 + 1.4 && Math.abs(across) < 6, `${across} m along the front`); });
 
 // a town with nothing in it but somebody walking
 class Att { constructor(a, n) { this.array = a; this.itemSize = n; } } class IAtt extends Att {} class Geo { constructor() { this.attributes = {}; } setAttribute(k, a) { this.attributes[k] = a; } dispose() { this.gone = true; } }
