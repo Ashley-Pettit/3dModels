@@ -8521,6 +8521,9 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 - **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
+- **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
+  every picture the town shares with it is on the graphics chip (`T.pair.sentAll`). Where each thing stands stays: the clock, flags and wombats still follow it. Opened again in the same page, Inverloch builds it again first (`bsAgain`). **So nothing may read `W.inv...`'s shapes or pictures once the town's open**: do it as the town's
+  set up. `tools/test-inverloch-old-centre-goes.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -8914,7 +8917,7 @@ github.io. Its share picture came from there as well, so it would have gone from
 
 - **It has an entry in `PRIME`** in `build.py`, as Moorooka has: its name, title, words, address and picture, and what it is for Google (`prime_said`). The town's page, the five links the game shares, the 33 place links, the plain `/inverloch/` page and the old T-rex invite
   (`every`) all use it. It's in `sitemap.xml` and `robots.txt`. Moorooka's plain page and T-rex invite still say Moorooka News: `"every": True` in its entry would do them.
-- **The picture** is the Rotary clock, the war memorial and The Hub from across the road, with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
+- **The picture** is the Rotary clock, the war memorial and The Hub from the car park's side (taken again on 29 December 2026), with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
@@ -10130,7 +10133,7 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 
 - **Take photo** (Q on a computer) is the 360's button while the camera's on. The picture is the town as the drone sees it, with no buttons or frame (`snapPic`), and since that evening with the players' names and the town's logo on it (below): it's read off the town's own canvas in the frame it's drawn, so nothing's drawn twice, and it's as sharp as the screen.
 - **Saving it:** a computer or an Android phone downloads it straight away. An iPhone only lets a page save to Photos from its share sheet, which has to be a tap, so there's a small card with the photo and Save photo. It waits until no thumb's on a stick, and keeps up to ten if you take a few. The iPhone app says why it wants to add to Photos (`Info.plist`).
-- **"The noise"** could be the clutter on the screen or the drone's buzz, so both are gone: the photo's clean, and the drone's silent while its camera's on. It still buzzes with the camera off.
+- **"The noise"** could be the clutter on the screen or the drone's buzz, so both went. It was the clutter: Ash, that evening, "in camera mode keep drone sounds", so it buzzes through the camera too.
 - **Steering with the camera off** was made about half as fast, winding up to a turn and easing out of it. That's gone again: next.
 - Tried in Chrome in both towns, at 1200x700 and as an iPhone at 390x664. **Not tried on a real iPhone.**
 
@@ -10281,7 +10284,7 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
 - **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
-- The link's picture of the clock (`share_shot.cjs`) was taken before this. The loading pictures were taken again after it (below).
+- The link and loading pictures of the clock were taken again after this (below).
 
 ### The loading pictures, taken again (29 December 2026)
 
@@ -10290,6 +10293,7 @@ Ash: "retake the loading image now the area has been fixed up". `node tools/inve
 - **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
   pitch 0.02, 58 degrees; tall is from (-191.5, -352.5), yaw -0.87, pitch -0.05, 72 degrees, with the clock and the memorial both inside what a long narrow phone shows of it.
 - **Nobody walking past, no moving cars, and no Christmas tree** (it comes down on 7 January, and the picture's up all year).
+- **The link's picture too,** the same day (asked if he'd like it retaken, Ash: "Yes"): from (-191.5, -352.5), yaw -0.82, level, 52 degrees, so the clock and the memorial are clear of the name. `share` went up to 5.
 - What's saved in the Worker's map edits wasn't loaded (`EDITS_API` couldn't be reached from where it was taken), so anything taken out by the clock with the construction worker's Save would still be in it.
 
 ### Tap to read signs, from Sky view (29 December 2026)
@@ -10409,9 +10413,9 @@ Ash: "add to drone some drone like features like auto track a person or car".
 - **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
   You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
-- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Follow twice more, and you've got it back.
+- **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Stop following, and you've got it back.
 - **It minds where it's going.** Over a roof or a tree in its way, not into it, and if a wall comes between it and them it goes in closer and higher till it can see them again (`sq`). If they go, it says it's lost them and hovers.
-- **Circle** is the same button again: round and round them at the same distance, still moving with them. Once more lets go.
+- **To end it:** while it's following, Follow is red and says **Stop following** (V). **Circle** (G) is a button of its own beside it: round and round them at the same distance, still moving with them, and again to go back to following. (Ash, that evening: "Make it more obvious how I can end follow". It was one button, Follow, then Circle, then Let go.) Circle only comes and goes with no thumb on a stick.
 - **Home** (H): up to 14 m, across, and down beside its remote, by itself. Touch the stick to take over. In Moorooka that's the front path of number 6, not the rug inside.
 - **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
 - **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
@@ -10559,3 +10563,17 @@ Ash: "on game start and in settings, allow players to tick 'private mode'. [Your
 - The iPhone app's privacy and support pages said there was no way to turn this off. They say how now (`app-ios/pages`).
 - **The sticks:** their code isn't touched. No touch or pointer listener is new, and nothing changes in play unless you change it in Settings. **Not confirmed on Ash's iPhone.**
 - `node --test tools/test-private-mode.mjs`. Two players through a stand-in for the message brokers, in the built Inverloch: they see each other, each goes from the other within two seconds of ticking it (and not a word is sent after), they're back within ten of unticking it, and one is never there at all when it's ticked on the start card.
+
+## Inverloch: Beaton Place, from Rod's photos (29 December 2026)
+
+Rod's 25 photos of 28 December 2026, "Thirsty Camel, Espy hotel, car park and laundrette". Most of what's in them was built already from his earlier ones (`inverloch-beckett-back.mjs`, `inverloch-bottle-shop.mjs`, `inverloch-espy.mjs`). This is what was missing or a guess:
+
+- **`inverloch-beaton-place.mjs`**, a place on Rod's list: the two pale two-storey units across the car park, with the mauve bay and the round window, their fence, bushes and street lights; the brick unit on the other corner with its banksias and flax; the zebra stripes and three arrows on the asphalt;
+  the paling fence and mulch along the gravel; the kegs on their pallets behind brown slats, the green skips; the bins, bollards and fence beside the art studio; the lean-to marked NO PARKING; and three bins and a pallet of kegs by the cool room.
+- **In `inverloch-beckett-back.mjs`:** the long store was a cream shed with three doors, a guess off the aerial. It's grey iron, higher, with one big door to the yard and stock inside. The art studio's side is bare concrete with the gallery's poster (plain colours stand in for the painting). The way in from the
+  car park is sealed, and the gravel starts at a low kerb.
+- **Where it is:** outlines off the state's aerial, and the units' windows off one photo, lined up on the corners the aerial gives: they come out in two halves, one the mirror of the other. Guesses: the units' backs, most of the second one, the brick unit but for its end, and the parked cars.
+- **The car park's planted island** by the stripes was made up, and is gone (`tools/inverloch/lots.py`). So is the house that stood in for 8/1 Beaton Place, which is for sale: it's the end of the first unit, and its board's on the grass there.
+- You can claim the units and the brick one. You can't walk into the store or the keg yard.
+- **Light:** about 11,700 triangles (8,100 on a phone), in the pieces the places on Rod's list are drawn in already, sent behind the loading screen. No picture, listener, timer or fetch of its own.
+- `node --test tools/test-inverloch-beaton-place.mjs tools/test-inverloch-beckett-back.mjs`. **Not tried on an iPhone.**
