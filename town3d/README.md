@@ -10842,3 +10842,15 @@ notices in the porch, number plates, and the tents and trailers people had there
   that it's 4 m more as well is our guess. On foot nothing's changed.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
+
+## Jump never lands you inside (29 December 2026)
+
+Ash: "jump to - is often taking me inside buildings, check the newly updated buildings and set the new teleport spot". Go to's Jump asked only the model's own outlines where the walls are, and those don't know a building that's been drawn again since.
+So a place whose spot on the map is the middle of its building (the RSL, the Bowls Club, the Espy, both churches, three motels, the kindergarten, five toilets and more, about 25 of them) stood you in it.
+
+- **It asks the town's walls now** (`T.clearSpot`, Inverloch's grid or Moorooka's walls). Not clear: `T.frontOf` works out the best spot nearby when you go, by `townFront`: outside, a few steps from the wall, on its street's side, facing it, with no bush in between. So a building
+  that's drawn again needs nothing changed. The J list on a computer, an address and a ride do the same, and New to check moves off a wall that's been built where it stood you.
+- **A place can still say where:** `look` in `inverloch-gps.mjs`, `inverloch-shops.mjs` and `invPlaces` (`app.html`), and `INV_PLACE_STAND` for the model's own spots. The big ones have the spot their link has (`local/inv/places.json`). Eleven more were picked by eye, where the one worked out had a bush
+  in front of it. If something's built over one of them, the spot's worked out again, as if it had none. Bendigo Bank's cash machine was at the wrong address: it's at the bank now, 16C Williams Street.
+- **Every shop** faces its own front when you land, 3.4 m out.
+- **To check them all:** `node tools/jump/check.js` on a built copy jumps to every place, shop, ride and New to check entry (about 1,300) and lists any that's in a wall. Run it when you've drawn a building again or moved one: a `look` that's now inside it is the one thing that can still go wrong.

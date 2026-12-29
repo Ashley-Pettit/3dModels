@@ -21060,7 +21060,7 @@ const handle = async (m, post) => {
     const packing = inv ? import(new URL("ground-pack.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(m => { window.anGroundPack ??= m.groundPack(); }).catch(() => {}) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=34" : "moorooka-shops.mjs?v=29", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=35" : "moorooka-shops.mjs?v=30", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21107,7 +21107,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=18" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=19" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21892,7 +21892,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCentreFootpaths(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
         if (inv && m.addParts && !globalThis.anFour) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence (for when inverloch-four-williams.mjs can't be loaded)
-        const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
+        const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, at: g.target, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
             // a place the model marks with a pin (Logan: 704 Waterford Tamborine Road) is always shown from the air, where its pin
@@ -21900,10 +21900,10 @@ const handle = async (m, post) => {
             if (s.marker) return { id: s.id, name: s.name, water: true, fly: s };
             // (Inverloch: the Environment Centre's own spot is on the lawn by its front, its deck and doors and the Qantassaurus in view: INV_PLACE_STAND)
             const own = inv && INV_PLACE_STAND[s.id];
-            if (own) return { id: s.id, name: s.name, water: false, fly: s, walk: { x: own[0], z: own[1], yaw: Math.atan2(own[0] - s.tx, own[1] - s.tz), pitch: 0.02 } };
-            return { id: s.id, name: s.name, what: s.what, look: s.look, water: s.kind === "water", fly: s, clear: inv && !s.stand ? [s.tx, s.tz] : null, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
+            if (own) return { id: s.id, name: s.name, at: [s.tx, s.tz], water: false, fly: s, walk: { x: own[0], z: own[1], yaw: own[2] ?? Math.atan2(own[0] - s.tx, own[1] - s.tz), pitch: 0.02 } };
+            return { id: s.id, name: s.name, at: [s.tx, s.tz], what: s.what, look: s.look, water: s.kind === "water", fly: s, clear: inv && !s.stand ? [s.tx, s.tz] : null, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
           // then the town's shops and places, under their own heading (Moorooka)
-          ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw), ses: !!g.ses, ride: g.ride, beast: g.beast, look: g.look }))];
+          ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, at: g.target, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw), ses: !!g.ses, ride: g.ride, beast: g.beast, look: g.look }))];
         if (inv && m.addParts) invVenusStreet45(T, m, BS.B.THREE);
         if (inv && m.addParts) invWonthaggiRoad75Unit1(T, m, BS.B.THREE);
 
@@ -21994,6 +21994,12 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invRadiataPlace7(T, m, BS.B.THREE);
         // (and on your feet somewhere, facing a way: to walk up to the race's host, Inverloch's Ash)
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
+        // Somewhere clear to stand, by the walls as they are now: Inverloch's grid has every building in it, and everything drawn since. The model's own outlines (solidAt) don't know the ones drawn again,
+        // which is how Go to's Jump stood you in the RSL, the Bowls Club and the churches. frontOf: townFront, for this town
+        T.clearSpot = (x, z, r = .6) => { const W = T.invStatic || T.footWalls; return !(m.solidAt?.(x, z) || T.solid?.(x, z) || W?.taken?.(x, z, 0, 0, r) > 0 || T.openHouse?.holds(x, z) || T.indoors?.where(x, z)); };
+        T.frontOf = (x, z) => { const W = T.invStatic || T.footWalls; if (!W?.trace) return null; const own = W.obstacle(x, z, 0, 0, .01), g0 = ground(x, z), wet = m.waterLevel?.() ?? -Infinity, near = (a, b) => T.gps?.street?.(a, b) || null;
+          return townFront(x, z, { solid: (a, b, r) => !T.clearSpot(a, b, r), deep: own ? W.depth(x, z, 0, 0, .01) : 0, street: near(x, z)?.at, road: (a, b) => near(a, b)?.d < 4, dry: (a, b) => { const g = ground(a, b); return g > wet + .3 && Math.abs(g - g0) < 6; },
+            wall: (ax, az, bx, bz) => { const hit = W.trace(ax, az, bx, bz, B => B === own || !(B.tree || B.car)); return hit ? hit.t * Math.hypot(bx - ax, bz - az) : Infinity; } }); };
         // a place picked by its picture, on the start card or in Settings (START_SPOTS): on foot there, looking the way its picture does, or up over
         // it in Free view. No place given is where the town starts you. Not in the middle of a race
         T.startAt = (at, free) => { if (T.race?.active?.() || T.tag?.active?.()) return false; const w = at || (fw => fw && [fw.x, fw.z, fw.yaw, fw.pitch])(T.firstWalk()); if (!w) return false; F.goTo = null; T.standAt(...w); F.home = null; if (free) toMode(false); return true; };
@@ -22508,7 +22514,7 @@ const handle = async (m, post) => {
         // building, or ground rising above your line of sight to the place, is less than 15 m ahead, it steps further back, then round the
         // place, to the first spot where nothing is that close and the ground doesn't hide the place, looking at it (never into a building or
         // the water). A spot that's already clear stays exactly as it was)
-        const clearWalk = p => { const w = p.walk; if (!p.clear) return w; const [tx, tz] = p.clear; p.clear = null;
+        const openWalk = p => { const w = p.walk; if (!p.clear) return w; const [tx, tz] = p.clear; p.clear = null;
           const solid = (x, z) => !!(m.solidAt?.(x, z) || T.solid?.(x, z)), wet = m.waterLevel?.() ?? -Infinity, ty = ground(tx, tz) + 3;
           // (how far ahead the first building is, and the first ground above the line from your eyes to 3 m over the place, short of its last 6 m)
           const view = (x, z, a, r) => { const ux = -Math.sin(a), uz = -Math.cos(a), ey = ground(x, z) + F.eye; let wall = Infinity, hill = Infinity;
@@ -22523,13 +22529,16 @@ const handle = async (m, post) => {
             const v = view(x, z, a, r); if (v.hill < Infinity || v.wall < Math.min(15, r * 0.5)) continue;
             return p.walk = { x, z, yaw: a, pitch: bsClamp(Math.atan2(ty - ground(x, z) - F.eye, r), -0.3, 0.3) }; }
           return w; };
+        // (then never in a building, whatever's been drawn there since: out the front of the place instead)
+        const clearWalk = p => { const w = openWalk(p); if (!p.at || p.look || T.clearSpot(w.x, w.z)) return w; const s = T.frontOf(...p.at); return s ? p.walk = { x: s[0], z: s[1], yaw: s[2], pitch: 0.02 } : w; };
+        T.placeSpot = p => { if (!p?.walk || p.ride || p.beast) return null; const w = clearWalk(p); return [w.x, w.z, w.yaw, w.pitch]; };  // (and for Go to's Jump, which has these places too)
         // a plane, the helicopter, a car, the SES boat or truck: to where it is now, not where it started (Ash, 13 December 2026: "Check
         // jump to jumps to where the thing actually is. For the heli, the plane, the Dino, the ses veh etc"). The same spot by it as before:
         // ahead of a plane's nose and to one side, in front of a car's; the SES boat still from the jetty while it's at home
         const rideWalk = p => { let now = null; try { now = T.car?.ridesNow?.()?.get(p.ride); } catch {} if (!now) return;
           const R = p.ride, moved = Math.hypot(now.x - R.x, now.z - R.z) > 3; if (p.ses && !moved) return; const s = Math.sin(now.h), c = Math.cos(now.h);
           const plane = (rides?.planes || []).includes(R), k = R.bus ? 13 : 5.5, dx = plane ? s * 7 - c * 5 : s * k, dz = plane ? c * 7 + s * 5 : c * k;
-          p.walk = { x: now.x + dx, z: now.z + dz, yaw: Math.atan2(dx, dz), pitch: plane ? -0.06 : -0.1 }; p.target = [now.x, now.z]; };
+          p.walk = { x: now.x + dx, z: now.z + dz, yaw: Math.atan2(dx, dz), pitch: plane ? -0.06 : -0.1 }; p.target = p.at = [now.x, now.z]; };
         const go = (p, walk) => { T.tween = null; if (walk !== T.walk) setMode(walk); if (p.beast) T.car?.bring?.(p.beast); if (p.ride) { rideWalk(p); if (p.target) p.fly = above(p.target[0], p.target[1], p.walk.yaw); }
           if (walk) { clearWalk(p); F.pos.set(p.walk.x, ground(p.walk.x, p.walk.z) + F.eye, p.walk.z); F.yaw = p.walk.yaw; F.pitch = p.walk.pitch; }
           else { const v = typeof p.fly === "function" ? p.fly() : p.fly; F.pos.set(v.x, v.y, v.z); F.yaw = v.yaw; F.pitch = v.pitch; } };
@@ -22569,6 +22578,9 @@ const handle = async (m, post) => {
             const sm = document.createElement("small"); sm.textContent = (q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`); b.append(q.name, sm); return b; });
           list.prepend(...top, head, ...btns); };
         if (inv && m.addParts) invWilliamsStreet30And30A(T, m, BS.B.THREE);
+        // (New to check: where each says, or the nearest clear ground if something's been built there since, still facing the same way)
+        const toNew = q => { T.tween = null; if (!T.walk) setMode(true); const c = T.invStatic?.depth(q[2], q[3], 0, 0, .25) > 0 && T.car?.walkSpotNear?.(q[2], q[3], q[4]) || { x: q[2], z: q[3] };
+          F.pos.set(c.x, ground(c.x, c.z) + F.eye, c.z); F.yaw = q[4]; F.pitch = q[5]; };
         const goldOnes = () => { const C = T.car, out = []; if (!C || !T.gamesOn) return out;
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
           for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : `Faster, and the only plane with a boost${P.home?.at ? ". It's " + P.home.at : ""}`, G: P, k: "plane" });
@@ -22720,7 +22732,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
-          news: (TOWN_NEW[cfg.place] || []).map(q => ({ name: q[0], what: q[1], run: () => { T.tween = null; if (!T.walk) setMode(true); F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } })) });  // (every town since 12 December 2026)
+          news: (TOWN_NEW[cfg.place] || []).map(q => ({ name: q[0], what: q[1], run: () => toNew(q) })) });  // (every town since 12 December 2026)
         list.onclick = e => { if (e.target.closest("[data-town-fly]")) { openList(false); flyTo(); jump.focus({ preventScroll: true }); return; }
           if (e.target.closest("[data-town-race]")) { openList(false); T.race?.fromJump ? T.race.fromJump() : T.race?.open(); return; }
           if (e.target.closest("[data-town-gps]")) { openList(false); T.gps?.open(); return; }
@@ -22736,8 +22748,7 @@ const handle = async (m, post) => {
           }
           if (e.target.closest("[data-town-unstick]")) { openList(false); T.car?.unstick?.(); return; }
           if (e.target.closest("[data-town-boss]")) { openList(false); T.car?.bossGo?.(); return; }
-          const nw = e.target.closest("[data-town-new]"); if (nw) { const q = (TOWN_NEW[cfg.place] || [])[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
-            F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } return; }
+          const nw = e.target.closest("[data-town-new]"); if (nw) { const q = (TOWN_NEW[cfg.place] || [])[+nw.dataset.townNew]; openList(false); if (q) toNew(q); return; }
           const gd = e.target.closest("[data-town-gold]"); if (gd) { openList(false); toGold(+gd.dataset.townGold); jump.focus({ preventScroll: true }); return; }
           const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); T.peers?.goTo?.(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
           // a place puts you in Explore there, on your feet, from Free view too (Ash, 25 November 2026: "If I use jump to, automatically
@@ -27363,6 +27374,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Altitude beside your speed", "On a computer, up in the helicopter, a plane or a jet, the pill at the top left says how high you are as well: 180 km/h · 120 m up. In Sky view the same pill has how high the view is. Up is from the ground straight below. Nothing's changed on a phone", -97.6, -353.2, -0.074, 0.02],
     ["Tap an artwork from further back", "6 m now, where it was 4, for every mural, mosaic and sculpture whose artist we credit. You're about 5.3 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -173.76, -358.67, 1.456, -0.14],
+    ["Jump never lands you inside", "Go to, choose Jump, then pick a building: you land outside, a few steps back from its front, facing it. The RSL, the Bowls Club, the Espy, both churches and the motels used to put you in the middle of them, and so did the planes and cars, which you now land beside. It goes by the walls as they are now, so a building that's drawn again can't do it either", -338.8, -462.5, 2.815, 0.08],
     ["Get in a car from Sky view", "There's a row of them here. Go up to Sky view and zoom down: 9 m from a car does it now, where it was 5, and the view can be 14 m up, where it was 10. A click puts the yellow ring round it and a second gets you in. Planes, helicopters and buses work from 4 m further off too", -159.3, -346.5, 3.02, 0.05],
     ["The Church of the Ascension", "On The Crescent, from Rod's photos. The pale brick church with its little cupola, the glass porch under the white cross, the gravel loop with log rails round the grass, the red sign and the gums. Seven made-up houses and sheds stood there", -545.6, -359.6, 1.136, 0.08],
     ["What's on calendars, sharper", "This is the one out by The Hub. The date and the month are painted at four times the size they were, so they're clear when you walk up to one. All of them, in Moorooka too", -212.30, -371.60, 0.702, 0.10],
@@ -27518,7 +27530,7 @@ const handle = async (m, post) => {
     ["4/20 Williams Street, for sale: go inside", "Number 4 of The Reefs, up the drive. In its front door there's a living room, three steps up to the kitchen, then the dining table and the back door. The rooms are made up, and there's a sign just inside. The stairs are behind a shut door: upstairs isn't open", 24, -501, 0.098, 0.03],
     ["Williams Street, up to the roundabout", "Drawn off Street View of October 2025, where there were made-up shops and plain boxes: The Reefs' eight townhouses with their pool at number 20, then 24 and 28 on this side, and 17, 19, 21A and 21B across the road, with number 15's big hedge, the silver birch and 26's gums. Look round: they're both sides of you", -20.3, -528.9, 1.703, 0.05],
     ["Bins, tables and poles don't stop you", "Walk or drive straight through this picnic table, and the bins by it. Every small thing is the same now: bins, tables, seats, bollards, pots, signs and poles. The trees and bushes behind still stop you, and so do fences, walls and other cars", 57, -189.2, -2.214, -0.12],
-    ["Claim a house by pressing its front door", "Ash's idea. Walk up to a house and press its front door from 2 m or closer: the card to claim it comes up, the one that's in Layers too, and your sign goes in beside the door. Press the door again later for your own card, or for whoever's claimed it. The houses built from photos often have no door drawn, so any wall of those does it", -1.72, -534.28, -1.68, -0.05],
+    ["Claim a house by pressing its front door", "Ash's idea. Walk up to a house and press its front door from 2 m or closer: the card to claim it comes up, the one that's in Layers too, and your sign goes in beside the door. Press the door again later for your own card, or for whoever's claimed it. The houses built from photos often have no door drawn, so any wall of those does it", 135, -679.9, -1.45, -0.05],
     ["Alex Scott's roof sign stands on its verandah again", "The new shops had left the agency's verandah out, so its signs and red posts were hanging in the air. Its roof is back, iron like the shops beside it, from the pie shop's to Benny's and over the arcade's way in, with a lining over your head and the red boards closed at the ends. The sign's legs stand on it, each on a plate, and run up the back of the boards. The post by Benny's is a guess. On Ultra, the old verandahs' bare frames are gone from both sides of the street too: they hung in the air in front of the new shops", -179.35, -348.21, -2.5, 0.16],
     ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
     ["The V/Line bus, at the coach stop", "The bus is a V/Line coach now: white with purple ends, INVERLOCH in lights over the windscreen and the name in plain letters. It's parked at the stop on The Esplanade by the Environment Centre, its door where you'd wait. Get in and it drives as it did, and everyone else sees the same coach. The stop's yellow lines are on the road from end to end as well: their middles were under it", -20.91, -281.01, -2.878, -0.04],
@@ -28060,7 +28072,7 @@ const handle = async (m, post) => {
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", -159.3, -346.5, 3.02, .05],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", -159.3, -346.5, 3.02, .05],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", -159.3, -346.5, 3.02, .05],
-    ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
+    ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 6, -590, 0.9, -0.1],
     ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
     ["Straight driveways, on top of the footpaths", "Every driveway you cross on a footpath now lies over it, in the driveway's own colour. All 2,800 or so are drawn again with straight sides, and the old wobbly front paths that led nowhere are gone. Walk along Toorak Road here.", -1620, -40.3, 1.440, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", -159.3, -346.5, 3.02, .05],
@@ -64079,7 +64091,8 @@ float anNoise(vec2 p) {
   const TOWN_QANTY_HOME = { x: -73.5, z: -277, h: 2.2 };
   // where Jump to stands you for a place in Inverloch's own list (model metres), looking at it: the Environment Centre from the lawn on its
   // north side, by the Esplanade, its deck and glass doors in front of you and the Qantassaurus on the grass to the right
-  const INV_PLACE_STAND = { bunurong: [-60, -298] };
+  // (the Glade, the hotel and the bowls club: where the links to them stand you, local/inv/places.json. A few steps back from the middle of each was in the bushes or in the bottle shop: Ash, 29 December 2026)
+  const INV_PLACE_STAND = { bunurong: [-60, -298], glade: [13.9, -198.8, -2.91], espy: [-64, -340.6, 2.32], bowls: [213, -184, Math.PI], racv: [-3728, 1330, 1.15] };
   // Inverloch's possum and pigeon (Ash, 13 December 2026: "Add the possum to Inverloch with a golden possum mission ... Add the pigeon
   // aswell to Inverloch"). The possum is on the front lawn across Norman Road from number 11, a few steps from the street tree it can
   // climb; no street lights of its own here, so it climbs the trees and the houses (invRoofs). `ring`: the gold ring on the lawn beside
@@ -70200,6 +70213,7 @@ float anNoise(vec2 p) {
           mooP.push({ name: nice(q.n), what: q.what || "", addr: f.addr || "", x: f.a[0] + (f.b[0] - f.a[0]) * mid + f.n[0] * 1.5, z: f.a[1] + (f.b[1] - f.a[1]) * mid + f.n[1] * 1.5 }); } } } catch {}
       try { for (const q of MOO_FOOD.p || []) { if (!q.n || q.la == null) continue; const [x, z] = m.fromLatLon(q.la, q.lo); mooP.push({ name: q.n, what: (KIND[q.k] || "Food") + (q.c ? ", " + q.c : ""), addr: q.a || "", x, z, food: true }); } } catch {}
       return mooP; };
+    // (look: where Jump stands you and which way you face, the same spots as the links to them in local/inv/places.json. One without gets its spot worked out from the walls as they are: T.frontOf)
     // Inverloch's popular places (Ash, 13 December 2026: "In Inverloch add to the gps common things people would go to, like the pier"). Each
     // where the model's own data has it: the pier from town.json's piers, the named buildings from its buildings (OpenStreetMap), the post
     // office from Australia Post's address, and the rest from where the town's own pieces stand. Then the rest, from inverloch-gps.mjs
@@ -70208,25 +70222,25 @@ float anNoise(vec2 p) {
       const pop = [
         { text: "Linda, from Bunurong Wildlife Care", sub: "At Pensioners Point. What to do if you find a hurt animal", x: -322.9, z: 124.2, label: "Linda, Pensioners Point", look: [-322.9, 124.2, 1.314] },
         { text: "The Inverloch Prime signs", sub: "Fun things to do, the video, a tour of the buttons, and places to see", x: -97.3, z: -355.5, label: "the Inverloch Prime signs, A'Beckett Street", look: [-97.6, -354.2, -0.074] },
-        { text: "The pier", sub: "The jetty beside the boat ramp", x: 345.0, z: -136.6 },
+        { text: "The pier", sub: "The jetty beside the boat ramp", x: 345.0, z: -136.6, look: [340.4, -149.8, -2.8, -0.08] },
         { text: "The boat ramp", sub: "Rescue 31's home, at the top of the ramp", x: TOWN_SES_STAND[0], z: TOWN_SES_STAND[1] },
-        { text: "The surf beach", sub: "Inverloch Surf Life Saving Club", x: -2436, z: 1038 },
+        { text: "The surf beach", sub: "Inverloch Surf Life Saving Club", x: -2436, z: 1038, look: [-2424, 1128, 3.05, -0.04] },
         { text: "Eagles Nest", sub: "The car park above the rock stack, on the coast road", x: -5291, z: 3549 },
         { text: "The Caves", sub: "The car park above the beach, on the coast road", x: -4331, z: 2660 },
         { text: "Shack Bay", sub: "The car park, on the coast road", x: -6341, z: 3935 },
-        { text: "RACV Inverloch Resort", sub: "70 Cape Paterson-Inverloch Road", x: -3760, z: 1290, label: "RACV Inverloch Resort" },
-        { text: "The Glade", sub: "The soundshell and the market on market day", x: INV_GLADE_AT[0], z: INV_GLADE_AT[1] },
-        { text: "Bunurong Environment Centre", sub: "Shells, dinosaurs and the Qantassaurus out the front", x: TOWN_QANTY_HOME.x, z: TOWN_QANTY_HOME.z },
-        { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -199.7, z: -383.3, label: "The Hub, A'Beckett Street" },
-        { text: "The Esplanade Hotel", sub: "1 A'Beckett Street", ...(([x, z]) => ({ x, z }))(TL(100, 57)), label: "Esplanade Hotel, A'Beckett Street" },
-        { text: "FoodWorks", sub: "The supermarket, Reilly Street", x: -119, z: -455, label: "FoodWorks, Reilly Street" },
-        { text: "The post office", sub: "68 Dixon Street", ...(([x, z]) => ({ x, z }))(LL(-38.631467, 145.716832)), label: "68 Dixon Street" },
-        { text: "The skate park", sub: "Reilly Street", x: -153, z: -441, label: "Skate park, Reilly Street" },
-        { text: "Inverloch RSL", sub: "", x: -346, z: -437 },
-        { text: "Inverloch Bowls Club", sub: "", x: 221, z: -151 },
-        { text: "Anderson Inlet Angling Club", sub: "", x: 1004, z: -277 },
-        { text: "Mitre 10", sub: "Hardware", x: -1092.9, z: -998.6 },
-        { text: "The SES shed", sub: "23 Bear Street", x: -996, z: -876.5, label: "23 Bear Street" }];
+        { text: "RACV Inverloch Resort", sub: "70 Cape Paterson-Inverloch Road", x: -3760, z: 1290, label: "RACV Inverloch Resort", look: [-3728, 1330, 1.15, 0.06] },
+        { text: "The Glade", sub: "The soundshell and the market on market day", x: INV_GLADE_AT[0], z: INV_GLADE_AT[1], look: [13.9, -198.8, -2.91, 0.02] },
+        { text: "Bunurong Environment Centre", sub: "Shells, dinosaurs and the Qantassaurus out the front", x: TOWN_QANTY_HOME.x, z: TOWN_QANTY_HOME.z, look: [-64.5, -280.5, 2.523, 0.05] },
+        { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -199.7, z: -383.3, label: "The Hub, A'Beckett Street", look: [-192.7, -369, 0.24, 0.05] },
+        { text: "The Esplanade Hotel", sub: "1 A'Beckett Street", ...(([x, z]) => ({ x, z }))(TL(100, 57)), label: "Esplanade Hotel, A'Beckett Street", look: [-64, -340.6, 2.32, 0.1] },
+        { text: "FoodWorks", sub: "The supermarket, Reilly Street", x: -119, z: -455, label: "FoodWorks, Reilly Street", look: [-150, -425, -0.563, 0.08] },
+        { text: "The post office", sub: "68 Dixon Street", ...(([x, z]) => ({ x, z }))(LL(-38.631467, 145.716832)), label: "68 Dixon Street", look: [-1147.5, -589, -0.13, 0.02] },
+        { text: "The skate park", sub: "Reilly Street", x: -153, z: -441, label: "Skate park, Reilly Street", look: [-170.1, -452.7, 1.937, -0.08] },
+        { text: "Inverloch RSL", sub: "", x: -346, z: -437, look: [-338.8, -462.5, 2.815, 0.08] },
+        { text: "Inverloch Bowls Club", sub: "", x: 221, z: -151, look: [213, -184, 3.142, 0.02] },
+        { text: "Anderson Inlet Angling Club", sub: "", x: 1004, z: -277, look: [1003.4, -265.7, -0.267, 0.03] },
+        { text: "Mitre 10", sub: "Hardware", x: -1092.9, z: -998.6, look: [-1120, -1012, -2.7, 0.04] },
+        { text: "The SES shed", sub: "23 Bear Street", x: -996, z: -876.5, label: "23 Bear Street", look: [-992.9, -876.5, 1.571, 0.1] }];
       return [...pop.map(p => ({ ...p, words: M?.WORDS?.[p.text] || "" })), ...(M?.PLACES || []), ...(T.whatson?.places() || [])].filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)); };
     // Moorooka's own list (24 December 2026: parks, sport, schools and community, help, getting around), from moorooka-gps.mjs. The popular ones, in the order it has them, are
     // either in that list with no group or one of the shops above by its name (POPULAR), so those stay where MOO_FRONTS has them; WORDS says what else people might type for them
@@ -70239,7 +70253,7 @@ float anNoise(vec2 p) {
     // travel to"): the box opens big with places to go. The nearest plane, helicopter and kangaroo first (Moorooka and Logan have no kangaroo), then the well known places, and the games last of all
     // (Ash, 29 December 2026: "Move the fun features down in go to, start with the plane, helicopter, kangaroo then well known places", and "Add back escape artist and similar to jump but down the bottom"). Between them, places to eat, shops and the rest, nearest first
     const suggestions = () => { const [hx, hz] = here(), far = (x, z) => Math.hypot(x - hx, z - hz), dist = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
-      const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look, beast: p.beast, near: p.near });
+      const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look, spot: p.spot, beast: p.beast, near: p.near });
       const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(row);
       const out = [], group = (head, list) => { if (list.length) out.push({ head }, ...list); }, seen = new Set(), once = p => { const k = p.text.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; };
       let told = false; const extras = () => { if (told) return; told = true; try { out.push(...(G.extras?.() || [])); } catch {} };  // (who's in town and the rest of what was in Jump to, but for the games: set by the town)
@@ -70267,9 +70281,9 @@ float anNoise(vec2 p) {
         for (const p of all) for (const n of p.is || []) seen.add(n); for (const n of M?.SAME || []) seen.add(n); } catch {}
       if (cfg.place === "inv") try { const T6 = INV_TOWN.s || [], named = T6.filter(q => typeof q[4] === "string" && q[4].trim()).map(q => { const [x, z] = m.fromLatLon(...townLL(q[0], q[1]));
           const n = q[4].trim(), t = n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s&-])[a-z]/g, c => c.toUpperCase()) : n; return { text: t, sub: "In the town centre", x, z, label: `${t}, Inverloch` }; });
-        const shops = mooPlaces().map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: `${p.name}, ${p.addr}` }));  // (who's there now, with what each one is)
+        const shops = mooPlaces().map(p => ({ text: p.name, look: p.look, sub: p.what, x: p.x, z: p.z, label: `${p.name}, ${p.addr}` }));  // (who's there now, with what each one is)
         group("In the town centre", near((shops.length ? shops : named).filter(once), 12)); } catch {}
-      const onMap = () => group(cfg.place === "moo" ? "On the map" : "Places on this map", near(G.places.filter(p => p.walk && p.name && !/: the /.test(p.name)).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "", x: p.walk.x, z: p.walk.z, look: p.look })).filter(once), cfg.place === "moo" ? 12 : 20));
+      const onMap = () => group(cfg.place === "moo" ? "On the map" : "Places on this map", near(G.places.filter(p => p.walk && p.name && !/: the /.test(p.name)).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "", x: p.walk.x, z: p.walk.z, look: p.look, spot: p })).filter(once), cfg.place === "moo" ? 12 : 20));
       if (cfg.place === "logan") onMap();  // (Logan's well known places are these)
       extras(); group("Things to ride", rides.filter(once).slice(0, 10).map(row));
       if (cfg.place !== "logan") onMap();
@@ -70292,14 +70306,14 @@ float anNoise(vec2 p) {
     const exact = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [[], []];
       const [hx, hz] = here(), own = ownPlaces(), found = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8), mine = found.map(p => ({ text: p.text, sub: p.sub, words: p.words, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's and Moorooka's own list first, by name or by what it is: "toilets", "war", "dog")
       const same = new Set([...own.flatMap(p => p.is || []), ...(T.gpsMore?.SAME || [])]);
-      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast, near: p.ride || p.beast }));
+      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, spot: p, beast: p.beast, near: p.ride || p.beast }));
       const pl = [...mine, ...spots.filter(p => !mine.some(o => o.text.toLowerCase() === p.text.toLowerCase()))];
       const seen = new Set([...pl.map(p => p.text.toLowerCase()), ...(cfg.place === "moo" ? found.flatMap(p => p.is || []) : [])]), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
       const near = (a, b) => Math.hypot(a.x - hx, a.z - hz) - Math.hypot(b.x - hx, b.z - hz), named = mp.filter(p => plain(p.name).includes(w)), kinds = w.length >= 3 ? mp.filter(p => !plain(p.name).includes(w) && plain(` ${p.what} ${p.also || ""}`).includes(cfg.place === "inv" ? " " + w : w)) : [];
       // (what a place is counts for more than the words behind it, then the nearest. And more than one word: each of them somewhere in its name, what it is or its address, in any order)
       const is = p => plain(` ${p.what}`).includes(" " + w), kind = [...kinds.filter(is).sort(near), ...kinds.filter(p => !is(p)).sort(near)], bits = w.split(/[\s,]+/).filter(Boolean);
       const mixed = bits.length > 1 ? mp.filter(p => { const t = plain(` ${p.name} ${p.what} ${p.also || ""} ${p.addr}`).replace(/[^a-z0-9]+/g, " "); return bits.every(b => `${t} `.includes(b.length < 3 ? ` ${b} ` : " " + b) || b.length > 4 && t.includes(b)); }).sort(near) : [];
-      for (const p of [...named, ...kind, ...mixed]) { if (pl.length >= (mine.length ? 10 : 6)) break; if (hit(p)) pl.push({ words: p.also, text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
+      for (const p of [...named, ...kind, ...mixed]) { if (pl.length >= (mine.length ? 10 : 6)) break; if (hit(p)) pl.push({ words: p.also, text: p.name, look: p.look, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
       const sts = net && st.length >= 3 ? [...net.mid].filter(([nm]) => plain(nm).startsWith(st) || plain(nm).includes(" " + st) || st.length > 4 && plain(nm).includes(st)).slice(0, 3).map(([nm, v]) => ({ text: nm, sub: "The street (its middle)", x: v.x, z: v.z })) : [];
       // (a game too, by its name or as "games", after the places)
       let fun = []; if (w.length >= 3) try { fun = (G.games?.() || []).filter(g => g.act && (plain(g.text).includes(w) || "games".startsWith(w))); } catch {}
@@ -70377,9 +70391,12 @@ float anNoise(vec2 p) {
       // (a plane or a helicopter, on foot: by its left door, off its nose and clear of the wing, looking at it. Straight to where it is stood you inside it)
       if (by?.wing) { const s = Math.sin(by.h), c = Math.cos(by.h), qx = by.x + c * 4.2 + s * 3.4, qz = by.z - s * 4.2 + c * 3.4; if (!inWay(qx, qz)) { x = by.x; z = by.z; look = [qx, qz, Math.atan2(qx - x, qz - z), -0.06]; } }
       if (look && !inWay(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(by?.wing || by?.close ? `You're right beside ${the(label)}.` : `You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
-      if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
+      // (a place without a spot of its own, or with something built on it since, in a building or right up against one: out the front of it, looking at it. By the walls as they are now. Ash, 29 December 2026: "jump to - is often taking me inside buildings")
+      const out = (look || T.clearSpot?.(x, z) === false) && T.frontOf?.(x, z); if (out) [px, pz] = out; else if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
       if (ride(px, pz)) return;
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
+    // the nearest point of the nearest street, and how far off it is (for T.frontOf); null until the streets are in
+    G.street = (x, z) => { const h = net?.near(x, z); return h ? { at: [h[3], h[4]], d: h[1] } : null; };
     const pick = async i => { const s = items[i]; if (!s) return;
       // what was in Jump to (the race, the boss fight, the clock, unsticking, other players): straight to it, whatever's picked above
       if (s.act) { G.close(); s.act(); return; }
@@ -70392,7 +70409,7 @@ float anNoise(vec2 p) {
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
         if (s.beast) T.car?.bring?.(s.beast);  // (an animal you can be: home again, if somebody had left it somewhere)
-        if (how === "jump") { G.close(); G.stop?.(); const jump = () => { if (!dead) jumpThere(x, z, s.label || s.text, s.look, s.near); };
+        if (how === "jump") { G.close(); G.stop?.(); const jump = () => { if (!dead) jumpThere(x, z, s.label || s.text, s.look || T.placeSpot?.(s.spot), s.near); };
           // (from Free view with something parked under you: back in it first, so it comes along)
           if (!T.walk && F.home?.veh && T.car?.held?.()) { T.toMode?.(true, true); const t0 = performance.now(), wait = () => { if ((!T.walk || T.tween || T.car?.held?.()) && performance.now() - t0 < 5000) setTimeout(wait, 100); else jump(); }; wait(); } else jump(); return; }
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto", near: s.near }; G.close();
@@ -84625,6 +84642,18 @@ float anNoise(vec2 p) {
   // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
   // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
   // the spot in a link's ?at=x,z,yaw,pitch[,metres up], or null if it isn't one; and the same for where you are now (townSpotNow)
+  // Where to stand to see a place from: [x, z, yaw], outside, a few steps back from its wall, on the side its street's on, facing it; or null. Worked out from the walls as they are when you go, so a building
+  // that's been drawn again can't leave you inside it (Ash, 29 December 2026: "jump to - is often taking me inside buildings"). solid(x, z, r): is anything within r of there, or is it inside somewhere.
+  // wall(ax, az, bx, bz): how far it is from a to the first wall on the way to b. deep: how far in from its own wall the place is. street: the nearest point of its street. dry: ground you can stand on
+  // Each spot costs what's wrong with it, and the cheapest wins: too near the wall or too far, a wall that isn't the place's own, round the side or the back, bushes in the way, out on the road
+  function townFront(x, z, { solid, wall, deep = 0, street = null, dry = () => true, road = () => false }) {
+    const a0 = street ? Math.atan2(street[0] - x, street[1] - z) : 0, want = bsClamp(deep * 2 + 4, 4, 10); let best = null, least = Infinity;
+    for (let k = 0; k < 32; k++) { const turn = Math.ceil(k / 2) * Math.PI / 16 * (k % 2 ? 1 : -1), s = Math.sin(a0 + turn), c = Math.cos(a0 + turn), side = street ? Math.abs(turn) * 3 : 0;
+      for (let r = 2; r <= 70 && side + (r - want) * .7 < least; r++) { const px = x + s * r, pz = z + c * r; if (solid(px, pz, .9) || !dry(px, pz)) continue;
+        const w = Math.min(r, wall(px, pz, x, z)); let cost = Math.abs(w - want) + (r - w) * .7 + side; if (cost >= least) continue;
+        for (let t = 1; t < w - .5 && cost < least; t++) if (solid(px - s * t, pz - c * t, .15)) cost += .8;
+        if (cost < least && solid(px, pz, 2.5)) cost += 2.5; if (cost < least && road(px, pz)) cost += 3; if (cost < least) { least = cost; best = [px, pz, Math.atan2(s, c)]; } } }
+    return best; }
   function townAtLink(search) { const v = (new URLSearchParams(search).get("at") || "").split(",").map(q => q.trim() === "" ? NaN : Number(q)); if (v.length < 3 || v.length > 5 || !v.every(Number.isFinite)) return null;
     const [x, z, yaw, pitch = 0, up = 0] = v; return { x, z, yaw, pitch: bsClamp(pitch, -1.5, 1.2), up: up > 0 ? bsClamp(up, 1, 3000) : 0 }; }
   function townSpotNow(T, F) { const m = T.model, W = T.car?.in ? T.car.where?.() : null, x = W?.x ?? F.pos.x, z = W?.z ?? F.pos.z, up = T.walk || W ? 0 : F.pos.y - m.groundAt(x, z), n = (v, k) => String(+v.toFixed(k));
