@@ -6844,7 +6844,7 @@ Ash: "inlet fish and chips could be a touch better". Held up against Google Stre
 - **Also:** three units on the roof, and brick with a black board over it where there was a metre and a half of bare wall between the red wall and Inverloch Palace.
 - **What it costs:** about 2,400 triangles, and 128 more rows of the second shared picture (3,456 now): 1 MB on a computer, less on a phone. No listener, timer or fetch.
 
-**The green line along the front of the paving (30 December 2026,** from Ash's list of known issues). The paving lies 1.5 cm over the footpath and is a sheet with nothing under its edge, so from over the road you saw the grass below through the gap. `LIP` fills it: a strip of the same colour, 1 cm back from the edge and just lower than the footpath, so nothing's
+**The green line along the front of the paving (30 December 2026,** from Ash's list of known issues). The paving lies 1.5 cm over the footpath and is a sheet with nothing under its edge, so from over the road you saw the grass below through the gap. `LIP` fills it: a strip of the kerb's colour, 1 cm back from the edge and just lower than the footpath, so nothing's
 in the same space. The paving also stopped 12 cm short of the red wall, with bare grass at its foot: it reaches the wall now. `tools/test-inverloch-abeckett-footpath.mjs`
 
 ## Moorooka: Woolworths' front, up close (24 December 2026)
