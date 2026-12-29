@@ -2833,6 +2833,10 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 /* No Look stick on a phone, on foot or in anything you drive or fly: a drag anywhere looks round (Ash, 29 December 2026: "On mobile remove the look joystick. Make the whole screen have what is on the
    right 50% (controls look)"). Sky view keeps its own, bottom left (above), as a drag there moves the map */
 @media (pointer: coarse) { .bs-joy[data-joy="look"] { display: none; } }
+/* A thumb that lands a little off the Move stick still has it: this much round it, most over the top, where thumbs drift as you push on (Ash, 29 December 2026: "Sometimes I go for joystick and it does pivot
+   instead, account for slight wrong finger placement"). With the Look stick gone, one that missed looked round. It's part of the stick, so the stick's own code takes the touch as ever; the buttons are over it */
+@media (pointer: coarse) { .bs-joy[data-joy="move"]::before { content: ""; position: absolute; inset: -72px -52px -44px -44px; border-radius: 100px; }
+  body.bsplane .bs-joy[data-joy="move"]::before { inset: -12px; } }  /* (in a plane, Up and Down are just over it) */
 .bs-joy i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255, 255, 255, 0.82); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
 .bs-joy span { position: absolute; left: 0; right: 0; top: -22px; text-align: center; font: 700 0.7rem var(--ui); color: var(--bs-ink); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .bs-fly-tip { top: calc(64px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100% - 200px); }
@@ -12642,11 +12646,13 @@ const handle = async (m, post) => {
         else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
-        const t = F.touches.get(e.pointerId);
-        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
+        // (a finger's tap: quick and still. One held up to 0.45 s if it hardly moves, or that slips up to 16 px if it's quick, is a tap too: Ash, 29 December 2026, "I think sometimes my pivot isnt being detected".
+        // It was 0.35 s and 10 px, and anything over did nothing at all. A slower nudge, or a flick, only looks)
+        const t = F.touches.get(e.pointerId), slip = t ? Math.hypot(e.clientX - t.sx, e.clientY - t.sy) : 0, held4 = t ? performance.now() - (t.t0 || 0) : 0, tapped = !!t && (slip < 6 ? held4 < 450 : slip < 10 ? held4 < 350 : slip < 16 && held4 < 200);
+        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && tapped && onWho(e.clientX, e.clientY)) { /* (them) */ }
         // (a tap on the ground to walk there: a finger lifted, never one the phone cancelled, and never with a thumb on a stick. A cancelled one used
         // to count, and walk you off and swing the view round)
-        else if (t && !ate && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        else if (t && !ate && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && tapped) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
         F.touches.delete(e.pointerId); },
@@ -12760,7 +12766,8 @@ const handle = async (m, post) => {
       else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop), land = sale ? (T.lands?.close(), T.claims?.close(), null) : T.claims?.tap(cam, way, stop) || T.prime?.tap(cam, way, stop) || T.lands?.tap(cam, way, stop), bin = sale || land ? (T.bins?.close(), null) : T.bins?.tap(cam, way, stop); if (sale || land || bin) T.shops?.close();  // (a for sale sign, a landmark and a wheelie bin, the same)
         const sh = sale || land || bin || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (wall && hit === ground) hit = wall;  // (nothing with a card or a door of its own under the click, only a wall, a fence or a parked car: up to it, not to the ground behind it)
-      if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
+      if (!hit) { if (!mouse) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t))) }; } return; }  // (a finger's tap on the sky: nowhere to walk, but you turn that way)
+      const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(end[0], end[1]); return; }
       // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
       if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t))) }; return; }
@@ -27412,6 +27419,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -35.2, -499.2, 1.25, -0.05],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -35.2, -499.2, 1.25, -0.05],
     ["Roofs in the town centre", "Fly over A'Beckett, Williams and Reilly Streets: the plain flat roofs have ribbed sheeting, a gutter and capping round the edge, skylights, vents, fans on the air conditioners, and solar panels on some", -72, -330, 0.0, -0.75],
     ["The drone: a better one, and its own camera", "On the lawn out the front of The Hub. Pick up the remote. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with a drag and forward is the way you're looking: it used to fly in circles", -187.65, -368.65, 0.44, -0.42],
@@ -28215,6 +28223,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", 5754.2, -13194.7, 0.292, -0.05],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", 5754.2, -13194.7, 0.292, -0.05],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", 5754.2, -13194.7, 0.292, -0.05],
     ["The plane's a scenic flights one", "On the big lawn in Civic Centre Park. White over sea blue with a sunset line, and the sun over the waves on its tail. SCENIC FLIGHTS on both sides, on top of the wing, where you read it as you fly, and under it, where you read it as it comes over. The golden plane's still gold", 5740.9, -12989.9, 1.672, -0.03],
@@ -28348,6 +28357,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The Move stick catches a near miss", "On your iPhone, put your thumb down just above or beside the Move stick and push: you walk, where the view used to swing round. And a tap to turn and walk counts if you hold it a bit long or your finger slips", -168.7, -278.9, 0.265, -0.05],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -168.7, -278.9, 0.265, -0.05],
     ["The drone: a better one, and its own camera", "On the roof of 6 Beaudesert Road, with its remote on the front path. It has a proper body, arms, motors, lights and a camera now, and rotors that blur. Press Camera (X on a computer) to see what it sees. It buzzes, it tips forward to go and back to stop, it bounces off what it hits, and Boost climbs faster too. Turn the view with a drag and forward is the way you're looking: it used to fly in circles", -256, -992.9, -1.265, 0.02],
     ["Emotes are under Chat", "One button now. Press Chat with someone else in town: there's the box to type in, and the emotes under it. Pick one and you do it, or type and send. On a computer, Enter opens it ready to type, and T opens it so 1 to 7 pick an emote", -168.7, -278.9, 0.265, -0.05],
