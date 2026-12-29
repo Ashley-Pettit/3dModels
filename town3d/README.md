@@ -10312,7 +10312,7 @@ Ash: "try to make the drone controls simpler on use mouse controls", then "try t
 | Hold both and drag | Look around | The same |
 
 - **Where you point** (`flyAt`): the middle of the view is straight ahead and level. There was a white ring round it (Ash, later that day: "white ring not necessary in plane or helicopter", then of the drone "also remove white circle"). Further out to a side turns harder, over it climbs, under it dives. The helicopter and the drone ease off for a tight turn.
-- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up (the drone 2 m) rather than hitting the ground.
+- **It looks after itself while you hold the left button:** up to 18 m (the helicopter) or 25 m (the plane) before it goes where you point, unless you point down, and it levels off 5 or 6 m up rather than hitting the ground. The drone lifts to 2 m off the ground, then goes as low as you point it, down to 40 cm (it was 2 m. Ash, later that day: "the drone should be able to go a bit lower even when using just the left click mouse. It seems to have a min height"). Scroll down or C still lands it.
 - `F.flyHand` ("go", "land" or null) is all the flying itself knows of the mouse (`townCar`). Only the mouse sets it, so phones, sticks, WASD and the keys fly as they did. A key takes the plane back from its level flight (`byMouse`).
 - The helicopter in the boss fight keeps its own way: the left button fires there.
 - `node --test tools/test-inverloch-use-mouse.mjs`. All three flown in the built Inverloch with mouse events: off, turned, climbed, dived, let go, both buttons, landed, out.

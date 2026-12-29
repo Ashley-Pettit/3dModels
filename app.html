@@ -27533,6 +27533,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -191.05, -368.65, 0.44, -0.42],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -191.05, -368.65, 0.44, -0.42],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
@@ -28514,6 +28515,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The drone flies lower with the mouse", "On a computer with Use mouse. Pick up the remote here, hold the left button and point below the middle: it comes right down and skims the ground. It used to stop 2 m up. Point above the middle and it climbs away", -256, -992.9, -1.265, 0.02],
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -256, -992.9, -1.265, 0.02],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -455.2, -1537.6, 2.052, -0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -466.4, -1537.8, -2.68, -0.05],
@@ -81839,9 +81841,10 @@ float anNoise(vec2 p) {
         text = trkFly(dt, { x: one((has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + dead(F.stick.x)), y: one((has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + dead(F.stick.y)), up: one((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert) });
         o = dr; D = 3.6 + Math.min(4, Math.abs(dr.v) / 5);
       } else if (veh === "drone") { const Dr = dr, hand = F.flyHand; let vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
-        // (the mouse: F.flyHand. Going, it lifts off by itself and stays 2 m up. The right button turns it on the spot, F.turnBy)
+        // (the mouse: F.flyHand. Off the ground it lifts to 2 m by itself, then goes as low as you point it, skimming 40 cm up. It stayed 2 m up. Ash, 29 December 2026: "the drone should be able to go a bit lower even when
+        // using just the left click mouse. It seems to have a min height". The right button turns it on the spot, F.turnBy)
         if (F.turnBy) { Dr.h += F.turnBy; camYaw += F.turnBy; F.turnBy = 0; }
-        if (hand) { const low = Dr.y - dsurf(Dr.x, Dr.z, Dr.y); if (R6()?.floorAt(Dr.x, Dr.z, Dr.y) == null) vin = Math.max(vin, bsClamp((2.2 - low) / 1.2, -1, 1)); }
+        if (hand) { const low = Dr.y - dsurf(Dr.x, Dr.z, Dr.y); if (!Dr.hand) Dr.lift = low < 0.25; if (F.vert < 0 || low > 2) Dr.lift = false; if (R6()?.floorAt(Dr.x, Dr.z, Dr.y) == null) vin = Math.max(vin, bsClamp(((Dr.lift ? 2.2 : 0.4) - low) / 1.2, -1, 1)); } Dr.hand = !!hand;
         // the stick (a phone): it flies the way you push it from where you're looking, 35 km/h, half as fast again on Boost; Up and Down
         // (Space and C) climb and drop. The keys (a computer), as the helicopter's (Ash, 24 November 2026: "Make the controls for the drone
         // better. Mobile they are fine"): W and S forward and back, A and D turn it on the spot (the arrows too). They flew it the way you
