@@ -74,7 +74,7 @@ export const art = {
   sandals: [.62, 1.2, 76, (g, w, h) => { g.strokeStyle = "#26272a"; g.lineWidth = 2.4; for (const x of [2, w - 2]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let r = 0; r < 4; r++) { g.beginPath(); g.moveTo(0, h * (.24 + r * .24)); g.lineTo(w, h * (.24 + r * .24)); g.stroke(); for (let i = 0; i < 7; i++) { g.fillStyle = ["#d98fa6", "#b9a48c", "#9a6a45", "#e4a3b6"][r]; g.beginPath(); g.ellipse(w * (.08 + i * .14), h * (.16 + r * .24 + (i % 2) * .03), w * .085, h * .05, .5, 0, 6.3); g.fill(); g.fillStyle = "rgba(30,25,25,.45)"; g.beginPath(); g.ellipse(w * (.08 + i * .14), h * (.165 + r * .24 + (i % 2) * .03), w * .04, h * .018, .5, 0, 6.3); g.fill(); } } }, true],
 };
 
-export function build(K) {
+export function build(K, T = {}) {
   const { ground, quad, solid, rgb } = K, y = (u, w) => ground(...X(u, w)) + PATH, on = (a, b) => K.on(X(...a), X(...b), 0);
   // ---- the shops' floors, from the paving at their doors; the height of the verandah's lining at each corner of the walls and of its edge
   const TW = y(-30, 34), HA = y(-18, 36.4), JE = y(-12, 34.2), C = y(-2.66, DOORS + .2), PP = C - .06, PF = C - .1;
@@ -99,7 +99,8 @@ export function build(K) {
   { const F = on(W[2], W[3]), s = S(F, W[2]), h = TW - .06, D = y(-20.3, 36.3) + .025; wall(W[2], W[3], [[0, TW + 5.35], [s(-26.4), TW + 5.8], [s(-23.6), TW + 5.35], [s(-20.9), HA + 5.3]], [
       { at: [s(-27.2), s(-23.66), h + .64, h + 3.16], pic: "scent", crop: [0, 1, 0, 1], panes: 1, sill: true }, { at: [s(-22.68), s(-21.87), h + .02, h + 3.18], pic: "greendoor", crop: [0, 1, 0, .99], top: h + 2.3, door: true },
       { at: [s(-20.29), s(-19.48), D, HA + 3.2], pic: "glass", top: HA + 2.26, door: true }, { at: [s(-18.76), s(-15.98), HA + .72, HA + 3.24], pic: "houses", panes: 2, lights: 5, top: HA + 2.3, sill: true }], { cap: 0xa06a4f });
-    F.pic("terryband", s(-27.14), s(-23.72), h + 2.56, h + 3.1, -.03); F.pic("cross", s(-22.62), s(-21.93), h + 2.36, h + 3.12, -.03); F.pic("homes", s(-18.7), s(-16.04), HA + 2.84, HA + 3.18, -.03); }
+    F.pic("terryband", s(-27.14), s(-23.72), h + 2.56, h + 3.1, -.03); F.pic("cross", s(-22.62), s(-21.93), h + 2.36, h + 3.12, -.03); F.pic("homes", s(-18.7), s(-16.04), HA + 2.84, HA + 3.18, -.03);
+    (T.agentWindows ??= []).push({ who: "homes", X: F.X, o: -.047, at: [s(-17.37) + .01, s(-15.98) - .05, HA + .77, HA + 2.25], cols: 3, back: 1 }); }   // (homes for rent, in the right-hand half: inverloch-agent-windows.mjs)
   // ---- Homes & Acreage's side, with Jeminy's board; Jeminy's door and curtained window, its sign hung across under the verandah; its own side
   { const F = wall(W[3], W[4], [[0, HA + 5.3]], [], { cap: 0xa06a4f }); F.pic("jeminyboard", .42, 1.68, JE + 1.32, JE + 2.38, .045); F.box(.4, 1.7, -.01, .035, JE + 1.3, JE + 2.4, 0xc9c8c4); }
   { const F = on(W[4], W[5]), s = S(F, W[4]); wall(W[4], W[5], [[0, JE + 5.1]], [{ at: [s(-14.6), s(-13.7), JE + .03, JE + 3.19], pic: "jemdoor", top: JE + 2.32, door: true }, { at: [s(-13.08), s(-10.15), JE + .62, JE + 3.19], pic: "curtain", panes: 2, lights: 6, top: JE + 2.25, sill: true }]); }
