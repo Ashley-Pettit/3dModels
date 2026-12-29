@@ -5,7 +5,8 @@ models of Moorooka, Logan and Inverloch). Ash's plan: copy it here, test it here
 Explore links here, then take Explore out of Awesome News. Until that's done, Awesome News is still where people play, so a fix
 made here must also go to Awesome News (or wait until the move is finished). The site is https://prime3d.au/ (Inverloch's own address is
 https://inverloch.prime3d.au/, Moorooka's https://moorooka.prime3d.au/), published by `.github/workflows/publish.yml`. **Give Ash those links, and put them in
-anything new:** https://ashley-pettit.github.io/3dModels/ still has the same pages (`pages.yml`), but it goes when this repository is made private.
+anything new:** https://ashley-pettit.github.io/3dModels/ still has the same pages (`pages.yml`), but it goes when this repository is made private. Inverloch's
+pages there send you to https://inverloch.prime3d.au/ already, so test Inverloch at its own address.
 It has no news (Ash, 16 November 2026: "The new sites don't need news"): town pages open straight into Explore, the home page is a
 picker of the three towns, and the publish workflow runs no news jobs.
 
@@ -511,8 +512,14 @@ has broken three times. Before any change that touches Explore's input, loading 
   car. **Not confirmed on his iPhone yet: if a stick drops only as somebody comes back from Sky view, take the `gone(q.b) ? "none"` out of `P.frame` first.**
 - **29 December 2026: the footy oval's helicopter scene with two helicopters or two players** (Inverloch only: `together` in `town3d/inverloch-landing.mjs`, `heliToo` in `app.html`). The sticks' code isn't touched, and there's no listener, timer, fetch or page change. New in play: with somebody else within 350 m of the oval while there's a
   helicopter over it, one phone sends a word of under 700 characters twice a second. And another player's helicopter is made a second time, out of sight, as they get in it if there's no copy of it here, when their figure in it is made anyway, thumbs down or not. **Not confirmed on his iPhone yet: if a stick drops only with another player in a helicopter, take the `heliToo(` call out of `C.peerTook` first.**
-- **29 December 2026: the helicopter's Blades off** (all three towns, only while you're in a helicopter). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, there from getting in to getting out, its one touch listener passive. With the blades off the stick does
-  nothing **on purpose**, till you press Blades on or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
+- **29 December 2026: an umpire on the footy oval, who yells at you** (Inverloch only: `town3d/inverloch-umpire.mjs`, called from `inverloch-players.mjs`). The sticks' code isn't touched, and there's no listener or timer. Their seven yells (90 KB) are fetched behind the loading screen. New in play: four small shapes, only drawn while
+  the players are; and, once you've walked onto the ground, a speech bubble (on the page from the start, only moved, faded and given its words) and a recording of a second or two, decoded as it's played, as Escape Artist's radio is. **Not confirmed on Ash's iPhone yet: if a stick drops only on the oval, take the `T.snd?.line?.("umpire"` call out first, then `talk()`.**
+- **29 December 2026: the paramedics wait for the helicopter's blades** (Inverloch only, on the footy oval: `turning` and `S.near` in `town3d/inverloch-landing.mjs`, `unsafe` in `app.html`). The sticks' code isn't touched, and there's no listener, timer, fetch or page change. For about 10 seconds while a paramedic's at your helicopter, Engine start, Up and
+  Autodrive don't start it **on purpose**, and it says so. **Not confirmed on his iPhone yet: if a helicopter won't go on the oval, that's the first to look at.**
+- **29 December 2026: the helicopter's Engine stop** (Blades off at first; all three towns, only while you're in a helicopter). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, there from getting in to getting out, its one touch listener passive. With the blades off the stick does
+  nothing **on purpose**, till you press Engine start or go up. **Not confirmed on his iPhone yet: if a stick drops only in the helicopter, take out the `bladeBtn` listener first.**
+- **29 December 2026: a tap on a place's name in Sky view flies you there** (all three towns: `flyToName` and `skyPlaceView` in `app.html`). It's in the tap Sky view already had for businesses, when the finger lifts, never with a thumb on a stick. The sticks' code isn't touched, and no
+  listener, timer, fetch or page change is new. In play it's one glide of 1 to 3 seconds, as going up to Sky view is, and a push on a stick, Up or Down ends it. **Not confirmed on his iPhone yet: if a stick drops only in Sky view just after a tap on a name, take the `flyToName(e)` call out of `gest.pointerup` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

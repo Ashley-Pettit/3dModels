@@ -5836,6 +5836,9 @@ then go private"):
 - **Old links are sent on** by a small public repository, Ashley-Pettit/Ashley-Pettit.github.io, which GitHub gives every address here that has no pages of its own.
   `tools/forward/make.py` writes it from a built site: a tiny page for each address people have been given, with its title and picture, and a `404.html` for the rest.
   It only answers for `/3dModels/` once this repository's own pages are gone.
+- **Inverloch's old links are sent on already** (Ash, later that day: "fix the old url for inverloch prime with a redirect"). `pages.yml` puts the same tiny pages over Inverloch's in the github.io
+  copy (`make.py --here _site inverloch`): the town, its place links, the plain page, the T-rex invite and the links the game shares, each to its own address on inverloch.prime3d.au with whatever follows it
+  (`?at=`, `?join=`). What goes to prime3d.au isn't touched. A name or settings saved at the old address stay there, and one added to a Home Screen from it opens the new one in a browser bar: add it again.
 - Each page is lighter to download: Inverloch by 5%, Moorooka by 8%, the home page by 17%. The code that runs is the same, so it isn't the first thing to look at if a stick drops.
 - `node --test tools/test-inverloch-no-notes.mjs`.
 
@@ -6407,6 +6410,22 @@ Ash: "On sky view I want to be able to click businesses for hours and bookings".
 
 Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: the footy's umpire, who yells if you walk on (29 December 2026)
+
+Ash: "if I walk onto the footy oval and its not in the heli scene have an umpire come over and yell at me". There was no umpire at the footy, so there's one now: `town3d/inverloch-umpire.mjs`, put in and drawn by `inverloch-players.mjs` (`T.players.umpire`).
+
+- **When nobody's on:** they trail the ball by 15 m or so, pull up when they've caught up with it, and keep out of the players' way.
+- **You walk on** (1.2 m over the line, for half a second): the whistle goes, they run over at up to 13.5 m/s, start on you from 20 m and pull up 3.4 m in front of you. Turn your back and they come round. One hand points at the nearest way off, the other's jabbing at you. A yell every
+  5 seconds or so, then every 9 once you've heard the lot. Walk off and it's "And STAY off!"; come back and it's "YOU again?".
+- **When they leave you be:** the helicopter scene (`T.players.landing.busy`: from the oval being cleared to the ambulance gone), when they stand off with the players, in a gap between two of them and never across the gate; in a vehicle or Sky view (`anOnFoot`); and in the middle of Escape
+  Artist, a race or the T-rex fight (`T.players.game`).
+- **The yells** (`LINES`): seven recordings in `voice/umpire`, made with ElevenLabs (the voice "Brucey - Classic Aussie Bloke", at about the loudness of the police radio's), 90 KB, fetched as the town opens and played by `T.snd.line`. Turn Town sounds off, or the game's sound, and there's only the bubble.
+  To change what one says, change the recording and its words and length in `LINES` together. The whistle is the town sounds' own (`inverloch-town-sound.mjs`, when `blows` goes up).
+- **The look:** a plain orange top, black shorts and a whistle on a cord. No club, league or badge, and nobody's likeness. Four draws and under 1,500 triangles in the townspeople's own material. The mouth is a piece of its own, opened as loud as they are.
+- Each player's umpire is their own, like the match: nobody else sees you told off. They aren't solid: walk at them and they step round you.
+
+Tests: `tools/test-inverloch-umpire.mjs`. Looked at in a browser at desktop and phone sizes, on Low. Not tried on a phone, and nobody's listened to the yells in the game yet.
+
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
@@ -6419,7 +6438,7 @@ Ash, with a picture of a netball game and one of a footy game: "Add these unifor
 Keep it low memory", then "They don't need to play properly".
 
 - `town3d/inverloch-players.mjs` (`T.players`): eighteen a side on the Recreation Reserve's oval, seven a side on the court nearest the pavilion. They run, kick, mark, pass, defend and shoot, in a
-  loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
+  loose way with no score or rules to speak of (there's an umpire since 29 December: the notes on them are next). Each player's game is their own: it isn't sent to anybody else in town.
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line (further where the fence is, since 27 December) and 3 beside the court, facing the game (`WATCH`).
@@ -10303,6 +10322,17 @@ Ash: "try to fix windows(pc OS) makes a sound error when i use take photo. It pr
 - **Full screen:** Chrome drops out of it to ask for a folder. The next click or key in the town goes back (`F.fullAgain`).
 - Phones, tablets, Firefox and Safari save as they did. `node --test tools/test-inverloch-drone.mjs`.
 
+### Photo saved, and where (all three towns, on a computer, 29 December 2026)
+
+Ash: "needs a confirmation once photo is taken, saved to X with an easy way for person to get to that spot. Also I'm still getting some windows error noises when first setting the download folder".
+
+- **Nobody saw "Photo saved to…".** It was a toast, and Explore keeps toasts back unless they're on its list (`TOAST_KEEP`). The tests didn't notice, as theirs showed everything. The photo's toasts are all forced now, and the test checks each against the real list.
+- **The card** (`picDone`): the photo, "Photo saved to" and the folder, **Show folder** and **Change folder**. It goes after 9 seconds, not while the mouse is on it, and stays a bit longer if you've just freed the mouse to click it. Click the picture to see it big and copy it (`bigShow`).
+- **Show folder** (`picSee`): a page can't open a Windows folder, so it opens the browser's own Open box in it, with the photos there and the path along the top. Pick one and it comes up big in the game.
+- **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
+  says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
+- `node --test tools/test-inverloch-drone.mjs`.
+
 ### The drone answers straight away (Inverloch and Moorooka, 29 December 2026)
 
 Ash, of that day's changes: "with the drone we made updates, i don't like the smoother feel but controls are better". So the controls are as they were left (the mouse, its camera, Take photo, forward being where you're looking), and the smoothing's out:
@@ -10667,10 +10697,13 @@ Ash: "If i fly the helicopter over the footy oval, move the players around the c
   play (`G.back`), and go round the ambulance and the two with the stretcher (`S.about`, `round`). The ball's bounced after 3 seconds, not 6, but never till the ambulance is driving off (`S.hold`). Away the moment the patient's in, somebody has the ball in about 11 seconds, where it was 26. Come back down (under 40 m, and under 0.6 of how high
   you went) and they clear it again. Fly over without landing and it's the 6 seconds, as before. Called off before it's at the gate, the ambulance pulls up on the drive: it used to come on in after the footy had restarted, and send them all off again.
 - **Whoever brings you in** runs out to the far side of the middle from you, 16 m past it, and turns with you: both arms beckoning (come on), one arm out and the other swinging (go that way), both beating down (come down), and a wave once you're on the grass.
-- **The ambulance** waits on the gravel outside the fence by the light tower (below). It drives round behind the goals and in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out with the patient on it. Once you're down they run it over to the near side of the helicopter, carry the patient
+- **The ambulance** waits on the gravel outside the fence by the light tower (below). It drives round behind the goals and in through the gate on the north side, turns round in the middle, stops 27 m short with its back to you, opens its doors, and two paramedics roll a stretcher out with the patient on it. Once you're down and your blades have stopped (next) they run it over to the near side of the helicopter, carry the patient
   across and in at the door (`carry`, about 6 seconds with getting back to the stretcher), run back with it empty, load up, shut the doors and drive off: out through the gate, round Albert Ruttle Drive and onto Acacia Court, and out of sight. (Ash, later that day: "make the ambulance a bit more like the inverloch ambulance, they should run to the helicopter get the patient then go back into the
   ambulance and drive away. Keep it fairly low res". It was built that way round, the patient coming out of the helicopter, until his dad, Rod, said that evening: "Patient goes out of the ambulance & into the chopper, not the other way".) Take off while they're lifting and the patient's brought back to the stretcher. It's back where it waits once you've taken off and wouldn't see it turn up there. Fly off without landing and it packs up and goes back to wait. It holds for a helicopter, a player or a car in its way. Its lights flash while it's out, with no siren.
   You can't walk or drive through it once it's stopped.
+- **The blades** (Ash, that night: "in the helicopter scene, the paramedics should get out but wait if the blades are on. If they are near the helicopter state turning on the blades would be unsafe"). They get out and stand by the ambulance with the stretcher till the blades have stopped, about 5 seconds after Engine stop, or straight away if you get out. Whoever brought you in
+  crosses their arms over their head till then (`cut`), and a note says to press Engine stop, once for each time you land. While a paramedic's within 9.5 m of the middle of a helicopter (`NEAR`: the blades reach 6.9), on the way over, lifting or on the way back, its blades won't start, whether it's Engine start, going up or Autodrive that asks (`unsafe`, in `app.html`), and it says why. That's
+  about 10 seconds, and never over 45 (`WAITS`). With two down, one with its blades stopped is seen to first. Escape Artist and the dinosaur fight have no Engine stop button: in Escape Artist there's no note and nothing's held off. **Claude's reading:** holding them off as well as saying so, and the arms.
 - **Two helicopters or more, and two players or more** (Ash, that night: "the helicopter scene is good but buggy if i have 2 ppl there, maybe the 2 helicopters or 2 players confused things"). He was right on both counts:
   - *Two helicopters.* The crew went for whichever was nearest, worked out afresh every look, so with two they swapped between them many times a second. There was only the one patient, and only the one spot to land on. Now each helicopter's kept track of by itself (`S.all`). Whoever brings them in stays with one till it's been down 2.5 seconds, then turns to
     the next (`look`). Each has a spot of its own: the middle, or 18 m to either side of it (`PADS`, `spare`). Each gets a patient, off the one ambulance: first down, first served (`serve`, `V.next`). The stretcher goes round one that's in between (`round`), and the ambulance waits for any that's in its way.
@@ -10939,7 +10972,7 @@ notices in the porch, number plates, and the tents and trailers people had there
 
 ## The helicopter's blades, off and on (29 December 2026)
 
-Ash: "in the helicopter I want a way to be able to turn the blades off". Every helicopter in all three towns has a **Blades off** button, and R does it on a computer.
+Ash: "in the helicopter I want a way to be able to turn the blades off", then "Blades On/Off update to be Engine Start/Stop". Every helicopter in all three towns has an **Engine stop** button (**Engine start** once it's off), and R does it on a computer. In the code it's still `bladeBtn` and `bladesOff`.
 
 - **Off:** on the ground, on a roof, or as near to down as you can get out from (`almostDown`), when it settles by itself. They coast for about five and a half seconds (`townRotor`), and the sound goes with them. Any higher and it says to land first.
 - **Off, it stays put:** the stick, the 180 and Gold rush do nothing. **On again:** the button, or going up (Up, Space, the mouse, Autodrive), so nobody's stuck. Getting in always starts them, as it did.

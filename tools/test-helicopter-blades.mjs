@@ -1,4 +1,4 @@
-// The helicopter's Blades off and Blades on (Ash, 29 December 2026: "in the helicopter I want a way to be able to turn the blades off"): node --test tools/test-helicopter-blades.mjs
+// The helicopter's Engine stop and Engine start, Blades off and on at first (Ash, 29 December 2026: "in the helicopter I want a way to be able to turn the blades off"): node --test tools/test-helicopter-blades.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,17 +13,21 @@ test("switched off, they slow for a few seconds and stop dead. Switched on, they
 
 // the button, as it's written, with a helicopter of ours
 const part = () => { const a = app.indexOf('    const bladeBtn = document.createElement("button");'), b = app.indexOf('    const flipBtn = $("bsFlipBtn")', a); assert.ok(a > 0 && b > a); return app.slice(a, b); };
-const cockpit = (P, { veh = "plane", held = null, rexRole = "", tagOn = false } = {}) => { const said = [], on = {}, btn = { dataset: {}, classList: { toggle: (k, v) => { btn[k] = v; } }, setAttribute() {}, addEventListener: (k, f, o) => { on[k] = [f, o]; } }, C = { tagOn };
-  const almost = line("  const almostDown = "); Function("P", "C", "said", "btn", "veh", "held", "rexRole", `const plane = P, LIFT = 20, BS_PASSIVE = true, document = { createElement: () => btn }, $ = () => null, toast = (...a) => said.push(a);\n${almost}\n${part()}\nbladeSay();`)(P, C, said, btn, veh, held, rexRole);
+const cockpit = (P, { veh = "plane", held = null, rexRole = "", tagOn = false, near = false } = {}) => { const said = [], on = {}, btn = { dataset: {}, classList: { toggle: (k, v) => { btn[k] = v; } }, setAttribute() {}, addEventListener: (k, f, o) => { on[k] = [f, o]; } }, C = { tagOn };
+  const almost = line("  const almostDown = "); Function("P", "C", "said", "btn", "veh", "held", "rexRole", "near", `const plane = P, T = { players: { near: () => near } }, LIFT = 20, BS_PASSIVE = true, document = { createElement: () => btn }, $ = () => null, toast = (...a) => said.push(a);\n${almost}\n${part()}\nbladeSay();`)(P, C, said, btn, veh, held, rexRole, near);
   return { C, said, btn, on, press: () => on.pointerdown[0]({ preventDefault() {}, stopPropagation() {} }) }; };
 
 test("down, the button stops them and says how to start them, and stops an Autodrive that was about to lift off", () => {
-  const P = { heli: true, off: false, air: false, v: 0, ap: {} }, K = cockpit(P); assert.equal(K.btn.textContent, "Blades off"); K.press(); assert.deepEqual([P.off, P.ap, K.btn.textContent, K.btn.on], [true, null, "Blades on", true]); K.press(); assert.deepEqual([P.off, K.btn.textContent, K.btn.on], [false, "Blades off", false]);
+  const P = { heli: true, off: false, air: false, v: 0, ap: {} }, K = cockpit(P); assert.equal(K.btn.textContent, "Engine stop"); K.press(); assert.deepEqual([P.off, P.ap, K.btn.textContent, K.btn.on], [true, null, "Engine start", true]); K.press(); assert.deepEqual([P.off, K.btn.textContent, K.btn.on], [false, "Engine stop", false]);
   assert.deepEqual(K.said, [], "no note: the button says it (Ash doesn't want notes that aren't critical)"); assert.deepEqual(K.on.pointerdown[1], { passive: true }); });
 
 test("up in the air they stay on, and it says why. Nearly down, or sitting on a roof, is near enough", () => {
   const up = { heli: true, air: true, high: 40, v: 0 }, K = cockpit(up); K.press(); assert.ok(!up.off); assert.match(K.said[0][0], /^Land first/); assert.equal(K.said[0][2], true, "forced, or it never shows in Explore");
   for (const [high, v, off] of [[0, 0, true], [4, 3, true], [4, 30, false], [undefined, 0, false]]) { const P = { heli: true, air: true, high, v }; cockpit(P).press(); assert.equal(!!P.off, off, `${high} m up at ${v} m/s`); } });
+
+test("with one of the paramedics near it on the footy oval they won't start, and it says why, however you try (Ash, 29 December 2026: \"If they are near the helicopter state turning on the blades would be unsafe\")", () => {
+  const P = { heli: true, off: true, air: false, v: 0, x: 0, z: 0 }, K = cockpit(P, { near: true }); K.press(); assert.equal(P.off, true); assert.match(K.said[0][0], /unsafe/); assert.equal(K.said[0][2], true, "forced, or it never shows"); K.press(); assert.equal(K.said.length, 2, "each time you press it"); K.C.bladeKey(false); assert.equal(P.off, true); assert.equal(K.said.length, 3);
+  const on = { heli: true, off: false, air: false, v: 0 }; cockpit(on, { near: true }).press(); assert.equal(on.off, true, "off is always fine"); const game = { heli: true, off: true, air: false, v: 0 }; cockpit(game, { near: true, tagOn: true }).press(); assert.equal(game.off, false, "not in Escape Artist"); assert.match(app, /if \(unsafe\(\)\) plane\.off = plane\.hush = true;/); });
 
 test("R does it on a computer, and in a helicopter nothing else: not held down, not in the boss fight or Escape Artist, which have no button for it", () => {
   const P = { heli: true, off: false, air: false, v: 0 }; assert.equal(cockpit(P).C.bladeKey(false), true); assert.equal(P.off, true); assert.equal(cockpit(P).C.bladeKey(true), true); assert.equal(P.off, true);
@@ -42,4 +46,4 @@ test("it's there from getting in to getting out, never coming or going under a t
 test("everyone else sees them stop, whoever swaps into the seat gets them as they are, and an older copy of the app takes no notice", () => {
   assert.match(app, /\| \(plane\.off \? 64 : 0\)/); assert.match(app, /still: !!\(\(\+a\[7\] \|\| 0\) & 64\)/); assert.match(app, /W\.v = townRotor\(W\.v, q\.b\.still, sec\);/); assert.match(app, /off: air && !!o\.off,/); assert.match(app, /if \(obj\.heli && d\.off\) bladesOff\(true\);/); });
 
-test("New to check has it in all three towns, beside a helicopter", () => { const at = { INV_NEW: [-261, -475.5], MOO_NEW: [-464, -1533], LOGAN_NEW: [5842.3, -12977.7] }; for (const [k, [x, z]] of Object.entries(at)) { const m = app.slice(app.indexOf(`const ${k} = [`)).match(/\["Turn the helicopter's blades off", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(Number); assert.ok(Math.hypot(m[0] - x, m[1] - z) < 8, k); assert.ok(Math.abs(Math.atan2(m[0] - x, m[1] - z) - m[2]) < .03, `${k} looks at it`); } });
+test("New to check has it in all three towns, beside a helicopter", () => { const at = { INV_NEW: [-261, -475.5], MOO_NEW: [-464, -1533], LOGAN_NEW: [5842.3, -12977.7] }; for (const [k, [x, z]] of Object.entries(at)) { const m = app.slice(app.indexOf(`const ${k} = [`)).match(/\["Stop the helicopter's engine", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(Number); assert.ok(Math.hypot(m[0] - x, m[1] - z) < 8, k); assert.ok(Math.abs(Math.atan2(m[0] - x, m[1] - z) - m[2]) < .03, `${k} looks at it`); } });
