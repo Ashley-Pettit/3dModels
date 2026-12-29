@@ -66663,7 +66663,7 @@ float anNoise(vec2 p) {
         // (New to check is at the top of Settings now: newsSec)
         return sec; };
       // Which way a photo's kept on a computer, to try both (Ash, 30 December 2026: "Have you built both? Give me an admin toggle to switch in settings"): C.photos, in townCar
-      const photoSec = () => { const P = T.car.photos, sec = el("div", "bs-me-sec"), sw = el("button", "bs-me-show bs-me-album"), on = P.own; sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on)); sw.append(noted("Keep photos in an album", "In the town, so no Windows box comes up"), el("i"));
+      const photoSec = () => { const P = T.car.photos, sec = el("div", "bs-me-sec"), sw = el("button", "bs-me-show bs-me-album"), on = P.own; sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on)); sw.append(noted("Keep photos in an album", "In the town, with no Windows box"), el("i"));
         sw.onclick = () => { P.set(!on); meDraw(); meBox.querySelector(".bs-me-album")?.focus(); toast(on ? "Photos go to your computer again. Press Z to take one" : "Photos go in an album now. Press Z to take one", 2800, true); };
         sec.append(sw, el("p", "", on ? "Look through them with Your photos, in Controls. Switch this off and each one's saved to your computer, as it is for everyone else." : "Off now: each one's saved to your computer, as it is for everyone else.")); return sec; };
       // New to check, at the top of Settings and open (Ash, 13 December 2026: "In menu move the new stuff up so I can see easily"): the newest
