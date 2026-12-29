@@ -10472,3 +10472,12 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 - **You can walk through the fence, not the tree,** and it won't go up on top of you.
 - **Guessed:** the side nobody photographed, where each bauble hangs, and that the lights twinkle.
 - Tests: `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-always-up.mjs`. **Not tried on his iPhone yet: if a stick drops only near The Hub, have him switch the tree off before taking any code out.**
+
+## Inverloch: the primary school's way in, with no gaps (29 December 2026)
+
+Ash, with a picture of the yellow glass front: "fix", "school". Grass showed through in four places (`town3d/inverloch-school.mjs`):
+
+- **Under the narrow pane:** the block of concrete stopped 6 cm short of the glass and 2 cm under it. The glass stands on an upstand of its own now, and the block's back is in it.
+- **By the ramp:** the white wall ended 25 cm short of the first yellow post. It runs on to it.
+- **Under the doors:** the frames start 2 cm up and the paving's 2 cm down. There's a concrete sill under every pane, 1.5 cm high.
+- **Where the glass folds back,** the paving left out a sliver when it was cut into triangles. A strip of the same paving lies 5 mm under it, along the foot of the glass.
