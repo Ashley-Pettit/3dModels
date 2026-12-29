@@ -10305,7 +10305,8 @@ park), and "remove collison from small trees and bushes". On foot and driving. I
 ### Artwork cards leave your clicks alone, and tidier graphics settings (29 December 2026)
 
 - **Artworks.** Ash, with a picture of the Community House mural's card over The Hub's front doors: "there is an issue that left click is used to move and to open this sign. I'm thinking workaround is if sign closed, put on cooldown for 15
-  seconds". Shut one, with the ×, a click elsewhere or a click on it, and none opens for 15 s (`REST` in `artworks.mjs`), so a click there walks you. One that goes by itself as you walk off doesn't count. And that mural's click area was from
+  seconds". It was, for a few hours, after any one was shut. Then, with a picture of the clock's four: "it only works some of the time, i think its cooldown related. remove if it is or fix otherwise". It was, so it's gone. What stops a click
+  meant for walking now is the size of the click area: 12 cm below what's painted and 6 cm above (`UNDER`, `OVER`), where it was 25 cm each way, which took in the ground in front, and over a block's top the picture on the one behind. And that mural's click area was from
   before The Hub was rebuilt: it ran 5 m past the painted wall, across the doors. It's the painted wall now. The others were checked against their walls, and fit.
 - **Settings, Time and graphics.** Ash, with a picture: "Ui polish this". Each drop-down has a row to itself, all one width, with its name above it. As wide as its longest choice, Detail preset ran under the scrollbar and pushed what's below it out to
   the right of the headings. The scrollbar's thin, too.
