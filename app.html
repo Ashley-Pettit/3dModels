@@ -22626,7 +22626,7 @@ const handle = async (m, post) => {
           // admin things (New to check, the golden rides) are in Settings, under Admin (Ash: "Seperate the admin stuff out of jump")
           const top = [...(T.gps ? [item({ townGps: "1" }, "Go to", "Type an address, or pick a place to go")] : []),
             ...(T.race ? [item({ townRace: "1" }, `Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap")] : [])];
-          if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) top.push(item({ townBoss: "1" }, "Boss fight: T-rex", `Into the hotrod ${T.cfg?.place === "logan" ? "in the car park behind the council" : T.cfg?.place === "moo" ? "in the Woolworths car park" : "by The Hub"}. The T-rex comes in a few seconds`));  // (Ash, 26 November 2026: "Add a jump to boss fight")
+          if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) top.push(item({ townBoss: "1" }, "Boss fight: T-rex", `Into the hotrod ${T.cfg?.place === "logan" ? "in the car park behind the council" : T.cfg?.place === "moo" ? "in the Woolworths car park" : "tucked away up the drive beside The Hub"}. The T-rex comes in a few seconds`));  // (Ash, 26 November 2026: "Add a jump to boss fight")
           if (clockDistance() <= 65) top.push(item({ townFaceClock: "1" }, "Face the Rotary clock", "Turn towards the clock from where you’re standing"));
           if (T.car?.canUnstickWalk?.()) top.push(item({ townUnstick: "1" }, "Unstick on foot", "Move to a clear spot nearby (U)"));
           const who = T.peers?.list?.() || []; if (!who.length) { list.prepend(...top); return; }
@@ -27413,6 +27413,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The spud car's hiding", "It was out on the corner of A'Beckett Street. Now it's in the gap between the green food truck and the blue container, up the drive beside The Hub. The T-rex fight still starts from it, and Go to still takes you there", -247.5, -437.2, 1.712, -0.06],
     ["Tap to read signs, from Sky view", "Press Sky view here and tap the war memorial, or the yellow sign over it: its story opens without you landing. The wreck of the Amazon's board, the Want to join boards, the Ripple and every other one do the same", -179.5, -352, 0.003, 0.02],
     ["The crossings at the roundabout by the BP line up", "The footpaths on every corner come down to the kerb straight across from the gap in the island, as they really do, with white dots at each. They were up to 11 m out. The gaps have clean edges from Sky view as well", 6.4, -624.75, 1.426, -0.18],
     ["On a phone: no Look stick, drag anywhere", "On your iPhone, on foot: walk with the Move stick and drag anywhere else on the screen to look, the left side too. The same in a car. Then see that the stick holds while you do both", -35.2, -499.2, 1.25, -0.05],
@@ -27485,7 +27486,7 @@ const handle = async (m, post) => {
     ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
     ["The V/Line bus, at the coach stop", "The bus is a V/Line coach now: white with purple ends, INVERLOCH in lights over the windscreen and the name in plain letters. It's parked at the stop on The Esplanade by the Environment Centre, its door where you'd wait. Get in and it drives as it did, and everyone else sees the same coach. The stop's yellow lines are on the road from end to end as well: their middles were under it", -20.91, -281.01, -2.878, -0.04],
     ["Claim this as my house", "Stand out the front of a house, open Layers and press Claim this as my house. Type a first name, and a little sign goes in there that everyone sees: \"Sam's house\". The same card has Why doesn't my house look like the real one?, and a way to ask for it to be updated, which writes you an email to send to Ash. Tap a sign to take the name off", -14, -531, 4.55, -0.05],
-    ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -229.5, -384, 2.527, -0.08],
+    ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -247.5, -437.2, 1.712, -0.06],
     ["The motel's back wing", "The Motel on A'Beckett goes round the corner at the end of its drive now, as in Rod's photos over the back fence: cream blocks, one tiled roof with blue gutters, two more rooms on a verandah, the blue gate, and the gas cylinders behind. It was lawn", -296.2, -427.5, -0.027, 0.02],
     ["Across the road from Mitre 10", "From Rod's photos: the street lights, the young trees, two old gums, the picnic tables and the bus shelter on the grass, and over the highway the green sign with the big gums behind it. It was a row of round made-up trees", -1098.5, -999.3, 0.03, 0.04],
     ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree goes here on the lawn, and it's only there while that's on. It's made up, as nobody's sent a photo of one", 27, -204, -1.816, 0.08],
@@ -63977,7 +63978,9 @@ float anNoise(vec2 p) {
     inv: { planes: [{ x: 668, z: -2703.5, h: -1.5708, name: "The plane", at: "at the old airfield", what: "At the old Inverloch Airfield north of town, on the grass strip by the hangar, pointing down it with room to take off. Walk up to it and get in" }],
       cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" }, { x: -232.5, z: -375.5, h: Math.PI, gold: true, name: "The golden car", what: "On the lawn by The Hub. A fifth faster than the red one" },
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
-        { x: -237.2, z: -375.5, h: Math.PI, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, on the lawn by The Hub. Get in if you dare" },
+        // It was right on the corner of A'Beckett Street, by the golden car, until 29 December 2026 (Ash: "Move the spud car to be somewhere a bit hidden"). Now it's in the gap between the green food truck and the
+        // blue container, 60 m up the drive beside The Hub, nose out: the truck hides it from the street and the container from the oval, so you see it only from the drive beside it
+        { x: -257.8, z: -435.75, h: Math.PI / 2, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, tucked in between the green food truck and the blue container, up the drive beside The Hub. Get in if you dare" },
         // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"):
         // where the town model drew it, nose to the garage in the driveway of 11 Norman Road (townModelGuests no longer draws it there)
         { x: -1594.05, z: 400.29, h: -0.4668, van: true, name: "The wildlife van", what: "Bunurong Wildlife Care's van, in the driveway of 11 Norman Road, nose to the garage: back it out. Lights (1) turns its flashing yellow lights on and off" },
@@ -79020,7 +79023,7 @@ float anNoise(vec2 p) {
     // almost 0 dmg from Missles". About 120 hits now, a minute or two of good flying)
     // the towns with a fight: what it's called there, where its hotrod waits, and its page (/<dir>/rex/). Logan's has no water between
     // Mumma and the bunker (dry): the bunker comes up on open ground 650 m off instead
-    const REX_TOWN = { inv: { name: "Inverloch", dir: "inverloch", at: "by The Hub", lawn: "on the lawn by The Hub" },
+    const REX_TOWN = { inv: { name: "Inverloch", dir: "inverloch", at: "hidden by the blue container, up the drive beside The Hub", lawn: "by the blue container, up the drive beside The Hub" },
       logan: { name: "Logan", dir: "logan", at: "in the car park behind the council", lawn: "in the car park behind the council", dry: true },
       moo: { name: "Moorooka", dir: "moorooka", at: "in the Woolworths car park", lawn: "in the Woolworths car park", dry: true } }[place] || null;  // (Moorooka's since 27 November 2026: no water to cross either)
     const rexVoiceSet = place === "inv" ? "rex-inverloch" : "rex";
@@ -79353,6 +79356,11 @@ float anNoise(vec2 p) {
       document.body.classList.add("bsghost"); hudK = ""; rexHudShow();  };
     // the last one out: the car goes up and over in a fireball, the view goes red then black, and you're back in town beside the hotrod
     // (Ash, 27 November 2026: "If I die and I'm the last one left show a dying animation and respawn in town")
+    // where you stand by a car of yours, facing it: [x, z, yaw, pitch], for T.standAt. Beside it, on whichever side is further from the other cars, or off its nose if there's something solid on both sides
+    // (Inverloch's hotrod is parked between a food truck and a container: you'd come back inside one of them, 29 December 2026)
+    const besideCar = G => { const [s, c] = [Math.sin(G.h), Math.cos(G.h)], side = sd => [G.x + c * 3.2 * sd, G.z - s * 3.2 * sd], away = q => Math.min(...owns.filter(o => o !== G).map(o => Math.hypot(o.x - q[0], o.z - q[1])), 1e9);
+      const free = q => !(T.invStatic?.wholeTown && T.invStatic.depth(q[0], q[1], 0, 0.35, 0.35) > 0), sides = away(side(1)) >= away(side(-1)) ? [side(1), side(-1)] : [side(-1), side(1)], [x, z] = sides.find(free) || [[G.x + s * 4.2, G.z - c * 4.2]].find(free) || sides[0];
+      return [x, z, Math.atan2(x - G.x, z - G.z), -0.1]; };
     let rexOutAt = 0; const deathRespawn = () => { if (deadEl && !deadEl.hidden) return; const q = meNow() || F.pos, gy = q.y ?? m.groundAt(q.x, q.z);
       if (veh === "car" && car) { car.v = 0; car.trick = { t: 0, len: 1.6, high: 5, spin: true, hit: true }; }
       fxBurst({ x: q.x, y: gy, z: q.z }, false); for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 10; fxAdd(q.x, gy + 1, q.z, Math.sin(a) * sp, 4 + Math.random() * 8, Math.cos(a) * sp, 1.2); }
@@ -79360,7 +79368,7 @@ float anNoise(vec2 p) {
       if (!deadEl) { deadEl = document.createElement("div"); deadEl.className = "bs-dead"; deadEl.setAttribute("aria-hidden", "true"); deadEl.innerHTML = "<b>💀 WRECKED</b><span>Back to town…</span>"; $("bsFly")?.append(deadEl); }
       deadEl.hidden = false; deadEl.classList.remove("on", "black"); void deadEl.offsetWidth; deadEl.classList.add("on"); setTimeout(() => deadEl?.classList.add("black"), 1400);
       setTimeout(() => { try { if (veh) leave(false); } catch {} ghostOff(false); ownHome(owns.find(o => o.hotrod));
-        const G = owns.find(o => o.hotrod) || owns[0]; if (G) { const x = G.x + Math.cos(G.h) * 3.2, z = G.z - Math.sin(G.h) * 3.2; T.standAt?.(x, z, Math.atan2(x - G.x, z - G.z), -0.1); }
+        const G = owns.find(o => o.hotrod) || owns[0]; if (G) T.standAt?.(...besideCar(G));
         setTimeout(() => { deadEl?.classList.remove("on", "black"); setTimeout(() => { if (deadEl) deadEl.hidden = true; }, 900);
            }, 450); }, 3000); };
     const ghostOff = back => { if (!rexGhost) return; rexGhost = false; F.pin = false; resMe.clear(); if (ghostVeil) ghostVeil.hidden = true; document.body.classList.remove("bsghost"); };
@@ -79631,7 +79639,7 @@ float anNoise(vec2 p) {
       if (t > EPI_MS / 1000 - 1.6 && !E.out) { E.out = true; epiFlash(); setTimeout(() => epiEnd(true), 800); } };
     const epiEnd = back => { const E = epi; if (!E) return; epi = null; T.floorOver = null; try { E.parts?.remove(); } catch {} document.body.classList.remove("bsepi"); const el = $("bsFly")?.querySelector(".bs-epi");
       if (el) { el.querySelector(".bs-epi-sky").classList.remove("on"); el.querySelector(".bs-epi-line").classList.remove("on"); setTimeout(() => { if (!epi) el.hidden = true; }, 1200); }
-      if (back) { try { if (veh) leave(false); } catch {} const G = owns.find(o => o.hotrod) || owns[0]; if (G) { ownHome(G); T.standAt(G.x + Math.cos(G.h) * 3.2, G.z - Math.sin(G.h) * 3.2, G.h + Math.PI / 2, -0.12); } setTimeout(shareShow, 1800); } };
+      if (back) { try { if (veh) leave(false); } catch {} const G = owns.find(o => o.hotrod) || owns[0]; if (G) { ownHome(G); T.standAt(...besideCar(G)); } setTimeout(shareShow, 1800); } };
     // the view in Dino Land: round the island once, 26 m out and 7 m up, looking at the nest
     const epiCam = () => { const E = epi; if (!E || !E.parts || E.walking) return null; const t = (rexMs() - E.t0) / 1000, a = t * Math.PI * 2 / 34 + 0.6, c = [E.x + Math.sin(a) * 26, E.y + 7 - t * 0.08, E.z + Math.cos(a) * 26], q = [E.x, E.y + 1.2, E.z];
       return [c[0], c[1], c[2], Math.atan2(-(q[0] - c[0]), -(q[2] - c[2])), Math.atan2(q[1] - c[1], Math.hypot(q[0] - c[0], q[2] - c[2]))]; };
@@ -80570,8 +80578,7 @@ float anNoise(vec2 p) {
       if (rexGhost) { rexSay("👻 A FRIEND CAN BRING YOU BACK", 1800); return true; }
       if (rex && rex.live) return true;
       // (beside it, on whichever side is further from the other cars, so it's the one you get into)
-      const side = sd => [G.x + Math.cos(G.h) * 3.2 * sd, G.z - Math.sin(G.h) * 3.2 * sd], away = q => Math.min(...owns.filter(o => o !== G).map(o => Math.hypot(o.x - q[0], o.z - q[1])), 1e9);
-      const [x, z] = away(side(1)) >= away(side(-1)) ? side(1) : side(-1); T.standAt?.(x, z, Math.atan2(x - G.x, z - G.z), -0.1);
+      T.standAt?.(...besideCar(G));
       setTimeout(() => { if (veh) return; C.enter(); if (inHotrod() && !rex) { rexArmed = rexMs() - REX_WAIT + 3500; rexStep = 0; rexLoop(); }
         else if (!inHotrod()) toast(`Couldn't get you into the hotrod. Walk up to it ${REX_TOWN.lawn} and get in.`, 3500, true); }, 350);
       return true; };
