@@ -10476,7 +10476,7 @@ Ash, asked how to make indoors simpler: "Do 2 3 5. Also do this for inside the h
 
 - **Doorways are clickable.** The pointer turns into a finger over one, and one click (or tap) goes through it, to a step or two inside the next room, and faces you into it. From the street too, for The Hub and the arcades (over the
   card of the shop whose front it's in: Alex Scott's, at number 7). Floor you can see 1.8 to 6 m past one is still a spot of its own.
-- **The top right corner says which room you're in, with Leave beside it.** It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
+- **The top right corner says which room you're in, with Leave beside it on a computer.** (Not on a phone since 30 December 2026: Ash, "Remove the leave now btn on mobile whilst inside a structure".) It's in place of street names, Tide, Layers and For sale, which do nothing in there. Leave puts you out the front of a house, or out of the nearest end of
   the rest, facing away. In a game you walk it.
 - **You stop 1.3 m from a wall you click** (`BACK`), The Hub's glass front included, never further back than you are. Furniture you can still walk right up to.
 
@@ -10498,6 +10498,8 @@ Good to know:
   And that night: "Slow down movement inside buildings by another 20%", so 0.216 and 0.4, and the keys are slowed by about as much (0.72 in `app.html`, where it was 0.82). In the houses that's the 2.4 of that afternoon again.
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
+- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot, and still is out there. A mouse's drag
+  isn't changed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
   the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
   the roof); and the "stuck" helper, which hopped you half a metre sideways off a wall, only comes in if you're right inside one (`Q.clear`).
@@ -11108,6 +11110,8 @@ a strip of grass. All the way down they were loose boards at whatever slope the 
 - **Where they go** is off the state's aerial: `LINE`, 106 m from the end of the gravel to the sand, with a landing part way down the first flight, one at the foot of it and one at the last bend. The last leg ran 11 m further out over the beach.
 - **The steps:** `stairs(ground)` works them out, and is only sums, so a test can walk it. Each is 18.5 cm, never under the ground and never climbing on the way down: a flight where the hill's steep, a few long boards where it isn't. 201 on a computer, 199 on a phone.
 - **What you stand on:** `T.deckAt`, flat on each step and eased from one to the next. **What stops you:** both rails, top to bottom, with the drop behind them. The two grey fences on the lawn don't, like every fence.
+- **No trees in them.** Ash, later that day: "Remove tree inside of stairs at flat rocks". The model scatters its trees anywhere it's green, and one came up through the first landing. The place clears them 4.2 m each side now (`clearings`), so no leaves hang over the rails either; Shack Bay's went from 3 m to the same, as one there did.
+  There are no stairs at Flat Rocks itself, or at The Caves: these were the only ones on that coast with a tree in them.
 - **The top:** the gravel's built up to the first step (the ground falls 32 cm from one side of it to the other), each grey fence starts at the stairs' own corner post, and the board carries the right-hand one on, with nothing in front of it.
 - **Tests:** `tools/test-inverloch-beach-stairs.mjs` walks them on the ground that's really there: `WEST` in `tools/inverloch/land.mjs`, as `town3d/wider/` has it. `LANDS` is the town's own ground and is wrong this far west.
 
@@ -11131,6 +11135,18 @@ Two more from the same list: Go to took you to toilets that weren't drawn, and t
 - **The seat** is in `inverloch-jetty-toilets.mjs` (`WISE`), with the bushes behind it: grey planks on two square posts, on bare ground beside the path, looking at the boat ramp's car park. Off Street View, December 2014, so it may have changed since. The tree and the two bushes that stood in it are moved.
 - **Guesses:** what's behind the doors (they're shut), the slab's colour, and the seat to within about half a metre.
 - Go to stands you in front of each one now. `tools/test-inverloch-bar-toilets.mjs`
+
+## Inverloch: flags that move (30 December 2026)
+
+From Ash's list of known issues: the flags at the police station, the RSL, The Ripple, the Esplanade Hotel and the surf club stood still, while The Hub's, the war memorial's and the surf beach's moved.
+
+- **`inverloch-flags.mjs`** hangs all ten. Each place still puts up its own pole and says where its flag goes (`T.flags`: the pole, how high, the size, which way it streams), and `installFlags` hangs them once they're all up. **A new one?** Push it from its place the same way, with one of the pictures in `ART`.
+- **Three ways to move** (`how`): `fly`, streaming from its pole; `hang`, limp, as The Ripple's is in Rod's photos; and `feather`, a tall one on a bending pole, as the surf club's are.
+- They stream the way they did before, off the photos, so they don't all point one way.
+- **What it costs:** two draws and about 1,200 triangles (900 on a phone), and one 512 x 176 picture. Five pictures came out of the shared sign pictures. Only a flag within 90 m of you is moved, and the rest wait as they were.
+- The carnival's flags (`inverloch-carnival.mjs`) and the bunting still stand still.
+- **Guess:** how strong the breeze is.
+- `node --test tools/test-inverloch-flags.mjs`
 
 ## The helicopter's blades, off and on (29 December 2026)
 
