@@ -9305,7 +9305,7 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 
 - **Up to start with, every time,** by `INV_UP` in `app.html`: it counts as a press of Ash's, made at 8 am on 30 December 2026 (Brisbane), so it wins over every press before it. **To go back to off, take `opens: INV_UP` out of `invMarketDay` and `invCarnivalDay`.**
 - **The big yellow buttons stay.** Anybody who packs one away does it on their own screen, and it's back the next time they open the town.
-- **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
+- **Ash still has the say.** Packed away by him, with his button or in Settings, Admin, it's away for everyone till he puts it back. Since later that day he has three choices for each: "On, User selects or Off", at the end.
 - **If the Worker doesn't answer, they're up.**
 - **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk. (Market day only: the carnival's next.)
 - **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
@@ -9324,7 +9324,7 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
 
 - **The button** is on a stand like Market day's, in red and cream, just inside the gate on Reilly Street and on your right (`BUTTON` in `inverloch-carnival.mjs`). Press it and the carnival goes up, press it again and it's packed away, on any day of the
-  year. Settings has it too, under Market day and carnival. Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
+  year. (Settings had it too, till 30 December 2026.) Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
 - **It stays how Ash leaves it, for everyone,** as Market day does, in a layer of its own on his Worker (`inverloch-carnival`). Anyone else's press changes only their own screen. If he's left it on, it goes up behind the loading screen.
 - **The two buttons are the same code now,** in `app.html`: `invStand` (the stand, the sign, the press) and `invKept` (how it stays). Another one needs what it switches, where it goes, its words and its colours. A click on the carnival's from further off
   counts within 40 m, not Market day's 160, as it's on a street people walk along.
@@ -10066,6 +10066,7 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 
 Rod: "Suggest some features such as Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear." Ash: "yes both".
 
+- **Since 30 December 2026** Market day and the carnival are On, User selects or Off, and the players' own switches are gone from Settings: "On, User selects or Off", at the end. This is On.
 - **Settings, Admin, Always up, for everyone:** three switches, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
   of it, its round button, its posts and the pad you stand on (`P.away` in `invStand`). So are the players' own switches for it in Settings, and the words on the carnival's calendar and its page on the Prime sign that say to press
   the button. Off, it's packed away and the stand's back.
@@ -10981,7 +10982,7 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 - **What it is** (`town3d/inverloch-xmas-tree.mjs`): a slim tree 5.15 m tall on a red drum with a gold rim, red and gold baubles, small warm lights, no star, inside a white picket fence two metres square. Its top leans 20 cm to the east, as the real one's does.
 - **How it was measured.** The four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner post and flagpoles, which were measured already. The memorial's own flagpoles and stones were left free, and came out
   up to 4 m further north than the town has them, so they're worth another look one day. The outline (`OUT`) is read off the closest photo.
-- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Admin, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Admin, Market day, carnival and tree) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
   his switch wins until the next of those days: packed away on 29 December, it's back the next 1 December. If the Worker doesn't answer it goes by the date.
 - **Nothing of it's fetched while it's away.** Up, it's one small file and four draws, behind the loading screen if the answer's in time and otherwise as Market day is: within 400 m, with no thumb on a stick. About 11,600 triangles, 8,300 on a phone, made in about 30 ms. No picture, listener or
   timer. Its two strings of lights take turns, about once a second, within 160 m.
@@ -11585,6 +11586,20 @@ Ash: "if people donate to get an upgrade, rather than just donating, how do we k
 - **The amounts** ($50, or $100 for a larger building) are Rod's, from the Lions' offer in #1849. The Lions' page has the bank details; none are in the model.
 - **Before it's on for all:** two places still offer the same for nothing, "Ask for my house to be updated" on a claimed house's card and "Contact us if you'd like a free high res upgrade" on a for sale sign, and the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
 - `node --test tools/test-inverloch-house-upgrades.mjs`.
+
+## Inverloch: On, User selects or Off, for Market day and the carnival (30 December 2026)
+
+Ash, with a picture of Market day and carnival in Settings: "remove". Then, with one of Admin's Always up: "3 way toggle for market day. On / user selects / off. Same for carnival".
+
+- **The section's gone from everybody's Settings.** Each has its big yellow button in town, which does the same.
+- **Settings, Admin, Market day, carnival and tree** (it was Always up, for everyone), for the whole town:
+  - **On:** up all the time, and the button's gone. It's what "always up" was.
+  - **User selects:** up as the town opens, with its button, which changes only the screen of whoever presses it. An admin's own press still says how it starts for everybody, as it has since 23 December, so it can be "packed away as the town opens" too. The words under the three say which it is.
+  - **Off:** not in town for anyone, and the button's gone. The carnival's calendar and its page on the Prime sign don't say to press one.
+- **The tree's still a switch:** it has no button, and goes by the time of year.
+- **How it's kept** (`invKept`, `S.choose`): On is a 2 and User selects a 1, as before. Off is `[0, when, 1]`, so a page from before this, which goes by the first number, has it packed away with its button there. The Worker didn't change.
+- **When it changes** is as it was: behind the loading screen, or every 30 s within 400 m, and never under a thumb on a stick, or in a race, a T-rex fight or Escape Artist. No listener, timer, fetch or page change is new.
+- **Not tried:** a real save (a cloud thread can't reach the Worker), or an iPhone. `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs`
 
 ## Inverloch: the kangaroo's by the three signs (30 December 2026)
 
