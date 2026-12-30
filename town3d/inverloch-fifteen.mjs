@@ -6,9 +6,9 @@
 // (the back wing's shape, the pergola, the shed). It was looked at and drawn by hand: no picture is in here. Guesses: every window on the north and west sides, the front door (it's in the shade of the porch), the
 // shed's walls, and the garden behind the hedge that nobody sees. The town's footpath is up to 4 m inside the real boundary on this side, so the front garden is that much shorter than it is.
 // Its hedge, drive, fence and letterbox are in inverloch-williams-west.mjs. Left out: who lives there, and the cars.
-import { clear } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
-import { at, to, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
+import { clear } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
+import { at, to, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=4";
 
 // in the street's own measure (u metres east, v north): the face of the grey front, the pink wall at the back of the porch, the house's south and north sides, and where its two-storey part stops to the west
 export const FRONT = -40.65, PORCH = -41.95, SOUTH = -12.65, NORTH = -1.1, STEP = -45.76, WEST = -48.8;

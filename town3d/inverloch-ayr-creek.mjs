@@ -10,9 +10,9 @@
 // else is in people's yards, and the cars.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=14";
-import { beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=3";
-import { growing, long, part } from "./inverloch-ayr-track.mjs?v=4";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=15";
+import { beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=4";
+import { growing, long, part } from "./inverloch-ayr-track.mjs?v=5";
 
 // ==== the tracks, down the middle of each. The main one, from the bollards on Surrey Place to the junction in the bush (where the map's lines meet)
 export const PATH = [[-1554.7, -511.1], [-1549, -510.2], [-1544, -509.35], [-1539, -508.5], [-1534, -507.85], [-1529, -507.7], [-1519, -507.7], [-1509, -507.6], [-1504, -507.25], [-1499, -506.55], [-1494, -505.7], [-1489, -505.05], [-1484, -504.55], [-1479, -504], [-1475, -503.5], [-1470, -502.85], [-1466, -502.25], [-1460, -501.6], [-1455, -501.15], [-1451, -500.55], [-1446, -499.9], [-1441, -499.4], [-1436.5, -498.85], [-1433, -498.4], [-1428, -498.1], [-1422, -497.3], [-1415, -495.7], [-1408, -494.3], [-1401, -493.7], [-1395, -494.3], [-1390, -495.9], [-1385, -498.2], [-1380.5, -500.4], [-1376.7, -502.2]];

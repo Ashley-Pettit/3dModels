@@ -8,10 +8,10 @@
 // Where they stand is Vicmap Property's blocks (State of Victoria, CC BY 4.0), OpenStreetMap's outlines and the state's aerial photo of 2025; what's on the fronts is from Google Street View of October 2025,
 // looked at and drawn by hand: no picture is in here. Guesses: all their backs, 21A's walls, and what's behind the hedges. The town's footpath is up to 4 m inside the real boundaries on this side, so every front
 // garden is that much shorter, and the fences stand on its edge. Left out: who lives there, the agents' boards on 17, number plates, and the cars.
-import { clear, four, line } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
-import { hedges } from "./inverloch-hedge.mjs?v=3";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
+import { clear, four, line } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
+import { hedges } from "./inverloch-hedge.mjs?v=4";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=4";
 
 // walls, as [back, front, south, north] in the street's own measure, and how high each ground floor is
 export const H17 = { one: [-48.6, -35.5, 3.9, 13.7], two: [-75.2, -63.2, 4.2, 18.4], link: [-63.2, -48.6, 4.2, 10.9], y: 21.22 };

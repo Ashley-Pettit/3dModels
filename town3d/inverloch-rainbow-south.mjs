@@ -6,8 +6,8 @@
 // the shared path's sign, which are on the state's aerial photo, say where the lot sits. Within about half a metre by the paths, and a metre and a half down by the gate. The path up to The Glade's own is off the aerial.
 // Guesses: which way each limb goes round the back, how high the tallest ones are (the photos cut them off), the trees at the back of the bed (the aerial alone), and what's on the two signs, which Rod only had side on.
 // The tables, the barbecue, the tap and the bins are inverloch-rainbow-park.mjs's.
-import { inside, line, toLine, clear } from "./inverloch-kit.mjs?v=14";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=3";
+import { inside, line, toLine, clear } from "./inverloch-kit.mjs?v=15";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=4";
 
 // ---- the concrete path, down its middle, from The Glade's own round to the shared path, and that as far as the bush past the car park (off the aerial). 2.5 m wide
 export const PATH = [[-77.5, -196.3], [-82, -195.1], [-87, -193.5], [-92, -190.9], [-96.5, -188], [-100.4, -185.1], [-103.4, -182.1], [-105.3, -179.1], [-106.3, -176.5], [-106.4, -174.6], [-106, -172.6], [-105.2, -170.3], [-104.2, -167.9], [-103.2, -165.3], [-102, -162.4], [-100.8, -159.7], [-99.95, -157.1], [-99.65, -154.7], [-100, -152.4], [-101, -150.2], [-102.7, -148.3], [-104.9, -146.9], [-107.6, -145.2], [-111.5, -142.1], [-114.4, -139.5], [-117.4, -136.8], [-121.2, -133.7], [-127, -129.9], [-131, -127.9], [-134, -126], [-136.9, -123.6], [-140, -121.8], [-145.6, -119.85]], HALF = 1.25;
