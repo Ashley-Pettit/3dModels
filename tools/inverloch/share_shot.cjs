@@ -7,6 +7,7 @@
 // loading image now the area has been fixed up"), from the car park's side, where the clock's face, the memorial and The Hub all show. Then put their new ?v= in app.html:
 //   node tools/inverloch/share_shot.cjs http://localhost:8765/3dModels loading && sha256sum town3d/loading/inverloch-*.webp | cut -c1-8
 // Since 30 December 2026 the link preview is the torn one, half a real photo (tools/inverloch/torn_card.py), so the first way isn't what's used: it's how to go back to the clock on its own.
+// The loading screen's are torn too since that night (torn_card.py loading), so the same goes for "loading".
 // CH=/path/to/chrome and THREE_JS=file.js (three.js 0.152), for a machine that needs its own.
 const fs = require("fs"), path = require("path"), at = f => path.resolve(__dirname, "../..", f);
 // where the camera is and which way it looks, in Explore's model metres (x, z, yaw, pitch), how high it is and how wide its lens is

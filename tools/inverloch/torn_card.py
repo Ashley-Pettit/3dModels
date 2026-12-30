@@ -4,6 +4,7 @@ jetty's own link has the jetty (Ash, 30 December 2026: "try one with the clock a
     python3 tools/inverloch/torn_card.py            the town, into local/inv/explore-share.jpg
     python3 tools/inverloch/torn_card.py jetty      the jetty, into local/inv/places/jetty.jpg
     python3 tools/inverloch/torn_card.py <name> <file.jpg>
+    python3 tools/inverloch/torn_card.py loading    the town again, for Inverloch's loading screen: wide, tall for a phone, and the soft copy of each, into town3d/loading/
 
 Each picture is two 1800 x 945 crops in tools/inverloch/torn/, <name>-photo.jpg and <name>-model.jpg, that line up with each other (where each was taken from is in town3d/README.md, "Inverloch Prime's
 torn link picture"), and a line in TORN. After a new main one, put Inverloch's `share` in build.py's PRIME up one and its `alt` right, or Facebook and Messages go on showing the one they kept.
@@ -28,6 +29,33 @@ def wander(rng, n, steps):
 
 def font(name, size): return ImageFont.truetype(glob.glob(f"/usr/share/fonts/**/{name}.otf", recursive=True)[0], size * S)
 
+def tear(photo, model, top, foot, loose, strip, seed=11):
+    """The photo on the left and the model on the right, the same size, torn from `top` to `foot` (px across). loose, strip: as in TORN. For the loading screen: card() has its own of this, from before, so the shared picture stays as it is."""
+    W, H = photo.size; rng = np.random.default_rng(seed); t = np.arange(H) / H; S = 3
+    edge = top + (foot - top) * t + 16 * loose * S * np.sin(t * 5.2 + .6) + wander(rng, H, [(150 * S, 22 * S * loose), (46 * S, 11 * S * loose), (15 * S, 5 * S), (5 * S, 2.2 * S), (2 * S, .9 * S)])
+    bare = np.clip(strip * S + wander(rng, H, [(90 * S, 8 * S), (24 * S, 5 * S), (7 * S, 3 * S), (3, 1.4 * S)]), 4 * S, 34 * S)
+    x = np.arange(W)[None, :]; left = lambda e: np.clip(e[:, None] - x + .5, 0, 1); on, paper = left(edge), left(edge + bare)
+    shade = np.roll(np.asarray(Image.fromarray((paper * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(9 * S))) / 255., (5 * S, 9 * S), (0, 1)); shade[:, :60 * S] = 1; shade[:5 * S] = shade[5 * S]
+    grain = np.asarray(Image.fromarray(rng.normal(0, 1, (H // 2, W // 2)).astype("float32")).resize((W, H), Image.BICUBIC)); deep = np.clip((edge[:, None] + bare[:, None] - x) / bare[:, None], 0, 1)
+    sheet = np.array([250, 248, 243.])[None, None] * (.9 + .1 * np.minimum(1, (1 - deep) * 1.6 + .15))[..., None] + grain[..., None] * 4
+    out = np.asarray(model, float) * (1 - .5 * shade[..., None]); out = out * (1 - paper[..., None]) + sheet * paper[..., None]
+    lip = np.clip(1 - (edge[:, None] - x) / (5 * S), 0, 1) * .18; out = out * (1 - on[..., None]) + np.asarray(photo, float) * (1 - lip[..., None]) * on[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), edge, bare
+
+# The loading screen's two: x, y, w and h of each (in the photo's own 4080 x 3060), how big it's saved, and how far down its labels are. The halves are that photo's (60, 100) to (2860, 3060), at 0.7. No logo, name or shade: the loading
+# screen puts its own words and shade over the bottom. The labels are beside the tear and well down, as a wide screen cuts a sixth off the top and a long phone as much off each side. LINE: where the tear is at y 718 and y 2167, as in the shared picture
+LOADING = {"wide": ((110, 640, 2650, 1656.25), (1600, 1000), .175), "tall": ((730, 273, 1500, 2666.67), (900, 1600), .125)}; LINE = (1523, 1373)
+
+def loading(shape, soft=False):
+    (x, y, w, h), size, down = LOADING[shape]; S = 2; big = (size[0] * S, size[1] * S); k = big[0] / w
+    halves = (Image.open(os.path.join(here, "tools/inverloch/torn", f"loading-{n}.jpg")).convert("RGB").crop([round(v * .7) for v in (x - 60, y - 100, x - 60 + w, y - 100 + h)]).resize(big, Image.LANCZOS) for n in ("photo", "model"))
+    at = lambda row: (LINE[0] + (LINE[1] - LINE[0]) * (row - 718) / 1449 - x) * k
+    im, edge, bare = tear(*halves, at(y), at(y + h), .25, 17); d = ImageDraw.Draw(im, "RGBA"); f = ImageFont.truetype(glob.glob("/usr/share/fonts/**/Inter-SemiBold.otf", recursive=True)[0], 26 * S); row = round(big[1] * down); gap = 14 * S
+    for words, right in (("Real photo", False), ("3D model", True)):
+        wide = d.textlength(words, font=f) + 38 * S; a = edge[row] + bare[row] + gap if right else edge[row] - gap - wide
+        d.rounded_rectangle([a, row, a + wide, row + 50 * S], 25 * S, fill=(10, 18, 26, 190)); d.text((a + wide / 2, row + 25 * S), words, font=f, fill=(255, 255, 255), anchor="mm")
+    return im.resize(size, Image.LANCZOS)
+
 def card(name):
     top, foot, bright, contrast, colour, loose, strip = TORN[name]; rng = np.random.default_rng(11)
     photo, model = (Image.open(os.path.join(here, "tools/inverloch/torn", f"{name}-{k}.jpg")).convert("RGB").resize((W, H), Image.LANCZOS) for k in ("photo", "model"))
@@ -51,5 +79,12 @@ def card(name):
     return im.resize((1200, 630), Image.LANCZOS)
 
 if __name__ == "__main__":
-    name = (sys.argv[1:] + ["town"])[0]; out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "local/inv", "explore-share.jpg" if name == "town" else f"places/{name}.jpg")
+    name = (sys.argv[1:] + ["town"])[0]
+    if name == "loading":
+        import hashlib
+        for shape, small in (("wide", (560, 350)), ("tall", (320, 569))):
+            im, to = loading(shape), os.path.join(here, "town3d/loading", f"inverloch-{shape}"); im.save(to + ".webp", quality=66, method=6); im.resize(small, Image.LANCZOS).save(to + "-soft.webp", quality=30, method=6)
+            print(shape, os.path.getsize(to + ".webp"), "soft", os.path.getsize(to + "-soft.webp"), "?v=" + hashlib.sha256(open(to + ".webp", "rb").read()).hexdigest()[:8])
+        sys.exit()
+    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "local/inv", "explore-share.jpg" if name == "town" else f"places/{name}.jpg")
     card(name).save(out, quality=89, subsampling=0, optimize=True); print("wrote", out, os.path.getsize(out))

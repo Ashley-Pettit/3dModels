@@ -248,7 +248,7 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.22); border-top-color: #ffd36b; animation: exspin 0.9s linear infinite; }
 /* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
    screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
-   recognise"): the vet's joke sign on Beaudesert Road, and the Rotary clock and the war memorial. Taken in Explore; a tall one for a phone. Everything's a set way up
+   recognise"): the vet's joke sign on Beaudesert Road, and the war memorial and the Rotary clock (torn down the middle since 30 December 2026: half Rod's photo, half the model, tools/inverloch/torn_card.py). A tall one for a phone. Everything's a set way up
    from the bottom, the same as the page's first paint (tools/pages/first_paint.py), so nothing moves when one takes over from the other */
 .ex-load.pic { --pic: none; gap: 10px; align-content: end; padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); text-shadow: 0 1px 10px rgba(6, 18, 30, 0.75);
   background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, var(--soft, none) center / cover no-repeat, #12324d; }  /* (--soft: the small copy that is in the page itself, tools/pages/first_paint.py. It is there until the sharp one is) */
@@ -256,8 +256,8 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
 .ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=847dc5d9"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=b58625b5"); } }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=3eb5eaf5"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=266c483c"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
