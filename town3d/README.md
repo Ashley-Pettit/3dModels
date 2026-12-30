@@ -11661,7 +11661,7 @@ What comes up when somebody shares <https://inverloch.prime3d.au/> is the town c
 - **Where the town's half was taken from:** x -200.201, z -377.5472, 17.4786 m up, facing 122.9498 degrees true, 1.9045 down, rolled -0.435, a lens 59.4367 degrees tall at 4:3, on High. Then 2932.5 x 1539.6 of 4080 x 3060, from (15.3, 770), of both, and the model's lifted
   by a gamma of 0.83. It was worked out from the clock and from **what the tear crosses**: the path's edge and the lawn's, which meet across it within 3 pixels of the photo's 4,080, and the clock within 5. (The first go went by the clock and the Christmas tree's fence, and had the path 20 pixels of 1,200 out.)
 - **Left out of the model's half:** the Christmas tree, so the picture doesn't date, and the model's own war memorial and flagpoles, as the real ones are in the other half.
-- **The memorial's not right in the model:** seen from there it stands about 2 m too far south, and it's more than half as tall again as the real one. Its two rocks and its flagpoles are out by about as much. The clock's right.
+- **The memorial wasn't right in the model** when these were taken. It's been put right since, the same day: "Inverloch: the war memorial, as it really is", at the end.
 - **Where the jetty's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
   the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
@@ -11724,3 +11724,19 @@ Ash: "In admin i want to be able to add bots around town, make them kind of simp
 - **They're simple:** nobody's drawn at the wheel (nor is anybody in the rest of the traffic), they don't talk, and they don't give way at corners beyond what the traffic does.
 - Put away in a race, a T-rex fight and Escape Artist. Settings, Explore's parts can turn them off on one device (`bots`).
 - `node --test tools/test-inverloch-town-bots.mjs`. **Not tried:** a real save (a cloud thread can't reach the Worker), or an iPhone.
+
+## Inverloch: the war memorial, as it really is (30 December 2026)
+
+Making the torn link picture showed the memorial was in the wrong place and too big. Ash, asked if he'd like it, its flagpoles and its rocks fixed from Rod's photos: "yes".
+
+- **How it was measured.** Three of Rod's photos were solved together (28 December, 15:02:01, and The Hub's 12 and 98 of 26 December), with the state's aerial photo (Vicmap) for where things stand: about 3 pixels out in 4,000, and within 20 cm of the aerial. Poles and tall things lean in the aerial,
+  so go by where their foot is. `TOWN_MEMORIAL` in `app.html` has the numbers.
+- **What it was, and is:** 5.6 m tall, now 3.25; 1.5 m too far south; grey and streaked, now painted white. The shaft's square to the streets and the plinth's cornerwise under it, so its front looks north-west, up the path from The Hub. Everything's the same either side of that line: eight granite
+  posts (four of 96 cm at the corners, four of 73 cm between), a rock and a flagpole. The poles were 9.5 m tall and are 5.7.
+- **The paving:** brick up to the path and the lawn, and concrete past a line from corner to corner under the memorial, out to Reilly Street's footpath (`TOWN_BRICK`, `TOWN_CONCRETE`). The pale edging and the strip down to the street aren't there in life.
+- **The plaques.** The big one's words are off the photos, and [Monument Australia](https://monumentaustralia.org.au/themes/conflict/multiple/display/31706-inverloch-war-memorial) has the same. The marble one's on the side Rod didn't photograph. The one on the shaft and the rocks' can't be read in the
+  photos, so they have badges and lines, not words: don't make any up. A close photo of each would do it.
+- **Also not known:** the shaft's back (Monument Australia has another plaque there, about C. W. Wyeth), and the rocks' far sides. The western pole's flag was a blue one with a gold badge on 26 December. Both still fly the Australian flag here.
+- **Go to, the red sign and its own link** (<https://inverloch.prime3d.au/war-memorial>) stand you on the path in front of it. The loading picture and the pictures of this corner were taken again.
+- **On a phone:** no listener, timer, fetch or page change. One picture (512 square) where there were four, and it's all sent behind the loading screen. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-memorial.mjs tools/test-inverloch-town-moves.mjs tools/test-inverloch-landmarks.mjs`
