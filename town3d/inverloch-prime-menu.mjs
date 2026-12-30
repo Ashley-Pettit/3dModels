@@ -200,7 +200,8 @@ export const HERE = { name: "Inverloch Prime", real: "town", home: "https://inve
 export const address = (a, { home, LINKS }, share) => { const s = LINKS ? LINKS[a.id] : a.link || a.id; return s ? home + s : a.at && share?.("view", { at: a.at.join(",") }) || ""; };
 // ---- what's on a sign, put in its card. page: a place's id, or "tour", "feedback" or "video", to go straight there. town: whose signs they are
 export function fill(q, page, ctx, town = HERE) {
-  const { FUN, GROUPS, PLACES, VIDEO, base } = town, { T, P, el, fly, touch, tools } = ctx, root = P.root, say = tools.toast || (() => {}), spots = tools.spots?.() || []; if (!styled) { styled = true; document.head.append(el("style", "", CSS)); }
+  const { FUN, GROUPS, VIDEO, base } = town, { T, P, el, fly, touch, tools } = ctx, root = P.root, say = tools.toast || (() => {}), spots = tools.spots?.() || [], PLACES = spots.length ? town.PLACES.filter(p => !p.start || spots.some(s => s[0] === p.start)) : town.PLACES;   // (one of the start card's places that isn't on the card isn't here either: the house for sale, while Ash has the estate agents' features off)
+  if (!styled) { styled = true; document.head.append(el("style", "", CSS)); }
   const btn = (cls, text, on) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", on); return b; }, spin = () => el("span", "pr-spin");
   // a picture, with a spinner where it goes until it's here
   const pic = (src, cls = "", now = false) => { const s = el("span", "pr-pic " + cls), im = el("img"); im.alt = ""; im.decoding = "async"; if (!now) im.loading = "lazy"; im.addEventListener("load", () => s.classList.add("ok")); im.addEventListener("error", () => s.classList.add("no")); im.src = new URL(src, base).href; s.append(im); return s; };

@@ -192,7 +192,7 @@ const CSS = `
 
 // example: { go: takes you to the example house (false if it can't just now) } or { link: its page, in a town without one }; town: its name, for the email. bright: a town whose model can't give the boards a light of their own (Moorooka's). root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); free: takes you to Free view; toast: a word on the screen
 export function installSales(T, m, file, { root, canvas, fly, free, toast, example, town = "Inverloch", bright = false, now = () => new Date() }) {
-  const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false }, ours = list.every(s => look(s) === LOOKS.ours);  // (ours: a town with no agency's colours, so they're all pink)
+  const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false, allowed: true }, GONE = new Array(16).fill(0), ours = list.every(s => look(s) === LOOKS.ours);  // (ours: a town with no agency's colours, so they're all pink)
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const paint = () => { const c = document.createElement("canvas"); c.width = SHEET.w; const used = looksIn(list); c.height = tall(list.length, used.length); const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
     g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 50px Arial, Helvetica, sans-serif"; for (const [i, L] of used.entries()) { const [x, y] = bandAt(i, list.length); g.fillStyle = L.c; g.fillRect(x, y, ...SHEET.band); g.fillStyle = L.ink; g.fillText("FOR SALE", x + 128, y + 39, 236); }
@@ -200,7 +200,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     g.fillStyle = "#1f2a33"; list.forEach((s, i) => { const [x, y] = cellAt(i), t = number(s.address); let px = 50; do g.font = `bold ${px}px Arial, Helvetica, sans-serif`; while (g.measureText(t).width > SHEET.cell[0] - 6 && (px -= 2) > 16); g.fillText(t, x + SHEET.cell[0] / 2, y + SHEET.cell[1] / 2 + 2); }); return c; };
   // (a little light of their own, so the half of them that face away from the sun can still be read)
   // (Moorooka's model has no such light, and in its shade an orange band looked brown. So there they're drawn at their own brightness, as the shops' signs are)
-  const stand = () => m.addParts([bright ? { ...boards(list, y0), map: paint(), unlit: true, color: [.88, .88, .87], matrix: I4 } : { ...boards(list, y0), map: paint(), roughness: .8, matrix: I4, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]); let stood = stand();
+  const stand = () => m.addParts([bright ? { ...boards(list, y0), map: paint(), unlit: true, color: [.88, .88, .87], matrix: P.allowed ? I4 : GONE } : { ...boards(list, y0), map: paint(), roughness: .8, matrix: P.allowed ? I4 : GONE, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]); let stood = stand();
 
   // their houses. The signs still stand if this fails
   if (file.houses) try { P.houses = installSaleHouses(T, m, file, { eye: () => fly()?.pos, signs: list }); } catch (e) { P.houses = null; console.warn("Inverloch: the detail on the houses for sale could not be added", e); }
@@ -233,9 +233,9 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     box.append(el("p", "", "It's free. With your OK, we model the real house in high detail, inside and out, and anyone can walk through it. We leave out alarms, cameras and locks."), set, line("name", "Your name", 60, "name"), agency, sure, bad, send, done, button("send two", "Back", () => { P.asking = false; P.open(s); }), el("p", "ck", "This opens your own email app with the request written out. Nothing you type here is kept in the model."));
     card.setAttribute("aria-label", `Make ${s.address} high res`); card.replaceChildren(top(s), box); card.hidden = false; card.scrollTop = 0; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
-  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
+  P.tap = (eye, way, stop) => { if (P.dead || !P.allowed || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
-  P.over = (eye, way, stop) => !P.dead && !!hit(list, y0, eye, way, stop);  // (is there one under the pointer? Only looked at)
+  P.over = (eye, way, stop) => !P.dead && P.allowed && !!hit(list, y0, eye, way, stop);  // (is there one under the pointer? Only looked at)
   // Free view (tapAt, below): the board under a tap, if the view is within FREE of it and no building is in the way (its walls, from the town's own map of them, taken as 3 m high with the roof rising in from there)
   const away = s => { const c = m.getCamera?.(); return c && c.x != null ? Math.hypot(c.x - s.x, c.y - y0[list.indexOf(s)] - 1.35, c.z - s.z) : Infinity; };
   P.boardAt = (sx, sy) => { const c = m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
@@ -244,8 +244,8 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     const seen = (s, i) => { const y = y0[i] + 1.35, n = Math.ceil(Math.hypot(s.x - c.x, y - c.y, s.z - c.z) / .4); for (let j = 1; j < n; j++) { const f = j / n, x = c.x + (s.x - c.x) * f, z = c.z + (s.z - c.z) * f, q = walls(x, z); if (q > 1.3 && c.y + (y - c.y) * f < m.groundAt(x, z) + 3 + Math.min(2, q * .35)) return false; } return true; };
     return near(list, y0, c, at, sx, sy, seen)?.s || null; };
   // a click or a short tap with any controls, at a spot on the screen: only for a board you're close to
-  P.tapAt = (sx, sy) => { if (!P.dead && !T.walk) { if (P.on || held() || quiet()) return false; const s = P.boardAt(sx, sy); if (s) { P.open(s); P.board = true; } else P.close(); return !!s; }  // (Free view. With the pins on, pu below does it)
-    if (P.dead || !foot() || held() || !m.getCamera || !list.some(s => off(s) < CLOSE)) { P.close(); return false; }
+  P.tapAt = (sx, sy) => { if (!P.dead && !T.walk) { if (P.on || held() || quiet() || !P.allowed) return false; const s = P.boardAt(sx, sy); if (s) { P.open(s); P.board = true; } else P.close(); return !!s; }  // (Free view. With the pins on, pu below does it)
+    if (P.dead || !P.allowed || !foot() || held() || !m.getCamera || !list.some(s => off(s) < CLOSE)) { P.close(); return false; }
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), q = hit(list, y0, c, d.map(v => v / l));
     if (!q || off(q.s) > CLOSE) { P.close(); return false; } P.open(q.s); return true; };
@@ -268,15 +268,19 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   // one agency's homes and nobody else's, for a real estate office's card (inverloch-agent-homes.mjs). Gives where they are. It ends with its x (P.just()), On foot, or For sale in Layers, and the pins
   // go back to how they were. done: told when it does
   const everyone = () => { if (!P.only) return P.on; const { was, done } = over; P.only = over = null; drop(); done?.(); return was; };
-  P.just = (agency, done) => { const was = everyone(); if (P.dead || !agency) { if (!was) P.show(false); return []; } P.only = agency; over = { was, done }; if (!P.on) { P.on = true; listen(true); } drop(); lay(); return list.flatMap((s, i) => s.agency === agency ? [[s.x, y0[i], s.z]] : []); };
-  P.show = want => { if (P.dead || (want === P.on && !P.only)) return; everyone(); if (want !== P.on) { P.on = want; listen(want); } if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. ${ours ? "The pink pins show from above" : "The pins show from above, each in its agent's colour"}: tap one for its listing.`); };
+  P.just = (agency, done) => { const was = everyone(); if (P.dead || !P.allowed || !agency) { if (!was) P.show(false); return []; } P.only = agency; over = { was, done }; if (!P.on) { P.on = true; listen(true); } drop(); lay(); return list.flatMap((s, i) => s.agency === agency ? [[s.x, y0[i], s.z]] : []); };
+  P.show = want => { if (P.dead || (want && !P.allowed) || (want === P.on && !P.only)) return; everyone(); if (want !== P.on) { P.on = want; listen(want); } if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. ${ours ? "The pink pins show from above" : "The pins show from above, each in its agent's colour"}: tap one for its listing.`); };
   // the line for it in Layers (services.mjs, ctx.more)
   const [w1, w2] = ours ? ["A pink pin on the", ""] : ["A pin on the", `, in its agent's colour: ${key(list)}`];
-  P.layer = { id: "sale", name: "For sale", what: `${w1} ${list.length} properties listed for sale, seen from above${w2}. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: ours ? "#ff4fa3" : `conic-gradient(${looksIn(list).slice(0, 4).map((L, i) => `${L.c} ${i * 90}deg ${i * 90 + 90}deg`).join(", ")})`, on: () => P.on && !P.only, toggle: () => P.show(!P.on || !!P.only) };
+  P.layer = { id: "sale", name: "For sale", what: `${w1} ${list.length} properties listed for sale, seen from above${w2}. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: ours ? "#ff4fa3" : `conic-gradient(${looksIn(list).slice(0, 4).map((L, i) => `${L.c} ${i * 90}deg ${i * 90 + 90}deg`).join(", ")})`, on: () => P.on && !P.only, off: () => !P.allowed, toggle: () => P.show(!P.on || !!P.only) };
   // what a real estate agent's card asks (inverloch-shops.mjs): the question, how many homes of theirs are on the list, and the way to see them from above, fetched when it's pressed. null: not an agent
-  let missed = 0; P.homesOf = shop => { if (!/real estate/i.test(shop.k || "")) return null; const name = shop.sells || shop.n, theirs = list.filter(s => s.agency === name), n = theirs.length, on = when(file.checked), pin = () => pinIcon(theirs[0]);
+  let missed = 0; P.homesOf = shop => { if (!P.allowed || !/real estate/i.test(shop.k || "")) return null; const name = shop.sells || shop.n, theirs = list.filter(s => s.agency === name), n = theirs.length, on = when(file.checked), pin = () => pinIcon(theirs[0]);
     return { name, n, ask: `What houses is ${name} selling in ${town}?`, note: `${n} for sale. See ${n === 1 ? "it" : "them"} from Sky view.`, none: `No houses for sale in ${town} on our list, as of ${on}.`, pin,
       load: () => import("./inverloch-agent-homes.mjs?v=1" + (missed ? "&again=" + missed : "")).then(M => () => M.showAgent({ T, m, S: P, name, on, pin, root, canvas, fly }), error => { missed++; throw error; }) }; };
+
+  // whether whoever's looking gets any of it (Ash's switch for the estate agents' features, invAgentsFor in app.html). false: the boards are out of sight, the pins go, and nothing here answers a tap, till it's true again. The
+  // houses keep their detail either way: they're the town's
+  P.allow = on => { if (P.dead || on === P.allowed) return; if (!on) { P.close(true); if (P.on) P.show(false); } P.allowed = on; stood?.setMatrix?.(0, on ? I4 : GONE); };
 
   let last = 0;  // (four times a second, and never under a thumb)
   P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.only && T.walk) P.just(); if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(true); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(true); };
