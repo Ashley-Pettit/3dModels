@@ -176,7 +176,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     g.fillStyle = "#1f2a33"; list.forEach((s, i) => { const [x, y] = cellAt(i), t = number(s.address); let px = 50; do g.font = `bold ${px}px Arial, Helvetica, sans-serif`; while (g.measureText(t).width > SHEET.cell[0] - 6 && (px -= 2) > 16); g.fillText(t, x + SHEET.cell[0] / 2, y + SHEET.cell[1] / 2 + 2); }); return c; };
   // (a little light of their own, so the half of them that face away from the sun can still be read)
   // (Moorooka's model has no such light, and in its shade an orange band looked brown. So there they're drawn at their own brightness, as the shops' signs are)
-  const stand = () => m.addParts([bright ? { ...boards(list, y0), map: paint(), unlit: true, color: [.88, .88, .87], matrix: P.allowed ? I4 : GONE } : { ...boards(list, y0), map: paint(), roughness: .8, matrix: P.allowed ? I4 : GONE, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]); let stood = stand();
+  const stand = () => m.addParts([bright ? { ...boards(list, y0), map: paint(), unlit: true, color: [.88, .88, .87], matrix: P.allowed ? I4 : GONE } : { ...boards(list, y0), map: paint(), roughness: .8, matrix: P.allowed ? I4 : GONE, cut: true, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]); let stood = stand();
 
   // their houses. The signs still stand if this fails
   if (file.houses) try { P.houses = installSaleHouses(T, m, file, { eye: () => fly()?.pos, signs: list }); } catch (e) { P.houses = null; console.warn("Inverloch: the detail on the houses for sale could not be added", e); }

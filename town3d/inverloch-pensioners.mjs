@@ -5,9 +5,9 @@
 // about a metre. Heights are off things of a known size: a wheelie bin, a picnic table, his own eyes. The houses across the road are inverloch-point.mjs's.
 // Guesses: how high the trees are (they go out of the top of the photos), what's in the scrub, and its beach side.
 // Left out: the people, the parked cars and the dogs, the bins' labels, and whatever's written small on the signs.
-import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=14";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=3";
-import { trees } from "./inverloch-trees.mjs?v=3";
+import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=15";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=4";
+import { trees } from "./inverloch-trees.mjs?v=4";
 
 // ---- the town's own lines, from the north: the middle of the path (2.6 m wide) and of the lane beside it (3.8 m)
 export const PATH = [[-305.3, 92.3], [-316.3, 108.9], [-319.6, 115], [-321.4, 119.9], [-331.3, 136], [-338.8, 145.7], [-349.6, 157.5], [-359.5, 166.2], [-374.2, 175.6], [-381.6, 179], [-392.1, 181.6]];

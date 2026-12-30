@@ -10,11 +10,11 @@
 // Where they stand: read off the state's aerial photo (Vicmap, State of Victoria, CC BY 4.0). Their fronts: measured off Google Street View of October 2025, from a spot across from each (good to 20 or 30 cm), and then
 // drawn by hand: no picture is in here. Guesses: their backs, the sides you can't see from the street, everything about the units behind but their roofs, and what the trees hide. Left out: who lives there, the cars and the
 // agents' boards. The land climbs half as steep again here as it does really, so each has a floor of its own and its walls go on down to the ground.
-import { clear, four, line } from "./inverloch-kit.mjs?v=14";
-import { scrub } from "./inverloch-scrub.mjs?v=3";
-import { hedges } from "./inverloch-hedge.mjs?v=3";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
-import { HUES } from "./inverloch-scrub.mjs?v=3";
+import { clear, four, line } from "./inverloch-kit.mjs?v=15";
+import { scrub } from "./inverloch-scrub.mjs?v=4";
+import { hedges } from "./inverloch-hedge.mjs?v=4";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=4";
+import { HUES } from "./inverloch-scrub.mjs?v=4";
 
 // u metres east and v north, in the measure of Williams Street's homes (inverloch-home-parts.mjs): this street runs along it, its fronts at v -194, their fences at -187.8
 export const FENCE = -187.75, FRONT = -194;
