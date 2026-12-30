@@ -30,6 +30,11 @@ test("nothing comes or goes under a held thumb (the sticks)", () => { const o = 
 test("no other car asks, nor in a race, nor while you're getting a game together or playing one", () => { const S = setUp(); S.getIn("ute"); S.go(3); assert.equal(S.card.hidden, true); S.racing = true; S.getIn(); S.go(3); assert.equal(S.card.hidden, true); S.racing = false; S.go(); assert.equal(S.card.hidden, false); S.G.open(); assert.equal(S.card.hidden, true, "opened from Go to instead"); S.getIn(); S.go(3); assert.equal(S.card.hidden, true);
   assert.match(app, /if \(car\.unit === "police" && !car\.own\?\.cop\) T\.tag\?\.police\?\.\(\);/); });
 
+test("What's new asks too, at anything that starts Escape Artist, on foot, and nobody else hears till you say yes", () => { const S = setUp(); S.go(); S.G.ask(); S.go(19); assert.equal(S.card.hidden, false, "you needn't be in the police car"); assert.equal(S.sent.length, 0); S.go(2); assert.equal(S.card.hidden, true);
+  S.G.ask(); S.press("Nah"); S.go(3); assert.equal(S.card.hidden, true); assert.equal(S.sent.length, 0); S.G.ask(); assert.equal(S.G.esc(), true); assert.equal(S.card.hidden, true); S.G.ask(); S.press("Let's play"); S.go(2.2); assert.equal(S.card.hidden, true); assert.equal(S.panel.hidden, false); assert.ok(S.sent.some(d => d[0] === "host")); S.G.ask(); assert.equal(S.card.hidden, true, "not over a game you're getting together");
+  const Q = setUp(); Q.G.got(["host", "abc", "Ash"], "ash"); Q.go(); Q.G.ask(); assert.match(Q.card.textContent, /^Ash wants to play/, "somebody's own ask stays up");
+  assert.match(app, /else if \(\/\^Escape Artist\\b\/\.test\(q\[0\]\)\) T\.tag\?\.ask\?\.\(\);/); });
+
 test("somebody else's game comes first: you're asked to that, and only that", () => { const S = setUp(); S.getIn(); S.go(); S.G.got(["host", "abc", "Ash"], "ash"); S.go(); assert.match(S.card.textContent, /^Ash wants to play Escape Artist/); S.press("Not now"); S.go(3); assert.equal(S.card.hidden, true); S.getOut(); S.go();
   S.getIn(); S.go(); S.press("Let's play"); assert.match(S.panel.textContent, /starts when Ash presses Start/, "yes puts you in the one that's going"); });
 
