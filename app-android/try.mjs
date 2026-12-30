@@ -22,19 +22,23 @@ async function attach() {
 }
 
 try {
-  adb("install", "-r", apk); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("shell", "am", "start", "-W", "-n", START); await wait(3000); shot("1-opening");
-  await attach(); await page(`(localStorage.setItem("an-player", "Tom"), localStorage.setItem("an3d-private", "1"), localStorage.setItem("an-tut", "offered"), localStorage.setItem("an-eo-seen", "1"), 1)`); await cdp("Page.enable"); await cdp("Page.reload");
+  adb("install", "-r", apk); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");  // (the emulator's own home screen can't keep up, and says so over everything)
+  adb("shell", "am", "start", "-W", "-n", START); await wait(3000); shot("1-opening");
+  // (no name kept, so it's the first time anybody's opened it: the name is typed on the phone's own keyboard)
+  await attach(); await page(`(localStorage.setItem("an3d-private", "1"), localStorage.setItem("an-tut", "offered"), localStorage.setItem("an-eo-seen", "1"), 1)`); await cdp("Page.enable"); await cdp("Page.reload");
   const up = await until(() => page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), 600000, 3000); check("the first screen comes up", up); shot("2-first-screen");
   const it = await page(`({ app: window.EXPLORE_APP, build: window.EXPLORE_APP_BUILD, ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, mem: navigator.deviceMemory, tall: document.body.scrollHeight, dark: matchMedia("(prefers-color-scheme: dark)").matches, safe: getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-top") })`); report.page = it; console.log(it);
   const size = adb("shell", "wm", "size").match(/(\d+)x(\d+)/).slice(1).map(Number); check("it's the Android app", it.app === "android"); check("it fills the screen", Math.abs(it.h * it.dpr - size[1]) < 160 && Math.abs(it.w * it.dpr - size[0]) < 8, `${it.w * it.dpr}x${it.h * it.dpr} of ${size.join("x")}`); check("the page is no taller than the screen", it.tall <= it.h + 1, `${it.tall} of ${it.h}`);
 
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(1500); check("Back on the first screen doesn't start it, or leave", front() === ID && await page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), front()); await wait(3000);
+  const name = await page(`(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.getElementById("bsWelName").getBoundingClientRect())`), top = Math.max(0, size[1] - it.h * it.dpr);
+  adb("shell", "input", "tap", String(Math.round(name.x * it.dpr)), String(Math.round(name.y * it.dpr + top))); await wait(5000); adb("shell", "input", "text", "Tom"); await wait(3000); shot("2b-typing"); check("the name goes in from the phone's keyboard", await page(`document.getElementById("bsWelName").value`) === "Tom");
   await page(`document.querySelector(".bs-wel-go").click()`, true); const loaded = await until(() => page(`!document.querySelector(".ex-load") && !!document.querySelector('.bs-joy[data-joy="move"]')?.offsetParent`), 600000, 3000); check("the town opens", loaded); await wait(15000); shot("3-town");
 
   // a thumb held on Move, on the real screen
   const joy = await page(`(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.querySelector('.bs-joy[data-joy="move"]').getBoundingClientRect())`);
   await page(`(window.tried = { cancel: 0, moves: 0 }, addEventListener("touchcancel", () => tried.cancel++, { capture: true, passive: true }), addEventListener("touchmove", () => tried.moves++, { capture: true, passive: true }), 1)`);
-  const px = v => String(Math.round(v * it.dpr)); adb("shell", "input", "swipe", px(joy.x), px(joy.y), px(joy.x + 2), px(joy.y - 45), "6000"); const walked = await page("tried"); check("the phone doesn't take a thumb off the stick", walked.moves > 0 && !walked.cancel, JSON.stringify(walked)); shot("4-walked");
+  const px = v => String(Math.round(v * it.dpr)), py = v => String(Math.round(v * it.dpr + top)); adb("shell", "input", "swipe", px(joy.x), py(joy.y), px(joy.x + 2), py(joy.y - 45), "6000"); const walked = await page("tried"); check("the phone doesn't take a thumb off the stick", walked.moves > 0 && !walked.cancel, JSON.stringify(walked)); shot("4-walked");
   // and a swipe in from the edge, which is Android's Back, is the page's
   adb("shell", "input", "swipe", "2", String(size[1] / 2 | 0), String(size[0] / 2 | 0), String(size[1] / 2 | 0), "300"); await wait(1500); check("a swipe from the edge doesn't leave", front() === ID, front());
 
