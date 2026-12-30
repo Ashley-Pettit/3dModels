@@ -70573,7 +70573,7 @@ float anNoise(vec2 p) {
   function exGamesSwitch(T, toast) { const sw = document.createElement("button"), lab = document.createElement("span"), what = document.createElement("small"), sync = () => { for (const q of [sw, ...document.querySelectorAll(".bs-gamesw")]) q.setAttribute("aria-checked", String(!!T.gamesOn)); };
     sw.type = "button"; sw.className = "bs-me-show bs-gamesw"; sw.setAttribute("role", "switch"); what.textContent = `${T.cfg?.place === "inv" ? "Escape Artist, the race" : "The race"}, the T-rex and the golden rides`; lab.append(exSay("Show games", "Show extras"), what); sw.append(lab, document.createElement("i")); sync();
     sw.onclick = () => { const on = !T.gamesOn; if (!T.setGames(on)) return toast(exSay("You're in the middle of a game. Finish it first.", "Finish what you're doing first."), 2800, true);
-      try { if (on) localStorage.removeItem("an3d-games"); else localStorage.setItem("an3d-games", "off"); } catch {} sync(); T.gps?.gamesSet?.(); toast(`${exSay("Games", "Extras")} are ${on ? "back on" : "off on this device"}.`, 2400, true); };
+      try { if (on) localStorage.removeItem("an3d-games"); else localStorage.setItem("an3d-games", "off"); } catch {} sync(); T.gps?.gamesSet?.(); if (!sw.closest?.(".bs-gps-box")) toast(`${exSay("Games", "Extras")} are ${on ? "back on" : "off on this device"}.`, 2400, true); };  // (in Go to the list under it says so)
     return sw; }
   function townGps(T, m, F, ground, cfg, box) {
     const G = { places: [] }; let dead = false, net = null, netP = null, route = null, parts = null, hudT = 0, offT = 0, rerouteT = 0, ctl = null, sugT = 0, lastPick = null;
