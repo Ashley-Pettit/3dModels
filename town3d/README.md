@@ -4411,7 +4411,7 @@ override the auto", and "I should be able to see in settings what my graphics ar
   raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
 - Settings > Graphics and sound: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
   up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
-  Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
+  Inverloch keeps its Detail preset (and Ultra), which takes effect when Inverloch reopens. Its frame-rate target went on 30 December 2026: "Inverloch: how often it's drawn looks after itself".
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
 - This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
   once (`gv: 2`).
@@ -8169,7 +8169,7 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
   told, so you carry on the way you were going, and letting go puts it back in the one frame.
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
-- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Dodge (since 30 December; see "the buttons, laid out again", at the end). On a computer it's third in the bar along the bottom. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
+- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Boost, and beside Dodge on foot (since 30 December; see "the buttons, laid out again", at the end). On a computer it's third in the bar along the bottom. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
 ### A rear-view mirror, on a computer (29 December 2026)
 
@@ -10432,7 +10432,7 @@ Ash: "Drone, in camera mode add take photo, save it to my computer or phone, rem
 
 Ash: "allow me to take a photo on desktop, use the same logic as the drone that has the logo coming in it from another agent".
 
-- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. There's no button on a phone: Ash asked for a computer.
+- **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. On a phone it's got its own place since the 30th (below).
 - **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
 - **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
 - **In Camera mode** (?), which hides the names, they're not on the photo either.
@@ -10459,6 +10459,17 @@ Ash: "needs a confirmation once photo is taken, saved to X with an easy way for 
 - **Show folder** (`picSee`): a page can't open a Windows folder, so it opens the browser's own Open box in it, with the photos there and the path along the top. Pick one and it comes up big in the game.
 - **The noises.** While a Windows box is up, Windows blocks the game behind it and makes that sound at every click on it. And browsers won't take Downloads, Desktop or Documents themselves: they put up a box of their own saying so. So (`picBoxUp`) the game lets go of the keys, the mouse and full screen before the box opens, then goes dark and
   says what to press and that it's waiting. The box opens in Pictures: press Select Folder there and they go in **Pictures › Explore photos**, a folder of their own. **Not heard on a PC: that's from how Windows and browsers behave.** Choosing a folder can't be done without a Windows box. With the browser's "Ask where to save each file" turned off, Download needs none.
+- `node --test tools/test-inverloch-drone.mjs`.
+
+### Take photo on a phone, anywhere in town (all three towns, 30 December 2026)
+
+Ash: "Can you make it so I can take photos on phone and save to my photos". It was only in the drone there.
+
+- **The camera** is the computer's own button (`#bsPicBtn`), third in the group top left with Settings and Join a friend (`.bs-lead`). For its first morning it was round and by itself on the right, as the top row was full. It isn't there in the race or Escape Artist: the rest of the row isn't either.
+- **It takes one as your finger lands,** not on the click: with a thumb on the stick, an iPhone never makes a second finger's tap a click. The click that follows a tap by itself is let go by.
+- **Saving it, on an iPhone:** the card the drone has had, with the photo and Save photo, comes up once no thumb's on a stick (`picShow`, now in every frame with a photo waiting, not only the drone's). A page can't put a photo in Photos by itself: Save photo opens the share sheet, and **Save Image** there does it.
+  It says where it went after. A page isn't told what you pressed in the sheet, so it says "If you chose Save Image". An Android phone downloads it.
+- The town's icon for the photo is fetched as every town opens now, one small picture behind the loading screen.
 - `node --test tools/test-inverloch-drone.mjs`.
 
 ### An album for photos, on Ash's switch (all three towns, on a computer, 30 December 2026)
@@ -11348,7 +11359,7 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **If it can't keep up it comes down to Medium,** after about 12 seconds under 27 frames a second, as every level does, and opens there next time. It was 40 for High on a phone at first. Ash's came down to Medium that morning, and offered 27 (High more often, maybe choppier) he said yes.
 - **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
 - **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
-- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
+- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. So it's told a screen that's held to 30 from a phone that's slow ("Inverloch: how often it's drawn looks after itself"), and it stays sharp.
 - **Weighed on a simulated iPhone 17,** twice each on a first visit and a later one (`claude/ios-memory-inv-high-weigh`, `-times`): the most the page and its graphics held was 1,198 to 1,232 MB on Medium, and 1,262 to 1,297 on High. About 70 MB, or 6%, more. It opened in 52 to 74 s on Medium and 56 to 68 on High, so no slower (that Mac was very busy). All four on High came down to Medium in the same town when the Mac couldn't keep up.
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
@@ -11455,12 +11466,29 @@ Ash: "The escape artist should always spawn near a car. Escape artist remove tow
 Ash: "Polish the layout for btns for the escape artist". No picture, so it's Claude's reading: where they are and how they look, on a phone and a computer. What they do, their keys, their colours and their listeners are as they were.
 
 - **What was wrong.** On a phone they were pills and circles of different sizes, in a column that got wider and narrower as they counted down. Driving, Unstick came up on top of Gloat. On foot they hung over an empty corner. With the phone on its side a plane's power bar ran over Dodge and Boost. On a computer with a window under 1260 px wide, driving, Dodge was on the Handbrake, Gloat on Turn left, and Unstick on the power-up and Look back.
-- **On a phone:** a block of four round ones. Dodge (76 px) and Look back beside it, and over them, a size down (64 px), Gloat and what's come out of a box. In the corner on foot, over Boost and the Handbrake driving, over Up and Down flying, and beside all of those with the phone on its side. Get out and Chat line up under Look back. Unstick's round too, and has a place of its own.
+- **On a phone:** four round ones, Dodge and Look back 76 px, Gloat and what's come out of a box a size down (64 px). On foot they're a block in the corner, Look back beside Dodge. Driving and flying, held upright, there are two columns: the Handbrake, Boost, Dodge and Gloat (or Up and Down, Boost and Dodge), and beside them Get out, Look back, what's come out of a box and Chat. On its side the block's beside Boost and the Handbrake. Unstick's round too, and has a place of its own.
+- **Look back's beside Boost** since later that morning. Ash: "Why didn't you move look back down one? And then the item in its place". It was beside Dodge, as that gap's where Chat goes when somebody else is in town. So Chat's at the top beside Gloat for the escape artist when they're driving, and still beside Boost for the police.
 - **On a computer:** the top row of the bar along the bottom (`.bs-ridebar`), and on foot a bar of their own in the same place. Each has its key at its corner, as the rest there do.
 - **Waiting:** dark, with its name and the seconds left. On a phone a ring round it fills in its colour, on a computer the button does. Each button has its name (`word`) and the number (`count`) in it, and `--p` is how much of the wait has gone.
 - **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
-- **Nothing moves at a catch.** Get in, Chat, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
-- **Checked** in Chrome with the page's frames stopped and each state set by hand: 16 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
+- **Nothing moves at a catch.** Get in, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. Chat does move, once no thumb's down (`bstagup`, in `role`); till then it's where it was, and not shown if that's under Look back. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
+- **Checked** in Chrome with the page's frames stopped and each state set by hand: 18 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
+
+## Inverloch: how often it's drawn looks after itself (30 December 2026)
+
+Ash, of Frame-rate target in Settings (30 or 60): "Can you remove this and just make it automatic?", then "why hard code numbers?" The setting's gone, and a 30 somebody had saved is ignored. `townPace` in `app.html` decides, and the model asks it before each frame (`tools/town/frame_pace.py`).
+
+- **It goes by the screen.** It's drawn each time the screen refreshes, or every second or third time where that would be over about 75 a second (`MOST`): 60 on a 60 Hz screen and on 120, 72 on 144, 75 on 75, 50 on 100, 45 on 90. It's always a whole number of refreshes, so each picture's up as long as the last. 60 on a 144 Hz screen was up for two
+  refreshes, then three.
+- **It works the screen's rate out for itself,** from how far apart the refreshes come, so Low Power Mode (30) counts, on or off as you go. Refreshes 33 ms apart can be a slow screen or slow frames, so a few are left undrawn, about half a second in all, to see if the next comes sooner. That takes the place of the iPhones that began at 30 till they'd shown more.
+- **A device that can't keep up** is blurred first, as it was. At its lowest sharpness, and still nearer the next rate down than this one for 5 seconds, it goes to that rate: a steady 30 on a 60 Hz screen, where it was anything from 25 to 45. Then the sharpness comes back up. It's never blurred to get past 60, and never sent under 28: slower than that, Auto lowers the detail.
+- **Back up:** once every refresh has been met for 10 seconds the quicker rate gets 8 seconds. If it doesn't hold it's 20 seconds to the next go, then 40, up to 5 minutes. A change of detail starts it off again. While it's at a slower rate, Auto doesn't add detail (`eased`).
+- **Settings** says it, under Detail preset: "Auto has it on High, at 2.0x sharpness, drawn up to 60 times a second."
+- Moorooka and Logan never had the setting. They're drawn at every refresh, as they were.
+- **On made-up devices** (three minutes each, uneven frames and the odd hitch), a fixed 60 beside this: one good for 43 a second went from 43 to a steady 30, half as uneven, and sharper (1.0 to 1.7 pixels). One held to 30 stays at 2 pixels, where it was cut to 1. A quick 60 Hz one is the same.
+  In Chrome, the real town was played refreshes 144, 60, 30 and 60 times a second and drawn 72, 60, 30 and 60.
+- **Not tried on a real iPhone or a fast monitor.** To hold it still for a test: `globalThis.__anFrameTarget = 30` or `60` before the town opens (`tools/playtest/performance` does).
+- `node --test tools/test-inverloch-frame-pace.mjs`
 
 ## Inverloch: the view zoomed out and back in the helicopter (30 December 2026)
 
@@ -11471,13 +11499,12 @@ Ash: "In the helicopter there on mobile it's randomly zooming out and almost ins
 - **The same thing on every screen:** the view also started 7 to 10 cm in front of you as it passed over one, and 30 cm over any wall, where it's 2.4 to 3.3 m that high up. That's fine in a room, but from the air it makes far surfaces flicker (`bsNearWall`). It goes by the same check.
 - Flown over all six at phone size, then walked into all six. `node --test tools/test-inverloch-steady-view.mjs`. **Not tried on an iPhone.**
 
-## Explore: the top buttons, tidied, with room for Take photo on a phone (all three towns, 30 December 2026)
+## Explore: the top buttons, tidied, with Take photo in the row on a phone (all three towns, 30 December 2026)
 
 Ash: "Polish the top btns on mobile and desktop, noting photo is soon coming to mobile".
 
 - **Three groups, built the same.** Settings, Join a friend, Take photo and Make it an app were circles of their own, each with its place worked out by hand. They're one group now (`.bs-lead`), like On foot and Sky view, and like the tools. What's pressed is white in all three, the keycaps are level, and the group is as wide as what's in it.
 - **Pictures for the tools.** Tide was the one with only a word. On a phone they're all pictures and one size, upright or on its side (it was pictures and a word or two between them).
 - **On a phone** On foot and Sky view sit midway between the group and Go to, the speed's level with the tools (it was 2 px lower), and each button is 44 px tall to a finger though it's drawn 38. On its side, the row starts clear of the corners and the camera, as the stick does, and the 36 px hole before Go to is 8 px like the rest.
-- **Take photo on a phone:** its place is ready, third in the group. Add `bsphonepic` to the body and it shows. Under 400 px wide there's less round On foot and Sky view, up to 385 px Go to is its picture alone, and up to 345 px it's Sky and not Sky view. Nothing else moves. Escape Artist's card fits beside it too.
-- **What it doesn't do:** taking the photo on a phone. The button's press is the computer's, so that's for whoever brings it.
-- Measured in Chrome with nothing nearer than 4 px to anything else: 320, 360, 375, 390, 402 and 820 px upright, and 667 and 874 on its side, each with and without Take photo, in all three towns; on a computer from 760 to 3,440 px. `node --test tools/test-top-buttons.mjs`. **Not tried on an iPhone.**
+- **Take photo on a phone** is third in the group. It went live that morning as a round button by itself on the right, as the row was full. Under 400 px wide there's less round On foot and Sky view, up to 385 px Go to is its picture alone, and up to 345 px it's Sky and not Sky view.
+- Measured in Chrome with nothing nearer than 4 px to anything else: 320, 360, 375, 390, 402 and 820 px upright, and 667 and 874 on its side, in all three towns; on a computer from 760 to 3,440 px (Logan from 820). A photo taken with a thumb on Move keeps the stick held, and a swipe that starts on any of them still looks round. `node --test tools/test-top-buttons.mjs`. **Not tried on an iPhone.**

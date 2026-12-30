@@ -1,4 +1,4 @@
-// The top row in all three towns: three groups built alike, and room on a phone for Take photo (Ash, 30 December 2026: "Polish the top btns on mobile and desktop, noting photo is soon coming to mobile")
+// The top row in all three towns: three groups built alike, with Take photo in the first on a phone too (Ash, 30 December 2026: "Polish the top btns on mobile and desktop, noting photo is soon coming to mobile")
 // Run with node --test tools/test-top-buttons.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), css = app.slice(0, app.indexOf("<body")), between = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
@@ -9,11 +9,11 @@ test("Settings, Share, Take photo and Make it an app are one group, with Join a 
 
 test("a swipe that starts on one of them, with a thumb on Move, still looks round, as it did when they stood on their own", () => assert.match(app, /closest\?\.\("#bsFly \.bs-joy, #bsFly > button, #bsFly > \.bs-lead > button, /));
 
-test("Take photo on a phone: one word on the body, and everything on the row fits, from 320 px up", () => {
-  assert.match(css, /body\.bstown\.bsphonepic \.bs-fly-x\.bs-pic-btn \{ display: inline-flex; \}/); assert.match(app, /if \(lead\?\.offsetWidth\) fly\.style\.setProperty\("--bs-leadw"/);
-  // as measured in Chrome: a group of n is 3 + 34n + 2(n - 1) + 3 wide; On foot and Sky view 161, 149 with less round the words, 119 with Sky on its own; Go to 80, or 38 without its word
-  const row = (w, n, pic) => { const lead = 36 * n + 4, go = w <= 359 || (pic && w <= 385) ? 38 : 80, mode = pic && w <= 345 ? 119 : pic && w <= 399 ? 149 : 161; return (w - 32 - lead - mode - go) / 2; };
-  for (const w of [320, 345, 346, 359, 360, 375, 385, 386, 390, 393, 399, 400, 402, 412, 430, 440]) for (const pic of [false, true]) assert.ok(row(w, pic ? 3 : 2, pic) >= 5, `${w} px${pic ? " with Take photo" : ""}: ${row(w, pic ? 3 : 2, pic)} px either side`); });
+test("Take photo's third in it on a phone, and everything on the row fits, from 320 px up", () => {
+  assert.match(css, /@media \(pointer: coarse\) \{ body\.bstown \.bs-fly-x\.bs-pic-btn \{ display: inline-flex;/); assert.ok(!/bs-pic-btn \{[^}]*\b(top|right|left): /.test(css), "no place of its own"); assert.match(app, /if \(lead\?\.offsetWidth\) fly\.style\.setProperty\("--bs-leadw"/);
+  // as measured in Chrome: a group of three is 112 wide; On foot and Sky view 161, 149 with less round the words, 119 with Sky on its own; Go to 80, or 38 without its word
+  const row = w => (w - 32 - 112 - (w <= 345 ? 119 : w <= 399 ? 149 : 161) - (w <= 385 ? 38 : 80)) / 2; for (const [k, px] of [["bs-town-mode button", 399], ["bsGpsBtn", 385], ["bs-long", 345]]) assert.match(css, new RegExp(`\\(max-width: ${px}px\\) \\{ [.#a-zA-Z -]*${k}`), k);
+  for (const w of [320, 345, 346, 360, 375, 385, 386, 390, 393, 399, 400, 402, 412, 430, 440]) assert.ok(row(w) >= 5, `${w} px: ${row(w)} px either side`); });
 
 test("every tool has a picture, so on a phone they're all pictures and one size, whichever way up it is", () => { const tools = between('<div class="bs-slides"', '<div class="bs-admin" id="bsAdmin"'); for (const id of ["bsNamesBtn", "bsTideBtn", "bsEoBtn", "bsLidBtn", "bsSvcBtn"]) { const b = tools.slice(tools.indexOf(`id="${id}"`)); assert.match(b.slice(0, b.indexOf("</button>")), /<svg /, id); assert.match(b.slice(0, b.indexOf(">")), /aria-label=/, id); }
   assert.match(css, /@media \(pointer: coarse\) and \(max-width: 999px\) \{ \.bs-fly \.bs-slides > :is\(#bsTideBtn, #bsEoBtn, #bsLidBtn\) \{ width: 34px;/); });

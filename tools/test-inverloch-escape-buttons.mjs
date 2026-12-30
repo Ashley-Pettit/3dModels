@@ -8,7 +8,10 @@ const css = src.slice(src.indexOf("/* Dodge, Gloat, Look back"), src.indexOf("@m
 
 test("nothing but the four and Unstick goes by who's the escape artist, so nothing on the page moves under a thumb at a catch", () => {
   assert.ok(phone.length > 2000); const his = [...phone.matchAll(/([^{}]*bstagit[^{}]*)\{([^{}]*)\}/g)]; assert.ok(his.length);
-  for (const [, who, what] of his) assert.match(what.trim(), /^(--u[xy]: [^;]+;\s*)+$/, who.trim()); });
+  for (const [, who, what] of his) assert.match(what.trim(), /^((--u[xy]: [^;]+|visibility: hidden);\s*)+$/, who.trim()); });
+
+test("Chat makes way for Look back only once no thumb's down, and isn't shown on top of it till then", () => {
+  assert.match(src, /if \(up !== !cop && !held\(\)\) document\.body\.classList\.toggle\("bstagup", up = !cop\)/); assert.match(phone, /body\.bstagit\.bsdrive:not\(\.bstagup, \.bsplane\) #bsFly \.bs-chat \{ visibility: hidden; \}/); });
 
 test("the phone's places for them are all in one file", () => { const block = app.slice(app.indexOf("--tr:")); assert.doesNotMatch(block.slice(0, block.indexOf("</style>")).replace(/\/\*[\s\S]*?\*\//g, ""), /body\.bstag[^{},]*#bsFly \.bs-(car|flip|chat)/); });
 
