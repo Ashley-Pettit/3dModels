@@ -18,3 +18,8 @@ test("the phone's places for them are all in one file", () => { const block = ap
 test("each has a name, a number and a key, and the number and the ring are only written as the second changes", () => {
   assert.match(src, /\["", "Dodge", "V"\], \["bs-gloat", "Gloat", "1"\], \["bs-pow", "", "3"\], \["bs-back", "Look back", "F"\]/);
   assert.match(src, /if \(b\.left === n\) continue;.*put\(b\.count,.*setProperty\("--p"/); assert.match(src, /if \(desk\) b\.dataset\.key = key/); });
+
+test("the scores leave room for the buttons at the top left, however narrow the phone, and a plane's power bar fits beside Boost with the phone on its side", () => {
+  const bar = src.match(/\.bs-tag \.bar \{[^}]*\}/)[0], [, min, room] = bar.match(/min-width: min\((\d+)px, 100% - (\d+)px\)/), right = +bar.match(/right: (\d+)px/)[1]; assert.ok(bar.includes(`max-width: calc(100% - ${room}px)`)); assert.ok(+min > 200); assert.ok(+room - right >= 16 + 76 + 8, "Settings and Join a friend are 76 px wide, 16 in");
+  const side = app.match(/@media \(pointer: coarse\) and \(orientation: landscape\) and \(max-height: 500px\) \{\n  body \{ --row: 0px[\s\S]*?\n\}/)[0], [, off, wide] = app.match(/body\.bspow \.bs-ud::before \{ content[^}]*? left: -(\d+)px;[^}]*? width: (\d+)px/).map(Number), left = off, boost = +side.match(/body\.bsplane #bsFly :is\(\.bs-boost, \.bs-hboost, \.bs-spud\) \{ --up: 0px; --in: (\d+)px/)[1];
+  assert.ok(left - wide >= 1 && 76 + left < boost, `${left - wide} px from Faster and Slower, ${boost - 76 - left} from Boost`); });
