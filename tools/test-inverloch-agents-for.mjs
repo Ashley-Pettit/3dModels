@@ -8,7 +8,7 @@ import * as M from "../town3d/inverloch-prime-menu.mjs";
 import { installSales } from "../town3d/inverloch-sales.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, from); return app.slice(a, b); };
-const source = cut("  const INV_AGENTS = ", "  function invGladeMarketButton("), settle = () => new Promise(ok => setTimeout(ok, 10));
+const source = cut("  const INV_WHO = ", "  function invGladeMarketButton("), settle = () => new Promise(ok => setTimeout(ok, 10));
 const worker = (rows = []) => { const W = { rows, gets: 0, posts: 0, down: false, seen: [] };
   W.fetch = async (url, o = {}) => { assert.ok(url.startsWith("https://worker.test/edits/inverloch-agents")); if (o.method === "POST") W.posts++; else W.gets++; if (W.down) throw new Error("offline");
     if (o.method !== "POST") { assert.ok(url.endsWith("/all")); return { ok: true, json: async () => ({ paint: W.rows.slice(), gone: {} }) }; }
@@ -45,7 +45,7 @@ test("somebody who changes their name gets what that name gets", async () => { c
 
 // ---- the switch
 const el = (tag, cls, text) => ({ tag, cls, text, kids: [], at: {}, setAttribute(k, v) { this.at[k] = v; }, append(...q) { this.kids.push(...q); } });
-const section = (T, said) => new Function("T", "el", "toast", cut("    const agentsSec = () => {", "    const soundSection = () => {") + "return agentsSec();")(T, el, t => said.push(t));
+const section = (T, said) => new Function("T", "el", "toast", cut("    const agentsSec = () => ", "    const soundSection = () => {") + "return agentsSec();")(T, el, t => said.push(t));
 test("Settings, Admin has the three of them for Ash, with the one that's on marked, and says who the admins are", async () => { const W = worker([[1, 5000]]), ash = person(W, "Ash"), said = [], sec = section(ash.T, said), row = sec.kids[0], on = () => row.kids.filter(b => b.at["aria-pressed"] === "true").map(b => b.text); assert.deepEqual(row.kids.map(b => b.text), ["On for all", "On for admins", "Not on at all"]); assert.ok(row.kids.every(b => b.tag === "button" && b.type === "button")); assert.equal(row.at.role, "group"); assert.ok(row.at["aria-label"]);
   await settle(); assert.deepEqual(on(), ["On for admins"], "as it was left"); row.kids[2].onclick(); assert.deepEqual(on(), ["Not on at all"]); await settle(); assert.match(said.at(-1), /off for everyone/); assert.equal(W.rows.at(-1)[0], 0); row.kids[2].onclick(); await settle(); assert.equal(W.posts, 1, "pressing the one that's on does nothing"); W.down = true; row.kids[0].onclick(); await settle(); assert.match(said.at(-1), /couldn't be saved for everyone/);
   assert.match(sec.kids[1].text, /Rod, Hotrod and Ben/); const tom = person(worker(), "Tom"); section(tom.T, said).kids[0].kids[2].onclick(); assert.equal(said.at(-1), "Only Ash can change this."); assert.equal(section({}, said), null);
