@@ -99,6 +99,8 @@ export function installInlet(THREE, T, m, { grid, shade, small = false, root, fl
   // somebody else's, for the others in town (townPeers, app.html): at(arm, big) puts it in the hand at the end of their right arm, the right way up
   P.mug = () => { if (P.dead || !beer) return null; const D = pen({ lit: () => [1, 1, 1] }); pint(D, 0, 0, 0, .11, true); const h = m.addParts([{ positions: F32(D.P), colors: F32(D.C), roughness: .45, matrix: NONE.slice(), onMesh: d => { d.castShadow = false; } }]);
     return { at(A, big = 1) { const k = 1.2 * big, y = -.66, z = .03, p = [0, 1, 2].map(i => A[12 + i] + A[4 + i] * y + A[8 + i] * z); h.setMatrix(0, [k, 0, 0, 0, 0, 0, -k, 0, 0, k, 0, 0, p[0], p[1] - .07 * k, p[2], 1]); }, remove() { try { h.remove(); } catch {} } }; };
+  // and yours, when you're zoomed out and see yourself from behind (townMe). Null: put away
+  let mine = null; P.own = (A, big) => { if (A) (mine ||= P.mug())?.at(A, big); else if (mine) { mine.remove(); mine = null; } };
   P.key = () => !P.dead && !!folk?.press(); P.drop = () => folk?.drop(true); Object.defineProperty(P, "holding", { get: () => !!folk?.holding }); P.folk = () => folk; P.within = (x, z) => within(...uv(x, z));
-  P.dispose = () => { if (P.dead) return; N1?.stop(); N1 = null; down(); land(false); try { shut.h.remove(); } catch {} P.dead = true; };
+  P.dispose = () => { if (P.dead) return; N1?.stop(); N1 = null; P.own(null); down(); land(false); try { shut.h.remove(); } catch {} P.dead = true; };
   return P; }

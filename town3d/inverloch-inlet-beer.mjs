@@ -79,7 +79,7 @@ export function installBeer(THREE, T, m, { made, small = false, root, fly, wait 
 
   // ---- yours. Y: how it's being held. k: how far up it's come (0 out of sight, 1 there), and a mouthful, from its start to its end
   const Y = { k: 0, sip: -1, level: 0, want: 0, froth: 1, sway: 0, was: null, go: 0 };
-  const hold = (t, dt, F) => { if (!P.holding && Y.k <= 0) { if (Y.shown) { Y.shown = false; for (const k of ["hand", "mine", "top", "glass"]) set(k); } return; } Y.shown = true; Y.k = sat(Y.k + (P.holding ? dt / .45 : -dt / .3)); const E = m.insides()?.camera?.projectionMatrix?.elements; if (!E) return;
+  const hold = (t, dt, F) => { if (!P.holding && Y.k <= 0 || T.me?.third?.()) { if (Y.shown) { Y.shown = false; for (const k of ["hand", "mine", "top", "glass"]) set(k); } return; } Y.shown = true; Y.k = sat(Y.k + (P.holding ? dt / .45 : -dt / .3)); const E = m.insides()?.camera?.projectionMatrix?.elements; if (!E) return;
     let drink = 0; if (Y.sip >= 0) { Y.sip += dt / 1.25; const q = Y.sip; drink = ease(q / .3) * (1 - ease((q - .72) / .28)); if (q > .34) Y.level = Math.max(Y.want, Y.level - dt * .075); if (q >= 1) { Y.sip = -1; Y.level = Y.want; } }
     // (it sways a little as you walk)
     const x = F?.pos?.x ?? 0, z = F?.pos?.z ?? 0; if (Y.was) Y.sway = Math.min(1, Y.sway * Math.max(0, 1 - dt * 5) + Math.hypot(x - Y.was[0], z - Y.was[1]) * 1.6); Y.was = [x, z]; const b = Y.sway, in1 = ease(Y.k), hw = 1 / E[0], hh = 1 / E[5], D0 = .43, tall = hh > hw;

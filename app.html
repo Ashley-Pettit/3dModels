@@ -65746,7 +65746,7 @@ float anNoise(vec2 p) {
       // (flying the drone, you're stood at its remote with it in your hands, seen from the drone or anywhere else: C.droneMan)
       const seat = T.walk && !T.tween ? T.car?.seat?.() : null, man = seat ? null : T.car?.droneMan?.();
       if (satOn && !seat) { satOn = false; sat?.setMatrix(0, NONE.slice()); }
-      if (!P.third() && !seat && !man) { if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
+      if (!P.third() && !seat && !man) { if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; T.pub?.own(null); } last = null; return; }
       const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc, figure = () => townPlaneParts(role === "builder" ? "#ff7a12" : role === "chef" ? "#f6f5f0" : role === "ses" ? "#f26a1b" : TOWN_ME_TOP, role, lc, true);
       // (at the wheel. No taller, hat and hair and all, than there's room for under that car's roof. Ash, 28 December 2026: "my chefs hat is through car roof!")
       if (seat) { last = null; const now = want + "/" + seat.key; if (sat && satIn !== now) { try { sat.remove(); } catch {} sat = null; }
@@ -65760,7 +65760,8 @@ float anNoise(vec2 p) {
       let em = { up: 0, turn: 0, lean: 0, armR: 0, armL: 0, fwdR: 0, fwdL: 0 };  // an emote you've just done, if any
       if (P.emote) { const et = (now - P.emote.t0) / 1000, secs = P.emote.e[4]; if (et > secs) P.emote = null; else em = townEmotePose(P.emote.e[0], et, secs); }
       M.compose(V.set(x, y + em.up * big + (F.jumpH || 0), z), Q.setFromEuler(E.set(em.lean, F.yaw + Math.PI + em.turn, 0, "YXZ")), big > 1 ? new THREE.Vector3(big, big, big) : ONE); parts.setMatrix(0, M.elements.slice());
-      const a = Math.sin(swing) * amp; parts.setMatrix(1, M.clone().multiply(SH[0]).multiply(R.makeRotationZ(-em.armR)).multiply(new THREE.Matrix4().makeRotationX(a - em.fwdR)).elements);
+      const a = Math.sin(swing) * amp, cup = !!T.pub?.holding, arm = M.clone().multiply(SH[0]).multiply(R.makeRotationZ(-em.armR)).multiply(new THREE.Matrix4().makeRotationX(cup ? -Math.max(em.fwdR, 1.12) : a - em.fwdR)).elements; parts.setMatrix(1, arm); T.pub?.own(cup ? arm : null, big);  // (a beer from The Inlet: in your hand from behind too)
+     
       parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R.makeRotationZ(em.armL)).multiply(new THREE.Matrix4().makeRotationX(-a - em.fwdL)).elements); townStride(parts, M, a); shown = true;  // (and your legs. Ash, 23 December 2026, of the players' own legs: "Yes but keep it low memory")
       if (now < showUntil && !kitRole()) { const k = (now - showFrom) / 7000, ang = showYaw + k * Math.PI * 4, r0 = 3.4 * big, ccx = x - Math.sin(ang) * r0, ccz = z - Math.cos(ang) * r0;  // (the show: round you twice, from in front: "Make the hair thing spin faster", Ash, 18 November 2026)
         const cy0 = y + 1.7 * big; m.setCamera(ccx, Math.max(cy0, ground(ccx, ccz) + 1), ccz, Math.atan2(-(x - ccx), -(z - ccz)), -0.16); return; }
