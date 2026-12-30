@@ -58,3 +58,22 @@ test("changing paint preserves the mesh, glazing and other cars", () => {
 test("no visible competing surfaces, including the cabin", () => {
   assert.deepEqual(fights(parts, {least:.0004, reach:.4}), []);
 });
+
+test("the sloping roof clears the seated head, including tall hair and hats", () => {
+  const [x, y, z] = driver.at;
+  for (const dx of [-.155, 0, .155]) for (const dz of [-.155, 0, .155]) {
+    let roof = Infinity;
+    for (let i = 0; i < body.positions.length; i += 9) {
+      const [ax,ay,az, bx,by,bz, cx,cy,cz] = body.positions.subarray(i,i+9);
+      // Vertical ray through this sample, using barycentric coordinates on the roof.
+      const det = (bz-cz)*(ax-cx) + (cx-bx)*(az-cz);
+      if (Math.abs(det) < 1e-9) continue;
+      const u = ((bz-cz)*(x+dx-cx) + (cx-bx)*(z+dz-cz))/det;
+      const v = ((cz-az)*(x+dx-cx) + (ax-cx)*(z+dz-cz))/det;
+      if (u < -1e-6 || v < -1e-6 || u+v > 1.000001) continue;
+      const hit = u*ay + v*by + (1-u-v)*cy;
+      if (hit > 1.4) roof = Math.min(roof, hit);
+    }
+    assert.ok(Number.isFinite(roof) && roof - y - driver.room > .008, `roof at ${roof} for ${dx}, ${dz}`);
+  }
+});

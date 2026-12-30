@@ -77,7 +77,8 @@ function mesh() {
 const axle = 1.335, radius = .345;
 const wheel = [-.38,1,.4];
 // Matches the town sedan's TOWN_DRIVES[0] and C.seat. The column and wheel are built in.
-export const driver = {at:[-.38,-.30,.005], wheel, cushion:.87, dash:.64, bring:false, room:1.76};
+// The roof tapers at the side. Allow the town to scale tall hair and hats down a little sooner.
+export const driver = {at:[-.38,-.30,.005], wheel, cushion:.87, dash:.64, bring:false, room:1.745};
 
 // The fenders widen over each axle. The arch rises out of the sill, leaving
 // room to see the inside of each wheel well rather than a tyre over a door.
