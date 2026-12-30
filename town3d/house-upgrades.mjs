@@ -1,5 +1,6 @@
-// "Make this house look like the real one", for a donation to the Inverloch Lions (Ash, 30 December 2026: "if people donate to get an upgrade, rather than just donating, how do we know who they are & what property
-// they are referring to & how do we let them know it's done? Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off"). Inverloch only.
+// "Donate to the Lions to get your house upgraded": its outside in the model is made to look like the real one, as a thank you for a donation to the Inverloch Lions (Ash, 30 December 2026: "if people donate to get an upgrade, rather than just donating, how do we know who they are & what property
+// they are referring to & how do we let them know it's done? Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off", then "make it more like donate to the lions to get your house upgraded",
+// so the donation comes first in the words, and the upgrade's the thank you for it). Inverloch only.
 //
 // On foot, a tap on any wall of a house 10 m off or closer brings up the offer. How it answers his three questions:
 //   which house   The payment reference says so. It's where the middle of the house is, to 2 m, in five letters and numbers, with a sixth that catches a slip in typing it out: "3D K7QF2M SAM". Nothing's looked up or kept
@@ -35,8 +36,8 @@ export const stand = ([x, z], roads = []) => { let best = null; for (const r of 
 
 // ---- the words
 export const missing = ({ name, where, sure }) => !firstName(name) ? ["name", "Add your first name."] : !/\d/.test(where) || String(where).trim().length < 5 ? ["where", "Add the house number and street."] : !sure ? ["sure", "Tick the box if it's your home."] : null;
-export const email = ({ name, where, c, link }) => { const first = firstName(name), place = String(where).replace(/\s+/g, " ").trim(), subject = `House upgrade 3D ${c}: ${place}, Inverloch`, body = ["Please make my house in Inverloch Prime look like the real one.", "", `Reference: ${reference(c, name)}`, `First name: ${first}`, `Address: ${place}`, ...(link ? [`In the model: ${link}`] : []), "",
-  `I'm donating to the Inverloch Lions with that reference (${PRICES}).`, "", OK, "", "Photos of the front help a lot: please attach one or two.", "Please reply to this email when it's done.", ""].join("\r\n"); return { subject, body, href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }; };
+export const email = ({ name, where, c, link }) => { const first = firstName(name), place = String(where).replace(/\s+/g, " ").trim(), subject = `House upgrade 3D ${c}: ${place}, Inverloch`, body = ["I'm donating to the Inverloch Lions to get my house in Inverloch Prime upgraded, so it looks like the real one.", "", `Reference: ${reference(c, name)}`, `First name: ${first}`, `Address: ${place}`, ...(link ? [`In the model: ${link}`] : []), "",
+  `My donation will have that reference (${PRICES}).`, "", OK, "", "Photos of the front help a lot: please attach one or two.", "Please reply to this email when it's done.", ""].join("\r\n"); return { subject, body, href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }; };
 export const finished = link => `Good news: your house in Inverloch Prime now looks like the real one.${link ? `\n\nHave a look: ${link}` : ""}\n\nThank you for donating to the Inverloch Lions. If anything's not right, just reply and we'll fix it.`;
 
 // ---- what's done, from every row kept with the switch: ["done", code, when, 1 or 0 (it was a slip)]. The newest for each counts
@@ -66,8 +67,8 @@ export function installUpgrades(T, claims, { fly, wall, taken = () => false, row
     box.append(el("p", "ck", `Only admins see this. Reference: 3D ${d?.c || h.c}.${d ? " Marked done, so it isn't offered to anyone." : " Stand where the house looks its best first: the link in the message opens there."}`), again); if (d) box.append(button("go two", "It isn't done after all", async b => { if (await keepIt(b, false)) P.offer(h); })); box.append(no); return box; };
 
   P.offer = h => { const was = mine().find(q => near(spot(q.c), h.at)); if (finishedAt(h.at)) return show("This house is done", false, el("p", "", "It's been made to look like the real one."), bossBit(h)); if (was) return P.steps(h, was);
-    show("Make this house look like the real one", false, el("p", "", "Most houses here are a simple shape. Donate to the Inverloch Lions and we'll update the outside of this one to match the real house."), el("p", "", `It's ${PRICES}. The money goes straight to the Lions, for local groups and projects.`),
-      button("go", "This is my house", () => P.ask(h)), el("p", "ck", "Only for the owner, or with the owner's OK. Kids, ask a parent first."), bossBit(h)); };
+    show("Donate to the Lions to get your house upgraded", false, el("p", "", `Donate ${PRICES}. The money goes straight to the Inverloch Lions, for local groups and projects.`), el("p", "", "As a thank you, we'll upgrade the outside of this house in the model, so it looks like the real one."),
+      button("go", "Donate to upgrade my house", () => P.ask(h)), el("p", "ck", "Only for the owner, or with the owner's OK. Kids, ask a parent first."), bossBit(h)); };
 
   P.ask = h => { const from = here(), [l1, i1] = K.line("Your first name", "input", { type: "text", maxLength: 40, autocomplete: "given-name" }), [l2, i2] = K.line("House number and street", "input", { type: "text", maxLength: 80, autocomplete: "street-address" }), no = K.bad(), sure = el("label", "pick"), tick = el("input"), who = { name: i1, where: i2, sure: tick };
     try { i1.value = firstName(store.getItem("an-player") || ""); } catch {} if (K.mouse()) i1.dataset.first = "1"; tick.type = "checkbox"; sure.append(tick, el("span", "", OK));

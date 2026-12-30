@@ -4800,11 +4800,26 @@ Ash: "Fix the list known issues", and one of them was that other lanes probably 
 - **`kerbs.py`** carries it on across those 50, flush with the road, as a layback is. They're in the plan as `flat`, `[from, to, which way the lane runs, what it's made of]`: the first two are to the centimetre (`over_lane`), not to the 25 cm the kerb's worked out in.
 - **`inverloch-kerbs.mjs`** lays a ramp behind each, 75 cm long, down from the kerb to the lane. A lane lies lower than the back of a kerb, so without it there was a 6 cm step with a dark face, seen from the lane. Concrete and gravel ones are the
   lane's colour. Asphalt ones go in with the town's asphalt: as part of the kerb they were a darker patch than the lane. Where somebody's laid their own cover over a lane, there's no ramp.
-- **The other 44 still have a gap,** and should: most have no kerb either side to carry on, some are gravel streets (Sarah Court, Giardini Court, Ceres Place), three near (-2413, 684) are two lanes side by side (over `ACROSS`), and two are in `OPEN` by hand: one off Cuttriss Street (950, -1129), where the town
-  draws the street narrower than the plan, and the BP's way in from Bayview Avenue, which has its own kerb.
+- **The rest still have a gap,** and should: most have no kerb either side to carry on, and the BP's way in from Bayview Avenue has its own (`OPEN`). Seven that shouldn't have were put right later that day: next section.
 - **A ramp stays on its path at the end of a long kerb.** The plan counts along the kerb as it's kept, simplified and to the centimetre, and the script counted along it as drawn. With the kerbs joined up some are 7 km long, and by the end of one a ramp was 5 cm off its path.
 
 Checked in the running town from above and from standing height at all of them. Not checked against photos: that a lane's kerb is flush is how it's done here, not something seen at each one.
+
+## Inverloch: a lane that isn't there, and the kerb's last gaps (30 December 2026)
+
+Four of the known issues Ash picked: a narrow lane near (532, -828) that should be grass, a kerb that ended abruptly near (-1307, 5), the kerb stopping each side of six openings, and a street too narrow at one lane off Cuttriss Street. Each was looked at in the state's aerial photo first.
+
+- **The lane between Bayview Avenue and Inverloch Parade is gone:** 404 m of it, 3.2 m wide, and in the photo it's back gardens. It's out of `town.json`, and the ground under it is lawn: `scraps.py --lanes=@tools/ground/inverloch/gone-lanes.json`, which draws the whole width as lawn, as the photo under the
+  painted ground still has a dark track there. **Taking a street or a lane out?** Put it in that file and run that, then `under_streets.py --write`, `road-lines.mjs` and `kerbs.py`. Tests that ask for a street by its number in the list need changing if it comes after.
+- **Toorak Road's north side** has its kerb to the corner of Cashin Street. There are no houses in the town on that side to say so (`IS_HERE` in `kerbs.py`, a ring round where there's a kerb whatever the houses say, as `NOT_HERE` is where there isn't).
+- **Sarah Court, Giardini Court and Ceres Place:** a gravel street turns off as a lane does, so the kerb goes across it flush.
+- **The caravan park's way in on Goroke Street, and the brick bays past either end of it,** are wider than the kerb goes across by itself (`ACROSS`), so they're in `WIDE` by hand. The way in is three lanes at three angles, and each has a ramp of its own (`crossings`). The bays have 30 cm of concrete between the kerb and the bricks
+  (`EDGING`, the sixth number in the plan's `flat`), as they'd have been covered otherwise.
+- **Cuttriss Street is its full width at the lane into Thompson Reserve.** The reserve's own gravel was laid over the street's edge. It stops at the kerb now, square to the street, with a concrete apron as the photo has (`kerbside` and `APRON` in `inverloch-thompson-reserve.mjs`).
+- **The asphalt ramps hung in the air.** The 21 lanes that are asphalt had theirs as far over the ground as the ground is over the sea, 3 to 30 m up, seen only from above, as dark patches in Sky view, and nothing where they should have been. What's `onGround` is given to the model as how far over the ground it is, and they were given as
+  the height they're at. A test has them on a hill now: on flat ground at nought the two are the same. And they start at the back of the kerb, so the kerb shows right across.
+
+**Guesses:** that the kerb's flush at each of them, and how wide the edging is. The photo has the caravan park's way in with no kerb across it, and grass where the bays are, but it may be older than they are.
 
 ## Inverloch's roads: how they join (23 December 2026)
 
@@ -7177,6 +7192,7 @@ Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copi
   Moorooka's model takes no light of a board's own (`onMesh` and `emissiveMap` do nothing there), so in the shade orange came out brown: its boards are `unlit` (`bright`), as the shops' signs are.
 - **A card that's just come up can't be pressed for 0.4 s** (`SETTLE`, both towns). It opens as the finger lifts, and the phone's click came just after, on whatever was under the finger by then: at 28 Millicent
   Street one tap opened the card and pressed "Make this house high res". It could as well have been Call.
+  Since 30 December 2026 the same goes for the landmarks' card (the war memorial's: on a phone held upright a link in it could be under your finger), the bins' in both towns and What's on. `tools/test-inverloch-landmarks.mjs` stops a new card with something to press that hasn't got it.
 - **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
 - **Left out on purpose:** anything under offer, off-market or not on the market yet, land with no home on it, a house and land package with no address, and one listing that nothing newer backed up.
   Homes that aren't for sale aren't named here or in the files.
@@ -7916,6 +7932,7 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
   `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
 - **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
+- **Where Jump puts you at The Glade** (`look`) is by the foot of the steps since 30 December 2026. The old spot was on the open lawn, and three stalls have stood on it since the market's been up as the town opens, so all four events there put you somewhere behind them. `tools/test-inverloch-market-sites.mjs` keeps it clear of every stall.
 - **About 1.8 MB**: one piece, and one picture at twice its size. (It was at half, about 0.15 MB, until 29 December 2026: the date was only 48 dots across. Ash: "make a bit sharper". Moorooka's are the same.)
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
@@ -8708,7 +8725,7 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 
 - **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
   the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
-- **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
+- **On foot, nothing built is drawn past 1 km** (1.3 km since 30 December, next section; `farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
 - **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
@@ -8722,6 +8739,33 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
   (185 MB of pictures down to 150) and 90 on a computer at High (384 to 294). The files are the same ones: a thread of its own packs each as it arrives, in about a sixth of a second for the phone's and half a second for the computer's, BC7 on computers and ASTC on phones. A chip or browser that can't
   gets them as before. Drawn the same moment both ways from eight spots, 0.1% of the dots at most were more than 12 of 255 out, but for one spot on a computer at 0.5%. **An eighth-size copy comes along unpacked** (`anTone`): the shader reads it to say what's lawn, what's paved and what's sand, and packed, those edges
   moved. It shares the map layers' sampler (`uOver`), as the ground already reads 16 pictures, an iPhone's limit: **don't add a 17th.** `inverloch-surface/` can't be packed (two switches in the lowest bits of its colours), so this saves less than the 50 and 120 MB first guessed. `tools/test-inverloch-ground-pack.mjs`.
+
+## Inverloch: a third less to draw, with the buildings as they are (30 December 2026)
+
+Ash: "do a mem check of inverloch. trying to make less laggy but without decreasing detail of buildings. Look at reducing draw distance of intense things", and the day before, "No I want detailed buildings". So nothing on a building was moved, thinned or changed.
+
+**The memory,** in Chrome at iPhone 15 size on Medium: about 750 MB (pictures 255, shapes 230, the page's script 187, its own lists 78). On a computer at High about 1,010 (439, 291, 178, 100). Of a phone's shapes the places the app adds are 150, the houses 28, the roads 22, the ground 12 and the
+trees 6. It's all sent as the town opens, so **a shorter draw distance saves work in each frame, not memory**: this came out about level (below).
+
+**The lag** was mostly things as wide as the town. If any of a piece is in view all of it's drawn, and pieces that reach right across town always are: 67 of them, 420,000 triangles, in every frame, and drawn again for the shadows. Mean of 40 looks round 10 places on a phone, and of 16 round 4 on a computer:
+
+| | Before | Now |
+|---|---|---|
+| Phone, Medium | 1,308,000 triangles, 282 draws | 855,000, 291 (35% fewer triangles) |
+| Computer, High | 2,224,000, 414 | 1,430,000, 422 (36% fewer) |
+
+- **Wide pieces are cut up** (`apply_wide`, `tools/lidar/model_lidar.py`): a piece over 300 m across with more than 1,200 triangles is halved till it isn't (5,000 for the streets and the houses). A part with an `onMesh` was never cut, and that's most of what's built with the kit. **If your part has an `onMesh` that only changes how
+  it looks, say `cut: true`**; never if it keeps the mesh to move or bend it.
+- **Flat things stop at 400 m, on foot** (`LOW_OFF`): paving, lawns, kerbs, the lines on the roads. The model works out what's flat (`anLow`: nothing in it stands half a metre), and those throw no shadow any more. **Roads stop at 700 m** (`ROAD_OFF`): the ground's own picture has them. The streets were in a group with no name, so the
+  limit had always missed them.
+- **Buildings stop at 1.3 km, not 1.** The old limit was to the near edge of pieces up to 500 m deep, so a lot past it still showed. Cut up, the roofs along the hill went as you looked back from the jetty. At 1.3 km every roof that showed before does. **Look at that one before making it less:** x 620, z -250, yaw 1.871.
+- **Trees stop at 1.8 km on foot** (3 km at High). **The ground far off is plainer** (`apply_far_ground`): every square now, not half of them, with a third shape past 1.8 km, and one on Medium past 1.1 km.
+- **What never moves isn't worked out again** (`stillThings`, `join-parts.mjs`): 2,500 of the town's 4,200 things were placed afresh before every frame. Now it's 730 of 5,250, about half the time.
+- **Driving, flying and in Sky view** it's all still drawn, but for the plainer ground.
+- **What the cutting costs:** more, smaller lists. The graphics chip holds 1 MB more, and an iPhone, which rounds each up to 16 KB, perhaps 10. At 1,200 for the streets and houses it was 18, for 3% fewer triangles.
+- **Looked at, and no use:** parked cars turning plain sooner (no fewer triangles).
+- Old and new were compared from the shops, the jetty, Bayview Avenue, the surf beach and the resort: nothing's missing. Every one of 57,000 things was checked to be where it was. **Not timed on a real iPhone.**
+- Tests: `tools/test-inverloch-blocks.mjs`, `test-inverloch-far-ground.mjs`, `test-inverloch-join-parts.mjs`, `test-inverloch-trees-on-foot.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -10332,8 +10376,8 @@ What moves you, what stops you, and how the sticks, the keys and the mouse work 
 
 Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
 
-- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
-  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the tops of the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush (but not beside Ayr Creek, since 30 December), a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
+  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the rails on the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
 - **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
 - **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
@@ -10344,6 +10388,15 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   - only there some of the time: the carnival's fences.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+**What was left, and Ash picked off a list (Inverloch, 30 December 2026):**
+
+- **The skate park's ramps** had a wall along each side, rail or no rail. The rails still stop you, where one's drawn. The eight stretches with nothing to see (`EDGES`) stop you from the floor, where there's a yellow side to walk into, and not from up on a ramp, so you step or drive off. `frame` works it out: up on a ramp they're hidden from the grid (`hidden`), and they
+  stay hidden till you're 60 cm clear of the edge (3.2 m in a car), or you'd catch on the one you'd just come through.
+- **The bush beside Ayr Creek and its track** (138 pieces): you go in one side and out the other. The big gums, the houses, and the rails of the footbridge still stop you. Bush elsewhere (Eagles Nest, the angling club's shore) still does too: he picked this one.
+- **Benches** at the bowls club (21, and the one along the long shelter's back wall) and the footy club rooms (13). A bench under 2.65 m has let you through since 28 December: these are longer.
+- **Sign boards:** Inverloch Prime's three, the holiday park's welcome and map boards, The Caves and Shack Bay, and the RACV's low stone one.
+- `node --test tools/test-fences.mjs tools/test-inverloch-skate-park.mjs`. In the built town each was walked at from both sides, on a computer and a phone held upright. **Not tried on an iPhone.**
 
 ## Inverloch: the islands into the roundabout by the BP (29 December 2026)
 
@@ -10674,9 +10727,21 @@ Ash, with a picture of "You said fuck" over their head: "Add prof filtering". Th
 - **Read aloud, it's left out** (`chatVoice`), not read as "asterisk asterisk asterisk". A line that was nothing else isn't read.
 - **The usual ways round it are caught:** `f.u.c.k`, `f u c k`, `fu ck`, `sh1t`, `$hit`, `fuuuck`, `fück`. Somebody who really tries will still find one: add it to the list, and to the test.
 - **Ordinary words stay:** Scunthorpe, cockatoo, shiitake, Harshit. It was run over 275,000 English words, and every one it took out was meant. A few on the list are mild (crap, bugger), as they've been on the noticeboard, and a shag (the bird) and somebody called Dick come out as well.
-- **Not done:** the names people give themselves, which show over their heads, but for the noticeboard, the "While you were away" card and claimed houses.
+- **Names** have their own rule: next.
 - No look-behind in its patterns: on an iPhone with iOS 16.3 or older that stops the whole page from opening.
 - `node --test tools/test-explore-chat-swearing.mjs`.
+
+### Rude names aren't shown (all three towns, 30 December 2026)
+
+Ash, given a list of known issues with "Rude names aren't filtered, so they show over people's heads" on it: "do 4". `fairName` in `app.html`.
+
+- **Somebody with a rude name is "Visitor 123"**, as they'd be with no name at all, not stars: over their head, on the map, in Chat, in a race, a T-rex fight and Escape Artist, and in an invite link.
+- **It's done twice**, as with Chat: your own as it's sent, and everybody else's as it comes in, so an older copy of the app, or a made-up one, can't get one through.
+- **Typing one** on the start card says "Please try another name." and doesn't let you start; in Settings it says the same and puts the old one back. One saved before today is asked for again on the start card.
+- **It goes by Chat's list** (`INV_BOARD_BAD`), and looks at a name with its capitals and numbers taken as new words too (BigDick69), as names are run together more than chat is. A few more words are stopped in a name only (`NAME_BAD`: Hitler, penis and the like): they can be said in Chat.
+- **Somebody really called Dick** has to pick another name, as it comes out of Chat too. Hancock, Cockburn, Dickson, Harshit and Phuc all stay.
+- The usage list in Admin still has the name as it was typed.
+- `node --test tools/test-explore-rude-names.mjs`.
 
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
@@ -11280,9 +11345,19 @@ From Ash's list of known issues: the flags at the police station, the RSL, The R
 - **Three ways to move** (`how`): `fly`, streaming from its pole; `hang`, limp, as The Ripple's is in Rod's photos; and `feather`, a tall one on a bending pole, as the surf club's are.
 - They stream the way they did before, off the photos, so they don't all point one way.
 - **What it costs:** two draws and about 1,200 triangles (900 on a phone), and one 512 x 176 picture. Five pictures came out of the shared sign pictures. Only a flag within 90 m of you is moved, and the rest wait as they were.
-- The carnival's flags (`inverloch-carnival.mjs`) and the bunting still stand still.
+- The carnival's are in a file of their own, as they come and go with it: next section.
 - **Guess:** how strong the breeze is.
 - `node --test tools/test-inverloch-flags.mjs`
+
+## Inverloch: the carnival's flags and bunting move (30 December 2026)
+
+Another of the known issues Ash picked: "The carnival's flags and bunting don't move". `inverloch-carnival-cloth.mjs` moves all of it: 13 feather flags, six Australian flags, the 104 little flags of the bunting along the fence, and the ten pennants on top of the stalls.
+
+- **`raise` in `inverloch-carnival.mjs`** puts up the poles, the bases and the lines as it did, and gives back where each cloth hangs. **A new one?** Add it with `feather`, `flagpole`, `pennant` or `bunting` there, and it moves.
+- The Australian flags fly as the others round town do (`spot`, from `inverloch-flags.mjs`). A feather flag swings a little round its pole and ripples. The bunting's points swing, each a moment after the one before it.
+- **One draw, one small picture** (160 x 80), and 1,500 triangles (520 on a phone). It goes up in the same step as what stands still, and out of sight, packed away and let go of with it. Only what's within 90 m of you is moved, 30 times a second at most.
+- **Guess:** how strong the breeze is.
+- `node --test tools/test-inverloch-carnival-cloth.mjs`
 
 ## The helicopter's blades, off and on (29 December 2026)
 
@@ -11429,7 +11504,7 @@ Ash: "Fix the list known issues". They'd been logged as they were noticed. What 
 
 - **"They're clearing the oval for you. Follow the signals in"** never showed. Explore keeps most notes back (`toast` without its third argument), and `T.players.say` hadn't asked for it. It shows now, but not in a game of Escape Artist.
 - **Get out, high up in the helicopter,** did nothing and said nothing, for the same reason. It says to land first, and the notes about landing a plane and waiting for the bus to stop show as well.
-- **A helicopter that vanished** for everybody else as its pilot got out, in Moorooka and Logan: `heliToo` was Inverloch's only. It's in all three now.
+- **A helicopter that vanished** for everybody else as its pilot got out, in Moorooka and Logan: `heliToo` was Inverloch's only. It's in all three now (`flyToo` since later that day: below).
 - **A car that vanished** the same way. Take one out of the moving traffic and only your own town had it, so once you got out nobody else saw a car. `carToo` makes one of theirs, the same colour and look, out of sight till you get out of it (`C.peerTook`, `C.peerLeft`). Anyone can then get in it. Eight at most, put away if they leave
   town, and none in a game of Escape Artist. A **parked** car was matched by where it was when they first saw you in it, so it was missed if they came into town while you were driving. Now which parked car it is goes with where you are (`a[9]`), and theirs is moved whenever they come.
   And each person's golden car stands in place of a parked car, a different one for each of them, which is hidden for good. If somebody else drove that one off, you couldn't get in it wherever they left it. It's a car like any other now from when they take it till it's back in its bay (`T.goldOver`, `uncover`, `cover`).
@@ -11442,7 +11517,15 @@ Ash: "Fix the list known issues". They'd been logged as they were noticed. What 
   - Stand where one of them has to be and you're moved out of the way, 15 cm at a time (`P.ease`). Only you, on your own phone.
 - **The test of the footy starting again** was said to fail by chance. It didn't in about 2,500 goes, so which one it was isn't known. Its luck is the same every time now (`seed`, in `tools/test-inverloch-players.mjs`, as the umpire's test has). To try others: `LUCK=7 node --test tools/test-inverloch-players.mjs`. 80 were tried, and all passed.
 
-**Not fixed:** somebody's golden car, plane or helicopter still goes when they get out of it, as it stands somewhere different for each person. A car left in a game of Escape Artist isn't kept.
+**A golden car, plane or helicopter stays as well,** since later that day (Ash, off the next list of known issues: "When someone gets out of their golden car, plane or helicopter, it vanishes for everyone else": "do 15"). Each stands somewhere different for each person, or is out of sight till you've unlocked it, so there was nothing here to leave where they got out.
+
+- **One's made for theirs,** out of sight, as they get in (`goldToo`, and `flyToo`, which was `heliToo`), if yours isn't right there and unlocked. It's drawn where they get out, and anyone can get in it. Your own stays where it was, locked or not.
+- **An ordinary plane's the same as the helicopter now:** two of you can each be in it.
+- **How many:** golden cars count in the eight cars. Four aircraft at most. They go if whoever's in one leaves town, or gets out high up, and a car once it's been left five minutes with nobody by it. None with games off, or in a game of Escape Artist.
+- **It isn't yours for good.** Admin's list of golden things, Skip's plane and the way to the ones you've unlocked still go by your own (`P.extra` and `G.guest` are left out).
+- `node --test tools/test-left-cars.mjs`.
+
+**Not fixed:** a car left in a game of Escape Artist isn't kept.
 Tried with two people joined by a made-up broker, at phone size. **Not tried with two real phones.** `node --test tools/test-inverloch-oval-people.mjs tools/test-left-cars.mjs tools/test-people-in-town.mjs`.
 
 ## Inverloch: the crash in Escape Artist, and what three.js did every frame (30 December 2026)
@@ -11530,7 +11613,8 @@ Ash: "Polish the layout for btns for the escape artist". No picture, so it's Cla
 - **Waiting:** dark, with its name and the seconds left. On a phone a ring round it fills in its colour, on a computer the button does. Each button has its name (`word`) and the number (`count`) in it, and `--p` is how much of the wait has gone.
 - **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
 - **Nothing moves at a catch.** Get in, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. Chat does move, once no thumb's down (`bstagup`, in `role`); till then it's where it was, and not shown if that's under Look back. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
-- **Checked** in Chrome with the page's frames stopped and each state set by hand: 18 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
+- **Checked** in Chrome with the page's frames stopped and each state set by hand: 18 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores went over Join a friend, as they had. They don't since later that day: the card's as narrow as the room there is (`min-width` on `.bar`). Under 390 px wide, who to catch goes on two lines, in place of the small line over it that said the same. **Not tried on an iPhone.**
+- **A plane's power bar** sits in the middle of the gap between Faster and Slower and Boost with the phone on its side, since later that day (`body.bspow .bs-ud::before` in `app.html`). Out of a game it ran 3 px over Boost.
 
 ## Inverloch: how often it's drawn looks after itself (30 December 2026)
 
@@ -11582,9 +11666,10 @@ What comes up when somebody shares <https://inverloch.prime3d.au/> is the town c
   the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
 
-## Inverloch: donate to have your house done (30 December 2026)
+## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 
 Ash: "if people donate to get an upgrade, rather than just donating, how do we know who they are & what property they are referring to & how do we let them know it's done? Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off".
+Later that day: "make it more like donate to the lions to get your house upgraded". So the words lead with the donation, and the upgrade's the thank you for it: the card, its button, the email, Admin's line and What's new. How it works didn't change.
 `house-upgrades.mjs` (`T.upgrades`). Inverloch only, as the donation's to its Lions, and not in the iPhone app (Apple has its own rules about asking for donations).
 
 - **Tap any wall of a house from 10 m or closer**, on foot. It's asked last of all in a tap (`onWho`), after the front door you claim a house by, so a shop, a sign, a car or a person in front of it has the tap instead (`F.on.over`). From further off a tap still walks you there.
@@ -11595,7 +11680,7 @@ Ash: "if people donate to get an upgrade, rather than just donating, how do we k
 - **The switch** is the estate agents' one, made to do for both (`invWho`, `invUpgradesFor` in `app.html`), in a layer of its own, `inverloch-upgrades`. Never set, it's admins only: whoever has Admin open on their device (`adminOn`). A save takes the admin password. The file isn't fetched for anybody who doesn't get it.
 - **The amounts** ($50, or $100 for a larger building) are Rod's, from the Lions' offer in #1849. The Lions' page has the bank details; none are in the model.
 - **The free ones are gone** (Ash, the same day: "Remove the old free upgrade"): "Contact us if you'd like a free high res upgrade" on the for sale signs, in Inverloch and Moorooka, and "Ask for my house to be updated" on a claimed house's card. A for sale sign still has "See an example high res house".
-- **Before it's on for all:** the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
+- **Before it's on for all:** the Lions' page has no amounts, says nothing about upgrading a house, and asks for "Inverloch 3D Your name" as the reference. Nothing written down here says the club has agreed to the offer: Ash to check with them.
 - `node --test tools/test-inverloch-house-upgrades.mjs`.
 
 ## Inverloch: On, User selects or Off, for Market day and the carnival (30 December 2026)
@@ -11623,6 +11708,22 @@ Ash, with a picture of it standing on the grass in front of the blue Inverloch P
 - **`stand`** (Go to, the red sign's Be a kangaroo and What's new) is on the lawn, not the footpath: there a car parked at the kerb is as near, and the button said Get in the car.
 - The red sign's words and picture of it are new too. Nothing more is drawn or loaded, and it still goes home once you've left it and are 150 m off.
 - `node --test tools/test-inverloch-animals.mjs`.
+
+## Inverloch: bots an admin adds, by name (30 December 2026)
+
+Ash: "In admin i want to be able to add bots around town, make them kind of simple, drive and walk around town. I want to be able to set their names". `inverloch-town-bots.mjs` (`T.bots`), Inverloch only.
+
+- **Settings, Admin, Bots.** Type a name (blank picks one), Walks or Drives, Add. It sets off from the footpath or street nearest to where the admin's standing. Each one there is can be renamed, swapped between walking and driving, gone to, or removed. Everybody in town sees them till they're removed.
+- **Twelve at most** (`BOTS.most`, Claude's number). A walker's five small pieces, as the town's own walkers are; a driver's one more of the traffic's cars. Nothing's made till one's near you, and none's drawn past 170 m (walking) or 400 m (driving).
+- **Told from a visitor** by the word bot after its name, and no yellow ring, which only real people have. It isn't in Join a friend, or the count of who's here. The drone's Follow has them by name.
+- **How it's kept:** a row a change in a layer of its own on Ash's Worker, `inverloch-bots`: `[id, when, name, "walk" or "drive", x, z, born]`. The newest row for an id is what it is now, and no name means removed. The Worker didn't change. A save takes the admin password. Everybody else has it within two minutes.
+- **Where one is** is worked out, not sent: its way comes from its id and where it was added, and how far round it is from the clock. So everyone has it in the same place, and there's no traffic for it on the multiplayer relay. A phone whose clock is a few seconds out has it a few seconds along.
+- **Walking:** 250 to 600 m of footpath, up and back, with a breather at each end. Where there's no footpath within 45 m it's the verge down one side of the street.
+- **Driving:** a loop of streets, 1 to 4 km mostly, on the left, slowing for corners, with its indicators. No driveways, car parks or tracks. The nearest street with a way round can be a fair way off out of town, and it says so as you add one. Of 58 km of such loops looked at, 0.7% had something poking into the lane, and there was a way round it every time.
+- **Near you** it stops for whoever's in front, sits behind the car ahead, and eases round what's in its lane, then hurries (by a quarter at most) to where the clock has it. A car that's stopped for good in front of it (the town's traffic can jam while you watch it) it waits 5 seconds behind, then goes round if there's room and nothing's coming. Its car's in `T.traffic.cars` while it's near, so you can't drive through it, and the traffic goes round it. You can't take it or shove it: `C.bot`.
+- **They're simple:** nobody's drawn at the wheel (nor is anybody in the rest of the traffic), they don't talk, and they don't give way at corners beyond what the traffic does.
+- Put away in a race, a T-rex fight and Escape Artist. Settings, Explore's parts can turn them off on one device (`bots`).
+- `node --test tools/test-inverloch-town-bots.mjs`. **Not tried:** a real save (a cloud thread can't reach the Worker), or an iPhone.
 
 ## Inverloch: the war memorial, as it really is (30 December 2026)
 

@@ -5,7 +5,7 @@
 // Where the poles stand is off the state's aerial photo, from where their shadows start; how high they are is off the photos. The avenue's line goes on south from here as the town's own.
 // Guesses: the third and fourth poles on the avenue's far side, which trees hide the feet of; the back of the finger sign; and where the drive goes, as the town's house there isn't the real one.
 // Left out: what somebody's drawn on one of the signs, the switches and cable boxes on the poles, and the light their lamps would give at night.
-import { four, inside, line } from "./inverloch-kit.mjs?v=14";
+import { four, inside, line } from "./inverloch-kit.mjs?v=15";
 
 // ---- the lane's own measure: metres along its middle from the avenue, and out from it (more than 0 is the south side). Its asphalt ends 1.6 m out each side
 export const LANE = line([-416.2, -479.6], [-299.8, -463.2]), at = (u, o) => LANE.at(u, o);

@@ -1,6 +1,6 @@
 // A'Beckett Street's footpath outside Inlet Fish & Chips: always a clear way past (Ash, 24 December 2026). Run with node --test tools/test-inverloch-abeckett-footpath.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
-import { place, inside } from "./inverloch/places-stub.mjs"; import { fights } from "./flicker/planes.mjs"; import * as inlet from "../town3d/inverloch-inlet.mjs?v=17";
+import { place, inside } from "./inverloch/places-stub.mjs"; import { fights } from "./flicker/planes.mjs"; import * as inlet from "../town3d/inverloch-inlet.mjs?v=18";
 const app = fs.readFileSync(new URL("../app.html", import.meta.url), "utf8"), walks = JSON.parse(fs.readFileSync(new URL("../town3d/inverloch-walks.json", import.meta.url), "utf8"));
 const num = re => { const m = app.match(re); assert.ok(m, `not found: ${re}`); return m.slice(1).map(Number); };
 

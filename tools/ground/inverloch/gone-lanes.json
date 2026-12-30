@@ -1,0 +1,12 @@
+{
+"about": "Lanes in Inverloch's map that aren't on the ground, whose asphalt was taken out of the ground pictures with scraps.py --lanes. Metres, x east and z south. `lanes`: [x, z, x, z, width], its two ends. 30 December 2026: the back lane that ran 404 m north and south between the back fences, by (532, -828). On the state's aerial photo it's grass and trees all the way along, an easement with nothing driven on it.",
+"lanes": [
+[
+495.5,
+-543.5,
+548.6,
+-944.3,
+3.2
+]
+]
+}

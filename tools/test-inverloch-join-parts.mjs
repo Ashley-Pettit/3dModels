@@ -2,7 +2,7 @@
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { joinParts, canJoin, bake, bare, smallThings, farThings, FAR_OFF, SKYLINE } from "../town3d/join-parts.mjs";
+import { joinParts, canJoin, bake, bare, smallThings, farThings, stillThings, FAR_OFF, LOW_OFF, ROAD_OFF, SKYLINE } from "../town3d/join-parts.mjs";
 
 // a stand-in for the model: keeps what it's given, as the triangles you'd see
 const model = () => { const live = new Set(); return { live, add(parts) { const g = { parts: parts.map(p => ({ ...p, matrix: Array.from(p.matrix || [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) })), glow: [] }; live.add(g);
@@ -50,6 +50,15 @@ test("what's too small to see is hidden, and comes back as you near it; what mov
   inside.camera.position.y = 260; smallThings(model); assert.ok(lawn.visible, "from the air the lawn is there"); inside.camera.position.y = 2.2; inside.camera.position.z = -600; smallThings(model); assert.ok(fence.visible && !mine.visible, "nearer, the fence is back; what something else hid stays hidden");
 });
 
+test("what's put away while it's too small to see stays away: seven animals were drawn at 0, 0 from everywhere", () => { const at = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -900, 1], roo = { isMesh: true, visible: true, userData: {}, matrix: { elements: at }, geometry: { boundingBox: { min: { x: -.5, y: 0, z: -.5 }, max: { x: .5, y: 1, z: .5 } } } };
+  const m = { insides: () => ({ camera: { position: { x: 0, y: 2, z: 0 }, fov: 60 }, renderer: { domElement: { height: 1200 } }, scene: { children: [{ name: "guest", children: [roo] }] } }) }; assert.equal(smallThings(m), 1); assert.equal(roo.visible, false); at.fill(0); smallThings(m); assert.equal(roo.visible, false); at[0] = at[5] = at[10] = 1; roo.visible = true; smallThings(m); assert.ok(roo.visible, "out again: the model shows it, and it's left alone"); });
+
+test("what never moves isn't worked out again each frame, what does still is, and more in a group is settled too", () => {
+  const thing = (name, ...children) => ({ name, children, matrixAutoUpdate: true, done: 0, updateMatrixWorld() { this.done++; }, traverse(f) { f(this); for (const c of this.children) c.traverse(f); } });
+  const roo = thing(""), guest = thing("guest", roo), house = thing(""), town = thing("buildings", house), folk = thing("life", thing("")), ground = thing("", thing("terrain"), thing("roads")), other = thing("", thing("sun")), scene = thing("", guest, town, folk, ground, other), m = { insides: () => ({ scene }) };
+  assert.equal(stillThings(m), 7); assert.deepEqual([scene, guest, roo, town, house, folk, ground, ground.children[1], other].map(o => o.matrixAutoUpdate), [false, false, true, false, false, true, false, false, true]); assert.equal(town.done, 1, "worked out once more first"); assert.equal(stillThings(m), 0); assert.equal(town.done, 1);
+  town.children.push(thing("")); assert.equal(stillThings(m), 1); scene.children.push(thing("guest")); assert.equal(stillThings(m), 1); assert.equal(stillThings({}), 0); });
+
 test("no shadow falls on a bare house, and a styled one, a fence and the ground keep theirs", () => {
   const house = more => box(9, 2.6, 12, more), louvres = Array.from({ length: 60 }, (_, i) => box(1, .1, .1, { matrix: at(i, 1, 0) }));
   assert.ok(bare([house()])); assert.ok(bare([house({ matrix: at(5, 9, 5, 1) })])); assert.ok(!bare([house({ styled: true })])); assert.ok(!bare([house({ map: {} })])); assert.ok(!bare([house({ onGround: true })]));
@@ -58,16 +67,20 @@ test("no shadow falls on a bare house, and a styled one, a fence and the ground 
   assert.deepEqual([...B.live].flatMap(g => g.parts).map(p => !!p.noShade).sort(), [false, false, true]);
 });
 
-test("on foot nothing built is drawn past 1 km; from the air, in a car or up high it all is, and what moves or isn't built is left alone", () => {
+test("on foot nothing built is drawn past a limit; from the air, in a car or up high it all is, and what moves or isn't built is left alone", () => {
   const mesh = (x, z, r = 30, more = {}) => ({ isMesh: true, visible: true, children: [], layers: { mask: 1 }, parent: {}, matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, z, 1] }, geometry: { boundingSphere: { center: { x: 0, y: 0, z: 0 }, radius: r } }, ...more });
   const near = mesh(0, -900), edge = mesh(0, -1040), far = mesh(0, -1200), whole = mesh(0, -2000, 1500), cart = mesh(0, -1500), many = mesh(0, -3000, 30, { isInstancedMesh: true }), tower = mesh(0, -3000), house = mesh(0, -3000), street = mesh(-4000, 0), unmade = mesh(0, -3000, 30, { geometry: {} }), hid = mesh(0, -3000, 30, { layers: { mask: 0 } });
   const g = (name, ...children) => ({ name, children }), scene = { children: [g("guest", near, edge, far, whole, cart, many, unmade, hid), g("buildings", { children: [house] }), g("roads", street), g("landmarks", tower)] }, camera = { position: { x: 0, y: 2, z: 0 } }, m = { insides: () => ({ scene, camera }), groundAt: () => 0 }, seen = () => [near, edge, far, whole, cart, many, house, street, tower, unmade].map(o => o.layers.mask);
-  assert.equal(farThings(m, FAR_OFF), 4); assert.deepEqual(seen(), [1, 1, 0, 1, 0, 1, 0, 0, 1, 1]); assert.ok([far, house].every(o => o.visible), "`visible` is somebody else's");
-  cart.matrixWorld.elements[14] = -1400; farThings(m, FAR_OFF); assert.equal(cart.layers.mask, 1, "it moved: back, for good"); cart.matrixWorld.elements[14] = -2500; farThings(m, FAR_OFF); assert.equal(cart.layers.mask, 1);
-  camera.position.z = -210; farThings(m, FAR_OFF); assert.equal(far.layers.mask, 1, "nearer, it's back"); camera.position.z = -150; farThings(m, FAR_OFF); assert.equal(far.layers.mask, 1, "and doesn't come and go at the edge"); camera.position.z = 0; assert.equal(farThings(m, FAR_OFF), 3);
-  camera.position.y = 40; assert.equal(farThings(m, FAR_OFF), 0); assert.ok(seen().every(v => v === 1)); camera.position.y = 2; farThings(m, FAR_OFF); assert.equal(farThings(m, 0), 0, "in a car, flying, in Sky view"); assert.ok(seen().every(v => v === 1)); assert.equal(hid.layers.mask, 0, "what something else hid stays hidden");
-  { const [a, b] = SKYLINE[0], resort = mesh(a, b), shed = mesh(a + 400, b), S = { children: [g("guest", resort, shed)] }, C = { position: { x: a + 2000, y: 2, z: b } }, M = { insides: () => ({ scene: S, camera: C }), groundAt: () => 0 }; farThings(M, FAR_OFF); assert.deepEqual([resort, shed].map(o => o.layers.mask), [1, 0], "the resort on its hill, not the shed by it"); C.position.x = a + 4200; farThings(M, FAR_OFF); assert.equal(resort.layers.mask, 0); }
-  const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"); assert.match(app, /T\.far\?\.\(T\.pair\.cur, !exLoad && globalThis\.anOnFoot\?\.\(\) \? 1000 : 0\)/); });
+  assert.equal(farThings(m, 1000), 4); assert.deepEqual(seen(), [1, 1, 0, 1, 0, 1, 0, 0, 1, 1]); assert.ok([far, house].every(o => o.visible), "`visible` is somebody else's");
+  cart.matrixWorld.elements[14] = -1400; farThings(m, 1000); assert.equal(cart.layers.mask, 1, "it moved: back, for good"); cart.matrixWorld.elements[14] = -2500; farThings(m, 1000); assert.equal(cart.layers.mask, 1);
+  camera.position.z = -210; farThings(m, 1000); assert.equal(far.layers.mask, 1, "nearer, it's back"); camera.position.z = -150; farThings(m, 1000); assert.equal(far.layers.mask, 1, "and doesn't come and go at the edge"); camera.position.z = 0; assert.equal(farThings(m, 1000), 3);
+  camera.position.y = 40; assert.equal(farThings(m, 1000), 0); assert.ok(seen().every(v => v === 1)); camera.position.y = 2; farThings(m, 1000); assert.equal(farThings(m, 0), 0, "in a car, flying, in Sky view"); assert.ok(seen().every(v => v === 1)); assert.equal(hid.layers.mask, 0, "what something else hid stays hidden");
+  { const [a, b] = SKYLINE[0], resort = mesh(a, b), shed = mesh(a + 400, b), S = { children: [g("guest", resort, shed)] }, C = { position: { x: a + 2000, y: 2, z: b } }, M = { insides: () => ({ scene: S, camera: C }), groundAt: () => 0 }; farThings(M, 1000); assert.deepEqual([resort, shed].map(o => o.layers.mask), [1, 0], "the resort on its hill, not the shed by it"); C.position.x = a + 4200; farThings(M, 1000); assert.equal(resort.layers.mask, 0); }
+  // what lies flat goes sooner, the resort's car park too, and the streets are found in the group with no name that they share with the ground (30 December 2026: they never were, so all of them were drawn)
+  { const flat = { userData: { low: true } }, [a, b] = SKYLINE[0], yard = mesh(0, -390, 30, flat), lawn = mesh(0, -480, 30, flat), park = mesh(a, b, 30, flat), house = mesh(0, -900), one = (name, z) => mesh(0, z, 30, { name }), roads = [one("roads", -700), one("roads", -900)], lines = [one("road-markings", -400), one("road-markings", -600), one("road-seams", -600)], ground = one("terrain", -3000);
+    const S = { children: [g("guest", yard, lawn, park, house), { name: "", children: [ground, ...roads, ...lines] }] }, C = { position: { x: 0, y: 2, z: 0 } }, M = { insides: () => ({ scene: S, camera: C }), groundAt: () => 0 }; assert.deepEqual([LOW_OFF, ROAD_OFF], [400, 700]); farThings(M, 1000);
+    assert.deepEqual([yard, lawn, park, house, ...roads, ...lines, ground].map(o => o.layers.mask), [1, 0, 0, 1, 1, 0, 1, 0, 0, 1]); assert.equal(farThings(M, 0), 0); assert.equal(lawn.layers.mask, 1, "in a car it's all there"); }
+  const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"); assert.match(app, /T\.still\?\.\(T\.pair\.cur\)/); assert.match(app, /T\.far\?\.\(T\.pair\.cur, !exLoad && globalThis\.anOnFoot\?\.\(\) \? 1300 : 0\)/); assert.equal(FAR_OFF, 1300, "at 1 km the roofs along the hill went, seen from the jetty"); });
 
 test("a big piece's spare numbers go once nobody has a handle to anything in it, and stay while somebody does", () => {
   const told = []; class Gone { constructor(f) { this.f = f; } register(handle, list) { assert.ok(handle.setMatrix); assert.ok(Array.isArray(list) && !JSON.stringify(Object.keys(list[0])).includes("handle\":")); told.push(() => this.f(list)); } }

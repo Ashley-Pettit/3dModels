@@ -1,7 +1,7 @@
 // A hedge you see from both sides, for the places Rod photographed: rows of the scrub's cut-outs (inverloch-scrub.mjs) down each face, the higher ones further in, a dark sheet down the middle so you
 // can't see through, and sprigs along the top. There are no round lumps in it, as the scrub's own faces have: it's too thin for them, and they'd come out the other side. About 12 triangles a metre.
-import { line } from "./inverloch-kit.mjs?v=14";
-import { HUES, KINDS, beside } from "./inverloch-scrub.mjs?v=3";
+import { line } from "./inverloch-kit.mjs?v=15";
+import { HUES, KINDS, beside } from "./inverloch-scrub.mjs?v=4";
 
 export const hedges = (K, G) => { const { ground, small, solid, rgb } = K, { span, pick, walk, card, crest } = G, hue = kind => HUES[pick(KINDS[kind] || [kind])], turn = i => (i % 2 ? 1 : -1) * span(.08, .45); let i = 0;
   // its middle line, how high and wide, which bushes are in it, and how far short of each end the dark sheet stops

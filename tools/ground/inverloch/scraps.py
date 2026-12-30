@@ -23,8 +23,12 @@ picture, not just in AREA.
 A strip that does run into a street is given by its line, not by a spot on it: `--strips=@file` takes the concrete out of each [x, z, ux, uz, length, width] under `strips` in the file (the
 middle of its street end, which way it goes, metres), and out from under the street's edge. What crosses one on its way to somewhere else is cut too, so look for those first. (30 December
 2026, the 93 down the sides of corner blocks: --strips=@tools/ground/inverloch/corner-strips.json.)
+
+A lane that isn't there goes the same way, with its asphalt taken out where the strips' concrete is: --lanes=@file, for each [x, z, x, z, width] under `lanes` in the file (its two ends,
+metres). Take it out of town.json first, or it's still a street and nothing's touched. It's drawn lawn all the way along then. (30 December 2026, the back
+lane north of Bayview Avenue that's grass: --lanes=@tools/ground/inverloch/gone-lanes.json.)
 """
-import hashlib, json, os, re, sys
+import hashlib, json, math, os, re, sys
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -102,16 +106,16 @@ def along(mask, lo, strips):
     return gone
 
 
-def redo(name, shapes, tree, spots=None, strips=None):
+def redo(name, shapes, tree, spots=None, strips=None, lanes=False):
     lo, img = old.block(name); K, D, _ = sd.kinds(img)
     if not (img[..., 0] & 1).any(): return None
-    under = old.outside(lo, shapes, tree) <= 0; K = np.where(D, K, 9); f = (img.astype(np.float32) - 128) / 80; was = K.copy(); told = []
-    for kind in (sd.CONC, sd.ASPH) if spots is None else (sd.CONC,):
-        gone = scraps(K == kind, under) if spots is None else lying(K == kind, under, lo, spots) if strips is None else along(K == kind, lo, strips)
+    off = old.outside(lo, shapes, tree) + .5; under = off <= .5; K = np.where(D, K, 9); f = (img.astype(np.float32) - 128) / 80; was = K.copy(); told = []
+    for kind in (sd.CONC, sd.ASPH) if spots is None else (sd.ASPH,) if lanes else (sd.CONC,):
+        gone = scraps(K == kind, under) if spots is None else lying(K == kind, under, lo, spots) if strips is None else along((K != sd.CONC) & (off > .1) if lanes else K == kind, lo, strips)
         lab, list_ = pieces(gone)
         for i, _, _ in list_:                       # (a bit of concrete across an asphalt yard is asphalt; anything else is lawn)
             me = lab == i; ring = K[(cv2.dilate(me.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~me]; into = sd.ASPH if kind == sd.CONC and (ring == sd.ASPH).mean() > .5 else sd.LAWN
-            swap(f, K, me, kind, into); K[me] = into
+            swap(f, np.where(me, kind, np.where(K == 9, sd.LAWN, K)) if lanes else K, me, kind, into); K[me] = into
     # the pockets of grass, then
     lab, list_ = pieces(K == sd.LAWN) if spots is None else (None, [])
     for i, area, st in list_:
@@ -122,8 +126,10 @@ def redo(name, shapes, tree, spots=None, strips=None):
         swap(f, K, me, sd.LAWN, into); K[me] = into
     me = slice(PAD, PAD + RES); ch = (K != was)[me, me]
     if not ch.any(): return None
-    out = img.copy(); near = cv2.dilate((K != was).astype(np.uint8), np.ones((19, 19), np.uint8)) > 0; v = np.clip(np.round(f * 80 + 128), 0, 255).astype(np.uint8); out[near] = v[near]; out[..., :2] = (out[..., :2] & 254) | (img[..., :2] & 1)
-    lab, list_ = pieces(ch); told = [(round(a, 2), round(float(lo[0] + (PAD + s[0] + s[2] / 2) * M), 1), round(float(lo[1] + (PAD + s[1] + s[3] / 2) * M), 1)) for _, a, s in list_]
+    out = img.copy(); near = cv2.dilate((K != was).astype(np.uint8), np.ones((19, 19), np.uint8)) > 0; v = np.clip(np.round(f * 80 + 128), 0, 255).astype(np.uint8); out[near] = v[near]; bits = img[..., :2] & 1
+    if lanes: gone = K != was; bits = bits.copy(); bits[..., 0][gone] = 1; near |= gone       # (drawn all the way: where nothing is, the aerial picture shows, and it has the lane in it)
+    out[..., :2] = (out[..., :2] & 254) | bits
+    lab, list_ = pieces(ch & (was != sd.LAWN)[me, me]); told = [(round(a, 2), round(float(lo[0] + (PAD + s[0] + s[2] / 2) * M), 1), round(float(lo[1] + (PAD + s[1] + s[3] / 2) * M), 1)) for _, a, s in list_]
     return out[me, me], told
 
 
@@ -133,11 +139,12 @@ def keep(path, img): sd.Image.fromarray(img).save(path, lossless=True, quality=1
 if __name__ == '__main__':
     spots = [tuple(p) for a in sys.argv if a.startswith('--at=') for p in (json.loads(Path(a[6:]).read_text())['gone'] if a[5] == '@' else [map(float, a[5:].split(','))])] or None
     strips = [tuple(p) for a in sys.argv if a.startswith('--strips=@') for p in json.loads(Path(a[10:]).read_text())['strips']] or None
+    lanes = [((x, z, (u - x) / (d := math.dist((x, z), (u, v))), (v - z) / d, d, w)) for a in sys.argv if a.startswith('--lanes=@') for x, z, u, v, w in json.loads(Path(a[9:]).read_text())['lanes']]; strips = lanes or strips
     if strips: spots = [(p[0] + p[2] * t, p[1] + p[3] * t) for p in strips for t in np.arange(0, p[4], 30)]        # (the blocks to look in)
     shapes = hard(spots is None); tree = shapely.STRtree(shapes); new, told, todo = {}, [], []
     for name in sorted(sd.have):
         r, c = map(int, name.split('_')); near = lambda x, z: c * sd.BS - 40 < x < (c + 1) * sd.BS + 40 and r * sd.BS - 40 < z < (r + 1) * sd.BS + 40
-        if any(near(x, z) for x, z in spots) if spots else box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): todo.append((name, shapes, tree, spots, strips))
+        if any(near(x, z) for x, z in spots) if spots else box(c * sd.BS, r * sd.BS, (c + 1) * sd.BS, (r + 1) * sd.BS).intersects(AREA): todo.append((name, shapes, tree, spots, strips, bool(lanes)))
     with Pool(min(4, os.cpu_count())) as pool:
         for (name, *_), got in zip(todo, pool.starmap(redo, todo, 4)):
             if got: new[name] = got[0]; told += got[1]

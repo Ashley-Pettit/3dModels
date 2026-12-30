@@ -13,7 +13,7 @@
 //
 // Rod, 27 December, with four more photos: "Some minor signage improvements". The printed banners along the temporary fence, down the drive and behind the netball courts (BANNERS), and the drive itself:
 // it's dark gravel from the oval's edge to the pavilion, and was a narrow tan track. The operator's logo in the yellow oval is left off: ours says Inverloch.
-import { clear, four, inside, line } from "./inverloch-kit.mjs?v=14";
+import { clear, four, inside, line } from "./inverloch-kit.mjs?v=15";
 
 // ---- where things are. Each has a measure of its own: u along it, v across it to the right (so out towards you, where it has a front), from a corner or its middle, turned this many degrees from
 // east towards south
@@ -159,8 +159,9 @@ export function build(K) {
   for (let i = small ? 993 : 1803; i--;) K.rnd();
 }
 
-// ---- there only while it's up
+// ---- there only while it's up. It gives back where the cloth hangs (flags, feather flags, bunting and pennants), which moves: inverloch-carnival-cloth.mjs makes it
 export function raise(K) {
+  const cloths = [];
   const { ground, small, solid, veil, rgb } = K, land = p => ground(...p), quad = (a, b, c, d, hex, k = 1, S = solid) => K.quad(S, a, b, c, d, rgb(hex, k)), X = (F, u, v, y) => { const [x, z] = F(u, v); return [x, y, z]; };
   // ---- what the rides share
   const Y = levels(ground), WHITE = 0xe4e6e5, STEEL = 0xb4babd, RED = 0xc4303c, BLUE = 0x2a5fb5, GOLD = 0xe2a722, GREEN = 0x4f9a35, DARK = 0x26282c;
@@ -175,12 +176,12 @@ export function raise(K) {
   // steps down from a deck: from v0 out to v1, between u0 and u1, `n` of them; what's on each riser, turn about
   const steps = (F, u0, u1, v0, v1, y0, y1, n, hex, signs = [], rail = STEEL) => { const run = (v1 - v0) / n, rise = (y1 - y0) / n; for (let i = 0; i < n; i++) { const v = v0 + run * i, y = y1 - rise * (i + 1); box(F, u0, u1, v + .001, v + run + .02, y - .04, y, hex); paintOn(hex, F, [u0, v], [u1, v], y, y + rise - .04, .62); const s = signs[i % (signs.length || 1)]; if (s) pic(s, F, [u0 + .03, v + .013], [u1 - .03, v + .013], y + .015, y + rise - .05); } for (const u of [u0 - .02, u1 + .02]) { bar(F, [u, v0, y1 - .04], [u, v1, y0 + .02], .03, hex, .8); bar(F, [u, v0, y1 + .92], [u, v1, y0 + 1], .02, rail); bar(F, [u, v1, y0 - .05], [u, v1, y0 + 1], .02, rail); bar(F, [u, (v0 + v1) / 2, (y0 + y1) / 2], [u, (v0 + v1) / 2, (y0 + y1) / 2 + .95], .015, rail); } };
   // a tall flag on a bent pole, one colour or two
-  const feather = (x, z, h, a, b = a, turn = .5) => { const g = ground(x, z), c = Math.cos(turn), S = Math.sin(turn), at = (d, y) => [x + c * d, g + y, z + S * d], N = 5, y0 = h * .33, P = (i, k) => at(.035 + (i / N) ** 2 * .1 + [.6, .7, .74, .72, .6, .14][i] * k, y0 + (h - y0) * i / N + k * (i ? .08 : .3)); K.pole(x, z, g - .1, g + h, .018, 0x4a4d52);
-    for (let i = 0; i < N; i++) for (const [k0, k1, hex] of a === b ? [[0, 1, a]] : [[0, .5, a], [.5, 1, b]]) quad(P(i, k0), P(i, k1), P(i + 1, k1), P(i + 1, k0), hex, .93 + (i % 2) * .07);
+  const feather = (x, z, h, a, b = a, turn = .5) => { const g = ground(x, z); K.pole(x, z, g - .1, g + h, .018, 0x4a4d52); cloths.push({ how: "feather", at: [x, g, z], h, turn, a: rgb(a, .965), b: rgb(b, .965) });
     const T = frame(x, z, turn * 57 + 20), q = (u, v, y) => { const [X, Z] = T(u, v); return [X, g + y, Z]; }, [f, e] = [0xd9a02c, 0xb8562c]; for (const s of [-1, 1]) { quad(q(-.3 * s, .24 * s, 0), q(.3 * s, .24 * s, 0), q(.3 * s, .03 * s, .58), q(-.3 * s, .03 * s, .58), f); quad(q(.3 * s, .24 * s, 0), q(.3 * s, -.24 * s, 0), q(.3 * s, -.03 * s, .58), q(.3 * s, .03 * s, .58), e); } };
-  const flagpole = (x, z, h, turn = .6, r = .025) => { const g = ground(x, z), c = Math.cos(turn), s = Math.sin(turn), P = (d, y) => [x + c * d, g + y, z + s * d]; K.pole(x, z, g - .2, g + h, r, 0x8d9296); K.pic("flag", P(.04, h - .92), P(1.62, h - 1.02), P(1.62, h - .22), P(.04, h - .06)); };
-  const pennant = (F, u, v, y, hex) => { bar(F, [u, v, y], [u, v, y + .62], .009, DARK); const [a, b, c] = [X(F, u, v, y + .62), X(F, u, v, y + .36), X(F, u + .36, v + .05, y + .5)]; K.tri(solid, a, b, c, rgb(hex)); };
-  const bunting = (a, b, n) => { const at = (t, d) => { const y = a[1] + (b[1] - a[1]) * t - 4 * t * (1 - t) * .55 - d; return [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t]; }; for (let i = 0; i < 4; i++) K.beam(at(i / 4, 0), at((i + 1) / 4, 0), .006, 0x3a3c40); for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = .28 / n * n / Math.hypot(b[0] - a[0], b[2] - a[2]) * .5; K.tri(solid, at(t - w, .02), at(t + w, .02), at(t, .3), rgb([0xc4303c, 0x27335f, 0xe6dcc3][i % 3])); } };
+  const flagpole = (x, z, h, turn = .6, r = .025) => { const g = ground(x, z); K.pole(x, z, g - .2, g + h, r, 0x8d9296); cloths.push({ how: "flag", at: [x, z], y: g + h - .06, w: 1.6, h: .86, d: [Math.cos(turn), Math.sin(turn)] }); };
+  const pennant = (F, u, v, y, hex) => { bar(F, [u, v, y], [u, v, y + .62], .009, DARK); cloths.push({ how: "pennant", at: X(F, u, v, y + .5), top: X(F, u, v, y + .62), foot: X(F, u, v, y + .36), tip: X(F, u + .36, v + .05, y + .5), n: F.v, color: rgb(hex) }); };
+  const bunting = (a, b, n) => { const at = (t, d) => { const y = a[1] + (b[1] - a[1]) * t - 4 * t * (1 - t) * .55 - d; return [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t]; }; for (let i = 0; i < 4; i++) K.beam(at(i / 4, 0), at((i + 1) / 4, 0), .006, 0x3a3c40); const L = Math.hypot(b[0] - a[0], b[2] - a[2]), s = Math.sign((a[2] - b[2]) * Math.cos(.55) + (b[0] - a[0]) * Math.sin(.55)) || 1, wind = [(a[2] - b[2]) / L * s, (b[0] - a[0]) / L * s];
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = .14 / L, p = at(t - w, .02), q = at(t + w, .02); cloths.push({ how: "bunting", at: p.map((v, j) => (v + q[j]) / 2), half: q.map((v, j) => (v - p[j]) / 2), n: wind, drop: .28, seed: cloths.length * .9, color: rgb([0xc4303c, 0x27335f, 0xe6dcc3][i % 3]) }); } };
   const disc = (c, r, a, b, hex, n = 10) => { for (let i = 0; i < n; i++) { const P = k => { const t = k / n * 6.2832, x = Math.cos(t) * r, h = Math.sin(t) * r; return [c[0] + a[0] * x + b[0] * h, c[1] + a[1] * x + b[1] * h, c[2] + a[2] * x + b[2] * h]; }; K.tri(solid, c, P(i), P(i + 1), rgb(hex)); } };
   const wheel = (F, u, v0, v1, y, r, along = false) => { const A = along ? X(F, v0, u, y) : X(F, u, v0, y), B = along ? X(F, v1, u, y) : X(F, u, v1, y), a = along ? [F.v[0], 0, F.v[1]] : [F.u[0], 0, F.u[1]]; K.limb(A, B, r, r, 0x1b1c1e); for (const [c, o] of [[A, -.004], [B, .004]]) { const n = along ? F.u : F.v, q = [c[0] + n[0] * o, c[1], c[2] + n[1] * o], z = [c[0] + n[0] * o * 4, c[1], c[2] + n[1] * o * 4]; disc(q, r * .99, a, [0, 1, 0], 0x1b1c1e); disc(z, r * .52, a, [0, 1, 0], 0x8f959a, 8); } };
   const lampbox = (F, u, v, y) => box(F, u - .13, u + .13, v - .06, v + .06, y - .1, y + .1, DARK);
@@ -299,4 +300,5 @@ export function raise(K) {
   for (const r of [[[-171.6, -554.6], [-167.6, -553.6], [-166.9, -550.9], [-170.9, -551.6]], [[-167.2, -553.4], [-163.9, -552.6], [-163.4, -551.2], [-166.5, -550.8]]]) K.lay(0x9a8674, r);
   { const board = (name, i, z, w, h, up) => { const t = (z - FENCE[i][1]) / (FENCE[i + 1][1] - FENCE[i][1]), at = s => { const Q = line(FENCE[i + 1], FENCE[i]), k = Q.L * (1 - t) + s; return Q.at(k, .07); }, a = at(-w / 2), b = at(w / 2), g = (land(a) + land(b)) / 2 + up; K.pic(name, [b[0], g, b[1]], [a[0], g, a[1]], [a[0], g + h, a[1]], [b[0], g + h, b[1]]); quad([a[0] - .03, g, a[1]], [b[0] - .03, g, b[1]], [b[0] - .03, g + h, b[1]], [a[0] - .03, g + h, a[1]], 0xb9b4ac); }; board("free", 1, -508.6, 1.45, 1.2, .55); board("ninety", 0, -503.6, 1.9, 1.75, .05); board("free", 2, -538.3, 1.45, 1.2, .5); board("open", 3, -547.9, 1.45, 1.5, .3); board("entry", 3, -555, 1.15, 1.5, .35); }
   { const F = frame(-181.6, -562.3, -160), y = land([-181.6, -562.3]); rails([[-184.8, -561.4], [-180.6, -562.7], [-177.6, -563.4]], { h: 1.7, gap: .3, hex: 0x9ba1a4 }); pic("free", F, [-.72, .1], [.73, .1], y + .5, y + 1.7); paintOn(0xb9b4ac, F, [.73, .06], [-.72, .06], y + .5, y + 1.7); }
+  return cloths;
 }

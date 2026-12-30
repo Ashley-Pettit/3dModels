@@ -96,7 +96,7 @@ export function installCoast(THREE, m, { grid } = {}) {
       const dx = from[0] - p[0], dz = from[1] - p[1], l = Math.hypot(dx, dz), f = [dx / l, dz / l], n = [f[1], -f[0]], y = ground(...p), w = 2.9, h = .363 * 2, at = (a, b, k) => [p[0] + n[0] * a + f[0] * k, y + 1.05 + b, p[1] + n[1] * a + f[1] * k];
       box(wood, p, n, w, h, .09, y + 1.05, 0x5a3d26); for (const s of [-1.25, 1.25]) box(wood, [p[0] + n[0] * s, p[1] + n[1] * s], n, .16, 2.2, .16, y - .35, 0x4c3524);
       for (const s of [1, -1]) { const A = at(-w / 2 * s, .02, .07 * s), B = at(w / 2 * s, .02, .07 * s), C = at(w / 2 * s, h - .02, .07 * s), D = at(-w / 2 * s, h - .02, .07 * s), v0 = 1 - (i + 1) / SIGNS.length + .004, v1 = 1 - i / SIGNS.length - .004; quad(S, A, B, C, D, [1, 1, 1]); S.U.push(0, v0, 1, v0, 1, v1, 0, v0, 1, v1, 0, v1); }
-      grid?.polygon([[-1.45, -.12], [1.45, -.12], [1.45, .12], [-1.45, .12]].map(([a, b]) => [p[0] + n[0] * a + f[0] * b, p[1] + n[1] * a + f[1] * b])); });
+      grid?.polygon(Object.assign([[-1.45, -.12], [1.45, -.12], [1.45, .12], [-1.45, .12]].map(([a, b]) => [p[0] + n[0] * a + f[0] * b, p[1] + n[1] * a + f[1] * b]), { fence: true })); });
     made(wood); made(S, { map: c, roughness: .7 }); }
 
   m.addParts(parts);

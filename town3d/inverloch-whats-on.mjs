@@ -15,7 +15,7 @@
 const V = "https://www.visitinverloch.co/whats-on/", LIBRARY = "A school holiday craft morning for children, at the library. Register first.";
 export const CHECKED = "26 December 2026", ALL = "https://www.visitinverloch.co/whats-on", SOON = 45;
 export const PLACES = {  // x and z are where its calendar stands, in the town's metres; look is where Go to's Jump puts you, and which way you face
-  glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [15.4, -195.6, .543] },
+  glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [12.3, -209.2, 2.84] },
   env: { n: "Bunurong Environment Centre", a: "1 Ramsey Boulevard", x: -80, z: -281, look: [-74, -288.5, 2.467] },
   hub: { n: "Inverloch Library and the Hub", a: "16 A'Beckett Street", x: -214.5, z: -374.2, look: [-207.5, -366.5, .738] },
   reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -163.2, z: -517.6, look: [-154.3, -515.3, 1.21] },  // (just in the gate, clear of the carnival's rides. You're put where you can see its button beside it as well: inverloch-carnival.mjs)
@@ -142,7 +142,9 @@ export function installWhatsOn(T, m, { root, canvas, fly, shut, free, loading, n
   const style = el("style", "", CSS), card = el("div", "bs-shop bs-on"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const link = (a, href) => { a.href = href; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); return a; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.place = P.from = null; return true; };
-  P.open = q => { shut?.(); const t = time(), L = on(q.id, t), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), go = el("div", "go"); P.place = q; { const c = cam(), p = fly()?.pos; P.from = T.walk && p ? [p.x, p.y, p.z] : c ? [c.x, c.y, c.z] : null; P.far = P.from && !T.walk ? Math.max(40, Math.hypot(P.from[0] - q.x, P.from[1] - q.y, P.from[2] - q.z) * .6) : 25; }
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: an event's page. So a card that's just come up can't be pressed for a moment, as a shop's can't)
+  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, 400); };
+  P.open = q => { settle(); shut?.(); const t = time(), L = on(q.id, t), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), go = el("div", "go"); P.place = q; { const c = cam(), p = fly()?.pos; P.from = T.walk && p ? [p.x, p.y, p.z] : c ? [c.x, c.y, c.z] : null; P.far = P.from && !T.walk ? Math.max(40, Math.hypot(P.from[0] - q.x, P.from[1] - q.y, P.from[2] - q.z) * .6) : 25; }
     x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); }); who.append(el("h2", "", `What's on: ${q.n}`), el("p", "", q.a)); hd.append(who, x); card.setAttribute("aria-label", `What's on: ${q.n}`);
     const rows = L.map(({ e, next }) => { const a = link(el("a", "ev"), page0(next)); const top = el("div", "t"); top.append(el("b", "", e.n), el("i", "", "Details")); a.append(top, ...e.on.map(r => when(e, r, t)).filter(Boolean).map(w => el("span", "w", w)), ...(e.say ? [el("span", "", e.say + (e.here?.(T) || ""))] : [])); return a; });
     go.append(link(el("a", "", "Directions"), "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${q.n}, ${q.a}, ${q.post || G.post}`)), link(el("a", "", G.all[0]), G.all[1]));
@@ -165,6 +167,6 @@ export function installWhatsOn(T, m, { root, canvas, fly, shut, free, loading, n
   P.layer = { id: "whatson", name: "What's on", what: `A purple calendar over the ${up.length} places with something on in the next few weeks, seen from above: ${G.what}`, head: "Events", colour: PURPLE, on: picked, toggle: () => P.show(!picked()) };
   // four times a second, and never under a thumb: up or not, the right size from up here, and the card goes once you've moved off
   let last = 0; P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; fit(); if (P.place && P.from) { const c = T.walk ? fly()?.pos : cam(); if (c && ((T.walk && !afoot()) || Math.hypot(c.x - P.from[0], c.y - P.from[1], c.z - P.from[2]) > P.far)) P.close(); } };
-  P.dispose = () => { P.dead = true; mesh = apart = null; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; clearTimeout(P.wait); mesh = apart = null; card.remove(); style.remove(); };
   return P;
 }

@@ -41,8 +41,12 @@ export const FENCES = [[[12.9, 12.15], [16.25, 11.2], .95], [[16.25, 11.2], [22.
 const thin = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * w / 2, y = (b[0] - a[0]) / l * w / 2; return [[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]]; };
 // What stops you. Not the garden's edges: the 9 cm kerb behind the raised slab and the timber sleepers west of it were in here, so walking in from the path to the paintings you were stopped by nothing you could see (Ash, 30 December 2026: "Invisible wall")
 export const SOLID = [box4(HALL.u0, 0, HALL.v0, 0), box4(0, TOILETS.u1, TOILETS.v0, TOILETS.v1), ...FENCES.map(([a, b]) => Object.assign(thin(a, b, .12), { fence: true })),
-  ...[[[1.3, 3.1], [5, 3.1]], [[0, 9.42], [4.6, 9.42]], [[-17.2, 2.85], [-28, 2.85]], [[-20.6, 9.7], [-28, 9.7]], [[-35.2, 2.55], [-37.9, 2.55]], [[-37.9, 2.55], [-37.9, 9.7]], [[-37.9, 9.75], [-35, 9.75]], [[10.05, 0], [13.4, 0]], [[23.4, 6.5], [25.6, 6.5]]].map(([a, b]) => thin(a, b, .14)),
+  ...[[[-19.7, 2.85], [-26.2, 2.85]], [[-22.8, 9.7], [-26.6, 9.7]], [[-37.9, 2.55], [-37.9, 9.7]], [[-37.9, 9.75], [-36.8, 9.75]], [[10.05, 0], [13.4, 0]], [[23.4, 6.5], [25.6, 6.5]]].map(([a, b]) => thin(a, b, .14)),   // (the ramps' rails, where there's one to see)
   box4(BLOCK.w, BLOCK.w + .2, BLOCK.s, .1), box4(BLOCK.w, BLOCK.e, BLOCK.s, BLOCK.s + .3), box4(BLOCK.e - .4, BLOCK.e, BLOCK.s, BLOCK.n)];
+// The big ramps' sides that have no rail. From the floor there's a yellow wall to see, so it stops you. Up on a ramp there's nothing, so you can step or drive off (30 December 2026, off a list Ash picked from: "the big ramps have invisible walls at the sides")
+export const EDGES = [[[1.3, 3.1], [5, 3.1]], [[0, 9.42], [4.6, 9.42]], [[-17.2, 2.85], [-19.7, 2.85]], [[-26.2, 2.85], [-28, 2.85]], [[-20.6, 9.7], [-22.8, 9.7]], [[-26.6, 9.7], [-28, 9.7]], [[-35.2, 2.55], [-37.9, 2.55]], [[-36.8, 9.75], [-35, 9.75]]];
+export const onRamp = (u, v) => RAMPS.some(r => v > r.v0 && v < r.v1 && u > r.P[0][0] && u < r.P.at(-1)[0]);
+const toEdge = (u, v) => Math.min(...EDGES.map(([[a, b], [c, d]]) => Math.hypot(u - Math.max(Math.min(a, c), Math.min(Math.max(a, c), u)), v - b)));
 // (west of the raised slab the garden stops at an edge of timber sleepers, and it's grass from there down to the floor)
 export const SLEEPERS = [[-16.9, 13.05], [-10.75, 12.42], 1.3], GARDEN = [[[-17.75, 13.14], [-16.9, 13.05], [-10.75, 12.42], [-10.75, 14.5], [-17.75, 14.5]], box4(-10.75, 9, 12.4, 14.5)], PATH = [[[-17.75, 14.5], [9, 14.5], [9, 18.3], [-17.75, 18.3]], [[8.7, 12.5], [16.1, 10.9], [16.1, 18.3], [8.7, 18.3]], [[16.1, 10.9], [22.3, 7.65], [22.3, 18.3], [16.1, 18.3]], [[22.3, 7.65], [25.4, 8.1], [26, 9.8], [28.4, 9.8], [28.4, 14.2], [22.3, 18.3]]];
 export const gone = () => false, noPeople = (x, z) => { const [u, v] = uv(x, z); return u > -42 && u < 26 && v > -3 && v < 13.5 || u > 7.5 && u < 26 && v > -12.5 && v < 0; };
@@ -166,6 +170,9 @@ export function installSkatePark(THREE, T, m, { grid, asphalt } = {}) {
   const over = (u, v) => { let best = null; for (const [a, b, c] of cells.get(Math.floor(u / 4) * 1000 + Math.floor(v / 4)) || []) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue; const p = ((b[1] - c[1]) * (u - c[0]) + (c[0] - b[0]) * (v - c[1])) / d, q = ((c[1] - a[1]) * (u - c[0]) + (a[0] - c[0]) * (v - c[1])) / d; if (p < -1e-6 || q < -1e-6 || p + q > 1.000001) continue; const h = p * a[2] + q * b[2] + (1 - p - q) * c[2]; if (best == null || h > best) best = h; } return best; };
   const topAt = (x, z) => { const [u, v] = uv(x, z); if (u < -42 || u > 29 || v < -24.8 || v > 18.4) return null; const h = over(u, v); return h == null ? null : base + h; };
   (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const t = topAt(x, z); return t == null ? g : Math.max(g, t); } }); for (const R of SOLID) grid?.polygon(Object.assign(R.map(p => at(...p)), { fence: R.fence }));
+  // the open sides: there for anybody on the floor, and not while you're up on a ramp, or till you're clear of the one you've just come off (`clear`: how far that is, further in a car)
+  const sides = EDGES.map(([a, b]) => grid?.polygon(thin(a, b, .14).map(p => at(...p)))); let open = false;
+  const frame = (pos, clear = .6) => { const [u, v] = uv(pos.x, pos.z), now = onRamp(u, v) || open && toEdge(u, v) < clear; if (now !== open) { open = now; for (const B of sides) if (B) B.hidden = open; } return open; };
 
   // ---- the pictures, all drawn here
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }, pick = L => L[Math.floor(rnd() * L.length)];
@@ -213,5 +220,5 @@ export function installSkatePark(THREE, T, m, { grid, asphalt } = {}) {
   const parts = [made(solid), made(stone, { map: concrete(), roughness: .94 }), made(brick, { map: courses() }), made(iron, { map: ribs(), roughness: .75 }), made(signs, { map: signs.map }), made(poster, { map: poster.map }), made(mesh, { map: wire(), onMesh: M => { const t = M.material; if (t) { t.alphaTest = .3; t.transparent = false; t.needsUpdate = true; } M.castShadow = false; } }),
     { positions: new Float32Array(sand), color: rgb(0xc9c0ae), roughness: .97, doubleSide: true, matrix }, { positions: new Float32Array(tar), color: rgb(0x6d6e6d), roughness: .95, doubleSide: true, matrix, onMesh: asphalt }];
   m.addParts(parts);
-  return { base, topAt, heightAt: over, triangles: (solid.P.length + stone.P.length + brick.P.length + iron.P.length + signs.P.length + poster.P.length + mesh.P.length + sand.length + tar.length) / 9 };
+  return { base, topAt, frame, heightAt: over, triangles: (solid.P.length + stone.P.length + brick.P.length + iron.P.length + signs.P.length + poster.P.length + mesh.P.length + sand.length + tar.length) / 9 };
 }

@@ -9,11 +9,11 @@
 // Which room is where, and the ways through, come from each building's own file, so they move with it. Nothing's drawn here, and it listens for nothing: app.html asks as you click (F.on.clickGo, F.on.over), and the
 // corner's looked at six times a second. On a phone it only ever changes with no finger down (the stick rules in CLAUDE.md).
 import * as one from "./inverloch-open-house.mjs?v=5";
-import * as homes from "./inverloch-open-homes.mjs?v=4";
-import * as hub from "./inverloch-hub.mjs?v=8";
-import * as hubIn from "./inverloch-hub-inside.mjs?v=8";
+import * as homes from "./inverloch-open-homes.mjs?v=5";
+import * as hub from "./inverloch-hub.mjs?v=9";
+import * as hubIn from "./inverloch-hub-inside.mjs?v=9";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
-import * as scott from "./inverloch-scott-arcade.mjs?v=6";
+import * as scott from "./inverloch-scott-arcade.mjs?v=7";
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
 // how far a swipe turns you in there, of what it does outside (Ash, 30 December 2026: "When inside a building, the swipe pivot on mobile ... Increase by amount 20% from current"). It was the same as outside. A finger's only: app.html's pointermove
