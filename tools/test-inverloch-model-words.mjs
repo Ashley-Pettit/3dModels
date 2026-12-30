@@ -16,7 +16,7 @@ test("nothing in the town calls you a player, or it a game", () => {
   assert.deepEqual(files.flatMap(said).filter(s => !/EVERY PLAYER WINS A PRIZE|"Town model: |each player in the fight/.test(s)), [], "Say people, someone else or a visitor, and the town or the model (CLAUDE.md, \"A model, not a game\")"); });
 
 test("somebody with no name is a visitor, in every town and in the iPhone app", () => {
-  assert.match(app, /n = "Visitor " \+ id; \} return n; \};/); assert.match(app, /window\.EXPLORE_APP \? "Visitor " \+ \(String\(id\)/); assert.match(app, /\.slice\(0, 16\) \|\| "Visitor";/); });
+  assert.match(app, /n = "Visitor " \+ id; \} return n; \};/); assert.match(app, /some = "Visitor " \+ \(String\(id\).*name = window\.EXPLORE_APP \? some : /); assert.match(app, /\.slice\(0, 16\) \|\| "Visitor", some\);/); });
 
 test("the games keep their words", () => {
   for (const s of ["You're playing Escape Artist: leave it with", "is fighting ${mum ? \"Mumma T-rex\" : \"a T-rex\"}", 'exSay("Show games", "Show extras")']) assert.ok(app.includes(s), s);
