@@ -84995,8 +84995,8 @@ float anNoise(vec2 p) {
       for (const g of roots) { if (g.rest || !g.list.length) continue; const L0 = g.list[0], p = M.copy(L0.place).multiply(T.toTG).multiply(L0.o.matrixWorld).elements, far = Math.hypot((g.x = p[12]) - F.pos.x, (g.z = p[14]) - F.pos.z) > (g.far ? 850 : 900);
         if (far) { if (!g.far) for (const L of g.list) L.h.setMatrix(L.i, AWAY); } else for (const L of g.list) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); g.far = far; } }
     // (what's too small to see from here isn't drawn: looked at every 20 frames, and as soon as you've gone 25 m, so nothing's missing when you jump somewhere)
-    // (and on foot nothing built is drawn past 1 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
-    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.still?.(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1000 : 0); } }
+    // (and on foot nothing built is drawn past 1.3 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
+    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.still?.(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1300 : 0); } }
     if (T.glow) for (const E of T.glow) { const e = E.mat.emissive, k = E.mat.emissiveIntensity * 1e7 + e.getHex();
       if (k !== E.k) { E.k = k; E.h.setEmissive(E.i, e.r, e.g, e.b, E.mat.emissiveIntensity); } }
   }

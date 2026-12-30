@@ -1435,6 +1435,8 @@ def apply_seams(b):
 
 
 FAR_MARK, FAR_WAS = "/*anFarGround2*/", "/*anFarGround1*/"
+# the ground's plainer shapes: [how far from the real ground it may be, how far off it's drawn from], in metres. At High and Ultra, and at Medium
+FAR_LEVELS = ("[[.15,620],[.4,1800]]", "[[.4,1100]]")
 # (as the bundle's own code: @M is three.js's Mesh)
 FAR_GROUND = FAR_MARK + r"""let anHalves=null,anErr=null;function anThin(t,most=.15){const S=128,N=129,{pos:P,nor:Q,uv:U,idx:T}=t,all=P.length/3,count=S*S*2-2,parents=count-S*S;if(!anHalves){anHalves=new Uint8Array(count*4);for(let i=0;i<count;i++){let id=i+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;id&1?bx=by=cx=S:ax=ay=cy=S;while((id>>=1)>1){const mx=ax+bx>>1,my=ay+by>>1;id&1?(bx=ax,by=ay,ax=cx,ay=cy):(ax=bx,ay=by,bx=cx,by=cy);cx=mx;cy=my}anHalves.set([ax,ay,bx,by],i*4)}}
 let W=1;while(W<all&&P[W*3+2]===P[2])W++;const H=all/W;if(W>N||H>N||H%1)return null;
@@ -1444,9 +1446,9 @@ for(let i=0;i<N;i++)keep[i]=keep[i*N]=keep[i*N+S]=keep[S*N+i]=1;for(let i=0;i<S*
 for(let i=count-1;i>=0;i--){const ax=anHalves[i*4],ay=anHalves[i*4+1],bx=anHalves[i*4+2],by=anHalves[i*4+3],mx=ax+bx>>1,my=ay+by>>1,cx=mx+my-ay,cy=my+ax-mx,a=ay*N+ax,b=by*N+bx,m=my*N+mx;let e=Math.max(E[m],Math.abs((Y[a]+Y[b])/2-Y[m]),Math.hypot((X[a]+X[b])/2-X[m],(Z[a]+Z[b])/2-Z[m])*5);if(i<parents)e=Math.max(e,E[(ay+cy>>1)*N+(ax+cx>>1)],E[(by+cy>>1)*N+(bx+cx>>1)]);E[m]=e}anErr={t,E,keep,none}}
 const{E,keep,none}=anErr,at=new Int32Array(N*N).fill(-1),from=[],idx=[],put=(x,y)=>{const k=y*N+x;at[k]<0&&(at[k]=from.length,from.push(k));return at[k]},go=(ax,ay,bx,by,cx,cy)=>{const mx=ax+bx>>1,my=ay+by>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1){if(E[my*N+mx]>most){go(cx,cy,ax,ay,mx,my);go(bx,by,cx,cy,mx,my);return}}else if(none[Math.min(ay,by,cy)*S+Math.min(ax,bx,cx)])return;const a=put(ax,ay),b=put(bx,by),c=put(cx,cy);(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0?idx.push(a,b,c):idx.push(a,c,b)};go(0,0,S,S,S,0);go(S,S,0,0,0,S);
 const n=from.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);for(let i=0;i<n;i++){const q=from[i],k=(q/N|0)*W+q%N;for(let c=0;c<3;c++)pos[i*3+c]=P[k*3+c],nor[i*3+c]=Q[k*3+c];uv[i*2]=U[k*2];uv[i*2+1]=U[k*2+1];keep[q]||(pos[i*3+1]-=.25)}return{pos,nor,uv,idx:Uint16Array.from(idx)}}
-class anFarGround{constructor(){this.tiles=[]}
-add(group,near,t,make){if(t.idx.length<18e3)return;const g=near.geometry,L=[near];let n=t.idx.length;for(const most of[.15,.4]){const f=anThin(t,most);if(!f||f.idx.length>n*.75)break;n=f.idx.length;const q=new @M(make(f),near.material);q.name="terrain";q.receiveShadow=!0;q.visible=!1;group.add(q);L.push(q)}anErr=null;if(L.length<2)return;g.boundingBox||g.computeBoundingBox();this.tiles.push({L,on:0,box:g.boundingBox.clone()})}
-update(p){for(const t of this.tiles){const d=t.box.distanceToPoint(p),k=Math.min(t.L.length-1,d>(t.on>1?1650:1800)?2:d>(t.on>0?550:620)?1:0);k!==t.on&&(t.L[t.on].visible=!1,t.L[t.on=k].visible=!0)}}}
+class anFarGround{constructor(levels){this.tiles=[];this.levels=levels}
+add(group,near,t,make){if(t.idx.length<18e3)return;const g=near.geometry,L=[near];let n=t.idx.length;for(const[most]of this.levels){const f=anThin(t,most);if(!f||f.idx.length>n*.75)break;n=f.idx.length;const q=new @M(anPack(make(f)),near.material);q.name="terrain";q.receiveShadow=!0;q.visible=!1;group.add(q);L.push(q)}anErr=null;if(L.length<2)return;g.boundingBox||g.computeBoundingBox();this.tiles.push({L,on:0,box:g.boundingBox.clone()})}
+update(p){for(const t of this.tiles){const d=t.box.distanceToPoint(p);let k=0;while(k<t.L.length-1&&d>this.levels[k][1]*(t.on>k?.9:1))k++;k!==t.on&&(t.L[t.on].visible=!1,t.L[t.on=k].visible=!0)}}}
 """
 
 
@@ -1459,7 +1461,7 @@ def apply_far_ground(b):
     What you walk, drive and land on isn't this at all (`groundAt`), and nothing's different within 550 m.
     Since 30 December 2026 (Ash: "Look at reducing draw distance of intense things") that goes for Medium as well, where the ground is a point every 20 m; Low, for the smallest phones, keeps the one shape. And for
     every square, not only the whole ones: 26 of the 52 were left as they were, for a finer bit cut out of them or for being at the model's edge, and they were most of what was drawn. Beside a hole every point's kept,
-    as it is along an edge. From 1,800 m off there's a third go, within 40 cm: a quarter of a dot again."""
+    as it is along an edge. From 1,800 m off there's a third go, within 40 cm: a quarter of a dot again. Medium has only that one, from 1,100 m, to go easy on a phone's memory: under 2 MB."""
     if FAR_MARK in b:
         return b
     if FAR_WAS in b:  # (the first go of this, 29 December: whole squares only, High and Ultra only, one go)
@@ -1468,7 +1470,7 @@ def apply_far_ground(b):
         if b.count(was) != 1 or b.count(now) != 1 or not made:
             raise SystemExit("Can't find the far ground to do again.")
         b = b[:i] + FAR_GROUND.replace("@M", made.group(1)) + b[j:]
-        return b.replace(was, was.replace("i.dx<15", "i.anThins")).replace(now, "S.anThins=this.quality!==\"low\";" + now)
+        return b.replace(was, was.replace("i.dx<15?new anFarGround", "i.anThins?new anFarGround(i.dx<15?%s:%s)" % FAR_LEVELS)).replace(now, "S.anThins=this.quality!==\"low\";" + now)
     tiles = re.compile(r"const ([\w$]+)=new ([\w$]+);for\(const l of t\)\{const c=new ([\w$]+)\(sy\(l\),anM\[l\.wing\|\|0\]\);c\.receiveShadow=!0,c\.name=\"terrain\",\1\.add\(c\)\}")
     shape = re.compile(r"function sy\(\{pos:i,nor:t,uv:e,idx:n\}\)\{const s=new ([\w$]+);return s\.setAttribute\(\"position\",new ([\w$]+)\(i,3\)\)")
     put = "this.scene.add(ry(S,M,m,this.tide,T,E))"
@@ -1477,7 +1479,7 @@ def apply_far_ground(b):
         if n != 1:
             raise SystemExit("Can't find %s for the far ground (%d matches)." % (what, n))
     code = FAR_GROUND.replace("@M", tiles.search(b).group(3))
-    b = tiles.sub(lambda q: q.group(0)[:-1].replace(";for(", ",anFarG=i.anThins?new anFarGround:null;for(", 1) + ";anFarG&&anFarG.add({0},c,l,sy)}}{0}.anFar=anFarG;".format(q.group(1)), b, count=1)
+    b = tiles.sub(lambda q: q.group(0)[:-1].replace(";for(", ",anFarG=i.anThins?new anFarGround(i.dx<15?%s:%s):null;for(" % FAR_LEVELS, 1) + ";anFarG&&anFarG.add({0},c,l,sy)}}{0}.anFar=anFarG;".format(q.group(1)), b, count=1)
     b = b.replace(put, "S.anThins=this.quality!==\"low\";this.scene.add(this.anGround=ry(S,M,m,this.tide,T,E))")
     b = look.sub(lambda q: "%sthis.anGround?.anFar?.update(%s.position)," % (q.group(1), q.group(2)), b, count=1)
     at = b.find("function sy(")
@@ -1575,6 +1577,7 @@ def apply_fewer(b):
 
 WIDE_MARK = "/*anWide1*/"
 WIDE = (300, 1200)  # (a piece over this many metres across is cut as well, if it has more triangles than this)
+WIDE_TOWN = 5000  # (the streets' and the houses' own, which are few and big: at 1,200 they came to 1,200 more lists for the graphics chip, about 9 MB on an iPhone, for 3% fewer triangles)
 # is a piece all low: paving, a lawn, a kerb? Not if anything in it stands half a metre or more (up to 1,500 of its triangles are asked)
 LOW = r"""function anLow(d){const g=d.geometry,P=g.attributes.position?.array,I=g.index?.array,n=P?(I?I.length:P.length/3)/3|0:0;if(!n||!(d.matrix.elements[5]>.99))return!1;
 for(let t=0,s=Math.max(1,n/1500|0);t<n;t+=s){const a=(I?I[t*3]:t*3)*3,b=(I?I[t*3+1]:t*3+1)*3,c=(I?I[t*3+2]:t*3+2)*3,y=P[a+1],u=P[b+1]-y,v=P[c+1]-y;if(Math.max(u,v,0)-Math.min(u,v,0)<.5)continue;
@@ -1587,7 +1590,7 @@ def apply_wide(b):
     reducing draw distance of intense things"). What reaches right across town is in view whichever way you look, so all of it was drawn, in every frame, and again for the shadows: 67 pieces and 420,000
     triangles that apply_blocks left whole. It cut only what had over 9,000 triangles, so the lines on half the town's roads (13,000 and 10,000, under the streets' 16,000) stayed one piece each, 8 km across.
     And it left whatever has an onMesh, which is most of what the places on Rod's list are made of: one piece of 53,000, one of 33,000. Now a piece over 300 m across with more than 1,200 triangles
-    is halved till it isn't. A part that says `cut` is cut though it has an onMesh: say it when all that does is change the look (its blocks share the material), and never when it keeps the mesh to
+    is halved till it isn't (5,000 for the streets and the houses). A part that says `cut` is cut though it has an onMesh: say it when all that does is change the look (its blocks share the material), and never when it keeps the mesh to
     move or bend it. Asphalt laid on the ground is cut too. The town keeps where it lies, for how high the road is (`anRoad`), and only that.
     Not one triangle is moved, changed or left out: farThings and smallThings (town3d/join-parts.mjs) then have pieces small enough to leave out. What's all low (`low`: paving, lawns, kerbs) is
     told from what isn't, for farThings to stop drawing sooner, and it throws no shadow: town-wide pieces did, because the town has hills in it."""
@@ -1598,6 +1601,7 @@ def apply_wide(b):
         ("function anBlocks(g,most,least){", WIDE_MARK + LOW + "function anBlocks(g,most,least,wide=%d,few=%d){" % (most, few), "the block cutter"),
         ("if(n<=most||g.groups.length||", "if(n<=Math.min(most,few)||g.groups.length||", "how few triangles are left whole"),
         ("if(!(j-i>most&&Math.max(b-a,d-c)>=least)){", "const w=Math.max(b-a,d-c);if(!(j-i>most&&w>=least||j-i>few&&w>=wide)){", "where the cutting stops"),
+        ("function anInBlocks(d,most,least){const L=anBlocks(d.geometry,most,least);", "function anInBlocks(d,most,least,wide,few){const L=anBlocks(d.geometry,most,least,wide,few);", "what cuts a piece"),
         ("(this.roadOverlay.add(o.getAttribute(\"position\").array),o.userData.keepArrays=!0)", "(this.roadOverlay.add(d.anRoad=o.getAttribute(\"position\").array),o.userData.keepArrays=!0)", "the asphalt the app lays"),
         ("r.onMesh||r.opacity<1?e.add(d):(d.anBits=anInBlocks(d,9e3,110),e.add(...d.anBits)),(d.anBits||[d]).forEach(q=>{",
          "r.onMesh&&!r.cut||r.opacity<1?e.add(d):(d.anRoad&&(o.userData.keepArrays=!1),d.anBits=anInBlocks(d,9e3,110),d.anRoad&&d.anBits.length<2&&(o.userData.keepArrays=!0),e.add(...d.anBits)),(d.anBits||[d]).forEach(q=>{r.onGround&&(!r.onMesh||r.cut)&&(q.userData.low=anLow(q))&&(q.castShadow=!1);if(d.anRoad)return;", "where the app's parts are cut"),
@@ -1606,6 +1610,10 @@ def apply_wide(b):
         if b.count(old) != 1:
             raise SystemExit("Can't find %s (%d matches)." % (what, b.count(old)))
         b = b.replace(old, new)
+    for old, n in ((",16e3,200)", 3), (",12e3,150)", 1)):
+        if b.count(old) != n:
+            raise SystemExit("Can't find where the streets and the houses are cut (%d matches of %s)." % (b.count(old), old))
+        b = b.replace(old, "%s,%d,%d)" % (old[:-1], most, WIDE_TOWN))
     return b
 
 

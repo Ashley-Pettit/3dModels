@@ -118,15 +118,16 @@ export function smallThings(model, least = 1.5) {
   return n;
 }
 
-// On foot, nothing that's been built is drawn past 1 km (Ash, 29 December 2026: "stop at 1 km on foot ... Leave flying and Sky view alone"). There was no limit at all: every house, street and shop in the way you
+// On foot, nothing that's been built is drawn past 1.3 km (Ash, 29 December 2026: "stop at 1 km on foot ... Leave flying and Sky view alone"). There was no limit at all: every house, street and shop in the way you
 // looked was drawn, 8 km off or not, behind the ones across the road. It's a fifth of the drawing, and at most one dot in 700 looks any different. The ground, the water, the trees and the parked cars have their
 // own ways, and the model's own landmarks (the jetty and so on) are always there.
 // What you'd miss on the skyline is drawn to 4 km: the resort up on its hill from the surf beach, The Caves and Eagles Nest along the cliffs ([x, z, how far round it]).
 // What lies flat (paving, lawns, kerbs, the lines on the roads: `low`, which the model works out) stops at 400 m: from head height it's edge on, thinner than a dot by then. The roads themselves stop at 700 m, where the ground's own picture has them anyway (Ash, 30 December 2026: "Look at reducing
-// draw distance of intense things ... without decreasing detail of buildings"). Buildings keep their 1 km: at 800 m roofs went from the hill as you looked back from the jetty.
+// draw distance of intense things ... without decreasing detail of buildings"). Buildings were 1 km and are 1.3: that was to the near edge of pieces up to 500 m deep, so plenty further
+// off showed, and once those were cut up the roofs along the hill went as you looked back from the jetty. Compare that view before making it less.
 // Called with smallThings, with how far to draw (0: everything), and measured to the near edge of each piece, so nothing goes that you could be standing by. It uses three.js's layers, not `visible`, which other
 // things set. What has ever moved is left alone, and so is all of it from more than 15 m up: on a phone everything went to the graphics chip behind the loading screen, so nothing's sent as it comes back.
-export const FAR_OFF = 1000, SKYLINE = [[-3850, 1340, 260], [-4350, 2825, 130], [-5107, 3795, 130]], SEEN = 4000, LOW_OFF = 400, ROAD_OFF = 700; const LINES = new Set(["road-markings", "road-seams"]), BUILT = new Set(["guest", "buildings", "roads", "road-markings", "road-seams"]), UP = 15, SLACK = 40, known = new WeakMap(), gone = new WeakMap();
+export const FAR_OFF = 1300, SKYLINE = [[-3850, 1340, 260], [-4350, 2825, 130], [-5107, 3795, 130]], SEEN = 4000, LOW_OFF = 400, ROAD_OFF = 700; const LINES = new Set(["road-markings", "road-seams"]), BUILT = new Set(["guest", "buildings", "roads", "road-markings", "road-seams"]), UP = 15, SLACK = 40, known = new WeakMap(), gone = new WeakMap();
 export function farThings(model, most) {
   const { scene, camera: c } = model?.insides?.() || {}; if (!scene || !c) return 0; let off = gone.get(scene); if (!off) gone.set(scene, off = new Set());
   const show = o => { o.layers.mask = known.get(o).mask; off.delete(o); }, { x, y, z } = c.position; if (most && y - (model.groundAt?.(x, z) ?? 0) > UP) most = 0;
