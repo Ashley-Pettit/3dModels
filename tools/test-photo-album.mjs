@@ -46,7 +46,7 @@ test("nothing's lost: a folder that's gone, a browser that won't keep them, a bo
 
 test("in the page: on a computer, fetched when it's first wanted, and gone with the town. The switch for it is Ash's", () => {
   assert.match(app, /const picAlbum = \(\) => picBook \|\|= import\(new URL\("photo-album\.mjs\?v=\d+"/); assert.match(app, /picBusy = false; if \(C\.photos\?\.own\) return C\.photos\.take\(\{ blob, name \}\); if \(picPick\) return picPC\(\{ blob, name \}\);/); assert.match(app, /picWait\.remove\(\); C\.photos\?\.shut\(\);/); assert.match(app, /const MENUS = "[^"]*\.bs-pics, \.bs-picswait, /); assert.match(app, /F\.fullAgain = firstFull;/);
-  assert.match(app, /fold\("ash-photos", "Taking photos", T\.car\?\.photos \? photoSec\(\) : null\)/); assert.match(app, /if \(T\.car\?\.photos\?\.own\) \{ const b = act\("photos", "Your photos"/);
+  assert.match(app, /fold\("ash-photos", "Taking photos", T\.car\?\.photos \? photoSec\(\) : null\)/); assert.match(app, /const own = T\.car\?\.photos\?\.own, got = T\.car\?\.sent\?\.any; if \(own \|\| got\) \{ const b = act\("photos", "Your photos"/);
   // Explore keeps back a toast it doesn't know (TOAST_KEEP), so these get past it
   const known = new RegExp(/TOAST_KEEP = \/(.*)\/;/.exec(app)[1]); for (const m of code.matchAll(/toast\((`[^`]*`|"[^"]*"), \d+(, true)?\)/g)) assert.ok(m[2] || known.test(m[1].slice(1)), m[1]);
   assert.doesNotMatch(code, /addEventListener|setInterval|fetch\(/); assert.equal(typeof writeTo, "function"); });

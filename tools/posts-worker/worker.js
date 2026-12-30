@@ -37,6 +37,14 @@
 // Who's visited is only for Ash (his choice, 29 December 2026: "Prepare, then go private"): it has the names players typed. So that list, and
 // the last day's visits (/<the visits' topic>/json), need the map edits password. Sending a visit doesn't.
 // Table: kept(kind, id, time, n, j), kind being note, report, home, visit or said. n: a visit's length in seconds.
+// Photos people send each other in the app (Ash, 30 December 2026: "i want to be able to share photos ... Opens for the player the next time they open the app"). Everybody's browser makes itself a key, and tells the others in
+// town only its address, which is worked out from the key here and there (`box`). So whoever knows the address can send there, and only the one with the key can look inside. All of these need the header X-Photo-Key, the caller's own:
+//   POST /photos            body = {to: [addresses], n: who from, g: which town} on the first line, then the JPEG in base64  ->  {ok, id, to: how many it went to}
+//   GET  /photos            ->  {m: [{id, time, n, g, from: the sender's address}]} what's waiting for you, oldest first
+//   GET  /photos/<id>       ->  the JPEG in base64, if it's waiting for you
+//   POST /photos/<id>/had   ->  {ok}  (you've got it. Once everyone it went to has, it's deleted)
+// 20 an hour from one sender, 20 waiting for one address, 400 in all, and gone after 30 days whoever hasn't come. In base64 as that's how D1 hands it over without the Worker having to take it to bits (10 ms is all it gets).
+// To stop it all at once: INSERT OR REPLACE INTO settings (k, v) VALUES ('photos', 'off') in the D1 console. Tables: photos(id, time, who, sender, n, g, jpg), photo_to(photo, addr). They make themselves.
 // This file is the copy of record; README.md beside it says how to put it live.
 
 const BOARD = "explore-inverloch-board-v7k3q", USAGE = "explore-3dmodels-usage-v6q3p", SAID = "explore-3dmodels-said-m7c2r";
@@ -182,6 +190,34 @@ async function kept(req, env, what, now) {
   return out ? new Response(typeof out === "string" ? out : JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } }) : json({ error: "not found" }, 404);
 }
 
+// ---- photos, from one person to another
+const PHOTO = { max: 900000, days: 30, hour: 20, waiting: 20, all: 400, most: 5 };
+const PHOTO_TABLES = ["CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, time INTEGER NOT NULL, who TEXT NOT NULL, sender TEXT NOT NULL, n TEXT NOT NULL, g TEXT NOT NULL, jpg TEXT NOT NULL)", "CREATE INDEX IF NOT EXISTS photos_who ON photos (who, time)",
+  "CREATE TABLE IF NOT EXISTS photo_to (photo TEXT NOT NULL, addr TEXT NOT NULL, PRIMARY KEY (addr, photo))", "CREATE INDEX IF NOT EXISTS photo_to_photo ON photo_to (photo)"];
+const box = async key => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("explore-photo:" + key)))].slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join("");
+const ORPHANS = "DELETE FROM photos WHERE id NOT IN (SELECT photo FROM photo_to)";
+async function photos(req, env, parts, now) {
+  const key = req.headers.get("X-Photo-Key") || "", id = parts[1] || "", what = parts[2] || ""; if (!/^[0-9a-f]{32}$/.test(key)) return json({ error: "no key" }, 401);
+  const mine = await box(key), one = (sql, ...a) => env.DB.prepare(sql).bind(...a).first("n"), plain = (body, type) => new Response(body, { headers: { ...CORS, "Content-Type": type, "Cache-Control": "no-store" } });
+  if (req.method === "GET" && !id) return plain(JSON.stringify({ m: (await env.DB.prepare("SELECT p.id, p.time, p.n, p.g, p.sender AS \"from\" FROM photo_to t JOIN photos p ON p.id = t.photo WHERE t.addr = ? AND p.time > ? ORDER BY p.time, p.id LIMIT 20").bind(mine, now - PHOTO.days * DAY).all()).results }), "application/json");
+  if (req.method === "GET" && !what) { const jpg = await env.DB.prepare("SELECT p.jpg FROM photo_to t JOIN photos p ON p.id = t.photo WHERE t.addr = ? AND t.photo = ?").bind(mine, id).first("jpg"); return jpg ? plain(jpg, "text/plain") : json({ error: "not found" }, 404); }
+  if (req.method !== "POST" || (id && what !== "had") || parts.length > 3) return json({ error: "not found" }, 404);
+  if (id) { await env.DB.batch([env.DB.prepare("DELETE FROM photo_to WHERE addr = ? AND photo = ?").bind(mine, id), env.DB.prepare(ORPHANS)]); return json({ ok: true }); }
+  if ((await env.DB.prepare("SELECT v FROM settings WHERE k = 'photos'").first("v")) === "off") return json({ error: "off" }, 403);
+  const body = await req.text(), cut = body.indexOf("\n"), jpg = body.slice(cut + 1); if (body.length > PHOTO.max) return json({ error: "too big" }, 413);
+  let h; try { h = JSON.parse(body.slice(0, cut)); } catch { return json({ error: "not a photo" }, 400); }
+  const to = [...new Set(Array.isArray(h?.to) ? h.to : [])].filter(a => typeof a === "string" && /^[0-9a-f]{24}$/.test(a) && a !== mine).slice(0, PHOTO.most), n = text(String(h?.n ?? "").replace(/[<>\u0000-\u001f]/g, ""), 16);
+  if (!to.length || !n || !["moo", "logan", "inv"].includes(h.g) || jpg.length < 200 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(jpg)) return json({ error: "not a photo" }, 400);  // (/9j/ is how every JPEG starts)
+  const who = await hash(from(req.headers.get("CF-Connecting-IP") || "")); if ((await one("SELECT COUNT(*) AS n FROM photos WHERE who = ? AND time > ?", who, now - 3600)) >= PHOTO.hour) return json({ error: "too many, wait an hour" }, 429);
+  await env.DB.batch([env.DB.prepare("DELETE FROM photo_to WHERE photo IN (SELECT id FROM photos WHERE time < ?)").bind(now - PHOTO.days * DAY), env.DB.prepare(ORPHANS)]);
+  const open = []; for (const a of to) if ((await one("SELECT COUNT(*) AS n FROM photo_to WHERE addr = ?", a)) < PHOTO.waiting) open.push(a);
+  if (!open.length || (await one("SELECT COUNT(*) AS n FROM photos")) >= PHOTO.all) return json({ error: "full" }, 409);
+  const pid = rid(); await env.DB.batch([env.DB.prepare("INSERT INTO photos (id, time, who, sender, n, g, jpg) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(pid, now, who, mine, n, h.g, jpg), ...open.map(a => env.DB.prepare("INSERT INTO photo_to (photo, addr) VALUES (?, ?)").bind(pid, a))]);
+  return json({ ok: true, id: pid, to: open.length });
+}
+// (the first time anybody asks, there are no tables yet)
+async function photosFirst(req, env, parts, now) { const again = req.clone(); try { return await photos(req, env, parts, now); } catch (e) { if (!/no such table/i.test(String(e?.message || e))) throw e; for (const s of PHOTO_TABLES) await env.DB.prepare(s).run(); return photos(again, env, parts, now); } }
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -189,6 +225,7 @@ export default {
     if (!parts.length) return new Response("Explore's message box.", { headers: CORS });
     if (topic === "edits") return edits(req, env, parts, Math.floor(Date.now() / 1000));
     if (topic === "kept") return req.method === "GET" && parts.length === 2 ? kept(req, env, parts[1], Math.floor(Date.now() / 1000)) : json({ error: "not found" }, 404);
+    if (topic === "photos") return photosFirst(req, env, parts, Math.floor(Date.now() / 1000));
     if (topic === "hide") return hide(req, env, parts, Math.floor(Date.now() / 1000));
     if (!TOPICS.has(topic)) return json({ error: "unknown topic" }, 404);
     const now = Math.floor(Date.now() / 1000);
