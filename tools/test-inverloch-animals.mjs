@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as A from "../town3d/inverloch-animals.mjs";
 import { fights } from "./flicker/planes.mjs";
+import { PAD, PATH, SIGNS } from "../town3d/inverloch-prime-signs.mjs";
+import { BLOCK, FRONT, SIDE, YARD } from "../town3d/inverloch-inlet.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/inverloch-animals.mjs"), town = JSON.parse(read("town3d/town.json"));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), KMH = 3.6;
@@ -137,3 +139,16 @@ test("in Sky view a tap on the kangaroo, or on the ground within 8 m of it, find
   assert.equal(tap(-13, 5.9, -172, false), roo, "on it"); assert.equal(tap(-6, 5, -172, false), null, "7 m off isn't on it"); for (const [x, z] of [[-5.1, -172], [-20.9, -172], [-13, -164.1], [-13, -179.9]]) assert.equal(tap(x, 5, z, true), roo, `${x}, ${z}`); for (const [x, z] of [[-4.8, -172], [-13, -180.3], [-7, -166]]) assert.equal(tap(x, 5, z, true), null, `${x}, ${z}`);
   assert.equal(tap(-13, 5.9, -172, true, .02, { x: -13, y: 5.9, z: 100 }), null, "too far off to be drawn"); roo.takenBy = "someone"; assert.equal(tap(-13, 5.9, -172, true), null, "somebody else is it");
   for (const w of ["T.rooAsk?.tap(R, wide, false,", "T.rooAsk?.tap(R, wide, true,", "T.rooAsk?.frame();", "T.rooAsk?.remove();", "driveHide(); T.rooAsk?.hide();"]) assert.equal(app.split(w).length, 2, w); });
+
+// ---- Ash, 30 December 2026, with a picture of it on the grass in front of the blue Inverloch Prime sign: "move kangaroo here"
+test("the kangaroo lives by the three signs: on the grass, clear of the path and the shop, and not in front of a sign from the start or from where a tap on one walks you", () => {
+  const n = v => +v, home = app.match(/\{ k: "roo", x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), name: "(.*?)",.*?\n\s*stand: \{ x: (-?[\d.]+), z: (-?[\d.]+), yaw: Math\.atan2\((-?[\d.]+), (-?[\d.]+)\)/s), [x, z] = home.slice(1, 3).map(n), stand = home.slice(5, 7).map(n), yaw = Math.atan2(n(home[7]), n(home[8]));
+  const inside = (R, px, pz) => { let c = false; R.forEach(([ax, az], i) => { const [bx, bz] = R[(i + 1) % R.length]; if ((az > pz) !== (bz > pz) && px < (bx - ax) * (pz - az) / (bz - az) + ax) c = !c; }); return c; }, off = ([ax, az], [bx, bz], px = x, pz = z) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(ax + dx * k - px, az + dz * k - pz); }, ring = R => Math.min(...R.map((p, i) => off(p, R[(i + 1) % R.length])));
+  assert.ok(inside(BLOCK, x, z)); for (const [what, R, least] of [["the path", PATH, 2.5], ["the paving by the signs", PAD, 2.5], ["the shop's yard", YARD, 1.5]]) assert.ok(!inside(R, x, z) && ring(R) > least, `${what}: ${ring(R).toFixed(2)} m`); for (const [a, b] of [FRONT, SIDE]) assert.ok(off(a, b) > 1.5);
+  // (a click counts as on it within a metre of its middle, BE.roo.hit)
+  const start = app.match(/walkStart: \{ x: (-98[\d.]*), z: (-?[\d.]+)/).slice(1).map(n); assert.ok(Math.hypot(start[0] - x, start[1] - z) > A.BE.roo.near + 1, "nobody starts with its button up");
+  for (const q of SIGNS) for (const from of [start, stand, [q.at[0] + q.face[0] * 4.5, q.at[1] + q.face[1] * 4.5], [q.at[0] + q.face[0] * 9, q.at[1] + q.face[1] * 9]]) assert.ok(off(from, q.at) > A.BE.roo.hit + .8, `it's ${off(from, q.at).toFixed(2)} m from the line from ${from.map(v => v.toFixed(1))} to the ${q.id} sign`);
+  // where Go to stands you: near enough for the button, looking at it, on the block, and further from the kerb's cars than from the kangaroo
+  const d = Math.hypot(stand[0] - x, stand[1] - z); assert.ok(d > 3.5 && d < A.BE.roo.near - .5, `${d}`); assert.ok(Math.abs(wrap(yaw - Math.atan2(stand[0] - x, stand[1] - z))) < .02); assert.ok(inside(BLOCK, ...stand)); assert.ok(stand[1] < -354.5);
+  const [name, what, ...at] = JSON.parse(read("new-to-check/kangaroo-at-the-signs.json")).inv; assert.match(name + what, /three signs/); assert.deepEqual(at.slice(0, 2), stand); assert.ok(Math.abs(wrap(at[2] - yaw)) < .01);
+  assert.match(home[4], /^The Inverloch Prime signs: the kangaroo$/); assert.match(read("town3d/inverloch-prime-menu.mjs"), /id: "kangaroo", v: 2, silly: true, n: "Be a kangaroo", t: "On the grass beside these signs\./); });

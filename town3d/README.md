@@ -7814,7 +7814,7 @@ sporadic only. Move the drone away from 11 Norman Rd, somewhere near city, same 
 
 - **`inverloch-animals.mjs`** has all of it: the shapes, how each moves, the sounds, and the ones that look after themselves. No pictures, no shaders, no listeners, nothing fetched. Each animal is one mesh with its colours in its corners, bent on
   bones worked out here and written over the same lists each frame: about 0.1 ms on the test computer, which has no graphics chip. Loaded with the town and made behind the loading screen.
-- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo on The Glade's lawn, the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
+- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo by the three Inverloch Prime signs (on The Glade's lawn until 30 December 2026: "The kangaroo's by the three signs", below), the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
   which stands you facing them (`look`), and brings one home first if somebody's left it somewhere (`beast`, `C.bring`). Left alone, each goes home once you're 150 m off.
 - **Why the kangaroo isn't a car.** It goes where the stick points from the first push, sideways and back too, and turns its body to suit. It has no throttle and no steering, only hops: two a second, longer the further you push, its feet still while
   they're down. In the air it can only turn a little, so it changes direction as it lands. A light push and it walks on its hands and tail. The view doesn't sit behind it (`K.free`): it stays the way you left it and comes round slowly after 1.5 s.
@@ -8601,7 +8601,7 @@ where a few of the flags stood. The trees are 4 m nearer the fence than they are
 - **`SEED`** rolls its dice. It's a number where no two cut-outs land on the same plane and flicker. If you move anything, run `tools/test-inverloch-glade-bush.mjs`, and if it says two do, try the next number.
 - **What it costs:** 28,000 triangles (22,400 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. Looking at The Glade there's 2 to 5% more to draw. The list's limits went from 434,000 to 462,000 triangles and from 1,280 rows to 1,408. It all goes behind the loading screen:
   no listener, timer or fetch.
-- **Moved out of its way:** the kangaroo (`INV_ANIMALS`), which stood in the middle of it, is up on the lawn by the old tree. The golden plane's spot at The Glade (`roam`) is on the flat top of the lawn, and its other one near here, which had Rainbow Park's playground built round it, is on the grass by
+- **Moved out of its way:** the kangaroo (`INV_ANIMALS`), which stood in the middle of it, went up on the lawn by the old tree (and to the three signs on 30 December). The golden plane's spot at The Glade (`roam`) is on the flat top of the lawn, and its other one near here, which had Rainbow Park's playground built round it, is on the grass by
   Ramsey Boulevard. The yacht club's scrub starts at the end of this (`WAY_IN` in `inverloch-yacht.mjs`).
 
 **Guesses.** Which bush stands where inside it, and how high (by eye off the photos). West of track 1 it's off the aerial alone, and stops at about -86, short of the koalas' gum: the real one goes on to the car park. The phone's compass was out by up to 30 degrees on the lawn, so the tables, posts and trees there are
@@ -11585,3 +11585,15 @@ Ash: "if people donate to get an upgrade, rather than just donating, how do we k
 - **The amounts** ($50, or $100 for a larger building) are Rod's, from the Lions' offer in #1849. The Lions' page has the bank details; none are in the model.
 - **Before it's on for all:** two places still offer the same for nothing, "Ask for my house to be updated" on a claimed house's card and "Contact us if you'd like a free high res upgrade" on a for sale sign, and the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
 - `node --test tools/test-inverloch-house-upgrades.mjs`.
+
+## Inverloch: the kangaroo's by the three signs (30 December 2026)
+
+Ash, with a picture of it standing on the grass in front of the blue Inverloch Prime sign: "move kangaroo here". It lived at The Glade.
+
+- **Where:** -92.85, -356.75, facing the street (`INV_ANIMALS` in `app.html`). The camera was worked out from 17 points on the signs in the picture (2 px out on average), and the town drawn from there has the kangaroo where his does.
+- **It's in nobody's way.** It's 3 m off the path, and over 2 m to the side of the line to each sign, from the start and from where a tap on one walks you. A tap that near a sign still opens the sign, and one from Sky view does too: the signs and the fish and chip shop are asked
+  before the grass within 8 m of the kangaroo.
+- **Be the kangaroo** comes up within 6 m, so not where everyone starts (8.5 m off), but it does in front of the blue sign.
+- **`stand`** (Go to, the red sign's Be a kangaroo and What's new) is on the lawn, not the footpath: there a car parked at the kerb is as near, and the button said Get in the car.
+- The red sign's words and picture of it are new too. Nothing more is drawn or loaded, and it still goes home once you've left it and are 150 m off.
+- `node --test tools/test-inverloch-animals.mjs`.
