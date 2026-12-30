@@ -1,4 +1,4 @@
-// Always up, for everyone: Ash's switches for Market day, the carnival and the Christmas tree in Settings, Just you, and what the town says and offers while they're on (app.html; how it's kept is in
+// Always up, for everyone: Ash's switches for Market day, the carnival and the Christmas tree in Settings, Admin, and what the town says and offers while they're on (app.html; how it's kept is in
 // test-inverloch-market-day-shared.mjs, and the stand's going in test-inverloch-buttons.mjs): node --test tools/test-inverloch-always-up.mjs
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -7,7 +7,7 @@
 // outside but no good (behind a bush, round the back), and give those a `look` in inverloch-gps.mjs, inverloch-shops.mjs or invPlaces (app.html).
 // THREE_JS=/path/to/three.min.js where the CDN can't be reached.
 const { chromium } = require('playwright'), fs = require('fs'), [base = 'http://localhost:8765/3dModels', out] = process.argv.slice(2);
-const swaps = [['const BS = { B: null', 'const BS = window.BS = { B: null'], ['const jumpThere = (x, z, label, look, near) =>', 'const jumpThere = window.anJump = (x, z, label, look, near) =>'], ['const townNews = place =>', 'const townNews = window.anNews = place =>'],
+const swaps = [['const BS = { B: null', 'const BS = window.BS = { B: null'], ['const jumpThere = (x, z, label, look, near) =>', 'const jumpThere = window.anJump = (x, z, label, look, near) =>'], ['const townNews = (place, all = true) =>', 'const townNews = window.anNews = (place, all = true) =>'],
   ['const invPlaces = () => {', 'const invPlaces = window.anPlaces = () => {'], ['const rideSpots = () =>', 'const rideSpots = window.anRides = () =>'], ['const toNew = q => {', 'const toNew = window.anToNew = q => {']];
 (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: 640, height: 400 } });
   await c.route(u => u.origin !== new URL(base).origin, r => r.abort());  // (nothing of ours is asked for or told, only three.js)

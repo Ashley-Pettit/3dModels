@@ -44,7 +44,7 @@ test("nothing's lost: a folder that's gone, a browser that won't keep them, a bo
   const S = page({ dir: null }); await S.A.take({ name: "a.jpg", blob: 1 }); await S.A.open(); S.btn("Choose a folder").onclick(E); await new Promise(r => setTimeout(r, 900)); assert.ok(S.find("bs-picswait").hidden && S.A.up); assert.equal(S.store.size, 1); assert.deepEqual(S.toasts, []);
   const N = page({ dir: "none" }); await N.A.open(); assert.ok(!N.btn("Choose a folder"), "a browser that can't: the album's still there"); });
 
-test("in the page: only with Ash's switch on, on a computer, fetched when it's first wanted, and gone with the town. Everybody else's photos go where they did", () => {
+test("in the page: on a computer, fetched when it's first wanted, and gone with the town. The switch for it is Ash's", () => {
   assert.match(app, /const picAlbum = \(\) => picBook \|\|= import\(new URL\("photo-album\.mjs\?v=\d+"/); assert.match(app, /picBusy = false; if \(C\.photos\?\.own\) return C\.photos\.take\(\{ blob, name \}\); if \(picPick\) return picPC\(\{ blob, name \}\);/); assert.match(app, /picWait\.remove\(\); C\.photos\?\.shut\(\);/); assert.match(app, /const MENUS = "[^"]*\.bs-pics, \.bs-picswait, /); assert.match(app, /F\.fullAgain = firstFull;/);
   assert.match(app, /fold\("ash-photos", "Taking photos", isAsh\(\) && T\.car\?\.photos \? photoSec\(\) : null\)/); assert.match(app, /if \(T\.car\?\.photos\?\.own\) \{ const b = act\("photos", "Your photos"/);
   // Explore keeps back a toast it doesn't know (TOAST_KEEP), so these get past it
@@ -52,16 +52,16 @@ test("in the page: only with Ash's switch on, on a computer, fetched when it's f
   assert.doesNotMatch(code, /addEventListener|setInterval|fetch\(/); assert.equal(typeof writeTo, "function"); });
 
 // "Have you built both? Give me an admin toggle to switch in settings" (Ash, 30 December 2026)
-test("the switch: off till Ash turns it on, it does nothing for anybody else, and none waiting is lost as he turns it on", async () => {
+test("the album's on for everybody. Only Ash can switch it off, only for himself, and none waiting is lost as he turns it back on", async () => {
   const from = app.indexOf("    const picDesk = !picIOS"), part = app.slice(from, app.indexOf("    // Take photo anywhere, on a computer (Ash,", from)); assert.ok(from > 0 && part.length < 3000);
   const make = ({ ash = true, mouse = true, ios = false, loads = true } = {}) => { const W = { kept: {}, took: [], gone: 0, made: 0, opened: 0, read: 0, pc: [], shut: [] }, album = () => (W.made++, { take: async q => { W.took.push(q.name); }, open: () => { W.opened++; }, dispose: () => { W.gone++; } });
     const names = ["picIOS", "matchMedia", "isAsh", "localStorage", "TOWN3D", "document", "$", "BS", "T", "toast", "picPick", "picPC", "picDown", "picKept", "picShut", "okShut", "bigShut", "console", "bring"], T = {};
     const go = new Function(...names, `const C = {}; let pics = [], picAt = "a", picWas = "a"; const F = null; ${part.replace(/import\(/, "bring(")} return { C, wait: L => { pics = L; }, at: () => [picAt, picWas] };`);
     W.P = go(ios, () => ({ matches: mouse }), () => ash, { getItem: k => W.kept[k] ?? null, setItem: (k, v) => { W.kept[k] = v; }, removeItem: k => { delete W.kept[k]; } }, "town3d/", { baseURI: "https://prime3d.au/inverloch/explore/" }, () => null, { town: T }, T, (...t) => W.shut.push(t), true, q => W.pc.push(q.name), () => {}, () => { W.read++; }, () => { W.P?.wait([]); }, () => {}, () => {}, { warn() {} },
       async u => { W.from = String(u); if (!loads) throw Error("no signal"); return { installPhotoAlbum: album }; }); return W; };
-  const W = make(), C = W.P.C; assert.equal(C.photos.own, false, "off to start with"); W.P.wait([{ name: "a" }, { name: "b" }]); C.photos.set(true); assert.equal(C.photos.own, true); await turn(); await turn(); assert.deepEqual(W.took, ["a", "b"]); assert.equal(W.made, 1); assert.match(W.from, /^https:\/\/prime3d\.au\/inverloch\/explore\/town3d\/photo-album\.mjs\?v=\d+$/); assert.deepEqual(W.P.at(), [null, null]); assert.equal(W.read, 1, "the folder's read again");
-  await C.photos.take({ name: "c" }); assert.equal(W.made, 1); C.photos.set(false); await turn(); assert.deepEqual([C.photos.own, W.gone, W.read], [false, 1, 2]); assert.deepEqual(W.kept, {}); C.photos.set(true); await C.photos.open(); assert.deepEqual([W.made, W.opened], [2, 1], "a new one, with the folder as it is now");
-  // somebody else who's somehow got it on, and a phone or tablet
-  const other = make({ ash: false }); other.kept["an3d-album"] = "1"; assert.equal(other.P.C.photos.own, false); assert.equal(make({ ios: true }).P.C.photos, null); assert.equal(make({ mouse: false }).P.C.photos, null);
+  const W = make(), C = W.P.C; assert.equal(C.photos.own, true, "on to start with"); C.photos.set(false); assert.deepEqual([C.photos.own, W.kept["an3d-album"]], [false, "0"]); W.read = 0; W.P.wait([{ name: "a" }, { name: "b" }]); C.photos.set(true); assert.equal(C.photos.own, true); await turn(); await turn(); assert.deepEqual(W.took, ["a", "b"]); assert.equal(W.made, 1); assert.match(W.from, /^https:\/\/prime3d\.au\/inverloch\/explore\/town3d\/photo-album\.mjs\?v=\d+$/); assert.deepEqual(W.P.at(), [null, null]); assert.equal(W.read, 1, "the folder's read again");
+  await C.photos.take({ name: "c" }); assert.equal(W.made, 1); C.photos.set(false); await turn(); assert.deepEqual([C.photos.own, W.gone, W.read], [false, 1, 2]); C.photos.set(true); assert.deepEqual(W.kept, {}); await C.photos.open(); assert.deepEqual([W.made, W.opened], [2, 1], "a new one, with the folder as it is now");
+  // somebody else, even with it off in their browser, and a phone or tablet
+  const other = make({ ash: false }); assert.equal(other.P.C.photos.own, true); other.kept["an3d-album"] = "0"; assert.equal(other.P.C.photos.own, true); assert.equal(make({ ios: true }).P.C.photos, null); assert.equal(make({ mouse: false }).P.C.photos, null);
   // no signal as it's fetched: the photo goes the usual way
-  const off = make({ loads: false }); off.P.C.photos.set(true); await off.P.C.photos.take({ name: "d" }); assert.deepEqual(off.pc, ["d"]); });
+  const off = make({ loads: false }); await off.P.C.photos.take({ name: "d" }); assert.deepEqual(off.pc, ["d"]); });
