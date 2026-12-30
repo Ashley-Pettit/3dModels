@@ -41,8 +41,9 @@ android {
             minifyEnabled false
             if (playKey) signingConfig signingConfigs.play
         }
-        // The same app under an ID of its own (au.prime3d.inverloch.test), so it and the one from Google Play can sit on a phone together
-        tester {
+        // The testers' copy, from a link (a build type's name can't start with "test"): the same app under an ID of its own, au.prime3d.inverloch.test, so
+        // it and the one from Google Play can sit on a phone together
+        link {
             initWith release
             signingConfig signingConfigs.tester
             applicationIdSuffix ".test"

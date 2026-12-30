@@ -65,9 +65,9 @@ jobs:
         if: env.WHAT != 'play'
         working-directory: app-android/android
         run: |
-          ./gradlew --no-daemon --console=plain assembleTester ${{ env.WHAT == 'try' && 'assembleDebug lintTester' || '' }}
+          ./gradlew --no-daemon --console=plain assembleLink ${{ env.WHAT == 'try' && 'assembleDebug lintLink' || '' }}
           mkdir -p "$RUNNER_TEMP/out"
-          cp app/build/outputs/apk/tester/app-tester.apk "$RUNNER_TEMP/out/Inverloch-Prime.apk"
+          cp app/build/outputs/apk/link/app-link.apk "$RUNNER_TEMP/out/Inverloch-Prime.apk"
           [ "$WHAT" != try ] || cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/try.apk"
       - name: Is it signed, and what does it say it is?
         if: env.WHAT != 'play'
