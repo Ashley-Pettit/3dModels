@@ -4800,11 +4800,26 @@ Ash: "Fix the list known issues", and one of them was that other lanes probably 
 - **`kerbs.py`** carries it on across those 50, flush with the road, as a layback is. They're in the plan as `flat`, `[from, to, which way the lane runs, what it's made of]`: the first two are to the centimetre (`over_lane`), not to the 25 cm the kerb's worked out in.
 - **`inverloch-kerbs.mjs`** lays a ramp behind each, 75 cm long, down from the kerb to the lane. A lane lies lower than the back of a kerb, so without it there was a 6 cm step with a dark face, seen from the lane. Concrete and gravel ones are the
   lane's colour. Asphalt ones go in with the town's asphalt: as part of the kerb they were a darker patch than the lane. Where somebody's laid their own cover over a lane, there's no ramp.
-- **The other 44 still have a gap,** and should: most have no kerb either side to carry on, some are gravel streets (Sarah Court, Giardini Court, Ceres Place), three near (-2413, 684) are two lanes side by side (over `ACROSS`), and two are in `OPEN` by hand: one off Cuttriss Street (950, -1129), where the town
-  draws the street narrower than the plan, and the BP's way in from Bayview Avenue, which has its own kerb.
+- **The rest still have a gap,** and should: most have no kerb either side to carry on, and the BP's way in from Bayview Avenue has its own (`OPEN`). Seven that shouldn't have were put right later that day: next section.
 - **A ramp stays on its path at the end of a long kerb.** The plan counts along the kerb as it's kept, simplified and to the centimetre, and the script counted along it as drawn. With the kerbs joined up some are 7 km long, and by the end of one a ramp was 5 cm off its path.
 
 Checked in the running town from above and from standing height at all of them. Not checked against photos: that a lane's kerb is flush is how it's done here, not something seen at each one.
+
+## Inverloch: a lane that isn't there, and the kerb's last gaps (30 December 2026)
+
+Four of the known issues Ash picked: a narrow lane near (532, -828) that should be grass, a kerb that ended abruptly near (-1307, 5), the kerb stopping each side of six openings, and a street too narrow at one lane off Cuttriss Street. Each was looked at in the state's aerial photo first.
+
+- **The lane between Bayview Avenue and Inverloch Parade is gone:** 404 m of it, 3.2 m wide, and in the photo it's back gardens. It's out of `town.json`, and the ground under it is lawn: `scraps.py --lanes=@tools/ground/inverloch/gone-lanes.json`, which draws the whole width as lawn, as the photo under the
+  painted ground still has a dark track there. **Taking a street or a lane out?** Put it in that file and run that, then `under_streets.py --write`, `road-lines.mjs` and `kerbs.py`. Tests that ask for a street by its number in the list need changing if it comes after.
+- **Toorak Road's north side** has its kerb to the corner of Cashin Street. There are no houses in the town on that side to say so (`IS_HERE` in `kerbs.py`, a ring round where there's a kerb whatever the houses say, as `NOT_HERE` is where there isn't).
+- **Sarah Court, Giardini Court and Ceres Place:** a gravel street turns off as a lane does, so the kerb goes across it flush.
+- **The caravan park's way in on Goroke Street, and the brick bays past either end of it,** are wider than the kerb goes across by itself (`ACROSS`), so they're in `WIDE` by hand. The way in is three lanes at three angles, and each has a ramp of its own (`crossings`). The bays have 30 cm of concrete between the kerb and the bricks
+  (`EDGING`, the sixth number in the plan's `flat`), as they'd have been covered otherwise.
+- **Cuttriss Street is its full width at the lane into Thompson Reserve.** The reserve's own gravel was laid over the street's edge. It stops at the kerb now, square to the street, with a concrete apron as the photo has (`kerbside` and `APRON` in `inverloch-thompson-reserve.mjs`).
+- **The asphalt ramps hung in the air.** The 21 lanes that are asphalt had theirs as far over the ground as the ground is over the sea, 3 to 30 m up, seen only from above, as dark patches in Sky view, and nothing where they should have been. What's `onGround` is given to the model as how far over the ground it is, and they were given as
+  the height they're at. A test has them on a hill now: on flat ground at nought the two are the same. And they start at the back of the kerb, so the kerb shows right across.
+
+**Guesses:** that the kerb's flush at each of them, and how wide the edging is. The photo has the caravan park's way in with no kerb across it, and grass where the bays are, but it may be older than they are.
 
 ## Inverloch's roads: how they join (23 December 2026)
 
@@ -11307,9 +11322,19 @@ From Ash's list of known issues: the flags at the police station, the RSL, The R
 - **Three ways to move** (`how`): `fly`, streaming from its pole; `hang`, limp, as The Ripple's is in Rod's photos; and `feather`, a tall one on a bending pole, as the surf club's are.
 - They stream the way they did before, off the photos, so they don't all point one way.
 - **What it costs:** two draws and about 1,200 triangles (900 on a phone), and one 512 x 176 picture. Five pictures came out of the shared sign pictures. Only a flag within 90 m of you is moved, and the rest wait as they were.
-- The carnival's flags (`inverloch-carnival.mjs`) and the bunting still stand still.
+- The carnival's are in a file of their own, as they come and go with it: next section.
 - **Guess:** how strong the breeze is.
 - `node --test tools/test-inverloch-flags.mjs`
+
+## Inverloch: the carnival's flags and bunting move (30 December 2026)
+
+Another of the known issues Ash picked: "The carnival's flags and bunting don't move". `inverloch-carnival-cloth.mjs` moves all of it: 13 feather flags, six Australian flags, the 104 little flags of the bunting along the fence, and the ten pennants on top of the stalls.
+
+- **`raise` in `inverloch-carnival.mjs`** puts up the poles, the bases and the lines as it did, and gives back where each cloth hangs. **A new one?** Add it with `feather`, `flagpole`, `pennant` or `bunting` there, and it moves.
+- The Australian flags fly as the others round town do (`spot`, from `inverloch-flags.mjs`). A feather flag swings a little round its pole and ripples. The bunting's points swing, each a moment after the one before it.
+- **One draw, one small picture** (160 x 80), and 1,500 triangles (520 on a phone). It goes up in the same step as what stands still, and out of sight, packed away and let go of with it. Only what's within 90 m of you is moved, 30 times a second at most.
+- **Guess:** how strong the breeze is.
+- `node --test tools/test-inverloch-carnival-cloth.mjs`
 
 ## The helicopter's blades, off and on (29 December 2026)
 

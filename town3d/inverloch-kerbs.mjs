@@ -179,10 +179,13 @@ export function makeKerbs(plan, { road, ground }) {
         const at = []; for (let s = a, n = Math.max(2, Math.ceil((b - a) / .5)), k = 0; k <= n; k++, s = a + (b - a) * k / n) { let i = 1; while (i < N - 1 && r.far[i] < s) i++; at.push(station(s, i, 0)); } if (at.some(q => !q)) continue;
         const mid = at[at.length >> 1], [wx, wz] = dx || dz ? [dx, dz] : [mid.nx, mid.nz], go = q => Math.max(.4, wx * q.nx + wz * q.nz), end = Math.max(...at.map(q => q.x * wx + q.z * wz + BACK / go(q))) + back, fx = mid.x + wx * (end - mid.x * wx - mid.z * wz), fz = mid.z + wz * (end - mid.x * wx - mid.z * wz), f = road(fx, fz); if (lane ? f == null || f > mid.y - .02 : f != null && f > mid.y - .05 && f - ground(fx, fz) > ASPHALT) continue;
         const e = at.map(q => { const k = BACK / go(q), l = end - q.x * wx - q.z * wz, X = q.x + wx * l, Z = q.z + wz * l; return [[q.x - q.nx * .02, q.y + .012, q.z - q.nz * .02], [q.x + wx * k, q.y + .024, q.z + wz * k], [X, lane ? (road(X - wx * .1, Z - wz * .1) ?? ground(X, Z) + f - ground(fx, fz)) + .012 : ground(X, Z) + .122, Z]]; });
-        if (lane === "tar") { for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) tar.push(...e[k][j], ...e[k + 1][j + 1], ...e[k][j + 1], ...e[k][j], ...e[k + 1][j], ...e[k + 1][j + 1]); continue; }
+        if (lane === "tar") { for (let k = 0; k + 1 < e.length; k++) tar.push(...e[k][1], ...e[k + 1][2], ...e[k][2], ...e[k][1], ...e[k + 1][1], ...e[k + 1][2]); continue; }  // (from the back of the kerb, so the kerb shows right across)
         const t = tile(e[0][0][0], e[0][0][2]).kerb, o = t.pos.length / 3; for (const q of e) for (const v of q) { t.pos.push(...v); t.col.push(...(lane || PATH)); } for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) { const u = o + k * 3 + j; t.idx.push(u, u + 4, u + 1, u, u + 3, u + 4); } }
     }
-    return { tiles: [...tiles.values()], stats, tar: new Float32Array(tar) };
+    // (`tar` is how far over the ground, as what's laid on the ground is given to the model, which adds the ground itself. They were given as the height they're at, so every one of them hung in the air
+    // as far over the ground as that is over the sea, seen only from above: 30 December 2026)
+    const low = new Float32Array(tar); for (let i = 0; i < low.length; i += 3) low[i + 1] -= ground(low[i], low[i + 2]);
+    return { tiles: [...tiles.values()], stats, tar: low };
   }
   const TONE = [GREY, GREY, PALE, PALE];
   function lay(t, a, b, stats) {
