@@ -2037,16 +2037,16 @@ body.bsboss #bsPicBtn::after { display: none; }  /* (Z fires there) */
 .bs-dronecam.snap { animation: bsSnap .4s ease-out; } @keyframes bsSnap { from { background-color: rgba(255, 255, 255, 0.85); } }
 body.bsdrone .bs-fly-x.bs-grip { min-width: 104px; }
 /* the photo you took, on an iPhone: always there, and only shown or not. On the left, so Take photo's still there to press */
-.bs-dronepic { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(118px + env(safe-area-inset-top)); z-index: 30; width: 172px; box-sizing: border-box; padding: 8px; border-radius: 16px; background: rgba(20, 22, 34, 0.92); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; opacity: 0; visibility: hidden; pointer-events: none; }
+.bs-dronepic { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(118px + env(safe-area-inset-top)); z-index: 30; width: 196px; box-sizing: border-box; padding: 8px; border-radius: 16px; background: rgba(20, 22, 34, 0.92); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; opacity: 0; visibility: hidden; pointer-events: none; }
 .bs-dronepic.on { opacity: 1; visibility: visible; pointer-events: auto; } .bs-dronepic img { grid-column: 1 / -1; width: 100%; max-height: 190px; object-fit: contain; border-radius: 10px; display: block; -webkit-touch-callout: default; } .bs-dronepic p { grid-column: 1 / -1; margin: 0; font: 600 0.76rem/1.35 var(--ui); opacity: 0.85; text-align: center; }
-.bs-dronepic button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #3a3f55; color: #fff; font: 700 0.88rem var(--ui); cursor: pointer; } .bs-dronepic button.ok { background: #ffd257; color: #1b1830; }
+.bs-dronepic button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #3a3f55; color: #fff; font: 700 0.88rem var(--ui); cursor: pointer; } .bs-dronepic button.ok { padding: 0 8px; background: #ffd257; color: #1b1830; white-space: nowrap; }
 .bs-dronepic.pc { width: 232px; } .bs-dronepic.pc button { min-height: 38px; min-width: 38px; } .bs-dronepic.pc button.ok { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bs-dronepic.pc button.dl { grid-column: 1 / -1; background: none; border: 1.5px solid rgba(255, 255, 255, 0.28); }  /* (on a computer: Choose a folder, or Download) */
 /* (saved, and where: it goes by itself. Then a photo big, and the note over the game while a box of Windows' own is up) */
 .bs-dronepic.done img { cursor: zoom-in; } .bs-dronepic.done p.say { font-weight: 700; font-size: 0.86rem; opacity: 1; text-align: left; overflow-wrap: anywhere; } .bs-dronepic.done p.tip { display: none; } body.bslocked .bs-dronepic.done p.tip { display: block; text-align: left; } .bs-dronepic.done button.ln { grid-column: 1 / -1; min-height: 28px; padding: 0; background: none; font-size: 0.78rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; opacity: 0.85; } .bs-dronepic button[hidden] { display: none; }
 .bs-picbig, .bs-picwait { pointer-events: auto; position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(10, 12, 20, 0.8); color: #fff; } .bs-picbig[hidden], .bs-picwait[hidden] { display: none; } .bs-picbig { flex-direction: column; gap: 14px; }
 .bs-picbig img { max-width: 100%; max-height: calc(100% - 62px); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); } .bs-picbig div { display: flex; gap: 10px; } .bs-picbig button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #3a3f55; color: #fff; font: 700 0.92rem var(--ui); cursor: pointer; } .bs-picbig button.ok { background: #ffd257; color: #1b1830; } .bs-picbig button:focus-visible, .bs-dronepic button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .bs-picwait { align-items: flex-end; } .bs-picwait div { max-width: 560px; margin-bottom: 6vh; padding: 18px 22px; border-radius: 16px; background: rgba(20, 22, 34, 0.96); text-align: center; } .bs-picwait b { display: block; margin-bottom: 6px; font: 800 1.15rem/1.3 var(--ui); } .bs-picwait p { margin: 0; font: 600 0.92rem/1.5 var(--ui); opacity: 0.92; }
-@media (orientation: landscape) and (max-height: 500px) { .bs-dronepic { left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); width: 160px; } .bs-dronepic img { max-height: 90px; } }
+@media (orientation: landscape) and (max-height: 500px) { .bs-dronepic { left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); width: 196px; } .bs-dronepic img { max-height: 90px; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-coo { right: auto; left: calc(50% - 8px); transform: translateX(-100%); bottom: calc(116px + env(safe-area-inset-bottom)); } }
 /* on a computer: Plant and Grippy side by side over Human (Grippy sat on top of Plant: Ash, 16 November 2026, "Grippy on is over the top
    of grow atm on desktop") */
@@ -2221,6 +2221,16 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
 .bs-fly-x.bs-pic-btn { display: none; left: 108px; right: auto; width: 38px; padding: 0; align-items: center; justify-content: center; } .bs-fly-x.bs-pic-btn svg { width: 19px; height: 19px; }
 .bs-fly-x.bs-me-btn[hidden] ~ .bs-pic-btn { left: 62px; }
 @media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-pic-btn { display: inline-flex; } }
+/* On a phone too (Ash, 30 December 2026: "Can you make it so I can take photos on phone and save to my photos"): by itself on the right, under the row of icons, and under Go to with the phone on its side. The top row's full, and that row of icons goes as you go indoors.
+   Not in the race, the fight or Escape Artist, which have their own things there: visibility, so nothing moves as it goes */
+@media (pointer: coarse) {
+  body.bstown #bsFly .bs-pic-btn { display: inline-flex; box-sizing: border-box; left: auto; right: max(16px, env(safe-area-inset-right)); top: calc(106px + env(safe-area-inset-top)); width: 44px; height: 44px; touch-action: manipulation; } body.bstown #bsFly .bs-pic-btn svg { width: 21px; height: 21px; }
+  body:is(.bsracing, .bsboss, .bstag, .flypeek) #bsFly .bs-pic-btn { visibility: hidden; pointer-events: none; }
+}
+/* (upright: beside the golden possum's Up and Down, which are up there in a car; and a size down on a short phone, clear of the drone's Follow) */
+@media (pointer: coarse) and (orientation: portrait) { body.bstown.bsdrive.bslift:not(.bsplane) #bsFly .bs-pic-btn { right: calc(max(16px, env(safe-area-inset-right)) + 66px); } }
+@media (pointer: coarse) and (orientation: portrait) and (max-height: 600px) { body.bstown #bsFly .bs-pic-btn { width: 40px; height: 40px; } }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px), (pointer: coarse) and (min-width: 1000px) { body.bstown #bsFly .bs-pic-btn { top: calc(60px + env(safe-area-inset-top)); } }
 /* Make it an app, on a computer: right of Take photo, only while it isn't one (appShow. Ash, 29 December 2026: "on pc also add a button in the top left for this. Hide the btn if already is an app"). What's right of it moves along: Chat, and
    Prototype information (their own rules are further down). Under 1000 px a race's card needs the room */
 .bs-fly-x.bs-app-btn { display: none; left: 154px; right: auto; width: 38px; padding: 0; align-items: center; justify-content: center; } .bs-fly-x.bs-app-btn svg { width: 19px; height: 19px; }
@@ -12823,7 +12833,9 @@ const handle = async (m, post) => {
         const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
       if (!matchMedia("(pointer: coarse)").matches) { F.on.boxSize = () => requestAnimationFrame(place); addEventListener("resize", F.on.boxSize); F.boxT = setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
     // Take photo, the camera top left on a computer: on foot, in whatever you drive or fly, and in Sky view (C.photo, the drone's own. Ash, 29 December 2026)
-    { const pb = $("bsPicBtn"); if (pb) pb.onclick = () => { pb.blur(); BS.town?.car?.photo?.(); }; }
+    // (by a finger as it lands: with a thumb on the stick, an iPhone never makes a second finger's tap a click, so you couldn't take one as you walk. The click that does come after a tap by itself isn't a second photo)
+    { const pb = $("bsPicBtn"); if (pb) { let at = -1e9; const snap = () => BS.town?.car?.photo?.(), hand = e => { if (e.pointerType !== "mouse") at = performance.now(); }; pb.onclick = () => { pb.blur(); if (performance.now() - at > 700) snap(); };
+      pb.addEventListener("pointerdown", e => { hand(e); if (e.pointerType !== "mouse") snap(); }, { passive: BS_PASSIVE }); pb.addEventListener("pointerup", hand, { passive: BS_PASSIVE }); } }
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       const goFull = on => { try { if (!on) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} };
@@ -13570,7 +13582,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=76", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=77", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13886,7 +13898,6 @@ const handle = async (m, post) => {
     const fresh = saved?.gv !== 2;
     const g = { gv: 2,
       preset: !fresh && [...invGraphicsPresets, "ultra-standard", "ultra"].includes(saved?.preset) ? saved.preset : "auto",
-      frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
     // (a phone can't have Ultra with high quality shadows, whose shadows alone were 128 MB (32 now): one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
     const moved = g.preset === "ultra" && matchMedia("(pointer: coarse)").matches; if (moved) g.preset = "ultra-standard";
@@ -14260,6 +14271,7 @@ const handle = async (m, post) => {
       if (signal) commitWaitMs += performance.now() - start;
     };
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
+      const pace = graphics && (globalThis.__anFrameTarget || townPace(() => mm === cur && !!T.on && !exLoad && !pendingQuality));  // (how often it's drawn: below. __anFrameTarget: tools/playtest/performance holds it still to compare two versions)
       // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
       // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
       globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low"; globalThis.anFewTrim = cfg.place === "moo";  // (its parked cars' lighter trim: townCarTrim)
@@ -14277,7 +14289,7 @@ const handle = async (m, post) => {
       globalThis.anPlant = () => exLoad && !touch ? 12 : 3;  // (how much of a frame goes to replanting Inverloch's trees as it changes level, in ms: more behind a computer's loading screen, where there's nothing to see. tools/town/inverloch_high_in_place.py)
       globalThis.anHighShadow = light() || graphics ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High: a phone's too since 30 December 2026, 24 MB less)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
-      mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: quick === "iphone" ? 30 : graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
+      mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: pace, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
         onError: msg => { if (mm === cur) cb.onError(msg); else if (mm === next) drop(); } });
@@ -14290,7 +14302,7 @@ const handle = async (m, post) => {
       // gulls stopped too, and so did the sharpness, which is what keeps a slow computer smooth. Ash, 28 December 2026, with pictures: "dude stuck in footpath", "another dude stuck", "stuck in car", "people stuck".
       // It's a town to walk round in, not a page with decorations, and its cars and everyone you play with never stopped. The page's own animations still do as they're asked
       mm.ready.then(() => mm.setAnimating?.(true), () => {});
-      mm.t0 = t0; return mm; };
+      mm.t0 = t0; if (pace?.takeFrame) mm.pace = pace; return mm; };
     // a handle Inverloch's town centre moves things with: always the one in the model that's showing
     const handle = real => { const H = { real, calls: new Map() };
       H.proxy = new Proxy(H, { get: (h, k) => { const v = h.real[k]; if (typeof v !== "function") return v;
@@ -14500,7 +14512,7 @@ const handle = async (m, post) => {
           return false;
         }
         if (cur !== n || !currentTown()) return false;
-        activeQuality = built = target; shaded = true;
+        activeQuality = built = target; shaded = true; cur?.pace?.fresh();
         if (target !== "low") save({ q: target, ms: loadMs });
         return true;
       } finally {
@@ -14584,7 +14596,7 @@ const handle = async (m, post) => {
         }
         const r = sharpness();
         slow = fr < 27 ? slow + 1 : 0;  // (a phone on High too. It was 40 there for a morning, and Ash's came down to Medium: he chose 27, 30 December 2026)
-        fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
+        fast = fr >= 51 && !cur?.pace?.eased ? fast + (moved ? 1 : 0) : 0;  // (drawn at a slower rate, there's no room for more detail: townPace)
         const i = LV.indexOf(activeQuality);
         // (with the sharpness at its lowest; Inverloch's own sharpness doesn't say where its lowest is, so there it's 10 s slow instead)
         if (slow >= 3 && (graphics ? slow >= 5 : !r || r.now <= 1.05) && i > 0) {
@@ -14598,10 +14610,6 @@ const handle = async (m, post) => {
           await autoStep(to);
         }
       } })().catch(() => {});
-    // An iPhone that's held to 30 frames a second (heldBack, above) can't show the 60 the model aims for, and it took that for being slow: it cut the sharpness, 2 pixels to 1 in about 8 seconds, so High looked softer than
-    // Medium. So one that opens on High aims for 30 till the loading screen's gone and it's shown it can do more, which takes under half a second. In Low Power Mode it stays at 30, and sharp
-    if (quick === "iphone") (async () => { while (currentTown() && (!T.on || exLoad || document.hidden)) await new Promise(ok => setTimeout(ok, 100));
-      while (currentTown()) { if (await fps(400) > 40) { if (currentTown()) cur?.setFrameTarget?.(graphics.frameTarget); return; } await new Promise(ok => setTimeout(ok, 500)); } })().catch(() => {});
     // Graphics in Settings: "auto", or a level to hold. A level other than the one showing is built now and swapped in, except in Logan on a
     // phone, where it's from the next time Logan opens (Settings offers to reopen it). Returns "next" then
     // (from the one High to the other there and then: all that changes is the size of the picture its shadows are drawn on)
@@ -14640,9 +14648,9 @@ const handle = async (m, post) => {
     const graphicsNow = () => {
       const q = pendingQuality || activeQuality, r = sharpness(), name = exploreName(cfg.place);
       if (pendingQuality) return `Switching to ${nameOf(pendingQuality)}…`;
-      const sh = r ? r.max && r.now < r.max - .05 ? `, sharpness lowered to ${r.now.toFixed(1)}× of ${r.max.toFixed(1)}× to keep it smooth` : `, at ${r.now.toFixed(1)}× sharpness` : "";
+      const sh = r ? r.max && r.now < r.max - .05 ? `, sharpness lowered to ${r.now.toFixed(1)}× of ${r.max.toFixed(1)}× to keep it smooth` : `, at ${r.now.toFixed(1)}× sharpness` : "", often = cur?.pace?.often, up = often ? `, drawn up to ${often} times a second` : "";
       if (lock && lock !== q && !graphics) return `${NAMES[q]} now${sh}. Fixed on ${nameOf(lock)} from the next time ${name} opens.`;
-      let s = lock ? `Fixed on ${nameOf(q)}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
+      let s = lock ? `Fixed on ${nameOf(q)}${sh}${up}.` : `Auto has it on ${NAMES[q]}${sh}${up}.`;
       if (warming) return s + " Its shadows come on once it's been running well for a few seconds.";
       const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
       if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
@@ -14652,13 +14660,58 @@ const handle = async (m, post) => {
       return s;
     };
     T.pair = { initialPreset, join, sentAll, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
-      get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
-      setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
+      get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
       if (mooPhone && !manual && built === "medium") turnUp().catch(error => { if (currentTown()) console.warn("Town quality upgrade failed", error); });
       if (!direct) upgrade(loadMs).catch(error => { if (currentTown()) { hiBox.hidden = true; console.warn("Town quality upgrade failed", error); } });
       else if (!manual && first === target && target !== "low") save({ q: target, ms: loadMs }); });
     return m;
+  }
+  // ---- How often Inverloch is drawn. It was a setting, Frame-rate target, 30 or 60. Ash, 30 December 2026: "Can you remove this and just make it automatic?", then "why hard code numbers?" So it goes by the screen it's on
+  // and by what the device manages, and the model asks it before each frame (tools/town/frame_pace.py):
+  // - it's drawn every time the screen refreshes, or every second or third time where that would be more than MOST a second: 60 on a 60 Hz screen, 60 on 120, 72 on 144, 75 on 75. Always a whole number of refreshes, so every
+  //   picture's up for as long as the last (60 on a 144 Hz screen was up for two, then three). A screen's rate can change as you go: Low Power Mode holds an iPhone to 30, and 30 is then all it's asked for;
+  // - a device that can't keep up has its sharpness lowered first (the model's own). At its lowest, and still nearer the next rate down than this one for 5 seconds, it goes to that rate, and keeps to it: 30 a second,
+  //   steady, not anything from 25 to 45. Never under LEAST: slower than that, it's the detail that has to come down (Auto's watch, above);
+  // - once every refresh has been met for 10 seconds, the quicker rate gets 8 seconds to show it holds. If it doesn't, it's 20 seconds before the next go, then 40, up to 5 minutes.
+  // `ready`: not while the town's opening or changing its detail, when every device is slow
+  function townPace(ready = () => true) {
+    const MOST = 76, ENOUGH = 60, LEAST = 28, WAIT = 10, middle = a => a.sort((x, y) => x - y)[a.length >> 1];
+    let tick = 0, n = 1, last, drew, due = 0, gaps = [], rests = [], draws = 0, left = 0, sum = 0, slow = 0, easy = 0, wait = WAIT, trial = 0, since = Infinity, quicker = 0, blurred = false, ask = null, askAt = 0, askWait = WAIT;
+    const rate = k => 1000 / (tick * k), top = () => Math.max(1, Math.ceil(1000 / (tick * MOST) - .01));
+    const clear = () => { gaps = []; rests = []; draws = sum = 0; }, again = () => { if (tick) n = top(); slow = easy = trial = 0; since = Infinity; wait = WAIT; }, screen = ms => { if (ms > 1000 / LEAST) ms = tick || 1000 / ENOUGH; const was = tick; tick = ms; if (!was || Math.abs(ms / was - 1) > .2) again(); else n = Math.max(n, top()); };
+    // a second's refreshes: how far apart they came (a slow frame misses one or more, so it's a whole number of them), whether this rate's being kept, and whether the one above might be. (No screen's slower than LEAST: frames that far apart are slow ones)
+    const look = t => {
+      const quick = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length * .2)], rested = rests.length > 2, one = middle(rested ? rests : gaps.filter(v => v <= quick * 1.5)), clean = rested || gaps.filter(v => v <= one * 1.3).length >= gaps.length / 2;
+      const est = sum / gaps.reduce((a, v) => a + Math.max(1, Math.round(v / one)), 0), got = draws * 1000 / sum, met = sum / gaps.length; clear();
+      // slower than the screen was thought to be: is it the screen, or are the frames slow? At a slower rate some refreshes are left undrawn anyway. If none were, a few are now, to see if the next comes sooner
+      if (!tick || est > tick * 1.25) { quicker = 0; if (rested) { screen(est); return; } if (!tick || t >= askAt) { ask = { k: 0, est, clean }; return; } }
+      else if (est < tick * .8) { if (clean && ++quicker >= 2) { quicker = 0; screen(est); return; } }
+      else { quicker = 0; askWait = WAIT; if (clean) screen(est); }
+      if (!ready()) { slow = easy = 0; return; }
+      since++; if (trial) trial--;
+      if (rate(n + 1) >= LEAST && got < (rate(n) + rate(n + 1)) / 2 && (blurred || trial)) { easy = 0; if (++slow >= (trial ? 3 : 5)) { wait = since < 60 ? Math.min(300, wait * 2) : WAIT; n++; slow = trial = 0; } return; }
+      slow = 0; if (n <= top()) return;
+      easy = met <= tick * 1.1 ? easy + 1 : 0; if (easy >= wait) { n--; easy = since = 0; trial = 8; }
+    };
+    return {
+      // what the model holds its sharpness against: nothing till the screen's rate is known, or while it's being asked again, and the rate it came from while a quicker one's being tried. Never blurred to go past ENOUGH
+      get target() { return tick && !ask ? Math.min(ENOUGH, rate(trial ? n + 1 : n)) : 0; },
+      get often() { return tick ? Math.round(rate(n)) : 0; }, get eased() { return !!tick && n > top(); },
+      setTarget() { return false; }, fresh() { again(); clear(); },
+      reset() { last = drew = undefined; due = 0; ask = null; slow = easy = 0; clear(); },
+      // each refresh: undefined to leave this one, or how long since the last that was drawn, in seconds. `lowest`: the model's sharpness is as low as it goes
+      takeFrame(t, lowest) {
+        const gap = last === undefined ? 0 : t - last; last = t; blurred = !!lowest;
+        if (gap >= 250) { clear(); ask = null; } else if (gap > 0) { gaps.push(gap); if (left > (ask ? 1 : 0)) rests.push(gap); sum += gap; if (!ask && sum >= 1000 && gaps.length >= 8) look(t); }
+        // (two at a time while it's finding out: the graphics chip can still be busy with the last one for the first)
+        if (ask) { if (ask.k++ % 4 > 1) { left++; return; }
+          if (rests.length > 2) { const ms = middle(rests), same = ms >= ask.est * .8; if (same) { screen(ask.clean ? ask.est : ms); askWait = WAIT; } else { if (!tick || ms < tick * .8) screen(ms); askAt = t + askWait * 1000; askWait = Math.min(300, askWait * 2); }
+            ask = null; clear(); } }
+        else if (n > 1 && t + tick / 2 < due) { left++; return; }
+        if (tick) due = t + n * tick; draws++; left = 0;
+        const s = drew === undefined ? 0 : (t - drew) / 1000; drew = t; return s;
+      } };
   }
   // 11 Oceanic Drive. The main house and its Oceanic-facing garage share one closed shell.
   function invOceanicDrive11(T, model, THREE) {
@@ -21336,7 +21389,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=1c548eee", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=32", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=33", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -66426,10 +66479,6 @@ float anNoise(vec2 p) {
           invGraphics.preset = value;
           restart.hidden = value === T.pair.initialPreset;
         }), graphicsNowLine(), el("p", "", "A new preset takes effect when you reopen Inverloch."), restart);
-      if (T.pair.cur.setFrameTarget) section.append(
-        choice("Frame-rate target", [["30", "30 fps"], ["60", "60 fps"]], invGraphics.frameTarget, value => {
-          invGraphics.frameTarget = Number(value); T.pair.setFrameTarget(invGraphics.frameTarget);
-        }));
       const renderer = T.pair.cur;
       if (T.pair.lock === "ultra" && renderer.getDrivingAA && renderer.setDrivingAA) {
         const fallback = el("p", "", "This display currently uses MSAA. Your Temporal AA choice is saved.");
@@ -83689,7 +83738,8 @@ float anNoise(vec2 p) {
       if (veh === "plane" && !plane.heli && T.cfg?.place === "inv" && !C.notReal && !sky && !C.tagOn && !copQuiet && !rexRole && !T.race?.active?.()) { C.notReal = true; toast("Scenic Flights is for entertainment only. Real scenic flights aren't available from this private airstrip.", 6000, true); }
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { beaconTick(); copTick(); droneTick(); if (sky) C.skyMind(performance.now()); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { beaconTick(); copTick(); droneTick(); picShow();  // (picShow: a phone's photo comes up on its card once no thumb's on a stick. Nothing to do with none waiting)
+      if (sky) C.skyMind(performance.now()); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -84124,10 +84174,10 @@ float anNoise(vec2 p) {
     let pics = [], picURL = "", picBusy = false;  // (pics: the ones not saved yet, so taking a few with a thumb down loses none)
     const picShut = () => { picBox.classList.remove("on"); picBox.inert = true; if (picURL) URL.revokeObjectURL(picURL); picURL = ""; pics = []; picImg.removeAttribute("src"); };
     const picDown = q => { const a = document.createElement("a"), u = URL.createObjectURL(q.blob); a.href = u; a.download = q.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); };
-    const picShow = () => { if (!pics.length || picURL || F.joys?.some(j => j.held())) return; const n = pics.length; picURL = URL.createObjectURL(pics[n - 1].blob); picImg.src = picURL; picSave.textContent = n > 1 ? `Save ${n} photos` : "Save photo"; picSay.textContent = n > 1 ? `Then choose Save ${n} Images.` : "Then choose Save Image."; if (picPick) { picSave.textContent = picWas ? `Save to ${picWas.sub || picWas.dir.name}` : "Choose a folder"; picSay.textContent = `${n > 1 ? `${n} photos waiting. ` : ""}${picWas ? "Your next photos go straight there." : "Just once. In the box that opens, press Select Folder. Not Downloads or Desktop: browsers block those."}`; picLoad.hidden = n > 1; } picBox.inert = false; picBox.classList.add("on"); };
+    const picShow = () => { if (!pics.length || picURL || F.joys?.some(j => j.held())) return; const n = pics.length; picURL = URL.createObjectURL(pics[n - 1].blob); picImg.src = picURL; picSave.textContent = n > 1 ? `Save ${n} photos` : "Save photo"; picSay.textContent = n > 1 ? `Then choose Save ${n} Images, and they're in your Photos.` : "Then choose Save Image, and it's in your Photos."; if (picPick) { picSave.textContent = picWas ? `Save to ${picWas.sub || picWas.dir.name}` : "Choose a folder"; picSay.textContent = `${n > 1 ? `${n} photos waiting. ` : ""}${picWas ? "Your next photos go straight there." : "Just once. In the box that opens, press Select Folder. Not Downloads or Desktop: browsers block those."}`; picLoad.hidden = n > 1; } picBox.inert = false; picBox.classList.add("on"); };
     picNo.onclick = e => { e.stopPropagation(); picShut(); };
     picLoad.onclick = e => { e.stopPropagation(); picLoad.blur(); picWaySet("down"); const L = pics.slice(); picShut(); picLoads(L); };
-    picSave.onclick = async e => { e.stopPropagation(); if (picPick) { picSave.blur(); return picFolder(); } const files = pics.map(q => new File([q.blob], q.name, { type: q.blob.type })); if (!files.length) return; try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); picShut(); return; } } catch (err) { if (err?.name === "AbortError") return; } pics.forEach(picDown); picShut(); };
+    picSave.onclick = async e => { e.stopPropagation(); if (picPick) { picSave.blur(); return picFolder(); } const files = pics.map(q => new File([q.blob], q.name, { type: q.blob.type })); if (!files.length) return; try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); picShut(); return toast(files.length > 1 ? "Done. If you chose Save Images, they're in your Photos" : "Done. If you chose Save Image, it's in your Photos", 3200, true); } } catch (err) { if (err?.name === "AbortError") return; } pics.forEach(picDown); picShut(); };
     // On the photo (Ash, 29 December 2026: "Drone photos, keep player names, not the things on the sides but just above them" and "Render the Inverloch prime logo top right"): the name over each player who's in it, right where it is on
     // your screen (T.peers.tags), but none of the ones pinned to the sides; and the town's own icon with Inverloch Prime (or Moorooka Prime) beside it, as on the share card. The icon's fetched as you pick up the remote, not as you press Take photo
     let picIcon = null; const picName = place === "logan" ? "Explore Logan" : `${REX_TOWN.name} Prime`, picLogo = () => { const at = document.querySelector('link[rel="apple-touch-icon"]')?.href; if (picIcon || !at) return; picIcon = new Image(); picIcon.src = at; };
@@ -84162,7 +84212,7 @@ float anNoise(vec2 p) {
     // photo as the drone's: the town with no buttons on it, the names over the players and the logo. In Camera mode (?), which hides the names, they're not on the photo either. (key: by Z, which fires in the boss fight, so it's the button there)
     const picFlash = document.createElement("div"); picFlash.className = "bs-picflash"; picFlash.setAttribute("aria-hidden", "true"); $("bsFly")?.append(picFlash);
     C.photoKey = () => !C.bossKind?.(); C.photo = key => { if (key && !C.photoKey()) return false; picLogo(); snapPic(); return true; };
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) picLogo();  // (its icon's here before you need it)
+    picLogo();  // (its icon's here before you need it: fetched as the town opens, behind the loading screen)
     C.coo = () => { if (veh === "drone") { droneCam(!dr.cam); return true; } if (veh !== "pigeon" && !(veh === "animal" && an.K.call)) return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; if (veh === "animal") { an.calling = 0.8; T.animalKit.heard(snd, an.k, "call"); T.peers?.coo?.(true); } else T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
     cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(cooBtn);
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };

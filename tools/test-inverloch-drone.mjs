@@ -106,7 +106,7 @@ test("on a photo: the names over the players, not the ones pinned to the sides, 
   drawn.length = 0; dress({ peers: { tags: () => ({ w: 500, list: [{ x: 250, y: 200, name: "Ben" }] }) } }, g, 1000, 600, true); assert.ok(!by("Ben") && by("Inverloch Prime"), "Camera mode hides the names, so they're not on its photo either"); });
 
 test("Take photo on a computer: the drone's own photo, on foot, in anything and from Sky view", () => {
-  const C = {}, went = [], boss = { on: "" }; C.bossKind = () => boss.on; new Function("C", "picLogo", "snapPic", `${cut("    C.photoKey = () =>", "    if (matchMedia(")}`)(C, () => went.push("logo"), () => went.push("snap"));
+  const C = {}, went = [], boss = { on: "" }; C.bossKind = () => boss.on; new Function("C", "picLogo", "snapPic", `${cut("    C.photoKey = () =>", "    picLogo();  // (its icon")}`)(C, () => went.push("logo"), () => went.push("snap"));
   assert.equal(C.photo(true), true); assert.deepEqual(went, ["logo", "snap"], "no matter what you're in"); boss.on = "car"; assert.equal(C.photo(true), false, "Z fires in the boss fight"); assert.equal(went.length, 2); assert.equal(C.photo(), true, "the button still takes one");
   // a camera in the top left row, on a computer only: "take photo as icon in top left on pc", "just move existing" (Ash, 29 December 2026). The one button, and none left beside Full screen
   assert.equal(app.split('id="bsPicBtn"').length, 2); assert.match(app, /<button class="bs-fly-x bs-pic-btn" type="button" id="bsPicBtn" data-key="Z" aria-label="Take photo" title="Take photo"><svg/); assert.match(app, /<div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn"/);
@@ -114,6 +114,16 @@ test("Take photo on a computer: the drone's own photo, on foot, in anything and 
   // Logan's Prototype information was in that spot: it's right of the camera now, with Chat right of it
   assert.match(app, /\.bs-protobtn:not\(\[hidden\]\) \{[^}]*left: 160px;/); assert.match(app, /min-width: 1000px\) \{ body:has\(#bsProtoBtn:not\(\[hidden\]\)\) \.bs-fly-x\.bs-chat \{ left: 344px !important; \} \}/);
   const key = app.indexOf('if (e.code === "KeyZ" && !e.ctrlKey'); assert.ok(key > 0 && key < app.indexOf("F.keys.add(e.code); if (/^(Space|Arrow)/")); assert.match(app, /picName = place === "logan" \? "Explore Logan" : `\$\{REX_TOWN\.name\} Prime`/); });
+
+// "Can you make it so I can take photos on phone and save to my photos" (Ash, 30 December 2026)
+test("Take photo on a phone: one button, a photo a press, with a thumb on the stick as well, and its card waits till the thumb's off", () => {
+  const line = cut('    { const pb = $("bsPicBtn");', '    { const fb = $("bsFullBtn")'), on = {}, how = {}, pb = { blur() {}, addEventListener(k, f, o) { on[k] = f; how[k] = o; } }; let now = 5000, n = 0; new Function("$", "BS", "performance", "BS_PASSIVE", line)(() => pb, { town: { car: { photo: () => n++ } } }, { now: () => now }, true);
+  const tap = (type, held) => { on.pointerdown({ pointerType: type }); now += held; on.pointerup({ pointerType: type }); now += 30; }; tap("touch", 90); pb.onclick(); assert.equal(n, 1, "the click after a tap isn't another"); now += 1000; tap("touch", 1500); pb.onclick(); assert.equal(n, 2, "nor after a long press");
+  now += 1000; tap("touch", 90); assert.equal(n, 3, "no click at all, with the other thumb on the stick"); now += 1000; tap("mouse", 90); assert.equal(n, 3); pb.onclick(); assert.equal(n, 4); now += 50; pb.onclick(); assert.equal(n, 5, "a mouse, or a screen reader's press"); assert.ok(Object.values(how).every(o => o.passive === true));
+  // where it is: on a touch screen, out of the way of the three games, without anything moving as it goes
+  assert.match(app, /@media \(pointer: coarse\) \{\n  body\.bstown #bsFly \.bs-pic-btn \{ display: inline-flex;[^}]*width: 44px; height: 44px;/); assert.match(app, /body:is\(\.bsracing, \.bsboss, \.bstag, \.flypeek\) #bsFly \.bs-pic-btn \{ visibility: hidden; pointer-events: none; \}/);
+  // on foot the card has to come up by itself: only the drone's own frame looked for a photo waiting
+  assert.match(app, /C\.frame = \(\) => \{ beaconTick\(\); copTick\(\); droneTick\(\); picShow\(\);/); assert.match(app, /const picShow = \(\) => \{ if \(!pics\.length \|\| picURL \|\| F\.joys\?\.some\(j => j\.held\(\)\)\) return;/); assert.match(app, /await navigator\.share\(\{ files \}\); picShut\(\); return toast\([^;]*, 3200, true\);/); });
 
 // "windows makes a sound error when i use take photo. It prompts me where to save, i press location, I then try to play game, i hear error sound" (Ash, 29 December 2026)
 test("a photo on a computer never opens a save box while you play: a folder once, and the rest go in it by themselves, each with a card that says where", async () => {
