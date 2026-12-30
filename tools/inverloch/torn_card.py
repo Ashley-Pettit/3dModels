@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # where the tear starts at the top and ends at the bottom (of 1200), how much the photo's lifted (brightness, contrast, colour), how far the tear wanders, and how wide its bare paper is.
 # Then, if the photo's on the right and the model on the left, a spot the tear goes right through
-TORN = {"clock": (792, 744, 1.12, 1.0, 1.05, .2, 9, (779, 144)),
+TORN = {"corner": (440, 418, 1.0, 1.0, 1.0, .2, 15),
         "town": (690, 578, 1.0, 1.0, 1.0, .35, 19), "jetty": (700, 605, 1.10, 1.08, 1.12, 1, 15)}
 S, W, H = 2, 2400, 1260  # drawn at twice the size and shrunk
 
@@ -28,6 +28,8 @@ def wander(rng, n, steps):
     return out
 
 def font(name, size): return ImageFont.truetype(glob.glob(f"/usr/share/fonts/**/{name}.otf", recursive=True)[0], size * S)
+
+NAME = {"corner": 596}  # how far across the name starts, where it isn't 40: clear of the tear
 
 def card(name):
     top, foot, bright, contrast, colour, loose, strip, *through = TORN[name]; rng = np.random.default_rng(11)
@@ -45,9 +47,9 @@ def card(name):
     lip = np.clip(1 - (edge[:, None] - x) / (5 * S), 0, 1) * .18; out = out * (1 - on[..., None]) + np.asarray(photo, float) * (1 - lip[..., None]) * on[..., None]
     if through: out = out[:, ::-1]
     dark = (np.clip((t - .6) / .4, 0, 1) ** 1.3 * .8)[:, None, None]; im = Image.fromarray(np.clip(out * (1 - dark) + np.array([10, 18, 26.]) * dark, 0, 255).astype("uint8")); d = ImageDraw.Draw(im, "RGBA")
-    icon = Image.open(os.path.join(here, "local/inv/explore-icon-512.png")).convert("RGB").resize((104 * S, 104 * S), Image.LANCZOS); mask = Image.new("L", icon.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, icon.width - 1, icon.height - 1], 24 * S, fill=255); im.paste(icon, (40 * S, 488 * S), mask)
-    d.text((164 * S, 489 * S), "Inverloch Prime", font=font("InterDisplay-ExtraBold", 53), fill=(255, 255, 255)); d.text((166 * S, 553 * S), "Explore the real town in 3D, free", font=font("Inter-Medium", 24), fill=(232, 240, 245))
+    n = NAME.get(name, 40); icon = Image.open(os.path.join(here, "local/inv/explore-icon-512.png")).convert("RGB").resize((104 * S, 104 * S), Image.LANCZOS); mask = Image.new("L", icon.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, icon.width - 1, icon.height - 1], 24 * S, fill=255); im.paste(icon, (n * S, 488 * S), mask)
+    d.text(((n + 124) * S, 489 * S), "Inverloch Prime", font=font("InterDisplay-ExtraBold", 53), fill=(255, 255, 255)); d.text(((n + 126) * S, 553 * S), "Explore the real town in 3D, free", font=font("Inter-Medium", 24), fill=(232, 240, 245))
     f = font("Inter-SemiBold", 24)
     for words, at, right in (("3D model" if through else "Real photo", 186 if through else 40, False), ("Real photo" if through else "3D model", 1160, True)):
         w = d.textlength(words, font=f) + 36 * S; a = at * S - (w if right else 0)
