@@ -10438,7 +10438,8 @@ Ash: "allow me to take a photo on desktop, use the same logic as the drone that 
 - **Take photo** is beside Full screen, bottom right, in all three towns, and **Z** does the same (`C.photo`). On foot, in a car, in anything that flies, and in Sky view. On a phone it's got its own place since the 30th (below).
 - **It's the drone's own code** (`snapPic`, `picDress`): the same picture, the names over the players who are in it, the logo at the top right. In Logan the logo says Explore Logan, as there's no Logan Prime. The file's `inverloch-photo-<date>.jpg`, or `-drone-` from the drone.
 - **The yellow Click to read sign** is put away for the frame the photo's taken in (`P.hush` in `inverloch-landmarks.mjs`) and comes straight back.
-- **In Camera mode** (?), which hides the names, they're not on the photo either.
+- **In Camera mode** (?), which hides the names, they're not on the photo either. Camera mode came out of Settings on 30 December (Ash: "remove camera mode from settings, it's been
+  superseeded by new functioanlity", read as Take photo, which leaves the buttons out by itself). So a phone hasn't got it any more; ? is still there on a computer.
 - **Z fires in the boss fight,** so there it's the button only, and its Z isn't shown.
 - Tried in Chrome in Inverloch at 1200x800: on foot by the key and by the button, in a car, flying the drone, in Sky view and in Camera mode. `node --test tools/test-inverloch-drone.mjs`.
 
