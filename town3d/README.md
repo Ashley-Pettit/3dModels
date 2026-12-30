@@ -8708,7 +8708,7 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 
 - **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
   the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
-- **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
+- **On foot, nothing built is drawn past 1 km** (1.3 km since 30 December, next section; `farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
 - **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
@@ -8722,6 +8722,33 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
   (185 MB of pictures down to 150) and 90 on a computer at High (384 to 294). The files are the same ones: a thread of its own packs each as it arrives, in about a sixth of a second for the phone's and half a second for the computer's, BC7 on computers and ASTC on phones. A chip or browser that can't
   gets them as before. Drawn the same moment both ways from eight spots, 0.1% of the dots at most were more than 12 of 255 out, but for one spot on a computer at 0.5%. **An eighth-size copy comes along unpacked** (`anTone`): the shader reads it to say what's lawn, what's paved and what's sand, and packed, those edges
   moved. It shares the map layers' sampler (`uOver`), as the ground already reads 16 pictures, an iPhone's limit: **don't add a 17th.** `inverloch-surface/` can't be packed (two switches in the lowest bits of its colours), so this saves less than the 50 and 120 MB first guessed. `tools/test-inverloch-ground-pack.mjs`.
+
+## Inverloch: a third less to draw, with the buildings as they are (30 December 2026)
+
+Ash: "do a mem check of inverloch. trying to make less laggy but without decreasing detail of buildings. Look at reducing draw distance of intense things", and the day before, "No I want detailed buildings". So nothing on a building was moved, thinned or changed.
+
+**The memory,** in Chrome at iPhone 15 size on Medium: about 750 MB (pictures 255, shapes 230, the page's script 187, its own lists 78). On a computer at High about 1,010 (439, 291, 178, 100). Of a phone's shapes the places the app adds are 150, the houses 28, the roads 22, the ground 12 and the
+trees 6. It's all sent as the town opens, so **a shorter draw distance saves work in each frame, not memory**: this came out about level (below).
+
+**The lag** was mostly things as wide as the town. If any of a piece is in view all of it's drawn, and pieces that reach right across town always are: 67 of them, 420,000 triangles, in every frame, and drawn again for the shadows. Mean of 40 looks round 10 places on a phone, and of 16 round 4 on a computer:
+
+| | Before | Now |
+|---|---|---|
+| Phone, Medium | 1,308,000 triangles, 282 draws | 855,000, 291 (35% fewer triangles) |
+| Computer, High | 2,224,000, 414 | 1,430,000, 422 (36% fewer) |
+
+- **Wide pieces are cut up** (`apply_wide`, `tools/lidar/model_lidar.py`): a piece over 300 m across with more than 1,200 triangles is halved till it isn't (5,000 for the streets and the houses). A part with an `onMesh` was never cut, and that's most of what's built with the kit. **If your part has an `onMesh` that only changes how
+  it looks, say `cut: true`**; never if it keeps the mesh to move or bend it.
+- **Flat things stop at 400 m, on foot** (`LOW_OFF`): paving, lawns, kerbs, the lines on the roads. The model works out what's flat (`anLow`: nothing in it stands half a metre), and those throw no shadow any more. **Roads stop at 700 m** (`ROAD_OFF`): the ground's own picture has them. The streets were in a group with no name, so the
+  limit had always missed them.
+- **Buildings stop at 1.3 km, not 1.** The old limit was to the near edge of pieces up to 500 m deep, so a lot past it still showed. Cut up, the roofs along the hill went as you looked back from the jetty. At 1.3 km every roof that showed before does. **Look at that one before making it less:** x 620, z -250, yaw 1.871.
+- **Trees stop at 1.8 km on foot** (3 km at High). **The ground far off is plainer** (`apply_far_ground`): every square now, not half of them, with a third shape past 1.8 km, and one on Medium past 1.1 km.
+- **What never moves isn't worked out again** (`stillThings`, `join-parts.mjs`): 2,500 of the town's 4,200 things were placed afresh before every frame. Now it's 730 of 5,250, about half the time.
+- **Driving, flying and in Sky view** it's all still drawn, but for the plainer ground.
+- **What the cutting costs:** more, smaller lists. The graphics chip holds 1 MB more, and an iPhone, which rounds each up to 16 KB, perhaps 10. At 1,200 for the streets and houses it was 18, for 3% fewer triangles.
+- **Looked at, and no use:** parked cars turning plain sooner (no fewer triangles).
+- Old and new were compared from the shops, the jetty, Bayview Avenue, the surf beach and the resort: nothing's missing. Every one of 57,000 things was checked to be where it was. **Not timed on a real iPhone.**
+- Tests: `tools/test-inverloch-blocks.mjs`, `test-inverloch-far-ground.mjs`, `test-inverloch-join-parts.mjs`, `test-inverloch-trees-on-foot.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 
@@ -11577,13 +11604,17 @@ Ash: "Polish the top btns on mobile and desktop, noting photo is soon coming to 
 
 ## Inverloch Prime's torn link picture (30 December 2026)
 
-Ash, asked if he'd like it as the main link picture: "yes". What comes up when somebody shares <https://inverloch.prime3d.au/> is the jetty torn down the middle: Rod's photo of 26 December 2026 on the left, the model from the same spot on the
-right. The 50 places' own links keep their own pictures.
+Ash, asked if he'd like the jetty one as the main link picture: "yes". Then "try one with the clock aswell", "too high, too zoomed in, I want to see some of the town", and of the next, "thats nice use that" and "try to line up the rip a bit better".
+What comes up when somebody shares <https://inverloch.prime3d.au/> is the town centre torn down the middle: Rod's photo of 28 December 2026 on the left (the shops, the flags and the war memorial), and the model from the same spot on the right
+(A'Beckett Street and the Rotary clock). The jetty one, from his photo of 26 December, is <https://inverloch.prime3d.au/jetty>'s own. The other places' links keep their own pictures.
 
-- **To make it again:** `python3 tools/inverloch/torn_card.py`, then put `share` in Inverloch's entry in `PRIME` (`build.py`) up one, and its `alt` right. The two halves are in `tools/inverloch/torn/`, cropped alike, with nothing in them about where they were taken.
-- **Where the model's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
-  the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both.
-- **The photo** was only cropped and lifted a little: 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
+- **To make them again:** `python3 tools/inverloch/torn_card.py` (and `... jetty`), then for the main one put `share` in Inverloch's entry in `PRIME` (`build.py`) up one, and its `alt` right. The halves are in `tools/inverloch/torn/`, cropped alike, with nothing in them about where they were taken.
+- **Where the town's half was taken from:** x -200.201, z -377.5472, 17.4786 m up, facing 122.9498 degrees true, 1.9045 down, rolled -0.435, a lens 59.4367 degrees tall at 4:3, on High. Then 2932.5 x 1539.6 of 4080 x 3060, from (15.3, 770), of both, and the model's lifted
+  by a gamma of 0.83. It was worked out from the clock and from **what the tear crosses**: the path's edge and the lawn's, which meet across it within 3 pixels of the photo's 4,080, and the clock within 5. (The first go went by the clock and the Christmas tree's fence, and had the path 20 pixels of 1,200 out.)
+- **Left out of the model's half:** the Christmas tree, so the picture doesn't date, and the model's own war memorial and flagpoles, as the real ones are in the other half.
+- **The memorial's not right in the model:** seen from there it stands about 2 m too far south, and it's more than half as tall again as the real one. Its two rocks and its flagpoles are out by about as much. The clock's right.
+- **Where the jetty's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
+  the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
 
 ## Inverloch: donate to have your house done (30 December 2026)

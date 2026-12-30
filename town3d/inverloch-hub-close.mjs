@@ -11,10 +11,10 @@
 // Everything lies at least a centimetre off what's under it.
 //
 // Not here, as in the rooms themselves: people, staff, cameras, alarms, the fire gear, phone numbers, prices and opening hours. Guessed: what's on the desks, and the plumbing and wires in the dark roof.
-import { placesKit, paint } from "./inverloch-kit.mjs?v=14";
-import * as hub from "./inverloch-hub.mjs?v=8";
-import * as ins from "./inverloch-hub-inside.mjs?v=8";
-import { sheets, LEFT, TILES, fade } from "./inverloch-hub-close-art.mjs?v=4";
+import { placesKit, paint } from "./inverloch-kit.mjs?v=15";
+import * as hub from "./inverloch-hub.mjs?v=9";
+import * as ins from "./inverloch-hub-inside.mjs?v=9";
+import { sheets, LEFT, TILES, fade } from "./inverloch-hub-close-art.mjs?v=5";
 
 const { at, uv, DECK, LINK } = hub, { VC, INNER, N, S, BACK, CORNER, G, T, HALL, LOW, WC, PASS, ARC, OPEN, THINGS, LIB, NOTICES, lid, top } = ins, W0 = LINK[0], E0 = LINK[1], P2 = Math.PI * 2;
 const LIFT = 3.2, LIT = 1.3, ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], AWAY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1e5, 0, 1], SIDE = [.3, .05, .95];   // (SIDE: which way everything indoors is lit from, as the rooms have it)

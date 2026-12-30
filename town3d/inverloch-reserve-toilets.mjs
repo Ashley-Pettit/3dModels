@@ -4,10 +4,10 @@
 // From six of the photos he took that morning (none of them is in here), solved together with the block's own shape. The courses of brick say how high it is: 27 and a half at its west end, 30 at its
 // east, where the land's lower. The state's aerial photo says where it sits. The gates are shut in his photos, so they are here, and there's nothing made behind them.
 // Guesses: which trees are in the hedge, and how it looks from the lane; the round sign's words, too small to read; the far side of the switchboard.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
-import { scrub } from "./inverloch-scrub.mjs?v=3";
-import { trees } from "./inverloch-trees.mjs?v=3";
-import { hedges } from "./inverloch-hedge.mjs?v=3";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=15";
+import { scrub } from "./inverloch-scrub.mjs?v=4";
+import { trees } from "./inverloch-trees.mjs?v=4";
+import { hedges } from "./inverloch-hedge.mjs?v=4";
 
 // ---- the block's own measure: a metres along its north wall from the west end, b metres back from it, to the south
 const O = [-342.1, -483.5], A = [.99523, .09758], B = [-.09758, .99523];

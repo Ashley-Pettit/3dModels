@@ -5,9 +5,9 @@
 // to about 5 cm and what stands round it to about 30. The state's aerial photo says where it all sits. Its floor's cut into the hill, so the town's land is levelled under it (SITES in
 // tools/ground/inverloch/court_level.py). Guesses: the shed's back wall, behind its trees; which plants, and how many; the yard's heights.
 // Left out: cameras, alarms, locks and keypads; phone numbers and web addresses; the makers' and clubs' names on the bins, the dust extractor and what's stored there.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
-import { trees } from "./inverloch-trees.mjs?v=3";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
+import { trees } from "./inverloch-trees.mjs?v=4";
 
 // ---- the shed's own measure: u metres along its front from the north-east corner, to the west; v metres back from the front, to the south
 const O = [-370.58, -495.66], U = [-.99371, -.11199], V = [-.11199, .99371];
