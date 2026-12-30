@@ -15,7 +15,7 @@
 // name: what it's called. seat: what a player in one is doing, for the invite list. on: you get on it, not in it. lights: it has Code 1 and Lights. go: how quick it is, next to a car. turn: and how sharply it turns.
 // car: which of the town's three car shapes it is, for its hubcaps and tail lamps. body: half its width, half its length and its height, where it isn't a car's. cam: how far back your view is. note: its engine's, if not a car's.
 // amber: its Lights are flashing orange ones, with no siren. brakes: where its brake lamps are, if it isn't one of the town's cars: from and to across, from and to up, and how far back.
-// sit: where its driver goes, where that isn't a car's seat, and roof: how high the inside of its roof is over them. top: how high its roof is, for the possum. ride: another player can get in with you: how near they need to be, how far back their view is and how high.
+// sit: where its driver goes, where that isn't a car's seat (wheel: the middle of the steering wheel, cushion: how high the seat is, dash: how far forward their knees go), and roof: how high the inside of its roof is over them. top: how high its roof is, for the possum. ride: another player can get in with you: how near they need to be, how far back their view is and how high.
 // wet: it floats by itself, where a car turns into a boat: how far it sinks into the water from where it stands on land, and how quick it is there. as: which of these it turns into
 const RUBBER = { sinks: .61, go: 1, as: "redboat" };  // (Ash, 28 December 2026: "turn into a surf life saving boat if I go in water")
 export const KINDS = {
@@ -26,7 +26,7 @@ export const KINDS = {
   rescueski: { name: "the jet ski", seat: "on the surf club's jet ski", on: true, go: .4, turn: 1.35, body: [.62, 1.7, 1.9], cam: 5.4, note: [58, 215, 0, 0], top: 1.3, wet: { sinks: .63, go: 1.15 } },
   redboat: { name: "the red rescue boat", seat: "in the surf club's rescue boat", go: .4, turn: 1.35, body: [.88, 1.95, 1.2], cam: 6.4, note: [42, 150, .5, .3], top: .95, ride: [8, 6.4, 1.6], wet: { sinks: .61, go: 1 } },
   // and its ute, out the front (28 December 2026: "Yes", to making it one you can drive)
-  ute: { name: "the surf club's ute", seat: "in the surf club's ute", amber: true, sit: [-.36, -.14, .1], roof: 1.68, body: [.95, 2.76, 1.9], cam: 8.2, brakes: [.72, .92, .6, .94, -2.672], top: 1.86, ride: [9, 8, 1.6], wet: RUBBER },
+  ute: { name: "the surf club's ute", seat: "in the surf club's ute", amber: true, sit: [-.38, -.14, .02], wheel: [-.38, 1.17, .47], cushion: 1.09, dash: .74, roof: 1.68, body: [.95, 2.76, 1.9], cam: 8.2, brakes: [.72, .92, .6, .94, -2.672], top: 1.86, ride: [9, 8, 1.6], wet: RUBBER },
 };
 KINDS.orangeboat = { ...KINDS.redboat, name: "the orange rescue boat" };
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
@@ -69,7 +69,7 @@ export const follow = (k, S, x, z, h) => { const dx = x - (S.x ?? x), dz = z - (
 
 export const kit = ({ carPart, carGlass, few }) => {
   // ---- the police car: the town's own wagon, white, with blue and white checks along it and POLICE on its doors, bonnet and back, and a light bar on the roof. The markings are plain ones, and it has no badge, number or number plate
-  const police = () => { const base = carPart(KINDS.police.car, "#eef1f3"), G = geo(), { tri, quad, box, take } = G, BLUE = lin("#1f3f9b"), BLACK = lin("#16181b"), CLEAR = lin("#dfe6e9");
+  const police = () => { const base = carPart(KINDS.police.car, "#eef1f3", "police"), G = geo(), { tri, quad, box, take } = G, BLUE = lin("#1f3f9b"), BLACK = lin("#16181b"), CLEAR = lin("#dfe6e9");
     const on = (way, s) => { const f = paint(base.positions, way, s); return (a0, a1, b0, b1) => { for (const [a, b, c] of f.lay([[a0, b0], [a1, b0], [a1, b1], [a0, b1]])) { const n = (b[(way + 1) % 3] - a[(way + 1) % 3]) * (c[(way + 2) % 3] - a[(way + 2) % 3]) - (b[(way + 2) % 3] - a[(way + 2) % 3]) * (c[(way + 1) % 3] - a[(way + 1) % 3]); n * s > 0 ? tri(a, b, c, BLUE) : tri(a, c, b, BLUE); } }; };
     // three rows of checks from nose to tail, over the wheels, with POLICE on the doors under them. (Read from in front of each side: its left's back to front, its right's front to back)
     const H = .058, W = .072, Y = .708; for (const s of [-1, 1]) { const side = on(0, s); for (let i = -30; i < 30; i++) for (let j = 0; j < 3; j++) if (!((i + j) & 1)) side(Y + j * H, Y + (j + 1) * H, i * W, (i + 1) * W);
@@ -127,7 +127,7 @@ export const kit = ({ carPart, carGlass, few }) => {
 
   // ---- the ute that's parked out the front: white, two rows of seats behind dark windows, hoops over the tray, a bull bar, and an orange light bar on the roof (off Rod's photos, as the rest are)
   const ute = () => { const S = sketch(), { P, tri, quad, part, bar, side, say, checks } = S, W = 0xf0f1ee, PIPE = 0xc3c8ca, TRIM = 0x25282b;
-    part(.78, -2.45, 2.45, .28, .46, 0x26292b); part(.925, -2.62, 2.5, .44, .94, W, .915, -2.64, 2.58); part(.9, 1.12, 2.56, .94, 1.1, W, .8, 1.02, 2.36); part(.905, -1.02, 1.12, .94, 1.04, W); part(.735, -.92, .5, 1.68, 1.75, W, .66, -.84, .38);
+    part(.78, -2.45, 2.45, .28, .46, 0x26292b); part(.925, -2.62, 2.5, .44, .94, W, .915, -2.64, 2.58); part(.9, 1.12, 2.56, .94, 1.1, W, .8, 1.02, 2.36); part(.905, -1.02, 1.12, .94, 1.04, W); part(.72, .7, 1, 1.03, 1.16, TRIM); for (const s of [-1, 1]) { part(.23, -.2, .3, 1.03, 1.1, 0x34383b, .23, -.2, .3, s * .38); part(.22, -.24, -.105, 1.03, 1.4, 0x34383b, .19, -.28, -.16, s * .38); }  /* (its dash and front seats) */ part(.735, -.92, .5, 1.68, 1.75, W, .66, -.84, .38);
     // the dark inside of its wheel arches, then its markings over the paint
     for (const f of [1.6, -1.5]) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const q = k => P(f + Math.cos(k * .5236) * .45, s * .934, .36 + Math.sin(k * .5236) * .45); tri(q(i), q(i + 1), P(f, s * .934, .36), 0x191b1d); }
     for (const s of [1, -1]) { const on = side(s); checks(on, -2.6, 2.48, .74, .9); say(on, s, "SURF RESCUE", .325, .585, .0173, 0xf0932b); }

@@ -13613,7 +13613,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=78", assets: TOWN3D, place: "inv", pre: ["town.json?v=31ae9264", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=79", assets: TOWN3D, place: "inv", pre: ["town.json?v=31ae9264", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21429,7 +21429,7 @@ const handle = async (m, post) => {
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
     // "I want to be able to drive the vehicles in the surf life saving shed"). townCar does the driving
-    const serving = TOWN_RIDES[cfg.place]?.cars?.some(q => q.unit) ? import(new URL("service-vehicles.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the police car and the surf club's vehicles could not be loaded", error); return null; }) : null;
+    const serving = TOWN_RIDES[cfg.place]?.cars?.some(q => q.unit) ? import(new URL("service-vehicles.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the police car and the surf club's vehicles could not be loaded", error); return null; }) : null;
     // the flags at the police station, the RSL, The Ripple, the Esplanade Hotel and the surf club, in the breeze (they never moved: Ash's list of known issues, 29 December 2026)
     const flying = inv ? import(new URL("inverloch-flags.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the flags could not be loaded", error); return null; }) : null;
     // the bots an admin adds from Settings, who walk and drive about under the names they're given (Ash, 30 December 2026: "In admin i want to be able to add bots around town ... I want to be able to set their names")
@@ -27941,7 +27941,6 @@ const handle = async (m, post) => {
     ["Treat Time, Dot + Lu and the massage shop", "Under the row's second verandah, a step up from the first: lollies in the window, the red phone on the wall, bunting, bears and boards out the front.", -206, -352, 3.05, 0.1],
     ["Teepees", "The white fascia with its name, and the three-sided sign up on the verandah's roof that reads from either way along the street. The red gate is back between it and Tomo.", -222.6, -352.2, 2.98, 0.1],
     ["Number 23, the clinic and the dentist", "Tomo and the solicitors under their sheet awnings, the vet under the big dark one, the clinic up its five steps, and the dentist's dark glass on the corner. You can walk up the steps. Tap any shop and it's that shop's card.", -238, -361.6, 2.95, 0.05],
-    ["You're in the car", "Get in any car, the police car or the surf club's ute here, and you can see yourself through the windows, at the wheel on the right, in your own clothes", -2424.6, 1026.2, 0.53, -0.14],
     ["Signs and light poles don't stop you", "Walk or drive straight at this one. Signs, street lights, bollards and any other thin post let you through now. Trees, walls and fences still stop you", -2425.6, 1026.6, 2.2, 0],
     ["Drive the surf club's white ute", "In its bay outside the shed, nose in, so back it out. Lights turns on the orange ones on its roof", -2424.6, 1026.2, 0.53, -0.14],
     ["The buggies and the ute turn into a surf rescue boat", "Drive one into the sea and it's the red rubber boat, with a lifesaver at the tiller. Drive back onto the sand and it's itself again. The black one's in the shed here, and the green one's on the beach", -2424.8, 1025.4, 3.1416, -0.08],
@@ -65704,7 +65703,7 @@ float anNoise(vec2 p) {
     const P = { frame() {}, dispose() {}, third: () => false }; if (!m.addParts) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements, R = new THREE.Matrix4();
     const SH = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)];
-    let parts = null, shown = false, last = null, swing = 0, amp = 0, dist = 4.2, outWas = 0, outAt = 0, kind = null, perkAt = 0, chef = false, tall = 1.76;
+    let parts = null, shown = false, last = null, swing = 0, amp = 0, dist = 4.2, outWas = 0, outAt = 0, kind = null, perkAt = 0, chef = false, sat = null, satIn = "", satOn = false;  // (sat: you at the wheel, one piece, made as you get in and kept till it's another shape of car or other clothes)
     // (the pizza chef too, so you can see yourself: Big Boss Pizzas' best chips ever. Ash, 16 November 2026)
     // (and with new clothes or a new hairdo, or as a giant: you see yourself. Ash, 16 November 2026)
     let lc = "", lc0 = null, showUntil = 0, showFrom = 0, showYaw = 0;
@@ -65719,11 +65718,14 @@ float anNoise(vec2 p) {
       // (in a car you're at its wheel: the same figure, sat down, its legs put away, so it's no more memory than you on foot. Ash, 28 December 2026: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem")
       // (flying the drone, you're stood at its remote with it in your hands, seen from the drone or anywhere else: C.droneMan)
       const seat = T.walk && !T.tween ? T.car?.seat?.() : null, man = seat ? null : T.car?.droneMan?.();
+      if (satOn && !seat) { satOn = false; sat?.setMatrix(0, NONE.slice()); }
       if (!P.third() && !seat && !man) { if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
-      const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
-      if (!parts) { kind = want; const L = townPlaneParts(role === "builder" ? "#ff7a12" : role === "chef" ? "#f6f5f0" : role === "ses" ? "#f26a1b" : TOWN_ME_TOP, role, lc, true); tall = 0; for (let i = 1; i < L[0].positions.length; i += 3) tall = Math.max(tall, L[0].positions[i]); parts = m.addParts(L.map(q => ({ ...q, matrix: NONE.slice() }))); }
-      // (and no taller, hat and hair and all, than there's room for under that car's roof. Ash, 28 December 2026: "my chefs hat is through car roof!")
-      if (seat) { last = null; M.compose(V.set(seat.x, seat.y, seat.z), Q.setFromEuler(E.set(-seat.p, seat.h, seat.r, "YXZ")), ONE).multiply(R.makeTranslation(...seat.at)); const fit = seat.room / tall; if (fit < 1) M.scale(V.set(fit, fit, fit)); parts.setMatrix(0, M.elements.slice()); for (const i of [1, 2]) parts.setMatrix(i, M.clone().multiply(SH[i - 1]).multiply(new THREE.Matrix4().makeRotationX(-1.15)).elements); for (const i of [3, 4]) parts.setMatrix(i, NONE.slice()); shown = true; return; }
+      const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc, figure = () => townPlaneParts(role === "builder" ? "#ff7a12" : role === "chef" ? "#f6f5f0" : role === "ses" ? "#f26a1b" : TOWN_ME_TOP, role, lc, true);
+      // (at the wheel. No taller, hat and hair and all, than there's room for under that car's roof. Ash, 28 December 2026: "my chefs hat is through car roof!")
+      if (seat) { last = null; const now = want + "/" + seat.key; if (sat && satIn !== now) { try { sat.remove(); } catch {} sat = null; }
+        if (!sat) { satIn = now; const L = figure(), B = L[0].positions; let tall = 0; for (let i = 1; i < B.length; i += 3) tall = Math.max(tall, B[i]); sat = m.addParts([{ ...townAtWheel(L, { ...seat, k: Math.min(TOWN_SAT, seat.room / tall) }), matrix: NONE.slice() }]); }
+        if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; } sat.setMatrix(0, M.compose(V.set(seat.x, seat.y, seat.z), Q.setFromEuler(E.set(-seat.p, seat.h, seat.r, "YXZ")), ONE).elements.slice()); satOn = true; return; }
+      if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; } if (!parts) { kind = want; parts = m.addParts(figure().map(q => ({ ...q, matrix: NONE.slice() }))); }
       const big = townLookOf(lc).giant ? 3 : 1;
       if (man) { last = null; M.compose(V.set(man.x, man.y, man.z), Q.setFromEuler(E.set(0, man.h, 0, "YXZ")), big > 1 ? new THREE.Vector3(big, big, big) : ONE); parts.setMatrix(0, M.elements.slice()); townHolds(parts, M, SH); man.hand(M); shown = true; return; }
       const now = performance.now(), g = bsGlide(F), x = F.pos.x + g[0], z = F.pos.z + g[1], y = bsFeet(F, ground), dt = last ? Math.min(0.1, (now - last[2]) / 1000) : 0, v = dt ? Math.hypot(x - last[0], z - last[1]) / dt : 0; last = [x, z, now];
@@ -65742,7 +65744,7 @@ float anNoise(vec2 p) {
       // a little over head height (higher if Up has raised your eyes), so you show in the middle of the screen, clear of the buttons
       const cx = x - fx * dist, cz = z - fz * dist; // (half a metre higher, and looking a touch further down: Ash, 3 December 2026, "In 3rd person I want the camera slightly higher and a tiny bit down")
       m.setCamera(cx, Math.max(y + Math.max(2.9 * big + Math.max(0, dist - 5) * 0.3, (F.pos.y - y) * 0.8), ground(cx, cz) + 1.3), cz, F.yaw, F.pitch - 0.17 - Math.max(0, dist - 5) * 0.012); };
-    P.dispose = () => { try { parts?.remove(); } catch {} parts = null; };
+    P.dispose = () => { for (const q of [parts, sat]) try { q?.remove(); } catch {} parts = sat = null; };
     return P;
   }
   // Traffic (Ash, 15 November 2026: "Animate some of the cars particularly near the player spawn"): three everyday cars on the main roads
@@ -74943,13 +74945,39 @@ float anNoise(vec2 p) {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.91}]);
   }
 
+  // What each car has besides Bangerz's shapes (Ash, 30 December 2026: "Add a little more detail to the cars and fix how a person looks inside them"): wing mirrors, door lines and handles, a grille and
+  // the dark strips along its bumpers; and inside, a steering wheel. Worked out from the car's own outline (as the model's `zc`), once for each kind. Inverloch's model draws its cars with it too
+  // (globalThis.anCarMore: apply_more in tools/lidar/model_lidar.py). [twelve numbers, its colour (null: the car's paint), which lot it's in: "side" (what a police car's checks go over), "out" or "in"]
+  const TOWN_DRIVES = [{ seat: -0.055, wheel: [-0.38, 1.0, 0.4] }, { seat: -0.1, wheel: [-0.38, 1.06, 0.36] }, { seat: 0.05, wheel: [-0.38, 1.1, 0.46] }];  // (by the car's shape: the middle of the front seats, forwards, and of the steering wheel)
+  const townWheel = ([x, y, z], dash = 0.64) => { const out = [], N = 12, R = 0.165, r = 0.132, c = 0.9, n = 0.436, at = (a, q, f = 0) => [x + Math.cos(a) * q, y + Math.sin(a) * q * c - f * n, z + Math.sin(a) * q * n + f * c], RIM = [0.012, 0.013, 0.015], HUB = [0.05, 0.055, 0.062], put = (a, b, d, e, k) => out.push([[...a, ...b, ...d, ...e], k, "in"]);  // (it leans away from you at the top)
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, b = (i + 1) / N * Math.PI * 2; put(at(b, r), at(a, r), at(a, R), at(b, R), RIM); put(at(a, R), at(a, R, 0.025), at(b, R, 0.025), at(b, R), RIM); }
+    for (const a of [0, Math.PI, Math.PI * 1.5]) { const u = [-Math.sin(a) * 0.016, Math.cos(a) * 0.016], q = (d, s) => { const v = at(a, d, 0.008); return [v[0] + u[0] * s, v[1] + u[1] * s * c, v[2] + u[1] * s * n]; }; put(q(0.03, 1), q(0.03, -1), q(0.14, -1), q(0.14, 1), HUB); }
+    const box = [[-1, -1], [1, -1], [1, 1], [-1, 1]], h = box.map(([a, b]) => [x + a * 0.045, y + b * 0.038 * c + 0.004, z + b * 0.038 * n - 0.008]), e = box.map(([a, b]) => [x + a * 0.03, y - 0.09 + b * 0.03, dash]); put(h[1], h[0], h[3], h[2], HUB); for (let i = 0; i < 4; i++) put(h[i], h[(i + 1) % 4], e[(i + 1) % 4], e[i], RIM);  // (its middle, and the column to the dash)
+    return out; };
+  const townCarMores = [], townCarMore = (kind, few) => { const k = ((kind | 0) % 3 + 3) % 3, L = townCarMores[k] ||= (() => { const out = [], wagon = k === 1, ute = k === 2, tail = ute ? -2.3 : -2.18, nose = ute ? 2.22 : 2.18, sill = [0.93, 0.99, 1.035][k], DARK = [0.02, 0.024, 0.03], LINE = [0.012, 0.013, 0.015], METAL = [0.407, 0.456, 0.503], MIRROR = [0.213, 0.301, 0.361];
+      const belt = z => { const l = Math.max(0, (tail + 0.58 - z) / 0.58, (z - nose + 0.55) / 0.55), top = sill - l * (z < 0 ? (wagon || ute ? 0.045 : 0.095) : 0.14); return [0.88 - 0.13 * l, top - 0.105, top]; };
+      const quad = (a, b, c, d, col, lot, toward) => { const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; out.push([m[0] * toward[0] + m[1] * toward[1] + m[2] * toward[2] < 0 ? [...d, ...c, ...b, ...a] : [...a, ...b, ...c, ...d], col, lot]); };
+      const mid = ute ? 0.03 : -0.226, back = ute ? -0.46 : -0.92;
+      for (const s of [-1, 1]) { for (const z of [0.95, mid, back]) { const [w, sh, top] = belt(z), a = z - 0.007, b = z + 0.007, x = s * (w + 0.01), X = s * (w - 0.07 + 0.01);  // the gaps round the doors, up over the shoulder to the windows
+          quad([x, 0.36, a], [x, 0.36, b], [x, sh + 0.004, b], [x, sh + 0.004, a], LINE, "side", [s, 0, 0]); quad([x, sh + 0.004, a], [x, sh + 0.004, b], [X, top - 0.004, b], [X, top - 0.004, a], LINE, "side", [s, 1, 0]); }
+        for (const z of ute ? [mid] : [mid, back]) { const [w, sh] = belt(z), x = s * (w + 0.022), y = sh - 0.075; quad([x, y, z + 0.05], [x, y, z + 0.2], [x, y + 0.032, z + 0.2], [x, y + 0.032, z + 0.05], METAL, "side", [s, 0, 0]); }  // a handle on each door
+        const x0 = s * 0.775, x1 = s * 0.96, y0 = sill + 0.035, y1 = sill + 0.14, z0 = 0.8, z1 = 0.89, c = (x, y, z) => [x, y, z === z1 ? z1 - (x === x1 ? 0.03 : 0) : z];  // the wing mirrors, in the car's paint
+        quad(c(x0, y0, z1), c(x1, y0, z1), c(x1, y1, z1), c(x0, y1, z1), null, "out", [0, 0, 1]); quad(c(x1, y0, z0), c(x1, y0, z1), c(x1, y1, z1), c(x1, y1, z0), null, "out", [s, 0, 0]); quad(c(x0, y1, z0), c(x1, y1, z0), c(x1, y1, z1), c(x0, y1, z1), null, "out", [0, 1, 0]);
+        quad(c(x0, y0, z0), c(x1, y0, z0), c(x1, y0, z1), c(x0, y0, z1), null, "out", [0, -1, 0]); quad(c(x0, y0, z0), c(x1, y0, z0), c(x1, y1, z0), c(x0, y1, z0), MIRROR, "out", [0, 0, -1]); }
+      const g = belt(nose)[2], flat = (w, a, b, z, col) => quad([-w, a, z], [w, a, z], [w, b, z], [-w, b, z], col, "out", [0, 0, z]);
+      flat(0.29, g - 0.125, g - 0.03, nose + 0.01, DARK); flat(0.27, g - 0.084, g - 0.071, nose + 0.02, METAL); flat(0.7, 0.305, 0.365, nose + 0.01, DARK); flat(0.7, 0.305, 0.365, tail - 0.01, DARK);  // the grille and its bar, and a strip along the foot of each bumper
+      out.push(...townWheel(TOWN_DRIVES[k].wheel)); return out; })(); return few ? L.filter(q => q[2] !== "in") : L; };
+  globalThis.anCarMore = townCarMore;
+  // (few: only standing there. "police": its doors are for its markings)
   function townCarPart(kind, hex, few) { const k = ((kind | 0) % 3 + 3) % 3;
     if (!townCarCache[k]) townCarCache[k] = TOWN_CAR_SHAPES.cars[k].map(b64 => { const b = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)), dv = new DataView(b.buffer), n = b.length / 7, p = new Float32Array(n * 3), ci = new Uint8Array(n);
-      for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = dv.getInt16(i * 7 + j * 2, true) / 1000; ci[i] = b[i * 7 + 6]; } return { p, ci }; });
+      for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = dv.getInt16(i * 7 + j * 2, true) / 1000; ci[i] = b[i * 7 + 6]; } return { p, ci }; }).map(({ p, ci }, j) => { const go = j === 1 ? [0, 0.195, -0.37][k] : 0;  // (the wagon's front seats 20 cm nearer the wheel and the ute's 37 further from it, where they were hard up against the dash: TOWN_DRIVES)
+      if (go) for (let i = 0; i < ci.length; i++) if ((ci[i] === 4 || ci[i] === 5) && p[i * 3 + 2] > -0.6) p[i * 3 + 2] += go; return { p, ci }; });
     const v = parseInt(String(hex).replace("#", ""), 16), paint = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2));
-    const bd = townCarCache[k][0], tr = few ? townCarTrim(k) : townCarCache[k][1], n = bd.ci.length + tr.ci.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
+    const bd = townCarCache[k][0], tr = few === true ? townCarTrim(k) : townCarCache[k][1], more = few === true ? [] : townCarMore(k).filter(q => few !== "police" || q[2] !== "side"), n = bd.ci.length + tr.ci.length + more.length * 6, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
     let o = 0; for (const [g, painted] of [[bd, true], [tr, false]]) for (let i = 0; i < g.ci.length; i++, o++) { P.set(g.p.subarray(i * 3, i * 3 + 3), o * 3);
       const c = TOWN_CAR_SHAPES.pal[g.ci[i]]; for (let j = 0; j < 3; j++) C[o * 3 + j] = painted ? c[j] * paint[j] : c[j]; }
+    for (const [q, col] of more) for (const i of [0, 1, 2, 0, 2, 3]) { P.set(q.slice(i * 3, i * 3 + 3), o * 3); C.set(col || paint, o++ * 3); }
     for (let t = 0; t < n; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];  // flat normals
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; for (let q = 0; q < 3; q++) N.set([nx / l, ny / l, nz / l], a + q * 3); }
     return { positions: P, normals: N, colors: C, color: [1, 1, 1], roughness: 0.45, doubleSide: true }; }
@@ -74959,6 +74987,21 @@ float anNoise(vec2 p) {
     for (let t = 0; t < n; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; for (let q = 0; q < 3; q++) N.set([nx / l, ny / l, nz / l], a + q * 3); }
     return { positions: P, normals: N, colors: C, color: [1, 1, 1], roughness: 0.25, opacity: 0.34, doubleSide: true }; }
+  const TOWN_SAT = 0.94;  // (how much of your size you are sat in a car: its roof's low)
+  // Somebody sat at the wheel (Ash, 30 December 2026: "fix how a person looks inside them"): the pieces of a figure on foot (townPlaneParts, with `stride`) made into one, in the car's own frame, k of its size: its body on the seat, its elbows
+  // bent and a hand on each side of the wheel, and its knees under the dash. at: where its feet would be if it stood there. cushion: how high the seat is. bring: the wheel comes with it, for a car that's drawn without one
+  function townAtWheel(L, { at: [x, y, z], k, cushion, wheel: W, dash = 0.64, bring }) { const P = [], N = [], C = [], tint = (q, i) => Array.from(q.colors.slice(i * 3, i * 3 + 3)), last = q => q.colors.length / 3 - 1;
+    const tri = (a, b, c, col) => { const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...m) || 1; for (const q of [a, b, c]) { P.push(...q); N.push(m[0] / l, m[1] / l, m[2] / l); C.push(...col); } };
+    // a square limb from a to b, t from its middle to its sides
+    const limb = (a, b, t, col) => { const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d), f = d.map(v => v / l), e = Math.abs(f[0]) > 0.9 ? [0, 1, 0] : [1, 0, 0], r = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], rl = Math.hypot(...r), m = r.map(v => v / rl * t), n = [f[1] * m[2] - f[2] * m[1], f[2] * m[0] - f[0] * m[2], f[0] * m[1] - f[1] * m[0]];
+      const end = p => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => p.map((v, q) => v + m[q] * i + n[q] * j)), A = end(a), B = end(b); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; tri(A[i], A[j], B[j], col); tri(A[i], B[j], B[i], col); } tri(A[2], A[1], A[0], col); tri(A[3], A[2], A[0], col); tri(B[0], B[1], B[2], col); tri(B[0], B[2], B[3], col); };
+    const [body, arm, , leg] = L; for (let i = 0; i < body.positions.length; i += 3) { P.push(x + body.positions[i] * k, y + body.positions[i + 1] * k, z + body.positions[i + 2] * k); N.push(body.normals[i], body.normals[i + 1], body.normals[i + 2]); } for (const v of body.colors) C.push(v);
+    for (const s of [-1, 1]) { const S = [x + s * 0.3 * k, y + 1.385 * k, z], H = [W[0] + s * 0.15, W[1] + 0.02, W[2] - 0.02], d = H.map((v, i) => v - S[i]), D = Math.min(Math.hypot(...d), 0.66 * k), u = d.map(v => v / Math.hypot(...d)), a = 0.32 * k, b = 0.35 * k, m = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - m * m));  // (the elbow: down and a little out)
+      let o = [s * 0.3, -1, -0.15]; const c = o[0] * u[0] + o[1] * u[1] + o[2] * u[2]; o = o.map((v, i) => v - u[i] * c); const ol = Math.hypot(...o), E = S.map((v, i) => v + u[i] * m + o[i] / ol * h), w = H.map((v, i) => E[i] + (v - E[i]) * 0.78), g = H.map((v, i) => E[i] + (v - E[i]) * 1.02);
+      limb([S[0], S[1] + 0.05 * k, S[2]], E, 0.066 * k, tint(arm, 0)); limb(E, w, 0.055 * k, tint(arm, 0)); limb(w, g, 0.045 * k, tint(arm, last(arm)));
+      limb([x + s * 0.1 * k, cushion - 0.01, z + 0.02], [x + s * 0.12 * k, cushion - 0.02, dash + 0.05], 0.078 * k, tint(leg, 0)); }
+    if (bring) for (const [q, col] of townWheel(W, dash)) { const v = [0, 3, 6, 9].map(i => q.slice(i, i + 3)); tri(v[0], v[1], v[2], col); tri(v[0], v[2], v[3], col); }
+    return { positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), color: [1, 1, 1], roughness: 0.7, doubleSide: true }; }
   // Somebody's legs (the fourth and fifth of their parts, made with `stride`), hanging from the hips of a body at M and swinging by a: the one on an arm's own side goes the other way to it
   // stood still with the drone's remote: both arms out in front, the hands in together on it (SH: the shoulders. M: the figure)
   function townHolds(parts, M, SH) { const T3 = BS.B.THREE; for (const i of [0, 1]) parts.setMatrix(i + 1, M.clone().multiply(SH[i]).multiply(new T3.Matrix4().makeRotationY(i ? -0.4 : 0.4)).multiply(new T3.Matrix4().makeRotationX(-0.98)).elements.slice()); townStride(parts, M, 0); }
@@ -84463,7 +84506,9 @@ float anNoise(vec2 p) {
     // in it already. room: how tall you can be there, from your feet to 3 cm under the roof over the seat (ROOF: how high that is, by the car's shape. One we don't know: the lowest)
     const ROOF = [1.49, 1.6, 1.63];
     C.seat = () => { if (veh !== "car" || !car || car.boat || car.bus || car.moto || car.hotrod || car.ses || car.fire || car.van || car.flip || (car.U && car.U.car == null && !car.U.sit) || (car.own && car.own.carKind == null && !car.U?.sit)) return null;
-      const at = car.U?.sit || [-0.36, -0.36, -0.05]; return { ...C.pose(), at, room: (car.U?.roof || ROOF[car.own ? car.own.carKind : car.kind] || ROOF[0]) - 0.03 - at[1] }; };
+      const k = (((car.own ? car.own.carKind ?? car.U?.car : car.kind) | 0) % 3 + 3) % 3, D = TOWN_DRIVES[k], U = car.U?.sit ? car.U : null, own = !!car.own || T.cfg?.place === "inv", at = U?.sit || [D.wheel[0], [-0.3, -0.24, -0.2][k], D.seat + 0.06], q = C.pose();
+      // (bring: Moorooka's and Logan's own parked cars have no steering wheel, nor has the surf club's ute, so it comes with you. Logan's stand 20 cm higher than they're put)
+      return { ...q, y: q.y + (!car.own && T.cfg?.place === "logan" ? 0.2 : 0), key: U ? car.unit : k + (own ? "" : "+"), at, wheel: U?.wheel || D.wheel, cushion: U?.cushion || [0.87, 0.93, 0.975][k], dash: U?.dash, bring: !!U || !own, room: (U?.roof || ROOF[car.own ? car.own.carKind ?? car.U?.car : car.kind] || ROOF[0]) - 0.03 - at[1] }; };
     C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "animal" ? { kind: "animal", animal: an.k, x: an.x, y: an.y, z: an.z, heading: an.h, speed: an.v } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, moto: car.moto || "", unit: car.unit || "", lean: car.lean || 0, up: car.up || 0, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air, turning: !!plane.heli && (!plane.off || plane.spin > 0) } : null;  // for checking
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round

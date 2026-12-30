@@ -9,8 +9,8 @@ import { fights } from "./flicker/planes.mjs";
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/service-vehicles.mjs");
 // the town's own car shapes, out of the page
 const line = k => app.slice(app.indexOf(k), app.indexOf("\n", app.indexOf(k))), cut = (a, b) => app.slice(app.indexOf(a), app.indexOf(b));
-const cars = new Function(`${line("const TOWN_CAR_SHAPES =")}\nconst townCarCache = [];\n${cut("  function townCarPart(", "  // ...and that car's window panes")}\n${cut("  function townCarGlass(", "  // Somebody's legs")}\nreturn { carPart: townCarPart, carGlass: townCarGlass };`)();
-const K = S.kit(cars), L = K.parts("police"), [body, glass, red, blue] = L, base = cars.carPart(S.KINDS.police.car, "#eef1f3").positions;
+const cars = new Function(`${line("const TOWN_CAR_SHAPES =")}\nconst townCarCache = [];\n${cut("  const TOWN_DRIVES = [", "  // ...and that car's window panes")}\n${cut("  function townCarGlass(", "  const TOWN_SAT = ")}\nreturn { carPart: townCarPart, carGlass: townCarGlass };`)();
+const K = S.kit(cars), L = K.parts("police"), [body, glass, red, blue] = L, base = cars.carPart(S.KINDS.police.car, "#eef1f3", "police").positions;
 const faces = P => Array.from({ length: P.length / 9 }, (_, i) => [0, 3, 6].map(k => [...P.slice(i * 9 + k, i * 9 + k + 3)])), mid = f => [0, 1, 2].map(k => (f[0][k] + f[1][k] + f[2][k]) / 3);
 // (what's laid on it: the pieces that aren't the wagon's own, in the blue the first of them is)
 const added = faces(body.positions).map((f, i) => ({ f, c: [...body.colors.slice(i * 9, i * 9 + 3)] })).slice(base.length / 9), laid = added.filter(q => q.c.every((v, k) => v === added[0].c[k]));

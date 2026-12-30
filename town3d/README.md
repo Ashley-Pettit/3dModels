@@ -9490,6 +9490,19 @@ In every town, in cars with see-through windows. Not in the vans, the trucks, th
 **Your hat fits.** Ash, that night, in Inverloch: "For some reason my character is a chef! I think it brought my moorooka character. So my chefs hat is through car roof!" You're made as tall as there's room for under that car's roof, hat and hair and all (`room`, from
 `C.seat`: 1.49 to 1.63 m by the car's shape), so a mohawk or an Afro fits too. The golden car and the red one have solid windows and a roof at chin height, so you aren't drawn in those. And **the pizza chef's only the chef in Moorooka** (`townChef`): what you've picked up is kept for every town.
 
+## Sat in the car properly, and a little more on every car (30 December 2026)
+
+Ash: "Add a little more detail to the cars and fix how a person looks inside them". What was wrong, from pictures of each kind before and after: in a ute you sat *behind* the driver's seat with your arms through its back; in a wagon you floated 20 cm in front of yours; in all of them your arms were two straight rods down into the dash, there was no steering wheel, and you had no lap.
+
+- **You** (`townAtWheel` in `app.html`, called by `townMe`): the figure's own body, with bent arms, a hand each side of the wheel, and knees under the dash. It's one piece in the car's own frame, about 160 triangles, where it was three pieces moved each frame. `C.seat` says where, by the car's shape (`TOWN_DRIVES`), and how much room there is, so a chef's hat still fits. It's made as you get in and kept until it's another shape of car or other clothes (`seat.key`).
+- **The seats moved**, not only you: the ute's front seats were hard up against the dash, so they're 37 cm further back, and the wagon's 20 cm further forward (as the shapes are unpacked in `townCarPart`; `apply_more` in `tools/lidar/model_lidar.py` for Inverloch's model). The surf club's ute has a dash and front seats now: it was a bare white slab.
+- **More on each car** (`townCarMore`): wing mirrors, door lines and handles, a grille, and a strip along each bumper, 48 to 60 triangles. A steering wheel, about 70 more, only in the cars you can drive or that move. Inverloch's model asks the page for the same list (`globalThis.anCarMore`), for the cars near enough to be drawn whole.
+- **Moorooka's and Logan's own parked cars are as they were** (Ash wanted Moorooka's lighter: 25 December). They've no steering wheel, so one comes with you (`bring`). In Logan you were also 20 cm too low in a parked car, as its model stands them that much higher than it's told.
+- The police car leaves out the door lines and handles, where its checks and POLICE go (`townCarPart(kind, hex, "police")`).
+- **Inverloch at High graphics, by the shops:** 0.7% more triangles, no more pieces to draw, 0.3 MB more shapes out of 298.
+- **Not here:** other people, bots and traffic still have nobody drawn at the wheel. The golden car and the red one have solid windows, as before.
+- `node --test tools/test-inverloch-at-the-wheel.mjs`
+
 ## Small things don't stop you, trees do (28 December 2026)
 
 Ash: "Remove collision from all small objects like bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs". It's worked out from the size of what's asked for, in one place (`loose` in `src/explore/collision.mjs`), on foot and driving alike, so a new bin or table needs nothing said: ask for it as you always would.

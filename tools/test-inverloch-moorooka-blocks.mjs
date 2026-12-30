@@ -50,8 +50,8 @@ test('the model uses it, and a part\'s blocks move and go together', () => {
   assert.ok(+app.match(/moorooka-model\.js\?v=(\d+)/)[1] >= 118);
 });
 test('a car that only stands there has lighter trim, and the same outside', () => {
-  const line = k => app.slice(app.indexOf(k), app.indexOf('\n', app.indexOf(k))), part = app.slice(app.indexOf('  function townCarPart('), app.indexOf('  // ...and that car\'s window panes')), trim = app.slice(app.indexOf('const townCarFew = []'), app.indexOf('  window.anCarShape = '));
-  const { townCarPart } = new Function(`${line('const TOWN_CAR_SHAPES =')}\nconst townCarCache = [];\n${trim}\n${part}\nreturn { townCarPart };`)();
-  for (const k of [0, 1, 2]) { const a = townCarPart(k, '#a8262c'), b = townCarPart(k, '#a8262c', true), size = p => [0, 1, 2].flatMap(e => { let lo = 9, hi = -9; for (let i = e; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); } return [lo, hi]; });
+  const line = k => app.slice(app.indexOf(k), app.indexOf('\n', app.indexOf(k))), part = app.slice(app.indexOf('  const TOWN_DRIVES = ['), app.indexOf('  // ...and that car\'s window panes')), trim = app.slice(app.indexOf('const townCarFew = []'), app.indexOf('  window.anCarShape = '));
+  const { townCarPart, townCarMore } = new Function(`${line('const TOWN_CAR_SHAPES =')}\nconst townCarCache = [];\n${trim}\n${part}\nreturn { townCarPart, townCarMore };`)();
+  for (const k of [0, 1, 2]) { const whole = townCarPart(k, '#a8262c').positions, a = { positions: whole.slice(0, whole.length - townCarMore(k).length * 18) }  /* (without its mirrors and such, which one you drive has as well: test-inverloch-at-the-wheel.mjs) */, b = townCarPart(k, '#a8262c', true), size = p => [0, 1, 2].flatMap(e => { let lo = 9, hi = -9; for (let i = e; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); } return [lo, hi]; });
     assert.ok(b.positions.length < a.positions.length * .85, `${a.positions.length / 9} to ${b.positions.length / 9}`); assert.deepEqual(size(b.positions), size(a.positions)); assert.equal(b.normals.length, b.positions.length); assert.ok(b.positions.every(Number.isFinite)); }
 });
