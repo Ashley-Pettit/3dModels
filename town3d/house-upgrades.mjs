@@ -10,7 +10,7 @@
 //
 // The donation's a bank transfer on the Lions' own page: no money, card or bank number goes through the town. What's typed here goes in the person's own email and nowhere else; what's kept on their device is the reference,
 // their first name and where they stood. The amounts are Rod's, from the Lions' offer (28 December 2026). It isn't in the iPhone app: Apple has its own rules about asking for donations.
-// Who gets it is Ash's switch (invUpgradesFor in app.html), and this isn't even fetched for anybody who doesn't. The card, and what's a house, are home-claims.mjs's (P.kit). No listener on the view or the sticks, no timer.
+// Who gets it is a switch of Ash's (invUpgradesFor in app.html), and this isn't even fetched for anybody who doesn't. The card, and what's a house, are home-claims.mjs's (P.kit). No listener on the view or the sticks, no timer.
 import { house } from "./front-doors.mjs?v=3";
 import { firstName, OK, TO } from "./home-claims.mjs?v=8";
 
@@ -47,7 +47,7 @@ const CSS = `.bs-home ol { margin: 10px 0 0; padding: 0 0 0 1.3em; } .bs-home li
 .bs-home .ref button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, 0.16); color: #fff; font: 700 0.9rem/1 var(--ui, system-ui, sans-serif); cursor: pointer; }
 .bs-home a.go { text-align: center; text-decoration: none; display: grid; place-items: center; } .bs-home .boss { margin: 14px 0 0; padding: 2px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.25); } .bs-home a.go:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }`;
 
-// claims: T.claims. wall(sx, sy): where on a wall that spot on the screen is, { x, z }, or null. taken(sx, sy): is there something else there to press. rows(): what's kept. boss(): is this Ash. mark(row): keeps one, true once it's saved. menu(): is there a menu or the loading screen up
+// claims: T.claims. wall(sx, sy): where on a wall that spot on the screen is, { x, z }, or null. taken(sx, sy): is there something else there to press. rows(): what's kept. boss(): is Admin open here. mark(row): keeps one, true once it's saved. menu(): is there a menu or the loading screen up
 export function installUpgrades(T, claims, { fly, wall, taken = () => false, rows = () => [], boss = () => false, mark = async () => false, menu = () => false, store = globalThis.localStorage }) {
   const K = claims.kit, { el, button } = K, P = { on: false, dead: false }, style = el("style", "", CSS); document.head.append(style); let seen = -1, done = [], last = 0;
   const mine = () => { try { const v = JSON.parse(store.getItem(KEY) || "[]"); return Array.isArray(v) ? v.filter(q => q && spot(q.c) && Array.isArray(q.at)) : []; } catch { return []; } }, keep = list => { try { store.setItem(KEY, JSON.stringify(list.slice(-MOST))); } catch {} };
@@ -60,10 +60,10 @@ export function installUpgrades(T, claims, { fly, wall, taken = () => false, row
   const copy = (b, words, no) => (navigator.clipboard?.writeText ? navigator.clipboard.writeText(words) : Promise.reject()).then(() => { b.textContent = "Copied"; return true; }, () => { no.textContent = "That didn't copy. Press and hold the words to copy them."; return false; });
   const show = (title, typing, ...kids) => K.show(title, { up: true, typing }, ...kids.filter(Boolean));
 
-  // what only Ash sees, under the rest: the house's reference, and marking it done
+  // what only an admin sees, under the rest: the house's reference, and marking it done
   const bossBit = h => { if (!boss()) return null; const box = el("div", "boss"), no = K.bad(), d = finishedAt(h.at), keepIt = async (b, on) => { b.disabled = true; const ok = await mark(["done", d?.c || h.c, Date.now(), on ? 1 : 0]); b.disabled = false; if (!ok) no.textContent = "That didn't save. Check your connection and try again."; return ok; };
     const words = finished(link(here())), again = button("go two", d ? "Copy the message again" : "Mark it done, and copy the message", async b => { const copied = await copy(b, words, no); if (!d && !await keepIt(b, true)) { b.textContent = "Mark it done, and copy the message"; return; } if (d) return; K.toast(copied ? "Done. Paste the message into a reply to their email." : "Marked done.", 4200); P.offer(h); });
-    box.append(el("p", "ck", `Only you see this. Reference: 3D ${d?.c || h.c}.${d ? " Marked done, so it isn't offered to anyone." : " Stand where the house looks its best first: the link in the message opens there."}`), again); if (d) box.append(button("go two", "It isn't done after all", async b => { if (await keepIt(b, false)) P.offer(h); })); box.append(no); return box; };
+    box.append(el("p", "ck", `Only admins see this. Reference: 3D ${d?.c || h.c}.${d ? " Marked done, so it isn't offered to anyone." : " Stand where the house looks its best first: the link in the message opens there."}`), again); if (d) box.append(button("go two", "It isn't done after all", async b => { if (await keepIt(b, false)) P.offer(h); })); box.append(no); return box; };
 
   P.offer = h => { const was = mine().find(q => near(spot(q.c), h.at)); if (finishedAt(h.at)) return show("This house is done", false, el("p", "", "It's been made to look like the real one."), bossBit(h)); if (was) return P.steps(h, was);
     show("Make this house look like the real one", false, el("p", "", "Most houses here are a simple shape. Donate to the Inverloch Lions and we'll update the outside of this one to match the real house."), el("p", "", `It's ${PRICES}. The money goes straight to the Lions, for local groups and projects.`),

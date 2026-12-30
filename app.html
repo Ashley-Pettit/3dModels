@@ -2421,7 +2421,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-graphics .bs-me-now { font-weight: 600; } .bs-me-graphics > p { margin-top: -6px; }
 .bs-me-num { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 650 0.84rem/1.2 var(--ui); }
 .bs-me .bs-me-num input { flex: none; width: 5.2em; height: 40px; padding: 0 10px; text-align: right; }
-.bs-me-key { display: flex; gap: 8px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; width: auto; }
+.bs-me-key { display: flex; gap: 8px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; width: auto; } .bs-me .bs-me-key .who { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .bs-me-num small, .bs-me-show small, .bs-me-go small { display: block; margin-top: 2px; font: 500 0.76rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.72); }
 /* buttons: quiet ones, with their icon, and the yellow one */
 .bs-me-go, .bs-me-exit { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.84rem/1.2 var(--ui); text-align: center; text-decoration: none; cursor: pointer; }
@@ -2605,7 +2605,7 @@ body.bsdrive .bs-fly-tip { display: none !important; }
 .bs-admin .bs-admin-things button[aria-pressed="true"], .bs-admin .bs-admin-things button[aria-pressed="true"]:hover { background: #fff; color: #1b1830; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
-/* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
+/* the admin password, asked for by Save if it's been changed (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
 .bs-admin-pass { display: flex; gap: 6px; padding: 2px 5px 5px; } .bs-admin-pass[hidden] { display: none; }
 .bs-admin-pass input[type="password"] { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
 .bs-admin-pass input[type="password"]:focus { outline: 2px solid #ffd166; outline-offset: 1px; }
@@ -3496,7 +3496,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button><button type="button" id="bsAdminMarks" aria-label="White lines down the middle" aria-pressed="true" hidden><span aria-hidden="true">Lines</span><span aria-hidden="true">No lines</span></button></div>
       <div class="bs-admin-row bs-admin-things" id="bsAdminThings" role="group" aria-label="What to put in" hidden></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
-      <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
+      <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Admin password" aria-label="Admin password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
     <p class="bs-town-note" id="bsTownNote" hidden></p>
     <p class="bs-flood-banner" id="bsFloodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by <span data-fw="council">Brisbane City Council</span>.</p>
@@ -3703,6 +3703,17 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // <town>/check for the password, <town>/all for every save (merged into the town's published edits.json on load)
   const EDITS_API = "https://explore-posts.ashley-98e.workers.dev/edits/";
   const editsPass = () => { try { return localStorage.getItem("an3d-edits-pass") || ""; } catch { return ""; } };
+  // Admin (Ash, 30 December 2026: "Make admin features no longer name based, instead under admin they type password"). It's open on a device once its password has been typed there (Settings, Admin) and the Worker's said it's right, whatever name they go by.
+  // It's the map edits password, kept where that was, so a device that had it is open already. Every save for everyone sends it and the Worker checks it each time, so getting past this on a screen changes nothing for anybody else.
+  // (Read once a second at most, as it's asked for in every frame)
+  const adminOn = () => { const now = Date.now(); if (!(Math.abs(now - adminOn.at) < 1000)) { adminOn.at = now; adminOn.v = !!editsPass(); } return adminOn.v; };
+  const adminSet = pass => { try { if (pass) localStorage.setItem("an3d-edits-pass", pass); else localStorage.removeItem("an3d-edits-pass"); } catch {} adminOn.at = NaN; };
+  // is this the password? "" if so, and it's kept; if not, why not
+  const adminTry = async pass => { if (pass.length < 6) return "It's 6 letters or more."; let st = -1;
+    try { st = (await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": pass } })).status; } catch {}
+    if (st === 200) { adminSet(pass); return ""; } return st === 401 ? "That's not the password. Try again." : st === 429 ? "Too many wrong tries. Wait an hour." : "Couldn't reach the server. Check your connection."; };
+  // the Worker's turned down the one kept here (it's been changed since): locked again, and what to say
+  const adminOut = () => { adminSet(""); return "That wasn't saved for everyone: the admin password has changed. Type the new one in Settings, Admin."; };
   // Taking a post down for everyone goes to the same Worker with the same password (Ash, 21 December 2026: "The only thing I care about is
   // removing post. Can cloudflare worker do that?" ... "Yes"): POST <topic> with the post's id; GET <topic> lists every one taken down
   const HIDE_API = "https://explore-posts.ashley-98e.workers.dev/hide/";
@@ -4962,7 +4973,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       store.set("nb.hidden", [...(store.get("nb.hidden", []) || []), id].slice(-500)); nbPaint();
       const pass = editsPass(); let sent = false;
       if (pass) try { const r = await fetch(HIDE_API + NB_TOPIC, { method: "POST", headers: { "X-Edits-Pass": pass }, body: id }); sent = r.ok; } catch {}
-      toast(sent ? "Removed for everyone." : "Removed on this device. To remove it for everyone, save the map edits password in Explore's Settings, then remove it again.", 7000); }
+      toast(sent ? "Removed for everyone." : "Removed on this device. To remove it for everyone, open Admin in Explore's Settings, then remove it again.", 7000); }
   });
   document.addEventListener("submit", async e => {
     const f = e.target.closest?.("[data-nb-send]"); if (!f) return; e.preventDefault();
@@ -23003,7 +23014,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invKathrynClose19(T, m, BS.B.THREE);
         if (inv && m.addParts) invPierRoad23West(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
-        // Settings' Admin section (Ash only): the golden rides
+        // Settings' Admin section: the golden rides
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }) });
         // Settings' What's new, for everybody: Ash and his testers get the older ones and the admin ones too
         // (but nobody's sent to see a for sale sign or the agents' rentals while they don't get them: invAgentsFor)
@@ -23081,9 +23092,9 @@ const handle = async (m, post) => {
               if (T.walk) setMode(false);
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
-          // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
+          // Logan's floods are only for whoever has Admin open, for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley". By the password since 30 December). Opened later, they're there the next time Logan opens
           // (and it's in the Layers list where there is one, Ash, 12 December 2026: "Flood could be moved into a menu")
-          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (!!SVC_WORDS[cfg.place]?.eoText && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
+          fb.hidden = (cfg.place === "logan" && !adminOn()) || !!cfg.floodInMenu || (!!SVC_WORDS[cfg.place]?.eoText && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = then => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -23994,7 +24005,7 @@ const handle = async (m, post) => {
             return res; }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
-          m.floods && !(cfg.place === "logan" && !isAsh()) ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null, box); } catch (e) { console.warn("Town model: the services couldn't start", e); }
+          m.floods && !(cfg.place === "logan" && !adminOn()) ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null, box); } catch (e) { console.warn("Town model: the services couldn't start", e); }
         // its streets made ready in the background, once the town has settled. Not Logan's: its network is 65,000 points, about 90 MB of
         // JS while it's built, and built 6 s in it landed on the town's first draw, the phone's worst moment: Logan closed by itself on
         // Ash's iPhone at 10 s, every time (crash notes, 11 and 12 December 2026: "Won't open on iPhone"). Logan's is built when the GPS
@@ -24026,7 +24037,7 @@ const handle = async (m, post) => {
         if (!OFF.has("mail") && !window.EXPLORE_APP) try { T.mail = townMail(T); } catch (e) { console.warn("Town model: the post couldn't start", e); }
         if (!OFF.has("animal")) try { T.critter = townCritter(T, m, ground, cfg.place); } catch (e) { console.warn("Town model: the animal couldn't start", e); }
         F.hot = { f: () => toMode(!T.walk),
-          enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !T.tag?.active?.() && !!T.car?.toGold?.(),
+          enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => adminOn() && !T.tag?.active?.() && !!T.car?.toGold?.(),
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
           esc: () => { if (T.linda?.close()) return true; if (T.guide?.close()) return true; if (T.prime?.close()) return true; if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (T.claims?.close(true)) return true; if (T.art?.close()) return true; if (T.agents?.close()) return true; if (T.tag?.esc?.()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
@@ -33068,16 +33079,17 @@ const handle = async (m, post) => {
     let seen = 0, asked = -Infinity, look = 0, busy = null, owed = null, sending = false, sentAt = -Infinity, told = false;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
     const quiet = () => T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live;
-    S.shared = () => /^ash(ley)?$/i.test(playerName().trim());
+    S.shared = () => adminOn();
     S.refresh = () => busy ||= (async () => { asked = performance.now();
       try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) { S.at = q[1]; S.on = !!q[0]; S.kept = q[0] === 2; } } catch {}
       const due = season?.(); if (due && due[1] > S.at) { S.at = due[1]; S.on = S.kept = due[0]; }
       if (opens > S.at) { S.at = opens; S.on = true; S.kept = false; }  // (if the Worker doesn't answer, too)
       busy = null; })();
     const send = async () => { if (sending || !owed || S.dead) return; sending = true; sentAt = performance.now(); const q = owed; let bad = -1;
-      try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Name": playerName() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
+      try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Pass": editsPass() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
       sending = false; if ((!bad || bad === 401) && owed === q) { owed = null; if (!bad) told = false; }
-      if (bad && !told && !S.dead) { told = true; toast(sorry, 4000, true); } };
+      if (bad === 401) { const why = adminOut(); if (!S.dead) toast(why, 6000, true); }
+      else if (bad && !told && !S.dead) { told = true; toast(sorry, 4000, true); } };
     // you've just turned it on or off: true if that's for everyone
     S.pressed = on => { seen = S.at; if (!S.shared()) return false;
       S.on = !!on; S.kept = false; seen = S.at = Math.max(Date.now(), S.at + 1); owed = [on ? 1 : 0, S.at]; send(); return true; };
@@ -33101,7 +33113,7 @@ const handle = async (m, post) => {
   }
   // ---- Who gets the real estate agents' features in Inverloch (Ash, 30 December 2026: "Create an admin setting that can turn on or off real estate agent features. On for all / On for Admins / Not on at all"): Settings, Admin, Real
   // estate agents. They're the for sale signs with their cards, pins and button, what an agent's own card says they're selling, the homes for rent in the agents' windows with "Tap for rentals" and its card, and the places and What's new that
-  // are about those. The agents' shops, and the houses with what's inside them, are the town's, so they stay. Admins are who gets What's new's admin ones: Ash and his testers (isExploreTester). Only Ash can change it.
+  // are about those. The agents' shops, and the houses with what's inside them, are the town's, so they stay. Admins are whoever has Admin open on their device (adminOn), and only they can change it.
   // It's kept as Market day is (invKept), in a layer of its own, "inverloch-agents": [0, 1 or 2 (nobody, admins, everybody), when], the newest counts. Never set: everybody, as it was. If the Worker doesn't answer, it's what this phone or
   // computer heard last (an3d-inv-agents).
   // Asked for as the town opens, so it's all put right behind the loading screen, then every two minutes with the page showing. As with Market day, never under a thumb or in a race or a game, and nothing's touched unless it's changed
@@ -33109,14 +33121,14 @@ const handle = async (m, post) => {
   const INV_WHO = ["off", "admins", "all"];
   function invAgentsFor(T, admin) { return invWho(T, { layer: "inverloch-agents", key: "an3d-inv-agents", first: "all", follow: on => { T.sales?.allow?.(on); T.agents?.allow?.(on); } }, admin); }
   // Who gets "Make this house look like the real one", for a donation to the Lions (Ash, 30 December 2026: "Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off"): Settings,
-  // Admin, House upgrades. Never set: admins. Its file (town3d/house-upgrades.mjs) is only fetched for somebody who gets it, behind the loading screen unless Ash turns it on while they're here. The houses that are done are kept in the same layer
+  // Admin, House upgrades. Never set: admins, who are whoever has Admin open on their device. Its file (town3d/house-upgrades.mjs) is only fetched for somebody who gets it, behind the loading screen unless it's turned on while they're here. The houses that are done are kept in the same layer
   function invUpgradesFor(T, admin) { let asking = null; const S = invWho(T, { layer: "inverloch-upgrades", key: "an3d-inv-upgrades", first: "admins", follow: on => { if (on && T.claims && !T.upgrades) S.load().then(M => { if (!M || S.dead || T.upgrades || !T.claims || BS.town !== T) return;
       const bare = (x, z) => T.model.groundAt?.(x, z) ?? 0, wall = (sx, sy) => { const F = BS.fly, R = F && sx != null && !T.tween && townRayAt(T.model, F, sx, sy), q = R && goSpot(R, F.pos, { bare, stand: T.footY ? (x, z) => T.footY(x, z) : bare, grid: T.invStatic?.wholeTown ? T.invStatic : null }).wall; return q ? { x: R.x + R.dx * q.t, z: R.z + R.dz * q.t } : null; };
-      try { T.upgrades = M.installUpgrades(T, T.claims, { fly: () => BS.fly, wall, taken: (sx, sy) => !!BS.fly?.on?.over?.(sx, sy), rows: () => S.rows, boss: isAsh, mark: S.add, menu: () => !!exLoad || !!BS.fly?.waitPlay || !!BS.fly?.menuOpen?.() }); T.upgrades.allow(S.shown()); } catch (e) { T.upgrades = null; console.warn("Inverloch: house upgrades could not be added", e); } });
+      try { T.upgrades = M.installUpgrades(T, T.claims, { fly: () => BS.fly, wall, taken: (sx, sy) => !!BS.fly?.on?.over?.(sx, sy), rows: () => S.rows, boss: adminOn, mark: S.add, menu: () => !!exLoad || !!BS.fly?.waitPlay || !!BS.fly?.menuOpen?.() }); T.upgrades.allow(S.shown()); } catch (e) { T.upgrades = null; console.warn("Inverloch: house upgrades could not be added", e); } });
       T.upgrades?.allow(on); } }, admin);
     S.load = () => asking ||= import(new URL("house-upgrades.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(e => { console.warn("Inverloch: house upgrades could not be loaded", e); return null; });
     return S; }
-  function invWho(T, { layer, key: KEY, first, follow }, admin = isExploreTester) {
+  function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();
     let asked = -Infinity, look = 0, busy = null, owed = null, sending = null, sentAt = -Infinity;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size, quiet = () => T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live;
@@ -33128,14 +33140,15 @@ const handle = async (m, post) => {
     S.refresh = () => busy ||= (async () => { asked = performance.now();
       try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) { let news = false; for (const q of (await r.json()).paint || []) news = take(q) || news; if (news) keep(); } } catch {}
       busy = null; })();
-    // (true once it's saved. If it isn't, it's tried again while you're here)
-    const post = async q => { try { return (await fetch(API, { method: "POST", headers: { "X-Edits-Name": playerName() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) })).ok; } catch { return false; } };
-    const send = () => sending ||= (async () => { sentAt = performance.now(); const q = owed, ok = await post(q);
-      sending = null; if (ok && owed === q) owed = null; if (ok) return true; return false; })();
-    // Ash's: "all", "admins" or "off". It changes here straight away. Null if you're not Ash; or whether it's saved for everybody, once that's known
-    S.set = who => { const i = INV_WHO.indexOf(who); if (i < 0 || !/^ash(ley)?$/i.test(playerName().trim())) return null; S.who = who; S.at = Math.max(Date.now(), S.at + 1); owed = [i, S.at]; keep(); S.follow(); const mine = owed; return (sending || Promise.resolve()).then(() => owed === mine ? send() : true); };
-    // and one of the other rows: true once it's kept
-    S.add = async q => { if (!/^ash(ley)?$/i.test(playerName().trim()) || !await post(q)) return false; take(q); return true; };
+    // (true once it's saved. If it isn't, it's tried again while you're here; but if it's the password that's wrong, Admin's locked, it goes back to what it was, and it's null)
+    const post = async q => { try { return (await fetch(API, { method: "POST", headers: { "X-Edits-Pass": editsPass() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) })).status; } catch { return -1; } };
+    let was = null; const send = () => sending ||= (async () => { sentAt = performance.now(); const q = owed, st = await post(q);
+      sending = null; if (st === 401) { owed = null; const why = adminOut(); if (!S.dead) toast(why, 6000, true); if (was) { [S.who, S.at] = was; was = null; keep(); S.follow(); } return null; }
+      if (st === 200 && owed === q) owed = was = null; return st === 200; })();
+    // an admin's: "all", "admins" or "off". It changes here straight away. Null if Admin isn't open here; or whether it's saved for everybody, once that's known
+    S.set = who => { const i = INV_WHO.indexOf(who); if (i < 0 || !adminOn()) return null; was ||= [S.who, S.at]; S.who = who; S.at = Math.max(Date.now(), S.at + 1); owed = [i, S.at]; keep(); S.follow(); const mine = owed; return (sending || Promise.resolve()).then(() => owed === mine ? send() : adminOn() || null); };
+    // and one of the other rows: true once it's kept. The wrong password locks Admin here as well
+    S.add = async q => { if (!adminOn()) return false; const st = await post(q); if (st === 401) { const why = adminOut(); if (!S.dead) toast(why, 6000, true); } if (st !== 200) return false; take(q); return true; };
     S.early = () => S.refresh().then(() => { if (exLoad) S.follow(); });
     S.frame = () => { const now = performance.now(); if (now < look) return; look = now + 700;
       if (S.dead || !T.on || exLoad || document.hidden || thumbs() || quiet()) return;
@@ -33462,16 +33475,15 @@ const handle = async (m, post) => {
         p2.textContent = q.t; by.textContent = `${q.n} · ${ago(q.time)}`; rp.type = "button"; rp.className = "rp"; rp.textContent = mine.includes(q.id) ? "" : "Report"; rp.hidden = mine.includes(q.id);
         rp.addEventListener("click", async () => { rp.disabled = true; try { await fetch(NTFY, { method: "POST", body: JSON.stringify({ k: "r", r: q.id }) }); rp.textContent = "Reported"; (reports[q.id] ||= new Set()).add("me" + Date.now()); } catch { rp.disabled = false; } });
         li.style.borderLeftColor = PAPER[q.c] === "#ffffff" ? "#ccc" : PAPER[q.c]; li.append(p2, by, rp);
-        // Ash takes a note down for everyone, straight away, with the map edits password (Ash, 21 December 2026, in place of the GitHub key).
+        // An admin takes a note down for everyone, straight away, with the admin password (Ash, 21 December 2026, in place of the GitHub key).
         // Two taps, so a stray one doesn't do it
-        if (isAsh()) { const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "Remove";
+        if (adminOn()) { const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "Remove";
           rm.addEventListener("click", async e => { e.stopPropagation(); if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Tap again to remove"; return; }
-            const pass = editsPass(); if (!pass) { msg.textContent = "Save the map edits password in Settings first."; rm.dataset.sure = ""; rm.textContent = "Remove"; return; }
             rm.disabled = true; rm.textContent = "Removing\u2026";
-            try { const r = await fetch(HIDE_API + B.topic, { method: "POST", headers: { "X-Edits-Pass": pass }, body: q.id }); if (!r.ok) throw r.status;
+            try { const r = await fetch(HIDE_API + B.topic, { method: "POST", headers: { "X-Edits-Pass": editsPass() }, body: q.id }); if (!r.ok) throw r.status;
               gone.add(q.id); msg.textContent = "Removed for everyone."; list(); draw(); }
             catch (s) { rm.disabled = false; rm.dataset.sure = ""; rm.textContent = "Remove";
-              msg.textContent = s === 401 ? "That's not the map edits password. Check it in Settings." : s === 429 ? "Too many wrong tries. Wait an hour." : "That didn't remove. Check your connection and try again."; } });
+              if (s === 401) adminSet(""); msg.textContent = s === 401 ? "The admin password has changed. Type the new one in Settings, Admin." : s === 429 ? "Too many wrong tries. Wait an hour." : "That didn't remove. Check your connection and try again."; } });
           li.append(rm); }
         ul.append(li); } };
     const open = on => { panel.hidden = !on; if (on) { list(); load(); } };
@@ -62975,13 +62987,13 @@ const handle = async (m, post) => {
   // Admin mode in a town model (Ash, 14 November 2026: "an admin mode here i can self add path, grass or road ... if user is ash
   // or ashley. Also delete cars or people"). Two parts:
   // - For everyone: what has been published in the model's edits.json (painted ground, and things taken out) is laid over the model.
-  // - For Ash (the name in Settings is Ash or Ashley): a pencil button opens a toolbar. Path, Grass and Road paint the ground by
+  // - For an admin (Settings, Admin, opened with its password: adminOn. It was the name Ash or Ashley until 30 December 2026): a pencil button opens a toolbar. Path, Grass and Road paint the ground by
   //   dragging on it (a straight line from where the finger goes down to where it lifts, or freehand); Delete takes out the parked
   //   car, tree or person tapped (a person is whoever walks there: nobody is drawn within 12 m of the spot from then on), or one of
   //   Ash's own strokes. Undo (Ctrl+Z, or Cmd+Z on a Mac, while the bar is open), Clear, Save and Copy. Edits show straight away
   //   and are kept on this device until they are saved.
   // - Save (Ash, 14 November 2026: "A save that I can do as an admin so i can update without needing claude") sends them to
-  //   everyone: since 21 December 2026 with the map edits password (Settings), to Ash's Worker (EDITS_API, tools/posts-worker),
+  //   everyone: since 21 December 2026 with the map edits password (the admin password now), to Ash's Worker (EDITS_API, tools/posts-worker),
   //   which every town loads with its published edits.json; before, the GitHub key ran the "Map edits from admin mode" workflow
   //   (town-edits.yml, still there for Claude's own adds). What was sent stays drawn on this device (`sent`) and comes off the list
   //   of edits waiting; once the published edits hold them they are dropped, and if they still do not 20 minutes on they are put
@@ -63948,8 +63960,8 @@ float anNoise(vec2 p) {
     loadPub();
     let count = () => {};
     // the pencil is a construction worker's (Ash, 15 November 2026: "Remove the pen from admin and just leave it for the construction
-    // worker"): Ash playing as one saves for everyone; anyone else playing as one sends to the town planner
-    const admin = () => isAsh(), can = () => townRole() === "builder" || townRole() === "worker";
+    // worker"): an admin playing as one saves for everyone; anyone else playing as one sends to the town planner
+    const admin = () => adminOn(), can = () => townRole() === "builder" || townRole() === "worker";
 
     const copyBtn = $("bsAdminCopy"), plansBtn = document.createElement("button"), plansBox = document.createElement("div");
     plansBtn.type = "button"; plansBtn.id = "bsAdminPlans"; plansBtn.innerHTML = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 13 6.6 5.5h10.8L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z'/><path d='M4 13h4.6l1 2.5h4.8l1-2.5H20'/></svg><b></b>"; plansBtn.setAttribute("aria-label", "Suggestions"); plansBtn.title = "Suggestions from construction workers"; plansBtn.setAttribute("aria-expanded", "false"); plansBtn.hidden = true;
@@ -64160,7 +64172,7 @@ float anNoise(vec2 p) {
     // or denied"): Ash's decisions go on the suggestions feed as {k: "done", ids}, and every device of his reads them back with the suggestions.
     // Decisions made before this only lived on the device that made them, so each device sends its own once.
     const doneSentKey = "an3d-plans-done-sent"; let sent0 = []; try { sent0 = JSON.parse(localStorage.getItem(doneSentKey) || "[]") || []; } catch {}
-    const doneSent = new Set(sent0), tellDone = async () => { if (!isAsh()) return; const ids = [...doneSet].filter(i => !doneSent.has(i)); if (!ids.length) return;
+    const doneSent = new Set(sent0), tellDone = async () => { if (!adminOn()) return; const ids = [...doneSet].filter(i => !doneSent.has(i)); if (!ids.length) return;
       for (let a = 0; a < ids.length; a += 120) { const part = ids.slice(a, a + 120);
         try { const r = await fetch(TOWN_PLANS, { method: "POST", body: JSON.stringify({ k: "done", id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), town: town0, ids: part }) }); if (!r.ok) return; } catch { return; }
         part.forEach(i => doneSent.add(i)); try { localStorage.setItem(doneSentKey, JSON.stringify([...doneSent].slice(-600))); } catch {} } };
@@ -64190,7 +64202,7 @@ float anNoise(vec2 p) {
       if (!T.dead) { drawPlans(); showFresh(); } };
     const waiting = () => [...plans.values()].filter(P => !doneSet.has(P.id) && all(P.e)).sort((a, b) => b.time - a.time);
     const ago = t => { const s = Date.now() / 1000 - t; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
-    // the town worker (Ash only): every suggestion waiting for review gets a soft orange circle on the ground, 30% see-through
+    // the town worker (admins only): every suggestion waiting for review gets a soft orange circle on the ground, 30% see-through
     // (Ash, 6 December 2026: "For reviewing changes make another person called the town worker that only ash can play as ... Make
     // obsacity 30% circle of changes")
     let rings = null, ringsKey = "";
@@ -64283,28 +64295,22 @@ float anNoise(vec2 p) {
       send(); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
-    // playing as Ash, Save just saves, with no password (Ash, 22 December 2026, of the note that sent him to Settings: "Fix this so it just
-    // updates if it's me or town planner", then "don't worry about people guessing ash"). Should the Worker ask for one anyway, it's typed
+    // Save sends the password Admin was opened with (from 22 to 30 December 2026 the name Ash was enough). If it's been changed since, the new one's typed
     // here, once, and Save carries on
     const passBox = $("bsAdminPass"), passIn = passBox.querySelector('input[type="password"]'), passGo = passBox.querySelector("button");
     const askPass = why => { if (bar.hidden) return toast("Open the pencil and tap Save to put your edits in everyone's app.", 6000); say(why); passBox.hidden = false; passIn.focus({ preventScroll: true }); };
-    const passSend = async e => { e.preventDefault(); const v = passIn.value.trim(); if (v.length < 6) return say("It's 6 letters or more."); if (!admin() || passGo.disabled) return;
-      passGo.disabled = true; say("Checking\u2026"); let st = -1;
-      try { st = (await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } })).status; } catch {}
-      passGo.disabled = false; if (T.dead) return;
-      if (st !== 200) return say(st === 401 ? "That's not the map edits password. Try again." : st === 429 ? "Too many wrong tries. Wait an hour." : "Couldn't reach the server. Check your connection.");
-      try { localStorage.setItem("an3d-edits-pass", v); } catch {} passIn.value = ""; passIn.blur(); passBox.hidden = true; send(); };
+    const passSend = async e => { e.preventDefault(); if (passGo.disabled) return; passGo.disabled = true; say("Checking\u2026"); const why = await adminTry(passIn.value.trim());
+      passGo.disabled = false; if (T.dead) return; if (why) return say(why); passIn.value = ""; passIn.blur(); passBox.hidden = true; send(); };
     const passKeys = e => e.stopPropagation();  // (typing it doesn't walk you about)
     passBox.addEventListener("submit", passSend); passBox.addEventListener("keydown", passKeys); passBox.addEventListener("keyup", passKeys);
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
-      const pass = editsPass();
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
       let did = 0, bad = 0;
       try { for (let i = 0; i < lots.length; i++) {
-          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Name": playerName(), ...(pass ? { "X-Edits-Pass": pass } : {}) },
+          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Pass": editsPass() },
             body: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) });
           if (!r.ok) { bad = r.status || -1; break; }
           did++; } } catch { bad = -1; }
@@ -64315,8 +64321,8 @@ float anNoise(vec2 p) {
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
       if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
       if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
-      else if (bad === 401) askPass("Type your map edits password, just this once.");
-      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many saves at once. Wait a minute, then tap Save again."
+      else if (bad === 401) askPass("The admin password has changed. Type the new one.");
+      else { const why = bad === 429 ? "Too many wrong tries. Wait an hour, then tap Save again."
         : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
@@ -65483,7 +65489,7 @@ float anNoise(vec2 p) {
   // world but instead they submit the edits to the town planner"). Kept on this device for every town: "explorer" or "builder".
   // (or "ses", an SES volunteer in the orange shirt: Rod's, unless he picks another. Ash, 3 December 2026: "add another model, an ses person in
   // low res, if I play as rod make me the ses person by default". Anyone can pick it in Settings)
-  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" && !window.EXPLORE_APP ? "builder" : v === "worker" && isAsh() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
+  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" && !window.EXPLORE_APP ? "builder" : v === "worker" && adminOn() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
   // ---- Rod's own keys (Ash, 18 November 2026: "If players name is rod, add more settings in the menu. Rod is my dad and he wants to
   // create custom keys that feel good to him. We'll need to save his layout so that in the future we can consider merging into the
   // main game. Take rod through walking and driving a car, ask him what key he'd like to do it, then store that key to do that action.
@@ -66629,24 +66635,24 @@ float anNoise(vec2 p) {
       sw.onclick = () => { const on = !T.gamesOn; if (!T.setGames(on)) return toast(exSay("You're in the middle of a game. Finish it first.", "Finish what you're doing first."), 2800, true);
         try { if (on) localStorage.removeItem("an3d-games"); else localStorage.setItem("an3d-games", "off"); } catch {} sync(); toast(`${exSay("Games", "Extras")} are ${on ? "back on" : "off on this device"}.`, 2400, true); };
       section.append(sw); return section; };
-    // what's always up, for everybody (invKept): Ash's, as his is the only name it's kept for
+    // what's always up, for everybody (invKept): an admin's
     const seasonSection = () => { const L = [["Market day", T.marketDay, "The stalls at The Glade", "The stalls are", true], ["Carnival", T.carnivalDay, "The rides on the reserve", "The carnival's", true], ["Christmas tree", T.xmasDay, "Out the front of The Hub", "The tree's"]].filter(q => q[1]); if (!L.length) return null;
       const section = el("div", "bs-me-sec");
       for (const [name, day, where, it, big] of L) { const sw = el("button", "bs-me-show"), lab = el("span", "", name), sync = () => sw.setAttribute("aria-checked", String(day.kept)); sw.type = "button"; sw.setAttribute("role", "switch"); lab.append(el("small", "", where)); sw.append(lab, el("i")); sync(); day.refresh().then(sync);
-        sw.onclick = () => { const on = !day.kept; if (!day.keep(on)) return toast("Only Ash can change this.", 2600, true); sync(); toast(on ? `${it} up for everyone${big ? ", all the time, and the big button's gone" : ""}.` : `${it} packed away for everyone${big ? ", and the big button's back" : ""}.`, 3600, true); };
+        sw.onclick = () => { const on = !day.kept; if (!day.keep(on)) return meDraw(); sync(); toast(on ? `${it} up for everyone${big ? ", all the time, and the big button's gone" : ""}.` : `${it} packed away for everyone${big ? ", and the big button's back" : ""}.`, 3600, true); };
         section.append(sw); }
       section.append(el("p", "", "On, it's there all the time and its big button goes. Off, it's packed away and the button's back. The tree has no button: it goes up by itself on 1 December and comes down on 7 January, and this switch does it any other time.")); return section; };
     // who gets the real estate agents' features (invAgentsFor): one of three, for the whole town
-    const agentsSec = () => whoSec(T.agentsFor, "Who gets the real estate features", [["all", "On for all", "Real estate features are on for everyone."], ["admins", "On for admins", "Real estate features are on for admins only: you, Rod, Hotrod and Ben."], ["off", "Not on at all", "Real estate features are off for everyone, you too."]],
-      "The for sale signs, their pins and button, and the homes for rent in the agents' windows. Admins are you, Rod, Hotrod and Ben. The agents' shops stay in town either way, like any other business.");
+    const agentsSec = () => whoSec(T.agentsFor, "Who gets the real estate features", [["all", "On for all", "Real estate features are on for everyone."], ["admins", "On for admins", "Real estate features are on for admins only: anyone with Admin open."], ["off", "Not on at all", "Real estate features are off for everyone, you too."]],
+      "The for sale signs, their pins and button, and the homes for rent in the agents' windows. Admins are whoever has Admin open on their device, under any name. The agents' shops stay in town either way, like any other business.");
     // and who's offered an upgrade to their house for a donation to the Lions (invUpgradesFor), the same, with a way to the house a payment's for
-    const upgradesSec = () => { const U = T.upgradesFor, sec = whoSec(U, "Who gets house upgrades", [["all", "On for all", "House upgrades are on for everyone."], ["admins", "Admin only", "House upgrades are on for admins only: you, Rod, Hotrod and Ben."], ["off", "Off", "House upgrades are off for everyone, you too."]],
-      "Tap a house from within 10 m to have it done like the real one, for a donation to the Lions. Admins are you, Rod, Hotrod and Ben."); if (!sec) return null;
+    const upgradesSec = () => { const U = T.upgradesFor, sec = whoSec(U, "Who gets house upgrades", [["all", "On for all", "House upgrades are on for everyone."], ["admins", "Admin only", "House upgrades are on for admins only: anyone with Admin open."], ["off", "Off", "House upgrades are off for everyone, you too."]],
+      "Tap a house from within 10 m to have it done like the real one, for a donation to the Lions. Admins are whoever has Admin open on their device, under any name."); if (!sec) return null;
       const f = el("form", "bs-me-key"), i = el("input"), b = el("button", "bs-me-go", "Go to it"), p = el("p", "", "Type the reference from a payment or an email. When the house is done, tap it and press Mark it done."); i.type = "text"; i.autocomplete = "off"; i.placeholder = "3D K7QF2M SAM"; i.setAttribute("aria-label", "Payment reference"); b.type = "submit";
-      f.onkeydown = f.onkeyup = e => e.stopPropagation(); f.onsubmit = async e => { e.preventDefault(); const M = await U.load(), c = M?.read(i.value); if (!c) { p.textContent = M ? "That isn't a house's reference. Check it for a slip." : "That didn't load. Check your connection and try again."; return; } i.blur(); meClose(); if (T.startAt?.(M.stand(M.spot(c), T.roadsAll)) === false) toast("Finish the game you're in first.", 2600, true); };
+      f.onkeydown = f.onkeyup = e => { if (e.key !== "Escape") e.stopPropagation(); }; f.onsubmit = async e => { e.preventDefault(); const M = await U.load(), c = M?.read(i.value); if (!c) { p.textContent = M ? "That isn't a house's reference. Check it for a slip." : "That didn't load. Check your connection and try again."; return; } i.blur(); meClose(); if (T.startAt?.(M.stand(M.spot(c), T.roadsAll)) === false) toast("Finish the game you're in first.", 2600, true); };
       f.append(i, b); sec.append(el("span", "bs-me-lbl", "Find a house by its reference"), f, p); return sec; };
     const whoSec = (A, name, ways, about) => { if (!A) return null; const sec = el("div", "bs-me-sec"), row = el("div", "bs-me-role bs-me-3 bs-me-agents"), kids = ways.map(([who, label, told]) => { const b = el("button", "", label); b.type = "button"; b.who = who;
-        b.onclick = () => { if (A.who === who) return; const saved = A.set(who); if (!saved) return toast("Only Ash can change this.", 2600, true); sync(); saved.then(ok => toast(ok ? told : "That's changed for you, but it couldn't be saved for everyone yet. It'll keep trying while you're here.", 4000, true)); }; return b; });
+        b.onclick = () => { if (A.who === who) return; const saved = A.set(who); if (!saved) return meDraw(); sync(); saved.then(ok => { if (ok === null) { if (!meBox.hidden) meDraw(); return; } toast(ok ? told : "That's changed for you, but it couldn't be saved for everyone yet. It'll keep trying while you're here.", 4000, true); }); }; return b; });
       const sync = () => { for (const b of kids) b.setAttribute("aria-pressed", String(A.who === b.who)); }; row.setAttribute("role", "group"); row.setAttribute("aria-label", name); row.append(...kids); sync(); A.refresh().then(() => { sync(); A.follow(); });
       sec.append(row, el("p", "", about)); return sec; };
     const soundSection = () => { const section = el("div", "bs-me-sec");
@@ -66716,16 +66722,16 @@ float anNoise(vec2 p) {
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 1.9)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height-2", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
       const htRow = el("div", "bs-me-time"); htRow.append(htLbl, htOut); ht.append(htRow, htIn);
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", "Role");
-      for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
+      for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(adminOn() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
-          if (v !== "worker") toast(v === "ses" ? (T.kit ? "You're an SES volunteer. Kit puts down cones, barriers and signs: everyone sees them for 30 minutes." : "You're an SES volunteer. Everyone sees the orange.") : v === "builder" ? (T.kit ? `Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you${T.admin?.refresh ? (isAsh() ? "; the pencil (bottom right) edits the ground and Saves for everyone" : "; the pencil (bottom right) changes the ground, then Send it to the town planner") : ""}.` : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
+          if (v !== "worker") toast(v === "ses" ? (T.kit ? "You're an SES volunteer. Kit puts down cones, barriers and signs: everyone sees them for 30 minutes." : "You're an SES volunteer. Everyone sees the orange.") : v === "builder" ? (T.kit ? `Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you${T.admin?.refresh ? (adminOn() ? "; the pencil (bottom right) edits the ground and Saves for everyone" : "; the pencil (bottom right) changes the ground, then Send it to the town planner") : ""}.` : adminOn() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
       // (a note only where there's something to know: a worker's, on where the changes go. Explorer's and the SES volunteer's is gone: Ash, 23
       // December 2026, "remove", as are the ones under your name and your height)
       const asNote = townRole() === "worker" ? "Admin only, for reviewing changes. You start in Sky view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? ""
-        : isAsh() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
+        : adminOn() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model.";
       as.append(el("span", "bs-me-lbl", "Role"), rl); if (asNote) as.append(el("p", "", asNote));
       const t2 = el("button", "bs-me-show bs-me-tilt2"); t2.type = "button"; t2.setAttribute("role", "switch"); t2.setAttribute("aria-checked", String(bsTilt2())); t2.append(noted("Two-finger tilt", "In Sky view, two fingers up or down tilt the view"), el("i"));
@@ -66765,7 +66771,7 @@ float anNoise(vec2 p) {
       // (a row by itself now, with an arrow out, as it was the one thing in a section of its own)
       const towns = el("a", "bs-me-grp bs-me-link bs-me-towns"); towns.href = "https://prime3d.au/"; towns.append(pic(GI.towns), el("span", "", "Other towns"), pic('<path d="M7 17 17 7M8.5 7H17v8.5"/>'));
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
-      let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
+      let wv = null; if (adminOn()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
       const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy. Inverloch has its own words since 30 December 2026, as The Hub, the arcade and the surf club's garage are built from Rod's photos of the inside, and it still said none were
@@ -66774,11 +66780,11 @@ float anNoise(vec2 p) {
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
       const priv = el("div", "bs-me-sec bs-me-priv"); priv.innerHTML = `<span class="bs-me-lbl">Privacy</span>${place === "inv" ? "<p>Inverloch is mapped mainly from satellite and aerial photos. Photos taken around town were used to get the streets and buildings right.</p><p>A few places you can walk into, such as The Hub, the arcade at 10 A'Beckett Street and the surf club's garage, were built from photos taken inside. For privacy, the rooms inside homes are made up, and so is most of what's behind shop windows.</p>" : "<p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>"}${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends the name you typed, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
-      // suggested map changes from construction workers, one at a time on the map (Ash only)
-      let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.n = n;
+      // suggested map changes from construction workers, one at a time on the map (admins only)
+      let sug = null; if (adminOn() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.n = n;
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
         sug.append(b, el("p", "", n ? "Shows each one on the map where it is, then Approve puts it in everyone's app, or Deny drops it." : "None waiting from construction workers.")); }
-      // Admin (Ash only; Ash, 23 November 2026: "Seperate the admin stuff out of jump and add to an admin spot in settings"): the golden
+      // Admin (Ash, 23 November 2026: "Seperate the admin stuff out of jump and add to an admin spot in settings"): the golden
       // rides
       const adminSec = () => { const sec = el("div", "bs-me-sec bs-me-admin"), A = T.adminJumps(), btn = (q, cls) => { const b = el("button", cls, q.name); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); }; return b; };
         // how much memory the page is using (Ash, 23 November 2026: "Help me keep track of memory"): the JavaScript heap, where the browser
@@ -66829,9 +66835,9 @@ float anNoise(vec2 p) {
         for (const [on, mine] of days) { const d = el("details", "bs-me-new"), s = el("summary", "", on); s.append(el("small", "", `${mine.length}${on === seen ? " more" : ""}`)); d.append(s);
           d.ontoggle = () => { if (d.open && d.childElementCount < 2) d.append(...mine.map(btn)); }; sec.append(d); }
         return sec; };
-      // Usage (Ash only; Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): read when Settings opens
+      // Usage (admins only; Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): read when Settings opens
       const usageSec = () => { const sec = el("div", "bs-me-sec bs-me-usage"), body = el("div", "bs-me-usebox"); sec.append(body);
-        const load = usageAgain = () => { body.replaceChildren(el("p", "bs-me-mem", "Loading the visits…")); usageLoad().then(vs => {
+        const load = () => { body.replaceChildren(el("p", "bs-me-mem", "Loading the visits…")); usageLoad().then(vs => {
           const day = new Date(); day.setHours(0, 0, 0, 0); const today = day.getTime() / 1000, week = Date.now() / 1000 - 7 * 86400, yday = today - 86400;
           const TOWN = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }, who = v => v.n || "Guest " + String(v.u || v.i).slice(0, 4), key = v => v.u || v.n || v.i;
           const span = t => t < 60 ? t + " s" : t < 3600 ? Math.round(t / 60) + " min" : (t / 3600).toFixed(1).replace(/\.0$/, "") + " h";
@@ -66855,7 +66861,8 @@ float anNoise(vec2 p) {
             ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
             el("span", "bs-me-lbl", "Latest visits"),
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
-        }).catch(e => body.replaceChildren(el("p", "bs-me-mem", { none: "Save your map edits password below, under Map edits password, and they show here. They have people's names in them, so only you can see them.", wrong: "The password saved below isn't the map edits password, so the visits didn't load. Type it again there.", wait: "Too many wrong passwords. Try again in an hour." }[e?.why] || "Couldn't load the visits. Check your connection, then open Settings again."))); };
+        }).catch(e => { if (e?.why === "wrong") { adminSet(""); toast("The admin password has changed. Type the new one in Settings, Admin.", 6000, true); if (!meBox.hidden) meDraw(); return; }
+          body.replaceChildren(el("p", "bs-me-mem", e?.why === "wait" ? "Too many wrong passwords. Try again in an hour." : "Couldn't load the visits. Check your connection, then open Settings again.")); }); };
         load(); return sec; };
       // Graphics: Auto or a level held (Moorooka and Logan; Inverloch's is graphicsSection), and what it's on now (townModelPair)
       const sg = place !== "inv" && T.pair?.setGraphics ? graphicsLive() : null;
@@ -66876,13 +66883,21 @@ float anNoise(vec2 p) {
       const flat = grp;
       // Admin's parts (it was called Just you: Ash, 30 December 2026, "change just you in settings to be admin"), each folded up with its name (they were one after the other, 5,000 px of them, and each said "just you" again). n: how many are waiting in it
       const fold = (id, title, sec, n) => { if (!sec) return null; const d = el("details", "bs-me-new bs-me-fold"), sm = el("summary", "", title); if (n) sm.append(el("small", "", String(n))); d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; d.append(sm, sec); return d; };
-      const justYou = () => { const box = el("div", "bs-me-folds"); box.append(...[fold("ash-sug", "Suggested map changes", sug, sug?.n), fold("ash-up", "Always up, for everyone", isAsh() && place === "inv" ? seasonSection() : null), fold("ash-agents", "Real estate agents", isAsh() && place === "inv" ? agentsSec() : null), fold("ash-upgrades", "House upgrades", isAsh() && place === "inv" ? upgradesSec() : null), fold("ash-rides", "Golden rides and memory", isAsh() && T.adminJumps ? adminSec() : null),
-        fold("ash-photos", "Taking photos", isAsh() && T.car?.photos ? photoSec() : null), fold("ash-usage", "Usage", isAsh() ? usageSec() : null), ...(isAsh() ? exAshSecs(meDraw) : []).map(([id, title, sec]) => fold("ash-" + id, title, sec))].filter(Boolean)); return [box.childElementCount ? box : null, wv]; };
+      // Everybody has the section. What's in it is a box for the password until that's been typed on this device (adminOn), then Admin's parts, and Lock to put the box back. (who: for a phone's or browser's own saved passwords, under the name the pencil's box has always had)
+      const adminNow = () => { lastSent = null; T.admin?.refresh?.(); meDraw(); };
+      const askSec = () => { const sec = el("div", "bs-me-sec bs-me-lock"), f = el("form", "bs-me-key"), who = el("input", "who"), lab = el("label", "bs-me-lbl", "Admin password"), inp = el("input"), go = el("button", "bs-me-go", "Open"), note = el("p", "", "For the people who look after this model. Type it once and this device remembers it.");
+        who.type = "text"; who.name = "username"; who.autocomplete = "username"; who.value = "Explore map edits"; who.readOnly = true; who.tabIndex = -1; who.setAttribute("aria-hidden", "true"); inp.type = "password"; inp.name = "password"; inp.autocomplete = "current-password"; inp.enterKeyHint = "go"; inp.id = "bsMePass"; lab.htmlFor = "bsMePass"; go.type = "submit"; note.setAttribute("role", "status");
+        f.onsubmit = async e => { e.preventDefault(); if (go.disabled) return; go.disabled = true; note.textContent = "Checking\u2026"; const why = await adminTry(inp.value.trim()); go.disabled = false; if (why) { note.textContent = why; return; }
+          inp.blur(); if (meBox.hidden) return void T.admin?.refresh?.(); adminNow(); meBox.querySelector(".bs-me-folds summary")?.focus({ preventScroll: true }); toast("Admin is open on this device.", 2600, true); };
+        f.onkeydown = f.onkeyup = e => { if (e.key !== "Escape") e.stopPropagation(); }; f.append(who, inp, go); sec.append(lab, f, note); return sec; };
+      const justYou = () => { if (!adminOn()) return [askSec()]; const box = el("div", "bs-me-folds"), lock = el("button", "bs-me-exit", "Lock Admin on this device"); lock.type = "button"; lock.onclick = () => { adminSet(""); adminNow(); toast("Admin is locked on this device.", 2600, true); };
+        box.append(...[fold("ash-sug", "Suggested map changes", sug, sug?.n), fold("ash-up", "Always up, for everyone", place === "inv" ? seasonSection() : null), fold("ash-agents", "Real estate agents", place === "inv" ? agentsSec() : null), fold("ash-upgrades", "House upgrades", place === "inv" ? upgradesSec() : null), fold("ash-rides", "Golden rides and memory", T.adminJumps ? adminSec() : null),
+          fold("ash-photos", "Taking photos", T.car?.photos ? photoSec() : null), fold("ash-usage", "Usage", usageSec()), ...exAshSecs(meDraw).map(([id, title, sec]) => fold("ash-" + id, title, sec))].filter(Boolean)); return [box, wv, lock]; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), appAlone || window.EXPLORE_APP ? null : grp("app", "Make it an app", [app]), T.news ? flat("new", "What's new", () => [newsSec()]) : null, flat("ctl", "Controls", [st.childElementCount ? st : null, touch ? t2 : null, acts]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); })]), window.EXPLORE_APP ? null : towns,
         grp("look", T.beach || T.heard ? "Graphics and sound" : "Graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life]),
         grp("events", "Market day and carnival", [T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
-        isAsh() || wv ? grp("ash", "Admin", justYou) : null,
+        grp("ash", "Admin", justYou),
         grp("about", "About", [appAlone && !window.EXPLORE_APP ? app : null, priv, help])].filter(Boolean), ver); meBox.scrollTop = wasAt; };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
@@ -70271,7 +70286,7 @@ float anNoise(vec2 p) {
         if (box) box.style.visibility = ""; };
       addEventListener("message", msg); f.focus?.(); };
     const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=36", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn: sale ? null : btn, eoBtn, layers: !!words?.eoText, pipesIn: !!sale, lidarButton: !!(cfg.lidar || cfg.place === "logan"), list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), size: cfg.svcSize || null, floodLayers: cfg.floodLayers, more: [T.whatson?.layer, sale ? null : T.sales?.layer, T.claims?.layer].filter(Boolean) }))
+      .then(mod => mod.create({ T, m, F, ground, base, btn: sale ? null : btn, eoBtn, layers: !!words?.eoText, pipesIn: !!sale, lidarButton: !!(cfg.lidar || cfg.place === "logan"), list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: adminOn, tags, ar, box, closeList: () => open(false), size: cfg.svcSize || null, floodLayers: cfg.floodLayers, more: [T.whatson?.layer, sale ? null : T.sales?.layer, T.claims?.layer].filter(Boolean) }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -72038,7 +72053,7 @@ float anNoise(vec2 p) {
         busy = true; try { const s2 = await S.undo(); q.done = true; shut(); toast(s2 ? "Undone: the joke before it is back up." : "Undone: the sign has its first joke back.", 3200, true); } catch (e) { toast(e.message, 3600, true); } busy = false; };
       const who = S.cur ? ` (This one went up ${signAgo(S.cur.at)}${S.cur.by ? ` by ${esc(S.cur.by)}` : ""}.)` : "";
       show(q, `Got a better one? Write your own animal joke. Everyone in Moorooka will see it.${who}`,
-        [["Put it up", () => { save(); return "keep"; }, "ok"], ...(isAsh() && S.cur ? [["Undo the last change", () => { undo(); return "keep"; }]] : []), ["Leave it", () => {}]], form);
+        [["Put it up", () => { save(); return "keep"; }, "ok"], ...(adminOn() && S.cur ? [["Undo the last change", () => { undo(); return "keep"; }]] : []), ["Leave it", () => {}]], form);
       if (deskKeys) setTimeout(() => ins[0].focus({ preventScroll: true }), 60); };
     const talk = q => { const k = perks();
       if (q.id === "letterbox") return isAsh() && T.mail ? T.mail.box(q, show) : show(q, "Number 6's letterbox. Your letters are at the Moorooka Post Office.", [["Righto", () => {}]]);
@@ -80685,22 +80700,22 @@ float anNoise(vec2 p) {
       shareEl.replaceChildren(img, go, no); shareEl.hidden = false; clearTimeout(shareEl.tm); shareEl.tm = setTimeout(() => { if (shareEl) shareEl.hidden = true; }, 45000); };
     // the dinosaur for the view to keep in the picture: [x, head height, z, feet height], or null
     const rexAim = () => { const R = rex; if (!R || !R.live || R.nuke === "away" || !fighting()) return null; const gy = m.groundAt(R.x, R.z) + (R.pose?.jump || 0); return [R.x, gy + 4.8 * R.s, R.z, gy]; };
-    // for testing, Ash only: a small Laser button bottom left, a red beam to its chest doing 50 spuds' worth (150) each time, twice a
+    // for testing, admins only: a small Laser button bottom left, a red beam to its chest doing 50 spuds' worth (150) each time, twice a
     // second at most (Ash, 27 November 2026: "For testing purposes above the standard potato add a laser which deals 50x a potato's dmg,
     // move this small bottom left. Of screen. It's not a normal thing it's testing")
     let laserP = null, laserAt = 0, laserBeam = 0; const laserBtn = document.createElement("button"); laserBtn.type = "button"; laserBtn.className = "bs-fly-x bs-laser"; laserBtn.textContent = "Laser (test)"; laserBtn.hidden = true; laserBtn.setAttribute("aria-label", "Test laser: 50 spuds of damage");
     laserBtn.addEventListener("pointerdown", e => { e.preventDefault(); laserFire(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(laserBtn);
-    // and beside it, Ash only: 3×, on or off (Ash, 23 December 2026: "Add in a cheat btn just for me that increases dmg and hits by x3 for
+    // and beside it, admins only: 3×, on or off (Ash, 23 December 2026: "Add in a cheat btn just for me that increases dmg and hits by x3 for
     // testing"). On, everything he lands does three times the damage and counts as three hits towards Get to the choppa, and in a fight he
     // started so does whoever's on his turret. Off each time the town opens
-    let x3On = false; const x3 = () => x3On && REX_TOOLS.x3 && isAsh();
+    let x3On = false; const x3 = () => x3On && REX_TOOLS.x3 && adminOn();
     const x3Btn = document.createElement("button"); x3Btn.type = "button"; x3Btn.className = "bs-fly-x bs-laser bs-x3"; x3Btn.hidden = true;
     const x3Show = () => { x3Btn.textContent = x3On ? "3\u00d7 on (test)" : "3\u00d7 off (test)"; x3Btn.setAttribute("aria-pressed", String(x3On)); x3Btn.setAttribute("aria-label", "Test: three times the damage and hits"); }; x3Show();
     x3Btn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); x3On = !x3On; x3Show(); snd.click?.(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(x3Btn);
     const laserFire = () => { const R = rex, q = meNow() || F.pos; if (!R || !R.live || R.nuke || rexMs() - laserAt < 500) return; laserAt = rexMs(); laserBeam = rexMs() + 160;
       const fx = Math.sin(R.h), fz = Math.cos(R.h); rexHurt(150, R.x + fx * 1.6 * R.s, m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), R.z + fz * 1.6 * R.s, 1); snd.tone?.(1800, 300, 0.25, 0.08, "sawtooth"); };
-    const laserTick = () => { const on = !!(REX_TOOLS.laser && isAsh() && rex && rex.live && !rex.nuke && stillIn() && !rexOut); if (laserBtn.hidden === on) laserBtn.hidden = !on;
-      { const c = !!(REX_TOOLS.x3 && isAsh() && rex && rex.live && !rexOut && rexRole); if (x3Btn.hidden === c && !F.joys?.some(j => j.held())) x3Btn.hidden = !c; }
+    const laserTick = () => { const on = !!(REX_TOOLS.laser && adminOn() && rex && rex.live && !rex.nuke && stillIn() && !rexOut); if (laserBtn.hidden === on) laserBtn.hidden = !on;
+      { const c = !!(REX_TOOLS.x3 && adminOn() && rex && rex.live && !rexOut && rexRole); if (x3Btn.hidden === c && !F.joys?.some(j => j.held())) x3Btn.hidden = !c; }
       const R = rex, show = on && rexMs() < laserBeam; if (!show) { if (laserP?.on) { laserP.on = false; laserP.setMatrix(0, NONE.slice()); } return; }
       if (!laserP) try { const g = townGeo(); g.cyl([0, 0, 0], [0, 0, 1], 0.12, 6, townLin("#ff2a2a")); laserP = m.addParts([g.part({ unlit: true, emissive: [1, 0.15, 0.1], emissiveIntensity: 1 })].map(q => ({ ...q, matrix: NONE.slice() }))); } catch { return; }
       const q = meNow() || F.pos, ax = q.x, ay = (q.y ?? m.groundAt(q.x, q.z)) + 1.6, az = q.z, bx = R.x + Math.sin(R.h) * 1.6 * R.s, by = m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), bz = R.z + Math.cos(R.h) * 1.6 * R.s, L = Math.hypot(bx - ax, by - ay, bz - az) || 1;
@@ -84283,9 +84298,9 @@ float anNoise(vec2 p) {
         snd.shutter(); const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (C.photos?.own) return C.photos.take({ blob, name }); if (picPick) return picPC({ blob, name }); if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2600, true); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
     // On a computer a photo's kept in an album in the town (town3d/photo-album.mjs), which never opens a box of Windows' own by itself: for everybody since 30 December 2026 (Ash, after trying it against the card above: "Make this the default, on"). Its file's
-    // fetched the first time it's wanted. The card above, which puts each photo on your computer, is what you get with the switch off (Settings, Admin, Taking photos): only Ash has that, it's only for that browser, and it works there and then. It's also the
+    // fetched the first time it's wanted. The card above, which puts each photo on your computer, is what you get with the switch off (Settings, Admin, Taking photos): only an admin has that, it's only for that browser, and it works there and then. It's also the
     // way out if the album can't be fetched. Both go by the one folder you chose, so whichever you switch to reads it again
-    const picDesk = !picIOS && matchMedia("(hover: hover) and (pointer: fine)").matches, PIC_ALBUM = "an3d-album", picOwn = () => { try { return picDesk && !(isAsh() && localStorage.getItem(PIC_ALBUM) === "0"); } catch { return picDesk; } };
+    const picDesk = !picIOS && matchMedia("(hover: hover) and (pointer: fine)").matches, PIC_ALBUM = "an3d-album", picOwn = () => { try { return picDesk && !(adminOn() && localStorage.getItem(PIC_ALBUM) === "0"); } catch { return picDesk; } };
     let picBook = null; const picAlbum = () => picBook ||= import(new URL("photo-album.mjs?v=1", new URL(TOWN3D, document.baseURI))).then(m => m.installPhotoAlbum({ root: $("bsFly"), fly: () => BS.fly, toast })).catch(err => { console.warn("The photo album couldn't be loaded", err); picBook = null; return null; });
     // (a photo still waiting for a folder on the card goes in the album as you switch to it, so none's lost. own: the album's on)
     C.photos = picDesk ? { get own() { return picOwn(); }, open: () => picAlbum().then(a => a ? a.open() : toast("Your photos couldn't be opened. Check your connection.", 3000, true)),
@@ -85591,14 +85606,15 @@ float anNoise(vec2 p) {
     return { stop() { if (dead) return; dead = true; if (shown) { spent += performance.now() - shown; shown = 0; } send(); clearInterval(timer);
       document.removeEventListener("visibilitychange", vis); removeEventListener("pagehide", send); } };
   }
-  // the visits so far, each once with its longest time. They have players' names in them, so the Worker wants the map edits password (since 29 December 2026). One it's turned down isn't sent again:
+  // the visits so far, each once with its longest time. They have players' names in them, so the Worker wants the admin password (since 29 December 2026). One it's turned down locks Admin here, so it isn't sent again:
   // ten wrong ones in an hour and it stops listening
-  const usageNo = why => Object.assign(new Error("usage: " + why), { why }); let usageBad = "", usageAgain = null;
+  const usageNo = why => Object.assign(new Error("usage: " + why), { why });
   async function usageLoad() {
-    const pass = editsPass(); if (!pass) throw usageNo("none"); if (pass === usageBad) throw usageNo("wrong");
+    const pass = editsPass(); if (!pass) throw usageNo("none");
     const r = await fetch(USAGE_FILE, { cache: "no-store", headers: { "X-Edits-Pass": pass } });
-    if (r.status === 401) { usageBad = pass; throw usageNo("wrong"); } if (r.status === 429) throw usageNo("wait"); if (!r.ok) throw usageNo(r.status);
+    if (r.status === 401) throw usageNo("wrong"); if (r.status === 429) throw usageNo("wait"); if (!r.ok) throw usageNo(r.status);
     return ((await r.json()).v || []).filter(v => v && v.i && v.d > 0).sort((a, b) => b.s - a.s); }
+  // Is it Ash, by the name typed? Anyone can type it, so it's only for what's nice for him and nobody else's business: his letterbox and Home in Moorooka, his drive, the version number, and Chat from all three towns. Nothing of Admin's goes by it (adminOn)
   function isAsh() { const now = Date.now();
     if (now - (isAsh.at || 0) > 1000) { isAsh.at = now; let p = ""; try { p = (localStorage.getItem("an-player") || "").trim(); } catch {}
       isAsh.v = p ? /^ash(ley)?$/i.test(p) : /^ash(ley)?$/i.test((S.name || "").trim()); }
@@ -85876,8 +85892,8 @@ float anNoise(vec2 p) {
     return `<div class="field col"><div class="top"><span class="lbl">GitHub key<span class="sub">${gh ? (A.ghBad ? "GitHub key isn't working. Paste a new one." : "On. Opening the app updates stories over 3 hours old, and views you keep in Explore go to everyone.") : "Optional, for Ash. Paste a GitHub key (with Actions access to the awesome-news repo) to turn this on: stories over 3 hours old update when you open the app, and views you keep in Explore go to everyone."}</span></span></div>
         <form class="adminpass" id="ghForm" style="margin-top:0"><input type="password" id="ghTok" placeholder="${gh ? "Saved. Paste to replace" : "GitHub key"}" aria-label="GitHub key" autocomplete="off"><button type="submit">Save</button></form></div>`;
   }
-  // ---- Admin (Ash and Rod by name, the passphrase, or the private copy): its own tab in Settings, and a button beside Settings ----
-  function isAdmin() { return /^(rod|rodney|ash|ashley)$/i.test((S.name || "").trim()) || isAsh() || !!A.unlocked || state.mode === "claude"; }
+  // ---- Admin (its password, the passphrase, or the private copy; Ash and Rod by name until 30 December 2026): its own tab in Settings, and a button beside Settings ----
+  function isAdmin() { return adminOn() || !!A.unlocked || state.mode === "claude"; }
   function adminHTML() {
     if (!isAdmin()) return "";
     const kept = Object.keys({ ...WX_CAMS, ...(state.wxCams || {}) }).length;
@@ -85958,21 +85974,9 @@ float anNoise(vec2 p) {
         toast(`${name}: ${off.has(k) ? "off" : "on"}. It applies the next time you open Explore.`, 2600); };
       parts.append(sw); }
     parts.append(el("p", "", "Only you see these, and only on this device."));
-    // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
-    // use the map edits password below, through his Worker)
-    // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
-    const ep = el("div", "bs-me-sec"), hasP = !!editsPass();
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone, and Usage shows who's visited. (Map edits don't need it.)" : "It's for taking down noticeboard notes and chat posts, and for seeing who's visited. Map edits don't need it.");
-    pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
-    pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
-      pb.disabled = true; pm.textContent = "Checking\u2026";
-      try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
-        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} usageBad = ""; usageAgain?.(); pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Remove on a note now takes it down for everyone, and Usage shows who's visited."; }
-        else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
-      catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
-    ep.append(pf, pm);
-    for (const sec of [cars, boss, tools, parts, ep]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
-    return [["cars", "Cars, planes and the possum", cars], ["boss", "Boss fight: the T-rex and Mumma", boss], ["tools", "Boss fight test tools", tools], ["parts", "Parts of the town", parts], ["pass", "Map edits password", ep]]; }
+    // (no password's asked for here: Admin itself is opened with it)
+    for (const sec of [cars, boss, tools, parts]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
+    return [["cars", "Cars, planes and the possum", cars], ["boss", "Boss fight: the T-rex and Mumma", boss], ["tools", "Boss fight test tools", tools], ["parts", "Parts of the town", parts]]; }
   function previewGo() {
     const p = state.prevSel;
     BS.prev = { place: p.place === "bowls" ? "moo" : p.place === "invbeach" ? "inv" : p.place, sky: p.sky };

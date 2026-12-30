@@ -758,7 +758,7 @@ photos to model businesses if you can".
 Ash: "can you an an admin mode here i can self add path, grass or road? if user is ash or ashley. Also delete cars or
 people etc...". Moorooka only for now (it is the model whose ground is drawn by kind).
 
-- **Who sees it:** the pencil in the tools shows when the name in Settings is Ash or Ashley (`isAsh()`), and the model
+- **Who sees it** (by the admin password since 30 December 2026, not the name: "Admin opens with a password"): the pencil in the tools shows when the name in Settings is Ash or Ashley (`isAsh()`), and the model
   has `setGroundEdits`. Everyone else sees no button. This is a convenience, not security: nothing a visitor does in
   their own browser reaches anyone else, because edits are only published by a pull request (below).
 - **Tools** (`townAdmin` in `app.html`): Path (concrete, 1.3 m), Grass (2.5 m) and Road (asphalt, 6 m) paint by dragging
@@ -11373,12 +11373,24 @@ Ash: "Create an admin setting that can turn on or off real estate agent features
 - **What it turns on and off:** the for sale signs with their cards, their pins, the For sale button (and its 9 key), what an agent's own card says they're selling, the homes in the agents' windows with "Tap for rentals" and its card, House for sale among the places to go (Settings, the start card, the Prime signs' list), and
   the entries in What's new that are about those (`T.news`, by their names).
 - **What stays:** the agents' shops and their cards, as for any other business, and the houses themselves with their detail and the rooms you can walk through. Those are the town's. So is Pipes, in Layers. The page about the house for sale on the website (`/house-for-sale`) is made when the site's built, so it stays as well. And the listings that are part of the arcade's own wall, by Rod's photos, stay.
-- **Admins are Ash, Rod, Hotrod and Ben,** by the name they've typed, as for What's new's admin entries (`isExploreTester`). Claude's reading: Ash didn't say who. Only Ash can change it.
+- **Admins are whoever has Admin open on their device,** by its password (`adminOn`, "Admin opens with a password" below), and only they can change it. For its first morning it went by name: Ash, Rod, Hotrod and Ben got them, and only Ash could change it.
 - **`invAgentsFor`** in `app.html`, kept as Market day is, in a layer of its own, `inverloch-agents` (`tools/posts-worker/README.md`). It's asked for as the town opens, then every two minutes. If there's no answer it's what that phone or computer heard last, or on for all if it never has.
 - **`allow(on)`** on the for sale signs and on the agents' windows is all it calls. Everything's put up as the town opens either way, and out of sight is a matrix of noughts, so it changes in front of people without a reload. Never under a thumb, or in a race or a game. **Something new about real estate** takes its `allow` from
   `T.agentsFor.follow`, or asks `T.agentsFor?.shown() !== false`.
 - **Inverloch only.** Moorooka's homes for sale use the same signs, and nothing turns those off.
 - `tools/test-inverloch-agents-for.mjs` has all of it.
+
+## Admin opens with a password, not a name (30 December 2026)
+
+Ash: "Is admin protected in app? If someone sets to rod or ash can they see admin? Might need to add admin password", then "Make admin features no longer name based, instead under admin they type password". Until then, typing Ash as your name was all it took.
+
+- **Settings, Admin is there for everybody,** in all three towns, folded up, with only a box for the password in it. The right one opens the rest on that device, whatever name they go by, and it's remembered. Lock Admin on this device, at the bottom of it, puts the box back.
+- **`adminOn()`** in `app.html` is the one thing that says if it's open here. It's what everything of Admin's asks: Settings' Admin, the pencil's Save, Suggestions and the Town worker role, Remove on the noticeboard, Market day and the carnival for everyone, who gets the real estate agents' features, the golden rides' key, the boss fight's test tools, keeping photos
+  off the album, the vet's sign's Undo, and Logan's floods. Anything new for admins asks it too, never `isAsh()`.
+- **On a screen it's only tidiness:** somebody who knows how can make a page show anything. What counts is that Ash's Worker checks the password with every save for everyone and with the list of visits (`tools/posts-worker/README.md`, "The admin password", which also says how to change it).
+- **Turned down by the Worker,** because it's been changed since: Admin locks here and a note says to type the new one. The pencil asks for it there and then, so what's been drawn isn't lost.
+- **Still by name:** `isAsh()` for what's nice for Ash and changes nothing for anybody (his letterbox and Home in Moorooka, his drive, the version number, Chat from all three towns), and `isExploreTester()` for What's new's older and admin entries and Copy where I am. The older copy of the app at /beta/ goes by name as well, but can't save anything for anybody.
+- `node --test tools/test-explore-admin-password.mjs`
 
 ## Inverloch on High on a phone that's up to it (30 December 2026)
 
@@ -11549,7 +11561,7 @@ Ash: "if people donate to get an upgrade, rather than just donating, how do we k
   Settings, Admin, House upgrades takes one, as typed or as a bank mangled it, and goes to the house. The middle's the plain house's, so it's the same once the house has been drawn by hand (`mid` in `front-doors.mjs`).
 - **Who they are:** an email to Ash from their own email app, written for them, with that reference, their first name, their address and a link to the house. Their address isn't kept or shown anywhere in the model. Their device keeps the reference, their first name and where they stood (`an3d-upgrades`).
 - **Telling them:** Ash taps the house and presses Mark it done. It copies a message with a link that opens where he's standing, to paste into a reply to their email, and keeps `["done", code, when, 1]` for everyone, so a note comes up on the device that asked. A house that's done isn't offered again. It can be undone.
-- **The switch** is the estate agents' one, made to do for both (`invWho`, `invUpgradesFor` in `app.html`), in a layer of its own, `inverloch-upgrades`. Never set, it's admins only: Ash, Rod, Hotrod and Ben. The file isn't fetched for anybody who doesn't get it.
+- **The switch** is the estate agents' one, made to do for both (`invWho`, `invUpgradesFor` in `app.html`), in a layer of its own, `inverloch-upgrades`. Never set, it's admins only: whoever has Admin open on their device (`adminOn`). A save takes the admin password. The file isn't fetched for anybody who doesn't get it.
 - **The amounts** ($50, or $100 for a larger building) are Rod's, from the Lions' offer in #1849. The Lions' page has the bank details; none are in the model.
 - **Before it's on for all:** two places still offer the same for nothing, "Ask for my house to be updated" on a claimed house's card and "Contact us if you'd like a free high res upgrade" on a for sale sign, and the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
 - `node --test tools/test-inverloch-house-upgrades.mjs`.
