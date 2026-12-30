@@ -8002,6 +8002,9 @@ them had their decks out on the asphalt. What's there is a caravan park. `inverl
 Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the lawn by The Hub, a blue cruiser at the kerb outside Thirsty Camel, by the pub, and a yellow trail bike in the surf beach car park. They're nobody's real bikes: no make is copied, and where
 they stand is made up.
 
+- **The red one is put away in Inverloch for now** (Ash, 30 December 2026: "Remove the sports bike, i might bring it back later"). Its line in `TOWN_RIDES.inv.cars` says `off: true`, which leaves it out of the town, Go to and the fun things sign, for
+  everyone. **To bring it back, take out that `off: true`:** its shape, its picture, its words on the sign and its tests are all still here. (Then take `new-to-check/sports-bike-put-away.json` out, and add one that says it's back.) `off: true` does the
+  same for any line in a town's `cars`. Somebody still on an older copy of the page may be riding theirs: you see them on it, and it goes when they get off. Moorooka's is still there.
 - **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
 - **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
   yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
