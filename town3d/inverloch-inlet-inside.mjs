@@ -8,7 +8,7 @@
 // The land climbs three metres through the room. It's cut away in there by six clipping planes on the one square of ground the pub's on, and only while the room's up: the rest of the ground is drawn as it was.
 import { placesKit, line, inside } from "./inverloch-kit.mjs?v=15";
 import { front } from "./inverloch-the-inlet.mjs?v=10";
-import { FRAME, BASE, at, uv, floorH, bayV, building, painting, pen, light, BAR, OVER, HEARTH, TABLES, LOBBY, ROOMS, W, N, E, S, CEIL } from "./inverloch-inlet-room.mjs?v=1";
+import { FRAME, BASE, at, uv, floorH, bayV, building, painting, pen, light, BAR, OVER, HEARTH, LOBBY, ROOMS, W, N, E, S, CEIL } from "./inverloch-inlet-room.mjs?v=1";
 import { FACES, head, NECK, pint } from "./inverloch-inlet-people.mjs?v=1";
 import { installBeer, shapes } from "./inverloch-inlet-beer.mjs?v=1";
 
@@ -21,11 +21,11 @@ const [A0, A1] = FRAME.at(0, 0), [UX, UZ] = FRAME.u, [NX, NZ] = FRAME.n;
 export const place = (o, x = [1, 0, 0], y = [0, 1, 0], h = [0, 0, 1]) => [x, y, h].flatMap(v => [v[0] * UX - v[1] * NX, v[2], v[0] * UZ - v[1] * NZ, 0]).concat(A0 + o[0] * UX - o[1] * NX, BASE + o[2], A1 + o[0] * UZ - o[1] * NZ, 1);
 export const ROOM = place([0, 0, 0]);
 
-// ---- the floor, and what's solid in there. (The walls are inverloch-the-inlet.mjs's)
+// ---- the floor, and what's solid in there: the bar, the hearth and the end of the bench. Not the tables, chairs and stools: small things don't stop you (Ash, 28 December 2026). (The walls are inverloch-the-inlet.mjs's)
 const within = (u, v) => u > .1 && u < 13.32 && v > .02 && v < 17.4 || u > 6.1 && u < 12.06 && v > bayV(u) - .24 && v < .1 || u >= 12.06 && u < 16.62 && v > -2.66 && v < .32;
 export const floorAt = (x, z, g) => { if (x < 5 || x > 26 || z < -293 || z > -269) return g; const [u, v] = uv(x, z); return within(u, v) ? BASE + floorH(u, v) : g; };
 const rect = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(p => at(...p)), round = (u, v, r) => Array.from({ length: 10 }, (_, i) => at(u + Math.cos(i * .6283) * r, v + Math.sin(i * .6283) * r));
-export const solids = () => { const e = OVER - .04; return [[[.1, 1.9 - e], [3.8 + e * .4, 1.9 - e], [4.62 + e, 2.8 - e * .4], [4.86 + e, 8.4 + e], [.1, 8.4 + e]].map(p => at(...p)), round(HEARTH[0], HEARTH[1], HEARTH[2] + .02), rect(11.96, 12.04, -2.5, -1.2), ...TABLES.map(([u, v, a, b]) => rect(u - a / 2, u + a / 2, v - b / 2, v + b / 2))]; };
+export const solids = () => { const e = OVER - .04; return [[[.1, 1.9 - e], [3.8 + e * .4, 1.9 - e], [4.62 + e, 2.8 - e * .4], [4.86 + e, 8.4 + e], [.1, 8.4 + e]].map(p => at(...p)), round(HEARTH[0], HEARTH[1], HEARTH[2] + .02), rect(11.96, 12.04, -2.5, -1.2)]; };
 // the piece of land that's cut away: a ring that bulges all the way round, over the bar, the bay and inside the main doors. Where it's outside them it's under the porch's paving, or in the shut dining wing
 export const HOLE = [[.12, .06], [6.2, -1.62], [16.55, -1.62], [16.55, .24], [13.3, 17.32], [.12, 17.32]];
 
@@ -34,7 +34,7 @@ export const PUB = { id: "inlet", n: "The Inlet", leave: "Leave the pub", region
 
 export function installInlet(THREE, T, m, { grid, shade, small = false, root, fly, loading = () => false, wait = () => false, busy = () => false, toast = () => {}, beer = true, sent = () => {} } = {}) {
   if (!m.addParts || !m.insides) return null;
-  const P = { dead: false, stage: 0, up: false, floorAt, cut: 0 }, doors = T.pubDoors || []; let gen = null, made = null, parts = null, heads = [], shut = null, art = null, left = 0, seen = null, folk = null, sheets = [], said = false, last = 0;
+  const P = { dead: false, stage: 0, up: false, floorAt, cut: 0 }, doors = T.pubDoors || []; let gen = null, made = null, parts = null, heads = [], shut = null, art = null, left = 0, seen = null, folk = null, sheets = [], said = false, last = 0, ready = true; const fresh = [];
   for (const r of solids()) grid?.polygon(r);
   // the front as it is from the street: the same kit as the rest of the pub, so it looks as it did
   { let q = null; const K = placesKit(THREE, T, { groundAt: (x, z) => m.groundAt(x, z), addParts: p => { q = p; p.apart = true; } }, { shade, small }); front(K.place(1207, "pub")); K.finish(); const at0 = q.map(p => p.matrix); shut = { h: m.addParts(q), show(on) { at0.forEach((M, i) => shut.h.setMatrix(i, on ? Array.from(M || IN) : NONE)); } }; }
@@ -48,7 +48,7 @@ export function installInlet(THREE, T, m, { grid, shade, small = false, root, fl
   // ---- making it, a bit at a time
   const F32 = a => new Float32Array(a), LIFT = 1.6;
   // (drawn in its own colours, as they were painted: the town's sun, shadows and tone curve don't come into it, day or night. The lists are made small before they're sent)
-  const plain = (p, more = {}) => ({ positions: F32(p.P), normals: new Float32Array(p.P.length), colors: F32(p.C), uvs: F32(p.U), color: [LIFT, LIFT, LIFT], unlit: true, matrix: ROOM.slice(), ...more, onMesh: d => { const g = d.geometry, c = g.attributes.color, q = new Uint16Array(c.array.length); for (let i = 0; i < q.length; i++) q[i] = Math.max(0, Math.min(1, c.array[i] / LIFT)) * 65535; g.setAttribute("color", new THREE.BufferAttribute(q, 3, true)); g.deleteAttribute("normal"); d.castShadow = d.receiveShadow = false; d.material.toneMapped = false; d.material.fog = false; d.name = "inlet"; more.onMesh?.(d); } });
+  const plain = (p, more = {}) => ({ positions: F32(p.P), normals: new Float32Array(p.P.length), colors: F32(p.C), uvs: F32(p.U), color: [LIFT, LIFT, LIFT], unlit: true, matrix: ROOM.slice(), ...more, onMesh: d => { const g = d.geometry, c = g.attributes.color, q = new Uint16Array(c.array.length); for (let i = 0; i < q.length; i++) q[i] = Math.max(0, Math.min(1, c.array[i] / LIFT)) * 65535; g.setAttribute("color", new THREE.BufferAttribute(q, 3, true)); g.deleteAttribute("normal"); d.castShadow = d.receiveShadow = false; d.material.toneMapped = false; d.material.fog = false; d.name = "inlet"; fresh.push(d); more.onMesh?.(d); } });
   // one picture for all of it: whichever piece is first brings it, and the rest use that
   const shared = more => ({ ...more, onMesh: d => { d.material.map = art.tex; d.material.needsUpdate = true; more?.onMesh?.(d); } });
   function* making() { made = { heads: [] }; const W2 = building({ small }); let q; while (!(q = W2.next()).done) yield; made.room = q.value; yield; const cv = document.createElement("canvas"); art = { cv, tex: null }; sheets.push(cv); yield* painting(cv, small ? .5 : 1); yield;
@@ -56,8 +56,10 @@ export function installInlet(THREE, T, m, { grid, shade, small = false, root, fl
   const put = () => { const { D, G } = made.room; parts = m.addParts([plain(D, { map: art.cv, matrix: NONE.slice(), onMesh: d => { art.tex = d.material.map; } }), plain(G, { opacity: .14, matrix: NONE.slice(), doubleSide: true, onMesh: d => { d.material.depthWrite = false; } })]); };
   const people = () => { const L = made.room.heads; const h = m.addParts(made.heads.map(H => plain(H, shared({ matrix: NONE.slice() })))); heads = L.map((q, i) => ({ ...q, i, yaw: 0, tip: 0, to: 0, dip: 0, next: 0, set: M => h.setMatrix(i, M) })); heads.h = h;
     folk = installBeer(THREE, T, m, { made: made.folk, small, root, fly, wait, busy, toast, plain, shared, place, beer, sent, snd: () => P.snd, near: () => P.up }); made = null; };
+  // the graphics chip's told about all of it before any's seen: its picture's sent, and what draws it is worked out off to the side (half a second of stopping, the first time, if it's left until you see it). It goes up once that's done, or when you're at the door
+  const warm = () => { const q = m.insides() || {}, R = q.renderer, L = fresh.splice(0); if (!R?.compileAsync || !L.length) return; ready = false; const ok = () => { ready = true; }; setTimeout(ok, 5000); try { R.compileAsync({ traverse: f => L.forEach(f), traverseVisible() {} }, q.camera, q.scene).then(ok, ok); } catch { ok(); } };
   const show = on => { if (on === P.up) return; P.up = on; if (parts) { parts.setMatrix(0, on ? ROOM.slice() : NONE); parts.setMatrix(1, on ? ROOM.slice() : NONE); } shut.show(!on); for (const w of doors) if (w) w.hidden = on; land(on); folk?.show(on); if (!on) for (const h of heads) h.set(NONE); };
-  const down = () => { show(false); folk?.dispose(); folk = null; try { heads.h?.remove(); parts?.remove(); } catch {} heads = []; parts = made = gen = art = null; for (const c of sheets.splice(0)) if (c.width) c.width = c.height = 0; /* (Safari keeps a picture until it next clears up) */ P.stage = left = 0; twins.clear(); };
+  const down = () => { show(false); folk?.dispose(); folk = null; try { heads.h?.remove(); parts?.remove(); } catch {} heads = []; parts = made = gen = art = null; for (const c of sheets.splice(0)) if (c.width) c.width = c.height = 0; /* (Safari keeps a picture until it next clears up) */ P.stage = left = 0; ready = true; fresh.length = 0; twins.clear(); };
   const failed = e => { console.warn("Inverloch: The Inlet's bar could not be put up", e); P.broken = true; down(); };
   // 1: being worked out. 2: worked out. 3: the room's up. 4: and everyone in it
   const step = ms => { const t = performance.now(); if (!P.stage) { gen = making(); P.stage = 1; } do { if (gen.next().done) { gen = null; P.stage = 2; return; } } while (performance.now() - t < ms); };
@@ -73,8 +75,8 @@ export function installInlet(THREE, T, m, { grid, shade, small = false, root, fl
       if (first) { const s = m.insides()?.scene; if (s && s !== seen) { seen = s; land(true); } if (d < MAKE) { while (P.stage < 2) step(50); if (P.stage === 2) { put(); people(); P.stage = 4; } if (d < SHOW) show(true); } return; }
       if (seen && !P.up && P.cut) land(false); { const s = P.up && m.insides()?.scene; if (s && s !== seen || s && (P.n = (P.n || 0) + 1) % 90 === 0) { seen = s; land(true); } }   // (the ground's made again if the graphics change)
       if (d > GONE) { if (P.stage) { left ||= now; if (now - left > KEEP && !wait() && !folk?.holding) down(); } } else left = 0;
-      if (d < MAKE && P.stage < 4) { const held = wait(), door = d < AT + 8; if (P.stage < 2) step(held ? small ? 1.6 : 3 : small ? 4 : 8); else if (!held || door) { if (P.stage === 2) { put(); P.stage = 3; } else { people(); P.stage = 4; } } }
-      if (P.stage === 4) { if (P.up ? d > SHOW + 12 : d < SHOW) { if (!wait() || d < AT + 8 || P.up) show(!P.up); } }
+      if (d < MAKE && P.stage < 4) { const held = wait(), door = d < AT + 8; if (P.stage < 2) step(held ? small ? 1.6 : 3 : small ? 4 : 8); else if (!held || door) { if (P.stage === 2) { put(); P.stage = 3; try { m.insides()?.renderer?.initTexture?.(art.tex); } catch {} } else { people(); P.stage = 4; warm(); } } }
+      if (P.stage === 4) { if (P.up ? d > SHOW + 12 : d < SHOW && (ready || d < AT)) { if (!wait() || d < AT + 8 || P.up) show(!P.up); } }
       if (P.up && d < FAR || folk?.holding) { const [u, v] = uv(c.x, c.z), eye = [u, v, c.y - BASE]; if (P.up && d < FAR) heed(t, dt, F?.walk ? eye : null); folk?.frame(t, dt, eye, F); } else folk?.away(); hear(t, c, F);
       // (once a visit: where to go for one)
       if (beer && !said && P.up && F?.walk && !busy() && !wait()) { const [u, v] = uv(F.pos.x, F.pos.z); if (within(u, v) && v > .1) { said = true; if (!(folk?.reach(u, v))) toast("Walk up to the bar to order a beer", 3200); } }
