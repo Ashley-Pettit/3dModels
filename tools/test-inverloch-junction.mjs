@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { ISLANDS, POINT, LONG, LINES, ownIslands, inside, outline, inset, strokes, installJunction } from "../town3d/inverloch-junction.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), model = read("town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1]);
-const lanes = town.roads.filter(r => r[0] <= 3).map(r => ({ w: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(l => l.p.some(([x, z]) => Math.hypot(x + 52, z + 340) < 90));
+const lanes = town.roads.filter(r => r[0] <= 3).map(r => ({ w: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(l => l.p.some(([x, z]) => Math.hypot(x + 52, z + 340) < 90 || Math.hypot(x + 23, z + 510) < 70));
 const off = (x, z, l) => { let d = 1e9; for (let i = 1; i < l.p.length; i++) { const [a, b] = l.p[i - 1], dx = l.p[i][0] - a, dz = l.p[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t)); } return d; };
 
 test("a car in the middle of any lane clears every island", () => {
@@ -19,8 +19,15 @@ test("each bed is inside its island, and the islands and beds keep apart", () =>
 });
 
 test("the lines are short strokes on the road, clear of the islands", () => {
-  const S = LINES.flatMap(strokes), R = ISLANDS.map(outline); assert.ok(S.length > 60 && S.length < 140);
+  const S = LINES.flatMap(strokes), R = ISLANDS.map(outline); assert.ok(S.length > 60 && S.length < 150);
   for (const [x0, z0, x1, z1, w] of S) { const L = Math.hypot(x1 - x0, z1 - z0); assert.ok(L > .3 && L < 12 && w >= .1 && w <= .3, `${L} ${w}`); for (const t of [0, .5, 1]) { const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; for (const r of R) assert.ok(!inside(r, x, z), `a line in an island at ${x.toFixed(1)}, ${z.toFixed(1)}`); assert.ok(lanes.some(l => off(x, z, l) < l.w + 3), `a line off the road at ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+});
+
+test("Williams Street's bike lanes carry on over High Street, up to the roundabout by the BP", () => {
+  // (they stopped dead at High Street: Ash, 30 December 2026, "is this line meant to be like this?")
+  const S = LINES.flatMap(strokes), street = lanes.filter(l => Math.abs(l.w - 6.35) < .01 && l.p.some(([x, z]) => Math.hypot(x + 32.1, z + 449.1) < 1)); assert.equal(street.length, 2);
+  const mid = z => z > -449.1 ? -42 + (z + 372.9) * (9.9 / -76.2) : -32.1 + (z + 449.1) * (18.2 / -121.3), gap = (z, side) => Math.min(...S.map(([a, b, c, d]) => { const t = Math.max(0, Math.min(1, (z - b) / (d - b || 1e-9))), x = a + (c - a) * t, y = b + (d - b) * t; return (x - mid(z)) * side > 2 && (x - mid(z)) * side < 3.6 ? Math.abs(y - z) : 99; }));
+  for (let z = -380; z > -552; z -= .5) { assert.ok(gap(z, -1) < .05, `a hole in the west side's at ${z}`); assert.ok(gap(z, 1) < (z < -437 && z > -463 ? .8 : .05), `a hole in the east side's at ${z}`); }
 });
 
 test("the model leaves its own islands out there, and only there", () => {

@@ -30,9 +30,15 @@ export const LONG = { ring: [[-56.05, -347.45], [-54.05, -346.15], [-52.5, -348.
 
 // ---- the lines, [points, width, dash, gap] (no dash: unbroken). Everything's on the road
 const W0 = [-42, -372.9], WD = [.1288, -.9917], along = (s, o) => [W0[0] + WD[0] * s - WD[1] * o, W0[1] + WD[1] * s + WD[0] * o];  // (s metres up Williams Street from where its two ways part, o to the right of its middle, going north)
+const N0 = [-32.1, -449.1], ND = [.1484, -.9889], north = (s, o) => [N0[0] + ND[0] * s - ND[1] * o, N0[1] + ND[1] * s + ND[0] * o];  // (the same from High Street on, up to the roundabout by the BP)
+const run = (at, a, b, o, o1 = o) => Array.from({ length: Math.ceil((b - a) / 11) + 1 }, (_, i, L = Math.ceil((b - a) / 11)) => at(a + (b - a) * i / L, o + (o1 - o) * i / L));  // (points no more than 11 m apart, from a to b)
 export const LINES = [
-  // Williams Street, up to High Street: a bike lane each side, and the middle carried down to the island
+  // Williams Street: a bike lane each side, and the middle carried down to the island. Street View of October 2025 has the lanes carry on past High Street (they stopped dead just short of it until
+  // 30 December 2026): dashes over its mouth on that side, both lines as far as the shops go, then only the one by the traffic, up to the BP's own dashes (inverloch-bp-corner.mjs) and the roundabout
   ...[-4.35, -3.1, 3.1, 4.35].map(o => [[along(0, o), along(11, o), along(22, o), along(33, o), along(44, o), along(55, o), along(66, o)], .11]),
+  ...[3.1, 4.35].map(o => [[along(67, o), north(-1, o), north(11.5, o)], .13, 1, 1.4]),
+  [run(north, 12.5, 116, 3.1), .11], [run(north, 12.5, 34, 4.35), .11],
+  [[along(66, -3.1), along(76.3, -3.1), ...run(north, .5, 95, -3.1)], .11], [run(north, 95, 116.5, -3.1, -4), .11], [[along(66, -4.35), along(76.3, -4.35), ...run(north, .5, 34, -4.35)], .11],
   [[along(6, 0), along(9, 0)], .2], [[[-42.2, -369.6], [-42.35, -366.8]], .2], [[[-42.65, -363.6], [-43.35, -358.4]], .16],
   [[along(0, -4.35), [-47.75, -364], [-49.15, -356], [-50.5, -349.6]], .11, 1.2, 1.8], [[along(0, -3.1), [-46.45, -364], [-47.85, -356], [-48.9, -350.6]], .11, 1.2, 1.8],
   [[along(0, 3.1), [-38.75, -362]], .13, 1, 1.4],

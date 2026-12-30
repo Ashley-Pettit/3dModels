@@ -13613,7 +13613,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=79", assets: TOWN3D, place: "inv", pre: ["town.json?v=31ae9264", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=79", assets: TOWN3D, place: "inv", pre: ["town.json?v=31ae9264", "height.png?v=e86c1882", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21437,7 +21437,7 @@ const handle = async (m, post) => {
     // the estate agents' windows: made-up homes for rent, and a sign over them that offers to take you to the agent's real ones (Ash, 30 December 2026: "Add some low res made up ones, add an information btn i can press")
     const letting = inv ? import(new URL("inverloch-agent-windows.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the agents' windows could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
-    const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
+    const crossing = inv ? import(new URL("inverloch-junction.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     // The Hub's finer things, drawn only when you're near it or inside (Ash, 29 December 2026: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if
     // im close or inside"). Not on the phones with the least memory, which stay on Low: The Hub's as it was there
     const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
@@ -82994,8 +82994,9 @@ float anNoise(vec2 p) {
     // where the street's end points at what it would join, with no building between.
     let net = null;
     // how far left of the middle of a street its left lane is: the same as the traffic keeps to (a one-way carriageway's own left lane)
-    // (round a roundabout: the middle of it)
-    const laneOf = r => !r || r.ring ? 0 : r.one ? (r.wd > 3 ? bsClamp(r.wd / 4, 0.9, 2.6) : 1.2) : r.wd > 3 ? bsClamp(r.wd / 4, 1.5, 3.2) : 1.9;
+    // (round a roundabout: the middle of it. On a two-way street it was a quarter of the width whatever the street, 3.2 m on Williams Street, so a car driving itself went along the bike
+    // lane's line, and was left there: Ash, 30 December 2026, "And this car?" The traffic had the same put right on 22 November: townLaneOf)
+    const laneOf = r => !r || r.ring ? 0 : r.one ? (r.wd > 3 ? bsClamp(r.wd / 4, 0.9, 2.6) : 1.2) : r.wd > 3 ? bsClamp(r.wd / 4, 1.5, 1.75) : 1.9;
     const autoNet = (ax, az, bx = ax, bz = az) => { const all = T.roadsAll; if (!all) return null;
       if (net && net.all === all && Math.min(ax, bx) > net.box[0] + 150 && Math.max(ax, bx) < net.box[1] - 150 && Math.min(az, bz) > net.box[2] + 150 && Math.max(az, bz) < net.box[3] - 150) return net;
       const pad = 700, x0 = Math.min(ax, bx) - pad, x1 = Math.max(ax, bx) + pad, z0 = Math.min(az, bz) - pad, z1 = Math.max(az, bz) + pad;
