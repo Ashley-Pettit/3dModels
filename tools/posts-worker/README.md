@@ -83,6 +83,7 @@ didn't change: each time Ash turns it on or off, `POST /edits/inverloch-market` 
 `when` counts. No town loads that layer as map edits. To see it: `GET /edits/inverloch-market/all`. Since 28 December 2026 it can
 be a 2 as well: always up, with its big button gone (Settings, Admin). The carnival (`inverloch-carnival`) and the Christmas tree
 (`inverloch-xmas`, only ever a 2 or a 0) are kept the same way.
+Since 30 December 2026 (On, User selects or Off, in Settings, Admin) a 0 can have a 1 after its `when`: Off, so it's not in town and nor is its button.
 The Family Carnival's the same since 27 December 2026, in `inverloch-carnival`.
 
 So is who gets Inverloch's real estate agents' features (30 December 2026: Settings, Admin, Real estate agents), in `inverloch-agents`: 2 is everybody, 1 is whoever has Admin open on their device, 0 is nobody. With no row it's everybody.
