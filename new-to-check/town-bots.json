@@ -1,0 +1,4 @@
+{
+  "for": "admin",
+  "inv": ["Add bots around town", "Open Settings, Admin, Bots. Type a name, pick Walks or Drives and press Add: it sets off from the footpath or street nearest to where you're standing. Below that you can change its name, swap it between walking and driving, go to it, or remove it. Everyone in town sees them, up to 12, with their name and the word bot over them", -35.2, -499.2, 1.25, -0.05]
+}

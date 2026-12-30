@@ -11619,3 +11619,19 @@ Ash, with a picture of it standing on the grass in front of the blue Inverloch P
 - **`stand`** (Go to, the red sign's Be a kangaroo and What's new) is on the lawn, not the footpath: there a car parked at the kerb is as near, and the button said Get in the car.
 - The red sign's words and picture of it are new too. Nothing more is drawn or loaded, and it still goes home once you've left it and are 150 m off.
 - `node --test tools/test-inverloch-animals.mjs`.
+
+## Inverloch: bots an admin adds, by name (30 December 2026)
+
+Ash: "In admin i want to be able to add bots around town, make them kind of simple, drive and walk around town. I want to be able to set their names". `inverloch-town-bots.mjs` (`T.bots`), Inverloch only.
+
+- **Settings, Admin, Bots.** Type a name (blank picks one), Walks or Drives, Add. It sets off from the footpath or street nearest to where the admin's standing. Each one there is can be renamed, swapped between walking and driving, gone to, or removed. Everybody in town sees them till they're removed.
+- **Twelve at most** (`BOTS.most`, Claude's number). A walker's five small pieces, as the town's own walkers are; a driver's one more of the traffic's cars. Nothing's made till one's near you, and none's drawn past 170 m (walking) or 400 m (driving).
+- **Told from a visitor** by the word bot after its name, and no yellow ring, which only real people have. It isn't in Join a friend, or the count of who's here. The drone's Follow has them by name.
+- **How it's kept:** a row a change in a layer of its own on Ash's Worker, `inverloch-bots`: `[id, when, name, "walk" or "drive", x, z, born]`. The newest row for an id is what it is now, and no name means removed. The Worker didn't change. A save takes the admin password. Everybody else has it within two minutes.
+- **Where one is** is worked out, not sent: its way comes from its id and where it was added, and how far round it is from the clock. So everyone has it in the same place, and there's no traffic for it on the multiplayer relay. A phone whose clock is a few seconds out has it a few seconds along.
+- **Walking:** 250 to 600 m of footpath, up and back, with a breather at each end. Where there's no footpath within 45 m it's the verge down one side of the street.
+- **Driving:** a loop of streets, 1 to 4 km mostly, on the left, slowing for corners, with its indicators. No driveways, car parks or tracks. The nearest street with a way round can be a fair way off out of town, and it says so as you add one. Of 58 km of such loops looked at, 0.7% had something poking into the lane, and there was a way round it every time.
+- **Near you** it stops for whoever's in front, sits behind the car ahead, and eases round what's in its lane, then hurries (by a quarter at most) to where the clock has it. Its car's in `T.traffic.cars` while it's near, so you can't drive through it, and the traffic goes round it. You can't take it or shove it: `C.bot`.
+- **They're simple:** nobody's drawn at the wheel (nor is anybody in the rest of the traffic), they don't talk, and they don't give way at corners beyond what the traffic does.
+- Put away in a race, a T-rex fight and Escape Artist. Settings, Explore's parts can turn them off on one device (`bots`).
+- `node --test tools/test-inverloch-town-bots.mjs`. **Not tried:** a real save (a cloud thread can't reach the Worker), or an iPhone.
