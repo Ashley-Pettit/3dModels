@@ -21424,7 +21424,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=9e5f08af", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=36", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=37", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -66586,6 +66586,7 @@ float anNoise(vec2 p) {
     // every frame and drawn right there. Someone else's comes a few times a second with their clock (at), and glides as they do. Nobody can invite one, or slip it a love potion (q.bot)
     // (and whose name's the pink one there, the escape artist's, or null for nobody's)
     let starId = null; P.star = id => { starId = id || null; };
+    P.every = TOWN_AU ? 45 : 0;  // (how often it says where its bots are, in ms, or 0 for as it was: as often as you do, below)
     P.put = (id, name, v, at) => { if (!v) return drop(id); let q = peers.get(id); const now = performance.now();
       if (!q || at != null) { got([v.x, v.y, v.z, v.h, v.k, v.p, v.r, 0, at ?? Math.round(now) % 1e7], id); q = peers.get(id); if (!q) return; if (!q.bot) { q.bot = true; q.name = name; q.el.textContent = name; } if (at != null) return; }
       q.b = { x: v.x, y: v.y, z: v.z, h: v.h, p: v.p, r: v.r, k: v.k, fx: 0, free: false, t: now, ts: null }; if (q.kind === v.k) { q.shown = { x: v.x, y: v.y, z: v.z, h: v.h, p: v.p, r: v.r, k: v.k, t: now }; q.placed = true; } };  // (just got in or out of a car: the frame moves it, once it's left the last one where it was)
