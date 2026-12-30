@@ -10674,9 +10674,21 @@ Ash, with a picture of "You said fuck" over their head: "Add prof filtering". Th
 - **Read aloud, it's left out** (`chatVoice`), not read as "asterisk asterisk asterisk". A line that was nothing else isn't read.
 - **The usual ways round it are caught:** `f.u.c.k`, `f u c k`, `fu ck`, `sh1t`, `$hit`, `fuuuck`, `fück`. Somebody who really tries will still find one: add it to the list, and to the test.
 - **Ordinary words stay:** Scunthorpe, cockatoo, shiitake, Harshit. It was run over 275,000 English words, and every one it took out was meant. A few on the list are mild (crap, bugger), as they've been on the noticeboard, and a shag (the bird) and somebody called Dick come out as well.
-- **Not done:** the names people give themselves, which show over their heads, but for the noticeboard, the "While you were away" card and claimed houses.
+- **Names** have their own rule: next.
 - No look-behind in its patterns: on an iPhone with iOS 16.3 or older that stops the whole page from opening.
 - `node --test tools/test-explore-chat-swearing.mjs`.
+
+### Rude names aren't shown (all three towns, 30 December 2026)
+
+Ash, given a list of known issues with "Rude names aren't filtered, so they show over people's heads" on it: "do 4". `fairName` in `app.html`.
+
+- **Somebody with a rude name is "Visitor 123"**, as they'd be with no name at all, not stars: over their head, on the map, in Chat, in a race, a T-rex fight and Escape Artist, and in an invite link.
+- **It's done twice**, as with Chat: your own as it's sent, and everybody else's as it comes in, so an older copy of the app, or a made-up one, can't get one through.
+- **Typing one** on the start card says "Please try another name." and doesn't let you start; in Settings it says the same and puts the old one back. One saved before today is asked for again on the start card.
+- **It goes by Chat's list** (`INV_BOARD_BAD`), and looks at a name with its capitals and numbers taken as new words too (BigDick69), as names are run together more than chat is. A few more words are stopped in a name only (`NAME_BAD`: Hitler, penis and the like): they can be said in Chat.
+- **Somebody really called Dick** has to pick another name, as it comes out of Chat too. Hancock, Cockburn, Dickson, Harshit and Phuc all stay.
+- The usage list in Admin still has the name as it was typed.
+- `node --test tools/test-explore-rude-names.mjs`.
 
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
