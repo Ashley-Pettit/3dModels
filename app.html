@@ -2393,7 +2393,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me, .bs-me-grpin, .bs-me-sec { grid-template-columns: minmax(0, 1fr); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
 .bs-me > * { min-width: 0; }
 .bs-me-grp:has(> .bs-me-grpin > .bs-me-sec[style*="none"]:only-child) { display: none; }  /* (Market day and carnival, with neither to switch: they're always up) */
-/* folded up inside a section: New to check's days, and each part of Just you */
+/* folded up inside a section: What's new's days, and each part of Admin */
 .bs-me-new > summary { box-sizing: border-box; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.09); color: #fff; font: 700 0.84rem/1.25 var(--ui); cursor: pointer; list-style: none; }
 .bs-me-new > summary:hover { background: rgba(255, 255, 255, 0.15); }
 .bs-me-new > summary small { margin-left: auto; font: 600 0.76rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.72); } .bs-me-new > summary small + *, .bs-me-new > summary:has(small)::after { margin-left: 0; }
@@ -2456,7 +2456,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-show[aria-checked="true"] i::after, .bs-me .bs-wel-tick input:checked::after { transform: translateX(18px); }
 .bs-me .bs-priv { gap: 0; } .bs-me .bs-priv .bs-priv-note { margin: -4px 56px 0 0; font-size: 0.76rem; line-height: 1.35; color: rgba(255, 255, 255, 0.72); }
 @media (prefers-reduced-motion: reduce) { .bs-me-show i, .bs-me-show i::after, .bs-me .bs-wel-tick input, .bs-me .bs-wel-tick input::after { transition: none; } }
-/* New to check: each is a jump to where to see it, two lines of what it is, and a chevron for the rest */
+/* What's new: each is a jump to where to see it, two lines of what it is, and a chevron for the rest */
 .bs-me-newi { display: flex; border-radius: 10px; background: rgba(255, 255, 255, 0.09); }
 .bs-me-new > .bs-me-newi { margin-bottom: 6px; }
 .bs-me-newi > button { border: 0; border-radius: 10px; background: none; color: #fff; cursor: pointer; } .bs-me-newi > button:hover { background: rgba(255, 255, 255, 0.08); }
@@ -22822,7 +22822,7 @@ const handle = async (m, post) => {
           const item = (data, name, what) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.className = "bs-town-players bs-town-gpsitem"; Object.assign(b.dataset, data);
             const sm = document.createElement("small"); sm.textContent = what; b.append(name, sm); return b; };
           // the GPS and the race first, at the very top (Ash, 23 November 2026: "Move the race to the top of jump as well as gps"); the
-          // admin things (New to check, the golden rides) are in Settings, under Admin (Ash: "Seperate the admin stuff out of jump")
+          // admin things (the golden rides) are in Settings, under Admin, and What's new is a section of its own there (Ash: "Seperate the admin stuff out of jump")
           const top = [...(T.gps ? [item({ townGps: "1" }, "Go to", "Type an address, or pick a place to go")] : []),
             ...(T.race ? [item({ townRace: "1" }, `Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap")] : [])];
           if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) top.push(item({ townBoss: "1" }, "Boss fight: T-rex", `Into the hotrod ${T.cfg?.place === "logan" ? "in the car park behind the council" : T.cfg?.place === "moo" ? "in the Woolworths car park" : "tucked away up the drive beside The Hub"}. The T-rex comes in a few seconds`));  // (Ash, 26 November 2026: "Add a jump to boss fight")
@@ -22835,9 +22835,9 @@ const handle = async (m, post) => {
             const sm = document.createElement("small"); sm.textContent = (q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`); b.append(q.name, sm); return b; });
           list.prepend(...top, head, ...btns); };
         if (inv && m.addParts) invWilliamsStreet30And30A(T, m, BS.B.THREE);
-        // (New to check: where each says, or the nearest clear ground if something's been built there since, still facing the same way)
-        const toNew = q => { T.tween = null; if (!T.walk) setMode(true); const c = T.invStatic?.depth(q[2], q[3], 0, 0, .25) > 0 && T.car?.walkSpotNear?.(q[2], q[3], q[4]) || { x: q[2], z: q[3] };
-          F.pos.set(c.x, ground(c.x, c.z) + F.eye, c.z); F.yaw = q[4]; F.pitch = q[5]; };
+        // (What's new: where each says, out of whatever you're in, or the nearest clear ground if something's been built there since, still facing the same way. Not in the middle of a race or Escape Artist)
+        const toNew = q => { const c = T.invStatic?.depth(q[2], q[3], 0, 0, .25) > 0 && T.car?.walkSpotNear?.(q[2], q[3], q[4]) || { x: q[2], z: q[3] };
+          if (T.startAt([c.x, c.z, q[4], q[5]]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); };
         const goldOnes = () => { const C = T.car, out = []; if (!C || !T.gamesOn) return out;
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
           for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : `Faster, and the only plane with a boost${P.home?.at ? ". It's " + P.home.at : ""}`, G: P, k: "plane" });
@@ -22987,9 +22987,10 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invKathrynClose19(T, m, BS.B.THREE);
         if (inv && m.addParts) invPierRoad23West(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
-        // Settings' Admin section (Ash only): the golden rides, and New to check
-        T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
-          news: townNews(cfg.place).map(([q, at]) => ({ name: q[0], what: q[1], at: at * 6e4, run: () => toNew(q) })) });  // (every town since 12 December 2026)
+        // Settings' Admin section (Ash only): the golden rides
+        T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }) });
+        // Settings' What's new, for everybody: Ash and his testers get the older ones and the admin ones too
+        T.news = () => townNews(cfg.place, isExploreTester()).map(([q, at]) => ({ name: q[0], what: q[1], at: at * 6e4, run: () => toNew(q) }));  // (every town since 12 December 2026)
         list.onclick = e => { if (e.target.closest("[data-town-fly]")) { openList(false); flyTo(); jump.focus({ preventScroll: true }); return; }
           if (e.target.closest("[data-town-race]")) { openList(false); T.race?.fromJump ? T.race.fromJump() : T.race?.open(); return; }
           if (e.target.closest("[data-town-gps]")) { openList(false); T.gps?.open(); return; }
@@ -27712,7 +27713,7 @@ const handle = async (m, post) => {
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -320.51, 119.34, -2.042, -0.42],
     ["The picture on the links you share, taken again", "Tap Join a friend and send yourself a link: the card has the Rotary clock's corner as it is now, with the new clock and gardens. This is where it was taken from. A chat you've already sent a link in may go on showing the old one there", -191.5, -352.5, -0.82, 0],
     ["The loading picture, taken again", "Reload the page: the picture behind the name has the Rotary clock's corner as it is now, with the new clock, gardens and picture blocks, the war memorial and The Hub. This is where it was taken from", -191.5, -354, -0.83, 0.02],
-    ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Just you, Always up.", -183.6, -375.4, 2.36, 0.1],
+    ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Admin, Always up.", -183.6, -375.4, 2.36, 0.1],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
     ["Invites say Prime", "Tap Join a friend and invite someone: the message and its preview say Inverloch Prime now, not Inverloch in 3D", -183.6, -352.4, -0.47, 0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
@@ -27821,7 +27822,7 @@ const handle = async (m, post) => {
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -247.5, -437.2, 1.712, -0.06],
     ["The motel's back wing", "The Motel on A'Beckett goes round the corner at the end of its drive now, as in Rod's photos over the back fence: cream blocks, one tiled roof with blue gutters, two more rooms on a verandah, the blue gate, and the gas cylinders behind. It was lawn", -296.2, -427.5, -0.027, 0.02],
     ["Across the road from Mitre 10", "From Rod's photos: the street lights, the young trees, two old gums, the picnic tables and the bus shelter on the grass, and over the highway the green sign with the big gums behind it. It was a row of round made-up trees", -1098.5, -999.3, 0.03, 0.04],
-    ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree's the real one now, out the front of The Hub", 27, -204, -1.816, 0.08],
+    ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Admin, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree's the real one now, out the front of The Hub", 27, -204, -1.816, 0.08],
     ["The Esplanade's line round the bend", "From Rod's photos: one white line with no gaps, round past The Ripple and the yacht club, where it was dashes", 70, -209, -1.78, -0.12],
     ["Bayview Avenue's bike lanes", "Between Reilly Street and the BP, from Rod's photos: a white line in from each kerb, and dashes across the BP's drive", -70, -627.2, 1.641, -0.1],
     ["The road by the caravan park", "From Rod's photos: there's nothing painted down the middle past the Angling Club, and the cabins are cream with white roofs. They were khaki, and the road had dashes all the way", 1066.9, -297, 1.169, -0.03],
@@ -28393,7 +28394,7 @@ const handle = async (m, post) => {
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", -175, -485, -1.35, -0.45],
     ["Two buildings by FoodWorks gone", "The grey-roofed and orange-roofed buildings just north of FoodWorks on Reilly Street are gone", -175, -485, -1.35, -0.45],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 200, -1300, -1.08, -0.3],
-    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 200, -1300, -1.08, -0.3],
+    ["Copy where I am", "Settings, under What's new: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 200, -1300, -1.08, -0.3],
     ["Roundabout by the farms tidied", "The roundabout at the town's farmland edge: its four arms are straight now and one road colour, with a centre line from each island out to the road's own lines, and Give Way lines at each way in", 200, -1300, -1.08, -0.3],
     ["Construction worker: Inverloch's own ground", "Choose the Construction worker role (Settings > You) and tap the pencil. Grass, roads and footpaths now come out as the town's own lawn, asphalt and concrete (a road 6 m wide or more gets the dashed centre line), with Garden bed and Car park (white bays) too. Streets start 6.5 m wide, like this one", -326.2, -126.2, -1.706, -0.2],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 39.2, 19.9, -1.72, 0.0],
@@ -28403,7 +28404,7 @@ const handle = async (m, post) => {
     ["Google Earth controls in Simple", "In Sky view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Sky view", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
     ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -156.3, -370.15, -1.717, -0.02],
-    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Admin. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", -158.7, -367.62, -1.717, -0.07],
     ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", -156.3, -370.15, -1.717, -0.02],
     ["No Drive me in Sky view", "The Drive me switch is gone from Sky view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
@@ -28662,13 +28663,13 @@ const handle = async (m, post) => {
     ["Move stick: map edits wait", "Map edits that arrive after the town has opened (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
-    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
+    ["Copy where I am", "Settings, under What's new: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the camera follows", "On foot, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
     ["Use mouse or WASD only", "Google Earth style is gone from Settings, as Use mouse has all its controls now: anyone on it moves to that. The start card and Settings offer Use mouse (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls in Simple", "In Sky view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Sky view", 390.5, 44.5, -2.486, -0.12],
-    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Admin. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Sky view", "The Drive me switch is gone from Sky view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Sky view: Google Maps controls", "On a computer, Sky view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Sky view", 390.5, 44.5, -2.486, -0.12],
@@ -28699,10 +28700,11 @@ const handle = async (m, post) => {
     ["Roofs from the aerial photo", "Every house's roof colour read from Queensland's latest aerial photo, red and brown ones drawn as tiles, solar panels where the photo shows them, and walls to suit the suburb", 5513.6, -13336.9, 0, 0.12],
   ];
   const TOWN_NEW = { inv: INV_NEW, logan: LOGAN_NEW };  // (Moorooka's joins it once MOO_NEW is made, below)
-  // New to check, newest first, by when each thing went live. DON'T ADD TO THE LISTS HERE: a new thing is a file of its own in new-to-check/ (CLAUDE.md). The build
+  // What's new in Settings (it was New to check), newest first, by when each thing went live. DON'T ADD TO THE LISTS HERE: a new thing is a file of its own in new-to-check/ (CLAUDE.md). The build
   // fills this in (tools/pages/new_to_check.py): for each town `more`, those files, each with its minutes since 1970 on the end, and `at`, the same for each one in its list here
   const NEW_AT = {};
-  const townNews = place => { const N = NEW_AT[place] || {}; return [...(N.more || []).map(q => [q, q[6]]), ...(TOWN_NEW[place] || []).map((q, i) => [q, N.at?.[i] || 0])].sort((a, b) => b[1] - a[1]); };
+  // Everybody sees the ones in new-to-check/ (Ash, 30 December 2026: "Make whats new public"), but for any that say "for": "admin" (q[7]). The lists here were written to Ash and his testers, some with people's names or where the golden car is, so only they (all) get those
+  const townNews = (place, all = true) => { const N = NEW_AT[place] || {}; return [...(N.more || []).filter(q => all || !q[7]).map(q => [q, q[6]]), ...(all ? TOWN_NEW[place] || [] : []).map((q, i) => [q, N.at?.[i] || 0])].sort((a, b) => b[1] - a[1]); };
   // ---- New (Ash only): the newest things in Moorooka, each where to stand to see it [name, what, x, z, yaw, pitch], up to 29 December 2026. Newer
   // ones are in new-to-check/ (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
@@ -29007,13 +29009,13 @@ const handle = async (m, post) => {
     ["Move stick: map edits wait", "Map edits that arrive after the town has opened (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
-    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
+    ["Copy where I am", "Settings, under What's new: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the camera follows", "On foot, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
     ["Use mouse or WASD only", "Google Earth style is gone from Settings, as Use mouse has all its controls now: anyone on it moves to that. The start card and Settings offer Use mouse (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls in Simple", "In Sky view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Sky view", 390.5, 44.5, -2.486, -0.12],
-    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Admin. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Sky view", "The Drive me switch is gone from Sky view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Sky view: Google Maps controls", "On a computer, Sky view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Sky view", 390.5, 44.5, -2.486, -0.12],
@@ -33047,7 +33049,7 @@ const handle = async (m, post) => {
   // (season: for what goes up and comes down with the time of year. The day it changes counts as a press, so Ash's own switch wins from when he uses it until the next of those days)
   // (layer: what it's kept as. at: the middle of it. has: whether it's here to be switched. set: on or off, given where you are, and whether that worked. stand: its big button, if it has one)
   // Always up (Rod, 28 December 2026: "Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear", and Ash:
-  // "yes both"): Ash's switches in Settings, Just you (S.keep). It's kept as a 2 where a press is a 1, which a page from before this reads as on. While it is, S.kept says so: the stand with its big button is gone
+  // "yes both"): Ash's switches in Settings, Admin (S.keep). It's kept as a 2 where a press is a 1, which a page from before this reads as on. While it is, S.kept says so: the stand with its big button is gone
   // for everybody, and so are the players' own switches in Settings
   // (opens: up as the town opens, since then, till Ash next presses it. INV_UP, above)
   function invKept(T, { layer, at: MID, has, set, sorry, stand = () => null, season = null, opens = 0 }) {
@@ -64439,7 +64441,7 @@ float anNoise(vec2 p) {
       cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" },
         // the golden car: out on the lawn by The Hub, in full view of A'Beckett Street, until 29 December 2026 (Ash: "move the golden car somewhere not so obvious"). Now it's on the grass behind the long iron shed in
         // the pub's back lot, between that and the pub's side wall, nose to the only gap: the shed and the palings hide it from the yard, the car park and the streets, so you see it only once you've gone in behind.
-        // Nothing in the game says where it is, bar Ash's own Admin and New to check (tools/test-inverloch-gold-car.mjs)
+        // Nothing in the game says where it is, bar Ash's own Admin and the older things in What's new, which only he and his testers get (tools/test-inverloch-gold-car.mjs)
         { x: -120.2, z: -293.8, h: -0.5616, gold: true, name: "The golden car", what: "Behind the iron shed in the pub's back lot. A fifth faster than the red one" },
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
         // It was right on the corner of A'Beckett Street, by the golden car, until 29 December 2026 (Ash: "Move the spud car to be somewhere a bit hidden"). Now it's in the gap between the green food truck and the
@@ -66571,7 +66573,7 @@ float anNoise(vec2 p) {
     // each section has a small line icon (Ash, 6 December 2026: "add nice icons")
     const GI = { photos: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.6" cy="10" r="1.7"/><path d="m4.5 17.5 4.8-4.8 3.6 3.6 2.8-2.8 4.8 4.8"/>', games: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3.5 3.5 0 0 0 3.6 4M16 5.5h3.5a3.5 3.5 0 0 1-3.6 4M12 13v4M8 20.5h8M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>', spots: '<path d="M12 21.5s7-6.1 7-11.5a7 7 0 0 0-14 0c0 5.4 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>', new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>', events: '<path d="M5.5 4h13L21 10H3zM5 10v10h14V10M10 20v-5h4v5"/>', cam: '<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20A1.5 1.5 0 0 1 21.5 9v9.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13.2" r="3.6"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9M12 17v.01"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>', app: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5M10.5 18h3"/>' };
     const pic = d => { const i = el("span", "bs-me-gi"); i.setAttribute("aria-hidden", "true"); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d || ""}</svg>`; return i; };
-    const meOpen = new Set(["you", "new", "ctl", "games"]);  // (open to start with)
+    const meOpen = new Set(["you", "ctl", "games", ...(isExploreTester() ? ["new"] : [])]);  // (open to start with. What's new is folded for a visitor, so Controls is near the top)
     // Make it an app: the browser's own Install box, from Settings or the button top left. Chrome and Edge only hand it over (anInstall) while the town isn't an app, and again after you've said no
     const appHere = document.querySelector('meta[name="an-explore"]')?.content === place && !/\.github\.io$/.test(location.hostname);
     const appAsk = async () => { const ask = window.anInstall, full = !!document.fullscreenElement; window.anInstall = null; let took = false; if (!ask) return;
@@ -66639,7 +66641,7 @@ float anNoise(vec2 p) {
         rl.append(bn); }
       // (a note only where there's something to know: a worker's, on where the changes go. Explorer's and the SES volunteer's is gone: Ash, 23
       // December 2026, "remove", as are the ones under your name and your height)
-      const asNote = townRole() === "worker" ? "Just you, for reviewing changes. You start in Sky view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? ""
+      const asNote = townRole() === "worker" ? "Admin only, for reviewing changes. You start in Sky view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? ""
         : isAsh() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model.";
       as.append(el("span", "bs-me-lbl", "Role"), rl); if (asNote) as.append(el("p", "", asNote));
@@ -66693,7 +66695,7 @@ float anNoise(vec2 p) {
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
         sug.append(b, el("p", "", n ? "Shows each one on the map where it is, then Approve puts it in everyone's app, or Deny drops it." : "None waiting from construction workers.")); }
       // Admin (Ash only; Ash, 23 November 2026: "Seperate the admin stuff out of jump and add to an admin spot in settings"): the golden
-      // rides, then New to check folded up
+      // rides
       const adminSec = () => { const sec = el("div", "bs-me-sec bs-me-admin"), A = T.adminJumps(), btn = (q, cls) => { const b = el("button", cls, q.name); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); }; return b; };
         // how much memory the page is using (Ash, 23 November 2026: "Help me keep track of memory"): the JavaScript heap, where the browser
         // tells (Chrome and Edge; iPhone Safari doesn't), and the device's memory where it says. Graphics memory isn't reported by any browser
@@ -66704,15 +66706,14 @@ float anNoise(vec2 p) {
         // the daily tidy-up, now (it runs by itself at 4 am)
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day, and to a car left out of sight for 5 minutes)",
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
-        // (New to check is at the top of Settings now: newsSec)
         return sec; };
       // Which way a photo's kept on a computer, to try both (Ash, 30 December 2026: "Have you built both? Give me an admin toggle to switch in settings"): C.photos, in townCar
       const photoSec = () => { const P = T.car.photos, sec = el("div", "bs-me-sec"), sw = el("button", "bs-me-show bs-me-album"), on = P.own; sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on)); sw.append(noted("Keep photos in an album", "In the town, with no Windows box"), el("i"));
         sw.onclick = () => { P.set(!on); meDraw(); meBox.querySelector(".bs-me-album")?.focus(); toast(on ? "Photos go to your computer again. Press Z to take one" : "Photos go in an album now. Press Z to take one", 2800, true); };
         sec.append(sw, el("p", "", on ? "Look through them with Your photos, in Controls. Switch this off and each one's saved to your computer, as it is for everyone else." : "Off now: each one's saved to your computer, as it is for everyone else.")); return sec; };
-      // New to check, at the top of Settings and open (Ash, 13 December 2026: "In menu move the new stuff up so I can see easily"): the newest
-      // five, then the rest folded up. Each jumps to where to see it
-      const newsSec = () => { const A = T.adminJumps(); if (!A.news?.length) return null; const sec = el("div", "bs-me-sec bs-me-newtop");
+      // What's new, near the top of Settings (Ash, 13 December 2026: "In menu move the new stuff up so I can see easily"): the newest eight, then the rest folded up by day.
+      // Each jumps to where to see it. It was New to check, and only Ash's and his testers', until 30 December 2026: "Make whats new public"
+      const testing = isExploreTester(), newsSec = () => { const A = { news: T.news() }; if (!A.news.length) return null; const sec = el("div", "bs-me-sec bs-me-newtop");
         // the last few to go live, with when, then the rest folded up by day, each day filled in as it's opened. (They were in no order, and only five showed: Ash, 29 December
         // 2026, "check why these things haven't been going into" it)
         const clock = new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit" }), week = new Intl.DateTimeFormat("en-AU", { weekday: "long" }), date = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
@@ -66725,7 +66726,7 @@ float anNoise(vec2 p) {
           return box; };
         // Copy where I am (Ash, 21 December 2026: "would it save tokens if when i give you a screenshot I first press something that gives
         // data on location, model, etc"): the town, version, mode, place, height, heading and graphics, as text to paste with a screenshot
-        { const cp = act("copy", "Copy where I am", "To paste with a screenshot"); cp.title = "Copies the town, version, place, height and which way you face, to paste with a screenshot";
+        if (testing) { const cp = act("copy", "Copy where I am", "To paste with a screenshot"); cp.title = "Copies the town, version, place, height and which way you face, to paste with a screenshot";
           cp.onclick = () => { const F = BS.fly, P0 = F.pos, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
             const town = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "Explore", ver = document.querySelector('meta[name="an-commit"]')?.content || "?";
             const mode = T.car?.in ? "in a ride" : T.walk ? "On foot" : "Sky view", head = Math.round(((-F.yaw * 180 / Math.PI) % 360 + 360) % 360);
@@ -66736,7 +66737,8 @@ float anNoise(vec2 p) {
             const old = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0";
               document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); ok ? done() : toast(text, 9000, true); };
             meClose(); navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(done, old) : old(); };
-          sec.append(cp, el("p", "", `${touch ? "Tap" : "Click"} one to go and see it.`)); }
+          sec.append(cp); }
+        sec.append(el("p", "", `${touch ? "Tap" : "Click"} one to go and see it.${testing ? " Visitors have this list too, from 30 December 2026 on." : ""}`));
         for (const q of A.news.slice(0, 8)) sec.append(btn(q));
         const days = new Map(); for (const q of A.news.slice(8)) { const on = day(q.at); days.has(on) ? days.get(on).push(q) : days.set(on, [q]); }
         const seen = day(A.news[Math.min(8, A.news.length) - 1].at);
@@ -66782,21 +66784,21 @@ float anNoise(vec2 p) {
         if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
-      // One kind of section for all of them, each with a chevron, so any can be folded away (they were two kinds: some folded, and some boxed that couldn't be). New to check, Controls and Games are open to start with, as they were
+      // One kind of section for all of them, each with a chevron, so any can be folded away (they were two kinds: some folded, and some boxed that couldn't be). Controls and Games are open to start with, as they were, and What's new is for Ash and his testers
       // (Ash, 10 December 2026: "Move controls out of a dropdown and put high in settings so easy to find"). kids can be a function, for a section that isn't filled in until it's opened. tag: a word beside the title
       const grp = (id, title, kids, tag) => { const late = typeof kids === "function"; if (!late) { kids = kids.filter(Boolean); if (!kids.length) return null; }
         const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin"), fill = () => { if (late && !body.childElementCount) body.append(...kids().filter(Boolean)); }; sm.append(pic(GI[id]), el("span", "", title)); if (tag) sm.append(el("small", "bs-me-tag", tag));
         d.open = meOpen.has(id); if (d.open) fill(); d.ontoggle = () => { if (d.open) { meOpen.add(id); fill(); } else meOpen.delete(id); }; if (!late) { body.append(...kids); d.hidden = kids.every(k => k.hidden); } d.append(sm, body); return d; };
       const flat = grp;
-      // Just you's parts, each folded up with its name (they were one after the other, 5,000 px of them, and each said "just you" again). n: how many are waiting in it
+      // Admin's parts (it was called Just you: Ash, 30 December 2026, "change just you in settings to be admin"), each folded up with its name (they were one after the other, 5,000 px of them, and each said "just you" again). n: how many are waiting in it
       const fold = (id, title, sec, n) => { if (!sec) return null; const d = el("details", "bs-me-new bs-me-fold"), sm = el("summary", "", title); if (n) sm.append(el("small", "", String(n))); d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; d.append(sm, sec); return d; };
       const justYou = () => { const box = el("div", "bs-me-folds"); box.append(...[fold("ash-sug", "Suggested map changes", sug, sug?.n), fold("ash-up", "Always up, for everyone", isAsh() && place === "inv" ? seasonSection() : null), fold("ash-rides", "Golden rides and memory", isAsh() && T.adminJumps ? adminSec() : null),
         fold("ash-photos", "Taking photos", isAsh() && T.car?.photos ? photoSec() : null), fold("ash-usage", "Usage", isAsh() ? usageSec() : null), ...(isAsh() ? exAshSecs(meDraw) : []).map(([id, title, sec]) => fold("ash-" + id, title, sec))].filter(Boolean)); return [box.childElementCount ? box : null, wv]; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
-      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), appAlone || window.EXPLORE_APP ? null : grp("app", "Make it an app", [app]), isExploreTester() && T.adminJumps ? flat("new", "New to check", [newsSec()], "Just you") : null, flat("ctl", "Controls", [st.childElementCount ? st : null, touch ? t2 : null, acts]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), window.EXPLORE_APP ? null : towns,
+      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), appAlone || window.EXPLORE_APP ? null : grp("app", "Make it an app", [app]), T.news ? flat("new", "What's new", () => [newsSec()]) : null, flat("ctl", "Controls", [st.childElementCount ? st : null, touch ? t2 : null, acts]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); })]), window.EXPLORE_APP ? null : towns,
         grp("look", T.beach || T.heard ? "Graphics and sound" : "Graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life]),
         grp("events", "Market day and carnival", [T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
-        isAsh() || wv ? grp("ash", "Just you", justYou) : null,
+        isAsh() || wv ? grp("ash", "Admin", justYou) : null,
         grp("about", "About", [appAlone && !window.EXPLORE_APP ? app : null, priv, help])].filter(Boolean), ver); meBox.scrollTop = wasAt; };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
@@ -84195,7 +84197,7 @@ float anNoise(vec2 p) {
         snd.shutter(); const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
         c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (C.photos?.own) return C.photos.take({ blob, name }); if (picPick) return picPC({ blob, name }); if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2600, true); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
     // Two ways of it on a computer till Ash picks one (30 December 2026: "Have you built both? Give me an admin toggle to switch in settings"): the card above, which puts each photo on your computer, and an album in the town (town3d/photo-album.mjs), which
-    // never opens a box of Windows' own by itself. Everybody has the first. The second's switched on in Settings, Just you, Taking photos: only by Ash, only in that browser, and there and then. Its file's fetched the first time it's wanted. Both go by the
+    // never opens a box of Windows' own by itself. Everybody has the first. The second's switched on in Settings, Admin, Taking photos: only by Ash, only in that browser, and there and then. Its file's fetched the first time it's wanted. Both go by the
     // one folder you chose, so whichever you switch to reads it again. To give everybody the album, have picOwn go by picDesk alone. To drop it, take out from here to "Take photo anywhere", what C.photos does elsewhere, and its file and test
     const picDesk = !picIOS && matchMedia("(hover: hover) and (pointer: fine)").matches, PIC_ALBUM = "an3d-album", picOwn = () => { try { return picDesk && isAsh() && localStorage.getItem(PIC_ALBUM) === "1"; } catch { return false; } };
     let picBook = null; const picAlbum = () => picBook ||= import(new URL("photo-album.mjs?v=1", new URL(TOWN3D, document.baseURI))).then(m => m.installPhotoAlbum({ root: $("bsFly"), fly: () => BS.fly, toast })).catch(err => { console.warn("The photo album couldn't be loaded", err); picBook = null; return null; });
@@ -85516,7 +85518,7 @@ float anNoise(vec2 p) {
       isAsh.v = p ? /^ash(ley)?$/i.test(p) : /^ash(ley)?$/i.test((S.name || "").trim()); }
     return isAsh.v; }
   const isRod = () => /^rod(ney)?$/i.test((S.name || "").trim());
-  // Ash's testers get his New to check list (and its jumps) and the version number bottom right too, nothing else of his (Ash, 20 December
+  // Ash's testers get all of What's new, as he does (everybody has the newer ones), and the version number bottom right too, nothing else of his (Ash, 20 December
   // 2026: "Make it so player name rod, hotrod, Ben, all have the same thing I have to jump to new features and see v number")
   function isExploreTester() { const now = Date.now();
     if (now - (isExploreTester.at || 0) > 1000) { isExploreTester.at = now; let p = ""; try { p = (localStorage.getItem("an-player") || "").trim(); } catch {}

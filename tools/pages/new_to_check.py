@@ -1,6 +1,6 @@
-"""New to check, the list in Settings of what's new in each town (Ash and his testers see it): puts in the build when each thing went live, so the newest is first.
+"""What's new, in Settings, for each town (it was New to check, and only Ash and his testers saw it, till 30 December 2026: "Make whats new public"): puts in the build when each thing went live, so the newest is first.
 
-- A new thing is a file of its own in new-to-check/ (CLAUDE.md, "New to check: add what you change"). It went live when that file first came into main, which git knows.
+- A new thing is a file of its own in new-to-check/ (CLAUDE.md, "What's new: add what you change"). Everybody sees it, unless it says "for": "admin". It went live when that file first came into main, which git knows.
 - What was there before is in the lists in app.html (INV_NEW, LOGAN_NEW, MOO_NEW), and new_to_check_before.json says when each of those did, as far back as 23 December 2026.
 
 It was one list in app.html that every thread put its own at the top of. They clashed, so they went in a few lines down, and nothing sorted them: the newest could be 27th with
@@ -53,13 +53,16 @@ def came(root):
 
 
 def made(root, app, now=None):
-    """{town: {"more": [[name, what, x, z, yaw, pitch, minutes], ...], "at": [minutes for each in its list in app.html]}}"""
+    """{town: {"more": [[name, what, x, z, yaw, pitch, minutes], ...], with a 1 after the minutes for one that's only for Ash and his testers, "at": [minutes for each in its list in app.html]}}"""
     root, now = Path(root), int((now or time.time()) // 60)
     was, when, out = before(root), came(root), {t: {"more": [], "at": []} for t in LISTS}
     for f in sorted((root / FOLDER).glob("*.json")):
-        for town, q in json.loads(f.read_text(encoding="utf-8")).items():
+        mine = json.loads(f.read_text(encoding="utf-8"))
+        only = mine.pop("for", None)
+        assert only in (None, "admin"), f'{f.name}: "for" can only be "admin"'
+        for town, q in mine.items():
             assert town in LISTS and len(q) == 6 and all(isinstance(s, str) and s for s in q[:2]) and all(isinstance(n, (int, float)) for n in q[2:]), f"{f.name}: {town} should be [name, what, x, z, yaw, pitch]"
-            out[town]["more"].append([*q, when.get(f.name, now)])  # (not in main yet: now)
+            out[town]["more"].append([*q, when.get(f.name, now), *([1] if only else [])])  # (not in main yet: now)
     for town in LISTS:
         out[town]["at"] = [was[town].get(n, now) for n in names(app, town)]  # (one nobody dated has only just been put there: tools/test-new-to-check.mjs says where it should go)
     return out
