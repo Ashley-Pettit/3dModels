@@ -5,7 +5,7 @@
 // Four photos taken from all round it were solved together, for where each was taken and for the marquee's corners. That puts what's in it within about 15 cm, and the whole of it within a metre.
 // The people are nobody in particular: the club's blue shirts and caps and the sort of thing worn with them, mixed up, with no faces and no names. The badge is a plain one with the club's name, not the
 // Lions' emblem, and the marquee's sponsor is left off.
-import { placesKit } from "./inverloch-kit.mjs?v=14";
+import { placesKit } from "./inverloch-kit.mjs?v=15";
 
 export const SITE = 43, AT = [-9.11, -194.42], TURN = .068, WIDE = 3.06, LONG = 6.04, EAVE = 2.28, SKIRT = 1.97, PEAK = 3.27;
 const C = Math.cos(TURN), S = Math.sin(TURN), U = [C, S];

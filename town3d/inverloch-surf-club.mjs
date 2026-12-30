@@ -8,8 +8,8 @@
 //
 // Guesses: the roof over the kitchen, what's behind the brick fins on the north side, the garage's far corners, and which boat or board is exactly where on its rack.
 // Not here: number plates, boat numbers, the makers' and sponsors' names, the club's and the council's badges, prices, phone numbers, cameras, and people.
-import { clear, inside, line, four } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { clear, inside, line, four } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
 
 HUES.sea = [.31, .37, .25];   // (the darkest of its greens: old tea-tree in the salt wind)
 

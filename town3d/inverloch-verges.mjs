@@ -2,8 +2,8 @@
 // L.A. Auto Service's sign (the same day). Both had the town's plain made-up trees, with a branch across the front of the signs.
 //
 // The edge of the jetty's bush is off the state's aerial photo; how high it is, and where the wattle's outside leaves come to, are by eye. The signs are inverloch-jetty.mjs's and inverloch-post-office.mjs's.
-import { inside, line } from "./inverloch-kit.mjs?v=14";
-import { scrub } from "./inverloch-scrub.mjs?v=3";
+import { inside, line } from "./inverloch-kit.mjs?v=15";
+import { scrub } from "./inverloch-scrub.mjs?v=4";
 import { at as estate } from "./inverloch-la-auto.mjs?v=1";
 
 // ---- the jetty's: behind the boards, round the end of it, and along the top of the rocks to the next gap in them. Walked with the bush on your left

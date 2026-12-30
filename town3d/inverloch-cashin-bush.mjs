@@ -6,8 +6,8 @@
 //
 // Guesses: how high the gums are, which way each one leans, and what's behind the first few.
 // Not here: the care home's badge, the bus company's, the council's name, the sticker on a post, and the bark and sticks all over the grass (a few of them are).
-import { clear, inside, line } from "./inverloch-kit.mjs?v=14";
-import { HUES, scrub } from "./inverloch-scrub.mjs?v=3";
+import { clear, inside, line } from "./inverloch-kit.mjs?v=15";
+import { HUES, scrub } from "./inverloch-scrub.mjs?v=4";
 
 // the town's own lines: the track into the bush, the care home's drive, the footpath (from the track's end down the street), and the care home's walls on this side
 export const TRACK = [[-1130.1, -969.7], [-1185.9, -997.9], [-1206.1, -1009.3], [-1232.8, -1023.5]], DRIVE = [[-1151.5, -932.9], [-1158.5, -954.8], [-1168.8, -971], [-1203.3, -991]], FOOTPATH = [[-1130.1, -969.7], [-1134.2, -931.6]];

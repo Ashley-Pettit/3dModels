@@ -6,7 +6,7 @@
 // The land's the town's own, and it climbs to the north-west: the row behind steps up with it, and the west end of the front row is dug in.
 //
 // Each row has a frame of its own: u metres along it from the west end, n metres towards the front from the back wall.
-import { line, inside, clear } from "./inverloch-kit.mjs?v=14";
+import { line, inside, clear } from "./inverloch-kit.mjs?v=15";
 
 const frame = ([x, z], [a, b]) => { const l = Math.hypot(a, b), D = [a / l, b / l], N = [-D[1], D[0]]; return { D, N, P: (u, n) => [x + D[0] * u + N[0] * n, z + D[1] * u + N[1] * n], of: (X, Z) => [(X - x) * D[0] + (Z - z) * D[1], (X - x) * N[0] + (Z - z) * N[1]] }; };
 export const FRONT = { ...frame([36.7, -269.4], [.846, .533]), y: 8.05, units: [[0, 8], [8, 16.25], [18.95, 27.5], [33.4, 41.8]], doors: [[[.9, 3.2], [4.8, 7]], [[2.3, 4.2], [5.4, 7.1]], [[1.1, 3.55], [4.95, 6.95]], [[.95, 3.4], [4.5, 7.3]]] };

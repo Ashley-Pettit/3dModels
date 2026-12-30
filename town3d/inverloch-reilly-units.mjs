@@ -4,9 +4,9 @@
 //
 // Where they stand and the shapes of their roofs: the state's aerial photo (Vicmap, State of Victoria, CC BY 4.0). Their fronts: measured off Google Street View of October 2025, from two spots across the street, and drawn by
 // hand: no picture is in here. Guesses: every window you can't see from the street, the four at the back but for their roofs, and the gardens behind. Left out: who lives there, the numbers on the letterboxes and the cars.
-import { clear } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
-import { at, to, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
+import { clear } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
+import { at, to, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=4";
 
 // in the measure of Williams Street's homes (u east, v north): each unit's own walls, and its garage's: [u0, u1, v0, v1]
 export const UNITS = { frontNorth: [-122.5, -112.4, 56.3, 65.7], frontSouth: [-122.6, -112.7, 39.9, 49], backNorth: [-108.6, -99.8, 55.9, 66], farNorth: [-92, -83.3, 55.7, 65.9], backSouth: [-108.6, -99.8, 39.2, 49.4], farSouth: [-92.2, -83.4, 39.2, 49.2] };
