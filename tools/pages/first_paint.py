@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[2]
 TOWNS = {"inv": "Inverloch", "moo": "Moorooka", "logan": "Logan"}
+CALLED = {"inv": "Inverloch 3D", "moo": "Moorooka Prime"}  # the name on it, as EX_CALLED in app.html has it (Ash, 31 December 2026: "Redo the Inverloch loading screen with the name Inverloch 3D"; it was Inverloch Prime)
 TALL = "(max-aspect-ratio:1/1)"
 UP = "env(safe-area-inset-bottom)"
 SHADE = "linear-gradient(180deg,rgba(11,29,46,0) 40%,rgba(11,29,46,.72) 68%,rgba(11,29,46,.94) 100%)"
@@ -52,7 +53,7 @@ def style(slug, app, root="html", base=""):
     var = f"--soft-{town.lower()}"
     return (f'{root}{{background:#12324d;{var}:{soft(slug, "wide")}}}'
             f'{root}::before{{content:"";position:fixed;z-index:1;left:50%;bottom:calc(180px + {UP});width:40px;height:40px;margin-left:-20px;box-sizing:border-box;border-radius:50%;{RING}}}'
-            f'{root}::after{{content:"{town} Prime";position:fixed;inset:0;display:grid;align-content:end;justify-items:center;padding:0 24px calc(126px + {UP});box-sizing:border-box;'
+            f'{root}::after{{content:"{CALLED[slug]}";position:fixed;inset:0;display:grid;align-content:end;justify-items:center;padding:0 24px calc(126px + {UP});box-sizing:border-box;'
             f'background:{SHADE},url("{base}{wide}") center/cover no-repeat,var({var}) center/cover no-repeat,#12324d;color:#fff;text-align:center;text-shadow:0 1px 10px rgba(6,18,30,.75);'
             'letter-spacing:-.02em;font:750 clamp(1.9rem,6vw,2.6rem)/44px system-ui,-apple-system,sans-serif}'
             f'@media {TALL}{{{root}{{{var}:{soft(slug, "tall")}}}{root}::after{{background-image:{SHADE},url("{base}{tall}"),var({var})}}}}')
