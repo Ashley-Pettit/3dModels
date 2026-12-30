@@ -344,10 +344,10 @@ body.bstag .bs-upchip, body.bstag #bsFlyJump, body.bstag #bsTownMode, body.bstag
 @media (prefers-reduced-motion: reduce) { .bs-tag .way svg { transition: none; } }`;
 
 // root: Explore's layer; view: the one the cards go in; fly(): the view's own state (BS.fly); word(usual, Logan's): how this town says it; perk(): the upgrade that's on your car
-export function installEscapeArtist(T, m, { root, view, fly, toast, myName, word, ground, share, perk = () => "", late = () => {}, town = "Inverloch", app = false, desk = false, now: real = () => performance.now() }) {
+export function installEscapeArtist(T, m, { root, view, fly, toast, myName, fair = n => n, word, ground, share, perk = () => "", late = () => {}, town = "Inverloch", app = false, desk = false, now: real = () => performance.now() }) {
   if (T.heliBox) SIZE.heli = [T.heliBox];  // (Inverloch's is the air ambulance, twice the length of the others: TOWN_HELIS in app.html)
   let paused = 0; const now = () => real() - paused;  // (a game against bots waits while your phone's away: G.frame)
-  const G = { dead: false }, me = () => T.peers?.myId?.() || null, send = d => T.peers?.tagSend?.(d), tidy = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16), someone = () => word("A player", "A visitor");
+  const G = { dead: false }, me = () => T.peers?.myId?.() || null, send = d => T.peers?.tagSend?.(d), tidy = t => fair(String(t || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16)), someone = () => word("A player", "A visitor");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }, btn = (text, cls, go) => { const b = el("button", cls, text); b.type = "button"; b.onclick = e => { e.stopPropagation(); b.blur(); go(); }; return b; };
   const put = (e, text) => { if (e.textContent !== text) e.textContent = text; }, tone = (...a) => { try { T.snd?.tone?.(...a); } catch {} }, tune = (N, gapMs = 110) => N.forEach((f, i) => setTimeout(() => tone(f, f, i === N.length - 1 ? 0.5 : 0.15, 0.09, "square"), i * gapMs));
   // (a finger that's down: nothing comes or goes on the screen under one, and nobody's moved with a thumb on a stick if it can wait)
