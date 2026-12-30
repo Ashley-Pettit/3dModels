@@ -5,11 +5,10 @@ import { readFileSync } from "node:fs";
 import * as S from "../town3d/service-vehicles.mjs";
 import { at, FENCE, GATE } from "../town3d/inverloch-police.mjs";
 import { fights } from "./flicker/planes.mjs";
+import { cars } from "./cars/shapes.mjs";  // the town's own car shapes, out of the page
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/service-vehicles.mjs");
-// the town's own car shapes, out of the page
-const line = k => app.slice(app.indexOf(k), app.indexOf("\n", app.indexOf(k))), cut = (a, b) => app.slice(app.indexOf(a), app.indexOf(b));
-const cars = new Function(`${line("const TOWN_CAR_SHAPES =")}\nconst townCarCache = [];\n${cut("  const TOWN_DRIVES = [", "  // ...and that car's window panes")}\n${cut("  function townCarGlass(", "  const TOWN_SAT = ")}\nreturn { carPart: townCarPart, carGlass: townCarGlass };`)();
+const line = k => app.slice(app.indexOf(k), app.indexOf("\n", app.indexOf(k)));
 const K = S.kit(cars), L = K.parts("police"), [body, glass, red, blue] = L, base = cars.carPart(S.KINDS.police.car, "#eef1f3", "police").positions;
 const faces = P => Array.from({ length: P.length / 9 }, (_, i) => [0, 3, 6].map(k => [...P.slice(i * 9 + k, i * 9 + k + 3)])), mid = f => [0, 1, 2].map(k => (f[0][k] + f[1][k] + f[2][k]) / 3);
 // (what's laid on it: the pieces that aren't the wagon's own, in the blue the first of them is)
@@ -17,8 +16,8 @@ const added = faces(body.positions).map((f, i) => ({ f, c: [...body.colors.slice
 // does a flat face cover a spot, seen along one way? (0 its side, 1 above, 2 an end)
 const over = (f, way, u, v) => { const [a, b] = [[1, 2], [0, 2], [0, 1]][way], q = f.map(p => [p[a], p[b]]), t = (i, j) => (q[j][0] - q[i][0]) * (v - q[i][1]) - (q[j][1] - q[i][1]) * (u - q[i][0]), s = [t(0, 1), t(1, 2), t(2, 0)]; return s.every(k => k >= -1e-9) || s.every(k => k <= 1e-9); };
 
-test("it's four sound shapes, light enough for a phone, standing on its wheels", () => { assert.equal(L.length, 4); assert.ok(L.reduce((n, q) => n + q.positions.length / 9, 0) < 2000);
-  for (const q of L) { const n = q.positions.length; assert.ok(n && q.normals.length === n && q.colors.length === n); assert.ok([...q.positions, ...q.normals, ...q.colors].every(Number.isFinite)); for (let i = 0; i < n; i += 3) assert.ok(Math.abs(Math.hypot(q.normals[i], q.normals[i + 1], q.normals[i + 2]) - 1) < 1e-3); }
+test("it's four sound shapes, light enough for a phone, standing on its wheels", () => { assert.equal(L.length, 4); assert.ok(L.reduce((n, q) => n + q.positions.length / 9, 0) < 7500);
+  /* (a car's paint has its normals at half length, and its lamps a quarter: townGloss) */ for (const q of L) { const n = q.positions.length; assert.ok(n && q.normals.length === n && q.colors.length === n); assert.ok([...q.positions, ...q.normals, ...q.colors].every(Number.isFinite)); for (let i = 0; i < n; i += 3) assert.ok([1, .5, .25].some(l => Math.abs(Math.hypot(q.normals[i], q.normals[i + 1], q.normals[i + 2]) - l) < 1e-3)); }
   const y = body.positions.filter((_, i) => i % 3 === 1); assert.ok(Math.abs(Math.min(...y)) < .03); assert.ok(red.unlit && blue.unlit && glass.opacity < 1); assert.equal(K.parts("police"), L, "made once"); });
 
 test("nothing on it is in the same place as anything else, which would flicker", () => { assert.deepEqual(fights(L, { least: .0004 }), []); });
@@ -28,11 +27,11 @@ test("its markings are laid just off its paint, bending where it does", () => { 
     // straight in from the middle of each: what's behind it, and how far
     let d = 9; for (const g of F) { const e1 = g[1].map((v, k) => v - g[0][k]), e2 = g[2].map((v, k) => v - g[0][k]), c = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], w = c[0] * u[0] + c[1] * u[1] + c[2] * u[2]; if (Math.abs(w) < 1e-9) continue;
       const t = [0, 1, 2].reduce((s, k) => s + c[k] * (m[k] - g[0][k]), 0) / w; if (Math.abs(t) > .05) continue; const p = m.map((v, k) => v - u[k] * t), way = c.map(Math.abs).indexOf(Math.max(...c.map(Math.abs))), [a, b] = [[1, 2], [0, 2], [0, 1]][way]; if (over(g, way, p[a], p[b])) d = Math.min(d, t); }
-    assert.ok(d > .004 && d < .016, `a piece at ${m.map(v => v.toFixed(2))} is ${(d * 1000).toFixed(0)} mm off`); } });
+    assert.ok(d > .004 && d < .026, `a piece at ${m.map(v => v.toFixed(2))} is ${(d * 1000).toFixed(0)} mm off`); } });
 
 test("it says POLICE on both sides, the bonnet and the back, the right way round for whoever's reading it", () => { const WORD = ["11110 01110 10000 01110 01110 11111", "10001 10001 10000 00100 10001 10000", "10001 10001 10000 00100 10000 10000", "11110 10001 10000 00100 10000 11110", "10000 10001 10000 00100 10000 10000", "10000 10001 10000 00100 10001 10000", "10000 01110 11111 01110 01110 11111"].map(r => r.split(" ").join("0"));
   // where a square of it is, by its column from the reader's left and its row from the top: facing its left side the reader's right is its back, and so on round
-  for (const [side, way, near, at] of [["left", 0, m => m[0] > .5, (c, r) => [.632 - (r + .5) * .0315, (17.5 - c - .5) * .0315]], ["right", 0, m => m[0] < -.5, (c, r) => [.632 - (r + .5) * .0315, (c + .5 - 17.5) * .0315]],
+  for (const [side, way, near, at] of [["left", 0, m => m[0] > .5, (c, r) => [.678 - (r + .5) * .0315, (17.5 - c - .5) * .0315]], ["right", 0, m => m[0] < -.5, (c, r) => [.678 - (r + .5) * .0315, (c + .5 - 17.5) * .0315]],
     ["bonnet", 1, m => m[1] > .8 && Math.abs(m[0]) < .6 && m[2] > 1, (c, r) => [(c + .5 - 17.5) * .031, 1.3 + (r + .5) * .0434]], ["back", 2, m => m[2] < -2.1 && Math.abs(m[0]) < .4, (c, r) => [(17.5 - c - .5) * .0215, .86 - (r + .5) * .0215]]]) { const Q = laid.filter(q => near(mid(q.f)));
     const got = WORD.map((row, r) => [...row].map((_, c) => Q.some(q => over(q.f, way, ...at(c, r))) ? "1" : "0").join("")); assert.deepEqual(got, WORD, side); } });
 

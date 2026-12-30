@@ -11,4 +11,4 @@ const size = P => [0, 1, 2].map(c => { let a = 1e9, z = -1e9; for (let i = c; i 
 
 test('each kind has a third less trim, and the same body, glass and size', () => { for (const i of [0, 1, 2]) { const all = make(i), few = make(i, true);
   assert.ok(few.trim.length < all.trim.length * .7, `${few.trim.length / 9} of ${all.trim.length / 9}`); assert.ok(few.trim.every(Number.isFinite)); assert.deepEqual(few.body, all.body); assert.deepEqual(few.panes, all.panes); assert.deepEqual(size(few.trim), size(all.trim)); } });
-test('only the parked ones: a car you drive, and the traffic, are whole', () => { assert.equal(b.split('Oc(e-1,!0)').length, 2); assert.match(b, /carShapes\(t\)\{return t\?Oc\(t-1\):/); assert.match(b, /this\.ctx\.hasDetail\?Oc\(0\):null/); });
+test('only the parked ones: a car you drive, and the traffic, are whole', () => { assert.equal(b.split('Oc(e-1,!0)').length, 2); assert.match(b, /carShapes\(t\)\{return t\?Oc\(t-1,globalThis\.anCarInto\?"near":void 0\):/); assert.match(b, /this\.ctx\.hasDetail\?Oc\(0\):null/); });
