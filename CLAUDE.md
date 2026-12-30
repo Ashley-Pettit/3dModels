@@ -627,6 +627,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   and made again when you get into another shape of car. **Not confirmed on his iPhone yet: if a stick drops only just after getting into a car, take the `if (!sat)` line out of `townMe` first.**
 - **30 December 2026, night: See photos in Settings, and a bin on each photo in the list** (all three towns: `C.album` and `seePics` in `app.html`, `town3d/photo-album.mjs`). The sticks' code isn't touched, and no listener, timer, fetch or page change is new while you play: it's one more row in Settings, on a phone as well, and the album's file is
   still fetched only as it's opened. **Not confirmed on his iPhone yet: a stick that drops with neither Settings nor the photos opened isn't this.**
+- **30 December 2026, night: walk into The Inlet, and a beer at its bar** (Inverloch only: `T.pub`, `town3d/inverloch-inlet-inside.mjs`). The sticks' code isn't touched, and there's no touch or pointer listener but a click on its two buttons, which don't come, go or change while a thumb's down.
+  New in play: its four small files come with the town's; the room is worked out 1.6 ms at a time with a thumb down (4 without) from 95 m off, and goes to the graphics chip between thumbs, or with one down once you're within 23 m, or you'd walk into shut glass. As you order, the view dips
+  to the bar, never with a thumb down. **Not confirmed on his iPhone yet: if a stick drops only near The Inlet, say `const pubbing = null` in `app.html` first.** Its dark glass and shut doors come back by themselves.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
