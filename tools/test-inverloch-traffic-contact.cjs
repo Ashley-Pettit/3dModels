@@ -52,7 +52,7 @@ test("Inverloch traffic keeps its assigned body, paint and visual handle on take
   assert.equal(initial.length,7);
   const colours=[0xf2f2ee,0xb8bcc2,0x1d1f24,0x2d5ea8,0xa8262c,0x5c6670,0xe4e1d6];
   for(const [slot,car] of initial.entries()){
-    assert.equal(car.parts.kind,slot%3); assert.equal(car.parts.colour,colours[slot]);
+    assert.equal(car.parts.kind,[0,1,0,0,2,0,1][slot]); assert.equal(car.kind,car.parts.kind); assert.equal(car.parts.colour,colours[slot]);
     assert.deepEqual(car.parts.envelope,[0.98,2.22,1.4]);
     P.cars.push(car);
     assert.equal(P.take(car).parts,car.parts);
