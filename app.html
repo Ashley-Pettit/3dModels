@@ -2473,6 +2473,9 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-uselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .bs-me-uselist li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font: 500 0.78rem/1.3 var(--ui); color: rgba(255, 255, 255, 0.85); }
 .bs-me-uselist b { display: block; font-weight: 700; color: #fff; }
+/* a name with more than one browser in it: the whole row opens it, and they're set in a little under it */
+.bs-me-uselist li:has(> .bs-me-usewho) { padding: 0; } .bs-me-usewho > summary { box-sizing: border-box; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 10px; cursor: pointer; list-style: none; } .bs-me-usewho > summary:hover { background: rgba(255, 255, 255, 0.08); }
+.bs-me-usewho b small { margin-left: 8px; font: 600 0.76rem/1.2 var(--ui); color: rgba(255, 255, 255, 0.72); } .bs-me-usewho > ul { margin: 2px 6px 6px; } .bs-me-usewho > p { margin: 0 16px 10px; }
 #weather .bs-me :focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }  /* (#weather: or the whole sheet's lilac one wins) */
 #weather .bs-me summary:focus-visible, #weather .bs-me-newi > button:focus-visible { outline-offset: -2px; }
 /* things to do to other players: the emotes, under Chat's box */
@@ -66823,7 +66826,10 @@ float anNoise(vec2 p) {
           const ul = rows => { const u = el("ul", "bs-me-uselist"); for (const [b, t] of rows) { const li = el("li"); li.append(el("b", "", b), el("span", "", t)); u.append(li); } return u; };
           const tday = vs.filter(v => v.s >= today), wk = vs.filter(v => v.s >= week);
           if (!vs.length) { body.replaceChildren(el("p", "bs-me-mem", "No visits counted yet. They show here within a minute or two of someone using the app.")); return; }
-          const people = new Map(); for (const v of wk) { const k = key(v), p = people.get(k) || { name: who(v), n: 0, d: 0, last: 0, towns: new Set() }; p.n++; p.d += v.d; p.last = Math.max(p.last, v.s); p.towns.add(TOWN[v.p] || "?"); people.set(k, p); }
+          // (a name with more than one browser in it opens to show each, a list no longer than this one: the most time first, and how many are left)
+          const MOST = 15, told = p => `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].map(t => TOWN[t] || "?").join(", ").replace(/, ([^,]*)$/, " and $1")}, last ${when(p.last)}`, whole = usagePeople(wk);
+          const names = ul(whole.slice(0, MOST).map(p => [p.name, told(p)])); whole.slice(0, MOST).forEach((p, i) => { if (p.from.length < 2) return; const li = names.children[i], d = el("details", "bs-me-usewho"), s = el("summary"), words = el("span"); words.append(...li.childNodes); words.firstChild.append(el("small", "", `${p.from.length} browsers`)); s.append(words);
+            d.append(s, ul(p.from.slice(0, MOST).map(b => [(b.phone ? "Phone" : "Computer") + (b.app ? " (app)" : ""), told(b)]))); if (p.from.length > MOST) d.append(el("p", "bs-me-mem", `And ${p.from.length - MOST} more, with less time.`)); li.append(d); });
           // (each person once for each way in, most first)
           const WAY = { google: "Google", bing: "Bing", duckduckgo: "DuckDuckGo", facebook: "Facebook", messenger: "Messenger", instagram: "Instagram", reddit: "Reddit", chatgpt: "ChatGPT", perplexity: "Perplexity", claude: "Claude", github: "GitHub", poster: "the poster", front: "the front page", hey: "Hey Moorooka" }, by = {}; for (const v of wk) if (v.r) (by[v.r] ||= new Set()).add(key(v));
           const ways = Object.entries(by).sort((a, b) => b[1].size - a[1].size).map(([r, n]) => `${WAY[r] || r} ${n.size}`);
@@ -66833,7 +66839,7 @@ float anNoise(vec2 p) {
             el("p", "bs-me-mem", `Since ${new Date(vs[vs.length - 1].s * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}: ${sum(vs)}.`),
             ...(ways.length ? [el("p", "bs-me-mem", `How they found it, last 7 days: ${ways.join(", ")}.`)] : []),
             el("span", "bs-me-lbl", "Who, last 7 days"),
-            ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
+            names, ...(names.querySelector("details") ? [el("p", "bs-me-mem", "One row for each name. Press one with an arrow to see each browser or Home Screen app it came from. Two people who typed the same name share a row.")] : []),
             el("span", "bs-me-lbl", "Latest visits"),
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
         }).catch(e => { if (e?.why === "wrong") { adminSet(""); toast("The admin password has changed. Type the new one in Settings, Admin.", 6000, true); if (!meBox.hidden) meDraw(); return; }
@@ -85594,6 +85600,12 @@ float anNoise(vec2 p) {
     const r = await fetch(USAGE_FILE, { cache: "no-store", headers: { "X-Edits-Pass": pass } });
     if (r.status === 401) throw usageNo("wrong"); if (r.status === 429) throw usageNo("wait"); if (!r.ok) throw usageNo(r.status);
     return ((await r.json()).v || []).filter(v => v && v.i && v.d > 0).sort((a, b) => b.s - a.s); }
+  // who they were (newest visit first in, most time first out): one for each name, however it's typed, with each browser or Home Screen app it came from inside, in from (Ash, 30 December 2026: "compact same name with an expand thingo").
+  // Somebody with no name is one for each browser, as nothing says which of them are the same person
+  function usagePeople(vs) { const by = new Map(), names = new Map(), add = (p, q) => { p.n += q.n; p.d += q.d; p.last = Math.max(p.last, q.last); for (const t of q.towns) p.towns.add(t); return p; }, none = more => ({ n: 0, d: 0, last: 0, towns: new Set(), ...more }), most = l => l.sort((a, b) => b.d - a.d);
+    for (const v of vs) { const k = v.u || v.n || v.i; if (!by.has(k)) by.set(k, none({ k, name: (v.n || "").trim(), phone: !!v.m, app: !!v.a })); add(by.get(k), { n: 1, d: v.d, last: v.s, towns: [v.p] }); }
+    for (const b of by.values()) { const k = b.name ? "n " + b.name.toLowerCase() : "u " + b.k; if (!names.has(k)) names.set(k, none({ name: b.name || "Guest " + String(b.k).slice(0, 4), from: [] })); add(names.get(k), b).from.push(b); }
+    for (const p of names.values()) most(p.from); return most([...names.values()]); }
   // Is it Ash, by the name typed? Anyone can type it, so it's only for what's nice for him and nobody else's business: his letterbox and Home in Moorooka, his drive, the version number, and Chat from all three towns. Nothing of Admin's goes by it (adminOn)
   function isAsh() { const now = Date.now();
     if (now - (isAsh.at || 0) > 1000) { isAsh.at = now; let p = ""; try { p = (localStorage.getItem("an-player") || "").trim(); } catch {}

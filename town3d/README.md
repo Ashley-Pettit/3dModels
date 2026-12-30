@@ -3890,6 +3890,10 @@ days (till 29 December 2026 an hourly job did, on the `usage` branch). Settings,
 today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
 Until 29 December 2026 anyone who knew the topic, or the file, could read them. Still, nothing more private than a player name goes in them.
 
+**One row for each name** (30 December 2026, Ash: "compact same name with an expand thingo"). "Who, last 7 days" was a row for each browser, so one person on a phone, its Home Screen app and a computer was three. Now it's a row for each name, however it's typed, added up
+(`usagePeople`), and one that came from more than one browser has an arrow that opens each. Somebody with no name still has a row for each browser. The people counted above the list are still browsers. **The many called Tom are our own test browsers:** in the week to 29 December they were 617 of the 1,061 visits, from
+160 browsers, none used for longer than a day, at every hour of the day and night, and 104 of them on versions that were never published. They're still counted. `node --test tools/test-usage-by-name.mjs`
+
 ## Logan: buildings that look real from the air (2 December 2026)
 
 Ash, 2 December 2026: "improve logan 3d. Keep the app small but make the buildings at least from high level look realistic."
