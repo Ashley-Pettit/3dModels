@@ -32,6 +32,9 @@ is that, from the shed's corner to its end by the two posts, and on over the bar
 
 The roundabout by the BP (Ash, 29 December 2026: "Either footpath or concrete middle bit is out"): the footpaths round it are where the state's aerial photo has them now, up to 11 m from the map's (invCentreFootpaths,
 in app.html). BY_BP is the map's, and RING the real ones, with a way to the kerb at each crossing. People stop at the kerb: nobody walks over a street.
+
+The big street tree by the war memorial (Rod's photo of 28 December 2026; TOWN_BIG_TREE in app.html): it stands in a bed at the kerb, where the map's footpath ran. BY_TREE goes, and PAST_TREE is the way round it, between
+the bed and the seat.
 """
 import hashlib
 import json
@@ -129,7 +132,10 @@ RING = [
     [(3.6, -591.6), (5.1, -594.4), (6.0, -595.6), SE], [SE, (12.0, -599.6), (18.0, -599.4), (24.3, -598.9)], [SE, (8.8, -601.0)], [(3.6, -591.6), (2.6, -590.6), (-1.0, -590.2), (-3.8, -590.2)],
     [(-25.6, -590.8), (-25.9, -591.6), (-28.2, -594.8), (-29.6, -597.2), SW], [SW, (-30.6, -603.4), (-29.8, -605.7)], [SW, (-33.6, -603.2), (-36.4, -606.3), (-40.6, -607.2), (-45.2, -608.2)],
 ]
-SETS = {"the roundabout by the BP": (BY_BP, RING, RING[1]), "Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
+BY_TREE = [[(-165.6, -407.6), (-170.4, -369.6)], [(-170.4, -369.6), (-171.2, -365.2)]]
+PAST_TREE = [[(-165.6, -407.6), (-165.4, -406.8), (-165.7, -404.4), (-166.3, -401.6), (-167.1, -396.8), (-167.2, -394.8), (-167.5, -393.2), (-167.6, -391.2), (-167.9, -389.6), (-168.5, -384.0), (-168.7, -382.8), (-169.6, -378.8), (-171.4, -375.2), (-172.4, -372.4), (-172.9, -368.4), (-173.2, -364.8)]]
+
+SETS = {"the big tree by the memorial": (BY_TREE, PAST_TREE, PAST_TREE[0]), "the roundabout by the BP": (BY_BP, RING, RING[1]), "Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
         "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2]),
         "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1]), "Rainbow Park's south end": (STRAIGHT, ROUND_IT, ROUND_IT[0]),
         "the bays on Ramsey Boulevard": (FENCE, BESIDE, BESIDE[0])}

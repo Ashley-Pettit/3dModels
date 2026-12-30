@@ -10768,7 +10768,7 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
 - **The corner:** the gardens along the kerb and the car park, the way out to the crossing, the grey panel, and the round corner into Reilly Street, which was a square notch of road. The 40 sign stood in the road; it's in the garden
   and faces the traffic. The lamp that leaned over the clock isn't there in life, nor is the seat on the kerb.
 - **You stand on the paving** round the clock and the memorial. You were 20 cm down in it: `townModelExtras` now gives its flat pieces to the walking heights (`foot`).
-- **Not done:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). What the two plates between the poles say can't be read in the pictures, so it's lines.
+- **Not done then:** the big street tree and the long grass under it, north-east of the clock (Ash had the trees by the clock taken out on 13 and 20 December). They're in since the 30th ("the big tree by the memorial"). What the two plates between the poles say can't be read in the pictures, so it's lines.
 - The link and loading pictures of the clock were taken again after this (below).
 
 ### The loading pictures, taken again (29 December 2026)
@@ -11740,3 +11740,19 @@ Making the torn link picture showed the memorial was in the wrong place and too 
 - **Go to, the red sign and its own link** (<https://inverloch.prime3d.au/war-memorial>) stand you on the path in front of it. The loading picture and the pictures of this corner were taken again.
 - **On a phone:** no listener, timer, fetch or page change. One picture (512 square) where there were four, and it's all sent behind the loading screen. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-memorial.mjs tools/test-inverloch-town-moves.mjs tools/test-inverloch-landmarks.mjs`
+
+## Inverloch: the big tree by the memorial (30 December 2026)
+
+The torn link picture's tear runs through the big street tree between the war memorial and A'Beckett Street, and the town had none there. It was left out on the 29th because Ash had the trees nearest the clock taken out. Asked for a better picture, he said: "adding
+realistic trees from photos in last year is okay if you need to".
+
+- **Where it is:** its trunk's 12 m from the clock, in a bed at the kerb with long grass at its ends (`TOWN_BIG_TREE`, `TOWN_TREE_BED`, in the plaza's frame). The state's aerial photo has the crown 11 m along the street and 8 across. The trunk itself is in the dark in Rod's photo, so it's in the middle
+  of the crown, and the bed's size is a guess: the crown hides it from above.
+- **How big, and how low it hangs:** off Rod's photo of 28 December 2026 (15:02:01), whose camera is worked out in "the war memorial, as it really is". 8 m tall. What tree it is isn't known.
+- **How it's made** (in `townModelExtras`, with `townSprigs` for its picture): 66 bunches over an egg shape, 19 cards in each with a picture of a leafy sprig, all lit as the whole crown's round, so the cards don't show, and darker the deeper in they are. A dark middle stops you seeing through it.
+  2,500 triangles and one picture (1,024 x 512); on a phone 1,500, and 384 x 192. It's the way to make any other tree that has to look real close up. Over the footpath and the road nothing hangs below about 2 m.
+- **People** walked right through where it stands, so they go between its bed and the seat (`PAST_TREE` in `tools/walkers/own_paths.py`). Its trunk stops you; the bed doesn't.
+- **The pictures of this corner** (the loading ones, the clock's, the town centre's and the memorial's) were taken again.
+- **On a phone:** no listener, timer, fetch or page change, and it's all sent behind the loading screen. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-big-tree.mjs`
+
