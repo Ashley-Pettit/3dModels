@@ -1,4 +1,4 @@
-// Getting about indoors, in Inverloch: 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, and the arcades at 10 and 7 A'Beckett Street (Ash, 29 December 2026: "Do 2 3 5. Also do this for inside
+// Getting about indoors, in Inverloch: 1 Albatross Drive, 22 and 4/20 Williams Street, The Hub, the arcades at 10 and 7 A'Beckett Street, and since 30 December 2026 the bar at The Inlet (Ash, 29 December 2026: "Do 2 3 5. Also do this for inside
 // the hub and the two arcades"). Three things:
 //   - A doorway's something to click or tap. One goes through it, to a step or two inside the next room, and turns you to face into it. Click the floor you can see through one and you go there, as you did.
 //   - The top right corner says which room you're in, with a button to leave (on a computer only, since 30 December 2026), where street names, Tide, Layers and For sale are outside. They do nothing in there.
@@ -14,6 +14,7 @@ import * as hub from "./inverloch-hub.mjs?v=9";
 import * as hubIn from "./inverloch-hub-inside.mjs?v=9";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
 import * as scott from "./inverloch-scott-arcade.mjs?v=7";
+import { PUB } from "./inverloch-inlet-inside.mjs?v=1";
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
 // how far a swipe turns you in there, of what it does outside (Ash, 30 December 2026: "When inside a building, the swipe pivot on mobile ... Increase by amount 20% from current"). It was the same as outside. A finger's only: app.html's pointermove
@@ -45,6 +46,8 @@ export const places = ({ to }) => { const house = { leave: "Leave house", house:
       doors: [gap(-.45, .41, 1.45, .41, 2.3, true), gap(-3.54, 31.76, -1.79, 31.76, 2.3, true), gap(-4.69, 17.04, -.82, 17.04, 3), gap(-4.56, 17.95, -4.56, 19.83, 3), gap(2.73, 17.04, 2.73, 19.83, 3), gap(-4.56, 19.83, -.77, 19.83, 3)] },
     { id: "scott", n: "7 A\u2019Beckett Street", leave: "Leave arcade", at: scott.at, from: (x, z) => { const a = x + 168.3455, b = z + 337.2229, k = .990895 * .993794 + .144188 * .14461; return [(a * .993794 + b * .144188) / k, (b * .990895 - a * .14461) / k]; }, region: [-5, 5, -4, 37], start: [0, -2.5], go: [2.4, 2.2],
       rooms: rects([["The arcade", -scott.HALF, scott.HALF, 0, scott.END]]), doors: [gap(-1.72, 0, 1.8, 0, 2.9, true), gap(-1.7, scott.END + .04, -.2, scott.END + .04, 2.3, true)] },
+    // (The Inlet, the pub: in at the cafe's door, under its porch, or the main ones. Ash, 30 December 2026: "i want to be able to walk inside the inlet hotel and get a beer")
+    { ...PUB, rooms: rects(PUB.rooms), doors: PUB.doors.map(d => gap(...d)) },
   ].map(P => { for (const d of P.doors) { const [a0, b0] = d.p, [a1, b1] = d.q, L = Math.hypot(a1 - a0, b1 - b0); Object.assign(d, { c: [(a0 + a1) / 2, (b0 + b1) / 2], half: L / 2, t: [(a1 - a0) / L, (b1 - b0) / L] }); d.n = [d.t[1], -d.t[0]]; if (!P.region) d.out = [1, -1].some(s => !roomOf(P, d.c[0] + d.n[0] * s * .6, d.c[1] + d.n[1] * s * .6)); } return P; }); };
 // the room at a spot (a, b), or null. `k`: how far outside one still counts
 export const roomOf = (P, a, b, k = .12) => P.rooms.find(({ r }) => a > r[0] - k && a < r[1] + k && b > r[2] - k && b < r[3] + k) || null;

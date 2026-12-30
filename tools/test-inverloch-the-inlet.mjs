@@ -8,6 +8,7 @@ import { inside, line, placesKit, toLine } from "../town3d/inverloch-kit.mjs";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
 import { fights } from "./flicker/planes.mjs";
+import { at } from "../town3d/inverloch-inlet-room.mjs?v=1";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/inverloch-the-inlet.mjs"), { D, DECK, DEEP, FLOOR, WAYS, PORCH, BAY, ENTRY, WING, SLEEPERS, TABLES, Y, deckBase, KERB, RAMP, SPLAY } = pub;
 // the land as the model has it: height.png's spots (every one on High, every second one each way on Medium and Low), two triangles to a square, and over them the finer level pieces the
@@ -63,8 +64,12 @@ test("you can walk on to the deck off the footpath, up the ramp and up the steps
   const door = walk("the ramp", [[11.5, -271.1], [12.4, -271], [16.6, -270.1], E.at(.75, -1.6), E.at(1.5, -1.6)]); assert.ok(Math.abs(door - (Y - 1.85)) < .01); walk("the steps", [E.at(2.05, 3), E.at(2.05, -1.6)]); walk("the cafe", [P.at(2.92, 1.5), P.at(2.92, -1.2)]); walk("the drive", [[1.9, -270.6], [4.3, -275], [7.3, -291]], .28);
   // (the tables are nothing to walk into: Ash, 23 December 2026)
   for (const t of TABLES) assert.ok(room(...t) > .6, "a table's solid"); for (const s of [2.05, 9.15]) assert.ok(room(...D(s, -1)) > .7);
-  for (const [n, p] of [["the cafe's low wall", P.at(1, -.1)], ["the long window", line(...BAY).at(3, -.3)], ["the right wing", line(...WING).at(5, -.4)], ["the deck's side", D(6, -.1)], ["the sleepers", SLEEPERS[2]]]) assert.ok(room(...p) < .05, n);
+  for (const [n, p] of [["the cafe's low wall", P.at(1, -.1)], ["the long window", line(...BAY).at(3, -.12)], ["the cafe's door, shut", P.at(2.95, -2.56)], ["the main doors, shut", E.at(1.77, -2.42)], ["the right wing", line(...WING).at(5, -.4)], ["the deck's side", D(6, -.1)], ["the sleepers", SLEEPERS[2]]]) assert.ok(room(...p) < .05, n);
 }));
+test("with the inside up (inverloch-inlet-inside.mjs) both doors are ways in, and the bar's not solid behind them", () => both(q => {
+  // (each door's in T.pubDoors: here, the number it was in the walls)
+  assert.equal(B.T.pubDoors.length, 2); const shut = B.T.pubDoors.map(n => B.walls[n - 1]), solid = B.walls.filter(w => !shut.includes(w)), clear = (...p) => Math.min(...solid.map(r => inside(r, ...p) ? 0 : toLine([...r, r[0]], ...p)));
+  for (const [n, way] of [["the cafe's", [[3.79, -1], [3.79, 2]]], ["the main ones", [[13.8, -4], [13.8, -1.4]]], ["the lobby into the bar", [[13.8, -1.4], [11, 1]]], ["down the room", [[11, 1], [9, 16]]]]) along(way.map(p => at(...p)), .05, p => assert.ok(clear(...p) > .34, `${q}: ${n}, ${clear(...p).toFixed(2)} m to a wall`)); }));
 test("its card's fronts are its walls, and nobody made up stands in it", () => {
   const f = SHOPS.find(s => s.n === "Inlet Hotel").f, near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .05; for (const w of [WING, BAY, PORCH]) assert.ok(f.some(([x0, z0, x1, z1]) => near([x0, z0], w[1]) && near([x1, z1], w[0])), JSON.stringify(w));
   for (const p of [D(6, -2), [14, -268], [20, -280], P.at(3, -1)]) assert.ok(pub.noPeople(...p)); assert.ok(!pub.noPeople(...D(6, -6.3)), "people can use the footpath");
