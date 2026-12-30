@@ -11674,10 +11674,11 @@ What comes up when somebody shares <https://inverloch.prime3d.au/> is the town c
 (A'Beckett Street and the Rotary clock). The jetty one, from his photo of 26 December, is <https://inverloch.prime3d.au/jetty>'s own. The other places' links keep their own pictures.
 
 - **To make them again:** `python3 tools/inverloch/torn_card.py` (and `... jetty`), then for the main one put `share` in Inverloch's entry in `PRIME` (`build.py`) up one, and its `alt` right. The halves are in `tools/inverloch/torn/`, cropped alike, with nothing in them about where they were taken.
-- **Where the town's half was taken from:** x -200.201, z -377.5472, 17.4786 m up, facing 122.9498 degrees true, 1.9045 down, rolled -0.435, a lens 59.4367 degrees tall at 4:3, on High. Then 2932.5 x 1539.6 of 4080 x 3060, from (15.3, 770), of both, and the model's lifted
-  by a gamma of 0.83. It was worked out from the clock and from **what the tear crosses**: the path's edge and the lawn's, which meet across it within 3 pixels of the photo's 4,080, and the clock within 5. (The first go went by the clock and the Christmas tree's fence, and had the path 20 pixels of 1,200 out.)
-- **Left out of the model's half:** the Christmas tree, so the picture doesn't date, and the model's own war memorial and flagpoles, as the real ones are in the other half.
-- **The memorial wasn't right in the model** when these were taken. It's been put right since, the same day: "Inverloch: the war memorial, as it really is", at the end.
+- **Where the town's half was taken from:** x -200.201, z -377.5472, 17.4786 m up, facing 122.9498 degrees true, 1.9045 down, rolled -0.435, a lens 59.4367 degrees tall at 4:3, on High, at 2:50 pm to match the photo's clock. Then 2760 x 1449 of 4080 x 3060, from (110, 718), of both, and the model's
+  lifted by a gamma of 0.83. It was worked out from the clock and from **what the tear crosses**: the path's edge and the lawn's. The nearest 3 m of a branch that hung into the top right corner is left out.
+- **The tear's down the middle** (Ash, the same day, of one further right, one through the clock, "Nah it's no good crack somewhere else", and one left of the memorial, "you can do better, crack near middle"). It goes between the memorial, which is whole and real, and the rock beside it. The big street tree
+  carries across it, so that went in the town for this: "the big tree by the memorial".
+- **Left out of the model's half:** the Christmas tree, so the picture doesn't date, and the yellow "Tap to read" signs.
 - **Where the jetty's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
   the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
