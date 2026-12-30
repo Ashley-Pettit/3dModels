@@ -11492,3 +11492,12 @@ Ash, of Frame-rate target in Settings (30 or 60): "Can you remove this and just 
   In Chrome, the real town was played refreshes 144, 60, 30 and 60 times a second and drawn 72, 60, 30 and 60.
 - **Not tried on a real iPhone or a fast monitor.** To hold it still for a test: `globalThis.__anFrameTarget = 30` or `60` before the town opens (`tools/playtest/performance` does).
 - `node --test tools/test-inverloch-frame-pace.mjs`
+
+## Inverloch: the view zoomed out and back in the helicopter (30 December 2026)
+
+Ash: "In the helicopter there on mobile it's randomly zooming out and almost instantly back in. Happens about every 60s or so".
+
+- **Why:** on a phone held upright the view opens out from 60 degrees to 82 in the three houses, The Hub and both arcades (`bsHouseLens`), so you can see the doorways. It went by where you were on the map and nothing else, so flying over one did it too: 47 m over 1 Albatross Drive it went 60, 82, 60.
+- **Now** you have to be low enough to be in there (`bsAloft`: in something, and the view over 3.2 m off the ground, is over it). On foot nothing's different, and a possum or the drone in a room still gets the wide view.
+- **The same thing on every screen:** the view also started 7 to 10 cm in front of you as it passed over one, and 30 cm over any wall, where it's 2.4 to 3.3 m that high up. That's fine in a room, but from the air it makes far surfaces flicker (`bsNearWall`). It goes by the same check.
+- Flown over all six at phone size, then walked into all six. `node --test tools/test-inverloch-steady-view.mjs`. **Not tried on an iPhone.**
