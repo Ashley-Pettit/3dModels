@@ -7836,7 +7836,7 @@ sporadic only. Move the drone away from 11 Norman Rd, somewhere near city, same 
 
 - **`inverloch-animals.mjs`** has all of it: the shapes, how each moves, the sounds, and the ones that look after themselves. No pictures, no shaders, no listeners, nothing fetched. Each animal is one mesh with its colours in its corners, bent on
   bones worked out here and written over the same lists each frame: about 0.1 ms on the test computer, which has no graphics chip. Loaded with the town and made behind the loading screen.
-- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo by the three Inverloch Prime signs (on The Glade's lawn until 30 December 2026: "The kangaroo's by the three signs", below), the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
+- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo by the three Inverloch Prime signs (on The Glade's lawn until 30 December 2026: "The kangaroo's by the three signs", below), the dolphin off the end of the jetty, the gull on the surf beach. They're in Go to,
   which stands you facing them (`look`), and brings one home first if somebody's left it somewhere (`beast`, `C.bring`). Left alone, each goes home once you're 150 m off.
 - **Why the kangaroo isn't a car.** It goes where the stick points from the first push, sideways and back too, and turns its body to suit. It has no throttle and no steering, only hops: two a second, longer the further you push, its feet still while
   they're down. In the air it can only turn a little, so it changes direction as it lands. A light push and it walks on its hands and tail. The view doesn't sit behind it (`K.free`): it stays the way you left it and comes round slowly after 1.5 s.
@@ -11826,6 +11826,14 @@ Ash, of the picture: "cool can you make this the loading and share images". It w
   low tree by the sign), and so is the Christmas tree. Left of x 826 it's only a rough copy, as the photo covers it. The shared picture's still from the old camera, with the old words.
 - **116 and 107 KB,** as before (117 and 105). The soft ones are 12.5 and 10.7 KB, and `tools/test-first-paint.mjs` stops one over 14.
 - No code changed: it's two files and their numbers in the styles. Moorooka's and Logan's are as they were.
+
+### It says Inverloch 3D (31 December 2026)
+
+Ash: "Redo the Inverloch loading screen with the name Inverloch 3D". It said Inverloch Prime twice: the name over the messages, and the gold half of the caption in the picture. Both say Inverloch 3D now.
+
+- **The name's in three places that have to match:** `EX_CALLED` in `app.html`, `CALLED` in `tools/pages/first_paint.py` (the page's first paint, and a shared link's on its way to the town), and `CALLED` in `tools/inverloch/torn_card.py`, which writes it in the picture. `tools/test-first-paint.mjs` checks that they do.
+- **Only the loading screen** (Claude's reading). The page's title, the shared link's card and its picture, the signs in A'Beckett Street, invites, photos, and the name under the icon still say Inverloch Prime.
+- The two halves of the picture are the same ones, so nothing else in it moved. Moorooka's still says Moorooka Prime.
 
 ## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 

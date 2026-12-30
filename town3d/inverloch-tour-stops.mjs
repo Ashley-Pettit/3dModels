@@ -27,7 +27,7 @@ export const STOPS = [
     acts: [{ walk: [[-4, -202.4], [14, -202], [31, -201.4], [40.5, -198.5], [40, -191]], v: 4.4, see: [[.8, 1.1, 17, -181, 3]] }, { stay: 2.5, see: [17, -181, 3] }] },
   { id: "ripple", n: "The Ripple and the Rocket Shed", at: [133, -193.5, 1.9, .03], t: "The Ripple brought people and freight to Inverloch by sea for about 40 years. The shed next to her kept the rockets that fired a line out to ships in trouble.",
     acts: [{ stay: 1.5, see: [116.7, -184, 2.6] }, { walk: [[126, -192.6], [112, -192.4], [104, -193.6]], v: 3, see: [[0, 1.1, 116.7, -183, 2.4]] }] },
-  { id: "jetty", n: "The fishing jetty", at: [344.7, -151, 3.05, -.05], t: "Salmon, perch and whiting are all caught in the inlet. Keep an eye out for the dolphin off the end. You can swim as him, too.",
+  { id: "jetty", n: "Jetty & Boat Ramp", at: [344.7, -151, 3.05, -.05], t: "Salmon, perch and whiting are all caught in the inlet. Keep an eye out for the dolphin off the end. You can swim as him, too.",
     acts: [{ walk: [[344.8, -146], [347.6, -136.5], [351.6, -124], [354, -118], [360, -113.8], [370, -114.9], [382, -116.4]], v: 4.6, see: [[.74, 1.1, 377, -98, .4]] }, { stay: 3, see: [375, -98, .4] }] },
   { id: "boat", n: "Rescue 31", at: [340, -112.5, 1, -.1], t: "The orange boat is the Inverloch SES's rescue boat, and you can take her out. Drive her up the ramp and she turns into the truck.",
     acts: [{ ride: "Rescue 31 (SES)", put: [350, -78, -.9, 0, 9] }, { steer: [[318, -52], [262, -48], [205, -66], [150, -72], [100, -40], [40, -20]], v: 19, most: 21, thru: true, cam: [[0, 0], [2, .75, .02, 1.25], [9, .2, 0, 1.15], [14, -.7, .02, 1.25]] }] },
