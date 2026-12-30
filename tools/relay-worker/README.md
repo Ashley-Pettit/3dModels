@@ -5,6 +5,8 @@ Ash, 30 December 2026: "How could we decrease multiplayer lag? ATM feels like 25
 `app.html`), and step 2 is sending where you are 20 times a second, where it's 10 driving and 5 on foot in the live towns. That came later the same morning ("Do 2"), once it was
 measured: about 0.5 MB more of 180 with 12 people about, which is no more than one go differs from the next (24 places are kept for each person, however often they come).
 
+- **Escape Artist's bots** go through it as often as people since that night, all of one phone's in a single message (`bots`, `T.peers.every`), after Ash's "Investigate delay in cars in escape artist its to do with multiplayer and delay". They'd still gone at 10
+  a second each, so on the beta somebody else's bots were about 160 ms behind where a person's car was 105. It's about 110 now, and seven bots send 20 messages a second where it was 66 (`tools/test-inverloch-escape-bots-sent.mjs` plays a whole game between two phones, through the page's own lines).
 - **Where it's used:** only https://prime3d.au/beta/inverloch-au/, till Ash has tried it. The live towns still use the two public brokers (`townRelay`), and
   people there and on the beta don't see each other. `build.py` makes the beta's page from the live one, with `an-relay` in its head (`TOWN_AU`).
 - **What it is:** a Worker, `explore-relay`, on Ash's Cloudflare account, with one Durable Object a room, asked to live in Oceania (`locationHint: "oc"`). A hint is

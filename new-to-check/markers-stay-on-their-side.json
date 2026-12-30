@@ -1,0 +1,26 @@
+{
+  "inv": [
+    "Markers stay on the right side",
+    "Look down a little and turn past somebody in front of you: their name stays in line with them at the top of the screen. It jumped from one side to the other",
+    -187.65,
+    -368.65,
+    0.44,
+    -0.05
+  ],
+  "logan": [
+    "Markers stay on the right side",
+    "Look down a little and turn past somebody in front of you: their name stays in line with them at the top of the screen. It jumped from one side to the other",
+    5754.2,
+    -13194.7,
+    0.292,
+    -0.05
+  ],
+  "moo": [
+    "Markers stay on the right side",
+    "Look down a little and turn past somebody in front of you: their name stays in line with them at the top of the screen. It jumped from one side to the other",
+    -221.5,
+    -455.5,
+    1.754,
+    0.02
+  ]
+}
