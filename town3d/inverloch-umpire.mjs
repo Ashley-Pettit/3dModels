@@ -27,8 +27,8 @@ export function umpire(OVAL, { EDGE = 1.7, GATE = [27.7, -63.5], heads = 36 } = 
   const run = (ta, tb, top, dt, face, fa = 0, fb = 0) => { const da = ta - U.a, db = tb - U.b, d = Math.hypot(da, db), v = d < .15 ? 0 : d * 2.4; let wa = fa + (d ? da / d * v : 0), wb = fb + (d ? db / d * v : 0); const w = Math.hypot(wa, wb); if (w > top) { wa *= top / w; wb *= top / w; }
     const k = Math.min(1, dt * 6); U.va += (wa - U.va) * k; U.vb += (wb - U.vb) * k; U.a += U.va * dt; U.b += U.vb * dt; U.sp = Math.hypot(U.va, U.vb); if (U.sp > .3) U.st += (2.2 + 1.6 * Math.min(U.sp, 8)) * dt;
     const to = face && (U.sp < 2.5 || Math.hypot(face.a - U.a, face.b - U.b) < 9) ? Math.atan2(face.a - U.a, face.b - U.b) : U.sp > .5 ? Math.atan2(U.va, U.vb) : null; if (to != null) U.h += wrap(to - U.h) * Math.min(1, dt * 9); };
-  // (round the players, not through them, and closer by them while they're after you)
-  const clear = (P, by = 1.1) => { for (const p of P) { const da = U.a - p.a, db = U.b - p.b, d = Math.hypot(da, db); if (d >= by) continue; const k = (by - d) / (d || 1); U.a += d ? da * k : by; U.b += db * k; } };
+  // (round the players, not through them, and closer by them while they're after you. ease: how much of the way at once, so a player running past nudges them, and doesn't knock them)
+  const clear = (P, by = 1.1, ease = 1) => { for (const p of P) { const da = U.a - p.a, db = U.b - p.b, d = Math.hypot(da, db); if (d >= by) continue; const k = (by - d) / (d || 1) * ease; U.a += d ? da * k : by * ease; U.b += db * k; } };
   const yell = key => { U.say = key; U.sayT = 0; U.yells++; };
   const quiet = () => { U.say = null; on = 0; told = false; U.mode = "game"; };
   // where they stand off for a helicopter: just outside the line, in the nearest gap between two of the players (each has a place, evenly round it), and not across the gate
@@ -49,14 +49,14 @@ export function umpire(OVAL, { EDGE = 1.7, GATE = [27.7, -63.5], heads = 36 } = 
         else {
           // they pull up in front of you, where you can see them, coming round you if you've your back turned. Then it's one yell after another, less often if you just stand there
           const from = Math.atan2(U.a - you.a, U.b - you.b), side = Math.min(.4, (you.half ?? .6) * .42), off = you.look == null ? 0 : wrap(from - you.look), goal = Math.abs(off) > side ? wrap(clamp(off, -side, side) - off) : 0, near = d < FACE + 5, way = from + (near ? clamp(goal, -.55, .55) : 0), reach = near && Math.abs(goal) > .3 ? FACE + .6 : FACE;
-          let [ta, tb] = inside(.985, you.a + Math.sin(way) * reach, you.b + Math.cos(way) * reach); run(ta, tb, FAST, dt, you, ya, yb); clear(P, .8);
+          let [ta, tb] = inside(.985, you.a + Math.sin(way) * reach, you.b + Math.cos(way) * reach); run(ta, tb, FAST, dt, you, ya, yb); clear(P, .8, Math.min(1, dt * 8));
           if ((wait -= dt) <= 0 && d < (told ? EAR + 8 : EAR)) { const key = !turn ? U.visits > 1 ? "you-again" : "oi" : ROUND[(U.visits + turn + 2) % ROUND.length]; yell(key); told = true; wait = LINES[key][1] + (turn > ROUND.length ? 6.4 : turn ? 2.9 : 1.9); turn++; }
           if (since < 1) up = 1; else if (d < 9) { point = 1; lean = U.say && U.sayT < LINES[U.say][1] ? 1 : .35; } } }
       else if (U.mode === "off") { if (!you || (wait -= dt) <= 0) quiet(); else { run(U.a, U.b, 2, dt, you); point = wait > 1.2 ? 1 : 0; lean = U.say && U.sayT < 1 ? 1 : 0; } }
       if (U.mode === "game") { // (a short kick off the ball, or off where it's coming down, on the side they're on already, and never in the way. They pull up when they've caught up with it, and are off again as it goes)
         const q = ball.time ? { a: ball.to[0], b: ball.to[1] } : ball, da = U.a - q.a, db = U.b - q.b, d = Math.hypot(da, db) || 1, [ta, tb] = inside(.93, q.a + da / d * 15, q.b + db / d * 15); chase = d > 26 || d < 9 || chase && Math.hypot(ta - U.a, tb - U.b) > 2; if (chase) run(ta, tb, d > 45 ? 7.5 : PLAY, dt, d < 24 ? ball : null); else run(U.a, U.b, 1, dt, ball); clear(P); } }
-    // (never over the line, but for standing off it; and never on top of you: they step round, along the line if that's where you've got them)
-    if (!busy) { const lim = Math.max(.99, Math.min(out, Math.hypot(U.a / OVAL.a, U.b / OVAL.b))); for (let i = 0; i < 6; i++) { [U.a, U.b] = inside(lim, U.a, U.b); if (!you || U.mode === "game") break; const da = U.a - you.a, db = U.b - you.b, e = Math.hypot(da, db); if (e >= BUMP - .01) break; const w = Math.atan2(da, db) + .3; U.a = you.a + Math.sin(w) * BUMP; U.b = you.b + Math.cos(w) * BUMP; } }
+    // (never over the line, but for standing off it; and never on top of you: they step round, along the line if that's where you've got them, no further than they have to in any one picture)
+    if (!busy) { const lim = Math.max(.99, Math.min(out, Math.hypot(U.a / OVAL.a, U.b / OVAL.b))); for (let i = 0; i < 90; i++) { [U.a, U.b] = inside(lim, U.a, U.b); if (!you || U.mode === "game") break; const da = U.a - you.a, db = U.b - you.b, e = Math.hypot(da, db); if (e >= BUMP - .01) break; const w = Math.atan2(da, db) + (i ? .04 : Math.min(.15, dt * 4)); U.a = you.a + Math.sin(w) * BUMP; U.b = you.b + Math.cos(w) * BUMP; } }
     // (how far each arm's come up, and how loud they are this moment: the mouth goes with it)
     const ease = (v, to, k) => v + (to - v) * Math.min(1, dt * k); U.point = ease(U.point, point, 7); U.up = ease(U.up, up, 9); U.lean = ease(U.lean, lean, 7); const t = U.sayT; U.shout = U.say && t < LINES[U.say][1] ? .35 + .65 * Math.abs(Math.sin(t * 9.5) * Math.cos(t * 3.1)) : 0;
     if (you && U.point > .02) { // the nearest way off the ground, from where you are

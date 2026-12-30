@@ -97,9 +97,9 @@ Bangerz (GitHub @Bangerz) is Ash's brother and works on Inverloch.
 
 The bullet points are Claude's reading of those instructions; if Ash words it differently, their wording wins.
 
-## New to check: add what you change
+## What's new: add what you change
 
-New to check, near the top of Settings (only Ash and his testers Rod, Hotrod and Ben see it), lists each town's newest things, each a jump to where to see it. **Every new thing is a small file
+What's new, near the top of Settings (New to check until 30 December 2026), lists each town's newest things, each a jump to where to see it. **Everybody can read it.** **Every new thing is a small file
 of its own, `new-to-check/<what it is>.json`.** Add one with every pull request that changes something you can see or try in a town, in the same pull request:
 
 ```json
@@ -109,19 +109,21 @@ of its own, `new-to-check/<what it is>.json`.** Add one with every pull request 
 }
 ```
 
+- **Write it for a visitor:** what's different, and how to see it. Nothing said to Ash or his testers, no names of theirs, nobody's home picked out by its number, and nothing that gives away what's hidden (where the golden car is). For what only Ash and his testers
+  Rod, Hotrod and Ben should get, put `"for": "admin",` first in the file. `tools/test-new-to-check.mjs` stops the usual slips.
 - The towns are `inv`, `logan` and `moo`: put in each one that has the change. After the name and what it is come `x, z, yaw, pitch`: where you stand (eye height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)`
   looks at the target). Jump to it once to check the thing is in view.
-- **Don't add to `INV_NEW`, `LOGAN_NEW` or `MOO_NEW` in `app.html`:** those hold what was there before 30 December 2026, and `tools/test-new-to-check.mjs` stops a pull request that does. A test of yours that checks its entry reads the file.
+- **Don't add to `INV_NEW`, `LOGAN_NEW` or `MOO_NEW` in `app.html`:** those hold what was there before 30 December 2026, which was written to Ash and his testers, so only they see it, and `tools/test-new-to-check.mjs` stops a pull request that does. A test of yours that checks its entry reads the file.
 - Don't write a date or a place in the order. The build has the newest first, by when the file came into `main` (`tools/pages/new_to_check.py`).
 - Changed something that's in the list already? Take its old entry out (its file, or its line in `app.html`) and add a new file, so it's at the top again.
 
 Where this comes from: on 13 December 2026 Ash said "New to check not loading the new things. Make sure works and is in all 3 towns", and on 29 December 2026 "check why these things haven't been going into" it. They were in there, but every thread put its own
-at the top of one list, they clashed, so they went a few lines down, nothing sorted them and only five showed: the newest could be 27th. The same day he had Patch notes taken out of Settings, "to avoid confusion", so New to check is the only list of what's changed. Don't
-bring Patch notes back. This section is Claude's reading of that; if Ash words it differently, his wording wins.
+at the top of one list, they clashed, so they went a few lines down, nothing sorted them and only five showed: the newest could be 27th. The same day he had Patch notes taken out of Settings, "to avoid confusion", so this is the only list of what's changed. Don't
+bring Patch notes back. On 30 December 2026 he said "Make whats new public"; that the older ones stay with him and his testers is Claude's choice, as they were notes to him. This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
 ## A model, not a game
 
-The towns are models people look round together, a community tool. Anything a person can read or hear in one says **people, someone else or a visitor**, never player, and **the town or the model**, never the game: buttons, cards, toasts, New to check, link
+The towns are models people look round together, a community tool. Anything a person can read or hear in one says **people, someone else or a visitor**, never player, and **the town or the model**, never the game: buttons, cards, toasts, What's new, link
 previews, what Google's told, and the iPhone app's pages. Don't say "play" for being in a town ("Role", not "Play as"). Names in the code, saved settings and notes like this one can stay as they are.
 
 - The dino, Escape Artist and the race are games, so in those, and in the Games switch and list that hold them, game and player are fine. So is a real one, like the footy on the oval.
@@ -174,7 +176,7 @@ Ash words it differently, their wording wins.
 
 Every tester (an agent or a person running Explore to check something) sets their player name to **Tom**: type Tom when Explore
 asks for a name, or set `localStorage["an-player"] = "Tom"` before the page loads in a scripted browser. Never join as Ash (or
-Ashley): that name turns on Ash's admin tools (New to check, the stick notes, his drives), and in multiplayer it shows up as Ash
+Ashley): that name turns on Ash's admin tools (Settings' Admin, the older things in What's new, his drives), and in multiplayer it shows up as Ash
 himself. Don't use a role's name (Ren, Jo, Sam, Ari), "Mate", "Claude" or "Tester", and don't leave it blank. Two or more at once are
 "Tom 1", "Tom 2". When you brief another agent to test, put this in its instructions, because it may not see this file.
 
@@ -557,6 +559,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   helicopter over it, one phone sends a word of under 700 characters twice a second. And another player's helicopter is made a second time, out of sight, as they get in it if there's no copy of it here, when their figure in it is made anyway, thumbs down or not. **Not confirmed on his iPhone yet: if a stick drops only with another player in a helicopter, take the `heliToo(` call out of `C.peerTook` first.**
 - **29 December 2026: an umpire on the footy oval, who yells at you** (Inverloch only: `town3d/inverloch-umpire.mjs`, called from `inverloch-players.mjs`). The sticks' code isn't touched, and there's no listener or timer. Their seven yells (90 KB) are fetched behind the loading screen. New in play: four small shapes, only drawn while
   the players are; and, once you've walked onto the ground, a speech bubble (on the page from the start, only moved, faded and given its words) and a recording of a second or two, decoded as it's played, as Escape Artist's radio is. **Not confirmed on Ash's iPhone yet: if a stick drops only on the oval, take the `T.snd?.line?.("umpire"` call out first, then `talk()`.**
+  Since 30 December they're moved in every picture, not every second one: a few sums and four small lists (six pieces) sent to the graphics chip, within 135 m of the reserve on foot. No listener, timer, fetch or page change.
 - **29 December 2026: the paramedics wait for the helicopter's blades** (Inverloch only, on the footy oval: `turning` and `S.near` in `town3d/inverloch-landing.mjs`, `unsafe` in `app.html`). The sticks' code isn't touched, and there's no listener, timer, fetch or page change. For about 10 seconds while a paramedic's at your helicopter, Engine start, Up and
   Autodrive don't start it **on purpose**, and it says so. **Not confirmed on his iPhone yet: if a helicopter won't go on the oval, that's the first to look at.**
 - **29 December 2026: the helicopter's Engine stop** (Blades off at first; all three towns, only while you're in a helicopter). The sticks' code isn't touched, and there's no timer, fetch or page layout change. New in play: one more button, there from getting in to getting out, its one touch listener passive. With the blades off the stick does

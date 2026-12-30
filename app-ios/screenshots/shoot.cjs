@@ -38,7 +38,7 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
     // then a few steps to the first parked car, into it, and down A'Beckett Street towards the bakery by itself
     // (one was parked beside you at the clock's spot until 28 December 2026: the kerb comes out there now, with garden beds along it)
     await stand(-189.5, -349, 0.4, 0);
-    await p.getByText('Get in the car', { exact: true }).click(); await p.waitForTimeout(3000);
+    await p.locator('#bsCarBtn', { hasText: /\bcar\b/i }).click(); await p.waitForTimeout(3000);  // (by its id: its words have changed once already)
     await p.evaluate(() => BS.town.car.driveTo(-75, -341));
     await p.waitForFunction(() => BS.fly.pos.x > -158 && BS.fly.pos.x < -110, null, { timeout: 120000, polling: 200 }); await shot('3-driving', 0);
     await p.evaluate(() => BS.town.car.enter()); await p.waitForTimeout(2000);

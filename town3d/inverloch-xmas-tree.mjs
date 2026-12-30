@@ -1,5 +1,5 @@
 // The town's Christmas tree, on the lawn out the front of The Hub, 16 A'Beckett Street, from the four photos Rod took of it on 28 December 2026 ("Create model of the Christmas tree that can be enabled/disabled by
-// admin or time of year"). It's up in December and the first week of January, and Ash can put it up or pack it away for everyone whenever he likes (Settings, Just you): invXmasDay in app.html. Nothing of it's fetched
+// admin or time of year"). It's up in December and the first week of January, and Ash can put it up or pack it away for everyone whenever he likes (Settings, Admin): invXmasDay in app.html. Nothing of it's fetched
 // or made while it's away. (There was a made-up one at The Glade for a day, before the photos came.)
 //
 // How it was measured: the four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner and flagpoles, which were measured already. It's 5.15 m to its tip, which
