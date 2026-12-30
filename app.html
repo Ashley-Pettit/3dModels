@@ -2388,7 +2388,6 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
    out to the right of the headings) */
 .bs-me, .bs-me-grpin, .bs-me-sec { grid-template-columns: minmax(0, 1fr); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
 .bs-me > * { min-width: 0; }
-.bs-me-grp:has(> .bs-me-grpin > .bs-me-sec[style*="none"]:only-child) { display: none; }  /* (Market day and carnival, with neither to switch: they're always up) */
 /* folded up inside a section: What's new's days, and each part of Admin */
 .bs-me-new > summary { box-sizing: border-box; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.09); color: #fff; font: 700 0.84rem/1.25 var(--ui); cursor: pointer; list-style: none; }
 .bs-me-new > summary:hover { background: rgba(255, 255, 255, 0.15); }
@@ -2422,7 +2421,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-num { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 650 0.84rem/1.2 var(--ui); }
 .bs-me .bs-me-num input { flex: none; width: 5.2em; height: 40px; padding: 0 10px; text-align: right; }
 .bs-me-key { display: flex; gap: 8px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; width: auto; } .bs-me .bs-me-key .who { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
-.bs-me-num small, .bs-me-show small, .bs-me-go small { display: block; margin-top: 2px; font: 500 0.76rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.72); }
+.bs-me-num small, .bs-me-show small, .bs-me-go small, .bs-me-way small { display: block; margin-top: 2px; font: 500 0.76rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.72); }
 /* buttons: quiet ones, with their icon, and the yellow one */
 .bs-me-go, .bs-me-exit { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.84rem/1.2 var(--ui); text-align: center; text-decoration: none; cursor: pointer; }
 .bs-me-go:hover, .bs-me-exit:hover { background: rgba(255, 255, 255, 0.18); }
@@ -2436,6 +2435,8 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-role > :last-child:nth-child(odd) { grid-column: 1 / -1; }  /* (three of them: no empty corner) */
 .bs-me-role.bs-me-3 { grid-template-columns: repeat(3, 1fr); } .bs-me-role.bs-me-3 > * { grid-column: auto !important; }  /* (the controls style on a computer: WASD, Simple and Google Earth) */
 .bs-me-role button { min-height: 40px; padding: 4px; border: 0; border-radius: 9px; background: none; color: inherit; font: 650 0.8rem/1.15 var(--ui); cursor: pointer; }
+/* (one of three in Admin, with its name over it and what it comes to under it) */
+.bs-me-way { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); margin-bottom: 8px; } .bs-me-way > span { font: 650 0.84rem/1.25 var(--ui); }
 .bs-me-role button:hover { background: rgba(255, 255, 255, 0.1); }
 .bs-me-role button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-me-tops { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
@@ -21385,9 +21386,9 @@ const handle = async (m, post) => {
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=12" : "../moorooka-landmarks.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=30", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=19", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=153", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=31", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=20", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=154", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21409,8 +21410,8 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
-    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=1c548eee", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
+    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=cf582999", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
     const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=33", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
@@ -24205,7 +24206,7 @@ const handle = async (m, post) => {
   // all of it. Now the model clears the Glade's spots from the start (INV_GLADE_CLEARINGS) and Jump to lists its places (INV_GLADE_JUMPS:
   // name, where you stand, what you face, pitch). Both are copies of glade-foreshore.mjs's `clearings` and `gladeJumps`, kept the same by
   // tools/test-inverloch-glade-lazy.mjs. The files come once the loading screen has gone and you're within INV_GLADE_NEAR metres of the
-  // Soundshell (INV_GLADE_AT), or you turn on Market day (invGladeLoad). The Soundshell itself is on Rod's list (inverloch-soundshell.mjs), so it's always there
+  // Soundshell (INV_GLADE_AT) (invGladeLoad). The Soundshell itself is on Rod's list (inverloch-soundshell.mjs), so it's always there
   const INV_GLADE_CLEARINGS = [{"lat":-38.6353916,"lon":145.7302136,"r":2},{"lat":-38.63525689,"lon":145.72968417,"r":0.16}];
   const INV_GLADE_JUMPS = [["Inverloch Soundshell",[13.9,-198.8],[18.6,-178.55],-0.05],["The Glade · Esplanade steps",[12.5,-222.6],[12.5,-213.95],-0.05],["The yacht club's boat ramp",[70.5,-113.2],[97,-125.8],0]];
   const INV_GLADE_AT = [18.6, -178.55], INV_GLADE_NEAR = 250;
@@ -24278,7 +24279,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=2",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=4",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=19",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=20",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=2",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27739,7 +27740,7 @@ const handle = async (m, post) => {
     ["The drone keeps its sound", "On a computer with Use mouse. Pick up the remote here and hold the left button to fly it: it buzzes all the way now. It went silent for as long as you held the button, and Take photo stood where 360 should be", -320.51, 119.34, -2.042, -0.42],
     ["The picture on the links you share, taken again", "Tap Join a friend and send yourself a link: the card has the Rotary clock's corner as it is now, with the new clock and gardens. This is where it was taken from. A chat you've already sent a link in may go on showing the old one there", -191.5, -352.5, -0.82, 0],
     ["The loading picture, taken again", "Reload the page: the picture behind the name has the Rotary clock's corner as it is now, with the new clock, gardens and picture blocks, the war memorial and The Hub. This is where it was taken from", -191.5, -354, -0.83, 0.02],
-    ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Admin, Always up.", -183.6, -375.4, 2.36, 0.1],
+    ["The Christmas tree out the front of The Hub", "The real one, from Rod's four photos: five metres tall and leaning a little, red and gold baubles, small warm lights, on its red drum inside the white picket fence. It's up from 1 December to 6 January by itself. Ash can put it up or pack it away for everyone in Settings, Admin, Market day, carnival and tree.", -183.6, -375.4, 2.36, 0.1],
     ["No white circle when you fly", "On a computer with Use mouse. Get in this helicopter and hold the left button: it flies where you point, as before, with no white circle in the middle of the view. The plane and the drone are the same", -253, -480.6, 2.138, -0.03],
     ["Invites say Prime", "Tap Join a friend and invite someone: the message and its preview say Inverloch Prime now, not Inverloch in 3D", -183.6, -352.4, -0.47, 0.03],
     ["The helicopter's right button pivots", "On a computer with Use mouse. Up in the air, hold the right button and drag: it turns on the spot, as the drone does, and the left button then goes the way you've turned. It used to bring you down. Scroll down to land, or press Get out once you're nearly there", -258.4, -480.2, 2.64, -0.05],
@@ -27826,13 +27827,13 @@ const handle = async (m, post) => {
     ["Escape Artist: who's been asked", "The card that starts a game lists everyone else in town: asked and no answer yet, said no, has games switched off, or flying and driving and so asked once they let go. If somebody's hands are full, a line at the top tells them a game's waiting. During a game, whoever started it hears if someone says no", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: planes in the last minute", "The escape artist's plane is 15% slower than the police's, and slower still the longer they stay free, but never under half. Their roll is called Dodge now, and in the last minute it's back in 10 seconds, not 20. The helicopter you get for catching someone had no Boost button. It does now, and Shift: Boost is in the list of keys", -221.2, -649.4, -0.13, -0.05],
     ["Somebody else's van stays white", "Linda's wildlife van went black for everybody watching when whoever was driving it pressed Lights (1). Drive it with a friend looking on: it stays white with its logo, and its lights flash", -337.64, 124.08, -1.674, -.08],
-    ["Ian has the hi-vis vest", "It was on one of the volunteers at the barbecue. Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival): he's walking round the stalls in it, name badge and all", -9.3, -184.9, -0.07, -0.05],
+    ["Ian has the hi-vis vest", "It was on one of the volunteers at the barbecue. Press the Market Day button at the foot of the steps first: he's walking round the stalls in it, name badge and all", -9.3, -184.9, -0.07, -0.05],
     ["The view doesn't jump with the mouse", "On a computer, the view could swing right round by itself while you looked about, worst after walking with W, A, S, D or closing a card. It asked Windows for the mouse in the way that does that. It always asks the steady way now, and in a browser that can't, a jump out of nowhere isn't counted", -164.1, -357.8, -0.127, -0.05],
     ["Click a person and you just walk", "Clicking on somebody used to bring up Join them, or Come to me. Now that's only for their name, or their arrow at the edge of the screen", -164.1, -357.8, -0.127, -0.05],
     ["Linda stands up straight", "She walked with her knees bent and her head low, like a hunchback, with the crate in her hand. She takes shorter steps now, holds her head about 8 cm higher as she walks, and bends her knees to pick the crate up.", -344.2, 107.2, -2.455, -.05],
     ["Nobody's stuck in the footpath", "If your computer asks for less motion (on Windows, Animation effects switched off), the town used to take that as stop everybody: they stood frozen where they were first put, up to 36 cm down in the footpath, and two were inside parked cars. The man at this window was one. They all walk now, whatever it's set to, and the water, boats and gulls move too", -36.7, -459.1, 0.67, -0.1],
     ["Fewer people around town", "About 30% fewer, all over: on the footpaths, in the parks and on the beach. This is the main street", -164.1, -357.8, -0.127, -0.05],
-    ["Market day's stalls are back as they were", "Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival). The fruit, coffee and bread stalls drawn from photos are gone, and the four that were on those sites before are back. The Lions' stall, its volunteers and Ian are as they were", -4.2, -185.2, -0.073, 0.02],
+    ["Market day's stalls are back as they were", "Press the Market Day button at the foot of the steps first. The fruit, coffee and bread stalls drawn from photos are gone, and the four that were on those sites before are back. The Lions' stall, its volunteers and Ian are as they were", -4.2, -185.2, -0.073, 0.02],
     ["Williams Street's front doors", "Press this one to claim the townhouse, from 2 m or closer. Most of the new front doors along here did nothing before. The gaps between The Reefs' garages, where you could see through to the grass, are closed up too", 6.815, -508.115, -0.035, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, 30% faster than the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: ten minutes", "Games go for ten minutes now, not five. Points count double from 7 to 9 minutes in, with a call on the radio, and everyone's still put in a plane with a minute to go. Nobody can fly higher than 200 m, bots are 5% slower, and whoever's in front goes a little slower, the further in front the more. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
@@ -27842,13 +27843,12 @@ const handle = async (m, post) => {
     ["Bins, tables and poles don't stop you", "Walk or drive straight through this picnic table, and the bins by it. Every small thing is the same now: bins, tables, seats, bollards, pots, signs and poles. The trees and bushes behind still stop you, and so do fences, walls and other cars", 57, -189.2, -2.214, -0.12],
     ["Claim a house by pressing its front door", "Ash's idea. Walk up to a house and press its front door from 2 m or closer: the card to claim it comes up, the one that's in Layers too, and your sign goes in beside the door. Press the door again later for your own card, or for whoever's claimed it. The houses built from photos often have no door drawn, so any wall of those does it", 42.4, -775.8, -1.616, -0.05],
     ["Alex Scott's roof sign stands on its verandah again", "The new shops had left the agency's verandah out, so its signs and red posts were hanging in the air. Its roof is back, iron like the shops beside it, from the pie shop's to Benny's and over the arcade's way in, with a lining over your head and the red boards closed at the ends. The sign's legs stand on it, each on a plate, and run up the back of the boards. The post by Benny's is a guess. On Ultra, the old verandahs' bare frames are gone from both sides of the street too: they hung in the air in front of the new shops", -179.35, -348.21, -2.5, 0.16],
-    ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival). He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
+    ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first. He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
     ["The V/Line bus, at the coach stop", "The bus is a V/Line coach now: white with purple ends, INVERLOCH in lights over the windscreen and the name in plain letters. It's parked at the stop on The Esplanade by the Environment Centre, its door where you'd wait. Get in and it drives as it did, and everyone else sees the same coach. The stop's yellow lines are on the road from end to end as well: their middles were under it", -20.91, -281.01, -2.878, -0.04],
     ["Claim this as my house", "Stand out the front of a house, open Layers and press Claim this as my house. Type a first name, and a little sign goes in there that everyone sees: \"Sam's house\". The same card has Why doesn't my house look like the real one?, and a way to ask for it to be updated, which writes you an email to send to Ash. Tap a sign to take the name off", -14, -531, 4.55, -0.05],
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -247.5, -437.2, 1.712, -0.06],
     ["The motel's back wing", "The Motel on A'Beckett goes round the corner at the end of its drive now, as in Rod's photos over the back fence: cream blocks, one tiled roof with blue gutters, two more rooms on a verandah, the blue gate, and the gas cylinders behind. It was lawn", -296.2, -427.5, -0.027, 0.02],
     ["Across the road from Mitre 10", "From Rod's photos: the street lights, the young trees, two old gums, the picnic tables and the bus shelter on the grass, and over the highway the green sign with the big gums behind it. It was a row of round made-up trees", -1098.5, -999.3, 0.03, 0.04],
-    ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Admin, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree's the real one now, out the front of The Hub", 27, -204, -1.816, 0.08],
     ["The Esplanade's line round the bend", "From Rod's photos: one white line with no gaps, round past The Ripple and the yacht club, where it was dashes", 70, -209, -1.78, -0.12],
     ["Bayview Avenue's bike lanes", "Between Reilly Street and the BP, from Rod's photos: a white line in from each kerb, and dashes across the BP's drive", -70, -627.2, 1.641, -0.1],
     ["The road by the caravan park", "From Rod's photos: there's nothing painted down the middle past the Angling Club, and the cabins are cream with white roofs. They were khaki, and the road had dashes all the way", 1066.9, -297, 1.169, -0.03],
@@ -27971,7 +27971,7 @@ const handle = async (m, post) => {
     ["The reserve's brick toilets, from Rod's photos", "Behind the footy club rooms, where there was a plain box with an orange roof. Red-brown brick with a flat green roof, GENTS at one end and LADIES at the other behind black mesh gates, the drinking tap in its niche, and concrete paths from the gravel. The gates are shut in Rod's photos, so they're shut here", -331.5, -495, 2.732, 0.02],
     ["The hedge along Bolding Place", "Tea-tree and wattle all the way from the Men's Shed's yard past the toilets, with bigger trees at the far end. This was open lawn from the lane to the club rooms. The blue-green cabinet by it is the reserve's switchboard", -352.5, -486.5, -2.695, 0.08],
     ["The pole in the road at Mitre 10 is gone", "It was a bare one, just outside the kerb where you turn into Cashin Street. The power pole on the grass is still there.", -1124, -1000, -1.973, 0.12],
-    ["The carnival's off until you press its button", "Just inside the gate on Reilly Street, on your right: a stand like Market day's, in red and cream. Press the yellow button and the rides go up. Press it again and they're packed away. It's in Settings too, under Market day and carnival. It stays how you leave it for everyone, as Market day does, and anyone else's press only changes their own screen", -154.3, -515.3, 1.21, -0.02],
+    ["The carnival's off until you press its button", "Just inside the gate on Reilly Street, on your right: a stand like Market day's, in red and cream. Press the yellow button and the rides go up. Press it again and they're packed away. It stays how you leave it for everyone, as Market day does, and anyone else's press only changes their own screen", -154.3, -515.3, 1.21, -0.02],
     ["Inverloch Men's Shed, from Rod's photos", "There was only grass here. Now it's the long green shed, cut into the hill: the roller door, the dark windows, the Merv Riley Shed's door under its clear awning, solar panels on the roof, and a garden with stakes and big round bushes. A wall of old sleepers holds the lawn up beside the driveway", -381, -512, -2.921, -0.03],
     ["The Men's Shed's garage and the gravel car park", "Two dark roller doors back under a brown roof, with a lean-to down the side, and concrete out the front with two disabled bays. The gravel goes all the way out to Sandy Mount Avenue, where there was a thin tan track, and across to the footy club rooms", -359.5, -510, 2.684, 0.02],
     ["The Men's Shed's banner and covered walkway", "From the new footpath on Sandy Mount Avenue, by its seat. To walk through, go round to the lawn and down the three steps, past the benches and the tables", -408, -489.9, -1.259, 0.05],
@@ -27993,7 +27993,7 @@ const handle = async (m, post) => {
     ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
     ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -191.5, -352.5, -0.82, 0],
-    ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Market day and carnival). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
+    ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first. From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
     ["The Lions' volunteers", "Eight of them, in the club's blue shirts, once the Market Day button's been pressed. Two are cooking, and one out the front waves when you walk up. They're nobody in particular: no names, and no real faces", -13.2, -187.8, -0.45, 0],
     ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
     ["The sandy track through the bush to the beach", "From the shelter, under the branches and out by the sand. The bush stopped 15 metres short of here before, and now it comes right up to the shelter. Where the track goes once it's in the trees is a guess", -102.6, -138, -2.47, 0],
@@ -28256,7 +28256,7 @@ const handle = async (m, post) => {
     ["Walk through the fish and chip tables", "Inlet Fish & Chips: nothing stops you at the picnic tables or the umbrellas", -84, -349.8, 1.2, -0.25],
     ["Bowls club lines on the green", "They lie on the grass all the way along, up and down with it. So do the lines on the ovals and tennis courts", 205, -148, 0.55, -0.12],
     ["The golden helicopter is a secret too", "Hidden like the golden plane, and the same golden possum mission here brings out both, for good. Go to has the way to each after that. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
-    ["Market day stays how you leave it", "Press the yellow button at the foot of the Esplanade steps (or Settings > The Glade > Market day): on stays on and off stays off, for everyone, until you change it. Someone already there sees it within about half a minute. Other people's own presses only change their own screen", 13.6, -213.4, -2.613, -0.2],
+    ["Market day stays how you leave it", "Press the yellow button at the foot of the Esplanade steps: on stays on and off stays off, for everyone, until you change it. Someone already there sees it within about half a minute. Other people's own presses only change their own screen", 13.6, -213.4, -2.613, -0.2],
     ["The houses for sale, in more detail", "13 Wonthaggi Road. The houses for sale have weatherboards or bricks, a tiled or iron roof, window frames and curtains, a proper front door, gutters and downpipes, and a garden bed and letterbox. It's our own detail, not the real house's: the listing has that", 68.6, -1262.1, 3.069, 0.06],
     ["A house for sale with a garage", "67 Tamara Crescent. Where a drive runs up to the front there's a garage door at the end of it. There's an air conditioner round the side and a meter box", -2042.6, -39.1, 0.051, 0.05],
     ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the sharp graphics are in and what's all round you is loaded. Then walk off and turn right round straight away: it should be smooth", -184.5, -350.2, -0.46, 0.04],
@@ -33039,7 +33039,7 @@ const handle = async (m, post) => {
     return load;
   }
   // ---- Market day stays how Ash leaves it, for everyone (Ash, 23 December 2026: "If I turn the market on in Inverloch, leave it on. For
-  // all players to see. And vica versa"): turned on or off while playing as Ash (the button or Settings), it's kept on Ash's Worker, in the
+  // all players to see. And vica versa"): turned on or off by an admin (the button, or Settings, Admin), it's kept on Ash's Worker, in the
   // map edits' store as a layer of its own (EDITS_API, "inverloch-market": one [on, when] a press, the newest counts), and every player's
   // market follows. Anyone else's press still works, on their own screen only, until Ash next changes it or they open the town again.
   // Asked for within 400 m of the Glade, then every 30 s there while the page is showing. As with the vet's sign and the map edits, nothing
@@ -33071,19 +33071,20 @@ const handle = async (m, post) => {
   // (season: for what goes up and comes down with the time of year. The day it changes counts as a press, so Ash's own switch wins from when he uses it until the next of those days)
   // (layer: what it's kept as. at: the middle of it. has: whether it's here to be switched. set: on or off, given where you are, and whether that worked. stand: its big button, if it has one)
   // Always up (Rod, 28 December 2026: "Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear", and Ash:
-  // "yes both"): Ash's switches in Settings, Admin (S.keep). It's kept as a 2 where a press is a 1, which a page from before this reads as on. While it is, S.kept says so: the stand with its big button is gone
-  // for everybody, and so are the players' own switches in Settings
+  // "yes both"), in Settings, Admin. It's kept as a 2 where a press is a 1, which a page from before this reads as on. While it is, S.kept says so: the stand with its big button is gone for everybody
+  // On / User selects / Off (Ash, 30 December 2026: "3 way toggle for market day. On / user selects / off. Same for carnival"): S.choose. On is always up, above. User selects is up as the town opens, with its button there for each visitor to do as
+  // they like on their own screen (an admin's own press still says how it starts for everybody). Off isn't in town at all (S.off): packed away, and its stand gone too. That's kept as a 0 with a 1 after when it was, so a page from before this has it packed away
   // (opens: up as the town opens, since then, till Ash next presses it. INV_UP, above)
   function invKept(T, { layer, at: MID, has, set, sorry, stand = () => null, season = null, opens = 0 }) {
-    const S = { on: null, kept: false, at: 0, dead: false }, API = EDITS_API + layer;
+    const S = { on: null, kept: false, off: false, at: 0, dead: false, get way() { return S.kept ? "on" : S.off ? "off" : "user"; } }, API = EDITS_API + layer, take = ([v, at, out]) => { S.at = at; S.on = !!v; S.kept = v === 2; S.off = !v && !!out; };
     let seen = 0, asked = -Infinity, look = 0, busy = null, owed = null, sending = false, sentAt = -Infinity, told = false;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
     const quiet = () => T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live;
     S.shared = () => adminOn();
     S.refresh = () => busy ||= (async () => { asked = performance.now();
-      try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) { S.at = q[1]; S.on = !!q[0]; S.kept = q[0] === 2; } } catch {}
-      const due = season?.(); if (due && due[1] > S.at) { S.at = due[1]; S.on = S.kept = due[0]; }
-      if (opens > S.at) { S.at = opens; S.on = true; S.kept = false; }  // (if the Worker doesn't answer, too)
+      try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) take(q); } catch {}
+      const due = season?.(); if (due && due[1] > S.at) take([due[0] ? 2 : 0, due[1]]);
+      if (opens > S.at) take([1, opens]);  // (if the Worker doesn't answer, too)
       busy = null; })();
     const send = async () => { if (sending || !owed || S.dead) return; sending = true; sentAt = performance.now(); const q = owed; let bad = -1;
       try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Pass": editsPass() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
@@ -33092,14 +33093,14 @@ const handle = async (m, post) => {
       else if (bad && !told && !S.dead) { told = true; toast(sorry, 4000, true); } };
     // you've just turned it on or off: true if that's for everyone
     S.pressed = on => { seen = S.at; if (!S.shared()) return false;
-      S.on = !!on; S.kept = false; seen = S.at = Math.max(Date.now(), S.at + 1); owed = [on ? 1 : 0, S.at]; send(); return true; };
-    // always up, or not any more: packed away then, with its big button back. True if that's for everyone. (It goes up here as it does for anybody, once you're near)
-    S.keep = on => { if (!S.shared()) return false; S.on = S.kept = !!on; S.at = Math.max(Date.now(), S.at + 1); owed = [on ? 2 : 0, S.at]; send(); if (!thumbs() && !quiet()) S.follow(); return true; };
-    // put up or packed away here, if Ash changed it since this screen last did. Then its stand, which goes once what it switches is up for good
+      take(owed = [on ? 1 : 0, Math.max(Date.now(), S.at + 1)]); seen = S.at; send(); return true; };
+    // "on", "user" or "off", an admin's. True if that's for everyone. (It goes up here as it does for anybody, once you're near)
+    S.choose = way => { const v = { on: [2], user: [1], off: [0, 1] }[way]; if (!v || !S.shared()) return false; take(owed = [v[0], Math.max(Date.now(), S.at + 1), ...v.slice(1)]); send(); if (!thumbs() && !quiet()) S.follow(); return true; };
+    // put up or packed away here, if Ash changed it since this screen last did. Then its stand, which goes once what it switches is up for good, or gone for good
     S.follow = () => { const F = BS.fly; if (S.dead) return;
       if (S.on !== null && S.at > seen && has()) { const inCar = !T.walk || T.car?.in, pose = F?.pos && { x: F.pos.x, z: F.pos.z, ...(inCar ? { radius: 3 } : {}) };
         if (set(S.on, pose)) seen = S.at; }
-      if (S.at <= seen) stand()?.away?.(S.kept); };
+      if (S.at <= seen) stand()?.away?.(S.kept || S.off); };
     // (asked for behind the loading screen, to go up there if it's on and the answer's in time. Market day's is asked for by the Glade: invGladeLoad)
     S.early = () => { if (exLoad) S.refresh().then(() => { if (exLoad) S.follow(); }); };
     S.frame = () => { const now = performance.now(); if (now < look) return; look = now + 700;
@@ -33252,7 +33253,7 @@ const handle = async (m, post) => {
     // festoon bulbs under the front eave, lit while the market's on
     const bulbs = mesh(); for (const sd of [1, -1]) for (let i = 0; i <= 8; i++) { const x = -RX + 0.08 + i * (2 * RX - 0.16) / 8, y = EY - 0.06 - Math.sin(i / 8 * Math.PI) * 0.03, d = SZ + (RD - 0.04) * sd;
       bulbs.box(upright, x - 0.024, x + 0.024, y - 0.055, y, d - 0.024, d + 0.024, lin("#fff0c2")); }
-    const parts = m.addParts([body.done(), cap.done({ roughness: 0.3 }), bulbs.done({ roughness: 0.2 })]); let gone = false;  // (gone: always up, so it's not here: P.away)
+    const parts = m.addParts([body.done(), cap.done({ roughness: 0.3 }), bulbs.done({ roughness: 0.2 })]); let gone = false;  // (gone: always up, or not in town at all, so it's not here: P.away)
     // the button's press: down along its own tipped axis
     const p0 = put(0, 0, 0), p1 = put(0, -0.06, 0), DN = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
     // the sign under the awning, both sides: MARKET DAY / Press the button while it's off; MARKET'S ON / Press to pack up while it's on (and the carnival's the same)
@@ -33297,7 +33298,7 @@ const handle = async (m, post) => {
     // (its round button waits off the screen till you're near, and only its place and size on the screen change, by transform: so nothing on the page comes, goes or is laid out again under a thumb on a stick)
     const park = () => { if (last === "away") return; last = "away"; btn.tabIndex = -1; btn.setAttribute("aria-hidden", "true"); btn.style.transform = "translate(-400px, -400px)"; }; park();
     P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const now = performance.now(), dt = Math.min(0.1, (now - tick) / 1000); tick = now;
-      show();  // (turned on or off in Settings too)
+      show();  // (turned on or off in Admin too)
       frame?.(now, F.pos); if (gone) return;
       if (down > 0) { down = Math.max(0, down - dt / 0.22); const k = Math.sin(down * Math.PI) * (down > 0.5 ? 1 : down * 2);  // (down fast, back up a touch slower)
         try { parts.setMatrix(1, new BS.B.THREE.Matrix4().makeTranslation(DN[0] * k, DN[1] * k, DN[2] * k).elements); } catch {} }
@@ -66597,51 +66598,23 @@ float anNoise(vec2 p) {
       go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality));
       return section;
     };
-    const gladeMarketSection = () => {
-      const section = el("div", "bs-me-sec");
-      const toggle = el("button", "bs-me-show");
-      toggle.type = "button"; toggle.setAttribute("role", "switch");
-      // (the Glade comes in only once you're near it, invGladeLoad: Market day turned on from anywhere else fetches it first. Its notes are
-      // forced: in Explore a plain toast that isn't on TOAST_KEEP's list never shows, so pressing it in a car said nothing)
-      const market = () => T.glade?.market;
-      // (before the Glade's in, it says what Ash left it at for everyone: invMarketDay)
-      const day = T.marketDay, isOn = () => !!(market() ? market().enabled : day?.on);
-      const sync = () => { toggle.setAttribute("aria-checked", String(isOn())); section.style.display = day?.kept ? "none" : ""; };  // (always up: there's nothing to switch)
-      { const lab = el("span", "", "Market day"); lab.append(el("small", "", "The Lions' stalls at The Glade")); toggle.append(lab, el("i")); }
-      if (!market()) day?.refresh().then(sync);
-      toggle.onclick = async () => {
-        const enabled = !isOn();
-        if (enabled && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to set up the market.", 3200, true);
-        if (!market()) { toggle.disabled = true; const ok = await T.gladeLoad?.(); toggle.disabled = false;
-          if (!ok || !market()) return toast("The Glade couldn't load. Check your connection and try again.", 3200, true); }
-        if (!market().setEnabled(T.pair.cur, enabled, F.pos)) return toast("Move clear of the stall sites and try again.", 3200, true);
-        if (day?.pressed(enabled)) toast(enabled ? "Market day is on for everyone. It stays on until you turn it off." : "Market day is off for everyone.", 3200, true);
-        sync();
-      };
-      sync();
-      section.append(toggle);
-      return section;
-    };
-    // the Family Carnival, as its button has it (invCarnivalButton)
-    const carnivalSection = () => { if (T.carnivalDay?.kept) return null; const C = T.carnival, section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); { const lab = el("span", "", "Carnival"); lab.append(el("small", "", "The rides on the Recreation Reserve, off Reilly Street")); toggle.append(lab, el("i")); }
-      const sync = () => toggle.setAttribute("aria-checked", String(C.enabled)); sync();
-      toggle.onclick = () => { const on = !C.enabled; if (on && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to put the carnival up.", 3200, true);
-        if (!C.setEnabled(on, F.pos)) return toast("Move clear of where the rides go and try again.", 3200, true);
-        if (T.carnivalDay?.pressed(on)) toast(on ? "The carnival's up for everyone. It stays up until you turn it off." : "The carnival's packed away for everyone.", 3200, true); sync(); };
-      section.append(toggle); return section; };
+    // (Market day and the carnival had a section here for everybody. Ash, 30 December 2026, with a picture of it: "remove". They've their own big buttons in town, and Settings, Admin has them for the whole town: seasonSection)
     // Games, on or off on this device, there and then (T.setGames). For everybody, so it's not folded away. (Logan's serious: nothing there says game)
     const gamesSection = () => { if (!T.setGames) return null; const section = el("div", "bs-me-sec"), sw = el("button", "bs-me-show"), lab = el("span", "", exSay("Show games", "Show extras")), sync = () => sw.setAttribute("aria-checked", String(!!T.gamesOn));
       sw.type = "button"; sw.setAttribute("role", "switch"); lab.append(el("small", "", `${place === "inv" ? "Escape Artist, the race" : "The race"}, the T-rex and the golden rides`)); sw.append(lab, el("i")); sync();
       sw.onclick = () => { const on = !T.gamesOn; if (!T.setGames(on)) return toast(exSay("You're in the middle of a game. Finish it first.", "Finish what you're doing first."), 2800, true);
         try { if (on) localStorage.removeItem("an3d-games"); else localStorage.setItem("an3d-games", "off"); } catch {} sync(); toast(`${exSay("Games", "Extras")} are ${on ? "back on" : "off on this device"}.`, 2400, true); };
       section.append(sw); return section; };
-    // what's always up, for everybody (invKept): an admin's
-    const seasonSection = () => { const L = [["Market day", T.marketDay, "The stalls at The Glade", "The stalls are", true], ["Carnival", T.carnivalDay, "The rides on the reserve", "The carnival's", true], ["Christmas tree", T.xmasDay, "Out the front of The Hub", "The tree's"]].filter(q => q[1]); if (!L.length) return null;
-      const section = el("div", "bs-me-sec");
-      for (const [name, day, where, it, big] of L) { const sw = el("button", "bs-me-show"), lab = el("span", "", name), sync = () => sw.setAttribute("aria-checked", String(day.kept)); sw.type = "button"; sw.setAttribute("role", "switch"); lab.append(el("small", "", where)); sw.append(lab, el("i")); sync(); day.refresh().then(sync);
-        sw.onclick = () => { const on = !day.kept; if (!day.keep(on)) return meDraw(); sync(); toast(on ? `${it} up for everyone${big ? ", all the time, and the big button's gone" : ""}.` : `${it} packed away for everyone${big ? ", and the big button's back" : ""}.`, 3600, true); };
-        section.append(sw); }
-      section.append(el("p", "", "On, it's there all the time and its big button goes. Off, it's packed away and the button's back. The tree has no button: it goes up by itself on 1 December and comes down on 7 January, and this switch does it any other time.")); return section; };
+    // what's up in town, for everybody (invKept): an admin's. Market day and the carnival are one of three, each saying what that comes to; the tree's a switch, as it goes by the time of year and has no button
+    const seasonSection = () => { const L = [["Market day", T.marketDay, "The stalls at The Glade", "Market day's", true], ["Carnival", T.carnivalDay, "The rides on the reserve", "The carnival's", true], ["Christmas tree", T.xmasDay, "Out the front of The Hub", "The tree's"]].filter(q => q[1]); if (!L.length) return null;
+      const section = el("div", "bs-me-sec"), named = (tag, cls, name, where) => { const b = el(tag, cls, name); b.append(el("small", "", where)); return b; };
+      for (const [name, day, where, it, big] of L) { if (!big) { const sw = el("button", "bs-me-show"), sync = () => sw.setAttribute("aria-checked", String(day.kept)); sw.type = "button"; sw.setAttribute("role", "switch"); sw.append(named("span", "", name, where), el("i")); sync(); day.refresh().then(sync);
+          sw.onclick = () => { const on = !day.kept; if (!day.choose(on ? "on" : "off")) return meDraw(); sync(); toast(`${it} ${on ? "up" : "packed away"} for everyone.`, 3600, true); }; section.append(sw); continue; }
+        const box = el("div", "bs-me-way"), row = el("div", "bs-me-role bs-me-3"), now = el("p"), kids = [["on", "On", "up for everyone, all the time, and the big button's gone."], ["user", "User selects", "up, and each person can pack it away for themselves with the big button."], ["off", "Off", "out of town for everyone, and so is the big button."]].map(([way, label, told]) => { const b = el("button", "", label); b.type = "button"; b.way = way;
+          b.onclick = () => { if (day.way === way) return; if (!day.choose(way)) return meDraw(); sync(); toast(`${it} ${told}`, 4000, true); }; return b; });
+        const sync = () => { for (const b of kids) b.setAttribute("aria-pressed", String(day.way === b.way)); now.textContent = { on: "Up all the time, with no button in town.", off: "Not in town for anyone, and there's no button.", user: day.on === false ? "Packed away as the town opens. Anyone can put it up on their own screen, with its big yellow button." : "Up as the town opens. Anyone can pack it away, or put it back, on their own screen, with its big yellow button." }[day.way]; };
+        row.setAttribute("role", "group"); row.setAttribute("aria-label", `${name}, for everyone`); row.append(...kids); sync(); day.refresh().then(sync); box.append(named("span", "", name, where), row, now); section.append(box); }
+      section.append(el("p", "", "With Admin open, pressing a big yellow button yourself changes how it starts for everyone. The tree has no button: it goes up by itself on 1 December and comes down on 7 January, and its switch does it any other time.")); return section; };
     // who gets the real estate agents' features (invAgentsFor): one of three, for the whole town
     const agentsSec = () => whoSec(T.agentsFor, "Who gets the real estate features", [["all", "On for all", "Real estate features are on for everyone."], ["admins", "On for admins", "Real estate features are on for admins only: anyone with Admin open."], ["off", "Not on at all", "Real estate features are off for everyone, you too."]],
       "The for sale signs, their pins and button, and the homes for rent in the agents' windows. Admins are whoever has Admin open on their device, under any name. The agents' shops stay in town either way, like any other business.");
@@ -66660,7 +66633,7 @@ float anNoise(vec2 p) {
         toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle); }
       return section; };
     // each section has a small line icon (Ash, 6 December 2026: "add nice icons")
-    const GI = { photos: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.6" cy="10" r="1.7"/><path d="m4.5 17.5 4.8-4.8 3.6 3.6 2.8-2.8 4.8 4.8"/>', games: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3.5 3.5 0 0 0 3.6 4M16 5.5h3.5a3.5 3.5 0 0 1-3.6 4M12 13v4M8 20.5h8M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>', spots: '<path d="M12 21.5s7-6.1 7-11.5a7 7 0 0 0-14 0c0 5.4 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>', new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>', events: '<path d="M5.5 4h13L21 10H3zM5 10v10h14V10M10 20v-5h4v5"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9M12 17v.01"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>', app: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5M10.5 18h3"/>' };
+    const GI = { photos: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.6" cy="10" r="1.7"/><path d="m4.5 17.5 4.8-4.8 3.6 3.6 2.8-2.8 4.8 4.8"/>', games: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3.5 3.5 0 0 0 3.6 4M16 5.5h3.5a3.5 3.5 0 0 1-3.6 4M12 13v4M8 20.5h8M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>', spots: '<path d="M12 21.5s7-6.1 7-11.5a7 7 0 0 0-14 0c0 5.4 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>', new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9M12 17v.01"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>', app: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5M10.5 18h3"/>' };
     const pic = d => { const i = el("span", "bs-me-gi"); i.setAttribute("aria-hidden", "true"); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d || ""}</svg>`; return i; };
     const meOpen = new Set(["you", "ctl", "games", ...(isExploreTester() ? ["new"] : [])]);  // (open to start with. What's new is folded for a visitor, so Controls is near the top)
     // Make it an app: the browser's own Install box, from Settings or the button top left. Chrome and Edge only hand it over (anInstall) while the town isn't an app, and again after you've said no
@@ -66891,12 +66864,11 @@ float anNoise(vec2 p) {
           inp.blur(); if (meBox.hidden) return void T.admin?.refresh?.(); adminNow(); meBox.querySelector(".bs-me-folds summary")?.focus({ preventScroll: true }); toast("Admin is open on this device.", 2600, true); };
         f.onkeydown = f.onkeyup = e => { if (e.key !== "Escape") e.stopPropagation(); }; f.append(who, inp, go); sec.append(lab, f, note); return sec; };
       const justYou = () => { if (!adminOn()) return [askSec()]; const box = el("div", "bs-me-folds"), forget = el("button", "bs-me-exit", "Forget Admin on this device"); forget.type = "button"; forget.onclick = () => { adminSet(""); adminNow(); toast("This device has forgotten the admin password.", 2600, true); };
-        box.append(...[fold("ash-sug", "Suggested map changes", sug, sug?.n), fold("ash-up", "Always up, for everyone", place === "inv" ? seasonSection() : null), fold("ash-agents", "Real estate agents", place === "inv" ? agentsSec() : null), fold("ash-upgrades", "House upgrades", place === "inv" ? upgradesSec() : null), fold("ash-rides", "Golden rides and memory", T.adminJumps ? adminSec() : null),
+        box.append(...[fold("ash-sug", "Suggested map changes", sug, sug?.n), fold("ash-up", "Market day, carnival and tree", place === "inv" ? seasonSection() : null), fold("ash-agents", "Real estate agents", place === "inv" ? agentsSec() : null), fold("ash-upgrades", "House upgrades", place === "inv" ? upgradesSec() : null), fold("ash-rides", "Golden rides and memory", T.adminJumps ? adminSec() : null),
           fold("ash-photos", "Taking photos", T.car?.photos ? photoSec() : null), fold("ash-usage", "Usage", usageSec()), ...exAshSecs(meDraw).map(([id, title, sec]) => fold("ash-" + id, title, sec))].filter(Boolean)); return [box, wv, forget]; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), appAlone || window.EXPLORE_APP ? null : grp("app", "Make it an app", [app]), T.news ? flat("new", "What's new", () => [newsSec()]) : null, flat("ctl", "Controls", [st.childElementCount ? st : null, touch ? t2 : null, acts]), flat("games", exSay("Games", "Extras"), [gamesSection()]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); })]), window.EXPLORE_APP ? null : towns,
         grp("look", T.beach || T.heard ? "Graphics and sound" : "Graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life]),
-        grp("events", "Market day and carnival", [T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
         grp("ash", "Admin", justYou),
         grp("about", "About", [appAlone && !window.EXPLORE_APP ? app : null, priv, help])].filter(Boolean), ver); meBox.scrollTop = wasAt; };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
