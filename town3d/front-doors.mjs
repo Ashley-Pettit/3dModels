@@ -37,16 +37,18 @@ export const cleared = (circles, polygons, to) => { let C = null, P = null; retu
   return P.some(p => { let hand = 0; for (let i = 0; i < p.length; i++) { const [a, b] = p[i], [c, d] = p[(i + 1) % p.length], q = Math.sign((c - a) * (z - b) - (d - b) * (x - a)); if (!q) continue; if (hand && q !== hand) return false; hand = q; } return true; }); }; };
 
 // The house with a wall at x, z, or null. { at: [x, z] of its door, out: which way that faces, on: whether x, z is on it, floor: the ground it stands on }, or { any: true } for one with no door that's known.
+// Inverloch's have the house's middle as well (mid: [x, z]), for house-upgrades.mjs: the plain house's, or for one drawn by hand, that of the plain one it's in place of, so it's the same before and after a house is redone
 // solid(x, z): whether something's there. gone(x, z): whether Inverloch's model leaves out the plain house with its middle there (`cleared`). rings: Moorooka's walls, as its model has them. roads: the town's (T.roadsAll). ground(x, z): how high the land is. set, style: what the model asks app.html about each building
 export const house = (town, H, x, z, { solid = () => true, gone = () => false, rings = [], roads = [], ground = () => 0, set, style } = {}) => town === "inv" ? inverloch(H, x, z, solid, gone) : moorooka(H, x, z, rings, roads, ground, set, style);
 
 function inverloch({ list: M, rings }, x, z, solid, gone) {
-  let on = null, own = false, shed = false;
+  let on = null, own = null, shed = false;
   for (let i = 0; i < M.length; i += 10) { const X = M[i] / 4, Z = M[i + 1] / 4, dx = x - X, dz = z - Z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue;
     const c = Math.cos(M[i + 4] / 10 * RAD), s = Math.sin(M[i + 4] / 10 * RAD), a = dx * c - dz * s, o = dx * s + dz * c, w = M[i + 2] / 20, d = M[i + 3] / 20, off = Math.max(Math.abs(a) - w, Math.abs(o) - d); if (M[i + 5] === 1) { shed ||= Math.abs(off) < NEAR; continue; } if (off > ROUND) continue;
-    const to = (a, o) => [X + a * c + o * s, Z - a * s + o * c]; if (gone(X, Z) || ![[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([p, q]) => solid(...to(p * (w - .4), q * (d - .4))))) own = true;  // (left out, or not solid just inside each corner: there's one drawn by hand about here instead)
-    else if (Math.abs(off) < NEAR && !(Math.abs(off) >= on?.off)) { const at = place(M, i); on = { off: Math.abs(off), at: to(at, d), out: [s, c], on: Math.abs(o - d) < NEAR && Math.abs(a - at) < WIDE, floor: [X, Z] }; } }
-  if (on) return on; return !shed && (own || rings.some(p => Math.abs(p[0] - x) < 80 && Math.abs(p[1] - z) < 80 && (inside(p, x, z) || side(p, x, z).far < 1))) ? { any: true } : null;
+    const to = (a, o) => [X + a * c + o * s, Z - a * s + o * c]; if (gone(X, Z) || ![[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([p, q]) => solid(...to(p * (w - .4), q * (d - .4))))) own = off < own?.off ? { off, mid: [X, Z] } : own || { off, mid: [X, Z] };  // (left out, or not solid just inside each corner: there's one drawn by hand about here instead)
+    else if (Math.abs(off) < NEAR && !(Math.abs(off) >= on?.off)) { const at = place(M, i); on = { off: Math.abs(off), at: to(at, d), out: [s, c], on: Math.abs(o - d) < NEAR && Math.abs(a - at) < WIDE, floor: [X, Z], mid: [X, Z] }; } }
+  if (on) return on; if (shed) return null; if (own) return { any: true, mid: own.mid };
+  const p = rings.find(p => Math.abs(p[0] - x) < 80 && Math.abs(p[1] - z) < 80 && (inside(p, x, z) || side(p, x, z).far < 1)); return p ? { any: true, mid: [0, 1].map(k => { const q = p.filter((_, i) => i % 2 === k); return (Math.min(...q) + Math.max(...q)) / 2; }) } : null;
 }
 
 function moorooka({ first }, x, z, rings, roads, ground, set, style) {

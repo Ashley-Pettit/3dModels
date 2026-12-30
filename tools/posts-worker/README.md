@@ -88,6 +88,9 @@ The Family Carnival's the same since 27 December 2026, in `inverloch-carnival`.
 
 So is who gets Inverloch's real estate agents' features (30 December 2026: Settings, Admin, Real estate agents), in `inverloch-agents`: 2 is everybody, 1 is whoever has Admin open on their device, 0 is nobody. With no row it's everybody.
 
+And who's offered an upgrade to their house for a donation to the Lions (30 December 2026: Settings, Admin, House upgrades), in `inverloch-upgrades`, by the same numbers. With no row it's whoever has Admin open. The houses that are done are rows in there too:
+`["done", the house's reference, when, 1]`, or 0 if it was a slip. The newest for each counts. No names, addresses or payments.
+
 ## Taking posts down (21 December 2026)
 
 Ash asked for the noticeboard's Remove to use the Worker, not the GitHub key ("The only thing I care about is removing post. Can
