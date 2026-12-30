@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # where the tear starts at the top and ends at the bottom (of 1200), how much the photo's lifted (brightness, contrast, colour), how far the tear wanders, and how wide its bare paper is.
 # Then, if the photo's on the right and the model on the left, a spot the tear goes right through
-TORN = {"corner": (440, 418, 1.0, 1.0, 1.0, .2, 15),
+TORN = {"middle": (640, 572, 1.0, 1.0, 1.0, .25, 17),
         "town": (690, 578, 1.0, 1.0, 1.0, .35, 19), "jetty": (700, 605, 1.10, 1.08, 1.12, 1, 15)}
 S, W, H = 2, 2400, 1260  # drawn at twice the size and shrunk
 
@@ -29,7 +29,7 @@ def wander(rng, n, steps):
 
 def font(name, size): return ImageFont.truetype(glob.glob(f"/usr/share/fonts/**/{name}.otf", recursive=True)[0], size * S)
 
-NAME = {"corner": 596}  # how far across the name starts, where it isn't 40: clear of the tear
+NAME = {"middle": 640}  # how far across the name starts, where it isn't 40: clear of the tear
 
 def card(name):
     top, foot, bright, contrast, colour, loose, strip, *through = TORN[name]; rng = np.random.default_rng(11)
