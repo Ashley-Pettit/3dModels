@@ -6,7 +6,7 @@
 //                  taken out (`botsOf`).
 //   where one is   Worked out, never sent. A bot's way round town comes out of its id and where it was added (`walkWay`, `driveWay`), and how far round it is comes off the clock, so every phone has it in the same place with nothing
 //                  going between them. A walker goes up and down a few hundred metres of footpath; a driver goes round and round a loop of streets, on the left, slowing for its corners.
-//   near you       It stops for whoever's in front of it, sits behind the car ahead and eases round what's poking into its lane, then hurries to where it should be by now (`onward`).
+//   near you       It stops for whoever's in front of it, sits behind the car ahead and eases round what's poking into its lane (or a car that's stopped for good), then hurries to where it should be by now (`onward`).
 //   what it costs  Nothing's drawn, or even made, till one's near you. Then a walker's five small pieces, as the town's own walkers are, and a driver's one more car of the town's traffic (`T.traffic.cars`), so it's as solid as they are.
 // You can tell one from a visitor by its label: the name with "bot" after it, and not the yellow ring a real person's has. It isn't in the list of who's in town, or in Join a friend.
 // They're put away in a race, a T-rex fight or Escape Artist. No listener, no timer, and nothing's made, taken away or asked for with a thumb down.
@@ -109,7 +109,7 @@ export function installTownBots(T, m, kit) {
   // an admin's. Each says whether it's kept for everyone, once that's known (`change`), or is null if Admin isn't open here
   P.full = () => P.list.length >= BOTS.most;
   P.spare = () => { const had = new Set(P.list.map(b => b.name)), free = NAMES.filter(n => !had.has(n)); return free.length ? free[Math.floor(Math.random() * free.length)] : `Bot ${P.list.length + 1}`; };
-  P.add = (name, kind, x, z) => P.full() ? null : change({ id: Math.floor(Date.now() / 1000).toString(36) + Math.floor(Math.random() * 1296).toString(36).padStart(2, "0"), name: cleanName(name) || P.spare(), kind: kind === "drive" ? "drive" : "walk", x, z, born: Date.now() });
+  P.add = (name, kind, x, z) => P.full() ? null : change({ id: Math.floor(Date.now() / 1000).toString(36) + Math.floor(Math.random() * 1679616).toString(36).padStart(4, "0"), name: cleanName(name) || P.spare(), kind: kind === "drive" ? "drive" : "walk", x, z, born: Date.now() });
   const one = id => P.list.find(b => b.id === id);
   P.rename = (id, name) => { const b = one(id), n = cleanName(name); return !b || !n ? null : n === b.name ? Promise.resolve(true) : change({ ...b, name: n }); };
   P.make = (id, kind) => { const b = one(id); return !b || b.kind === kind ? Promise.resolve(true) : change({ ...b, kind, born: Date.now() }); };
@@ -141,14 +141,29 @@ export function installTownBots(T, m, kit) {
     const go = clamp(B.v / 1.1, 0, 1); B.st = (B.st || 0) + B.v * 4.6 * dt; const a = Math.sin(B.st) * 0.36 * go; M.compose(V.set(B.x, B.y + Math.abs(Math.sin(B.st)) * 0.04 * go, B.z), Q.setFromEuler(E.set(0, B.h, Math.sin(B.st) * 0.03 * go)), ONE); B.person.setMatrix(0, M.elements.slice());
     for (let k = 1; k < B.pieces; k++) { const sd = k % 2 ? -1 : 1, leg = k > 2; LIMB.makeRotationX(leg ? -sd * a : sd * a).setPosition(sd * (leg ? 0.13 : 0.31), leg ? 0.86 : 1.42, 0); B.person.setMatrix(k, W.multiplyMatrices(M, LIMB).elements.slice()); } };
 
-  const driveOn = (B, now, dt, crowd) => { const C = B.car, cars = T.traffic.cars, ci = cars.indexOf(C), at = B.way.at(B.s), h0 = C.h ?? at[2], cx = C.x ?? at[0], cz = C.z ?? at[1], fx = Math.sin(h0), fz = Math.cos(h0), G = T.invStatic?.wholeTown ? T.invStatic : null, [w, l] = kit.body; let most = C.y != null && blocked(crowd, cx, C.y, cz, h0, 15, 2.4) ? 0 : Infinity;
-    // the car ahead, as the traffic does it: behind one going the same way, and one that's crossing goes first if it was here first
-    cars.forEach((D, di) => { if (D === C || D.away || D.x == null) return; const dx = D.x - cx, dz = D.z - cz, on = dx * fx + dz * fz, off = Math.abs(dx * fz - dz * fx); if (on <= 0 || on > 16 || off > 2.3) return; if (Math.cos(wrap(D.h - h0)) > 0.5) most = Math.min(most, on < 7 ? 0 : Math.max(0, D.v * (on - 6) / 8)); else if (di < ci && on < 9) most = 0; });
+  // (how far apart the middles of a bot's car, heading h, and another have to be to miss each other: across, and along. A bus is bigger)
+  const size = (D, h) => { const [w, l] = kit.body, [W1, L1] = D.bus ? [1.27, 5.55] : kit.body, c = Math.abs(Math.cos(D.h - h)), s = Math.abs(Math.sin(D.h - h)); return [w + W1 * c + L1 * s, l + W1 * s + L1 * c]; };
+  // would its car touch that one, `a` metres on along its way and `o` over from its lane
+  const touches = (B, D, a, o, room = 0) => { const [x, z, h] = B.way.at(B.s + a), ex = D.x - x - Math.cos(h) * o, ez = D.z - z + Math.sin(h) * o, [side, long] = size(D, h); return Math.abs(ex * Math.sin(h) + ez * Math.cos(h)) < long + room && Math.abs(ex * Math.cos(h) - ez * Math.sin(h)) < side + room; };
+  const SIDES = [0, -0.5, -0.75, -1, -1.25, -1.5, -1.75, -2, -2.25, -2.5, 0.35, 0.7];  // (how far over it can go to get round something, in metres: towards the middle of the road mostly)
+  const driveOn = (B, now, dt, crowd) => { const C = B.car, cars = T.traffic.cars, ci = cars.indexOf(C), at = B.way.at(B.s), h0 = C.h ?? at[2], cx = C.x ?? at[0], cz = C.z ?? at[1], fx = Math.sin(h0), fz = Math.cos(h0), G = T.invStatic?.wholeTown ? T.invStatic : null, [w, l] = kit.body; let most = C.y != null && blocked(crowd, cx, C.y, cz, h0, 15, 2.4) ? 0 : Infinity, stuck = null, coming = false; if (B.round && !cars.includes(B.round)) B.round = null;
+    // a car ahead that's moving, as the traffic does it: behind one going the same way, and one that's crossing goes first if it was here first. One that's
+    // standing still is looked for along its own way, round the bend too, and it stops short of that
+    cars.forEach((D, di) => { if (D === C || D.away || D.x == null) return; const dx = D.x - cx, dz = D.z - cz, on = dx * fx + dz * fz, off = Math.abs(dx * fz - dz * fx), way = Math.cos(wrap(D.h - h0)), round = D === B.round;
+      if (round && (D.v > 0.5 || on < -size(D, h0)[1] - 1)) B.round = null;
+      if (way < -0.5 && on > 0 && on < 45 && off < 5 && D.v > 0.5) coming = true;
+      if (!D.bot && !(D.v > 0.5)) { if (Math.hypot(dx, dz) > 22) return; let a = 0; while (a < 16 && !touches(B, D, a, B.side || 0)) a += 1; if (a < 16) { most = Math.min(most, round ? (a > 1 ? 1 : 0) : Math.sqrt(10 * Math.max(0, a - 3))); if (a < 5 && !(D.v > 0.1) && !(D.stopT > 0)) stuck = D; } else if (round) most = Math.min(most, 4); return; }
+      if (on <= 0 || on > 16 || off > 2.3) return; if (way > 0.5) most = Math.min(most, on < 7 ? 0 : Math.max(0, D.v * (on - 6) / 8)); else if (di < ci && on < 9) most = 0; });
+    // how far into something it'd be, going along `o` metres over from its lane: the town's walls, poles and parked cars, and a stopped car it's going round
+    const worst = (o, D) => { let d = 0; for (const a of [0, 2.5, 5, 7.5]) { const [x, z, h] = B.way.at(B.s + a); if (a) d = Math.max(d, G.depth(x + Math.cos(h) * o, z - Math.sin(h) * o, h, l, w) || 0); if (D && touches(B, D, a, o, 0.1)) d = Math.max(d, 1); } return d; }, sides = D => D ? [...SIDES, -2.75, -3, -3.25, -3.5] : SIDES;
+    // (a car that's stopped for good in front of it, not a bus at its stop or one waiting for you: after 5 s it goes round, if there's room and nothing's coming)
+    B.wait = stuck && B.v < 0.1 && !blocked(crowd, cx, C.y, cz, h0, 26, 3) ? (B.wait || 0) + dt : 0;
+    if (G && B.wait > 5 && !coming) { B.wait = 4; const o = sides(stuck).find(k => !worst(k, stuck)); if (o != null) { B.round = stuck; B.dodge = o; B.dodgeT = 1.5; B.tight = false; B.wait = 0; } }
     // round what's poking into its lane, looked for five times a second. If there's no way round at all it goes the way that's nearest to clear, rather than sit there
-    if (G && (B.lookT = (B.lookT || 0) - dt) <= 0) { B.lookT = 0.2; const worst = o => { let d = 0; for (const a of [2.5, 5, 7.5]) { const [x, z, h] = B.way.at(B.s + a); d = Math.max(d, G.depth(x + Math.cos(h) * o, z - Math.sin(h) * o, h, l, w) || 0); } return d; };
-      const want = B.dodge || 0; if (worst(want) > 0) { let best = 0, least = Infinity; for (const k of [0, -0.5, -0.75, -1, -1.25, -1.5, -1.75, -2, -2.25, -2.5, 0.35, 0.7]) { const d = worst(k); if (d < least - 0.01) { least = d; best = k; } if (!d) break; } B.dodge = best; B.dodgeT = 1.5; B.tight = least > 0; } else { B.tight = false; if (want && (B.dodgeT = (B.dodgeT || 0) - 0.2) <= 0 && !worst(0)) B.dodge = 0; } }
+    if (G && (B.lookT = (B.lookT || 0) - dt) <= 0) { B.lookT = 0.2;
+      const want = B.dodge || 0, D = B.round; if (worst(want, D) > 0) { let best = 0, least = Infinity; for (const k of sides(D)) { const d = worst(k, D); if (d < least - 0.01) { least = d; best = k; } if (!d) break; } B.dodge = best; B.dodgeT = 1.5; B.tight = least > 0; } else { B.tight = false; if (want && (B.dodgeT = (B.dodgeT || 0) - 0.2) <= 0 && !worst(0, D)) B.dodge = 0; } }
     if (B.dodge) most = Math.min(most, B.tight ? 3 : 7);
-    const s0 = B.s, side0 = B.side || 0; onward(B.way, B, B.way.sAt((Date.now() - B.b.born) / 1000), dt, most); B.side = side0 + clamp((B.dodge || 0) - side0, -1.5 * dt * Math.min(1, B.v), 1.5 * dt * Math.min(1, B.v));
+    const s0 = B.s, side0 = B.side || 0; onward(B.way, B, B.way.sAt((Date.now() - B.b.born) / 1000), dt, most); const over = 1.5 * dt * Math.min(1, Math.max(B.v, B.round ? 0.5 : 0)); B.side = side0 + clamp((B.dodge || 0) - side0, -over, over);
     const [x1, z1, h1] = B.way.at(B.s), x = x1 + Math.cos(h1) * B.side, z = z1 - Math.sin(h1) * B.side, lean = Math.atan2(B.side - side0, Math.max(0.05, B.v * dt)), h = C.h == null ? h1 : C.h + wrap(h1 + clamp(lean, -0.12, 0.12) - C.h) * Math.min(1, dt * 6);
     // (never into you: it stops where it is, as the traffic does)
     if (C.h != null && T.traffic.hits?.(C, x, z, h)) { B.s = s0; B.v = C.v = 0; B.side = side0; } else { C.h = h; C.v = B.v; T.traffic.setDown(C, x, z, dt); }
@@ -167,7 +182,7 @@ export function installTownBots(T, m, kit) {
       if (!(B.person || B.car) && !held && !made && !away && far < (kit.loading() ? 1000 : K.seen + 250)) { made = true; try { build(B); } catch (e) { B.way = null; console.warn("Inverloch: a bot couldn't be made", e); continue; } }
       if (away || !(B.person || B.car) || far > K.seen + (B.on ? 20 : 0)) { if (B.on || !B.el.hidden) hide(B); continue; }
       // (here again after being out of sight: where the clock says, not where it was left. The same if it's been held up so long it's well behind, and you can't see it)
-      const gap = Math.abs(mod(due - B.s + B.way.S / 2, B.way.S) - B.way.S / 2), unseen = far > 60 && (dx - cam.x) * X.f[0] + (dz - cam.z) * X.f[2] < 0; if (!B.on || gap > 150 && unseen) { B.s = due; B.v = B.way.pace(due); B.h = B.y = B.x = null; B.side = B.dodge = 0; if (B.car) { Object.assign(B.car, { x: null, z: null, h: null, y: null, p: null, rl: null, away: false }); if (!T.traffic.cars.includes(B.car)) T.traffic.cars.push(B.car); } B.on = true; }
+      const gap = Math.abs(mod(due - B.s + B.way.S / 2, B.way.S) - B.way.S / 2), unseen = far > 60 && (dx - cam.x) * X.f[0] + (dz - cam.z) * X.f[2] < 0; if (!B.on || gap > 150 && unseen) { B.s = due; B.v = B.way.pace(due); B.h = B.y = B.x = null; B.side = B.dodge = B.wait = 0; B.round = null; if (B.car) { Object.assign(B.car, { x: null, z: null, h: null, y: null, p: null, rl: null, away: false }); if (!T.traffic.cars.includes(B.car)) T.traffic.cars.push(B.car); } B.on = true; }
       // (whoever's about: not somebody who's gone up to Sky view)
       crowd ||= [T.car?.in ? T.car.pose?.() : T.walk ? F.pos : null, ...(T.peers?.list?.() || [])].filter(o => o && !o.high && !(o.free && /^(walk|builder|chef|sesp)$/.test(o.k)) && Number.isFinite(o.x) && Number.isFinite(o.z)); if (B.car) driveOn(B, now, dt, crowd); else walkOn(B, now, dt, crowd); label(B, cam, X, w, h); } };
   P.dispose = () => { P.dead = true; for (const B of live.values()) drop(B); live.clear(); };
