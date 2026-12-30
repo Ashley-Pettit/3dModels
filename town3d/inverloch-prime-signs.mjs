@@ -37,7 +37,7 @@ export function build(K) {
     // two round timber posts either side, with rope round them near the top and a cap; three rails hold the board to them
     for (const u of [-.16, W + .16]) { const [x, z] = F.at(u, 0), g = ground(x, z); K.limb([x, g - .2, z], [x, y + UP + SIDE + .22, z], .1, .092, POST); K.pole(x, z, y + UP + SIDE + .22, y + UP + SIDE + .3, .13, CAP); for (const h of [1, 1.09]) K.pole(x, z, y + UP + SIDE - h + .7, y + UP + SIDE - h + .765, .118, ROPE); K.post(x, z, .12); }
     for (const h of [UP + .22, UP + SIDE - .3]) for (const [u0, u1] of [[-.08, 0], [W, W + .08]]) F.box(u0 + .002, u1 - .002, -.035, .035, h - .06, h + .06, CAP);
-    K.wallIn(four(line(a, b), -.05, W + .05, -.12, .12));
+    K.wallIn(Object.assign(four(line(a, b), -.05, W + .05, -.12, .12), { fence: true }));
     // on top: a little plane for the fun, an "i" for finding out, a pin for the places
     const top = UP + SIDE + ARCH, m = W / 2, P = (u, o, h) => X(m + u, o, top + h); K.beam(P(0, 0, -.06), P(0, 0, i === 0 ? .36 : .2), .018, 0x4a4f52);
     if (i === 0) { const spin = (a, b, t) => [a * Math.cos(t) - b * Math.sin(t), a * Math.sin(t) + b * Math.cos(t)], R = (u, o, h) => { u *= 1.25; o *= 1.25; h *= 1.25; [o, h] = spin(o, h, -.42); [u, h] = spin(u, h, .2); [u, o] = spin(u, o, .55); return P(u, o, .56 + h); }, slab = (u0, u1, o0, o1, h0, h1, hex) => { const v = [[u0, o1, h0], [u1, o1, h0], [u1, o0, h0], [u0, o0, h0], [u0, o1, h1], [u1, o1, h1], [u1, o0, h1], [u0, o0, h1]].map(p => R(...p)), t = rgb(hex); for (const [A, B, C, D, k] of [[0, 1, 5, 4, 1], [1, 2, 6, 5, .9], [2, 3, 7, 6, 1], [3, 0, 4, 7, .9], [4, 5, 6, 7, 1.05], [3, 2, 1, 0, .7]]) quad(solid, v[A], v[B], v[C], v[D], t.map(w => w * k)); };
