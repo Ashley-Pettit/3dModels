@@ -11827,6 +11827,14 @@ Ash, of the picture: "cool can you make this the loading and share images". It w
 - **116 and 107 KB,** as before (117 and 105). The soft ones are 12.5 and 10.7 KB, and `tools/test-first-paint.mjs` stops one over 14.
 - No code changed: it's two files and their numbers in the styles. Moorooka's and Logan's are as they were.
 
+### It says Inverloch 3D (31 December 2026)
+
+Ash: "Redo the Inverloch loading screen with the name Inverloch 3D". It said Inverloch Prime twice: the name over the messages, and the gold half of the caption in the picture. Both say Inverloch 3D now.
+
+- **The name's in three places that have to match:** `EX_CALLED` in `app.html`, `CALLED` in `tools/pages/first_paint.py` (the page's first paint, and a shared link's on its way to the town), and `CALLED` in `tools/inverloch/torn_card.py`, which writes it in the picture. `tools/test-first-paint.mjs` checks that they do.
+- **Only the loading screen** (Claude's reading). The page's title, the shared link's card and its picture, the signs in A'Beckett Street, invites, photos, and the name under the icon still say Inverloch Prime.
+- The two halves of the picture are the same ones, so nothing else in it moved. Moorooka's still says Moorooka Prime.
+
 ## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 
 Ash: "if people donate to get an upgrade, rather than just donating, how do we know who they are & what property they are referring to & how do we let them know it's done? Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off".

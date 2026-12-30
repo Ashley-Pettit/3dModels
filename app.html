@@ -246,7 +246,7 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load b { font: 750 1.3rem/1.25 var(--display, var(--ui)); letter-spacing: -0.01em; }
 .ex-load small { font: 500 0.9rem var(--ui); opacity: 0.75; }
 .ex-load i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.22); border-top-color: #ffd36b; animation: exspin 0.9s linear infinite; }
-/* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
+/* Moorooka's and Inverloch's have the town's name (Moorooka Prime; Inverloch 3D since 31 December 2026) over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
    screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
    recognise"): the vet's joke sign on Beaudesert Road, and the war memorial and the Rotary clock (torn down the middle since 30 December 2026: half Rod's photo, half the model, tools/inverloch/torn_card.py). A tall one for a phone. Everything's a set way up
    from the bottom, the same as the page's first paint (tools/pages/first_paint.py), so nothing moves when one takes over from the other */
@@ -256,8 +256,8 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
 .ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=6c9bdff4"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=b372cf94"); } }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=627a0d9c"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=c60a023c"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
@@ -3880,8 +3880,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     for (const t of say) { const q = document.createElement("span"); q.textContent = t; strip.append(q); }
     sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0]; sm.replaceChildren(strip); sm.exOn = { list, say };
     try { const anim = sm.exOn.anim = strip.animate(frames, { duration: all, iterations: Infinity }); if (on) anim.startTime = now - gone % EX_SAY; } catch { strip.style.opacity = 0.92; } };
+  const EX_CALLED = { Inverloch: "Inverloch 3D", Moorooka: "Moorooka Prime" };  // (Ash, 31 December 2026: "Redo the Inverloch loading screen with the name Inverloch 3D"; it was Inverloch Prime. CALLED in tools/pages/first_paint.py and tools/inverloch/torn_card.py have to match)
   const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
-    const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
+    const prime = where !== "Logan", name = prime ? EX_CALLED[where] : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
     if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
     const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
     d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small></small><span class="say"></span>`; exLines(d, EX_LINES[where] || EX_LINES.Logan); document.body.appendChild(d); };
