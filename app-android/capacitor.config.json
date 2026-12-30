@@ -1,0 +1,13 @@
+{
+  "appId": "au.prime3d.inverloch",
+  "appName": "Inverloch Prime",
+  "webDir": "www",
+  "backgroundColor": "#12324d",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

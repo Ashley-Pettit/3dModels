@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Inverloch Prime</string>
+    <string name="title_activity_main">Inverloch Prime</string>
+    <string name="photos_folder">Inverloch Prime</string>
+    <string name="back_again">Go back once more to leave the town</string>
+    <string name="photo_failed">That photo couldn\'t be saved</string>
+    <string name="closed_title">The town closed</string>
+    <string name="closed_text">Your phone shut it down, most likely because it ran short of memory. Close your other apps, then open it again. If it keeps happening, choose lighter graphics in Settings.</string>
+    <string name="closed_open">Open again</string>
+    <string name="closed_leave">Leave</string>
+</resources>
