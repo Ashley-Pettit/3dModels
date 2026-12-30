@@ -24,6 +24,7 @@ public class MainActivity extends BridgeActivity {
 
     private static final long LEAVE_WITHIN_MS = 2500;
     private long askedToLeave = -LEAVE_WITHIN_MS;
+    private boolean asking;
     private boolean closed;
 
     @Override
@@ -79,12 +80,17 @@ public class MainActivity extends BridgeActivity {
             finish();
             return;
         }
-        if (SystemClock.uptimeMillis() - askedToLeave < LEAVE_WITHIN_MS) {
+        // (or the page hasn't answered the last one yet, as while the town's opening: that's two as well)
+        if (asking || SystemClock.uptimeMillis() - askedToLeave < LEAVE_WITHIN_MS) {
+            asking = false;
             askedToLeave = -LEAVE_WITHIN_MS;
             moveTaskToBack(true);
             return;
         }
+        asking = true;
         bridge.getWebView().evaluateJavascript("!!(window.anBack && window.anBack())", shut -> {
+            if (!asking) return;
+            asking = false;
             if ("true".equals(shut)) return;
             askedToLeave = SystemClock.uptimeMillis();
             Toast.makeText(this, R.string.back_again, Toast.LENGTH_SHORT).show();
