@@ -4,7 +4,7 @@
 //
 // The track itself is the town's own, and the black posts, the two timber seats and the marker beside it are inverloch-bowls.mjs's. What's in the bush, and how high it is past the
 // second seat, is by eye.
-import { inside } from "./inverloch-kit.mjs?v=14";
+import { inside } from "./inverloch-kit.mjs?v=15";
 
 // the middle of the track, as the town has it: how far south it is (z) at each x. It's 1.8 m wide
 const LINE = [[168.1, -127.2], [174.7, -122.8], [216.2, -128.6], [243.4, -131.4]];
