@@ -9,6 +9,7 @@
 //   x  hours it gives for one day: { "2026-12-24": "08:30-16:30", "2026-12-25": "off" }
 //   ph public holidays, if it says: "off" (shut), or the names of the only ones it shuts
 //   t  anything else worth saying   s  where the hours came from (SAYS, below)
+//   home  a line right under its name, for whose home it is
 //   as other words someone might look for it by, in the GPS
 //   btn  the words on its yellow button, if what it is (k) doesn't already give it the right ones (ASKS, below), or "" for none
 //   sells  a real estate agent's name on the for sale list (inverloch-sales.json), where it isn't its name here
@@ -86,7 +87,7 @@ export const SHOPS = [
   { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", look: [-101.9, -273.3, 1.01, .02], f: [-103.7, -281.3, -109.9, -271.5] },
   { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-109.9, -271.5, -113.3, -266.2] },
   { n: "Beach Box Cafe", k: "Cafe", as: "coffee breakfast", a: "6A Ramsey Boulevard", p: "03 5674 2679", s: "local", f: [-117.3, -263.3, -122.7, -255.1] },
-  { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", btn: "See the fossils in real life", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
+  { n: "Bunurong Environment Centre", home: "Home of the South Gippsland Conservation Society", k: "Shell museum, dinosaur fossils and shop", btn: "See the fossils in real life", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
     f: [[-82.6, -275.3, -54.6, -255.4], [-90.5, -264.2, -82.6, -275.3], [-77.3, -254.8, -90.5, -264.2]] },
   { n: "Inlet Hotel", k: "Pub: bistro, bar and live music", as: "beer food", a: "3-5 The Esplanade", p: "03 5674 1481", t: "Its website says 11 am till late every day, and from 4 pm on Monday and Tuesday. Ring first.", w: "https://www.inlethotel.com.au/", s: "own",
     f: [[30.1, -258.15, 20.3, -263.5], [21.6, -267.57, 17.28, -268.19], [17.57, -270.64, 11.75, -271.99], [10.4, -270.95, 6.1, -274.75], [6.1, -274.75, 9.4, -292.6]] },
@@ -301,7 +302,7 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
   const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
   P.open = s => { settle(); P.shop = s; const at = now(), st = status(s, at, town), sp = special(s, at, town), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
     const hd = el("div", "hd"), who = el("div"), h2 = el("h2", "", s.n), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
-    who.append(h2, ...[s.k, s.a].filter(Boolean).map(t => el("p", "", t))); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
+    who.append(h2, ...[s.home, s.k, s.a].filter(Boolean).map(t => el("p", "", t))); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
     const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
     go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "").replace(/ \(.*?\)/g, "")}, ${s.post || town.post}`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);

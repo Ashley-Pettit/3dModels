@@ -80,6 +80,10 @@ test("the other businesses' buttons suit what they are, and go somewhere", () =>
   for (const n of ["Thirsty Camel", "Inverloch Fire Station", "Community Bank", "BP Inverloch", "Shack Bay Brewing", "Benny's"]) assert.equal(says(n), "", `${n}: no button`);
   assert.equal(says("Mookah"), "", "nobody rings a shop to buy an outfit"); });
 
+test("the Environment Centre says whose home it is, right under its name, and on the Prime signs", async () => { const { P, root } = world(), says = "Home of the South Gippsland Conservation Society"; P.open(shop("Bunurong"));
+  assert.deepEqual(root.kids[0].all("p").slice(0, 3).map(p => p.textContent), [says, "Shell museum, dinosaur fossils and shop", "1 Ramsey Boulevard"]); P.open(shop("Paul")); assert.equal(root.kids[0].all("p")[0].textContent, "Bakery and cafe", "nobody else has one");
+  const { PLACES } = await import("../town3d/inverloch-prime-menu.mjs"); assert.ok(PLACES.find(p => p.id === "environment-centre").t[0].startsWith(says)); });
+
 test("from across the street a tap walks you to the shop, with no card", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 6, y: 2.4, z: q.z + q.nz * 6 }; Object.assign(F.pos, eye);
   const r = P.tap(eye, aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), Infinity); assert.equal(r.shop.n, "Paul the Pieman"); assert.ok(Math.abs(Math.hypot(r.go.x - q.x, r.go.z - q.z) - 3.4) < 0.1, "to its front"); assert.equal(root.kids[0].hidden, true); });
 
