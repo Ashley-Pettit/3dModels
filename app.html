@@ -33124,13 +33124,13 @@ const handle = async (m, post) => {
   const CLAIMING = false;
   const INV_WHO = ["off", "admins", "all"];
   function invAgentsFor(T, admin) { return invWho(T, { layer: "inverloch-agents", key: "an3d-inv-agents", first: "all", follow: on => { T.sales?.allow?.(on); T.agents?.allow?.(on); } }, admin); }
-  // Who gets "Make this house look like the real one", for a donation to the Lions (Ash, 30 December 2026: "Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off"): Settings,
+  // Who gets "Donate to the Lions to get your house upgraded" (Ash, 30 December 2026: "Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off"): Settings,
   // Admin, House upgrades. Never set: admins, who are whoever has Admin open on their device. Its file (town3d/house-upgrades.mjs) is only fetched for somebody who gets it, behind the loading screen unless it's turned on while they're here. The houses that are done are kept in the same layer
   function invUpgradesFor(T, admin) { let asking = null; const S = invWho(T, { layer: "inverloch-upgrades", key: "an3d-inv-upgrades", first: "admins", follow: on => { if (on && T.claims && !T.upgrades) S.load().then(M => { if (!M || S.dead || T.upgrades || !T.claims || BS.town !== T) return;
       const bare = (x, z) => T.model.groundAt?.(x, z) ?? 0, wall = (sx, sy) => { const F = BS.fly, R = F && sx != null && !T.tween && townRayAt(T.model, F, sx, sy), q = R && goSpot(R, F.pos, { bare, stand: T.footY ? (x, z) => T.footY(x, z) : bare, grid: T.invStatic?.wholeTown ? T.invStatic : null }).wall; return q ? { x: R.x + R.dx * q.t, z: R.z + R.dz * q.t } : null; };
       try { T.upgrades = M.installUpgrades(T, T.claims, { fly: () => BS.fly, wall, taken: (sx, sy) => !!BS.fly?.on?.over?.(sx, sy), rows: () => S.rows, boss: adminOn, mark: S.add, menu: () => !!exLoad || !!BS.fly?.waitPlay || !!BS.fly?.menuOpen?.() }); T.upgrades.allow(S.shown()); } catch (e) { T.upgrades = null; console.warn("Inverloch: house upgrades could not be added", e); } });
       T.upgrades?.allow(on); } }, admin);
-    S.load = () => asking ||= import(new URL("house-upgrades.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(e => { console.warn("Inverloch: house upgrades could not be loaded", e); return null; });
+    S.load = () => asking ||= import(new URL("house-upgrades.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(e => { console.warn("Inverloch: house upgrades could not be loaded", e); return null; });
     return S; }
   function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();
@@ -66633,7 +66633,7 @@ float anNoise(vec2 p) {
       "The for sale signs, their pins and button, and the homes for rent in the agents' windows. Admins are whoever has Admin open on their device, under any name. The agents' shops stay in town either way, like any other business.");
     // and who's offered an upgrade to their house for a donation to the Lions (invUpgradesFor), the same, with a way to the house a payment's for
     const upgradesSec = () => { const U = T.upgradesFor, sec = whoSec(U, "Who gets house upgrades", [["all", "On for all", "House upgrades are on for everyone."], ["admins", "Admin only", "House upgrades are on for admins only: anyone with Admin open."], ["off", "Off", "House upgrades are off for everyone, you too."]],
-      "Tap a house from within 10 m to have it done like the real one, for a donation to the Lions. Admins are whoever has Admin open on their device, under any name."); if (!sec) return null;
+      "Donate to the Lions to get your house upgraded: it comes up when you tap a house from within 10 m. Admins are whoever has Admin open on their device, under any name."); if (!sec) return null;
       const f = el("form", "bs-me-key"), i = el("input"), b = el("button", "bs-me-go", "Go to it"), p = el("p", "", "Type the reference from a payment or an email. When the house is done, tap it and press Mark it done."); i.type = "text"; i.autocomplete = "off"; i.placeholder = "3D K7QF2M SAM"; i.setAttribute("aria-label", "Payment reference"); b.type = "submit";
       f.onkeydown = f.onkeyup = e => { if (e.key !== "Escape") e.stopPropagation(); }; f.onsubmit = async e => { e.preventDefault(); const M = await U.load(), c = M?.read(i.value); if (!c) { p.textContent = M ? "That isn't a house's reference. Check it for a slip." : "That didn't load. Check your connection and try again."; return; } i.blur(); meClose(); if (T.startAt?.(M.stand(M.spot(c), T.roadsAll)) === false) toast("Finish the game you're in first.", 2600, true); };
       f.append(i, b); sec.append(el("span", "bs-me-lbl", "Find a house by its reference"), f, p); return sec; };

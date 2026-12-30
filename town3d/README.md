@@ -11666,9 +11666,10 @@ What comes up when somebody shares <https://inverloch.prime3d.au/> is the town c
   the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
 
-## Inverloch: donate to have your house done (30 December 2026)
+## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 
 Ash: "if people donate to get an upgrade, rather than just donating, how do we know who they are & what property they are referring to & how do we let them know it's done? Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off".
+Later that day: "make it more like donate to the lions to get your house upgraded". So the words lead with the donation, and the upgrade's the thank you for it: the card, its button, the email, Admin's line and What's new. How it works didn't change.
 `house-upgrades.mjs` (`T.upgrades`). Inverloch only, as the donation's to its Lions, and not in the iPhone app (Apple has its own rules about asking for donations).
 
 - **Tap any wall of a house from 10 m or closer**, on foot. It's asked last of all in a tap (`onWho`), after the front door you claim a house by, so a shop, a sign, a car or a person in front of it has the tap instead (`F.on.over`). From further off a tap still walks you there.
@@ -11679,7 +11680,7 @@ Ash: "if people donate to get an upgrade, rather than just donating, how do we k
 - **The switch** is the estate agents' one, made to do for both (`invWho`, `invUpgradesFor` in `app.html`), in a layer of its own, `inverloch-upgrades`. Never set, it's admins only: whoever has Admin open on their device (`adminOn`). A save takes the admin password. The file isn't fetched for anybody who doesn't get it.
 - **The amounts** ($50, or $100 for a larger building) are Rod's, from the Lions' offer in #1849. The Lions' page has the bank details; none are in the model.
 - **The free ones are gone** (Ash, the same day: "Remove the old free upgrade"): "Contact us if you'd like a free high res upgrade" on the for sale signs, in Inverloch and Moorooka, and "Ask for my house to be updated" on a claimed house's card. A for sale sign still has "See an example high res house".
-- **Before it's on for all:** the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
+- **Before it's on for all:** the Lions' page has no amounts, says nothing about upgrading a house, and asks for "Inverloch 3D Your name" as the reference. Nothing written down here says the club has agreed to the offer: Ash to check with them.
 - `node --test tools/test-inverloch-house-upgrades.mjs`.
 
 ## Inverloch: On, User selects or Off, for Market day and the carnival (30 December 2026)
