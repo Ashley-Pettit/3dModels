@@ -35,7 +35,7 @@ In https://github.com/Ashley-Pettit/3dModels, the fence outside the Inverloch ba
 Read README.md and CLAUDE.md first, then send the fix as a pull request.
 ```
 
-Not using Claude? [Tell me what's wrong here](https://github.com/Ashley-Pettit/3dModels/issues) and add a photo if you can.
+Not using Claude? [Tell me what's wrong here](https://github.com/Ashley-Pettit/Inverloch-Prime/issues/new/choose) and add a photo if you can.
 
 ---
 
