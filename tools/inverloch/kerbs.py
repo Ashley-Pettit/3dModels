@@ -37,6 +37,10 @@ LEAST_WALK = 85                            # cm
 # where there isn't one, whatever the houses say: rings round it. Ullathornes Road's bush side, from number 44's drive up to the next corner, where the grass comes to the road (Rod's photo up it, 28 December 2026)
 NOT_HERE = shapely.MultiPolygon([Polygon([(-1869, -588.6), (-1860, -588.6), (-1846, -697), (-1856.5, -697)])])
 
+# and where there is one, though there are no houses in the town on that side to say so. Toorak Road's north side, from the last of them to Cashin Street, whose corner has one (off the
+# state's aerial photo, 30 December 2026: it stopped dead 46 m short of the corner)
+IS_HERE = shapely.MultiPolygon([Polygon([(-1310, 1), (-1310, 7.5), (-1250, 15.5), (-1250, 6)])])
+
 town = json.load(open(os.path.join(TOWN3D, "town.json"))); names = town["names"]
 pts = lambda r: np.array(r[5], float).reshape(-1, 2) / 10
 name = lambda r: names[r[4]] if 0 <= r[4] < len(names) else ""
@@ -135,7 +139,7 @@ def spans(on, step, least=0.0, bridge=0.0):
 
 
 # 4. round each edge, with the verge on the left: where there's a kerb, and what crosses it
-lane_shape = [ribbon(r, .35) for r in lane]; lane_tree = STRtree(lane_shape); path_shape = [ribbon(r) for r in path]; path_tree = STRtree(path_shape); hard_tree = STRtree([ribbon(r) for r in lane] + laid); hard = hard_tree.geometries
+lane_shape = [asphalt.ribbon(r, extra=.35, cap={(id(r), e): max(.1, r[3] / 20 - .1) for e in (0, 1)}) for r in lane]; lane_tree = STRtree(lane_shape); path_shape = [ribbon(r) for r in path]; path_tree = STRtree(path_shape); hard_tree = STRtree([ribbon(r) for r in lane] + laid); hard = hard_tree.geometries
 STEP = .25; walk_line = shapely.union_all([LineString(q) for q in WALKS])
 run_list, ramp_list, told = [], [], {"kerb": 0.0, "drives": 0, "ramps": 0, "lanes": 0, "flat": 0}
 
@@ -164,13 +168,25 @@ def as_wide(ring, a, b):
 
 
 ACROSS = 9.5  # metres: the widest way in the kerb goes across. (Wider than that it's where two meet, or a lane running along beside the street)
-OPEN = [(950.5, -1128.8), (-54.9, -611.3)]  # two it stays out of: one off Cuttriss Street, which the town draws narrower than the plan has it, and the BP's from Bayview Avenue, which has a kerb of its own
+# three it goes across though they're wider: the caravan park's way in on Goroke Street, a lane of its own and one at an angle each side of it, and the parking bays past either end of that
+# (30 December 2026). For the bays, where they start and stop, north to south: BAYS in town3d/inverloch-surfside.mjs, which lays their pavers
+WIDE = [(-2413.6, 683.9, None), (-2410.1, 658.3, (645.6, 670.6)), (-2419.2, 724.6, (694.4, 754.6))]
+EDGING = 30                                # cm: how wide the concrete is between the kerb and those bays
+OPEN = [(-54.9, -611.3)]  # one it stays out of: the BP's from Bayview Avenue, which has a kerb of its own
 
 
 def over_lane(ring, a, b, by):
     """a lane's opening, from one of its edges to the other (metres along the kerb), to the centimetre: the stations are 25 cm apart, and count what's within 35 cm of it"""
     s = np.arange(a - .3, b + .3, .02); q = np.array([ring.interpolate(t % ring.length).coords[0] for t in s]); w = np.gradient(q, axis=0); w /= np.hypot(*w.T)[:, None] + 1e-9
     on = s[shapely.intersects(shapely.union_all([ribbon(lane[k]) for k in by]), shapely.points(q + np.stack([w[:, 1], -w[:, 0]], 1) * .15))]; return (float(on[0]), float(on[-1])) if len(on) else (a, b)
+
+
+def crossings(ring, a, b, by, wide):
+    """what goes across one opening: [from, to, its lanes, and how far back its ramp goes if it isn't as far as they all do]. A wide one gets a ramp for each of its lanes, so each runs the way
+    its lane does. (As one, the ramp stuck out past the angled ones, over the grass)"""
+    if not wide: return [[*over_lane(ring, a, b, by), [lane[q] for q in by]]]
+    if not wide[2]: return [[*over_lane(ring, a, b, {q}), [lane[q]]] for q in sorted(by)]
+    s = np.arange(a - 5, b + 5, .02); z = np.array([ring.interpolate(t % ring.length).y for t in s]); on = s[(z > wide[2][0]) & (z < wide[2][1])]; return [[float(on[0]), float(on[-1]), [lane[q] for q in by], EDGING]]
 
 
 def turn(ring, at): return LineString([*substring(ring, at, ring.length).coords, *substring(ring, 0, at).coords[1:]])
@@ -184,7 +200,7 @@ def plan(ring, turned=False):
     who = at_street(c); cls = np.array([street[k][0] if k >= 0 else 9 for k in who]); nm = [name(street[k]) if k >= 0 else "" for k in who]
     ok = (cls >= 1) & (cls <= 3) & np.array([m not in NONE for m in nm]) & ~shapely.contains_xy(NOT_HERE, *c.T)
     if not ok.any(): return
-    front = houses_ahead(c, out); behind = houses_ahead(c, -out, 60); one_side = np.array([m in HOUSES_SIDE for m in nm]) | (cls == 1); along = ok & (shapely.distance(shapely.points(c), walk_line) < 1.2); want = along | ok & np.where(one_side, front > 0, (front > 0) | (behind > 0))
+    front = houses_ahead(c, out); behind = houses_ahead(c, -out, 60); one_side = np.array([m in HOUSES_SIDE for m in nm]) | (cls == 1); along = ok & (shapely.distance(shapely.points(c), walk_line) < 1.2); has = ok & shapely.contains_xy(IS_HERE, *c.T); want = along | has | ok & np.where(one_side, front > 0, (front > 0) | (behind > 0))
     # a park or an empty block between houses doesn't stop it, and a few metres on its own isn't worth having
     keep = np.zeros(n, bool)  # (an island's edge has no beginning, so it's gone round twice: the gap may be where its line happens to start)
     for a, b in spans(np.tile(want, 2 if L < 100 else 1), d, 0, 45):
@@ -193,11 +209,12 @@ def plan(ring, turned=False):
     for a, b in spans(shapely.distance(shapely.points(c), bare) > .04, d, 0, .5):
         i0, i1 = max(0, int((a - 1) / d)), int(round((b + 1) / d)); keep[i0:i1] |= keep[i0:i1].any()
     keep &= ok
-    # lanes, drives and gravel streets turning off. Across a lane or a drive that has a kerb both sides of it, the kerb carries on, flush with the road. Across the rest there's none
+    # lanes, drives and gravel streets turning off. Across one that has a kerb both sides of it, the kerb carries on, flush with the road. Across the rest there's none
     mouth = np.zeros(n, bool); i, j = lane_tree.query(shapely.points(c + out * .15), predicate="intersects"); mouth[i] = True; flat, shut = [], mouth.copy()
     for a, b in spans(mouth, d, 0, .6):
         i0, i1 = int(round(a / d)), int(round(b / d)); by = {int(q) for q in j[(i >= i0) & (i < i1)]}; beside_it = np.r_[i0 - 4:i0, i1:i1 + 4] % n
-        if b - a <= ACROSS and all(lane[q][0] > 3 for q in by) and min(np.hypot(*(c[(i0 + i1) // 2 % n] - q)) for q in OPEN) > 4 and (keep & ~mouth)[beside_it].all(): flat.append([*over_lane(ring, a, b, by), [lane[q] for q in by]]); shut[i0:i1] = False; mouth[i0:i1] = True
+        off = lambda q: np.hypot(*(c[(i0 + i1) // 2 % n] - q[:2])); wide = next((q for q in WIDE if off(q) < 4), None)
+        if (b - a <= ACROSS or wide) and min(map(off, OPEN)) > 4 and (keep & ~mouth)[beside_it].all(): flat += crossings(ring, a, b, by, wide); shut[i0:i1] = False; mouth[i0:i1] = True
     keep &= ~shut
     # another street's edge too close for grass: a strip between two carriageways
     ray = shapely.linestrings(np.stack([c + out * .05, c + out * 3], 1)); room = np.full(n, 9.0); i, j = hard_tree.query(ray, predicate="intersects")
@@ -223,7 +240,7 @@ def plan(ring, turned=False):
         was, now = long(whole)[at], long(np.round(p, 2)); kept = lambda v: float(np.interp(v, was, now)); cm = lambda v: int(round(kept(v - a) * 100)); inside = lambda q: q[1] > a + .3 and q[0] < b - .3
         r = {"p": np.round(p * 100).astype(int)}
         if keep.all(): r["round"] = 1
-        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v)), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n])] for u, v in cross if inside((u, v))]; r["flat"] = [[cm(u), cm(v), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n], of), of[0][1]] for u, v, of in flat if inside((u, v))]; told["flat"] += len(r["flat"]); told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
+        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v)), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n])] for u, v in cross if inside((u, v))]; r["flat"] = [[cm(u), cm(v), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n], of), of[0][1], *back] for u, v, of, *back in flat if inside((u, v))]; told["flat"] += len(r["flat"]); told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
         # how wide the grass is where it's less than the whole 1.15 m: [distance, width] points, joined up with straight lines
         z = wide[i0:i1]; r["grass"] = []
         line = lambda m, z: LineString(np.stack([(m + .5) * d * 100, z[m]], 1)).simplify(9).coords if len(m) > 1 else [((m[0] + .5) * d * 100, z[m[0]])]
