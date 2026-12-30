@@ -52,6 +52,22 @@ export const art = {
 const SLATE = 0x616d7b, CAP = 0x2b323c, BLACK = 0x22272e, STEEL = 0x2a2e33, BAR = 0x59636f, TIMBER = 0x80624a, STOOL = 0x5c483b, STEP = 0x666c71, METAL = 0xcdd1d2, IRON = 0xaab6bd;
 const GLASS = { hex: 0x252f3c, low: 0x0d1014, bar: BAR, w: .045 }, DOORS = { ...GLASS, bar: BLACK, w: .06 }, WOOD = [0x44312b, 0x4b3831, 0x3d2c27], SLAT = 0x966c60, PALE = 0xb2a98c, CLAD = [0x574538, 0x4f3f34, 0x5e4a3c], DARK = 0x5a463a, POLE = 0x7a4c3f;
 
+// ---- what's in the front's big openings while the doors are shut: dark glass, its bars, and the doors. You can walk in now (Ash, 30 December 2026: "i want to be able to walk inside the inlet hotel and get a beer"), so it's apart:
+// inverloch-inlet-inside.mjs has it up from far off, and swaps it for clear glass and the bar behind it as you come near. Built in here with the rest if that couldn't be loaded (globalThis.anInletOpens).
+// SHUT: the two doorways, for what stops you while they are. In the walls' own metres: [u from, to] of the cafe's front, and of the main doors
+export const SHUT = { cafe: [3.32, 4.2], main: [.35, 2.55] };
+const cafeWall = K => { const G = line(...GABLE); return K.on(G.at(0, 0), G.at(6.3, 0), Y); }, mainWall = K => { const F = line(...ENTRY); return K.on(F.at(.3, -2.3), F.at(F.L + .25, -2.3), Y); }, gapOf = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]];
+const OPEN = { window: [.77, 2.78, -.69, .8], glass: [3.32, 6.22, -1.98, .8], main: [.35, 2.55, -1.83, .55], bay: [.78, 5.914, -1.08, .82] };
+export function front(K) { const B = cafeWall(K), D = mainWall(K), F = K.on(...BAY, Y);
+  B.glass(gapOf(OPEN.window), { ...DOORS, d: .1, rows: [.54] }); B.glass(gapOf(OPEN.glass), { ...DOORS, d: .12, cols: [.3, .315, .64], rows: [.79] }); B.box(3.35, 3.4, -.09, -.02, -1.1, -.75, 0xb9bdbd);
+  D.glass(gapOf(OPEN.main), { ...DOORS, d: .08, bar: 0x30363e, w: .07, cols: [.5], rows: [.42] }); for (const u of [1.36, 1.54]) D.box(u - .02, u + .02, .0, .05, -1.05, -.6, 0xb4b9ba);
+  { const [u0, u1, h0, h1] = OPEN.bay; F.flat(0x0d1014, u0, u1, h0, h1, -.62); panes(K, F, u0, u1, 5, h0, .42, h1, 0x4a576f); } }
+// a long window's panes: standing up, and over them a row that leans back in under the wall's edge. `sky`: what those show
+function panes(K, F, u0, u1, n, sill, turn, head, sky) { const d = .56, step = (u1 - u0) / n; F.glass([[u0, sill], [u1, sill], [u1, turn], [u0, turn]], { ...GLASS, d: .14, cols: Array.from({ length: n - 1 }, (_, i) => (i + 1) / n) });
+  for (let i = 0; i < n; i++) { const a = u0 + step * i, b = a + step, k = .88 + .22 * ((i * 7) % 5) / 5; K.quad(K.shine, F.X(a, -.14, turn), F.X(b, -.14, turn), F.X(b, -d, head), F.X(a, -d, head), K.rgb(sky, k)); }
+  for (let i = 0; i <= n; i++) { const u = Math.min(u1 - .03, Math.max(u0 + .03, u0 + step * i)); K.beam(F.X(u, -.125, turn), F.X(u, -d + .015, head), .024, BAR); }
+  F.box(u0, u1, -.14, -.09, turn - .025, turn + .025, BAR); }
+
 export function build(K, T, m) {
   const { rgb, ground, small, solid, shine, quad, tri } = K, on = K.on;
   // the lowest the ground gets along a wall's foot, under the wall's own zero; every wall goes into the ground
@@ -62,12 +78,8 @@ export function build(K, T, m) {
   const cap = (F, pts, wide = .13) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]]; K.beam(F.X(a[0], -wide + .07, a[1] + .035), F.X(b[0], -wide + .07, b[1] + .035), wide, CAP, 1, .05); } };
   // solar panels: each one by itself with the roof showing between them. `at`: a place on the roof, from 0 to 1 each way
   const panels = (at, n, k) => { for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const e = .012, a = i / n + e / 2, b = (i + 1) / n - e / 2, c = j / k + e, d = (j + 1) / k - e; quad(solid, at(a, c), at(b, c), at(b, d), at(a, d), rgb((i + j) % 2 ? 0x25324d : 0x212d46)); } };
-  // a wall with a long window in it: panes standing up, and over them a row that leans back in under the wall's edge. `sky`: what those show
-  const long = (F, edge, u0, u1, n, sill, turn, head, sky) => { const d = .56, step = (u1 - u0) / n, hole = [[u0, sill], [u1, sill], [u1, head], [u0, head]]; F.skin("plain", SLATE, edge, [hole]); F.flat(0x0d1014, u0, u1, sill, head, -d - .06); F.jamb(hole, d + .06, SLATE, .8);
-    F.glass([[u0, sill], [u1, sill], [u1, turn], [u0, turn]], { ...GLASS, d: .14, cols: Array.from({ length: n - 1 }, (_, i) => (i + 1) / n) });
-    for (let i = 0; i < n; i++) { const a = u0 + step * i, b = a + step, k = .88 + .22 * ((i * 7) % 5) / 5; quad(shine, F.X(a, -.14, turn), F.X(b, -.14, turn), F.X(b, -d, head), F.X(a, -d, head), rgb(sky, k)); }
-    for (let i = 0; i <= n; i++) { const u = Math.min(u1 - .03, Math.max(u0 + .03, u0 + step * i)); K.beam(F.X(u, -.125, turn), F.X(u, -d + .015, head), .024, BAR); }
-    F.box(u0, u1, -.14, -.09, turn - .025, turn + .025, BAR); F.box(u0 - .05, u1 + .05, -.02, .05, sill - .07, sill, SLATE, .9); };
+  // a wall with a long window in it (`panes`). sky: what the top row shows; none, and the hole's left for `front`
+  const long = (F, edge, u0, u1, n, sill, turn, head, sky) => { const d = .56, hole = [[u0, sill], [u1, sill], [u1, head], [u0, head]]; F.skin("plain", SLATE, edge, [hole]); F.jamb(hole, d + .06, SLATE, .8); if (sky != null) { F.flat(0x0d1014, u0, u1, sill, head, -d - .06); panes(K, F, u0, u1, n, sill, turn, head, sky); } F.box(u0 - .05, u1 + .05, -.02, .05, sill - .07, sill, SLATE, .9); };
   // a wall of upright sleepers from a to b, its top at these heights, facing you with a on your left
   const sleepers = (a, b, ya, yb) => { const Q = on(a, b), L = Q.L, n = Math.max(1, Math.round(L / .2)), fa = ground(...a) - .35, fb = ground(...b) - .35, y = u => ya + (yb - ya) * u / L, f = u => fa + (fb - fa) * u / L, side = (u, v, o, h, hex, k) => quad(solid, Q.X(u, o, f(u)), Q.X(v, o, f(v)), Q.X(v, o, y(v) + h), Q.X(u, o, y(u) + h), rgb(hex, k));
     side(0, L, .015, -.01, 0x21140f, 1); side(L, 0, -.045, -.01, WOOD[2], 1); for (let i = 0; i < n; i++) side(L * i / n + .007, L * (i + 1) / n - .007, .045, 0, WOOD[(i * 5 + (i >> 1)) % 3], .94 + (i % 4) * .04); K.beam(Q.X(0, 0, ya + .025), Q.X(L, 0, yb + .025), .065, WOOD[1], 1, .026); K.wallIn(four(line(a, b), 0, L, -.08, .08)); };
@@ -112,8 +124,8 @@ export function build(K, T, m) {
     K.beam(F.X(3.4, .12, fl - rise * 2 + .72), F.X(3.4, -.85, fl + .95), .022, BLACK); for (const [o, h, d] of [[.1, fl - rise * 2 + .74, 1.4], [-.83, fl + .95, .95]]) F.box(3.38, 3.42, o - .02, o + .02, h - d, h, BLACK);
     K.pave(inn, Y + fl, 0x7f8183); K.floor(inn, Y + fl); K.floor(four(line(...PORCH), 2.34, 3.49, -.6, .02), (x, z) => { const [, o] = line(...PORCH).from(x, z); return Y + fl - rise * (o > -.3 ? 2 : 1); });
     // the wall behind it: a window, a light, a chalkboard, the door, and glass to the end
-    { const B = on(G.at(0, 0), G.at(6.3, 0), Y), shade = .56, end = on([12.2, -274.3], [11.98, -272.05], Y); B.wall("plain", SLATE, [[0, fl - .3], [B.L, fl - .3], [B.L, .92], [0, .92]], [{ at: [.77, 2.78, -.69, .8], d: .1, jamb: BLACK, glass: { ...DOORS, rows: [.54] } }, { at: [3.32, 6.22, fl + .02, .8], d: .12, jamb: BLACK, glass: { ...DOORS, cols: [.3, .315, .64], rows: [.79] } }], { k: shade });
-      B.box(.5, 3.0, .01, .2, -.79, -.74, TIMBER); B.pic("chalk", 2.92, 3.24, -.42, .34, .035, .9); B.pic("dogs", 2.99, 3.17, -.72, -.47, .035); B.box(3.02, 3.16, .0, .09, .52, .76, 0xa8a597); B.box(3.35, 3.4, -.09, -.02, -1.1, -.75, 0xb9bdbd); end.skin("plain", SLATE, [[0, fl - .3], [end.L, fl - .3], [end.L, .92], [0, .92]], [], { k: shade * 1.1 }); }
+    { const B = cafeWall(K), shade = .56, end = on([12.2, -274.3], [11.98, -272.05], Y); B.skin("plain", SLATE, [[0, fl - .3], [B.L, fl - .3], [B.L, .92], [0, .92]], [gapOf(OPEN.window), gapOf(OPEN.glass)], { k: shade }); B.jamb(gapOf(OPEN.window), .1, BLACK, .75); B.jamb(gapOf(OPEN.glass), .12, BLACK, .75);
+      B.box(.5, 3.0, .01, .2, -.79, -.74, TIMBER); B.pic("chalk", 2.92, 3.24, -.42, .34, .035, .9); B.pic("dogs", 2.99, 3.17, -.72, -.47, .035); B.box(3.02, 3.16, .0, .09, .52, .76, 0xa8a597); end.skin("plain", SLATE, [[0, fl - .3], [end.L, fl - .3], [end.L, .92], [0, .92]], [], { k: shade * 1.1 }); }
     // the bars you sit up at, the stools, the menus
     const leg = (u, o, h) => F.box(u - .025, u + .025, o - .025, o + .025, fl, h, BLACK), stool = (Q, u, o) => { const [x, z] = Q.at(u, o), y = Y + fl; K.box([x, z], Q.u, .34, .05, .34, y + .7, STOOL, 1.15); for (const a of [-1, 1]) for (const b of [-1, 1]) K.bar(x + Q.u[0] * a * .13 + Q.n[0] * b * .13, z + Q.u[1] * a * .13 + Q.n[1] * b * .13, y, y + .7, .018, STOOL, .85); K.box([x, z], Q.u, .27, .03, .27, y + .26, STOOL, .85); };
     F.box(.12, 2.24, -.46, .03, -.98, -.93, TIMBER); F.box(3.56, F.L + .03, -.46, .03, -.98, -.93, TIMBER); S.box(.05, S.L - .12, -.46, .03, -.98, -.93, TIMBER, .96); for (const [u, o] of [[2.05, -.22], [3.7, -.22], [2.05, -.42]]) leg(u, o, -.98); for (const u of [.62, 1.08, 1.54, 2]) stool(F, u, -.68); for (const u of [4.1, 4.75, 5.35]) stool(F, u, -.7); stool(S, .8, -.72);
@@ -124,7 +136,7 @@ export function build(K, T, m) {
     F.box(1.99, 4.15, .0, .07, 1.02, 1.68, 0x15181c); F.pic("sign", 2.01, 4.13, 1.04, 1.66, .085); cap(F, [[-.04, 1.75], [F.L + .04, 1.75]]); cap(S, [[0, 1.75], [S.L, 1.75]]); K.wallIn(four(line(...PORCH), 0, 2.34, -.2, 0)); K.wallIn(four(line(...PORCH), 3.49, F.L, -.2, 0)); K.wallIn(four(line(PORCH[1], BAY[0]), 0, 1.7, -.2, 0)); }
 
   // ==== the long window beside it
-  { const F = on(...BAY, Y), lo = foot(F); long(F, [[0, lo], [F.L, lo], [F.L, 1.74], [0, 1.74]], .78, F.L - .06, 5, -1.08, .42, .82, 0x4a576f); cap(F, [[-.02, 1.74], [F.L, 1.74]]); }
+  { const F = on(...BAY, Y), lo = foot(F); long(F, [[0, lo], [F.L, lo], [F.L, 1.74], [0, 1.74]], .78, F.L - .06, 5, -1.08, .42, .82); cap(F, [[-.02, 1.74], [F.L, 1.74]]); }
 
   // ==== the big gable behind them, its roof and what's on that
   { const F = on(...GABLE, Y), L = F.L, ur = 7.95, hr = 3.56, he = u => u < ur ? 1.42 + (hr - 1.42) * u / ur : hr - (hr - 2.1) * (u - ur) / (L - ur), back = -17.6;
@@ -151,8 +163,8 @@ export function build(K, T, m) {
   { W.box(-.25, W.L, -.2, 0, .87, 1.68, SLATE); W.box(-.25, .41, -.2, 0, foot(W), .87, SLATE, .98); cap(W, [[-.25, 1.68], [W.L + .03, 1.68]]); W.box(.42, 1.92, .0, .12, .95, 1.55, 0x15181c); W.pic("dining", .44, 1.9, .97, 1.53, .135);
     const R = [[-.06, .8], [L - .02, .8], [L - .02, 1.6], [2.1, 2.42], [-.06, 1.6]]; F.skin("rib", BLACK, R, [], { o: .05 }); F.skin("rib", BLACK, R, [], { o: -.08 }); F.flat(CAP, -.06, L - .02, .74, .82, .07); quad(solid, F.X(-.06, .05, .8), F.X(L - .02, .05, .8), F.X(L - .02, -.08, .8), F.X(-.06, -.08, .8), rgb(BLACK)); F.skin("plain", 0x101317, Array.from({ length: 12 }, (_, i) => [2.1 + Math.cos(i * .5236) * .25, 1.62 + Math.sin(i * .5236) * .25]), [], { o: .065 }); for (const h of [1.52, 1.62, 1.72]) F.box(1.9, 2.3, .065, .085, h - .012, h + .012, 0x3f4853);
     K.gable(F, { u0: 0, u1: L, ur: 2.1, o0: -5.2, o1: .06, he0: 1.7, he1: 1.66, hr: 2.5, over: [.06, .1, 0], hex: 0xd7dad9, trim: CAP, under: 0x4b5561, gutter: null });
-    const inn = [W.at(.35, 0), corner, F.at(.9, 0), F.at(.9, .25), F.at(3.1, .25), F.at(3.1, 0), F.at(L + .02, 0), F.at(L + .28, -2.35), F.at(.3, -2.35)], B = on(F.at(.3, -2.3), F.at(L + .25, -2.3), Y); K.pave(inn, y1, 0x74787b); K.floor(inn, y1); K.ceil([W.at(.35, -.03), W.at(2.36, -.03), F.at(.12, -.09), F.at(L, -.09), F.at(L + .25, -2.28), F.at(.3, -2.28)], Y + .855, 0x5c5d59);
-    B.wall("plain", BLACK, [[-.1, fl - .2], [B.L, fl - .2], [B.L, .88], [-.1, .88]], [{ at: [.35, 2.55, fl + .02, .55], d: .08, glass: { ...DOORS, bar: 0x30363e, w: .07, cols: [.5], rows: [.42] } }]); for (const u of [1.36, 1.54]) B.box(u - .02, u + .02, .0, .05, -1.05, -.6, 0xb4b9ba); { const E = on(F.at(L + .26, -2.3), F.at(L + .02, -.05), Y); E.skin("plain", SLATE, [[0, fl - .2], [E.L, fl - .2], [E.L, .88], [0, .88]], [], { k: .6 }); E.box(.57, 1.41, .0, .03, -1.33, .43, 0x2c323a); E.pic("notice", .6, 1.38, -1.3, .4, .045); }
+    const inn = [W.at(.35, 0), corner, F.at(.9, 0), F.at(.9, .25), F.at(3.1, .25), F.at(3.1, 0), F.at(L + .02, 0), F.at(L + .28, -2.35), F.at(.3, -2.35)], B = mainWall(K); K.pave(inn, y1, 0x74787b); K.floor(inn, y1); K.ceil([W.at(.35, -.03), W.at(2.36, -.03), F.at(.12, -.09), F.at(L, -.09), F.at(L + .25, -2.28), F.at(.3, -2.28)], Y + .855, 0x5c5d59);
+    B.skin("plain", BLACK, [[-.1, fl - .2], [B.L, fl - .2], [B.L, .88], [-.1, .88]], [gapOf(OPEN.main)]); B.jamb(gapOf(OPEN.main), .08, BLACK, .75); { const E = on(F.at(L + .26, -2.3), F.at(L + .02, -.05), Y); E.skin("plain", SLATE, [[0, fl - .2], [E.L, fl - .2], [E.L, .88], [0, .88]], [], { k: .6 }); E.box(.57, 1.41, .0, .03, -1.33, .43, 0x2c323a); E.pic("notice", .6, 1.38, -1.3, .4, .045); }
     F.box(-.04, .1, -.1, .04, fl, .785, BLACK); F.box(3.66, 4.08, -.44, -.02, fl, .84, BLACK); K.wallIn(four(line(...ENTRY), 3.62, 4.12, -.5, -.02)); K.post(...F.at(.03, -.03), .1);
     { const [x, z] = F.at(3.5, -1.7); K.box([x, z], F.u, .95, .85, .36, Y + 2.05, 0xd9dcda); K.box([x + F.n[0] * .185, z + F.n[1] * .185], F.u, .62, .62, .02, Y + 2.16, 0x8f9698); } }
   // ==== the ramp up to it along the window, behind its wall of sleepers, and the pencil pine at the top
@@ -179,7 +191,11 @@ export function build(K, T, m) {
     // (behind: flat roofs with the air conditioners on them, then the block at the back)
     flat([[19.4, -273.2], [22.95, -275.6], [24.3, -290.8], [21.9, -290.35]], Y + 1.75, 0xdde0df); flat([[21.7, -267.8], [22.95, -275.6], [19.4, -273.2], [18, -270.7]], Y + 1.42, 0xc9cdcd);
     const C1 = [[22.95, -275.5], [31.95, -274.6], [32.85, -282.9], [24, -283.9]], C2 = [[24, -283.95], [32.85, -282.95], [33.6, -289.9], [24.3, -290.9]]; box4(C1, 9, Y + 1.7, 0x9aa3ab); box4(C2, 11, 16.5, 0xa9b0b4); for (const [x, z] of [[27, -278.5], [28.6, -278.3], [26, -281]]) K.box([x, z], [1, 0], 1.1, .9, .8, Y + 1.7, 0xd3d6d4); }
-  K.wallIn([ENTRY[1], WING[0], WING[1], BACK[0], BACK[1], [21.9, -290.4], F.at(L + .3, -2.3)]); K.wallIn([BAY[0], BAY[1], W.at(.41, -.1), F.at(.3, -2.3), F.at(L + .3, -2.3), [21.9, -290.4], [9.4, -292.6], [6.3, -275.3], [12.2, -274.3]]);
+  // what stops you: the dining wing, which is shut, and the walls round the bar, with a gap at each of its two doors. While they're shut something's in each gap (T.pubDoors: inverloch-inlet-inside.mjs takes them away)
+  { const G = line(...GABLE), M = mainWall(K), C = cafeWall(K), P = (u, v) => G.at(u, -v), at = (Q, a, b, o0 = -.14, o1 = .02) => four(Q, a, b, o0, o1); K.wallIn([ENTRY[1], WING[0], WING[1], BACK[0], BACK[1], P(13.35, 17.65), P(13.35, .24), P(16.6, .24), F.at(L + .3, -2.3)]);
+    for (const q of [at(C, -.06, SHUT.cafe[0]), at(C, SHUT.cafe[1], 6.27), [P(6, .1), P(6.27, .1), P(6.27, -2.36), P(6.1, -2.36)], at(line(...BAY), 0, line(...BAY).L + .06, -.24, 0), at(M, -.36, SHUT.main[0]), at(M, SHUT.main[1], M.L + .05)]) K.wallIn(q);
+    T.pubDoors = [at(C, SHUT.cafe[0] - .06, SHUT.cafe[1] + .06), at(M, SHUT.main[0] - .06, SHUT.main[1] + .06)].map(q => K.wallIn(q)); }
+  if (!globalThis.anInletOpens) front(K);
 
   // ==== the lights strung over the forecourt from three posts
   { const post = [[10.77, -265.77, .76], [16, -262.5, .66], [20.84, -258.99, .57]].map(([x, z, h]) => { const g = ground(x, z) - .3; K.box([x, z], DECK.u, .09, Y + h - g, .09, g, POLE); K.post(x, z, .08); return [x, Y + h - .08, z]; });
