@@ -7965,13 +7965,41 @@ Ash, about the water of Anderson Inlet: "It's good you are doing this so keep go
 - **The parking bays** each side of it are one now ("Inlet bays" in `lots.py`): they run on past the pub, where the deck stands in them. The kerb is down across the drive and at the ramp. A 3 for the fourth number of a corner is new: no kerb, and
   nothing of the car park's own laid behind it where it stops. With a 1, a scrap of asphalt turned up in the grass there.
 - **The grass along the kerb** is raised to the kerb's top, with a short bank down to the footpath. The land's 30 cm lower than the kerb there, so on the ground it lay out of sight in a ditch.
-- **You can walk** on to the deck off the footpath or in at its end, up the ramp or the steps to the doors, on to the cafe's porch, and up the drive. The tables aren't solid. The doors don't open.
-- **Plain or made up:** the inside (the glass is dark), the back and the small things on the roofs, which don't show from the street. The signs are in plain lettering with a plain hexagon, not the pub's own badge. Left out: its cameras, and what
+- **You can walk** on to the deck off the footpath or in at its end, up the ramp or the steps to the doors, on to the cafe's porch, and up the drive. The tables aren't solid. Since 30 December 2026 both doors are ways in: "Inverloch: inside The Inlet", below.
+- **Plain or made up:** the back and the small things on the roofs, which don't show from the street. The signs are in plain lettering with a plain hexagon, not the pub's own badge. Left out: its cameras, and what
   was only there that day, like the motorbikes and the people.
 - **If it can't load,** the old box and deck are drawn (`anOwnTheInlet` in `app.html`).
 - **Next door** (the units at 7 The Esplanade) is still a plain dark block, and its drive isn't drawn, so the footpath stops at the pub's corner.
 
 `tools/test-inverloch-the-inlet.mjs` builds it on the land of both qualities: no floor under the ground, no step over 28 cm on the ways in, and no two surfaces in one place.
+
+## Inverloch: inside The Inlet, and a beer (30 December 2026)
+
+Ash: "i want to be able to walk inside the inlet hotel and get a beer". In through the cafe's door under the porch, or the main ones up the ramp. Four files, and app.html only starts it (`T.pub`):
+
+- **`inverloch-inlet-room.mjs`**: the room, its one picture (`ART`, 2048 across, half that on a phone) and its light, which is all painted into the corners' colours, so there's no lamp in the scene and it looks the same day and night.
+  Its metres are its own: `u` along the front from the brick wall, `v` in from the street, `h` over the floor (`at` and `uv` go to the town's and back).
+- **`inverloch-inlet-people.mjs`**: the one behind the bar, three having a beer, the glass, and the hand yours is in. All made up, nobody real.
+- **`inverloch-inlet-beer.mjs`**: walk up to the bar and press Order a beer (E). They walk to a tap, pour it, and put it down in front of you; pick it up, and Drink five times. Then put the glass down, or get another. Getting into anything puts it down for you.
+  There's no brand, price, score, prize or anything that counts them, and nothing happens to you for drinking one. **Keep it that way.**
+- **`inverloch-inlet-inside.mjs`** puts it all up and takes it away, and does what you hear, the floor, and what stops you.
+
+**What's real:** two photos of August 2025 on the pub's Google listing, looked at and not kept: the bar head on, and the dining room towards the street. From them: where the bar is and its cut corner, its slatted front, two lots of four taps, the white bulkhead with its
+televisions and dark niches, the shelves of bottles, black stools, dark tables with cream seats, the brick wall, the long window, the round brick hearth, the ceiling tiles and the strings of little lights. **Guessed, as there's no photo that new:** the entry by the main doors, the
+heater on the hearth, how many tables there are and where most of them stand, behind the bar, and the glass. The dining room to the east is a pair of shut doors. Nothing older was used: Ash wants to be asked first. Pictures on the walls are plain ones, not the pub's.
+Behind the bar is generic on purpose, with a small sign saying so.
+
+**The land comes up three metres through the room.** So the ground's cut away in there with six clipping planes (`HOLE`: it has to bulge all the way round, as six planes can't cut anything else), on a copy of the ground's material, on the squares the pub's on, and only
+while the room's up. `T.pub.floorAt` is the floor. Nothing else is clipped.
+
+**What it costs.** From further than 62 m it's the dark glass it always was, two draws. The room's worked out a few thousandths of a second at a time from 95 m, its picture and what draws it are sent to the graphics chip before it's shown, and it's all let go of 12 seconds after you're
+120 m away. In there: 48,000 triangles in 14 draws on a computer, 32,000 on a phone, and 4 draws more for the one in your hand. Walking up to it at a run on a phone's settings, no frame took longer than the ones before it.
+
+**In the iPhone and Android apps** you can walk in, but there's no beer: `beer: !window.EXPLORE_APP` in `app.html`. That's so the App Store's age rating isn't touched; take it out if Ash wants it there.
+
+The town's others see the glass in your hand (the `beer` message: 1 or 0, nothing else), and so do you, zoomed out.
+
+`tools/test-inverloch-inlet-inside.mjs` has the rest: no two surfaces in one place, the ways to the bar, the floor, the cut in the ground, no brands or prices, and no beer in the apps.
 
 It's built behind the loading screen with the other places. It listens to nothing, fetches nothing and changes nothing on the page once you're playing. It hasn't been tried on Ash's iPhone yet.
 
@@ -11946,3 +11974,14 @@ enough for its corner to clear", and "buildings is the key one".
 - **Only the way you're steering.** Steering into the wall, or with no room out there (a lane as wide as the car, a car alongside, the edge of the road), it's as it was. So is hitting a wall: there it's the step that's stopped, not only the turn, so it's still the soft bounce or the glance.
 - **All three towns, and everything on wheels:** it asks what already stops them (`civicStep`, `roadFit`, `trafficTravel`), so parked cars and the traffic are the same. Escape Artist's bots have their own (`escape-bot.mjs`), left alone.
 - `node --test tools/test-inverloch-wall-slide.mjs`. No listener, timer, fetch or page change. **Not tried on an iPhone.**
+
+## Escape Artist: no Turn left, Drive for me or Turn right (31 December 2026)
+
+Ash, with a picture of the three: "Hide these 3 btns during escape artist".
+
+- **The buttons** (`.bs-ez`, a computer with Simple controls only) go with the same rule as a race's: `body.bstown:is(.bsracing, .bstag)`. Nothing's left in their row of the tray, so it closes up. They're back as `bstag` goes: the game's over and the winners are
+  done, or you've left it. A phone never had them.
+- **Their keys** (G, < and >) do nothing in a game (`ezNone`), so G can't start the car driving itself. With WASD they had no buttons, only two lines in the list of controls, and those go too. The game's own keys are 1, 2, 3, V, F and R.
+- **A car that's driving itself stops** as the game starts (`C.tagRules`).
+- **What stays:** a click on the road in Simple still drives you there, as it did, and any driving key takes the wheel back. The game's own Autodrive isn't this one (`escape-powers.mjs`).
+- `node --test tools/test-inverloch-escape-drive-for-me.mjs`. No listener, timer or fetch, and nothing changes on a phone.
