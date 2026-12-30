@@ -1,0 +1,5 @@
+{
+  "inv": ["Steer a car off a wall", "With a car flat along a building you couldn't turn away from it. Now it eases out as it turns, going forwards or backwards. Get in this car, run it along the front of FoodWorks, then steer away", -111.7, -423.2, -0.11, -0.08],
+  "logan": ["Steer a car off a wall", "With a car flat along a building you couldn't turn away from it. Now it eases out as it turns, going forwards or backwards. Get in a parked car, run it along a wall, then steer away", 5862.9, -13532.1, -0.15, -0.08],
+  "moo": ["Steer a car off a wall", "With a car flat along a building you couldn't turn away from it. Now it eases out as it turns, going forwards or backwards. Get in this car, run it along the wall behind it, then steer away", -302.7, -409.8, -2.09, -0.08]
+}
