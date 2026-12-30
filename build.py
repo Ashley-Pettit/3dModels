@@ -53,10 +53,10 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
                  "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
                  "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
                  "alt": "A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime."},
-         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 7, "every": True,
+         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 8, "every": True,
                  "title": "Inverloch Prime: Inverloch, Victoria, in 3D",
                  "desc": "Walk, drive and fly around Inverloch in 3D. Visit the Rotary clock and the surf beach, or meet the local dinosaur. Free, in your browser, nothing to install.",
-                 "alt": "Inverloch's town centre, torn down the middle: a real photo of the war memorial and the shops on the left, and the Rotary clock and A'Beckett Street in 3D in Inverloch Prime on the right.",
+                 "alt": "Inverloch's town centre, torn down the middle: a real photo of the war memorial and the shops on the left, and the Rotary clock and A'Beckett Street in 3D in Inverloch Prime on the right, with one big tree across both.",
                  "place": {"@type": "Place", "name": "Inverloch", "address": {"@type": "PostalAddress", "addressLocality": "Inverloch", "addressRegion": "VIC", "postalCode": "3996", "addressCountry": "AU"},
                            "geo": {"@type": "GeoCoordinates", "latitude": -38.6338, "longitude": 145.728}, "sameAs": "https://en.wikipedia.org/wiki/Inverloch"}}}
 # the key IndexNow knows the site by (indexnow.org: how Bing, DuckDuckGo and the rest are told a page is new). It's meant to be public: having it on the site is what shows the site's ours
