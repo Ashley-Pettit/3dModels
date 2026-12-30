@@ -1,0 +1,6 @@
+{
+  "for": "admin",
+  "inv": ["Usage: one row for each name", "Settings, Admin, Usage. Under Who, last 7 days, each name has one row, with its visits, time and towns added up. One with an arrow came from more than one browser or Home Screen app: press it to see each", -154.3, -515.3, 1.21, -0.02],
+  "logan": ["Usage: one row for each name", "Settings, Admin, Usage. Under Who, last 7 days, each name has one row, with its visits, time and towns added up. One with an arrow came from more than one browser or Home Screen app: press it to see each", 5754.2, -13194.7, 0.292, -0.05],
+  "moo": ["Usage: one row for each name", "Settings, Admin, Usage. Under Who, last 7 days, each name has one row, with its visits, time and towns added up. One with an arrow came from more than one browser or Home Screen app: press it to see each", -168.7, -278.9, 0.265, -0.05]
+}

@@ -3890,6 +3890,10 @@ days (till 29 December 2026 an hourly job did, on the `usage` branch). Settings,
 today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
 Until 29 December 2026 anyone who knew the topic, or the file, could read them. Still, nothing more private than a player name goes in them.
 
+**One row for each name** (30 December 2026, Ash: "compact same name with an expand thingo"). "Who, last 7 days" was a row for each browser, so one person on a phone, its Home Screen app and a computer was three. Now it's a row for each name, however it's typed, added up
+(`usagePeople`), and one that came from more than one browser has an arrow that opens each. Somebody with no name still has a row for each browser. The people counted above the list are still browsers. **The many called Tom are our own test browsers:** in the week to 29 December they were 617 of the 1,061 visits, from
+160 browsers, none used for longer than a day, at every hour of the day and night, and 104 of them on versions that were never published. They're still counted. `node --test tools/test-usage-by-name.mjs`
+
 ## Logan: buildings that look real from the air (2 December 2026)
 
 Ash, 2 December 2026: "improve logan 3d. Keep the app small but make the buildings at least from high level look realistic."
@@ -7814,7 +7818,7 @@ sporadic only. Move the drone away from 11 Norman Rd, somewhere near city, same 
 
 - **`inverloch-animals.mjs`** has all of it: the shapes, how each moves, the sounds, and the ones that look after themselves. No pictures, no shaders, no listeners, nothing fetched. Each animal is one mesh with its colours in its corners, bent on
   bones worked out here and written over the same lists each frame: about 0.1 ms on the test computer, which has no graphics chip. Loaded with the town and made behind the loading screen.
-- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo on The Glade's lawn, the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
+- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo by the three Inverloch Prime signs (on The Glade's lawn until 30 December 2026: "The kangaroo's by the three signs", below), the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
   which stands you facing them (`look`), and brings one home first if somebody's left it somewhere (`beast`, `C.bring`). Left alone, each goes home once you're 150 m off.
 - **Why the kangaroo isn't a car.** It goes where the stick points from the first push, sideways and back too, and turns its body to suit. It has no throttle and no steering, only hops: two a second, longer the further you push, its feet still while
   they're down. In the air it can only turn a little, so it changes direction as it lands. A light push and it walks on its hands and tail. The view doesn't sit behind it (`K.free`): it stays the way you left it and comes round slowly after 1.5 s.
@@ -8601,7 +8605,7 @@ where a few of the flags stood. The trees are 4 m nearer the fence than they are
 - **`SEED`** rolls its dice. It's a number where no two cut-outs land on the same plane and flicker. If you move anything, run `tools/test-inverloch-glade-bush.mjs`, and if it says two do, try the next number.
 - **What it costs:** 28,000 triangles (22,400 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. Looking at The Glade there's 2 to 5% more to draw. The list's limits went from 434,000 to 462,000 triangles and from 1,280 rows to 1,408. It all goes behind the loading screen:
   no listener, timer or fetch.
-- **Moved out of its way:** the kangaroo (`INV_ANIMALS`), which stood in the middle of it, is up on the lawn by the old tree. The golden plane's spot at The Glade (`roam`) is on the flat top of the lawn, and its other one near here, which had Rainbow Park's playground built round it, is on the grass by
+- **Moved out of its way:** the kangaroo (`INV_ANIMALS`), which stood in the middle of it, went up on the lawn by the old tree (and to the three signs on 30 December). The golden plane's spot at The Glade (`roam`) is on the flat top of the lawn, and its other one near here, which had Rainbow Park's playground built round it, is on the grass by
   Ramsey Boulevard. The yacht club's scrub starts at the end of this (`WAY_IN` in `inverloch-yacht.mjs`).
 
 **Guesses.** Which bush stands where inside it, and how high (by eye off the photos). West of track 1 it's off the aerial alone, and stops at about -86, short of the koalas' gum: the real one goes on to the car park. The phone's compass was out by up to 30 degrees on the lawn, so the tables, posts and trees there are
@@ -9305,7 +9309,7 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 
 - **Up to start with, every time,** by `INV_UP` in `app.html`: it counts as a press of Ash's, made at 8 am on 30 December 2026 (Brisbane), so it wins over every press before it. **To go back to off, take `opens: INV_UP` out of `invMarketDay` and `invCarnivalDay`.**
 - **The big yellow buttons stay.** Anybody who packs one away does it on their own screen, and it's back the next time they open the town.
-- **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
+- **Ash still has the say.** Packed away by him, with his button or in Settings, Admin, it's away for everyone till he puts it back. Since later that day he has three choices for each: "On, User selects or Off", at the end.
 - **If the Worker doesn't answer, they're up.**
 - **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk. (Market day only: the carnival's next.)
 - **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
@@ -9324,7 +9328,7 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
 
 - **The button** is on a stand like Market day's, in red and cream, just inside the gate on Reilly Street and on your right (`BUTTON` in `inverloch-carnival.mjs`). Press it and the carnival goes up, press it again and it's packed away, on any day of the
-  year. Settings has it too, under Market day and carnival. Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
+  year. (Settings had it too, till 30 December 2026.) Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
 - **It stays how Ash leaves it, for everyone,** as Market day does, in a layer of its own on his Worker (`inverloch-carnival`). Anyone else's press changes only their own screen. If he's left it on, it goes up behind the loading screen.
 - **The two buttons are the same code now,** in `app.html`: `invStand` (the stand, the sign, the press) and `invKept` (how it stays). Another one needs what it switches, where it goes, its words and its colours. A click on the carnival's from further off
   counts within 40 m, not Market day's 160, as it's on a street people walk along.
@@ -10066,6 +10070,7 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 
 Rod: "Suggest some features such as Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear." Ash: "yes both".
 
+- **Since 30 December 2026** Market day and the carnival are On, User selects or Off, and the players' own switches are gone from Settings: "On, User selects or Off", at the end. This is On.
 - **Settings, Admin, Always up, for everyone:** three switches, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
   of it, its round button, its posts and the pad you stand on (`P.away` in `invStand`). So are the players' own switches for it in Settings, and the words on the carnival's calendar and its page on the Prime sign that say to press
   the button. Off, it's packed away and the stand's back.
@@ -10983,7 +10988,7 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 - **What it is** (`town3d/inverloch-xmas-tree.mjs`): a slim tree 5.15 m tall on a red drum with a gold rim, red and gold baubles, small warm lights, no star, inside a white picket fence two metres square. Its top leans 20 cm to the east, as the real one's does.
 - **How it was measured.** The four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner post and flagpoles, which were measured already. The memorial's own flagpoles and stones were left free, and came out
   up to 4 m further north than the town has them, so they're worth another look one day. The outline (`OUT`) is read off the closest photo.
-- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Admin, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Admin, Market day, carnival and tree) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
   his switch wins until the next of those days: packed away on 29 December, it's back the next 1 December. If the Worker doesn't answer it goes by the date.
 - **Nothing of it's fetched while it's away.** Up, it's one small file and four draws, behind the loading screen if the answer's in time and otherwise as Market day is: within 400 m, with no thumb on a stick. About 11,600 triangles, 8,300 on a phone, made in about 30 ms. No picture, listener or
   timer. Its two strings of lights take turns, about once a second, within 160 m.
@@ -11588,3 +11593,29 @@ Ash: "if people donate to get an upgrade, rather than just donating, how do we k
 - **The free ones are gone** (Ash, the same day: "Remove the old free upgrade"): "Contact us if you'd like a free high res upgrade" on the for sale signs, in Inverloch and Moorooka, and "Ask for my house to be updated" on a claimed house's card. A for sale sign still has "See an example high res house".
 - **Before it's on for all:** the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
 - `node --test tools/test-inverloch-house-upgrades.mjs`.
+
+## Inverloch: On, User selects or Off, for Market day and the carnival (30 December 2026)
+
+Ash, with a picture of Market day and carnival in Settings: "remove". Then, with one of Admin's Always up: "3 way toggle for market day. On / user selects / off. Same for carnival".
+
+- **The section's gone from everybody's Settings.** Each has its big yellow button in town, which does the same.
+- **Settings, Admin, Market day, carnival and tree** (it was Always up, for everyone), for the whole town:
+  - **On:** up all the time, and the button's gone. It's what "always up" was.
+  - **User selects:** up as the town opens, with its button, which changes only the screen of whoever presses it. An admin's own press still says how it starts for everybody, as it has since 23 December, so it can be "packed away as the town opens" too. The words under the three say which it is.
+  - **Off:** not in town for anyone, and the button's gone. The carnival's calendar and its page on the Prime sign don't say to press one.
+- **The tree's still a switch:** it has no button, and goes by the time of year.
+- **How it's kept** (`invKept`, `S.choose`): On is a 2 and User selects a 1, as before. Off is `[0, when, 1]`, so a page from before this, which goes by the first number, has it packed away with its button there. The Worker didn't change.
+- **When it changes** is as it was: behind the loading screen, or every 30 s within 400 m, and never under a thumb on a stick, or in a race, a T-rex fight or Escape Artist. No listener, timer, fetch or page change is new.
+- **Not tried:** a real save (a cloud thread can't reach the Worker), or an iPhone. `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs`
+
+## Inverloch: the kangaroo's by the three signs (30 December 2026)
+
+Ash, with a picture of it standing on the grass in front of the blue Inverloch Prime sign: "move kangaroo here". It lived at The Glade.
+
+- **Where:** -92.85, -356.75, facing the street (`INV_ANIMALS` in `app.html`). The camera was worked out from 17 points on the signs in the picture (2 px out on average), and the town drawn from there has the kangaroo where his does.
+- **It's in nobody's way.** It's 3 m off the path, and over 2 m to the side of the line to each sign, from the start and from where a tap on one walks you. A tap that near a sign still opens the sign, and one from Sky view does too: the signs and the fish and chip shop are asked
+  before the grass within 8 m of the kangaroo.
+- **Be the kangaroo** comes up within 6 m, so not where everyone starts (8.5 m off), but it does in front of the blue sign.
+- **`stand`** (Go to, the red sign's Be a kangaroo and What's new) is on the lawn, not the footpath: there a car parked at the kerb is as near, and the button said Get in the car.
+- The red sign's words and picture of it are new too. Nothing more is drawn or loaded, and it still goes home once you've left it and are 150 m off.
+- `node --test tools/test-inverloch-animals.mjs`.
