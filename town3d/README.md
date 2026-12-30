@@ -10994,6 +10994,19 @@ red cordyline.
 - **Cost:** about 13,600 triangles on a computer and 8,900 on a phone.
 - `node --test tools/test-inverloch-reilly-units.mjs`. **Not tried on an iPhone.**
 
+### 7 The Mews, the brick house at the end of the street (30 December 2026)
+
+Ash, with a picture of Google Maps beside the town: "Render this house in inverloch". It was a plain grey box on a lawn with a gum in it. `inverloch-seven-mews.mjs` has the red brick house with its double garage, dark tiles and red gutters, the cream iron
+shed it shares its drive with (there was no building there at all), the drive, the cream gates and letterbox, the garden bed and the fences.
+
+- **Which house it is:** the 7 is on the letterbox and on the kerb. Google's pin stands on the shed. The green house beside it in the town is number 5, not touched: it's the long one with the blue iron roof.
+- **Where things are, and the roof's shape:** Google's satellite picture (marked 2026), set on the town's own street end and the three houses round it, which agree with it to a metre or so. **The fronts:** Google Street View of October 2025, from the one
+  spot in the street that sees them, measured and drawn by hand. No picture is in here. The state's aerial and its blocks couldn't be reached from the thread that did this, so the fences are off the satellite picture too.
+- **Guesses:** the walls and windows you can't see from the street, the garage door and the shed's second door (both were up), the front door, the roof over the wider back part, and the garden behind.
+- **The street's end** is a plain round one here and a turning circle twice as wide really, so the drive runs 4 m further to meet the kerb.
+- It's a piece of its own (`APART`), so it's only drawn when you're looking that way. About 7,400 triangles on a computer and 4,200 on a phone.
+- `node --test tools/test-inverloch-seven-mews.mjs`. **Not tried on an iPhone.**
+
 ### The oval clears for a helicopter, and the ambulance comes on (29 December 2026)
 
 Ash: "If i fly the helicopter over the footy oval, move the players around the court, in inverloch they do this in emergencies. Show a person directing me where to land", then "at the oval when the footy players get off the field, put an ambulence there ready to take the patient. No H in the middle".
