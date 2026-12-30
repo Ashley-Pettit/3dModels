@@ -1,0 +1,5 @@
+{
+  "inv": ["Swear words come out of Chat", "Say something in Chat: a swear word or a slur shows as ***, over you, to everybody else and in what's kept for people who are away. It's left out when chat is read aloud, too", -35.2, -499.2, 1.25, -0.05],
+  "logan": ["Swear words come out of Chat", "Say something in Chat: a swear word or a slur shows as ***, over you, to everybody else and in what's kept for people who are away. It's left out when chat is read aloud, too", 5754.2, -13194.7, 0.292, -0.05],
+  "moo": ["Swear words come out of Chat", "Say something in Chat: a swear word or a slur shows as ***, over you, to everybody else and in what's kept for people who are away. It's left out when chat is read aloud, too", -168.7, -278.9, 0.265, -0.05]
+}
