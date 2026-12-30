@@ -29,8 +29,8 @@ export const FUN = [
   { id: "possum", silly: true, n: "Control a possum", t: "In Norman Road. Climb the trees and run over the roofs.", ride: /possum$/i, at: [-1592, 377, -2.54], from: Math.PI / 4, fixed: true, off: 4.2, pitch: -.16, told: "There's the possum. Press Be the possum." },
   { id: "kangaroo", v: 2, silly: true, n: "Be a kangaroo", t: "On the grass beside these signs. Its big jump clears a car.", ride: /kangaroo$/i, wild: true, pitch: -.12, told: "There's the kangaroo. Press Be the kangaroo." },
   { id: "dolphin", silly: true, n: "Be a dolphin", t: "Off the end of the fishing jetty. It's fast, and it leaps right out.", ride: /dolphin$/i, wild: true, pitch: -.2, told: "There's the dolphin. Press Be the dolphin." },
-  { id: "race", silly: true, n: "Race around Inverloch with your friends", t: "One lap of town. Ash starts it, and you can invite people first.", when: T => !!T.race, go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
   { id: "escape", silly: true, n: "Play Escape Artist", t: "One on the run, everyone else the police. Bots make up the numbers.", when: T => !!T.tag, go: T => T.tag ? (T.tag.open(), true) : false },
+  { id: "race", silly: true, n: "Race around Inverloch with your friends", t: "One lap of town. Ash starts it, and you can invite people first.", when: T => !!T.race, go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
   { id: "trex", silly: true, n: "Fight a T-rex", t: "You're in the potato hotrod by The Hub. Start when you're ready.", when: T => T.gamesOn !== false, go: T => T.car?.bossGo?.() !== false && !!T.car?.bossGo },
 ];
 
