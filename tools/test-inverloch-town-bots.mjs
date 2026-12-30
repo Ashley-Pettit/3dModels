@@ -75,3 +75,9 @@ test("it goes round a car that's stopped for good, not a bus at its stop, and ne
 test("the app hangs it all together: the traffic goes round their cars, nobody can take one, and only an admin gets Settings, Admin, Bots", () => {
   assert.match(app, /const i = P\.cars\.indexOf\(C\); if \(i < 0 \|\| C\.bot\) return null;/); assert.match(app, /P\.cars\.forEach\(\(C, ci\) => \{ if \(C\.bot\) return;/); assert.equal(app.split("!D.away && !D.bus && !D.bot").length, 3); assert.match(app, /fold\("ash-bots", "Bots", place === "inv" \? botsSec\(\) : null\)/); assert.match(app, /T\.bots\?\.frame\(\);/); assert.match(app, /T\.bots\?\.dispose\(\); T\.bots = null;/); assert.match(app, /const justYou = \(\) => \{ if \(!adminOn\(\)\) return \[askSec\(\)\]/);
   const sec = cut("const botsSec = () =>", "const whoSec ="); assert.doesNotMatch(sec.replace("Finish the game you're in first.", ""), /innerHTML|\bplayers?\b|\bgames?\b/); assert.match(sec, /Everyone in town sees them/); });
+
+test("a car driving itself keeps to the traffic's lane on a two-way street, clear of Williams Street's bike lane", () => {
+  // (it kept a quarter of the street's width out, 3.2 m there, along the line, and was left on it: Ash, 30 December 2026, "And this car?")
+  const own = new Function("bsClamp", "return " + readFileSync(new URL("../app.html", import.meta.url), "utf8").match(/const laneOf = (r => !r \|\| r\.ring[^;]*);/)[1])((v, a, b) => Math.min(b, Math.max(a, v)));
+  for (const wd of [6.5, 8, 10.7, 12.7, 14]) assert.ok(Math.abs(own({ wd }) - laneOf({ wd })) < .13, `${wd} m wide: ${own({ wd })}`); assert.ok(own({ wd: 12.7 }) + .98 < 3.1 - .055);
+});
