@@ -176,12 +176,13 @@ Ash words it differently, their wording wins.
 
 Every tester (an agent or a person running Explore to check something) sets their player name to **Tom**: type Tom when Explore
 asks for a name, or set `localStorage["an-player"] = "Tom"` before the page loads in a scripted browser. Never join as Ash (or
-Ashley): that name turns on Ash's admin tools (Settings' Admin, the older things in What's new, his drives), and in multiplayer it shows up as Ash
+Ashley): that name turns on what's his (the older things in What's new, his letterbox, his drives), and in multiplayer it shows up as Ash
 himself. Don't use a role's name (Ren, Jo, Sam, Ari), "Mate", "Claude" or "Tester", and don't leave it blank. Two or more at once are
 "Tom 1", "Tom 2". When you brief another agent to test, put this in its instructions, because it may not see this file.
 
 The game backs this up: in a scripted browser (`navigator.webdriver`) `testerName` in `app.html` shows any other name to players and the
-visit log as Tom. A script can still save "Ash" or "Rod" to test what that name switches on. Claude in Chrome and other browsers that a
+visit log as Tom. A script can still save "Ash" or "Rod" to test what that name switches on. Admin doesn't go by a name (30 December 2026): it opens with a password, which is Ash's. To test it, answer `/edits/inverloch/check` yourself in a scripted browser; never ask for the real one, or
+write it anywhere. Claude in Chrome and other browsers that a
 person could be using aren't caught, so check the name there yourself, and put it back afterwards if you changed Ash's own.
 
 Where this comes from: on 14 December 2026 Ash said "Testers are joining with the name ash, update memory so all testers know to

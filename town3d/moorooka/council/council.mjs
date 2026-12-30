@@ -23,7 +23,7 @@ const LAYERS = [
   { id: "storm", name: "Stormwater", colour: "#22b563", what: "Pipes, culverts, open drains, gullies, manholes and outlets", files: ["storm"] },
   // water and sewer: Urban Utilities' GIS open data (Ash, 2 December 2026: "Add sewer pipes to moorooka", "Water and gas to moorooka"; there
   // are no published gas mains). For everyone since 3 December 2026 (Ash: "Water and sewer ... add to all"); Ash's only before that,
-  // while Urban Utilities' terms of use are a placeholder. (`ash: true` on a layer still makes it Ash's only.)
+  // while Urban Utilities' terms of use are a placeholder. (`ash: true` on a layer still makes it only for whoever has Admin open.)
   { id: "sewer", name: "Sewer", colour: "#d64545", what: "Urban Utilities: sewer mains (rising mains pink), manholes, pump stations and house connections", files: ["uu"] },
   { id: "water", name: "Water", colour: "#2f7fd8", what: "Urban Utilities: water mains, hydrants, valves, house connections and reservoirs", files: ["uu"] },
   { id: "lots", name: "Lots", colour: "#ffd84a", what: "Property boundaries (orange: easements), with address, lot and plan", files: ["lots"] },

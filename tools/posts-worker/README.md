@@ -28,7 +28,7 @@ each post as it comes in, and the jobs are gone (Ash: "okay do that").
 - `GET /kept/homes`: the houses people have claimed, till the name's taken off. Then it's gone from here and from the last day's posts at once.
 - `GET /kept/usage`: the visits, 400 days, each once with its longest time. **It needs the map edits password** (header `X-Edits-Pass`), because it
   has the names players typed, which town, and how long. So does `GET /explore-3dmodels-usage-v6q3p/json`, the last day of them. Sending a visit
-  needs nothing. Settings, Usage uses the password saved under "Password for removing posts", and asks for it there if there's none.
+  needs nothing. Settings, Admin, Usage uses the password Admin was opened with.
 - The shapes are the files' own, so the app only changed the addresses.
 - `GET /kept/said?ago=3600`: what's been said in Explore's Chat since that many seconds ago, a week at most, the newest 60 (Ash, 29 December 2026:
   "if someone msgs me whilst im not in the game, store the chats and play once im back"). The app posts each line to `explore-3dmodels-said-m7c2r` as it's
@@ -45,22 +45,35 @@ CREATE INDEX IF NOT EXISTS kept_kind_time ON kept (kind, time);
 
 `node --test tools/test-inverloch-kept-posts.mjs` runs the Worker on a real SQLite.
 
+## The admin password (30 December 2026)
+
+Ash: "Is admin protected in app? If someone sets to rod or ash can they see admin?" (anyone who typed Ash could), then "Make admin features no longer name based, instead under admin they type password". So Settings has Admin for everybody,
+with only a box for the password in it until it's been typed on that device, and the name typed makes no difference.
+
+- **It's the map edits password,** the same one, kept on the device as before (`an3d-edits-pass`). A device that had it saved is open already. Each address keeps its own (inverloch.prime3d.au, moorooka.prime3d.au, prime3d.au), and so does an app on a phone's home screen.
+- **The Worker asks for it with every save:** map edits, Market day, the carnival and the tree, the real estate agents' switch, taking a post down, and the list of who's visited. The header `X-Edits-Name` counts for nothing any more (from 22 to 30 December, Ash in it was enough for the first three).
+- **If it's changed,** the next save or look at Usage is turned down, and Admin locks itself on that device and asks for the new one.
+- **To change it,** or if it's forgotten: run this in the D1 console (Cloudflare, D1, `explore-posts`, Console), then type the new one in Settings, Admin within 15 minutes. The first one typed in that time becomes it.
+
+```sql
+DELETE FROM settings WHERE k IN ('edits-salt', 'edits-pass');
+INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-open', unixepoch() + 900);
+```
+
+  Without the second line nothing can set it: the box is everybody's now, so the first one typed can't just become it as it did.
+- **Ten wrong tries an hour** from one address (or one network, on IPv6), then it waits.
+- **An app page opened before this** still sends a name and no password, so what it saves is turned down until it's reloaded.
+
 ## Map edits (21 December 2026)
 
 Ash couldn't remember the GitHub key the construction worker's Save used, and asked for a Worker instead. Save in map editing
 (Ash playing as a construction worker) now sends the edits to `POST /edits/<town>` with the **map edits password** (Settings,
-"Map edits password", kept on that device), and every town loads `GET /edits/<town>/all` with its published `edits.json`, as one
-layer. The first password checked or saved becomes the password; only a salted hash is kept (`settings` table). Ten wrong tries in
-an hour from one sender and it waits. Saves are kept in the `edits` table for good (nothing in the repo changes); Copy and paste
+Admin since 30 December), and every town loads `GET /edits/<town>/all` with its published `edits.json`, as one
+layer. Only a salted hash of the password is kept (`settings` table). Saves are kept in the `edits` table for good (nothing in the repo changes); Copy and paste
 to Claude still works, and `town-edits.yml` is still there for Claude's own adds.
 
-**Since later on 22 December 2026 a map save needs no password when you're playing as Ash** (header `X-Edits-Name`). Ash's call, knowing
-that anyone who types his name can then change the map for everyone: "don't worry about people guessing ash". Each save is its own row in
-`edits`, so a bad one is undone by deleting it (D1 console, newest `time` for that town). 20 saves a minute a town at most. Taking posts
-down still needs the password.
-
-To change the password: delete the two `edits-salt` / `edits-pass` rows in the `settings` table (D1 console), then save a new
-one in Settings. A site or browser without the password is asked for it by Save itself, once (22 December 2026).
+From 22 to 30 December 2026 a map save needed no password when you were playing as Ash (his call: "don't worry about people guessing ash"). It does again: above. Each save is its own row in
+`edits`, so a bad one is undone by deleting it (D1 console, newest `time` for that town).
 
 ## Market day (23 December 2026)
 
@@ -68,17 +81,17 @@ Whether Inverloch's market is on is kept here too, so it stays how Ash leaves it
 leave it on. For all players to see. And vica versa"). It's a layer of its own in the map edits' store, `inverloch-market`, so the Worker
 didn't change: each time Ash turns it on or off, `POST /edits/inverloch-market` adds `{paint: [[1 or 0, when]], gone: {}}`, and the newest
 `when` counts. No town loads that layer as map edits. To see it: `GET /edits/inverloch-market/all`. Since 28 December 2026 it can
-be a 2 as well: always up, with its big button gone (Settings, Just you). The carnival (`inverloch-carnival`) and the Christmas tree
+be a 2 as well: always up, with its big button gone (Settings, Admin). The carnival (`inverloch-carnival`) and the Christmas tree
 (`inverloch-xmas`, only ever a 2 or a 0) are kept the same way.
 The Family Carnival's the same since 27 December 2026, in `inverloch-carnival`.
 
-So is who gets Inverloch's real estate agents' features (30 December 2026: Settings, Admin, Real estate agents), in `inverloch-agents`: 2 is everybody, 1 is Ash and his testers, 0 is nobody. With no row it's everybody.
+So is who gets Inverloch's real estate agents' features (30 December 2026: Settings, Admin, Real estate agents), in `inverloch-agents`: 2 is everybody, 1 is whoever has Admin open on their device, 0 is nobody. With no row it's everybody.
 
 ## Taking posts down (21 December 2026)
 
 Ash asked for the noticeboard's Remove to use the Worker, not the GitHub key ("The only thing I care about is removing post. Can
 cloudflare worker do that?" ... "Yes"), and for the GitHub key box to go from Settings. Remove (Ash only, on each Inverloch
-noticeboard note, two taps; and on the Moorooka Neighbours chat) sends the post's id to `POST /hide/<topic>` with the **map edits
+noticeboard note, two taps; and on the Moorooka Neighbours chat) sends the post's id to `POST /hide/<topic>` with the **admin
 password**. The Worker takes the post out of the live list at once and keeps its id in the `hidden(topic, id, time)` table for good;
 `GET /hide/<topic>` lists them, and the app leaves those out. Since 29 December 2026 it goes from what's kept as well.
 To put one back: delete its row in the `hidden` table (D1 console).
