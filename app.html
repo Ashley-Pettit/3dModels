@@ -82521,6 +82521,19 @@ ${q}`); };
           }
           const free = (x, z, h) => civicStep(x,z,h) && roadFit(x,z,h);  // (a car parked inside a building's outline can still drive out)
           if (t >= 1 && free(x, z, h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
+          // Flat against a wall, and steering off it: the car turns about its middle, so its back corner (its front one, backing) swung into the wall, and it couldn't turn at all. Where only the turn is in the
+          // way, it comes out sideways as well, the way you're steering, by the least that clears that corner: never more than the corner swings and a centimetre, nor quicker than 6 m/s (a bus on its handbrake swings round
+          // slower there). Steering into the wall, or with no room out there, it's as it was
+          // (Ash, 30 December 2026: "when im flat against a building in my car, i cant turn left or right", and of the ways to put it right, "Slide off as you turn: the car shifts out just enough for its corner to clear")
+          const turn = wrap(h - car.h);
+          if (turn && Math.abs(str) > 0.05 && turn * str * car.v < 0 && trafficTravel(x, z, car.h) >= 1 && free(x, z, car.h)) {
+            const x0 = car.x, z0 = car.z, sx = -Math.cos(car.h) * Math.sign(str), sz = Math.sin(car.h) * Math.sign(str), far = Math.max(length, ...SHAPE.map(q => Math.abs(q[0])));
+            const by = Math.min(Math.abs(turn), 6 * st / far), h3 = car.h + Math.sign(turn) * by;
+            const clears = m => { const a = x0 + sx * m, b = z0 + sz * m; if (trafficTravel(a, b, car.h) < 1 || !free(a, b, car.h)) return false;
+              car.x = a; car.z = b; const ok = trafficTravel(x + sx * m, z + sz * m, h3) >= 1 && free(x + sx * m, z + sz * m, h3); car.x = x0; car.z = z0; return ok; };  // (out, and then the step itself, from there)
+            let out = far * by + 0.01;
+            if (clears(out)) { for (let k = 0, no = 0; k < 5; k++) { const m = (no + out) / 2; if (clears(m)) out = m; else no = m; }
+              car.x = x + sx * out; car.z = z + sz * out; car.h = h3; car.dir = d; continue; } }
           // Glancing off something, not stopping dead: the same step turned 15 to 45 degrees either way, a little shorter, and the car
           // scrapes along the wall, pole or kerb, losing speed, with only a slight turn of the nose. Steeper than that, it stops.
           // (Ash, 29 November 2026: "Look into collision, I keep getting stuck in places, I struggle to get around objects";
