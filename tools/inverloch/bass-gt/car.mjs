@@ -1,7 +1,6 @@
-// Bass GT • a single close-up car for review. No registration or scene side effects.
+// Bass GT • a lightweight car for review. No registration or scene side effects.
 // Local metres like townCarPart in app.html. Y is up, +Z is forward, -X is the driver's right.
 const sides = [-1, 1], tau = 2 * Math.PI;
-const mix = (a, b, t) => a + (b - a) * t;
 const scale = (v, k) => v.map(x => x * k);
 const add = (a, b) => a.map((x, i) => x + b[i]);
 const sub = (a, b) => a.map((x, i) => x - b[i]);
@@ -9,7 +8,7 @@ const unit = v => scale(v, 1 / Math.hypot(...v));
 const cross = ([x,y,z], [u,v,w]) => [y*w-z*v, z*u-x*w, x*v-y*u];
 const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
 const black = [0.007,0.009,0.014], rubber = [0.017,0.019,0.024], graphite = [0.034,0.044,0.057];
-const steel = [0.17,0.21,0.25], alloy = [0.56,0.61,0.63], ice = [1.7,2.2,2.4], red = [1.7,0.012,0.006];
+const steel = [0.17,0.21,0.25], alloy = [0.56,0.61,0.63], ice = [1.7,2.2,2.4];
 const leather = [0.075,0.083,0.094], tan = [0.44,0.16,0.065], glass = [0.06,0.135,0.18];
 const up = [0,1,0], forward = [0,0,1], back = [0,0,-1];
 const circle = (n, fn) => Array.from({length:n}, (_, i) => fn(i * tau / n));
@@ -53,25 +52,11 @@ function mesh() {
   function cap(col, points, toward) {
     for (let i=2; i<points.length; i++) face(col, points[0], points[i-1], points[i], toward);
   }
-  function solid(col, a, b) {
-    const axis = sub(b[0],a[0]);
-    cap(col,a,scale(axis,-1));
-    cap(col,b,axis);
-    const centre = scale(a.reduce(add), 1/a.length);
-    a.forEach((v,i) => {
-      const j = (i+1)%a.length;
-      panel(col, [[v,a[j]],[b[i],b[j]]], sub(v,centre));
-    });
-  }
-  function box(col, x,y,z, w,h,d) {
-    const ring = k => [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]) => [x+i*w/2,y+j*h/2,z+k*d/2]);
-    solid(col,ring(-1),ring(1));
-  }
   function finish(options) {
     return {positions:Float32Array.from(positions), normals:Float32Array.from(normals),
       colors:Float32Array.from(colors), color:[1,1,1], doubleSide:true, ...options};
   }
-  return {face,panel,cap,solid,box,finish};
+  return {face, panel, cap, finish, offset: () => colors.length};
 }
 
 const axle = 1.335, radius = .345;
@@ -80,191 +65,145 @@ const wheel = [-.38,1,.4];
 // The roof tapers at the side. Allow the town to scale tall hair and hats down a little sooner.
 export const driver = {at:[-.38,-.30,.005], wheel, cushion:.87, dash:.64, bring:false, room:1.745};
 
-// The fenders widen over each axle. The arch rises out of the sill, leaving
-// room to see the inside of each wheel well rather than a tyre over a door.
-function bodywork(m, paint) {
-  const {panel, cap} = m;
-  const flare = z => Math.exp(-(((Math.abs(z)-axle)/.48)**2));
-  const width = z => .883 + .057*flare(z) - .13*(Math.max(0,Math.abs(z)-1.79)/.35)**2;
-  const belt = z => .937 + .038*flare(z) - .036*z - .078*(Math.max(0,Math.abs(z)-1.72)/.42)**2;
-  const stations = [-2.14,-2.08,-1.98,-1.86,-1.76,-.92,-.83,-.70,-.5,-.22,0,.25,.5,.7,.83,.92,1.76,1.86,1.98,2.08,2.14];
-  const arches = [];
+export const paints = {
+  Inlet:"#0e9ca9", Pacific:"#1253cf", Midnight:"#122445", Eucalyptus:"#13714d",
+  Lime:"#a5cc27", Saffron:"#f6b713", Ember:"#ed541b", Racing:"#cb1428",
+  Mulberry:"#781f49", Violet:"#7149bf", Coral:"#fc7f96", Sand:"#d1ae80",
+  Pearl:"#f7f7f4", Silver:"#a5b1b9", Graphite:"#424d59", Onyx:"#161a22"
+};
+
+function rect(m, col, x, y, z, w, h, dir = back) {
+  m.cap(col, [[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]], dir);
+}
+
+// Only the waist follows the wheel arches. The bonnet and roof use their own,
+// much shorter profiles. Each entry is [distance forward, half width, height].
+const profile = [
+  [-2.18,.756,.937],[-1.96,.86,.977],[-1.76,.91,1.005],[-axle,.94,1.024],
+  [-.92,.902,.983],[-.29,.88,.952],[.2,.884,.933],[.92,.908,.917],
+  [axle,.94,.923],[1.76,.91,.896],[1.96,.86,.857],[2.18,.756,.786]
+];
+
+function shell(m, panes, paint, far) {
+  const {panel,cap,face} = m;
   for (const s of sides) {
-    const arch = [];
-    for (let i=0; i<=16; i++) {
-      const a = Math.PI*i/16, z = s*axle - .385*Math.cos(a);
-      arch.push([z,radius+.385*Math.sin(a)]);
-    }
-    arch.unshift([arch[0][0]-.012,.212]);
-    arch.push([arch.at(-1)[0]+.012,.212]);
-    arches.push(arch);
-  }
-  const rows = [...stations.map(z => [z,.212]), ...arches.flat()].sort((a,b) => a[0]-b[0]);
-  const ends = [];
-  for (const side of sides) {
-    const out = [side,0,0];
-    const sections = rows.map(([z,low]) => {
-      const w = width(z), y = belt(z), t = Math.min(1,(low-.212)/.27);
-      const pt = (x,h) => [side*x,h,z];
-      const skirt = w-.046+.05*t;
-      return [
-        pt(skirt,low),pt(skirt+.014,low+.024),
-        pt(mix(w-.012,w+.009,t),mix(low+.024,y-.109,.22)),
-        pt(mix(w-.024,w,t),mix(low+.024,y-.109,.63)),
-        pt(w-.005,y-.109),pt(w,y-.084),pt(w-.012,y-.045),pt(w-.042,y-.013),
-        pt(w-.092,y),pt(w-.153,y-.006),pt(w-.26,y-.026*flare(z)),pt(w-.31,y+.002-.026*flare(z)),
-        pt(.28,y+.018-.026*flare(z)),pt(0,y+.025-.026*flare(z))];
-    });
-    const strip = (start,end,col,dir) => panel(col,sections.map(p => p.slice(start,end+1)),dir,true);
-    strip(0,1,scale(paint,.8),out);
-    strip(1,4,paint,out);
-    strip(4,8,paint,[side,1,0]);
-    // No bonnet surface inside the cabin.
-    for (const run of [sections.filter(p=>p[0][2]<=-1.72),sections.filter(p=>p[0][2]>=.92)]) {
-      panel(paint,run.map(p=>p.slice(8,11)),up,true);
-      panel(paint,run.map(p=>p.slice(10)),up,true);
-    }
-    for (const s of sides) {
-      const end = s===1?sections.at(-1):sections[0], axis = [0,0,s];
-      const hub = [side*.31,.52,s*2.14], loop = [...end,[0,.212,s*2.14]];
-      for (let j=1;j<loop.length;j++) m.face(paint,hub,loop[j-1],loop[j],axis);
-      m.face(paint,hub,loop.at(-1),loop[0],axis);
-    }
-    for (const arch of arches) {
-      const edge = sections.filter(p=>p[0][2]>=arch[0][0] && p[0][2]<=arch.at(-1)[0]).map(p=>p[0]);
-      const inside = edge.map(([,y,z])=>[side*.60,y,z]);
-      panel(black,[edge,inside],null);
-      cap(black,inside,out);
-    }
-    for (let i=1;i<sections.length;i++) {
-      const a=sections[i-1][0], b=sections[i][0];
-      if (a[1]===.212 && b[1]===.212) panel(black,[[a,b],[[0,.212,a[2]],[0,.212,b[2]]]],[0,-1,0]);
-    }
-    // Door shut lines follow the stamped shoulder all the way down to the rocker.
-    for (const z of [-.70,.83]) {
-      const edge = sections.find(p=>p[0][2]===z).slice(1,9);
-      panel(black,edge.map(([x,y])=>[z-.005,z+.005].map(k=>[x+side*.009,y+.004,k])),out);
-    }
-    const rocker = [[-.945,.195],[-.889,.275],[-.56,.24],[.84,.24],[.944,.21],[.9,.177],[-.92,.177]];
-    panel(graphite,rocker.map(([z,y])=>[[side*.79,y,z],[side*.914,y,z]]),up);
-    cap(black,rocker.map(([z,y])=>[side*.914,y,z]),out);
-    panel(paint,[[[-.92,.28],[.88,.252]],[[-.88,.315],[.88,.267]]].map(row=>row.map(([z,y])=>[side*.909,y,z])),out);
-    const handle = [[-.63,.757],[-.609,.783],[-.453,.783],[-.475,.757]];
-    cap(graphite,handle.map(([z,y])=>[side*(width(z)+.006),y+.053,z]),out);
-    cap(alloy,handle.map(([z,y])=>[side*(width(z)+.012),.828+(y-.77)*.48,z]),out);
-    ends.push(sections.filter(p=>p[0][2]>=-1.76 && p[0][2]<=.92).map(p=>p[8]));
-  }
-  m.box(black,0,.332,0,1.24,.253,3.66);
-  return ends;
-}
-
-// Transverse roof sections from the hatch to the scuttle. Each spans the
-// painted rail, the window seals, and half of the curved roof or screen.
-function greenhouse(m, panes, paint, edges) {
-  const zList = edges[0].map(p=>p[2]);
-  const profile = [
-    [-1.76,1.02,.788],[-1.54,1.109,.758],[-1.31,1.23,.715],[-1.09,1.342,.67],
-    [-.84,1.417,.643],[-.70,1.451,.628],[-.56,1.47,.621],[-.34,1.491,.621],
-    [-.22,1.496,.624],[0,1.49,.631],[.14,1.472,.642],[.22,1.44,.65],
-    [.35,1.366,.683],[.54,1.224,.721],[.76,1.041,.756],[.92,.93,.802]];
-  for (const [index,side] of sides.entries()) {
-    const out = [side,0,0], edge = edges[index];
-    const rows = profile.map(([z,height,w],i) => {
-      const j = Math.max(1,zList.findIndex(v=>v>=z));
-      const a = edge[j-1], b = edge[j], t = (z-a[2])/(b[2]-a[2]);
-      const sill = a.map((v,k)=>mix(v,b[k],t));
-      const end = !i || i===profile.length-1;
-      const rail = end?sill:[side*w,height-.054,z];
-      const between = f => sill.map((v,k)=>mix(v,rail[k],f));
-      const top = end?sill[1]+.018:height;
-      const rim = Math.abs(rail[0]);
-      const pt = (x,y) => [side*x,y,z];
-      return [sill,between(.073),between(.934),rail,
-        pt(rim-.037,top-(end ? .019 : .018)),pt(rim-.07,top-(end ? .022 : .012)),
-        pt(rim-.092,top-(end ? .025 : .009)),pt(.31,top-.005),pt(0,top)];
-    });
-    const band = (target,col,start,end,lo,hi,dir=up) =>
-      target.panel(col,rows.slice(start,end+1).map(p=>p.slice(lo,hi+1)),dir,true);
-    band(m,paint,0,3,0,3,out);
-    band(m,black,3,15,0,1,out);
-    // Continue the sill into the door cards. These also hide the wheel arches from inside.
-    const inner = edge.map(([x,y,z])=>[x-side*.04,y-.02,z]);
-    m.panel(black,[edge,inner],up);
-
-    m.panel(graphite,[inner,inner.map(([x,,z])=>[x,.36,z])],[-side,0,0]);
-    band(m,black,3,15,2,3,out);
-    for (const [i,j] of [[3,4],[7,8],[14,15]]) band(m,black,i,j,1,2,out);
-    for (const [i,j] of [[4,7],[8,14]]) band(panes,glass,i,j,1,2,out);
-    band(m,paint,0,15,3,5,[side,1,0]);
-    band(m,black,0,15,5,6);
-    for (const [i,j] of [[0,1],[5,6],[10,11],[14,15]]) band(m,black,i,j,6,8);
-    band(panes,glass,1,5,6,8);
-    band(m,graphite,6,10,6,8);
-    band(panes,glass,11,14,6,8);
-    // Seal off the small gap between each screen and the bonnet / tail.
-    for (const i of [0,rows.length-1]) {
-      const p = rows[i], z = p[0][2], y = p[0][1], w = Math.abs(p[0][0]);
-      const drop = .026*Math.exp(-(((Math.abs(z)-axle)/.48)**2));
-      const base = [[w,y],[w-.061,y-.006],[w-.168,y-drop],[w-.218,y+.002-drop],[.28,y+.018-drop],[0,y+.025-drop]];
-      m.panel(paint,[base.map(([x,h])=>[side*x,h,z]),p.slice(3)],[0,0,z]);
-    }
-    // The mirror stalk and tapered housing.
-    const pod = (x,h,d) => [[-.96,-.45],[-.68,.7],[0,1],[.82,.68],[1,-.24],[.72,-.88],[-.62,-.85]]
-      .map(([a,b])=>[side*x,.999+b*h,.646+a*d-(x-.9)*.41]);
-    const root=pod(.845,.046,.068), mid=pod(.97,.065,.079), tip=pod(1.044,.038,.051);
-    m.box(graphite,side*.812,.964,.646,.143,.044,.074);
-    m.panel(graphite,[close(root),close(mid),close(tip)],null,true);
-    m.cap(graphite,tip,out);
-    m.cap(black,root,[-side,0,0]);
-    m.cap(steel,[[.87,.97],[.88,1.027],[.98,1.036],[1.024,1.014],[1.018,.976],[.982,.963]]
-      .map(([x,y])=>[side*x,y,.561-(x-.90)*.41]),back);
-  }
-}
-
-function wheels(m) {
-  const {panel,cap,box} = m;
-  for (const s of sides) for (const end of sides) {
-    const z = end*axle, axis = [s,0,0];
-    const pt = (a,r,w) => [s*w,radius+r*Math.cos(a),z+r*Math.sin(a)];
-    const ring = (r,w,n=28) => circle(n,a=>pt(a,r,w));
-    const turn = (col,steps,n=28) => panel(col,steps.map(([r,w])=>{
-      const loop = ring(r,w,n);
-      return close(s<0 ? loop.reverse() : loop);
-    }),null,true);
-    turn(rubber,[[.239,.659],[.307,.659],[.339,.675],[radius,.705],[radius,.87],[.34,.891],[.319,.909],[.284,.916],[.249,.907]]);
-    cap(black,ring(.24,.659),[-s,0,0]);
-    turn(graphite,[[.25,.909],[.239,.912],[.228,.9],[.228,.825]]);
-    turn(alloy,[[.249,.91],[.243,.915],[.237,.911]]);
-    cap(black,ring(.231,.824),axis);
-    cap(steel,ring(.183,.856,20),axis);
-    turn(graphite,[[.184,.857],[.165,.859]],20);
-    box([.87,.075,.009],s*.872,.357,z-.145,.029,.153,.069);
-    for (let i=0;i<5;i++) {
-      const a = tau*i/5;
-      // Split spokes, machined outer face over a darker inset.
-      for (const d of sides) {
-        const blade = (w,thickness) => [[.044,.0],[.115,.022],[.24,.219],[.24,.219+thickness],[.108,.022+1.6*thickness],[.044,2.1*thickness]]
-          .map(([r,t])=>pt(a+d*t,r,w+.021*(r/.24)));
-        panel(graphite,[blade(.872,.102),blade(.88,.102)],null);
-        cap(alloy,blade(.882,.102),axis);
+    const out = [s,0,0];
+    const rows = profile.map(([z,w,y]) => [
+      [s*w,y-.118,z], [s*(w-.018),y-.038,z], [s*(w-.087),y,z], [0,y+.02,z]
+    ]);
+    const waist = i => rows[i][0], sill = i => rows[i][2];
+    if (far) {
+      const outline = [0,2,3,4,5,6,7,9,11].map(i => {
+        // Keep the taper inside the tyres where the simplified sides have no arches.
+        const [x,y,z] = waist(i);
+        const w = Math.min(Math.abs(x),.894);
+        return [[s*(w-.052),.218,z],[s*w,y,z],sill(i)];
+      });
+      panel(paint,outline,out,true);
+    } else {
+      panel(paint,rows.map(r=>r.slice(0,3)),[s,1,0],true);
+      // A single inner panel serves both arches without lining each cutout.
+      panel(black,[-1.8,1.8].map(z=>[[s*.628,.218,z],[s*.628,.771,z]]),out);
+      for (const i of [3,8]) {
+        const centre = profile[i][0];
+        const arc = Array.from({length:7},(_,j)=>{
+          const a = j*Math.PI/6;
+          return [s*(.9+.039*Math.sin(a)),radius+.387*Math.sin(a),centre-.387*Math.cos(a)];
+        });
+        arc.unshift([s*.891,.218,centre-.415]);
+        arc.push([s*.891,.218,centre+.415]);
+        for (const end of [-1,1]) {
+          const run = end<0 ? arc.slice(0,5) : arc.slice(4).reverse();
+          cap(paint,[waist(i+end),...run,waist(i)],out);
+        }
       }
-      cap(black,circle(6,t=>add(pt(a,.046,.913),[0,.008*Math.cos(t),.008*Math.sin(t)])),axis);
+      const strip = (i,w) => [[s*w,.218,profile[i][0]],waist(i)];
+      for (const run of [[strip(0,.742),strip(1,.836),strip(2,.891)],
+                         [strip(4,.891),strip(5,.848),strip(6,.852),strip(7,.891)],
+                         [strip(9,.891),strip(10,.836),strip(11,.742)]]) {
+        panel(paint,run,out,true);
+      }
+      cap(black,[[.913,.186,-.917],[.913,.186,.918],[.9,.248,.918],[.9,.276,-.917]].map(([x,y,z])=>[s*x,y,z]),out);
+      for (const [z,w,h] of [[-.704,.907,.855],[.824,.917,.801]]) {
+        panel(black,[[s*(w-.017),.255],[s*w,h],[s*(w-.044),h+.093]].map(([x,y])=>
+          [[x,y,z-.006],[x,y,z+.006]]),out);
+      }
+      cap(alloy,[[-.626,.796],[-.443,.796],[-.421,.819],[-.60,.819]].map(([z,y])=>[s*.9,y,z]),out);
+      face(graphite,[s*.91,.676,.76],[s*.895,.641,.565],[s*.91,.494,.751],out);
     }
-    turn(graphite,[[.06,.88],[.058,.91]],14);
-    cap(steel,ring(.058,.91,14),axis);
-    cap(black,ring(.031,.915,12),axis);
-    cap(alloy,ring(.019,.918,10),axis);
+    // Bonnet and boot run right to the bases of the screens.
+    for (const indices of far ? [[0,2],[7,9,11]] : [[0,1,2],[7,8,9,10,11]]) {
+      panel(paint,indices.map(i=>rows[i].slice(2)),up,true);
+    }
+    for (const i of [0,11]) {
+      const z=profile[i][0], dir=[0,0,z];
+      const end=far ? [waist(i),sill(i),rows[i][3]] : rows[i];
+      cap(paint,[[s*(far ? .704 : .742),.218,z],...end,[0,.218,z]],dir);
+    }
+
+    // The dark roof has a painted rail. A single pane spans each side window.
+    const rail = [[-.92,.675,1.342],[-.55,.628,1.444],[-.29,.627,1.471],[.2,.65,1.441]]
+      .map(([z,w,y])=>[s*w,y,z]);
+    const top = [sill(2), ...rail, sill(7)];
+    const centres = [rows[2][3], [0,1.38,-.92], [0,1.478,-.55],
+      [0,1.495,-.29], [0,1.49,.2], rows[7][3]];
+    const bands = top.map(([x,y,z],i)=>[[x,y,z],[x-s*.059,y+((i===0||i===5) ? .002 : .019),z],centres[i]]);
+    panel(paint,bands.map(r=>r.slice(0,2)),[s,1,0],true);
+    const roof = (target,col,ids)=>target.panel(col,ids.map(i=>bands[i].slice(1)),up,true);
+    roof(m,graphite,[2,3,4]);
+    roof(panes,glass,[0,1,2]);
+    roof(panes,glass,[4,5]);
+    cap(paint,[sill(2),sill(3),sill(4),rail[0]],out);
+    panes.cap(glass,[rail[0],sill(4),sill(5),rail[2],rail[1]],out);
+    panes.cap(glass,[rail[2],sill(5),sill(6),sill(7),rail[3]],out);
+    if (far) continue;
+    panel(black,[sill(5),rail[2]].map(([x,y,z])=>[[x+s*.009,y,z-.041],[x+s*.009,y,z+.045]]),out);
+    panel(black,[rail[3],sill(7)].map(([x,y,z])=>[[x+s*.01,y,z],[x+s*.009,y,z-.063]]),out);
+    // Wing mirrors with a silver face towards the driver.
+    const pod=(z,w)=>[[.748,.958],[1.011,.947],[1.038,1.032],[.831,1.064]]
+      .map(([x,y])=>[s*x,y,z-w*(x-.75)]);
+    const a=pod(.641,.32), b=pod(.75,.34);
+    panel(graphite,[close(a),close(b)],null);
+    cap(graphite,b,forward);
+    cap(steel,a,back);
+  }
+  // Lower floor and the short aprons either side of each wheel.
+  for (const [a,b,w] of far ? [[-2.18,2.18,.741]] :
+    [[-2.18,-1.75,.748],[-1.75,-.92,.628],[-.92,.92,.858],[.92,1.75,.628],[1.75,2.18,.748]]) {
+    panel(black,[[[-w,.218,a],[w,.218,a]],[[-w,.218,b],[w,.218,b]]],[0,-1,0]);
   }
 }
 
+function wheels(m, far) {
+  for (const s of sides) for (const end of sides) {
+    const out=[s,0,0], z=end*axle;
+    const pt=(a,r,x)=>[s*x,radius+r*Math.cos(a),z+r*Math.sin(a)];
+    const ring=(r,x,n=far?8:12)=>circle(n,a=>pt(a,r,x));
+    const tread=ring(radius,.911);
+    m.panel(rubber,[close(ring(radius,.686)),close(tread)],null,true);
+    m.cap(rubber,tread,out);
+    if (far) {
+      m.cap(steel,ring(.205,.919,6),out);
+      continue;
+    }
+    // Flat spokes and one narrow rim stand in for the machined wheel.
+    m.panel(alloy,[close(ring(.251,.92,10)),close(ring(.228,.92,10))],out);
+    m.cap([.85,.057,.006],[[.093,-.18],[-.06,-.18],[-.073,-.123],[.096,-.12]]
+      .map(([y,d])=>[s*.916,y+radius,z+d]),out);
+    for (let i=0;i<5;i++) {
+      const a=i*tau/5;
+      for (const t of sides) m.face(alloy,pt(a-.39,.037,.926),pt(a+.39,.037,.926),pt(a+t*.191,.246,.925),out);
+    }
+    m.cap(steel,ring(.052,.931,4),out);
+  }
+}
 
-// Personalised plate in raised strokes. Read from outside either end.
-function plate(m, end, y) {
-  const z = end*2.236;
-  m.box(black,0,y,z,.404,.119,.022);
-  m.box(alloy,0,y,z+end*.014,.387,.101,.012);
+// Lettering is reserved for the close view.
+function plate(m,end,y) {
+  const z=end*2.222;
+  rect(m,alloy,0,y,z,.39,.108,[0,0,end]);
   const strokes = {
-    I:[[0,0,2,0],[1,0,1,4],[0,4,2,4]],
+    I:[[1,0,1,4]],
     N:[[0,0,0,4],[0,4,2,0],[2,0,2,4]],
     V:[[0,4,1,0],[1,0,2,4]],
     3:[[0,0,2,0],[2,0,2,4],[0,4,2,4],[.3,2,2,2]],
@@ -275,208 +214,150 @@ function plate(m, end, y) {
     const segments = strokes[key];
     for (const [a,b,c,d] of segments) {
       const w = .005/Math.hypot(c-a,d-b);
-      const p = (x,h,t) => [end*((i-3)*.049+(i<3?-.01:.01)+(x-1)*.014+t*(d-b)*w),y+(h-2)*.016-t*(c-a)*w,z+end*.024];
+      const p = (x,h,t) => [end*((i-3)*.049+(i<3?-.01:.01)+(x-1)*.014+t*(d-b)*w),y+(h-2)*.016-t*(c-a)*w,z+end*.008];
       m.cap(black,[p(a,b,1),p(a,b,-1),p(c,d,-1),p(c,d,1)],[0,0,end]);
     }
   }
 }
 
-function bumpers(m,paint) {
-  const {panel,cap,box} = m;
-  const darkRed = [.20,.007,.009];
-  for (const end of sides) {
-    const front=end>0, axis=[0,0,end], top=front ? .755 : .919;
-    // Wrap around the otherwise square ends, with a proud bumper and a tucked lower lip.
-    const stations = [[-.832,2.005],[-.746,2.139],[-.662,2.176],[-.46,2.201],[0,2.216],
-      [.46,2.201],[.662,2.176],[.746,2.139],[.832,2.005]];
-    const band = (y,offset,w=1) => stations.map(([x,z])=>[x*w,y,end*(z+offset)]);
-    const rim = [band(.18,-.036),band(.238,0),band(.293,-.013),band(.49,-.021),
-      band(.566,.002),band(top-.022,-.042,.976),band(top,-.068,.95),band(top,-.118,.93)];
-    panel(paint,rim.slice(0,3),axis,true);
-    panel(paint,rim.slice(2,5),axis,true);
-    panel(paint,rim.slice(4),[0,1,end],true);
-    panel(black,[band(.163,-.029,1.018),band(.183,.018,1.012),band(.208,.015,1.008)],axis);
-    for (const idx of [0,stations.length-1]) {
-      const side = idx===0 ? -1 : 1;
-      const seam = rim.map(row=>row[idx]);
-      panel(paint,[seam,seam.map(([x,y,z])=>[x*.98,Math.max(y,.219),z-.09*end])],[side,0,0]);
-      cap(black,[[.854,.163,1.976],[.85,.183,2.023],[.847,.208,2.02],[.799,.218,1.81],[.81,.163,1.793]].map(([x,y,z])=>[side*x,y,z*end]),[side,0,0]);
+// Separate the constant trim from the small set of faces whose colour can change.
+function trim(m, far) {
+  for (const s of sides) {
+    const draw=(col,outline,z)=>m.cap(col,outline.map(([x,y])=>[s*x,y,z]),[0,0,z]);
+    draw(black,[[0,.594],[.625,.567],[.732,.627],[.736,.721],[.376,.692],[0,.662]],2.193);
+    draw(ice,[[.312,.654],[.695,.68],[.729,.707],[.379,.682]],2.202);
+    draw(black,[[0,.247],[.703,.247],[.663,.465],[.375,.523],[0,.524]],2.194);
+    draw(black,[[0,.66],[.589,.669],[.746,.713],[.746,.839],[0,.821]],-2.193);
+    draw([.59,.008,.006],[[0,.744],[.717,.769],[.717,.81],[0,.779]],-2.201);
+    draw(graphite,[[0,.21],[.739,.21],[.669,.34],[.32,.4],[0,.4]],-2.196);
+    if (far) continue;
+    for (const x of [.456,.559]) draw(ice,[[x-.032,.6],[x+.026,.611],[x+.033,.657],[x-.024,.649]],2.206);
+    draw(steel,[[.431,.248],[.466,.248],[.553,.489],[.523,.496]],2.205);
+    for (const y of [.329,.408]) {
+      draw(graphite,[[0,y],[.436-(y-.3)*.39,y],[.426-(y-.3)*.39,y+.016],[0,y+.016]],2.204);
+      draw(steel,[[.551,y],[.664,y-.013],[.66,y],[.556,y+.014]],2.206);
     }
-    panel(black,[band(.163,-.029,1.018),band(.163,-.212,.965)], [0,-1,0]);
-    for (const side of sides) {
-      // Projectors and the hooked running light sit just inside a smoked lens.
-      const draw = (col,pts,depth) => {
-        const ptsAt = z => pts.map(([x,y])=>[side*x,y,end*z]);
-        const face = ptsAt(depth);
-        cap(col,face,axis);
-        const deep = ptsAt(2.13);
-        face.forEach((p,i)=>{
-          const j=(i+1)%face.length;
-          if (p[0] || face[j][0]) panel(col,[[p,face[j]],[deep[i],deep[j]]],null);
-        });
-      };
-      const wrap = (col,pts) => {
-        const path = pts.map(([x,y,h,z])=>[[side*x,y,end*z],[side*x,y+h,end*z]]);
-        panel(col,path,axis);
-        const border = [...path.map(p=>p[0]),...path.map(p=>p[1]).reverse()];
-        const pathToJoin = border[0][0] ? close(border) : border;
-        panel(col,[pathToJoin,pathToJoin.map(([x,y,z])=>[x*.96,y,z-end*.059])],null);
-      };
-      if (front) {
-        draw(black,[[0,.273],[.437,.273],[.36,.535],[0,.535]],2.219);
-        for (let i=0;i<5;i++) {
-          const y=.303+.044*i;
-          draw(graphite,[[0,y],[.422-i*.013,y],[.415-i*.013,y+.014],[0,y+.014]],2.224);
-        }
-        draw(graphite,[[.455,.27],[.694,.247],[.701,.517],[.555,.509]],2.208);
-        draw(black,[[.486,.291],[.665,.275],[.683,.491],[.561,.478]],2.214);
-        for (let i=0;i<3;i++) {
-          const y=.315+i*.052;
-          draw(steel,[[.514+i*.02,y],[.66,y-.014],[.66,y],[.521+i*.02,y+.014]],2.218);
-        }
-        wrap(black,[[0,.61,.061,2.218],[.28,.603,.081,2.208],[.40,.573,.128,2.205],[.65,.564,.155,2.178],[.74,.604,.11,2.168],[.829,.65,.066,2.066]]);
-        wrap(ice,[[.291,.654,.018,2.221],[.378,.669,.021,2.218],[.66,.688,.021,2.19],[.738,.685,.021,2.181],[.82,.691,.012,2.085]]);
-        wrap(ice,[[.361,.601,.014,2.22],[.41,.58,.014,2.212],[.64,.574,.014,2.187],[.72,.613,.013,2.189],[.74,.633,.055,2.18]]);
-        for (const x of [.463,.576]) {
-          const z=2.27-x*.132;
-          const lens = (r,d) => circle(10,a=>[side*(x+r*Math.cos(a)),.633+r*Math.sin(a),z+d]);
-          cap(steel,lens(.045,0),axis);
-          cap([.55,.82,1],lens(.033,.005),axis);
-          cap(ice,lens(.019,.01),axis);
-        }
-        // Small extractor behind each front wheel, cut back towards the sill.
-        cap(graphite,[[.60,.655],[.796,.69],[.76,.508]].map(([z,y])=>[side*.894,y,z]),[side,0,0]);
-        cap(black,[[.64,.647],[.78,.668],[.748,.551]].map(([z,y])=>[side*.9,y,z]),[side,0,0]);
-      } else {
-        wrap(black,[[0,.653,.181,2.218],[.46,.667,.177,2.208],[.653,.678,.167,2.19],[.748,.718,.126,2.149],[.833,.776,.068,2.027]]);
-        wrap(darkRed,[[0,.738,.065,2.226],[.45,.73,.084,2.219],[.65,.705,.109,2.201],[.748,.731,.095,2.158],[.832,.786,.039,2.038]]);
-        wrap(red,[[0,.769,.019,2.231],[.45,.764,.034,2.226],[.646,.768,.032,2.211],[.745,.782,.029,2.168],[.828,.807,.014,2.057]]);
-        for (let i=0;i<3;i++) {
-          const x=.427+i*.079;
-          draw(red,[[x,.699],[x+.045,.699],[x+.077,.747],[x+.028,.747]],2.227);
-        }
-        draw(black,[[0,.212],[.718,.212],[.65,.353],[.41,.37],[.342,.41],[0,.41]],2.219);
-        wrap(darkRed,[[.48,.439,.04,2.197],[.67,.429,.04,2.173]]);
-        wrap(red,[[.49,.448,.022,2.20],[.66,.438,.022,2.178]]);
-        const pipe = (r,z) => circle(16,a=>[side*.551+r*Math.cos(a),.295+r*.74*Math.sin(a),-z]);
-        panel(steel,[close(pipe(.093,2.21)),close(pipe(.09,2.248))],null,true);
-        cap(alloy,pipe(.09,2.248),axis);
-        cap(black,pipe(.078,2.252),axis);
-        for (const x of [.13,.29]) box(graphite,side*x,.235,-2.235,.019,.136,.082);
-      }
+    draw(black,[[.079,.716],[.079,.802],[0,.802],[0,.716]],-2.209);
+    for (const [y,z] of [[.634,2.214],[.76,-2.215]]) {
+      draw(alloy,[[0,y-.021],[.032,y+.023],[.054,y+.023],[.02,y-.021]],z);
     }
-    // A paired chevron on the grille and tail.
-    const y=front ? .641 : .76;
-    box(black,0,y,end*2.231,.134,.066,.014);
-    for (const s of sides) cap(alloy,[[0,-.022],[.033,.021],[.058,.021],[.022,-.022]].map(([x,h])=>[s*x,y+h,end*2.241]),axis);
-    plate(m,end,front ? .395 : .531);
+    for (const [r,z,col] of [[.092,-2.21,alloy],[.068,-2.218,black]])
+      draw(col,circle(8,a=>[.54+r*Math.cos(a),.304+.69*r*Math.sin(a)]),z);
+    draw(black,[[.228,.179],[.259,.179],[.259,.33],[.228,.33]],-2.211);
+    m.panel(graphite,[[0,1.012,-2.204],[s*.743,.981,-2.147]].map(([x,y,z])=>
+      [[x,y-.06,z+.183],[x,y,z],[x,y-.029,z],[x,y-.067,z+.062]]),null);
   }
-  const spoiler = [-.77,-.65,-.42,0,.42,.65,.77].map(x=>{
-    const y=1.022-.048*(x/.77)**2, z=-2.154+.087*x*x;
-    return [[x,y-.067,z+.145],[x,y,z],[x,y-.028,z-.008],[x,y-.089,z+.061]];
-  });
-  panel(graphite,spoiler,null);
-  cap(graphite,spoiler[0],[-1,0,0]);
-  cap(graphite,spoiler.at(-1),[1,0,0]);
+  if (!far) {
+    plate(m,1,.389);
+    plate(m,-1,.534);
+  }
 }
 
-// Two bucket seats, trimmed door cards and a right-hand dashboard.
-// No textures, fonts, lights or external files are needed.
-function cabin(m) {
-  const {panel,cap,solid,box}=m;
-  const glow=[.05,1.06,1.25];
-  const rect = (x,y,z,w,h,b) => [[-w+b,-h],[w-b,-h],[w,-h+b],[w,h-b],
-    [w-b,h],[-w+b,h],[-w,h-b],[-w,-h+b]].map(([u,v])=>[x+u,y+v,z]);
-  const pad = (c,x,y,z,w,h,d,b) => solid(c,rect(x,y,z-d,w,h,b),rect(x,y,z+d,w,h,b));
-  box(black,0,.485,-.11,1.57,.094,2.13);
-  box(graphite,0,.714,-1.212,1.538,.482,.86);
-  for (let i=-3;i<=3;i++) box(black,i*.032,.958,-1.39,.014,.012,.185);
-  box(black,0,.705,.937,1.525,.344,.077);
+function interior(m) {
+  const {cap, panel} = m;
+  // Open, double-sided seat shells. The headrests are one tapered panel each.
   for (const s of sides) {
-    const x = s*.38;
-    pad(leather,x,.76,.005,.261,.11,.235,.041);
-    const row = (y,z,w) => [[-w,.075],[-w+.045,.103],[-w+.084,.045],[0,.032],[w-.084,.045],[w-.045,.103],[w,.075],[w,-.042],[-w,-.042]]
-      .map(([u,v])=>[x+u,y,z+v]);
-    const seat = [row(.782,-.138,.25),row(.948,-.172,.25),row(1.142,-.214,.229),row(1.196,-.233,.182)];
-    panel(tan,seat.map(close),null);
-    cap(leather,seat.at(-1),up);
-    for (let i=0;i<3;i++) panel(leather,seat.slice(i,i+2).map(q=>q.slice(2,5).map(p=>add(p,[0,0,.006]))),forward);
-    for (const t of sides) box(steel,x+t*.072,1.221,-.226,.016,.068,.016);
-    pad(tan,x,1.278,-.232,.134,.065,.058,.028);
-    pad(graphite,x,1.278,-.173,.114,.054,.012,.023);
-    box(tan,s*.731,.832,.011,.062,.11,1.478);
-    box(black,s*.685,.818,.02,.052,.033,.673);
-    box(alloy,s*.693,.87,.256,.032,.017,.162);
+    const x=s*.38;
+    const row=(y,z,w)=>[[x-w,y,z+.081],[x-w+.065,y,z],[x+w-.065,y,z],[x+w,y,z+.081]];
+    panel(leather,[row(.87,.232,.245),row(.87,-.126,.25),row(1.189,-.198,.217)],forward);
+    cap(tan,[[x-.15,1.189,-.198],[x+.15,1.189,-.198],[x+.114,1.364,-.24],[x-.114,1.364,-.24]],forward);
+    const door=(h,w)=>[[s*w,h,-.981],[s*w,h,.891]];
+    panel(graphite,[door(.481,.733),door(.951,.746)],[-s,0,0]);
+    panel(tan,[door(.787,.721),door(.878,.721)],[-s,0,0]);
+    rect(m,black,s*.627,.915,.599,.135,.043);
+    rect(m,steel,s*.627,.921,.587,.121,.008);
   }
-  box(graphite,0,.699,.068,.227,.31,1.169);
-  pad(black,0,.866,.24,.094,.012,.17,.009);
-  box(steel,0,.907,.217,.034,.103,.034);
-  pad(leather,0,.944,.217,.032,.032,.044,.014);
-  // Padded dash top, satin strip, horizontal vents and centre display.
-  pad(graphite,0,.883,.67,.72,.101,.05,.036);
-  const cowl = (w,h,z) => [[-w,h-.029,z],[-.44,h-.005,z],[0,h,z],[.44,h-.005,z],[w,h-.029,z]];
-  panel(graphite,[cowl(.72,.984,.712),cowl(.731,.896,.908)],up);
-  box(black,0,.828,.795,1.462,.114,.202);
-  box(black,0,1.404,.238,.032,.084,.039);
-  pad(graphite,0,1.353,.224,.12,.033,.018,.016);
-  pad(steel,0,1.353,.203,.111,.026,.006,.012);
-  box(tan,0,.898,.618,1.46,.117,.016);
-  box(steel,0,.956,.602,1.46,.012,.013);
-  for (const x of [-.643,.643,.28]) {
-    const w=x===.28 ? .245 : .121;
-    pad(black,x,.915,.6,w/2,.028,.012,.012);
-    for (const y of [.907,.924]) box(steel,x,y,.581,w*.87,.005,.008);
-  }
-  pad(black,0,.984,.588,.144,.089,.019,.016);
-  pad([.009,.032,.063],0,.984,.563,.133,.078,.004,.008);
-  for (let i=0;i<5;i++) {
-    box(i===1?glow:steel,-.084,.932+.025*i,.556,.054,.007,.002);
-    box(i===2?tan:steel,.008+i*.021,.959,.555,.012,.027+.013*i,.002);
-  }
-  // Pedals, binnacle and column use the same lateral datum as the driver.
-  const [x,y,z] = wheel;
-  for (const [dx,w] of [[-.104,.061],[.024,.102]]) {
-    box(black,x+dx,.669,.831,.018,.145,.02);
-    pad(alloy,x+dx,.629,.806,w/2,.054,.012,.008);
-    for (const yy of [.601,.626,.651]) box(graphite,x+dx,yy,.792,w*.78,.007,.003);
-  }
-  pad(black,x,1.004,.609,.192,.097,.049,.051);
+  rect(m,graphite,0,.74,-.947,1.55,.487);
+  panel(black,[[[-.76,.496,-.95],[.76,.496,-.95]],[[-.76,.496,.92],[.76,.496,.92]]],up);
+  // Centre tunnel, switch panel and dash.
+  panel(graphite,[-.35,.631].map(z=>[[-.118,.502,z],[-.1,.865,z],[.1,.865,z],[.118,.502,z]]),up);
+  panel(leather,[-.74,.74].map(x=>[[x,.525,.942],[x,.783,.637],[x,.978,.618],[x,.912,.918]]),back);
+  rect(m,tan,0,.898,.61,1.468,.11);
+  rect(m,black,.285,.92,.596,.25,.04);
+  rect(m,black,0,.987,.583,.279,.169);
+  for (let i=0;i<3;i++) rect(m,i===1?ice:steel,-.079,.956+.032*i,.572,.063,.009);
+  for (let i=0;i<3;i++) rect(m,i===2?tan:steel,.012+i*.036,.983,.572,.021,.04+i*.016);
+  rect(m,graphite,0,1.351,.22,.245,.07);
+  rect(m,steel,0,1.351,.209,.222,.055);
+  rect(m,black,0,1.413,.23,.032,.063);
+  rect(m,black,0,.91,.207,.055,.093);
+  rect(m,steel,0,.956,.194,.069,.036);
+  const [x,y,z]=wheel;
+  for (const [dx,w] of [[-.104,.06],[.024,.102]]) rect(m,alloy,x+dx,.634,.796,w,.108);
+  rect(m,black,x,1.012,.56,.386,.169);
   for (const s of sides) {
-    const cx=x+s*.088;
-    const dial = (a,r,d) => [cx+r*Math.cos(a),1.016+r*Math.sin(a),d];
-    cap(steel,circle(20,a=>dial(a,.075,.552)),back);
-    cap(black,circle(20,a=>dial(a,.069,.549)),back);
-    for (let i=0;i<=12;i++) {
-      const a=(i-2)*Math.PI/8;
-      cap(i<2 ? red : ice,[dial(a,.054,.546),dial(a+.06,.054,.546),dial(a+.06,.065,.546),dial(a,.065,.546)],back);
-    }
-    const a=s>0?3.4:2.3;
-    cap(glow,[dial(a-1.57,.005,.543),dial(a,.057,.543),dial(a+1.57,.005,.543)],back);
+    const cx=x+s*.089;
+    const dial=(a,r,d)=>[cx+r*Math.cos(a),1.015+r*Math.sin(a),d];
+    cap(steel,circle(8,a=>dial(a,.074,.55)),back);
+    cap(black,circle(8,a=>dial(a,.061,.544)),back);
+    m.face(ice,dial(0,.008,.538),dial(Math.PI,.008,.538),dial(s>0 ? .74 : 2.54,.067,.538),back);
   }
-  box(black,x,y-.05,.529,.085,.108,.234);
-  box(graphite,x,y+.033,.469,.401,.019,.022);
-  // The top of the wheel leans towards the windscreen.
-  const point = (u,v,f) => [x+u,y+.9*v-.436*f,z+.436*v+.9*f];
-  const hoop = (r,d)=>close(circle(24,a=>point(r*Math.cos(a),Math.max(-.137,r*Math.sin(a)),d)));
-  panel(black,[[.166,0],[.159,-.014],[.14,-.014],[.132,.001],[.14,.017],[.159,.017],[.166,0]].map(([r,d])=>hoop(r,d)),null,true);
+  // A narrow ring oriented to match the town's bent-arm pose.
+  const point=(u,v)=>[x+u,y+.9*v,z+.436*v];
+  const hoop=r=>close(circle(12,a=>point(r*Math.cos(a),Math.max(-.139,r*Math.sin(a)))));
+  panel(black,[hoop(.168),hoop(.134)],back);
   for (const s of sides) {
-    const spoke=[[.036,.028],[.14,.02],[.138,-.009],[.05,-.031]];
-    cap(steel,spoke.map(([u,v])=>point(s*u,v,-.006)),back);
-    cap(graphite,spoke.map(([u,v])=>point(s*u*.937,v*.64,-.01)),back);
-    for (let i=0;i<3;i++) cap(alloy,circle(6,a=>point(s*(.078+i*.017)+.004*Math.cos(a),.004*Math.sin(a),-.012)),back);
-    cap(steel,[[.034,-.02],[.048,-.03],[.025,-.131],[.009,-.131]].map(([u,v])=>point(s*u,v,0)),back);
+    cap(steel,[[.03,.024],[.147,.019],[.143,-.01],[.04,-.033]].map(([u,v])=>point(s*u,v)),back);
+    m.face(steel,point(s*.037,-.024),point(s*.052,-.032),point(s*.017,-.133),back);
   }
-  pad(graphite,x,y,z-.013,.065,.052,.021,.026);
-  for (const s of sides) cap(alloy,[[0,-.011],[.014,.01],[.027,.01],[.01,-.011]].map(([u,v])=>point(s*u,v,-.042)),back);
-  panel(tan,[[.163,-.016],[.139,-.016],[.13,0],[.139,.019],[.16,.019],[.168,0],[.163,-.016]]
-    .map(([r,d])=>[point(-.006,r,d),point(.006,r,d)]),null);
+  rect(m,graphite,x,y,z-.023,.123,.096);
+  m.face(alloy,[x-.026,y+.012,z-.032],[x,y-.016,z-.032],[x+.026,y+.012,z-.032],back);
 }
-export function bassGT(paint = [.004,.274,.336]) {
-  const m = mesh(), panes = mesh();
-  const edges = bodywork(m,paint);
-  greenhouse(m,panes,paint,edges);
-  wheels(m);
-  bumpers(m,paint);
-  cabin(m);
-  return [m.finish({roughness:.36}),panes.finish({roughness:.19,opacity:.34})];
+
+const lampRanges = new WeakMap();
+const dimAmber=[.061,.023,.009], amber=[3,.53,.003], tail=[.181,.004,.004], stop=[3,.028,.012];
+
+function lights(m, far) {
+  const start=m.offset();
+  for (const side of [1,-1]) { // Oncoming traffic sees the driver's left on its right.
+    for (const end of sides) {
+      const y=end===1 ? .591 : .716;
+      const dir=[0,0,end];
+      // Wrap the lens onto the corner so the indicator is visible in profile.
+      m.panel(dimAmber,(far ? [[.597,2.209],[.744,2.209]] : [[.604,2.209],[.744,2.209],[.839,2.025]]).map(([x,z])=>
+        [[side*x,y,end*z],[side*x,y+.057,end*z]]),dir);
+    }
+  }
+  const brake=m.offset();
+  for (const side of sides) {
+    for (let i=0;i<(far?1:3);i++) {
+      const x=.342+i*.076, w=far ? .216 : .053;
+      m.cap(tail,[[x,.684],[x+w,.684],[x+w+.029,.74],[x+.029,.74]].map(([u,v])=>[side*u,v,-2.209]),back);
+    }
+  }
+  rect(m,tail,0,far ? .884 : .992,-2.211,.346,.028);
+  return {start,brake,end:m.offset(),state:0};
+}
+
+// Pass elapsed milliseconds since the indicator was selected. No timer or per-frame
+// allocation. A change returns true. Optional upload receives the colour array
+// and the changed scalar range as [start, end), for partial buffer updates.
+export function setLights(body, {left=false,right=false,hazards=false,brake=false}, elapsedMs=0, upload) {
+  const lamps=lampRanges.get(body);
+  if (!lamps) throw new TypeError("Expected the opaque part returned by bassGT()");
+  const on=elapsedMs%800 < 400;
+  const bits=(on && (left || hazards) ? 1 : 0) | (on && (right || hazards) ? 2 : 0) | (brake ? 4 : 0);
+  if (lamps.state===bits) return false;
+  const mid=(lamps.start+lamps.brake)/2;
+  for (let i=lamps.start;i<lamps.end;i+=3) {
+    const colour=i>=lamps.brake ? (brake?stop:tail) : (bits & (i<mid?1:2) ? amber : dimAmber);
+    body.colors.set(colour,i);
+  }
+  upload?.(body.colors,lamps.start,lamps.end);
+  lamps.state=bits;
+  return true;
+}
+
+// Build either level on demand. Far cars use a single opaque mesh with tinted windows.
+export function bassGT(paint=paints.Inlet, {far=false}={}) {
+  if (typeof paint==="string") paint=[1,3,5].map(i=>(parseInt(paint.slice(i,i+2),16)/255)**2.2);
+  const m=mesh(), panes=far?m:mesh();
+  shell(m,panes,paint,far);
+  wheels(m,far);
+  trim(m,far);
+  if (!far) interior(m);
+  const lamps=lights(m,far);
+  const body=m.finish({roughness:.36});
+  lampRanges.set(body,lamps);
+  return far ? [body] : [body,panes.finish({roughness:.19,opacity:.34})];
 }
