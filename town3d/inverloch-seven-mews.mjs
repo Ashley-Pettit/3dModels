@@ -19,9 +19,9 @@ export const PORCH = [5.88, 7.6, -.5, 2], PIER = [6.08, 6.57, -.55, -.07], SHEDS
 const HIGH = { eave: 2.55, door: 2.12, slope: .42, shed: 2.95, ridge: 3.9 };   // (metres over the floor; and how much the tiles climb in a metre)
 // the drive: in over the kerb at the end of the street, to the garage and round to the shed
 export const DRIVE = [[-1705.1, -299.8], [-1703.9, -299.42], [-1700.6, -299.55], [-1696.5, -298], [-1691.3, -298.4], [-1682.75, -298.6], [-1683.62, -291], [-1689.5, -292.5], [-1691.8, -291.2], [-1693.55, -289.35], HOUSE.at(6.4, .48), HOUSE.at(.75, .48), HOUSE.at(.6, -1.2), [-1700.2, -292.2], [-1701.45, -294.8], [-1706.84, -298.05], [-1706.25, -298.56]];
-const LAWN = [[-1707, -298.1], [-1701.4, -295.4], [-1699.4, -291.5], HOUSE.at(.5, .4), HOUSE.at(-1.1, .4), HOUSE.at(-1.15, -4.7), [-1703.9, -293.4]];   // (where the plain house's own drive ran, further round)
+const LAWN = [[-1707.2, -297.75], [-1701.4, -295.4], [-1699.4, -291.5], HOUSE.at(.5, .4), HOUSE.at(-1.1, .4), HOUSE.at(-2.2, -1), [-1703.6, -291], [-1705.7, -294.4], [-1707.9, -297.3]];   // (where the plain house's own drive ran, further round)
 const BED = [HOUSE.at(7.75, -.62), HOUSE.at(7.75, -1.75), HOUSE.at(9.2, -2.3), HOUSE.at(11.5, -2.3), HOUSE.at(12.3, -1.3), HOUSE.at(11.9, -.2), HOUSE.at(11.08, -.2), HOUSE.at(11.08, -.62)];
-const FRONT = [[-1701.6, -302.2], [-1674, -300.6], [-1674.8, -288.6], [-1684.2, -287], [-1701.6, -292]];   // (the lawn in front, the drive and the shed)
+const FRONT = [[-1701.6, -303], [-1674, -301.4], [-1674.8, -288.6], [-1684.2, -287], [-1701.6, -292]];   // (the lawn in front, the drive and the shed)
 
 export const HOMES = Object.values(WALLS).map(r => box(HOUSE, ...r));   // (press on its walls to claim it)
 const YARD = box(HOUSE, -1.1, 17.4, -5, 26.4), within = (R, x, z) => R.every((p, i) => { const q = R[(i + 1) % R.length]; return (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]) >= 0; });
@@ -45,7 +45,7 @@ export function build(K, T, m) {
     // ---- the front room's two windows with their shutters down, each rolled out of a box over it, and the meter box at the corner
     { const [F, a, b] = wall("N", 7.6, 11, -.55, { holes: [[9.66, 10.5, .42, 2.24], [8.26, 9.15, .42, 2.24]] }); for (const q of [a, b]) { shutter(F, q, .06, SHUT, 26); F.box(q[0] - .1, q[1] + .1, 0, .17, 2.24, 2.46, SHUT); F.box(q[0] - .05, q[1] + .05, 0, .05, .35, .419, dim(BRICK, .9)); } F.box(.05, .33, 0, .09, .72, 1.4, dim(BRICK, .82)); }
     // ---- the garage: one wide door, a cream beam over it, the red pipe down the corner
-    { const [F, q] = wall("N", .5, 6.4, .5, { holes: [[1.46, 5.88, .02, eave - .06]] }); F.jamb(rect(...q), .2, CREAM, .85); F.box(q[0], q[1], -.2, -.03, door, q[3], CREAM); F.flat(dim(CREAM, .6), q[0], q[1], q[2], door, -.212); const n = small ? 2 : 4; for (let i = 0; i < n; i++) F.box(q[0] + .015, q[1] - .015, -.2, -.15, .03 + (door - .04) * i / n, .02 + (door - .04) * (i + 1) / n, 0xe2dabf, .97 + (i % 2) * .04); pipe(F, F.L - .5, foot, eave - .08, RED); }
+    { const [F, q] = wall("N", .5, 6.4, .5, { holes: [[1.46, 5.88, .02, eave - .06]] }); F.jamb(rect(...q), .2, CREAM, .85); F.flat(0x8d8780, q[0], q[1], foot, .015, .012); F.box(q[0], q[1], -.2, -.03, door, q[3], CREAM); F.flat(dim(CREAM, .6), q[0], q[1], q[2], door, -.212); const n = small ? 2 : 4; for (let i = 0; i < n; i++) F.box(q[0] + .015, q[1] - .015, -.2, -.15, .03 + (door - .04) * i / n, .02 + (door - .04) * (i + 1) / n, 0xe2dabf, .97 + (i % 2) * .04); pipe(F, F.L - .5, foot, eave - .08, RED); }
     wall("W", .5, 6, .5); { const [F, q] = wall("S", .5, 3, 6, { holes: [[1.1, 1.95, .05, 2.1]] }); H.door(F, q, { hex: CREAM, frame: CREAM, step: 0xaaa59b }); }
     // ---- the porch between them: a brick pier at its corner, its two sides, the front door at the back
     { const [u0, u1, v0, v1] = PIER; wall("N", u0, u1, v0); wall("S", u0, u1, v1); wall("E", v0, v1, u1); wall("W", v0, v1, u0); wall("E", .5, 2, 6.4); wall("W", -.55, 2, 7.6);
