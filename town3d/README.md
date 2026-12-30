@@ -10651,7 +10651,7 @@ Ash: "if someone msgs me whilst im not in the game, store the chats and play onc
 
 ### Swear words come out of Chat (all three towns, 30 December 2026)
 
-Ash, with a picture of "You said fuck" over his head: "Add prof filtering". The noticeboard has had a filter since 13 December, and so did the "While you were away" card, but a line as it was said didn't. `INV_BOARD_BAD` and `invBoardClean` in `app.html`, one list for all of them.
+Ash, with a picture of "You said fuck" over their head: "Add prof filtering". The noticeboard has had a filter since 13 December, and so did the "While you were away" card, but a line as it was said didn't. `INV_BOARD_BAD` and `invBoardClean` in `app.html`, one list for all of them.
 
 - **A swear word or a slur shows as `***`:** over you, over them, in the note at the top, and in what's kept for whoever's away. The rest of the line stays as it was typed.
 - **It's done twice,** as you say it and as somebody else's comes in (`clean` in `townPeers`), so an older copy of the app, or a made-up one, can't get one through.
