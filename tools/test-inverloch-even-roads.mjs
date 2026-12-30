@@ -28,11 +28,11 @@ test("the corner of St Kilda Street, where Ash saw it, is close to flat", () => 
 });
 
 // the other way from Pensioners Point: under the bank, and into Surf Parade (Ash the same night, with two pictures: "This road in the real world is almost flat")
-const WEST = along([...piece(480), ...piece(862).slice(1)]);
+const WEST = along([...piece(480), ...piece(861).slice(1)]);
 
 test("west of Pensioners Point it's as gentle, all the way under the bank and into Surf Parade", () => {
   // (it was up to 18 in 100 and leant up to 66, because the bank came down over it, with a dip 1 to 2 m deep where the one becomes the other. The survey has 3 in 100 at most. The first 60 m eases into it)
-  assert.equal(names[roads[480][4]], "Ramsey Boulevard"); assert.equal(names[roads[862][4]], "Surf Parade");
+  assert.equal(names[roads[480][4]], "Ramsey Boulevard"); assert.equal(names[roads[861][4]], "Surf Parade");
   for (const [q, land] of Object.entries(LANDS)) { const y = WEST.map(([x, z]) => land(x, z)); let ups = 0;
     for (let s = 60; s < 900; s++) { const slope = (y[s + 10] - y[s]) * 10, [x, z, nx, nz] = WEST[s], lean = (land(x + nx * 4.5, z + nz * 4.5) - land(x - nx * 4.5, z - nz * 4.5)) / 9 * 100; ups += Math.abs(y[s + 1] - y[s]);
       assert.ok(Math.abs(slope) < 5, `${q}: ${slope.toFixed(1)} in 100 at ${x.toFixed(0)}, ${z.toFixed(0)}`); assert.ok(Math.abs(lean) < 6, `${q}: leans ${lean.toFixed(1)} in 100 at ${x.toFixed(0)}, ${z.toFixed(0)}`); }
