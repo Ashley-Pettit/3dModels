@@ -10,7 +10,7 @@ const until = async (f, ms, every = 1000) => { const end = Date.now() + ms; for 
 const front = () => /topResumedActivity=.*?\s([\w.]+)\//.exec(adb("shell", "dumpsys", "activity", "activities"))?.[1] || "", screen = () => { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); return adb("shell", "cat", "/sdcard/ui.xml"); };
 
 let ws, n = 0; const asks = new Map();
-const cdp = (method, params = {}) => new Promise((ok, no) => { const id = ++n; asks.set(id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (asks.delete(id)) no(new Error(`${method} took too long`)); }, 120000); });
+const cdp = (method, params = {}) => new Promise((ok, no) => { const id = ++n; asks.set(id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (asks.delete(id)) no(new Error(`${method} took too long`)); }, 400000); });  // (with no graphics chip, one picture of the town can take it minutes)
 const page = async (code, gesture = false) => { const r = await cdp("Runtime.evaluate", { expression: `(async () => (${code}))()`, awaitPromise: true, returnByValue: true, userGesture: gesture }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
 async function attach() {
   const at = await until(async () => { const pid = adb("shell", "pidof", ID); adb("forward", "tcp:9222", `localabstract:webview_devtools_remote_${pid}`); const L = await (await fetch("http://127.0.0.1:9222/json")).json(); return L.find(p => p.type === "page" && /^https:\/\/localhost/.test(p.url))?.webSocketDebuggerUrl; }, 120000);
@@ -45,6 +45,8 @@ try {
   const joy = await page(`(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.querySelector('.bs-joy[data-joy="move"]').getBoundingClientRect())`);
   await page(`(window.tried = { cancel: 0, moves: 0 }, addEventListener("touchcancel", () => tried.cancel++, { capture: true, passive: true }), addEventListener("touchmove", () => tried.moves++, { capture: true, passive: true }), 1)`);
   const px = v => String(Math.round(v * it.dpr)), py = v => String(Math.round(v * it.dpr + top)); adb("shell", "input", "swipe", px(joy.x), py(joy.y), px(joy.x + 2), py(joy.y - 45), "6000"); const walked = await page("tried"); check("the phone doesn't take a thumb off the stick", walked.moves > 0 && !walked.cancel, JSON.stringify(walked)); shot("4-walked");
+  // (a phone that draws the page behind its camera tells the page how far down to start; an older one keeps the page below it. Either way, no button's under the camera)
+  const hole = Number(/DisplayCutout\{insets=Rect\(\d+, (\d+)/.exec(adb("shell", "dumpsys", "window", "displays"))?.[1] || 0), gear = await page(`document.getElementById("bsMeBtn").getBoundingClientRect().top`); report.camera = { hole, starts: top, gear: gear * it.dpr + top }; check("no button's under the camera", gear * it.dpr + top >= hole, JSON.stringify(report.camera));
   // and a swipe in from the edge, which is Android's Back, is the page's
   adb("shell", "input", "swipe", "2", String(size[1] / 2 | 0), String(size[0] / 2 | 0), String(size[1] / 2 | 0), "300"); await wait(1500); check("a swipe from the edge doesn't leave", front() === ID, front());
 
