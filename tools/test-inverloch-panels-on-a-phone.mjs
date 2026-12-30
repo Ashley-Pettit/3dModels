@@ -10,7 +10,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const box = (here = []) => {
   const B = { rows: [], said: "", picked: [], asked: 0, on: {} }, inp = { value: "", addEventListener: (k, f) => { B.on[k] = f; }, blur() {} }, list = { scrollTop: 0 };
   const fetch = (u, { signal }) => new Promise((ok, no) => { B.asked++; B.give = names => ok({ json: async () => names.map(n => ({ display_name: n, lat: "-38.6", lon: "145.7" })) }); B.lose = () => no(new Error("offline")); signal.addEventListener("abort", () => no(new Error("aborted"))); });
-  new Function("B", "inp", "ul", "fetch", "here", `const G = { close: () => { B.shut = true; } }, QLD = false, net = null, dead = false, F = { pos: { x: 0, z: 0 } }, toLL = () => [-38.6, 145.7], suggestions = () => ["the usual"], local = () => here; let ctl = null, sugT = 0, items = [];
+  new Function("B", "inp", "ul", "fetch", "here", `const G = { close: () => { B.shut = true; } }, QLD = false, net = null, dead = false, F = { pos: { x: 0, z: 0 } }, toLL = () => [-38.6, 145.7], suggestions = () => ["the usual"], local = () => here, gaming = false, gamesTab = () => {}; let ctl = null, sugT = 0, items = [];
     const show = L => { B.rows = items = L; ul.scrollTop = 0; }, say = t => { B.said = t; }, pick = k => B.picked.push(items[k].text);` + cut("    const suggest = async (q", "    inp.onkeyup = ")).call(null, B, inp, list, fetch, here);
   B.type = t => { inp.value = t; B.on.input(); }; B.enter = () => inp.onkeydown({ key: "Enter", stopPropagation() {}, preventDefault() {} }); B.names = () => B.rows.map(r => r.text); B.list = list; return B; };
 
