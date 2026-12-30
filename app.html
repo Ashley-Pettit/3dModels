@@ -1674,6 +1674,7 @@ body.bspossum .bs-fly-x.bs-boost.on { background: #ffd166; }
    November 2026: "Make the players a bit easier to locate") */
 .bs-peer-edge { position: absolute; left: 0; top: 0; z-index: 1; padding: 4px 10px; border-radius: 999px; background: #ffd166; color: #1b1830; font: 700 0.76rem/1.3 var(--ui); white-space: nowrap; pointer-events: none; will-change: transform; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
 .bs-peer-edge[hidden] { display: none; }
+.bs-peer-edge.said { width: max-content; max-width: min(230px, 58vw); box-sizing: border-box; border-radius: 13px; white-space: pre-line; overflow-wrap: anywhere; }  /* (what they've just said, under their name: it came up as a note at the bottom till 30 December 2026) */
 /* who's here but looking round from above (Free view): a small quiet note under Settings and Invite, in place of the pill at the edge, which pointed at the
    spot they'd left (Ash, 23 December 2026: "When a player is in free view rather than explore, consider a different way of telling me where they are ...
    maybe just a notification small that they in game"). Nothing to press, and never as wide as the buttons on the right come in */
@@ -65354,11 +65355,12 @@ float anNoise(vec2 p) {
       const pa = L[i - 1], nb = L[i + 2], f2 = f * f, f3 = f2 * f; for (const k of ["x", "y", "z", "h"]) { const s0 = (b[k] - a[k]) / d, ma = pa && a.T - pa.T < 0.45 ? (b[k] - pa[k]) / (b.T - pa.T) : s0, mb = nb && nb.T - b.T < 0.45 ? (nb[k] - a[k]) / (nb.T - a.T) : s0;
         o[k] = (2 * f3 - 3 * f2 + 1) * a[k] + (f3 - 2 * f2 + f) * d * ma + (3 * f2 - 2 * f3) * b[k] + (f3 - f2) * d * mb; }
       return o; },
-    // The same with nothing guessed, for the beta with the Australian relay (Ash, 30 December 2026: "I don't want movement prediction"): only ever between two words that have come, just
+    // The same with nothing guessed, for the beta with the Australian relay (Ash, 30 December 2026: "I don't want movement prediction"), and since that night for anybody on foot everywhere ("there is an issue with
+    // rendering players on foot, sometimes i turn left then right and then flash one way then the other": guessed ahead, a quick turn went up to 30 degrees too far each way and came back): only ever between two words that have come, just
     // far enough behind for the next to be in. No word, and they stay at the last one. Someone who'd been standing still sends nothing till they move, so where they stood goes in again just before
     // that, or they'd have slid there over the whole wait
     hear(G, s, now) { G.real = true; const L = G.L ||= [], z = L[L.length - 1], d = z && s.ts != null && z.k === s.k ? ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, gap = G.gap || 0.1;
-      if (d > 0.3 && Math.hypot(s.x - z.x, s.z - z.z) < 4) L.push({ ...z, T: z.T + d - gap, ts: (s.ts - gap * 1000 + 1e7) % 1e7 }); else if (d > 0.03 && d <= 0.3) G.gap = d > gap ? d : gap + (d - gap) * 0.05;
+      if (d > Math.max(0.3, gap * 1.9) && Math.hypot(s.x - z.x, s.z - z.z) < 4) L.push({ ...z, T: z.T + d - gap, ts: (s.ts - gap * 1000 + 1e7) % 1e7 }); else if (d > 0.03 && d <= 0.3) G.gap = d > gap ? d : gap + (d - gap) * 0.05;
       townGlide.add(G, s, now); const q = L[L.length - 1]; if (q) q.o = now - q.T - G.lag; },  // (o: how much later than the quickest it came)
     real(G, now) { if (!G.L?.length) return null; let late = 0; for (const q of G.L) if (q.o > late) late = q.o;  // (of the last couple of seconds' words: after a stall it's soon back, where G.late takes a minute)
       const want = (G.gap || 0.1) + Math.min(0.3, late) + 0.01, dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
@@ -66412,7 +66414,8 @@ float anNoise(vec2 p) {
     const chatSaid = said => { const t = clean(said); if (!t) return;
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!solo) away?.keep(t); if (!folk()) toast(solo || !away ? "Said. No one else is here right now to see it." : "Said. No one else is here right now, so it's kept for when they're back.", 3000); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
-      q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
+      q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name && q.el?.hidden !== false && q.el?.edge?.hidden !== false) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
+      // (it's over their head as it is, or beside their name at the edge of the screen, so the note over the top of that's gone. Ash, 30 December 2026: "remove this toast". It's only for somebody with neither: up in Sky view, or riding with you)
       // and read out, in Emma's voice, if you'd hear them (townHears; it had a switch in Settings until 23 December 2026)
       let read = false; const withYou = riders.has(id) || !!T.car?.riding?.() && q.b?.k === "none" && !known(q.b);  // (in what you're driving, or, as far as can be told, a passenger beside you)
       // (their last word of where they are, not where they were last drawn: nothing's drawn while the game's behind another window)
@@ -66563,7 +66566,7 @@ float anNoise(vec2 p) {
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
       // they'd been, at no speed, several times a second: 22 December 2026)
-      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide[TOWN_AU ? "hear" : "add"](q.glide ||= {}, s, now / 1000);
+      if (q.b && townGlide.old(q.b.ts, s.ts)) return; { const G = q.glide ||= {}; G.real = TOWN_AU || FIG.test(s.k); townGlide[G.real ? "hear" : "add"](G, s, now / 1000); }  // (on foot: nothing guessed, townGlide.hear)
       if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
@@ -67210,16 +67213,17 @@ float anNoise(vec2 p) {
         if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc, !q.kind || q.fresh, q.b.car); } catch {}  /* (fresh: their name came before any word of where they are) */
           try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.rotor = null; q.kind = kind; q.fresh = q.b.y === -1e5; q.carId = q.b.car; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.n = L.length; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
         else if (q.b.car && q.carId && (q.b.car[0] !== q.carId[0] || q.b.car[1] !== q.carId[1])) { q.carId = q.b.car; try { T.car?.peerLeft?.(id, q.shown || q.a); T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc, true, q.b.car); } catch {} }  // (straight out of one parked car and into another)
-        if (!q.parts) { q.el.hidden = true; if (gone(q.b)) { q.shown = null; q.el.edge.hidden = true; } continue; }  // (up in Sky view: gone from here, and back down they're put straight where they land, no glide from the old spot)
+        if (!q.parts) { q.el.hidden = true; if (gone(q.b)) { q.shown = q.glide = null; q.el.edge.hidden = true; } continue; }  // (up in Sky view: gone from here, and back down they're put straight where they land, no glide from the old spot)
         // where they are now, as near as can be told (Ash, 3 December 2026: "Is it possible to reduce lag so that I can see another players
         // location more accurately"): their newest word of where they are, carried on at the speed and turn they were going for as long as
         // it's been since, and the drawing glides quickly to that. (It was a fifth of a second behind their newest word, which
         // itself was up to a fifth of a second old: half a second or so behind them in all, 10 m at 70 km/h)
+        // (Not on foot, since 30 December 2026: there they're drawn between the words that have come, about a third of a second behind, townGlide.real)
         // (no word for over 0.3 s: they've stopped, as a player who isn't moving doesn't send, so the drawing comes back to the last word)
         const b = q.b, o = q.shown && q.shown.t && q.shown.k === q.kind ? q.shown : null, ag = (now - b.t) / 1000, age = ag < 0.3 ? ag + 0.08 : Math.max(0, 0.38 - (ag - 0.3) * 2);
         const tx = b.x + (b.vx || 0) * age, ty = b.y + (b.vy || 0) * age, tz = b.z + (b.vz || 0) * age, th = b.h + (b.vh || 0) * age;
         const e = o && Math.hypot(tx - o.x, tz - o.z) < 60 ? 1 - Math.exp(-Math.min(0.1, (now - o.t) / 1000) * 12) : 1;
-        const placed = q.placed && o; q.placed = false; const real = TOWN_AU && !placed && b.ts != null && q.glide ? townGlide.real(q.glide, now / 1000) : null; if (!placed && !real && q.glide) q.glide.on = 0;
+        const placed = q.placed && o; q.placed = false; const real = (TOWN_AU || fig) && !placed && b.ts != null && q.glide ? townGlide.real(q.glide, now / 1000) : null; if (!placed && !real && q.glide) q.glide.on = 0;
         const s = q.shown = placed ? o : real ? { ...real, t: now, k: q.kind } : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
           : { x: tx, y: ty, z: tz, h: th, p: b.p, r: b.r, t: now, k: q.kind };  // (a new ride: straight there, no glide from the last)
         if (b.fx) T.car?.peerFx?.(s, b.fx, Math.min(0.1, (now - (q.fxAt || now)) / 1000)); q.fxAt = now;  // (their sparks and rockets, on your screen too)
@@ -67266,7 +67270,8 @@ float anNoise(vec2 p) {
         // off the screen (or too far to name): pinned to the left or right edge, whichever way they are, with how far
         if (edge) { if (onScreen && depth <= 1500 || mine || q.b.free) edge.hidden = true;  // (in Free view: the note says they're here, freeNote)
           else { const side = dx * rx + dz * rz, right = depth < 1 ? side >= 0 : sx > w / 2, dist = Math.hypot(s.x - cam.x, s.z - cam.z),
-              t2 = (right ? "" : "\u25c0 ") + (q.name || "A visitor") + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "");
+              says = q.chat && q.name && now - q.chat.t < CHAT_MS ? q.chat.text : "", t2 = (right ? "" : "\u25c0 ") + (q.name || "A visitor") + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "") + (says ? "\n" + says : "");
+            if (edge.classList.contains("said") !== !!says) edge.classList.toggle("said", !!says); edge.dataset.tall = says ? 28 + 16 * Math.ceil(says.length / 28) : 26;  // (what they've just said, under their name)
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
             edge.dataset.side = right ? "r" : "l"; edge.dataset.ey = ey; edge.dataset.nm = q.name || ""; edge.dataset.at = Math.round(s.x) + "," + Math.round(s.z);
@@ -67279,7 +67284,7 @@ float anNoise(vec2 p) {
           const at = e => e.dataset.at.split(",").map(Number);
           for (let i = 1; i < E.length; i++) { const b = E[i], [bx, bz] = at(b); for (let j = 0; j < i; j++) { const a = E[j]; if (a.hidden || a.dataset.side !== b.dataset.side || a.dataset.nm !== b.dataset.nm) continue;
             const [ax, az] = at(a); if (Math.hypot(ax - bx, az - bz) < 25) { b.hidden = true; break; } } }
-          for (const side of ["l", "r"]) { let last = -1e9; for (const e of E) { if (e.hidden || e.dataset.side !== side) continue; const y = Math.max(+e.dataset.ey, last + 30); last = y;
+          for (const side of ["l", "r"]) { let last = -1e9; for (const e of E) { if (e.hidden || e.dataset.side !== side) continue; const half = e.dataset.tall / 2 + 2, y = Math.max(+e.dataset.ey, last + half); last = y + half;
             if (y !== +e.dataset.ey) e.style.transform = side === "r" ? `translate(${w - 8}px, ${y}px) translate(-100%, -50%)` : `translate(8px, ${y}px) translate(0, -50%)`; } } } } };
     // their figure at the remote, facing their drone (s), made once and only moved as it turns
     const HOLD = new THREE.Matrix4().makeTranslation(0, 1.06, 0.54).multiply(new THREE.Matrix4().makeRotationX(0.3)).multiply(new THREE.Matrix4().makeScale(0.7, 0.7, 0.7));
