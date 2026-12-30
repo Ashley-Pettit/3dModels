@@ -1434,16 +1434,19 @@ def apply_seams(b):
     return b.replace("function %s(" % k[1], SEAM_MARK + "".join(line.strip() for line in SEAM_JS.strip().split("\n")) + "function %s(" % k[1], 1)
 
 
-FAR_MARK = "/*anFarGround1*/"
+FAR_MARK, FAR_WAS = "/*anFarGround2*/", "/*anFarGround1*/"
 # (as the bundle's own code: @M is three.js's Mesh)
-FAR_GROUND = FAR_MARK + r"""let anHalves=null;function anThin(t){const S=128,N=129,{pos:P,nor:Q,uv:U}=t,count=S*S*2-2,parents=count-S*S;if(!anHalves){anHalves=new Uint8Array(count*4);for(let i=0;i<count;i++){let id=i+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;id&1?bx=by=cx=S:ax=ay=cy=S;while((id>>=1)>1){const mx=ax+bx>>1,my=ay+by>>1;id&1?(bx=ax,by=ay,ax=cx,ay=cy):(ax=bx,ay=by,bx=cx,by=cy);cx=mx;cy=my}anHalves.set([ax,ay,bx,by],i*4)}}
-const E=new Float32Array(N*N);for(let i=0;i<N;i++)E[i]=E[i*N]=E[i*N+S]=E[S*N+i]=1/0;
-for(let i=count-1;i>=0;i--){const ax=anHalves[i*4],ay=anHalves[i*4+1],bx=anHalves[i*4+2],by=anHalves[i*4+3],mx=ax+bx>>1,my=ay+by>>1,cx=mx+my-ay,cy=my+ax-mx,a=(ay*N+ax)*3,b=(by*N+bx)*3,m=my*N+mx,q=m*3;let e=Math.max(E[m],Math.abs((P[a+1]+P[b+1])/2-P[q+1]),Math.hypot((Q[a]+Q[b])/2-Q[q],(Q[a+2]+Q[b+2])/2-Q[q+2])*5);if(i<parents)e=Math.max(e,E[(ay+cy>>1)*N+(ax+cx>>1)],E[(by+cy>>1)*N+(bx+cx>>1)]);E[m]=e}
-const at=new Int32Array(N*N).fill(-1),from=[],idx=[],put=(x,y)=>{const k=y*N+x;at[k]<0&&(at[k]=from.length,from.push(k));return at[k]},go=(ax,ay,bx,by,cx,cy)=>{const mx=ax+bx>>1,my=ay+by>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*N+mx]>.15){go(cx,cy,ax,ay,mx,my);go(bx,by,cx,cy,mx,my);return}const a=put(ax,ay),b=put(bx,by),c=put(cx,cy);(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0?idx.push(a,b,c):idx.push(a,c,b)};go(0,0,S,S,S,0);go(S,S,0,0,0,S);
-const n=from.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);for(let i=0;i<n;i++){const k=from[i],x=k%N,y=(k-x)/N;for(let c=0;c<3;c++)pos[i*3+c]=P[k*3+c],nor[i*3+c]=Q[k*3+c];uv[i*2]=U[k*2];uv[i*2+1]=U[k*2+1];x>0&&x<S&&y>0&&y<S&&(pos[i*3+1]-=.25)}return{pos,nor,uv,idx:Uint16Array.from(idx)}}
+FAR_GROUND = FAR_MARK + r"""let anHalves=null,anErr=null;function anThin(t,most=.15){const S=128,N=129,{pos:P,nor:Q,uv:U,idx:T}=t,all=P.length/3,count=S*S*2-2,parents=count-S*S;if(!anHalves){anHalves=new Uint8Array(count*4);for(let i=0;i<count;i++){let id=i+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;id&1?bx=by=cx=S:ax=ay=cy=S;while((id>>=1)>1){const mx=ax+bx>>1,my=ay+by>>1;id&1?(bx=ax,by=ay,ax=cx,ay=cy):(ax=bx,ay=by,bx=cx,by=cy);cx=mx;cy=my}anHalves.set([ax,ay,bx,by],i*4)}}
+let W=1;while(W<all&&P[W*3+2]===P[2])W++;const H=all/W;if(W>N||H>N||H%1)return null;
+if(anErr?.t!==t){const E=new Float32Array(N*N),keep=new Uint8Array(N*N),none=new Uint8Array(S*S).fill(1),Y=new Float32Array(N*N),X=new Float32Array(N*N),Z=new Float32Array(N*N);for(let i=0;i<T.length;i+=6)none[(T[i]/W|0)*S+T[i]%W]=0;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*N+x,q=(y*W+x)*3;Y[k]=P[q+1];X[k]=Q[q];Z[k]=Q[q+2]}
+for(let i=0;i<N;i++)keep[i]=keep[i*N]=keep[i*N+S]=keep[S*N+i]=1;for(let i=0;i<S*S;i++)if(none[i]){const k=(i/S|0)*N+i%S;keep[k]=keep[k+1]=keep[k+N]=keep[k+N+1]=1}for(let i=0;i<N*N;i++)keep[i]&&(E[i]=1/0);
+for(let i=count-1;i>=0;i--){const ax=anHalves[i*4],ay=anHalves[i*4+1],bx=anHalves[i*4+2],by=anHalves[i*4+3],mx=ax+bx>>1,my=ay+by>>1,cx=mx+my-ay,cy=my+ax-mx,a=ay*N+ax,b=by*N+bx,m=my*N+mx;let e=Math.max(E[m],Math.abs((Y[a]+Y[b])/2-Y[m]),Math.hypot((X[a]+X[b])/2-X[m],(Z[a]+Z[b])/2-Z[m])*5);if(i<parents)e=Math.max(e,E[(ay+cy>>1)*N+(ax+cx>>1)],E[(by+cy>>1)*N+(bx+cx>>1)]);E[m]=e}anErr={t,E,keep,none}}
+const{E,keep,none}=anErr,at=new Int32Array(N*N).fill(-1),from=[],idx=[],put=(x,y)=>{const k=y*N+x;at[k]<0&&(at[k]=from.length,from.push(k));return at[k]},go=(ax,ay,bx,by,cx,cy)=>{const mx=ax+bx>>1,my=ay+by>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1){if(E[my*N+mx]>most){go(cx,cy,ax,ay,mx,my);go(bx,by,cx,cy,mx,my);return}}else if(none[Math.min(ay,by,cy)*S+Math.min(ax,bx,cx)])return;const a=put(ax,ay),b=put(bx,by),c=put(cx,cy);(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0?idx.push(a,b,c):idx.push(a,c,b)};go(0,0,S,S,S,0);go(S,S,0,0,0,S);
+const n=from.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);for(let i=0;i<n;i++){const q=from[i],k=(q/N|0)*W+q%N;for(let c=0;c<3;c++)pos[i*3+c]=P[k*3+c],nor[i*3+c]=Q[k*3+c];uv[i*2]=U[k*2];uv[i*2+1]=U[k*2+1];keep[q]||(pos[i*3+1]-=.25)}return{pos,nor,uv,idx:Uint16Array.from(idx)}}
 class anFarGround{constructor(){this.tiles=[]}
-add(group,near,t,make){if(t.pos.length!==49923||t.idx.length!==98304)return;const far=new @M(make(anThin(t)),near.material);far.name="terrain";far.receiveShadow=!0;far.visible=!1;group.add(far);const g=near.geometry;g.boundingBox||g.computeBoundingBox();this.tiles.push({near,far,box:g.boundingBox.clone()})}
-update(p){for(const t of this.tiles){const away=t.box.distanceToPoint(p),far=t.far.visible?away>550:away>620;far!==t.far.visible&&(t.far.visible=far,t.near.visible=!far)}}}
+add(group,near,t,make){if(t.idx.length<18e3)return;const g=near.geometry,L=[near];let n=t.idx.length;for(const most of[.15,.4]){const f=anThin(t,most);if(!f||f.idx.length>n*.75)break;n=f.idx.length;const q=new @M(make(f),near.material);q.name="terrain";q.receiveShadow=!0;q.visible=!1;group.add(q);L.push(q)}anErr=null;if(L.length<2)return;g.boundingBox||g.computeBoundingBox();this.tiles.push({L,on:0,box:g.boundingBox.clone()})}
+update(p){for(const t of this.tiles){const d=t.box.distanceToPoint(p),k=Math.min(t.L.length-1,d>(t.on>1?1650:1800)?2:d>(t.on>0?550:620)?1:0);k!==t.on&&(t.L[t.on].visible=!1,t.L[t.on=k].visible=!0)}}}
 """
 
 
@@ -1453,9 +1456,19 @@ def apply_far_ground(b):
     sea floor over 600 m away. Each whole square of it (1,280 m across) now has a second go, made once as the town's built: points are left out where the ground is within
     15 cm of straight without them, and lit nearly the same. That's the one drawn from 620 m off, by which 15 cm is a quarter of a dot on a screen 1,080 dots high. Its edges
     keep every point, so there's no gap beside a square that isn't thinned, and its inside sits 25 cm lower, so it doesn't come up through the roads and paths laid on the ground.
-    What you walk, drive and land on isn't this at all (`groundAt`), and nothing's different within 550 m. Medium and Low, which phones use, have a point every 20 m and are left alone."""
+    What you walk, drive and land on isn't this at all (`groundAt`), and nothing's different within 550 m.
+    Since 30 December 2026 (Ash: "Look at reducing draw distance of intense things") that goes for Medium as well, where the ground is a point every 20 m; Low, for the smallest phones, keeps the one shape. And for
+    every square, not only the whole ones: 26 of the 52 were left as they were, for a finer bit cut out of them or for being at the model's edge, and they were most of what was drawn. Beside a hole every point's kept,
+    as it is along an edge. From 1,800 m off there's a third go, within 40 cm: a quarter of a dot again."""
     if FAR_MARK in b:
         return b
+    if FAR_WAS in b:  # (the first go of this, 29 December: whole squares only, High and Ultra only, one go)
+        i, was, now = b.index(FAR_WAS), ",anFarG=i.dx<15?new anFarGround:null;for(", "this.scene.add(this.anGround=ry(S,M,m,this.tide,T,E))"
+        j, made = b.index("function sy(", i), re.search(r"far=new ([\w$]+)\(make\(", b[i:])
+        if b.count(was) != 1 or b.count(now) != 1 or not made:
+            raise SystemExit("Can't find the far ground to do again.")
+        b = b[:i] + FAR_GROUND.replace("@M", made.group(1)) + b[j:]
+        return b.replace(was, was.replace("i.dx<15", "i.anThins")).replace(now, "S.anThins=this.quality!==\"low\";" + now)
     tiles = re.compile(r"const ([\w$]+)=new ([\w$]+);for\(const l of t\)\{const c=new ([\w$]+)\(sy\(l\),anM\[l\.wing\|\|0\]\);c\.receiveShadow=!0,c\.name=\"terrain\",\1\.add\(c\)\}")
     shape = re.compile(r"function sy\(\{pos:i,nor:t,uv:e,idx:n\}\)\{const s=new ([\w$]+);return s\.setAttribute\(\"position\",new ([\w$]+)\(i,3\)\)")
     put = "this.scene.add(ry(S,M,m,this.tide,T,E))"
@@ -1464,29 +1477,39 @@ def apply_far_ground(b):
         if n != 1:
             raise SystemExit("Can't find %s for the far ground (%d matches)." % (what, n))
     code = FAR_GROUND.replace("@M", tiles.search(b).group(3))
-    b = tiles.sub(lambda q: q.group(0)[:-1].replace(";for(", ",anFarG=i.dx<15?new anFarGround:null;for(", 1) + ";anFarG&&anFarG.add({0},c,l,sy)}}{0}.anFar=anFarG;".format(q.group(1)), b, count=1)
-    b = b.replace(put, "this.scene.add(this.anGround=ry(S,M,m,this.tide,T,E))")
+    b = tiles.sub(lambda q: q.group(0)[:-1].replace(";for(", ",anFarG=i.anThins?new anFarGround:null;for(", 1) + ";anFarG&&anFarG.add({0},c,l,sy)}}{0}.anFar=anFarG;".format(q.group(1)), b, count=1)
+    b = b.replace(put, "S.anThins=this.quality!==\"low\";this.scene.add(this.anGround=ry(S,M,m,this.tide,T,E))")
     b = look.sub(lambda q: "%sthis.anGround?.anFar?.update(%s.position)," % (q.group(1), q.group(2)), b, count=1)
     at = b.find("function sy(")
     return b[:at] + code + b[at:]
 
 
-TREES_FOOT_MARK = "/*anTreesFoot1*/"
+TREES_FOOT_MARK, TREES_FOOT_WAS = "/*anTreesFoot2*/", "/*anTreesFoot1*/"
 # how much of each distance is left when you're on foot
 TREES_FOOT = 0.8
+# and none past this, in metres
+TREES_END = 1800
 
 
 def apply_trees_on_foot(b):
     """Inverloch's: on foot, the trees change to their plainer shapes, and stop being drawn, a fifth nearer than they did (Ash, 29 December 2026: "If on foot, decrease the
     render trees distance a bit"). At High that's 188, 568 and 3,040 m, where it was 235, 710 and 3,800; at Low, on a phone, 80, 304 and 1,760, from 100, 380 and 2,200. From
     head height the far ones are behind houses and hills anyway. Driving, flying and in Sky view nothing's different. The app says which it is (`anOnFoot`), asked when the
-    trees pick their level, as they do each frame. Nothing's loaded or let go of: it's which of the shapes already there are shown."""
+    trees pick their level, as they do each frame. Nothing's loaded or let go of: it's which of the shapes already there are shown.
+    Since 30 December 2026 (Ash: "Look at reducing draw distance of intense things") none are drawn past 1,800 m on foot. On a computer at High the ones past that were 109,000 triangles of a
+    frame and one dot in 10,000 of the picture; from the jetty, where you see most of the hills, one in 3,000."""
     if TREES_FOOT_MARK in b:
         return b
+    now = "Math.min(q*%s,%s)" % (TREES_FOOT, TREES_END)
+    if TREES_FOOT_WAS in b:  # (the first go of this, 29 December: the fifth, and no end)
+        was = TREES_FOOT_WAS + "globalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>q*%s)):f.trees" % TREES_FOOT
+        if b.count(was) != 1:
+            raise SystemExit("Can't find the trees on foot to do again.")
+        return b.replace(was, was.replace(TREES_FOOT_WAS, TREES_FOOT_MARK).replace("q=>q*%s" % TREES_FOOT, "q=>" + now))
     look = re.compile(r"(\(_=this\.trees\)==null\|\|_\.updateLod\(([\w$]+)\.position,u,)f\.trees\),")
     if len(look.findall(b)) != 1:
         raise SystemExit("Can't find where the trees pick their level (%d matches)." % len(look.findall(b)))
-    return look.sub(lambda q: "%s%sglobalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>q*%s)):f.trees)," % (q.group(1), TREES_FOOT_MARK, TREES_FOOT), b, count=1)
+    return look.sub(lambda q: "%s%sglobalThis.anOnFoot?.()?(f.anFoot??=f.trees.map(q=>%s)):f.trees)," % (q.group(1), TREES_FOOT_MARK, now), b, count=1)
 
 
 TREES_ONCE_MARK = "/*anTreesOnce1*/"
@@ -1548,6 +1571,42 @@ def apply_fewer(b):
         raise SystemExit("Can't find where the cars and people are made (%d and %d matches)." % (b.count(park), b.count(folk)))
     b = b.replace(park, "addParkedShape(t,e){" + FEWER_MARK + "const anGo=globalThis.anFewerCars;anGo&&(t=t.filter(q=>!anGo(q.x,q.z)));if(!t.length)return;")
     return b.replace(folk, "if(globalThis.anNoPeople){const no=globalThis.anNoPeople;let k=0;for(let i=0;i<l.length/3;i++)if(!no(Math.fround(l[i*3]),Math.fround(l[i*3+2]))){l[k*3]=l[i*3],l[k*3+1]=l[i*3+1],l[k*3+2]=l[i*3+2],h[k]=h[i],u[k]=u[i],k++}l.length=k*3,h.length=u.length=k;k=0;for(let i=0;i<c.length/3;i++)if(!no(Math.fround(c[i*3]),Math.fround(c[i*3+2]))){for(let j=0;j<3;j++)c[k*3+j]=c[i*3+j];k++}c.length=k*3}" + folk)
+
+
+WIDE_MARK = "/*anWide1*/"
+WIDE = (300, 1200)  # (a piece over this many metres across is cut as well, if it has more triangles than this)
+# is a piece all low: paving, a lawn, a kerb? Not if anything in it stands half a metre or more (up to 1,500 of its triangles are asked)
+LOW = r"""function anLow(d){const g=d.geometry,P=g.attributes.position?.array,I=g.index?.array,n=P?(I?I.length:P.length/3)/3|0:0;if(!n||!(d.matrix.elements[5]>.99))return!1;
+for(let t=0,s=Math.max(1,n/1500|0);t<n;t+=s){const a=(I?I[t*3]:t*3)*3,b=(I?I[t*3+1]:t*3+1)*3,c=(I?I[t*3+2]:t*3+2)*3,y=P[a+1],u=P[b+1]-y,v=P[c+1]-y;if(Math.max(u,v,0)-Math.min(u,v,0)<.5)continue;
+const ux=P[b]-P[a],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vz=P[c+2]-P[a+2],x=u*vz-uz*v,h=uz*vx-ux*vz,z=ux*v-u*vx;if(Math.abs(h)<.7*Math.hypot(x,h,z))return!1}return!0}
+"""
+
+
+def apply_wide(b):
+    """Inverloch's: nothing's as wide as the town any more (Ash, 30 December 2026: "do a mem check of inverloch. trying to make less laggy but without decreasing detail of buildings. Look at
+    reducing draw distance of intense things"). What reaches right across town is in view whichever way you look, so all of it was drawn, in every frame, and again for the shadows: 67 pieces and 420,000
+    triangles that apply_blocks left whole. It cut only what had over 9,000 triangles, so the lines on half the town's roads (13,000 and 10,000, under the streets' 16,000) stayed one piece each, 8 km across.
+    And it left whatever has an onMesh, which is most of what the places on Rod's list are made of: one piece of 53,000, one of 33,000. Now a piece over 300 m across with more than 1,200 triangles
+    is halved till it isn't. A part that says `cut` is cut though it has an onMesh: say it when all that does is change the look (its blocks share the material), and never when it keeps the mesh to
+    move or bend it. Asphalt laid on the ground is cut too. The town keeps where it lies, for how high the road is (`anRoad`), and only that.
+    Not one triangle is moved, changed or left out: farThings and smallThings (town3d/join-parts.mjs) then have pieces small enough to leave out. What's all low (`low`: paving, lawns, kerbs) is
+    told from what isn't, for farThings to stop drawing sooner, and it throws no shadow: town-wide pieces did, because the town has hills in it."""
+    if WIDE_MARK in b:
+        return b
+    most, few = WIDE
+    for old, new, what in (
+        ("function anBlocks(g,most,least){", WIDE_MARK + LOW + "function anBlocks(g,most,least,wide=%d,few=%d){" % (most, few), "the block cutter"),
+        ("if(n<=most||g.groups.length||", "if(n<=Math.min(most,few)||g.groups.length||", "how few triangles are left whole"),
+        ("if(!(j-i>most&&Math.max(b-a,d-c)>=least)){", "const w=Math.max(b-a,d-c);if(!(j-i>most&&w>=least||j-i>few&&w>=wide)){", "where the cutting stops"),
+        ("(this.roadOverlay.add(o.getAttribute(\"position\").array),o.userData.keepArrays=!0)", "(this.roadOverlay.add(d.anRoad=o.getAttribute(\"position\").array),o.userData.keepArrays=!0)", "the asphalt the app lays"),
+        ("r.onMesh||r.opacity<1?e.add(d):(d.anBits=anInBlocks(d,9e3,110),e.add(...d.anBits)),(d.anBits||[d]).forEach(q=>{",
+         "r.onMesh&&!r.cut||r.opacity<1?e.add(d):(d.anRoad&&(o.userData.keepArrays=!1),d.anBits=anInBlocks(d,9e3,110),d.anRoad&&d.anBits.length<2&&(o.userData.keepArrays=!0),e.add(...d.anBits)),(d.anBits||[d]).forEach(q=>{r.onGround&&(!r.onMesh||r.cut)&&(q.userData.low=anLow(q))&&(q.castShadow=!1);if(d.anRoad)return;", "where the app's parts are cut"),
+        ("this.roadOverlay.remove(r.geometry.getAttribute(\"position\").array)", "this.roadOverlay.remove(r.anRoad||r.geometry.getAttribute(\"position\").array)", "where asphalt's taken up"),
+    ):
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, b.count(old)))
+        b = b.replace(old, new)
+    return b
 
 
 GROUND_PACK_MARK = "/*anGroundPack1*/"
@@ -1622,7 +1681,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_beach(apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))))
-            out = apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))))
+            out = apply_wide(apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

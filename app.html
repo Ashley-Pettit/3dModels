@@ -14263,13 +14263,14 @@ const handle = async (m, post) => {
           is a new van to everyone else, and with nothing left here to send again it was black: Ash, 28 December 2026, "bug when sharing vehicle, driver may have press i") */ t.source.data = { width: c.width, height: c.height }; t.anSent = true; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); if ((mooPhone || graphics && touch) && !c.kept) spent.add(c); };
       const wait = o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) { quay.all.children.push(o); quay.bytes += weigh(o.geometry); } };
       if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = Object.assign(new o.material.constructor(), { colorWrite: false, depthWrite: false }); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait);
+        if (touch && !mooPhone) scene.traverse(o => { if (o.name === "terrain" && !o.visible) wait(o); });  // (each square of the ground has plainer shapes for further off, one shown at a time: on a phone all of them go now, so none's sent as you walk)
         if (mooPhone) scene.traverse(o => { if (o.parent !== last) for (const q of [].concat(o.material || [])) { sent(q.map); sent(q.emissiveMap); } }); }  // (and Moorooka Square's own signs, which the model paints)
       quay.last = last; last.traverseVisible(wait);
       for (const o of last.children) { const M = o.material, t = M?.map, c = t?.source?.data, q = c instanceof HTMLCanvasElement ? first.get(c) : null;
         if (q && q !== t && q.repeat?.equals(t.repeat) && (!M.emissiveMap || M.emissiveMap === t)) { M.map = q; if (M.emissiveMap) M.emissiveMap = q; continue; } if (c instanceof HTMLCanvasElement && !q) first.set(c, t); sent(t); sent(M?.emissiveMap); }
       for (const c of spent) { c.anGone = `${c.width} x ${c.height}`; c.width = c.height = 0; }
-      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
-      try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
+      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), put = L.filter(o => o.name === "terrain" && !o.visible), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; for (const o of put) o.visible = true; renderer.autoClear = false;
+      try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; for (const o of put) o.visible = false; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
     // every picture the town has from one of these canvases is put on the graphics chip, and only its size kept, so the canvases can be emptied (bsSpent). False: this isn't the one town of the visit, so another may want them
     const sentAll = pics => { const { scene, renderer } = cur?.insides?.() || {}; if (!single() || log.length || !scene || !renderer?.initTexture) return false; const all = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture && pics.has(m[k].source?.data)) all.add(m[k]); });
@@ -21613,7 +21614,7 @@ const handle = async (m, post) => {
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
         if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
-        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings; T.far = joinAsset?.farThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
+        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings; T.far = joinAsset?.farThings; T.still = joinAsset?.stillThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.lock === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -62301,7 +62302,7 @@ const handle = async (m, post) => {
     panel(-43.63,-413.83,-1.44);
     if (globalThis.anFour) { panel(-42.3,-304.05,.05); panel(-43.33,-304.55,-.785); }  // (and off 4 Williams Street's corner)
 
-    const common={doubleSide:true,roughness:.94,onGround:true,matrix:new THREE.Matrix4().elements};
+    const common={doubleSide:true,roughness:.94,onGround:true,cut:true,matrix:new THREE.Matrix4().elements};
     // Drawn as the model draws its streets: no shadow of their own on the ground beside them, and the same pull towards the camera
     // (inverloch-model.js, polygonOffset -2, -4). Without that the streets showed over these from a few metres off, however thin the lap.
     const onMesh = d => { d.castShadow=false; if (d.material) Object.assign(d.material,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); };
@@ -85021,7 +85022,7 @@ float anNoise(vec2 p) {
         if (far) { if (!g.far) for (const L of g.list) L.h.setMatrix(L.i, AWAY); } else for (const L of g.list) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); g.far = far; } }
     // (what's too small to see from here isn't drawn: looked at every 20 frames, and as soon as you've gone 25 m, so nothing's missing when you jump somewhere)
     // (and on foot nothing built is drawn past 1 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
-    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1000 : 0); } }
+    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.still?.(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1000 : 0); } }
     if (T.glow) for (const E of T.glow) { const e = E.mat.emissive, k = E.mat.emissiveIntensity * 1e7 + e.getHex();
       if (k !== E.k) { E.k = k; E.h.setEmissive(E.i, e.r, e.g, e.b, E.mat.emissiveIntensity); } }
   }
