@@ -1,0 +1,155 @@
+name: Inverloch Prime Android app
+
+# On a pull request that changes the app's own files (app-android/ or this file): builds it, and tries it on an Android emulator (app-android/try.mjs).
+# Not for app.html, which nearly every pull request changes: run it by hand to put a new app.html in the app.
+# Run by hand (Actions > Inverloch Prime Android app > Run workflow):
+#   testers  the copy testers install from https://prime3d.au/inverloch-3d/android/ (the default)
+#   play     the bundle to upload to Google Play, signed with the upload key, kept 14 days with the run. It needs the two secrets in app-android/README.md
+#   try      only the emulator
+on:
+  pull_request:
+    branches: [main]
+    paths: ["app-android/**", ".github/workflows/android-app.yml"]
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "What to make"
+        type: choice
+        options: [testers, play, try]
+        default: testers
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-app-${{ github.ref }}-${{ inputs.what || 'try' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      WHAT: ${{ inputs.what || 'try' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # (build.py reads an older app.html from history for the Florida Avenue review pages)
+      - name: Stop if the Google Play key is missing
+        if: env.WHAT == 'play'
+        env:
+          HAVE_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.ANDROID_UPLOAD_PASSWORD != '' }}
+        run: |
+          [ "$HAVE_KEY" = true ] || { echo "::error::Add ANDROID_UPLOAD_KEYSTORE_B64 and ANDROID_UPLOAD_PASSWORD as repository secrets first (app-android/README.md, On Google Play)."; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-android-${{ hashFiles('app-android/android/**/*.gradle', 'app-android/android/gradle/wrapper/gradle-wrapper.properties', 'app-android/package-lock.json') }}
+      - name: Build the town and the app's web folder
+        run: |
+          python3 build.py _site
+          python3 app-android/prepare_www.py _site app-android/www "$(cat app-android/VERSION) ($GITHUB_RUN_NUMBER)"
+      - name: Copy it into the Android project
+        working-directory: app-android
+        run: npm ci --no-audit --no-fund && npx cap sync android
+      - name: Build the testers' copy
+        if: env.WHAT != 'play'
+        working-directory: app-android/android
+        run: |
+          ./gradlew --no-daemon --console=plain assembleTester ${{ env.WHAT == 'try' && 'assembleDebug lintTester' || '' }}
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/apk/tester/app-tester.apk "$RUNNER_TEMP/out/Inverloch-Prime.apk"
+          [ "$WHAT" != try ] || cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/try.apk"
+      - name: Is it signed, and what does it say it is?
+        if: env.WHAT != 'play'
+        run: |
+          B="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"; A="$RUNNER_TEMP/out/Inverloch-Prime.apk"
+          "$B/apksigner" verify --verbose --print-certs "$A" | grep -E "Verified|SHA-256"
+          "$B/aapt2" dump badging "$A" | grep -E "^package|sdkVersion|targetSdk|uses-permission|application-label:|debuggable" | tee "$RUNNER_TEMP/badging"
+          ! grep -q debuggable "$RUNNER_TEMP/badging"
+          node -e '
+            const fs = require("fs"), c = require("crypto"), [f, out] = process.argv.slice(1), b = fs.readFileSync(f);
+            fs.writeFileSync(out, JSON.stringify({ version: fs.readFileSync("app-android/VERSION", "utf8").trim(), build: +process.env.GITHUB_RUN_NUMBER, commit: process.env.GITHUB_SHA.slice(0, 7), bytes: b.length, sha256: c.createHash("sha256").update(b).digest("hex"), made: new Date().toISOString() }) + "\n");
+          ' "$A" "$RUNNER_TEMP/out/latest.json" && cat "$RUNNER_TEMP/out/latest.json"
+      - name: Build the bundle for Google Play
+        if: env.WHAT == 'play'
+        working-directory: app-android/android
+        env:
+          KEY_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+          ANDROID_UPLOAD_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+          ANDROID_UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.keystore
+        run: |
+          trap 'rm -f "$ANDROID_UPLOAD_KEYSTORE"' EXIT
+          printf '%s' "$KEY_B64" | base64 -d > "$ANDROID_UPLOAD_KEYSTORE"
+          ./gradlew --no-daemon --console=plain bundleRelease
+          mkdir -p "$RUNNER_TEMP/out" && cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/Inverloch-Prime.aab"
+          jarsigner -verify "$RUNNER_TEMP/out/Inverloch-Prime.aab" | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ env.WHAT }}
+          path: ${{ runner.temp }}/out
+          compression-level: 0
+          retention-days: ${{ env.WHAT == 'play' && 14 || 1 }}
+
+  # On a real Android, if a slow one with no graphics chip: does it open, walk, go Back, keep a photo, share, and say so when the phone shuts it?
+  try:
+    needs: build
+    if: github.event_name == 'pull_request' || inputs.what == 'try'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: app-android }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with: { name: android-try, path: out }
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: node app-android/try.mjs out/try.apk shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-shots
+          path: shots
+          retention-days: 3
+
+  # On Ash's own hosting, as the Logan LiDAR Viewer's installer is: a private repository's releases are only for people who are let in to it
+  prime:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.what == 'testers'
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: app-android }
+      - uses: actions/download-artifact@v4
+        with: { name: android-testers, path: out }
+      - name: Put it on https://prime3d.au/inverloch-3d/android/
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER_PRIME }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME_PRIME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD_PRIME }}
+        run: bash app-android/to_prime.sh out

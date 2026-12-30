@@ -1,0 +1,77 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "au.prime3d.inverloch"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "au.prime3d.inverloch"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // The number goes up by itself with each build on GitHub, so a new one installs over the last. VERSION is what people see on Google Play
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName file("../../VERSION").text.trim()
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Two keys. An update only installs over an app signed with the same one.
+    //   tester: for the copies testers get from a link. It's in the repository on purpose, it isn't a secret, and nothing on Google Play may use it.
+    //   play:   the upload key for Google Play. Never in the repository: it comes from GitHub's secrets (README.md, "On Google Play").
+    def playKey = System.getenv("ANDROID_UPLOAD_KEYSTORE")
+    signingConfigs {
+        tester {
+            storeFile file("tester.keystore")
+            storePassword "tester"
+            keyAlias "tester"
+            keyPassword "tester"
+        }
+        if (playKey) {
+            play {
+                storeFile file(playKey)
+                storePassword System.getenv("ANDROID_UPLOAD_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("ANDROID_UPLOAD_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (playKey) signingConfig signingConfigs.play
+        }
+        // The same app under an ID of its own (au.prime3d.inverloch.test), so it and the one from Google Play can sit on a phone together
+        tester {
+            initWith release
+            signingConfig signingConfigs.tester
+            applicationIdSuffix ".test"
+            matchingFallbacks = ["release"]
+        }
+        // What the emulator tries on GitHub: the tester's, but its page can be driven from outside
+        debug {
+            signingConfig signingConfigs.tester
+            applicationIdSuffix ".test"
+        }
+    }
+    bundle {
+        language { enableSplit = false }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

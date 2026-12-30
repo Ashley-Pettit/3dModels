@@ -66684,12 +66684,12 @@ float anNoise(vec2 p) {
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
-      const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
+      const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · ${window.EXPLORE_APP === "android" ? "Android" : "iPhone"} app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
       const priv = el("div", "bs-me-sec bs-me-priv"); priv.innerHTML = `<span class="bs-me-lbl">Privacy</span><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends the name you typed, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
-      const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
+      const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}${window.EXPLORE_APP === "android" ? "android" : "support"}/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.n = n;
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
@@ -84195,7 +84195,7 @@ float anNoise(vec2 p) {
         if (lands && !clear) { clear = true; return look(); }  // (the next one's the first without the sign)
         shy(false);
         snd.shutter(); const blink = veh === "drone" && dr?.cam ? camBox : picFlash; blink.classList.remove("snap"); void blink.offsetWidth; blink.classList.add("snap");
-        c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (C.photos?.own) return C.photos.take({ blob, name }); if (picPick) return picPC({ blob, name }); if (!picIOS) { picDown({ blob, name }); return toast("Photo saved to your downloads", 2600, true); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
+        c.toBlob(blob => { c.width = c.height = 0; if (!blob || BS.town !== T) return over(blob ? "" : sad); picBusy = false; if (C.photos?.own) return C.photos.take({ blob, name }); if (picPick) return picPC({ blob, name }); if (!picIOS) { picDown({ blob, name }); return toast(window.EXPLORE_APP === "android" ? "Photo saved. It's in your phone's photos" : "Photo saved to your downloads", 2600, true); } pics = [...pics.slice(-9), { blob, name }]; if (picURL) { URL.revokeObjectURL(picURL); picURL = ""; } picShow(); }, "image/jpeg", 0.93); }), 0); look(); };
     // Two ways of it on a computer till Ash picks one (30 December 2026: "Have you built both? Give me an admin toggle to switch in settings"): the card above, which puts each photo on your computer, and an album in the town (town3d/photo-album.mjs), which
     // never opens a box of Windows' own by itself. Everybody has the first. The second's switched on in Settings, Admin, Taking photos: only by Ash, only in that browser, and there and then. Its file's fetched the first time it's wanted. Both go by the
     // one folder you chose, so whichever you switch to reads it again. To give everybody the album, have picOwn go by picDesk alone. To drop it, take out from here to "Take photo anywhere", what C.photos does elsewhere, and its file and test
@@ -86122,9 +86122,9 @@ float anNoise(vec2 p) {
     try { navigator.storage?.persist?.(); } catch {}  // ask the phone to keep this app's saved settings
     vaultReady = restoreVault().catch(() => {});
     state.canPull = true;
-    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator && location.protocol === "https:" && !window.EXPLORE_APP) navigator.serviceWorker.register("sw.js").catch(() => {});
     // keep a copy of this page for opening offline (the service worker only uses it when there's no connection)
-    if ("caches" in window && location.protocol === "https:") setTimeout(() => caches.open("awesome-news-v7").then(c => c.add(location.pathname)).catch(() => {}), 5000);
+    if ("caches" in window && location.protocol === "https:" && !window.EXPLORE_APP) setTimeout(() => caches.open("awesome-news-v7").then(c => c.add(location.pathname)).catch(() => {}), 5000);
     loadStatic(false);
     loadWeather();
     // A new version of the app: reload to it. Phones that keep the app open on the home screen never
