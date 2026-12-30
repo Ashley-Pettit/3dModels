@@ -40,7 +40,7 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
     await stand(-189.5, -349, 0.4, 0);
     await p.locator('#bsCarBtn', { hasText: /\bcar\b/i }).click(); await p.waitForTimeout(3000);  // (by its id: its words have changed once already)
     await p.evaluate(() => BS.town.car.driveTo(-75, -341));
-    await p.waitForFunction(() => BS.fly.pos.x > -158 && BS.fly.pos.x < -110, null, { timeout: 120000, polling: 200 }); await shot('3-driving', 0);
+    await p.waitForFunction(() => BS.fly.pos.x > -158 && BS.fly.pos.x < -110, null, { timeout: 600000, polling: 200 }); await shot('3-driving', 0);  // (it's a loop round the clock first, and this machine draws a frame or two a second: two minutes wasn't always enough)
     await p.evaluate(() => BS.town.car.enter()); await p.waitForTimeout(2000);
     // the Qantassaurus wanders about by the shell museum, so go to where he is and look at him
     await stand(-70.27, -279.35, 2.2, -0.1); await p.waitForFunction(() => { const t = document.querySelector('.bs-arlo-tag'); return t && !t.hidden; }, null, { timeout: 60000 }).catch(() => {});

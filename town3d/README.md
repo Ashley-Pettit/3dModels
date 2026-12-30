@@ -10475,15 +10475,15 @@ Ash: "Can you make it so I can take photos on phone and save to my photos". It w
 - The town's icon for the photo is fetched as every town opens now, one small picture behind the loading screen.
 - `node --test tools/test-inverloch-drone.mjs`.
 
-### An album for photos, on Ash's switch (all three towns, on a computer, 30 December 2026)
+### An album for photos (all three towns, on a computer, 30 December 2026)
 
-Ash: "If I left click while the download box is opening or closing and for a while after I get an error sound", then, with an album built as well, "Have you built both? Give me an admin toggle to switch in settings".
+Ash: "If I left click while the download box is opening or closing and for a while after I get an error sound", then, with an album built as well, "Have you built both? Give me an admin toggle to switch in settings", and once he'd tried it, "Make this the default, on".
 
-- **The switch:** Settings, Admin, **Taking photos**, Keep photos in an album (`photoSec`). It's Ash's only, kept in that browser (`an3d-album`), and works there and then. Off, and for everybody else, photos go to your computer as above.
+- **Everybody has the album,** in any browser on a computer. The two sections above are the other way, which is only what Ash gets with his switch off: Settings, Admin, **Taking photos**, Keep photos in an album (`photoSec`). It's kept in that browser (`an3d-album`) and works there and then.
 - **The noise:** Chrome locks its own window while a file box of Windows' is up, and goes on locking it after the box has shut, till the box's own program is done. A click on a locked window makes the sound, and a page can't stop that. So the cure is no box. **Not heard on a PC from here.**
-- **The album** (`town3d/photo-album.mjs`): a photo goes in it the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** too, under Controls, while the switch is on. Newest first; one big, with Copy picture, Save to computer and Delete (two presses, and only from the album).
+- **The album** (`town3d/photo-album.mjs`): a photo goes in it the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** too, under Controls. Newest first; one big, with Copy picture, Save to computer and Delete (two presses, and only from the album).
 - **A folder on your computer,** if you want one: chosen once in the album, and then every photo goes there as well by itself, the ones you've already taken too. That's the only box, and you press for it. It's the same one the other way uses, so choosing it in either does for both.
-- **When he picks:** the notes at `picDesk` in `app.html` say what to change to give everybody the album, and what to take out if it's not wanted.
+- **If the album's file can't be fetched,** the photo goes the other way, so it's not lost.
 - `node --test tools/test-photo-album.mjs`.
 
 ### A shutter sound (all three towns, 29 December 2026)
