@@ -11603,7 +11603,7 @@ Ash: "Is admin protected in app? If someone sets to rod or ash can they see admi
   off the album, the vet's sign's Undo, and Logan's floods. Anything new for admins asks it too, never `isAsh()`.
 - **On a screen it's only tidiness:** somebody who knows how can make a page show anything. What counts is that Ash's Worker checks the password with every save for everyone and with the list of visits (`tools/posts-worker/README.md`, "The admin password", which also says how to change it).
 - **Turned down by the Worker,** because it's been changed since: Admin locks here and a note says to type the new one. The pencil asks for it there and then, so what's been drawn isn't lost.
-- **Still by name:** `isAsh()` for what's nice for Ash and changes nothing for anybody (his letterbox and Home in Moorooka, his drive, the version number, Chat from all three towns), and `isExploreTester()` for What's new's older and admin entries and Copy where I am. The older copy of the app at /beta/ goes by name as well, but can't save anything for anybody.
+- **Still by name:** `isAsh()` for what's nice for Ash and changes nothing for anybody (his letterbox and Home in Moorooka, his drive, the version number, Chat from all three towns), and `isExploreTester()` for What's new's older and admin entries (and Copy where I am, till 31 December 2026: Ash, "Remove copy where I am from settings"). The older copy of the app at /beta/ goes by name as well, but can't save anything for anybody.
 - `node --test tools/test-explore-admin-password.mjs`
 
 ## Inverloch on High on a phone that's up to it (30 December 2026)
