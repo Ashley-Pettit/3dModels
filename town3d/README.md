@@ -10812,6 +10812,8 @@ metre, and the state's aerial photo (`AERIAL_WM_256`) agrees. Nothing is traced,
 
 ### The loading pictures, taken again (29 December 2026)
 
+**Inverloch's are half a real photo since 30 December 2026** ("And on the loading screen", under its torn link picture), so what's below is how they were.
+
 Ash: "retake the loading image now the area has been fixed up". `node tools/inverloch/share_shot.cjs <address> loading` takes both, on High, at eye height, drawn at twice the size and shrunk, lightened as before (a gamma of 0.83).
 
 - **From the car park's side,** not across Reilly Street: the clock turned to its real way round, so from the old spot you saw it edge on, behind the 40 sign, and the picture blocks from the back. Wide is from (-191.5, -354), yaw -0.83,
@@ -11726,6 +11728,17 @@ What comes up when somebody shares <https://inverloch.prime3d.au/> is the town c
 - **Where the jetty's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
   the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
+
+### And on the loading screen (30 December 2026, that night)
+
+Ash, of the picture: "cool can you make this the loading and share images". It was the shared one already.
+
+- **Its own two crops,** as the loading screen's nearly square or tall and thin, and puts its own name, ring and lines over the bottom. Wide (1600 x 1000) has what the shared one has and more sky and lawn. Tall (900 x 1600, for a phone held upright) has the memorial and the tree, half and half, with the tear in the
+  middle. The clock's too far over to fit. No logo or name is in them. "Real photo" and "3D model" are beside the tear, not in the corners, where a wide screen or a long phone would cut them off.
+- **To make them again:** `python3 tools/inverloch/torn_card.py loading` writes both, and the soft copy of each that's in the page itself. Then put the two `?v=` it prints in `app.html` (`.ex-load.inverloch`). The halves are `loading-photo.jpg` and `loading-model.jpg`: (60, 100) to (2860, 3060) of the same photo and
+  the same camera as above, at 0.7.
+- **117 and 105 KB,** where they were 83 and 60: a real photo's harder to pack than the model. The soft ones are 12.5 and 10.4 KB, and `tools/test-first-paint.mjs` stops one over 14.
+- No code changed: it's two files and their numbers in the styles. Moorooka's and Logan's are as they were.
 
 ## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 
