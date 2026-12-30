@@ -11835,3 +11835,13 @@ realistic trees from photos in last year is okay if you need to".
 - **On a phone:** no listener, timer, fetch or page change, and it's all sent behind the loading screen. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-big-tree.mjs`
 
+## Inverloch: how far behind other people's cars are in Escape Artist (30 December 2026)
+
+Ash: "Investigate delay in cars in escape artist its to do with multiplayer and delay".
+
+- **What it is.** Every car but your own is where its phone says it is, so you see it late: about 0.2 s in the live town (0.3 on a slow day), nearly all of it the public relays. That's 5.7 m at 100 km/h, and 11 at the 200 a new escape artist can do. It's the same all over town; the game's where you're beside
+  each other at speed.
+- **A catch is late twice.** Whoever touches decides, on their own screen, where you're drawn 0.2 s back. Then word of it takes 0.2 s to reach you. So at 100 km/h you're caught with the police car still about 12 m off your bumper on your screen. That's the attacker favoured, as he'd asked (26 December), and a quicker relay is what shortens it.
+- **On the Australian beta** (`tools/relay-worker/README.md`) a person's car is about 0.11 s behind and that gap is about 7 m. Bots hadn't been sped up with people there; they have now.
+- Worked out with the page's own code, the relays' times as measured from Ash's PC that morning, and pretend phones. Not with real ones.
+- `node --test tools/test-inverloch-escape-bots-sent.mjs`
