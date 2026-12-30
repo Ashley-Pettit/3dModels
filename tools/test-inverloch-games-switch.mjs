@@ -11,10 +11,12 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
 // ---- the rides (townCar's C.games)
 {
   const src = cut("    const shelf = []; C.inGame = ", "    C.planes = planes; C.owns = owns; C.gold = gold;");
-  const make = new Function("S", `let { owns, planes, veh, car, plane, mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex } = S, gamesOff = false, skyEnd = () => { S.out.push("rings"); sky = null; }; const C = S.C, showOwn = S.showOwn, showPlane = S.showPlane, leave = () => { S.left = veh; veh = null; }, rexOfferHide = () => S.out.push("card"), lobLeave = () => { S.out.push("lobby"); lobMine = null; }, rexEnd = () => { S.out.push("fight"); rex = null; rexRole = ""; rexArmed = 0; rexGhost = false; };
-    ${src} C.off = () => gamesOff; C.now = q => { ({ mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex, veh, car, plane } = { ...{ mission: null, sky: null, rexRole: "", rexArmed: 0, rexGhost: false, lobMine: null, epi: null, rex: null, veh: null, car: null, plane: null }, ...q }); }; return C;`);
-  const van = { n: "van" }, rod = { n: "hotrod", hotrod: true }, gold = { n: "gold car", gold: true }, bike = { n: "bike", moto: "s" }, heli = { n: "heli", heli: true }, gPlane = { n: "gold plane", gold: true, locked: true }, gHeli = { n: "gold heli", gold: true, heli: true, takenBy: "them" };
-  const owns = [gold, rod, van, bike], planes = [heli, gPlane, gHeli], drawn = [], S = { C: {}, out: [], owns, planes, showOwn: q => drawn.push(["car", q.n, !!q.shut]), showPlane: q => drawn.push(["plane", q.n, !!q.shut]) }, C = make(S);
+  const rods = cut("    const NOTHING = { setMatrix", "\n"), made = [], gone = [], partsOf = () => { const P = { sent: 0, setMatrix() { P.sent++; }, remove: () => gone.push(P) }; made.push(P); return P; };
+  const { rodOn, rodOff } = new Function("townHotrodParts", "m", "NONE", `${rods}\nreturn { rodOn, rodOff };`)(() => Object.assign([{ a: 1 }, { a: 2 }], { wheels: [1, 2, 3, 4] }), { addParts: L => { assert.ok(L.every(q => q.matrix.length === 16)); return partsOf(); } }, new Array(16).fill(0));
+  const make = new Function("S", "rodOn", "rodOff", `let ride = null; let { owns, planes, veh, car, plane, mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex } = S, gamesOff = false, skyEnd = () => { S.out.push("rings"); sky = null; }; const C = S.C, showOwn = S.showOwn, showPlane = S.showPlane, leave = () => { S.left = veh; veh = null; }, rexOfferHide = () => S.out.push("card"), lobLeave = () => { S.out.push("lobby"); lobMine = null; }, rexEnd = () => { S.out.push("fight"); rex = null; rexRole = ""; rexArmed = 0; rexGhost = false; };
+    ${src} C.off = () => gamesOff; C.now = q => { ({ mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex, veh, car, plane, ride } = { ride: null, ...{ mission: null, sky: null, rexRole: "", rexArmed: 0, rexGhost: false, lobMine: null, epi: null, rex: null, veh: null, car: null, plane: null }, ...q }); }; return C;`);
+  const van = { n: "van" }, rod = { n: "hotrod", hotrod: true, parts: partsOf() }, gold = { n: "gold car", gold: true }, bike = { n: "bike", moto: "s" }, heli = { n: "heli", heli: true }, gPlane = { n: "gold plane", gold: true, locked: true }, gHeli = { n: "gold heli", gold: true, heli: true, takenBy: "them" };
+  const owns = [gold, rod, van, bike], planes = [heli, gPlane, gHeli], drawn = [], S = { C: {}, out: [], owns, planes, showOwn: q => drawn.push(["car", q.n, !!q.shut]), showPlane: q => drawn.push(["plane", q.n, !!q.shut]) }, C = make(S, rodOn, rodOff);
   C.now({}); assert.equal(C.inGame(), false);
   for (const q of [{ mission: {} }, { sky: {} }, { epi: {} }]) { C.now(q); assert.equal(C.inGame(), true, `your own, with an end to get to: ${Object.keys(q)[0]}`); }
   // the T-rex: out of it, wherever it's up to (anyone's fight puts you in it where you stand). A card asking you in goes too
@@ -33,6 +35,11 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
   C.games(true); assert.equal(owns.length + planes.length, 7, "and none twice over");
   // in one of them as it goes: out you get
   S.left = ""; C.now({ veh: "car", car: { own: rod } }); C.games(false); assert.equal(S.left, "car"); C.games(true); S.left = ""; C.now({ veh: "car", car: { own: van } }); C.games(false); assert.equal(S.left, "", "not out of the van"); C.games(true);
+  C.now({ veh: "ride", ride: { k: "hotrod", id: "ben" } }); C.games(false); assert.equal(S.left, "ride", "nor on somebody's turret"); C.games(true); S.left = ""; C.now({ veh: "ride", ride: { k: "car", id: "ben" } }); C.games(false); assert.equal(S.left, "", "still in their car"); C.games(true); C.now({});
+  // the hotrod isn't just hidden (Ash, 30 December 2026: "If people have games off, do no render the dino or spud cars or anything to do with the fight"): what it's made of goes, once, and it's made again as Games comes back on. Opened with them off, it never is
+  made.length = gone.length = 0; const was = rod.parts; C.games(false); C.games(false); assert.deepEqual([gone.length, gone[0] === was, made.length, rod.np, rod.wheels.length], [1, true, 0, 0, 0]); rod.parts.setMatrix(0, []); C.games(true); assert.deepEqual([made.length, rod.parts === made[0], rod.np, rod.wheels.length], [1, true, 2, 4]);
+  assert.ok(app.includes("if (G.hotrod) { rodOff(G); if (T.gamesOn !== false) rodOn(G); }\n      else { const L = ")); assert.equal(app.split("townHotrodParts(").length, 5, "made in three places: here, your own in a fight, and somebody else's, which isn't drawn with Games off");
+  { const src = app.slice(app.indexOf("const rexHide = () => {"), app.indexOf("\n", app.indexOf("dustP = holeP = rexP = ", app.indexOf("const rexHide = () => {")))), let1 = src.match(/for \(const P of \[([^\]]+)\]\)/)[1].split(", ").sort(), nul = src.match(/\n\s+(dustP = [^;]+) = null;/)[1].split(" = ").sort(); assert.deepEqual(let1, nul, "the end of a fight lets go of everything it made"); }
   // put away, a ride's out of sight and not in the way
   assert.match(app, /const showPlane = P => \{ if \(P\.takenBy \|\| P\.locked \|\| P\.shut\) return hideAll\(/); assert.match(app, /T\.invStatic\?\.own\(G, [^;]*\|\| !!G\.shut\);[^\n]*if \(G\.takenBy \|\| G\.shut\) return hideAll\(/);
   // nor does a friend's T-rex come through, a fight start, or the possum's, the pool's or the sky's rings
@@ -46,7 +53,8 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
 
 // ---- the race and Escape Artist (T.setGames), for each town, as it opens and after
 {
-  const src = cut("        const raceOn = () => { if (!T.race && ", "        // opened from a race invite (?race=1&from=Ash)");
+  const first = cut("        T.gamesOn = !exGamesOff() || ", "  // (Games on or off: T.setGames"), src = first + "\n" + cut("        const raceOn = () => { if (!T.race && ", "        // opened from a race invite (?race=1&from=Ash)");
+  for (const s of ["T.pieces = []; for (const [i, a] of", "T.car = townCar(T, m, F, ground, cfg.place)", "signing.then(asset =>"]) assert.ok(s.startsWith("signing") || app.indexOf(first) < app.indexOf(s), `known before: ${s}`);
   const open = ({ place = "inv", off = false, search = "", away = [] } = {}) => { const log = [], T = { peers: {}, car: { games: on => log.push(`rides ${on}`), inGame: () => T.inGame } , raceLap: () => { log.push("lap"); T.race = race(); return true; } };
     const race = () => ({ active: () => !!T.racing, dispose: () => log.push("race gone") }), tag = () => ({ busy: () => !!T.tagging, dispose: () => log.push("tag gone") });
     new Function("T", "cfg", "OFF", "m", "F", "ground", "box", "RACE_LOGAN", "RACE_INV", "RACE_MOO_LAPS", "townRace", "chaseAsset", "$", "BS", "toast", "playerName", "fairName", "exSay", "townShareUrl", "townPerks", "exCrumb", "window", "matchMedia", "exGamesOff", "location", "console", src)(
@@ -55,6 +63,8 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
   { const { T, log } = open(); assert.deepEqual(log, ["race inverloch's", "tag"]); assert.ok(T.race && T.tag && T.gamesOn);
     log.length = 0; assert.equal(T.setGames(false), true); assert.deepEqual(log, ["rides false", "race gone", "tag gone"]); assert.ok(!T.race && !T.tag && T.gamesOn === false);
     log.length = 0; assert.equal(T.setGames(true), true); assert.deepEqual(log, ["rides true", "race inverloch's", "tag"]); assert.ok(T.race && T.tag && T.gamesOn);
+    // the Prime signs are painted again, with the T-rex or without
+    let painted = 0; T.prime = { gamesSet: () => painted++ }; T.pieces = [{}, { gamesSet: () => painted++ }]; T.setGames(false); T.setGames(true); assert.equal(painted, 4); T.prime = T.pieces = null;
     // in the middle of one, you're out of it: anyone's race puts you on its grid. (Their own dispose is what leaves: the others are told, and you're where you were)
     for (const k of ["racing", "tagging"]) { T[k] = true; log.length = 0; assert.equal(T.setGames(false), true, k); assert.deepEqual(log, ["rides false", "race gone", "tag gone"]); T[k] = false; assert.equal(T.setGames(true), true); }
     // but not rings you've started yourself
@@ -73,6 +83,14 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
 for (const s of ['if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) top.push(', 'if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) games.push(', "if (!C || !T.gamesOn) return out;"]) assert.equal(app.split(s).length, 2, s);
 for (const [town, M] of [["Inverloch", inv], ["Moorooka", moo]]) { const L = T => M.FUN.filter(f => !f.when || f.when(T)).map(f => f.id), all = M.FUN.map(f => f.id), bikes = () => new Map([[{ name: "Motorbike: the red sports bike" }, {}]]), games = all.filter(id => ["race", "escape", "trex"].includes(id));
   assert.deepEqual(L({ race: {}, tag: {}, gamesOn: true, car: { bossGo() {}, ridesNow: bikes } }), all, `${town}: all of it with games on`); assert.deepEqual(L({ race: null, tag: null, gamesOn: false, car: { bossGo() {}, ridesNow: bikes } }), all.filter(id => !games.includes(id)), `${town}: none of them with games off`); assert.ok(games.length >= 2 && all.length > games.length + 8); }
+
+// ---- the order: Escape Artist first (Ash, 30 December 2026: "Move escape artist to the top of the games"), in Go to and on Inverloch's sign. And Go to has no hotrod to take you to with Games off, in its list or by typing
+{ const list = T => new Function("T", "exSay", "toast", "it", `${cut("          T.gps.games = () => { const games = [];", "          T.gps.extras = () => {")}\nreturn T.gps.games().slice(1).map(q => q.text);`)({ gps: {}, ...T }, a => a, 0, text => ({ text }));
+  const race = { active: () => false, name: "Inverloch" }, tag = { sub: () => "" }, car = { bossGo() {}, skyGo() {} }, standAt = () => {};
+  assert.deepEqual(list({ race, tag, car, standAt, gamesOn: true, cfg: { place: "inv" } }), ["Escape Artist", "Race around Inverloch", "Boss fight: T-rex", "Plane rings"]); assert.deepEqual(list({ race, car, gamesOn: true, cfg: { place: "logan" } }), ["Race around Inverloch", "Boss fight: T-rex"]); assert.deepEqual(list({ car, standAt, gamesOn: false, cfg: { place: "inv" } }), []);
+  assert.deepEqual(inv.FUN.filter(f => ["race", "escape", "trex"].includes(f.id)).map(f => f.id), ["escape", "race", "trex"]);
+  const rides = T => new Function("T", "TOWN_RIDES", "cfg", `${cut("    const rideSpots = () => {", "    // suggestions: places on this map first")}\nreturn rideSpots().map(q => q.text);`)(T, { inv: { planes: [{ x: 1, z: 1, name: "The plane" }], cars: [{ x: 2, z: 2, hotrod: true, name: "The hotrod" }, { x: 3, z: 3, name: "The fire truck" }] } }, { place: "inv" });
+  assert.deepEqual(rides({ gamesOn: true }), ["The plane", "The hotrod", "The fire truck"]); assert.deepEqual(rides({ gamesOn: false }), ["The plane", "The fire truck"]); assert.ok(app.includes("const spots = G.places.filter(p => p.walk && !(p.ride?.hotrod && T.gamesOn === false) && ")); }
 
 // ---- the switch: everybody's, kept on the device, on unless it's been turned off, and nothing says game in Logan. One in Settings and one in Go to's Games (Ash, 30 December 2026: "a setting to turn off games which just mirrors the setting in settings"): press either and both change
 { const src = cut("  function exGamesSwitch(T, toast) {", "  function townGps(T, m, F, ground, cfg, box) {"); assert.ok(!/isAsh|isExploreTester|addEventListener/.test(src)); assert.match(src, /exSay\("Show games", "Show extras"\)/);
