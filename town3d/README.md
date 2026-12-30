@@ -9125,7 +9125,7 @@ github.io. Its share picture came from there as well, so it would have gone from
 
 - **It has an entry in `PRIME`** in `build.py`, as Moorooka has: its name, title, words, address and picture, and what it is for Google (`prime_said`). The town's page, the five links the game shares, the 33 place links, the plain `/inverloch/` page and the old T-rex invite
   (`every`) all use it. It's in `sitemap.xml` and `robots.txt`. Moorooka's plain page and T-rex invite still say Moorooka News: `"every": True` in its entry would do them.
-- **The picture** is the Rotary clock, the war memorial and The Hub from the car park's side (taken again on 29 December 2026), with "Inverloch Prime" over it. To take it again: `tools/inverloch/share_shot.cjs`, then `python3 tools/share_cards.py inv`, then put `share` in its entry up one.
+- **The picture** is the Rotary clock, the war memorial and The Hub from the car park's side (taken again on 29 December 2026), with "Inverloch Prime" over it. (Since 30 December 2026 it's half a real photo: "Inverloch Prime's torn link picture", at the end.)
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
@@ -11551,3 +11551,14 @@ Ash: "Polish the top btns on mobile and desktop, noting photo is soon coming to 
 - **On a phone** On foot and Sky view sit midway between the group and Go to, the speed's level with the tools (it was 2 px lower), and each button is 44 px tall to a finger though it's drawn 38. On its side, the row starts clear of the corners and the camera, as the stick does, and the 36 px hole before Go to is 8 px like the rest.
 - **Take photo on a phone** is third in the group. It went live that morning as a round button by itself on the right, as the row was full. Under 400 px wide there's less round On foot and Sky view, up to 385 px Go to is its picture alone, and up to 345 px it's Sky and not Sky view.
 - Measured in Chrome with nothing nearer than 4 px to anything else: 320, 360, 375, 390, 402 and 820 px upright, and 667 and 874 on its side, in all three towns; on a computer from 760 to 3,440 px (Logan from 820). A photo taken with a thumb on Move keeps the stick held, and a swipe that starts on any of them still looks round. `node --test tools/test-top-buttons.mjs`. **Not tried on an iPhone.**
+
+## Inverloch Prime's torn link picture (30 December 2026)
+
+Ash, asked if he'd like it as the main link picture: "yes". What comes up when somebody shares <https://inverloch.prime3d.au/> is the jetty torn down the middle: Rod's photo of 26 December 2026 on the left, the model from the same spot on the
+right. The 50 places' own links keep their own pictures.
+
+- **To make it again:** `python3 tools/inverloch/torn_card.py`, then put `share` in Inverloch's entry in `PRIME` (`build.py`) up one, and its `alt` right. The two halves are in `tools/inverloch/torn/`, cropped alike, with nothing in them about where they were taken.
+- **Where the model's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
+  the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both.
+- **The photo** was only cropped and lifted a little: 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
+- Nothing in the town changed, and nothing's loaded as it opens.
