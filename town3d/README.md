@@ -11902,3 +11902,15 @@ Ash, with a picture looking down Williams Street from High Street: "is this line
 - **The car** was most likely one somebody in town had driven there and got out of, which is where it stays for everybody: the same spot had one like that 40 minutes later, a parked car off A'Beckett Street. It was a metre too far left because Drive for me kept a quarter of the street's width from the middle, 3.2 m there, where the lane's middle is 1.75. The traffic had the same put right on 22 November
   (`townLaneOf`); `laneOf` in `townCar` goes by it on two-way streets now, in all three towns. One-way ones are as they were.
 - `node --test tools/test-inverloch-junction.mjs tools/test-inverloch-even-roads.mjs tools/test-inverloch-town-bots.mjs`. **Not tried on an iPhone.** No listener, timer, fetch or page change.
+
+## Go to has a Games tab (30 December 2026)
+
+Ash: "Add another tab to the go to menu, games. So its You Drive, Autodrive, Jump and Games. In here there should be a setting to turn off games which just mirrors the setting in settings. Make the panel a bit wider to fit".
+
+- **What's in it:** the games Go to already had at the bottom of its list (`T.gps.games`), by themselves, and each does what it did there. They're still at the bottom of the list, and typing "escape" still finds Escape Artist: "this is in addition".
+- **The switch** is Settings' own (`exGamesSwitch`, which makes both), so it's one setting. Press either and the other changes, and so do Go to's lists. Off, the tab keeps the switch and says they're off.
+- **It isn't a way to get there,** so it's never remembered: Go to opens with the way you last picked. Typing, or picking one of the three, goes back to that.
+- **Every town has it,** as all three have games. In Logan it's Extras, as in Settings.
+- **The panel** is 500 px wide at most (420 before). Under 500 px each tab has its picture over its name, so four fit on a narrow phone. A phone on its side has the names alone, and the panel keeps clear of the notch.
+- What's new opens it for you: an entry whose name starts "Go to: Games" (`toNew`).
+- `node tools/test-inverloch-games-switch.mjs`. No listener, timer or fetch is new, and nothing changes unless Go to is open. **Not tried on an iPhone.**
