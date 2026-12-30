@@ -11903,8 +11903,8 @@ Ash, with a picture looking down Williams Street from High Street: "is this line
   (`townLaneOf`); `laneOf` in `townCar` goes by it on two-way streets now, in all three towns. One-way ones are as they were.
 - `node --test tools/test-inverloch-junction.mjs tools/test-inverloch-even-roads.mjs tools/test-inverloch-town-bots.mjs`. **Not tried on an iPhone.** No listener, timer, fetch or page change.
 - **The bicycles, the same night** (Ash, with three pictures from the air: "draw bike symbols as they are in reality", "fix lines if you need to"). `BIKES` in `inverloch-junction.mjs`, six of them, each seen in Street View of October 2025 where a lane starts or stops: by the bakery and by the BP going north, and by the BP, each side of High
-  Street and near Hopetoun Street going south. White, no green, a metre wide and 1.45 m long, the right way up for whoever's riding up to it. Places are off Street View and the satellite picture, which agree to about 2 m. The one by the BP going south is nearly worn away. **Left out:** a white mark in the west lane at High Street in Ash's second picture,
-  as Street View has patched asphalt there and no bicycle.
+  Street and near Hopetoun Street going south. White, no green, a metre wide and 1.45 m long, the right way up for whoever's riding up to it. Places are off Street View and the satellite picture, which agree to about 2 m. The one by the BP going south is nearly worn away. **A seventh**, in the west lane just short of High Street,
+  is off Ash's second picture alone: Street View has patched asphalt there and no bicycle. Asked if it should go in, he said yes.
 - **And the lines:** both of the west side's run on unbroken to the bicycle by the bakery, and its outer one stops at High Street. The east side's outer one goes 30 m past High Street, not 34, and starts a little after the inner one. By the BP the west side's stops at the bicycle, and the east side's goes on to where its dashes start. The left turn arrow (`ARROW`) in the lane
   by the shops is off Ash's first picture. The centre dashes are the town's own, every 12 m like the real ones but up to 3 m along from them.
 

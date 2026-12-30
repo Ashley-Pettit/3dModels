@@ -54,11 +54,12 @@ export const LINES = [
   [[[-61.3, -334.5], [-63.5, -335.6], [-70.4, -337.3]], .14], [[[-61.35, -333.7], [-63.4, -329.9]], .15, .9, .9],
 ];
 
-// ---- the bicycles painted in the bike lanes (Ash, 30 December 2026: "draw bike symbols as they are in reality"), [the middle of it, which way its riders go]. The six there are in Street View of October 2025, two
+// ---- the bicycles painted in the bike lanes (Ash, 30 December 2026: "draw bike symbols as they are in reality"), [the middle of it, which way its riders go]. Six are in Street View of October 2025, two
 // on the west side and four on the east, one wherever a lane starts or stops: white, with no green under them. They're where they are in it and in the satellite picture, to a metre or so, in the middle of the lane as it's drawn here. (The one
-// by the BP on the east side is nearly worn away. A seventh mark in Ash's second picture, in the west lane at High Street, is patched asphalt in Street View, so it isn't here)
+// by the BP on the east side is nearly worn away. The last one, in the
+// west lane just short of High Street, is off Ash's second picture only: Street View has patched asphalt there. He said to add it, 30 December 2026)
 const N = ND, S = WD.map(v => -v), S2 = ND.map(v => -v);
-export const BIKES = [[[-46.84, -365.7], [.17, -.985]], [north(114.6, -4.75), N], [north(117, 3.75), S2], [north(14.6, 3.73), S2], [along(63.4, 3.73), S], [along(1.8, 3.73), S]];
+export const BIKES = [[[-46.84, -365.7], [.17, -.985]], [north(114.6, -4.75), N], [north(117, 3.75), S2], [north(14.6, 3.73), S2], [along(63.4, 3.73), S], [along(1.8, 3.73), S], [along(64.4, -3.73), WD]];
 // the standard one, seen from behind as its rider comes to it: a metre wide, 1.45 m long, facing left. [u to the right, v ahead], from its middle
 const ring = (u, v, a, b, n = 16) => Array.from({ length: n + 1 }, (_, i) => [u + Math.cos(i / n * 2 * Math.PI) * a, v + Math.sin(i / n * 2 * Math.PI) * b]);
 const BIKE = [ring(-.33, -.3, .165, .43), ring(.33, -.3, .165, .43), [[-.33, -.3], [-.25, .68]], [[-.4, .7], [-.14, .7]], [[-.27, .42], [.06, .4]], [[-.28, .34], [.02, -.28]], [[.08, .68], [.02, -.28]], [[-.03, .7], [.2, .7]], [[.06, .4], [.33, -.3]], [[.02, -.28], [.33, -.3]]];
