@@ -85,7 +85,9 @@ export function installLandmarks(T, m, { root, fly, grid, touch, list = LANDMARK
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   const link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); return a; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = P.sky = null; return true; };
-  P.open = at => { P.at = at; P.sky = null; const q = at.of || at, hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); }); who.append(el("h2", "", q.n), el("p", "", q.k)); hd.append(who, x); card.setAttribute("aria-label", q.n);
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: on a phone held upright, a link in it. So a card that's just come up can't be pressed for a moment, as a shop's can't)
+  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, 400); };
+  P.open = at => { settle(); P.at = at; P.sky = null; const q = at.of || at, hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); }); who.append(el("h2", "", q.n), el("p", "", q.k)); hd.append(who, x); card.setAttribute("aria-label", q.n);
     const body = [hd, ...q.t.map(t => el("p", "rd", t))]; if (q.go) { const go = el("div", "go"); go.append(link("call", ...q.go)); body.push(go); } const ck = el("p", "ck", "From "); q.src.forEach(([n, u], i) => { if (i) ck.append(el("span", "", i === q.src.length - 1 ? " and " : ", ")); ck.append(link("", n, u)); }); ck.append(el("span", "", `. Checked ${q.checked || checked}.`)); body.push(ck); card.replaceChildren(...body); card.scrollTop = 0; card.hidden = false; };
   const here = new Float64Array(4);  // (where the hanging sign is, and its size, so a tap on it counts)
   // a tap, as a shop's: near enough and the card opens, further off it says where to walk to. null if it wasn't on one
@@ -123,6 +125,6 @@ export function installLandmarks(T, m, { root, fly, grid, touch, list = LANDMARK
     if (!P.show) { if (on) { on = false; part.setMatrix(PILL_IS, GONE.slice()); } return; }
     const q = P.show, e = nearest(q, F.pos.x, F.pos.z), dx = F.pos.x - e.x, dz = F.pos.z - e.z, l = Math.hypot(dx, dz) || 1, o = Math.min(.5, l * .3), x = e.x + dx / l * o, z = e.z + dz / l * o, D = l - o, eye = F.eye || 1.9, high = q.tag ? Math.min(q.tag, eye + D * .28) : 1.72, k = Math.max(.1, Math.min(D * .17, .5 + D * .025)), near = e.d <= CLOSE, y = Math.max(foot(e.x, e.z), F.pos.y - eye) + high + (near ? Math.sin(performance.now() / 260) * .035 : 0) * k, c = dz / l, s = dx / l;
     M[0] = c * k; M[1] = 0; M[2] = -s * k; M[5] = k; M[8] = s * k; M[10] = c * k; M[12] = here[0] = x; M[13] = here[1] = y; M[14] = here[2] = z; M[15] = 1; here[3] = Math.max(k, D * .125) * PILL[0] * .85; on = true; part.setMatrix(PILL_IS, M.slice()); };
-  P.dispose = () => { P.dead = true; card.remove(); style.remove(); try { part?.remove?.(); } catch {} };
+  P.dispose = () => { P.dead = true; clearTimeout(P.wait); card.remove(); style.remove(); try { part?.remove?.(); } catch {} };
   return P;
 }

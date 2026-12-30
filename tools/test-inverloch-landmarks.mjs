@@ -1,7 +1,7 @@
 // The landmarks you can read about, the "Want to join?" signs and the booking line: node --test tools/test-inverloch-landmarks.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
 import { KETCH, aboard, ROCKET, ROCKET_DEEP } from "../town3d/inverloch-ripple.mjs?v=8";
 const read = n => readFileSync(new URL("../" + n, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/inverloch-landmarks.mjs");
@@ -43,4 +43,8 @@ test("the wreck's info button: one tap and her story's up, whichever of the two 
   w.stand(...ahead(12)); const far = w.tap(B.x, 2.3, B.z); assert.equal(far.land.of, q); assert.ok(w.card.hidden, "too far off to read"); assert.ok(L.nearest(B, far.go.x, far.go.z).d < L.CLOSE); w.stand(...ahead(4.8)); assert.equal(w.P.show, null, "the board says so itself"); assert.equal(w.tap(B.x, 2.3, B.z).go, null); assert.equal(w.card.hidden, false); assert.match(w.card.textContent, /Abraham Ogier/); assert.match(w.card.textContent, /Checked 27 December 2026/);
   const n = L.nearest(q, B.x, B.z), step = t => w.stand(B.x + (n.x - B.x) * t, B.z + (n.z - B.z) * t); for (const t of [0, .3, .5, .7, 1]) { step(t); assert.equal(w.card.hidden, false, `${t}`); } assert.equal(w.P.show, q, "nearer to her: her own sign"); w.stand(...ahead(30)); assert.ok(w.card.hidden, "gone"); });
 test("restaurants, pubs and bistros ask about a booking; takeaways and cafes don't", () => { const by = n => S.SHOPS.find(s => s.n === n); for (const n of ["Tomo's Japanese", "Esplanade Hotel", "Inlet Hotel", "MK Thai", "Chutney Bar", "Teepees"]) assert.ok(S.books(by(n)) && by(n).w, n); for (const n of ["Inverloch Fish & Chips", "Invy Kebabs", "Paul the Pieman", "The Local", "Thirsty Camel", "FoodWorks"]) assert.ok(!S.books(by(n)), n); assert.ok(!S.books({ k: "Arcade: groceries, restaurants and barbers" })); });
+test("the tap that opens the card can't press a link in it: nothing on it works for its first 0.4 s", async () => { const w = world(), q = L.LANDMARKS.find(q => q.n === "The war memorial"); w.stand(q.x, q.z - (q.r || q.box[1]) - 3); w.tap(q.x, 1.5, q.z); assert.equal(w.card.hidden, false); assert.equal(w.card.inert, true); await new Promise(r => setTimeout(r, 450)); assert.equal(w.card.inert, false);
+  w.tap(q.x, 1.5, q.z); assert.equal(w.card.inert, false, "it's up already"); w.P.close(); w.tap(q.x, 1.5, q.z); assert.equal(w.card.inert, true); w.P.dispose(); });
+test("and so has every other card in town that comes up on a tap and has something to press", () => { const seen = []; for (const f of readdirSync(new URL("../town3d", import.meta.url)).filter(f => f.endsWith(".mjs"))) { const s = read("town3d/" + f); if (!/card\.hidden = false/.test(s) || !/href = |href: /.test(s)) continue; seen.push(f); assert.match(s, /card\.inert = true/, f); assert.match(s, /settle\(\);|inert = true; .*card\.hidden = false/, f); }
+  for (const f of ["inverloch-landmarks.mjs", "inverloch-bins.mjs", "moorooka-bins.mjs", "inverloch-whats-on.mjs", "inverloch-shops.mjs"]) assert.ok(seen.includes(f), f); });
 test("the page puts it all in", () => { for (const w of ["inverloch-landmarks.mjs?v=", "installLandmarks(T, m,", "T.lands?.tap(cam,", "T.lands?.skyTap(R,", "T.lands?.frame();", "T.lands?.dispose(); T.lands = null;", "BS.town?.lands?.close()"]) assert.ok(app.includes(w), w); });

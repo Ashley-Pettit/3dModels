@@ -71,7 +71,9 @@ export function installBins(T, m, { root, fly, now = () => new Date() }) {
   // (more: the ones along the other streets, which the model doesn't make: inverloch-bin-streets.mjs)
   const find = (...way) => { const a = hit(read(), ...way), b = P.more.length ? hit(P.more, ...way) : null; return a && b ? (b.t < a.t ? b : a) : a || b; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = null; return true; };
-  P.open = b => { P.at = b; const W = words(now()), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), dl = el("dl"), go = el("div", "go"), a = el("a", "call", "See the council's bin calendar"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: the council's calendar. So a card that's just come up can't be pressed for a moment, as a shop's can't)
+  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, 400); };
+  P.open = b => { settle(); P.at = b; const W = words(now()), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), dl = el("dl"), go = el("div", "go"), a = el("a", "call", "See the council's bin calendar"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(el("h2", "", W.title), el("p", "", "Picked up on Wednesdays, all over town")); hd.append(who, x); card.setAttribute("aria-label", W.title);
     for (const r of W.rows) { const dd = el("dd"); LIDS.forEach(([, c], k) => { const i = el("i", "lid" + (r.lids[k] ? "" : " no")); if (r.lids[k]) i.style.background = c; dd.append(i); }); dd.append(el("span", "", r.text)); dl.append(el("dt", "", r.when), dd); }
     a.href = SOURCE; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); go.append(a);
@@ -82,6 +84,6 @@ export function installBins(T, m, { root, fly, now = () => new Date() }) {
   P.over = (eye, way, stop) => !P.dead && !!find(eye, way, stop);  // (is there one under the pointer? Only looked at)
   // twice a second, and never while a thumb is on a stick: the card goes once you've walked off, or got into something
   let n = 0; P.frame = () => { if (P.dead || !P.at || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || Math.hypot(F.pos.x - P.at.x, F.pos.z - P.at.z) > CLOSE + 4)) P.close(); };
-  P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; clearTimeout(P.wait); card.remove(); style.remove(); };
   return P;
 }
