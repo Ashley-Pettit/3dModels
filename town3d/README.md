@@ -11641,6 +11641,16 @@ Ash: "The escape artist should always spawn near a car. Escape artist remove tow
 - A phone with an older copy ends at the time, as it always did, so for the first few minutes after this went live a game between the two could finish differently on each.
 - `node --test tools/test-inverloch-escape-ending.mjs`. Both endings were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
 
+## Escape Artist: slower with more points (30 December 2026)
+
+Ash: "in escape artist, increase the slowdown so the higher points i have the slower i drive. Also slow down the escape artist a tiny bit quicker". All in `speeds` and `RULES`, in `escape-artist.mjs`. The numbers are ours.
+
+- **In front on points** (`lead`, `leadMost`): 2% slower for each point you're ahead of the next one, up to 30%. It was 1% and 10%, so it stopped at ten points in front and hardly showed. With the 8% a point you get for being behind, every point you win makes you a bit slower, till you're 15 ahead. It's off your top speed and how
+  you pull away, on foot or in anything, for a bot as well, and it goes as they catch you up.
+- **The longer the escape artist's free** (`fade`): 1.2% off the top every 5 seconds, where it was 1%. After a minute they're at 83%, after two 69%, and still never under 60% by that alone. It's been 1.5% before, and Ash had that brought down ("Decrease the slowdown").
+- Both together never take anybody under half (`wingLow`): any slower and the escape artist's plane couldn't take off.
+- To change it: those three numbers. Nothing in the game says so, as before.
+
 ## Escape Artist: the buttons, laid out again (30 December 2026)
 
 Ash: "Polish the layout for btns for the escape artist". No picture, so it's Claude's reading: where they are and how they look, on a phone and a computer. What they do, their keys, their colours and their listeners are as they were.

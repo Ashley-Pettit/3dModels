@@ -1,0 +1,10 @@
+{
+  "inv": [
+    "Escape Artist: slower in front",
+    "The further in front you are on points, the slower you go: 2% for each point, up to 30%, where it stopped at 10%. The escape artist also slows down a little sooner the longer they stay free",
+    -221.2,
+    -649.4,
+    -0.13,
+    -0.05
+  ]
+}
