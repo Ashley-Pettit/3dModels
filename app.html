@@ -82108,7 +82108,7 @@ ${q}`); };
     // each tick in Rescue 31: the one-in-five roll each minute; the pager waiting for an answer; then the job's clock, its legs and its hold
     const sesTick = dt => { if (!car?.ses || (T.tour?.on && !T.tour.paused && !sesJob)) return "";  /* (no radio and no call-outs while the guided tour's driving her) */ sesLoad(); if (sesRadio) sesChatter(dt);
       if (!sesJob) { if (sesOnCall >= 0 && (sesOnCall += dt) > 4) { sesOnCall = -1; let n = 0; try { n = +(localStorage.getItem("an-ses-oncall") || 0); localStorage.setItem("an-ses-oncall", n + 1); } catch {}
-          if (n < 3) toast(sesRadio ? "📟 Rescue 31 is on call. A job can come over the pager any minute: Respond to take it. Radio turns call-outs off." : "📻 Rescue 31's radio is off. Turn it on for call-outs.", 5000, true); }  // (the first three times you get in, 4 s in: after a phone's note about the sticks)
+          if (n < 3 && !sesRadio) toast("📻 Rescue 31's radio is off. Turn it on for call-outs.", 5000, true); }  // (the first three times you get in, 4 s in, and only with its radio off. With it on nothing comes up: Ash, 31 December 2026, "Remove the ses is on call toast when I first get in")
         if (!sesRadio) return "📻 Radio off · ";
         if (sesSoon > 0 && (sesSoon -= dt) <= 0) { if (!sesStart()) sesSoon = 2; return sesJob ? "📟 Pager! · " : "📟 On call · "; }  // (the streets still loading: again in 2 s)
         // (the one-in-five roll every 20 s, not every minute: Ash, 13 December 2026, "Roll jobs x3 more often")
