@@ -71,8 +71,8 @@ const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a);
 
 // ---- what offers them: Go to, Jump to and the Prime signs. (Everything else silly's still there)
 for (const s of ['if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) top.push(', 'if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) games.push(', "if (!C || !T.gamesOn) return out;"]) assert.equal(app.split(s).length, 2, s);
-for (const [town, M] of [["Inverloch", inv], ["Moorooka", moo]]) { const L = T => M.FUN.filter(f => !f.when || f.when(T)).map(f => f.id), all = M.FUN.map(f => f.id), games = all.filter(id => ["race", "escape", "trex"].includes(id));
-  assert.deepEqual(L({ race: {}, tag: {}, gamesOn: true, car: { bossGo() {} } }), all, `${town}: all of it with games on`); assert.deepEqual(L({ race: null, tag: null, gamesOn: false, car: { bossGo() {} } }), all.filter(id => !games.includes(id)), `${town}: none of them with games off`); assert.ok(games.length >= 2 && all.length > games.length + 8); }
+for (const [town, M] of [["Inverloch", inv], ["Moorooka", moo]]) { const L = T => M.FUN.filter(f => !f.when || f.when(T)).map(f => f.id), all = M.FUN.map(f => f.id), bikes = () => new Map([[{ name: "Motorbike: the red sports bike" }, {}]]), games = all.filter(id => ["race", "escape", "trex"].includes(id));
+  assert.deepEqual(L({ race: {}, tag: {}, gamesOn: true, car: { bossGo() {}, ridesNow: bikes } }), all, `${town}: all of it with games on`); assert.deepEqual(L({ race: null, tag: null, gamesOn: false, car: { bossGo() {}, ridesNow: bikes } }), all.filter(id => !games.includes(id)), `${town}: none of them with games off`); assert.ok(games.length >= 2 && all.length > games.length + 8); }
 
 // ---- the switch: everybody's, kept on the device, on unless it's been turned off, and nothing says game in Logan
 { const src = cut("    const gamesSection = () => { if (!T.setGames) return null;", "    const soundSection = () => {"); assert.ok(!/isAsh|isExploreTester|addEventListener/.test(src)); assert.match(src, /exSay\("Show games", "Show extras"\)/);
