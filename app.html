@@ -12520,8 +12520,9 @@ const handle = async (m, post) => {
         // enter the btn for chat"). A focused button keeps its own Enter
         // (a button clicked earlier, such as Jump to, kept the focus, and Enter pressed it again and again: Ash, 16 November 2026, "The
         // enter key is stuck on jump to and I can't use enter to get in a car". Now only a list or menu that is open keeps Enter)
+        // (The Inlet first: order a beer, pick it up, drink it. With something to get into right beside you, that's what E is for)
+        if (e.code === "KeyE" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && $("bsCarBtn")?.hidden !== false && BS.town?.pub?.key()) { e.preventDefault(); document.activeElement?.blur?.(); return; }
         if (e.code === "KeyE" && !e.ctrlKey && !e.metaKey && !e.altKey && F.hot?.enter?.()) { e.preventDefault(); document.activeElement?.blur?.(); return; }
-        if (e.code === "KeyE" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && BS.town?.pub?.key()) { e.preventDefault(); document.activeElement?.blur?.(); return; }  // The Inlet: order a beer, pick it up, drink it
         if ((e.code === "Enter" || e.code === "NumpadEnter") && BS.town?.on) { const el = document.activeElement;
           const inMenu = el && el !== document.body && !!el.closest?.("#bsTownList, #bsShareBox, #bsEmotes, .bs-me, .bs-askwrap, .bs-review, [role=menu], [role=dialog], .bs-town-mode-menu, .bs-keys");
           if (!inMenu) { e.preventDefault(); if (el && el !== document.body) el.blur?.(); if (F.hot?.chat?.()) F.on.freeFor?.(); else toast("Chat opens when someone else is here.", 1800); return; } }
