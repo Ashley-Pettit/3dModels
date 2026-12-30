@@ -11596,13 +11596,17 @@ Ash: "Polish the top btns on mobile and desktop, noting photo is soon coming to 
 
 ## Inverloch Prime's torn link picture (30 December 2026)
 
-Ash, asked if he'd like it as the main link picture: "yes". What comes up when somebody shares <https://inverloch.prime3d.au/> is the jetty torn down the middle: Rod's photo of 26 December 2026 on the left, the model from the same spot on the
-right. The 50 places' own links keep their own pictures.
+Ash, asked if he'd like the jetty one as the main link picture: "yes". Then "try one with the clock aswell", "too high, too zoomed in, I want to see some of the town", and of the next, "thats nice use that" and "try to line up the rip a bit better".
+What comes up when somebody shares <https://inverloch.prime3d.au/> is the town centre torn down the middle: Rod's photo of 28 December 2026 on the left (the shops, the flags and the war memorial), and the model from the same spot on the right
+(A'Beckett Street and the Rotary clock). The jetty one, from his photo of 26 December, is <https://inverloch.prime3d.au/jetty>'s own. The other places' links keep their own pictures.
 
-- **To make it again:** `python3 tools/inverloch/torn_card.py`, then put `share` in Inverloch's entry in `PRIME` (`build.py`) up one, and its `alt` right. The two halves are in `tools/inverloch/torn/`, cropped alike, with nothing in them about where they were taken.
-- **Where the model's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
-  the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both.
-- **The photo** was only cropped and lifted a little: 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
+- **To make them again:** `python3 tools/inverloch/torn_card.py` (and `... jetty`), then for the main one put `share` in Inverloch's entry in `PRIME` (`build.py`) up one, and its `alt` right. The halves are in `tools/inverloch/torn/`, cropped alike, with nothing in them about where they were taken.
+- **Where the town's half was taken from:** x -200.201, z -377.5472, 17.4786 m up, facing 122.9498 degrees true, 1.9045 down, rolled -0.435, a lens 59.4367 degrees tall at 4:3, on High. Then 2932.5 x 1539.6 of 4080 x 3060, from (15.3, 770), of both, and the model's lifted
+  by a gamma of 0.83. It was worked out from the clock and from **what the tear crosses**: the path's edge and the lawn's, which meet across it within 3 pixels of the photo's 4,080, and the clock within 5. (The first go went by the clock and the Christmas tree's fence, and had the path 20 pixels of 1,200 out.)
+- **Left out of the model's half:** the Christmas tree, so the picture doesn't date, and the model's own war memorial and flagpoles, as the real ones are in the other half.
+- **The memorial's not right in the model:** seen from there it stands about 2 m too far south, and it's more than half as tall again as the real one. Its two rocks and its flagpoles are out by about as much. The clock's right.
+- **Where the jetty's half was taken from:** x 356.692, z -118.902, 5.09 m up (about 2 m over the deck), facing 107.076 degrees true, 13.899 down, rolled -1.555, a lens 78.455 degrees tall at 4:3, on High. It was worked out from the light pole, the deck's end and its corner in
+  the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both. The photo's 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
 
 ## Inverloch: donate to have your house done (30 December 2026)
