@@ -5997,7 +5997,8 @@ const handle = async (m, post) => {
       try { if (tts.paused) tts.resume(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0.01; tts.speak(u); } catch {} };
     unlockOn.forEach(k => document.addEventListener(k, prime, { passive: true, capture: true }));
     // (all: every one of them is read, however many are waiting: what was said while you were away)
-    const say = (text, all) => { if (!all && q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
+    // (a swear word that's been taken out, ***, is left out, not read as "asterisk asterisk asterisk"; nothing's said if that's all there was)
+    const say = (text, all) => { const s = String(text).replace(/\*{3}/g, " ").replace(/\s+/g, " ").trim(); if (/\*{3}/.test(text) && !/[\p{L}\p{N}]/u.test(s)) return; if (!all && q.length >= 3) q.shift(); q.push(s.slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
   aud.preload = "auto";
@@ -33273,12 +33274,25 @@ const handle = async (m, post) => {
   // (posts go to Ash's own Worker, explore-posts, since ntfy.sh began refusing posts from web pages on 21 December 2026: tools/posts-worker)
   const INV_BOARD = { topic: "explore-inverloch-board-v7k3q", file: "https://explore-posts.ashley-98e.workers.dev/kept/board",
     wall: [43.99, 15.26, 42.88, 22.56], along: 2.43, nx: -0.989, nz: -0.146 };  // (along: the board's middle, metres from the wall's north end)
-  // (the swear words: whole words, with the usual tricks undone first: l33t letters, dots and repeated letters)
-  const INV_BOARD_BAD = /\b(f+u+c+k+\w*|f+u+k+(?:s|i+n+g?|e+d)?|f+c+k+\w*|f+k+n+\w*|(?:b+u+l+l+)?s+h+i+t+(?:s|t+y|t+e+r+s?|h+e+a+d+s?|e+d)?|c+u+n+t+s?|b+i+t+c+h+\w*|b+a+s+t+a+r+d+s?|d+i+c+k+(?:h+e+a+d+)?s?|p+i+s+s+(?:e+d|i+n+g)?|c+o+c+k+s?(?:u+c+k+e+r+\w*)?|w+a+n+k+(?:e+r+s?|i+n+g)?|t+w+a+t+s?|s+l+u+t+s?|w+h+o+r+e+s?|f+a+g+(?:s|g+o+t+s?)?|b+o+l+l+o+c+k+s?|a+r+s+e+(?:h+o+l+e+)?s?|a+s+s+h+o+l+e+s?|m+o+t+h+e+r+f+\w*|n+i+g+g+(?:a+|e+r+)s?|r+e+t+a+r+d+(?:s|e+d)?|p+r+i+c+k+s?|d+o+u+c+h+e+(?:b+a+g+)?s?|c+r+a+p+(?:s|p+y)?|b+u+g+g+e+r+s?|s+h+a+g+(?:s|g+e+d|g+i+n+g)?|p+u+s+s+y+|d+i+l+d+o+s?)\b/gi;
+  // (the swear words, for the noticeboard, the names on claimed houses and, since 30 December 2026, Chat: Ash, "Add prof filtering". Each is a whole word, any letter in it as often as you like; "." is anything. What's in an ordinary word or
+  // a name (Scunthorpe, Harshit, cockatoo) stays. tools/test-explore-chat-swearing.mjs has both kinds: add to it with a word here)
+  const INV_BOARD_BAD = new RegExp("^(?:" + [".*fuck.*", "fuk(?:s|in|ing|n|ed|er|ers)?", "fck.*", "fvck.*", "phuck.*", "fk(?:n.*|s|ing|ed)?", "muthaf.*", "motherf.*", ".*cunt(?!h).*",
+    "(?:bull|horse|dog|bat|dip|chicken|ape|holy|oh|no|jack|dumb)?shit(?:s|e|y|ty|tier|tiest|er|ers|ed|ing|head|heads|hole|holes|house|show|face|bag|bags|load|loads|storm)?",
+    "(?:sonofa)?bitch.*", "bastard(?:s)?", "dick(?:s|head|heads|face|wad|wads)?", "cock(?:s|head|heads|sucker|suckers|sucking)?", "piss(?:ed|es|ing|er|ers|y|head|heads)?", "wank(?:s|ed|er|ers|ing|y)?", "twat(?:s)?", "prick(?:s)?",
+    "slut(?:s|ty)?", "whore(?:s)?", "arse(?:s|hole|holes|wipe)?", "ass(?:hole|holes|wipe|wipes|hat|hats)", "dumbass(?:es)?", "bollock(?:s)?", "bugger(?:s|ed|ing)?", "crap(?:s|py)?", "shag(?:s|ged|ging)?", "douche(?:s|bag|bags)?", "knobhead(?:s)?",
+    "puss(?:y|ies)", "tits", "titties", "dildo(?:s)?", "cum(?:s|ming)?", "jizz", "blowjob(?:s)?", "handjob(?:s)?",
+    "nigg(?:a|as|az|er|ers)", "fag(?:s|ot|ots)?", "poofter(?:s)?", "retard(?:s|ed)?", "spastic(?:s)?", "boong(?:s)?", "coon(?:s)?", "abo(?:s)?", "gook(?:s)?", "kike(?:s)?", "paki(?:s)?"].join("|").replace(/[a-z]/g, "$&+") + ")$");
   const invBoardClean = text => { const leet = { "@": "a", "4": "a", "3": "e", "1": "i", "!": "i", "0": "o", "$": "s", "5": "s", "7": "t" };
-    // each word checked as it reads with its l33t undone and the dots and dashes in it taken out; a bad one is ***
-    return String(text || "").replace(/[\p{L}\p{N}@$!.*_-]+/gu, w => { const plain = w.toLowerCase().replace(/[@4310!$57]/g, c => leet[c] || c).replace(/[.*_-]+/g, "");
-      INV_BOARD_BAD.lastIndex = 0; return INV_BOARD_BAD.test(plain) ? "***" : w; }); };
+    // a word as it reads: its accents off, its l33t undone (a 1 can be an i or an l) and what's in between its letters taken out. A number's just a number
+    const plain = (w, one) => w.normalize("NFKD").toLowerCase().replace(/[1!]/g, one).replace(/[@4310!$57]/g, c => leet[c]).replace(/[^\p{L}\p{N}]+/gu, "");
+    const bad = w => /\p{L}/u.test(w) && [w, w.replace(/[^\p{L}]+$/u, "")].some(q => INV_BOARD_BAD.test(plain(q, "i")) || INV_BOARD_BAD.test(plain(q, "l")));
+    const star = w => "***" + (/[!.]*$/.exec(w)[0]);
+    return String(text || "")
+      // letters spaced out (f u c k, s.h.i.t), and that one split in two (fu ck). (No look-behind in any of these: an iPhone on iOS 16.3 or older can't read one)
+      .replace(/(^|[^\p{L}\p{N}'’])([\p{L}\p{N}@$!](?:[\s.,_*-]+[\p{L}\p{N}@$!](?![\p{L}\p{N}'’])){2,})/gu, (all, a, w) => bad(w) || /shit|bitch|nigger/.test(plain(w, "i")) ? a + "***" : all)
+      .replace(/(^|[^\p{L}\p{N}'’])f\s*u\s*c\s*k\p{L}*/giu, "$1***")
+      // then each word: the parts of it (what-the-...), or all of it with the dots and dashes out
+      .replace(/[\p{L}\p{M}\p{N}@$!.*_'’\u00ad\u200b-\u200f\u2060\ufeff-]+/gu, w => { const parts = w.replace(/[^.*_'’-]+/g, q => bad(q) ? star(q) : q); return parts !== w ? parts : bad(w) ? star(w) : w; }); };
   function townBoard(T, m) {
     const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://explore-posts.ashley-98e.workers.dev/" + B.topic;
     const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.23, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.23;  // (on the face of the brick)
@@ -65489,7 +65503,7 @@ float anNoise(vec2 p) {
     const last = (s, g) => s.left[g] || (all() ? Math.max(0, ...Object.values(s.left)) : 0);
     const back = async () => { if (asking) return; const s = load(), t = clock(), from = Math.min(...towns().map(g => last(s, g) || Infinity)); if (from === Infinity || t - from < 5000) { owed = false; if (!due) mark(); return; }
       asking = owed = true; asked = t; try { const d = await get(Math.ceil(Math.min(WEEK, Math.max(0, t - from)) / 1000) + 30), me = name().toLowerCase(), now = load(), was = new Set((due || []).map(q => q.id));
-        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, q.t) && Math.abs(at - q.time * 1000) < 120000));
+        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, tidy(q.t)) && Math.abs(at - q.time * 1000) < 120000));
         if (L.length) due = [...(due || []), ...L]; owed = false; if (!due) mark(); } catch {} finally { asking = false; } };
     return { back, get due() { return due?.length || 0; },
       // said by you: kept for the others
@@ -65499,7 +65513,7 @@ float anNoise(vec2 p) {
       gone() { if (!owed && !due) mark(); },
       frame() { const t = clock(); if (owed && asked > 0 && !asking && t - asked > 60000) back(); else if (!owed && !due && t - marked > 60000) mark();
         if (!due || !free()) return; const s = load(), L = due.sort((a, b) => a.time - b.time), few = L.slice(-MOST); due = null; for (const q of L) s.had.push([q.id, t]); save(s);
-        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, q.t))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
+        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, tidy(q.t)))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
   // the card they come up on: it's on the page from the start, touches nothing but its own cross, and goes by its own animation, so nothing's written while a thumb's on a stick
   function awayCard(L, more, hush, now = Date.now()) { const el = document.getElementById("bsAway"); if (!el) return; const ul = el.querySelector("ul"), secs = Math.min(40, 8 + L.reduce((n, q) => n + 2 + q.text.length / 15, 0));
     const when = at => { const d = new Date(at), h = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date(now).toDateString() ? h : `${d.toLocaleDateString("en-AU", { weekday: "short" })} ${h}`; };
@@ -66264,7 +66278,8 @@ float anNoise(vec2 p) {
     // Chat (Ash, 15 November 2026: "Add chat, under emote chat. If I press chat then open up the keyboard. Show as cloud box above
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
-    const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    // (swear words come out as ***, both as you say it and as it comes in, so an older copy of the app or a made-up one can't get one through: Ash, 30 December 2026, "Add prof filtering")
+    const clean = t => invBoardClean(String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120)).slice(0, 120);
     // (not in the iPhone app, which has no typed chat, nor for a scripted browser: a test's chatter isn't for anyone)
     const away = window.EXPLORE_APP || navigator.webdriver ? null : townAway({ town: place, all: isAsh, name: playerName, store: localStorage, tidy: invBoardClean, read: s => chatVoice(s, true), show: (L, more) => { T.snd?.pop?.(); awayCard(L, more, () => chatVoice.hush()); },
       get: s => fetch(`${SAID_KEPT}?ago=${s}`, { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }), post: body => { fetch(SAID, { method: "POST", body, keepalive: true }).catch(() => {}); },
