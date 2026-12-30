@@ -8,7 +8,7 @@
 // Guessed: the ceilings' exact heights, what's under the visitor centre's tables, and the far end of the little passage by the offices. The pictures on the walls, the posters, the brochures, the
 // jungle and the dinosaurs are plain ones of ours, not copies. Not here: people, staff, cameras, alarms, the fire gear, phone numbers and opening hours (lines stand for them). The library, the
 // offices, the toilets, the hall itself and the Community House are shut.
-import { at, uv, floorLevel, topV, HEAD, LINK, DECK, DOORS, plants } from "./inverloch-hub.mjs?v=8";
+import { at, uv, floorLevel, topV, HEAD, LINK, DECK, DOORS, plants } from "./inverloch-hub.mjs?v=9";
 
 const WHITE = 0xdcd9d1, CREAM = 0xdccfb8, TEAL = 0x2e6072, NAVY = 0x1f3f55, COAL = 0x2f2d2c, STONE = 0x8d897f, CARPET = 0x524c47, JARRAH = 0x774836, DECKING = 0x85634f, PALE = 0xb4bdc3, SAGE = 0xa8b5a7, SLAT = 0xd8ccbd, TRIM = 0xe2e4e3, SKIRT = 0x8f9493, BLACK = 0x282726, PINE = 0xc79a63, PLY = 0xd6b98a, ORANGE = 0xcf4a2c, SILVER = 0xb9bec1, PLUM = 0x453d52;
 const W0 = LINK[0], E0 = LINK[1], LOB = 2.81;   // (the lobby's ceiling, just under where the visitor centre's eave comes through it)

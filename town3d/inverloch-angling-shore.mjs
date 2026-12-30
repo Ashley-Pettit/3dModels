@@ -10,8 +10,8 @@
 // Left out: the crews' and visitors' things on the beach, the map's small print, web addresses, and everybody in the photos.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=14";
-import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=3";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=15";
+import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=4";
 // (the bush here is darker and greener than The Glade's: boobialla and wattle, not tea-tree. Colours of its own, under names nobody else has)
 Object.assign(HUES, { boobialla: [.32, .43, .22], wattle: [.4, .52, .23], shiny: [.5, .64, .27] }); KINDS.shore = ["boobialla", "boobialla", "wattle", "tea"]; KINDS.shoreGreen = ["wattle", "wattle", "boobialla", "shiny"];
 

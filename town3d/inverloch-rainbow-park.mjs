@@ -6,7 +6,7 @@
 //
 // The model had made-up towers, swings and seven coloured sails here, and scattered tables: it leaves them out now (globalThis.anOwnRainbow; apply_own_rainbow in
 // tools/lidar/model_lidar.py).
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=15";
 
 // ---- the playground: a along from the tall tower to the other one, b to the north-west (towards the road) of that
 const TOWER = [-105.4, -192.8], A = [-.977, .213], N = [-.213, -.977];

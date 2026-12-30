@@ -8,9 +8,9 @@
 // Left out: the phone numbers and small print on things, and everybody's cars.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, four, clear, paint } from "./inverloch-kit.mjs?v=14";
+import { inside, line, four, clear, paint } from "./inverloch-kit.mjs?v=15";
 import { outline, inset } from "./inverloch-junction.mjs?v=3";
-import { scrub, beside } from "./inverloch-scrub.mjs?v=3";
+import { scrub, beside } from "./inverloch-scrub.mjs?v=4";
 
 export const MID = [-1874, -570.4], RIM = 4.45, APRON = 4.1, KERB = 2.42, BED = 2.12;
 export const ownIslands = (x, z) => Math.hypot(x - MID[0], z - MID[1]) < 3;      // (the model and the page draw nothing of their own on this ring)
