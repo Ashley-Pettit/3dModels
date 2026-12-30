@@ -33168,7 +33168,7 @@ const handle = async (m, post) => {
   function invTourFor(T, admin) { let asking = null; const S = invWho(T, { layer: "inverloch-tour", key: "an3d-inv-tour", first: "off", follow: on => { if (on && T.car && !T.tour) S.load().then(L => { if (!L || S.dead || T.tour || BS.town !== T) return;
       try { T.tour = L[0].installTour(T, { stops: L[1].STOPS, fly: () => BS.fly, here: () => BS.town === T && T.on, toast, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>' }); T.tour?.allow(S.shown()); } catch (e) { T.tour = null; console.warn("Inverloch: the guided tour could not be added", e); } });
       T.tour?.allow(on); } }, admin);
-    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=1", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=1", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
+    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=2", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=2", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
     return S; }
   function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();
@@ -83239,7 +83239,8 @@ ${q}`); };
       const cx = [car.x, ...W.cx], cz = [car.z, ...W.cz], n = cx.length;
       if (W.reach > 6 && !deepAt(gx, gz) && Math.hypot(gx - cx[n - 1], gz - cz[n - 1]) < 60 && clearWay(cx[n - 1], cz[n - 1], gx, gz)) { cx.push(gx); cz.push(gz); }  // (on up onto the land)
       autoBegin(cx, cz, new Array(cx.length - 1).fill(0), { click: true, goal: [gx, gz], boat: true, ...o }); autoPin(cx[cx.length - 1], cz[cz.length - 1]); return true; };
-    C.driveTo = (gx, gz) => { if (veh !== "car" || !car || held) return false;
+    // (o.law: as a careful local would, for the guided tour: 50 km/h at most, in its own lane, behind whatever's moving in front, as Drive for me does. It says how fast it may go right now, asked each frame: slower up to a give way line, say)
+    C.driveTo = (gx, gz, o = {}) => { if (veh !== "car" || !car || held) return false;
       const d = Math.hypot(gx - car.x, gz - car.z); if (d < 3) return false;
       if (car.boat && boatTo(gx, gz)) return true;  // (afloat: by water)
       const cx = [car.x], cz = [car.z], cl = [0];
@@ -83247,7 +83248,7 @@ ${q}`); };
       // a spot off the street (a car park, a yard): the last bit straight to it, where nothing stands in the way; else it stops in the street beside it
       if (R) { cx.push(...R.cx); cz.push(...R.cz); cl.push(...R.cl); const n = R.cx.length; if (R.off > 3.5 && clearWay(R.cx[n - 1], R.cz[n - 1], gx, gz)) { cx.push(gx); cz.push(gz); cl.push(0); } }
       else { cx.push(gx); cz.push(gz); }
-      autoBegin(cx, cz, cl, { click: true, goal: [gx, gz] }); autoPin(auto.x[auto.x.length - 1], auto.z[auto.z.length - 1]); return true; };
+      autoBegin(cx, cz, cl, { click: !o.law, law: o.law || null, goal: [gx, gz] }); autoPin(auto.x[auto.x.length - 1], auto.z[auto.z.length - 1]); return true; };
     // Autodrive (the GPS): along the GPS's own line (already in the left lane), from its point nearest the car, like a hoon if asked
     C.flyTo = (x, z, label) => { if (veh !== "plane" || !plane || held) return false; plane.ap = { x, z, label: label || "there", t0: performance.now() }; return true; };  // (Autodrive in the air: above)
     C.drivePath = (pts, o = {}) => { if (veh !== "car" || !car || held || !pts || pts.length < 4) return false; const n = pts.length / 2; let k0 = 0, bd = Infinity;
@@ -83654,9 +83655,9 @@ ${q}`); };
       return false; };
     const autoUnstick = A => { if (autoHop(A)) return true;
       const n = A.x.length, k = Math.min(A.i + 1, n - 1), rest = []; for (let i = k; i < n; i++) rest.push(A.x[i], A.z[i]);
-      const was = { cruise: A.cruise, turn: A.turn, click: A.click, goal: A.goal, hoon: A.hoon }, x0 = car.x, z0 = car.z;
+      const was = { cruise: A.cruise, turn: A.turn, click: A.click, goal: A.goal, hoon: A.hoon, law: A.law }, x0 = car.x, z0 = car.z;
       recover(); if (Math.hypot(car.x - x0, car.z - z0) < 0.5) return false;  // (nowhere clear to put it)
-      auto = null; try { if (was.cruise) cruise(was.turn || 0); else if (was.click && was.goal) C.driveTo(was.goal[0], was.goal[1]); else C.drivePath([car.x, car.z, ...rest], { hoon: !!was.hoon }); } catch (e) { console.warn("Autodrive: couldn't set off again", e); }
+      auto = null; try { if (was.cruise) cruise(was.turn || 0); else if (was.click && was.goal) C.driveTo(was.goal[0], was.goal[1]); else { C.drivePath([car.x, car.z, ...rest], { hoon: !!was.hoon }); if (auto && was.law) auto.law = was.law; } } catch (e) { console.warn("Autodrive: couldn't set off again", e); }
       if (!auto) ezShow(); return true; };
     // Passing a parked car can put us beside the return leg of a hairpin. Advance from our
     // current segment with actual travel, allowing for the car cutting the inside of a corner.
@@ -83741,7 +83742,7 @@ ${q}`); };
         if (A.hoon && !A.ht && !A.hc && v > 9 && worst > 0.9 && Math.abs(e) > 0.35 && rem > 25) { A.ht = 0.32; A.hc = 1.8; }
         hoonH = A.ht > 0; }
       else { vt = Math.min(vt, Math.sqrt(2 * 2.4 * Math.max(0, rem - 1.2)) + 0.9); if (Math.abs(e) > 0.7) vt = Math.min(vt, 3.8); }
-      vt = Math.min(vt, A.cap); if (A.dTgt || Math.abs(A.dCur) > (A.passCap != null ? 0.1 : 0.4)) vt = Math.min(vt, A.passCap ?? (H ? 13 : A.click ? 9 : 7));
+      vt = Math.min(vt, A.cap); if (A.law) vt = Math.min(vt, A.law(dt)); if (A.dTgt || Math.abs(A.dCur) > (A.passCap != null ? 0.1 : 0.4)) vt = Math.min(vt, A.passCap ?? (H ? 13 : A.click ? 9 : 7));
       if (A.cap < 0.3) hoonB = hoonH = false;
       let go = bsClamp((vt - v) * (H ? 1.4 : 0.6), -1, 1); if (go < 0 && v < 0.8) go = 0;
       // stopped behind something that isn't going anywhere, with no way round it, for 4 seconds: Unstick, done for it (three goes,

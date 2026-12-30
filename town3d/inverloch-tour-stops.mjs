@@ -17,7 +17,9 @@ export const STOPS = [
   { id: "hub", on: true, n: "The Hub", at: [-198.6, -381.5, .15, 0], t: "The library, visitor centre and hall, and the doors are open. There are dinosaurs in the corner, and a map of where their bones were found.",
     acts: [{ walk: [[-199.4, -388.6], [-196.6, -389.6], [-192.4, -389]], v: 2.2, see: [[.45, 1.1, -188.6, -386.6, 1]] }, { stay: 4, turn: 1.1 }] },
   { id: "drive", n: "Take a car", at: [-219, -368, -2.4, -.1], t: "You can get into nearly any car in town. This one drives itself down A'Beckett Street to the foreshore. Autodrive will do the same for you.",
-    acts: [{ ride: [-223.5, -363.5], put: [-206, -358.6, 1.46, 0, 6] }, { drive: [62, -231], over: 16, most: 55, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
+    acts: [{ ride: [-223.5, -363.5], put: [-206, -357, 1.43, 0, 8] },
+      // (50 km/h, giving way at the zebra by the clock, at the roundabout's line and coming out onto The Esplanade)
+      { drive: [62, -231], law: 50 / 3.6, give: [[-160.2, -350.8, 8.5, "people", -156.4, -349, 7], [-60, -336.4, 4.2, "cars", -56, -334, 7], [-45.1, -300.5, 4.4, "cars", -41, -291.5, 6.5]], over: 16, most: 90, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
   { id: "inlet", n: "The Inlet", when: T => !!T.pub, at: [5.4, -269.5, -.74, .02], t: () => globalThis.EXPLORE_APP ? "The pub on The Esplanade is open, with the cricket on over the bar. Go in by either door and have a look around." : "The pub on The Esplanade is open, with the cricket on over the bar. Walk up, press Order a beer and it's poured for you.",
     acts: [{ stay: 1.6 }, { walk: [[8, -272.45], [8.8, -273.4], [9.75, -273.9], [10.08, -274.6], [10.25, -275.5], [11.6, -275.5], [13.7, -275.8], [14.6, -277.2], [14.4, -279.6]], v: 2.2, see: [[.52, 1.1, 10.6, -281.4, 1.4]] }, { stay: 3.5, turn: -.7 }] },
   { id: "glade", n: "The Glade", at: [-13, -202.6, -1.45, 0], t: "The home of the Soundshell, and of the farmers' market the local Lions run here on the last Sunday of every month.",
