@@ -2674,7 +2674,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
      want the camera button, just always show the joystick"), every town's since 12 December 2026 ("In all models remove the camera on off
      button and make the look joystick just always show") */
   body.bstown #bsFvJoy { display: none !important; }
-  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: var(--jl, max(18px, env(safe-area-inset-left))); right: auto; }
   /* (and while Free view is holding the car Drive me there took you in, where it was hidden: Ash, 12 December 2026, "Add the joystick back to free view") */
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
@@ -2942,7 +2942,7 @@ body.bsearth #bsLockBtn, body.bsgmap #bsLockBtn { display: none !important; }  /
 .bs-udb.on { background: rgba(255, 255, 255, 0.35); }
 .bs-joy { pointer-events: auto; position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none;
   background: rgba(10, 12, 28, 0.32); border: 1.5px solid rgba(255, 255, 255, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.bs-joy[data-joy="move"] { left: max(18px, env(safe-area-inset-left)); }
+.bs-joy[data-joy="move"] { left: var(--jl, max(18px, env(safe-area-inset-left))); }
 .bs-joy[data-joy="look"] { right: max(18px, env(safe-area-inset-right)); }
 /* No Look stick on a phone, on foot or in anything you drive or fly: a drag anywhere looks round (Ash, 29 December 2026: "On mobile remove the look joystick. Make the whole screen have what is on the
    right 50% (controls look)"). Sky view keeps its own, bottom left (above), as a drag there moves the map */
@@ -3247,6 +3247,9 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
    on the Move stick, near the left edge, set off Facebook's swipe that closes its own browser, and the game slid off the screen).
    The Move stick sits further in there, and a bar offers to open the game in the phone's own browser, where nothing swipes it away */
 html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-left) + 46px)); }
+/* Held upright, the stick's further left, clear of Chat (Ash, 30 December 2026: "Move the joystick more left. Too close to chat"). Chat and Get out stay where they were: --mid, below, still counts the stick as 18 px in. In Facebook's
+   browser it was nearly touching Chat, so it goes from 64 to 40 px, which still keeps a thumb well off the edge its swipe starts from. Sky view's stick is in the same place as Move, but for there */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 500px) { html:not(.inapp) body { --jl: max(8px, env(safe-area-inset-left)); } html.inapp .bs-joy[data-joy="move"] { left: 40px; } }
 .iab-bar { position: fixed; z-index: 99; left: 50%; top: calc(120px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(92vw, 360px); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 16px; background: rgba(20, 18, 36, 0.92); color: #fff; font: 600 0.86rem/1.3 var(--ui); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
 .iab-bar span { flex: 1; }
 .iab-bar a { flex: none; padding: 9px 12px; border-radius: 999px; background: #ffd166; color: #1b1830; font-weight: 700; text-decoration: none; white-space: nowrap; }
