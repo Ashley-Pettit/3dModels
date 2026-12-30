@@ -9,9 +9,13 @@ const shot = name => { writeFileSync(`${out}/${name}.png`, execFileSync("adb", [
 const until = async (f, ms, every = 1000) => { const end = Date.now() + ms; for (;;) { let v; try { v = await f(); } catch {} if (v) return v; if (Date.now() > end) return null; await wait(every); } };
 const front = () => /topResumedActivity=.*?\s([\w.]+)\//.exec(adb("shell", "dumpsys", "activity", "activities"))?.[1] || "", screen = () => { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); return adb("shell", "cat", "/sdcard/ui.xml"); };
 
+// why Android ended the app, in its own words (ANR is "didn't answer in 5 s", which this emulator can do to it while one picture's being drawn), once for each time
+const ended = () => [...adb("shell", "dumpsys", "activity", "exit-info", ID).matchAll(/reason=(\d+ \([^)]*\))[^\n]*?(?:subreason=(\d+ \([^)]*\)))?[\s\S]*?description=([^\n]*)/g)].map(m => [m[1], m[2], m[3].trim()].filter(Boolean).join(", "));
 let ws, n = 0; const asks = new Map();
 const cdp = (method, params = {}) => new Promise((ok, no) => { const id = ++n; asks.set(id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (asks.delete(id)) no(new Error(`${method} took too long`)); }, 400000); });  // (with no graphics chip, one picture of the town can take it minutes)
 const page = async (code, gesture = false) => { const r = await cdp("Runtime.evaluate", { expression: `(async () => (${code}))()`, awaitPromise: true, returnByValue: true, userGesture: gesture }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+// the phone's caught up: it's answered quickly three times running. A person would wait for the picture too, before pressing anything
+const settled = async () => { let quick = 0; await until(async () => { const t = Date.now(); await page("1"); quick = Date.now() - t < 1000 ? quick + 1 : 0; return quick >= 3; }, 300000, 500); };
 async function attach() {
   const at = await until(async () => { const pid = adb("shell", "pidof", ID); adb("forward", "tcp:9222", `localabstract:webview_devtools_remote_${pid}`); const L = await (await fetch("http://127.0.0.1:9222/json")).json(); return L.find(p => p.type === "page" && /^https:\/\/localhost/.test(p.url))?.webSocketDebuggerUrl; }, 120000);
   if (!at) throw new Error("The page never came up"); ws = new WebSocket(at); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
@@ -22,7 +26,7 @@ async function attach() {
 }
 
 try {
-  adb("install", "-r", apk); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");  // (the emulator's own home screen can't keep up, and says so over everything)
+  adb("logcat", "-G", "16M"); adb("install", "-r", apk); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");  // (the emulator's own home screen can't keep up, and says so over everything)
  
   // It has no graphics chip, so it's drawn at half the size, at the same width in the page. Its home screen gets a minute to come right first, or a box about that sits over everything
   adb("shell", "wm", "size", "540x1200"); adb("shell", "wm", "density", "210"); await wait(60000); adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS");
@@ -36,7 +40,7 @@ try {
   const it = await page(`({ app: window.EXPLORE_APP, build: window.EXPLORE_APP_BUILD, ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, mem: navigator.deviceMemory, tall: document.body.scrollHeight, dark: matchMedia("(prefers-color-scheme: dark)").matches, safe: getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-top") })`); report.page = it; console.log(it);
   const size = [...adb("shell", "wm", "size").matchAll(/(\d+)x(\d+)/g)].at(-1).slice(1).map(Number); check("it's the Android app", it.app === "android"); check("it fills the screen", size[1] - it.h * it.dpr < size[1] * 0.07 && Math.abs(it.w * it.dpr - size[0]) < 8, `${it.w * it.dpr}x${it.h * it.dpr} of ${size.join("x")}`); check("the page is no taller than the screen", it.tall <= it.h + 1, `${it.tall} of ${it.h}`);
 
-  adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(1500); check("Back on the first screen doesn't start it, or leave", front() === ID && await page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), front()); await wait(3000);
+  await settled(); adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(1500); check("Back on the first screen doesn't start it, or leave", front() === ID && await page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), front()); await wait(3000);
   const name = await page(`(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.getElementById("bsWelName").getBoundingClientRect())`), top = Math.max(0, size[1] - it.h * it.dpr);
   adb("shell", "input", "tap", String(Math.round(name.x * it.dpr)), String(Math.round(name.y * it.dpr + top))); await wait(5000); adb("shell", "input", "text", "Tom"); await wait(3000); shot("2b-typing"); check("the name goes in from the phone's keyboard", await page(`document.getElementById("bsWelName").value`) === "Tom");
   await page(`document.querySelector(".bs-wel-go").click()`, true); const loaded = await until(() => page(`!document.querySelector(".ex-load") && !!document.querySelector('.bs-joy[data-joy="move"]')?.offsetParent`), 600000, 3000); check("the town opens", loaded); await wait(15000); shot("3-town");
@@ -52,8 +56,8 @@ try {
 
   // Back shuts Settings, then takes two to leave, and the town's as it was afterwards
   await page(`document.getElementById("bsMeBtn").click()`, true); await wait(2500); shot("5-settings"); const ver = await page(`document.querySelector(".bs-me-ver")?.textContent`); report.version = ver; check("Settings says which app it is", /Android app \d/.test(ver || ""), ver);
-  adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(1500); check("Back shuts Settings", front() === ID && await page(`document.getElementById("bsMe").hidden`)); await wait(3000);
-  const born = await page("performance.timeOrigin"); adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(700); const still = front(); adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(2000); check("Back twice leaves", still === ID && front() !== ID, `${still} then ${front()}`);
+  await settled(); adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(1500); check("Back shuts Settings", front() === ID && await page(`document.getElementById("bsMe").hidden`)); await wait(3000);
+  const born = await page("performance.timeOrigin"); await settled(); adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(700); const still = front(); adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(2000); check("Back twice leaves", still === ID && front() !== ID, `${still} then ${front()}`);
   adb("shell", "am", "start", "-n", START); await wait(4000); check("and it's where you left it", front() === ID && await page("performance.timeOrigin") === born);
 
   // a photo, the way the page saves one, and the share sheet
@@ -69,7 +73,8 @@ try {
   cdp("Page.crash").catch(() => {}); const said = await until(() => /The town closed/.test(screen()), 60000, 2000); check("it says so if the phone shuts the town", said); shot("8-closed");
   const at = said && /text="Open again"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i.exec(screen()); if (at) { const [x0, y0, x1, y1] = at.slice(1).map(Number); adb("shell", "input", "tap", String((x0 + x1) / 2 | 0), String((y0 + y1) / 2 | 0)); }
   ws = null; await wait(5000); await attach(); check("and opens again", await until(() => page(`document.readyState !== "loading"`), 120000));
-} catch (e) { check("the whole way through", false, String(e?.stack || e)); try { shot("x-stopped"); } catch {} }
+} catch (e) { let why = []; try { why = ended(); } catch {} check("the whole way through", false, `${why.length ? `Android ended the app: ${why.join("; ")}. ` : ""}${e?.stack || e}`); try { shot("x-stopped"); } catch {} }
+try { report.ended = ended(); console.log("ended", report.ended); } catch {}
 report.missing = [...new Set(report.missing)]; report.errors = [...new Set(report.errors)].slice(0, 20); check("nothing the page asks its own files for is missing", !report.missing.length, report.missing.join(", ")); check("no errors", !report.errors.length, report.errors.join(" | "));
-writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2)); try { writeFileSync(`${out}/log.txt`, spawnSync("adb", ["logcat", "-d", "-t", "3000"], { encoding: "utf8", maxBuffer: 1e8 }).stdout || ""); } catch {}
+writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2)); try { writeFileSync(`${out}/log.txt`, spawnSync("adb", ["logcat", "-d", "-b", "main,system,events,crash", "-t", "40000"], { encoding: "utf8", maxBuffer: 1e8 }).stdout || ""); } catch {}
 process.exit(Object.values(report.checks).every(v => v === "ok") ? 0 : 1);
