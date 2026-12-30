@@ -11975,6 +11975,17 @@ enough for its corner to clear", and "buildings is the key one".
 - **All three towns, and everything on wheels:** it asks what already stops them (`civicStep`, `roadFit`, `trafficTravel`), so parked cars and the traffic are the same. Escape Artist's bots have their own (`escape-bot.mjs`), left alone.
 - `node --test tools/test-inverloch-wall-slide.mjs`. No listener, timer, fetch or page change. **Not tried on an iPhone.**
 
+## Escape Artist: no Turn left, Drive for me or Turn right (31 December 2026)
+
+Ash, with a picture of the three: "Hide these 3 btns during escape artist".
+
+- **The buttons** (`.bs-ez`, a computer with Simple controls only) go with the same rule as a race's: `body.bstown:is(.bsracing, .bstag)`. Nothing's left in their row of the tray, so it closes up. They're back as `bstag` goes: the game's over and the winners are
+  done, or you've left it. A phone never had them.
+- **Their keys** (G, < and >) do nothing in a game (`ezNone`), so G can't start the car driving itself. With WASD they had no buttons, only two lines in the list of controls, and those go too. The game's own keys are 1, 2, 3, V, F and R.
+- **A car that's driving itself stops** as the game starts (`C.tagRules`).
+- **What stays:** a click on the road in Simple still drives you there, as it did, and any driving key takes the wheel back. The game's own Autodrive isn't this one (`escape-powers.mjs`).
+- `node --test tools/test-inverloch-escape-drive-for-me.mjs`. No listener, timer or fetch, and nothing changes on a phone.
+
 ## Inverloch: a guided tour (30 December 2026)
 
 Ash: "add a tour inverloch prime, admin setting leave it off by default for now. I want it to tour inverloch for me, i can start or pause or stop the tour at any time. Shows me all the cool things around town, all the high res areas. Eagles nest
@@ -11988,7 +11999,7 @@ lookout, shops, glade, etc... All the things I can get in. Occasionally fly, occ
 - **How it moves you:** on foot along a line with its corners rounded, the view easing round to what there is to see. In a car by Autodrive, on the beach and the water by the stick, and in the air by the helicopter's and the plane's own Autodrive with a way of its own (`P.ap.by`). `F.swing` takes the usual view behind you round to one side.
   Between places the screen goes navy with the next stop's name, till the new place is drawn, so a jump's loading is behind that.
 - **You can always take over:** the Move stick, a driving key, a click to walk, getting in or out, Sky view or a jump of your own all pause it, and Resume carries on from there, or takes you back. Looking round doesn't pause it. A game starting ends it. Away for more than a minute and a half, it's paused when you're back.
-- **Stop** leaves you where you are on foot. From something it was driving you're put beside it, or at the nearest stop if that's the air or the water, and it goes back to where it lives. If somebody's in one of them, that stop's skipped, or it takes a parked car.
+- **Stop** leaves you where you are on foot. From something it was driving you're put beside it, or at the nearest stop if that's the air or the water, and it goes back to where it lives. If somebody's in one of them, that stop's skipped.
 - **To everybody else** you're somebody walking, driving or flying past. It never gets in the hotrod or the police car, so it can't start a fight or a game, and it leaves the golden ones alone, as nothing says where they are.
 - **Rescue 31's radio** is quiet while the tour has her (`sesTick`), or a call-out came up two stops later.
 - **Watched right through** in a browser at 960 x 540, 1280 x 720 and a phone's size, held up and sideways, with every way on foot walked against the town's walls. **Not tried on a real iPhone.**
