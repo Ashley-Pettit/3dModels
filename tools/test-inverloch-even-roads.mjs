@@ -38,3 +38,12 @@ test("west of Pensioners Point it's as gentle, all the way under the bank and in
       assert.ok(Math.abs(slope) < 5, `${q}: ${slope.toFixed(1)} in 100 at ${x.toFixed(0)}, ${z.toFixed(0)}`); assert.ok(Math.abs(lean) < 6, `${q}: leans ${lean.toFixed(1)} in 100 at ${x.toFixed(0)}, ${z.toFixed(0)}`); }
     assert.ok(ups < 17, `${q}: ${ups.toFixed(1)} m up and down`); const near = y.slice(200, 310); assert.ok(Math.max(...near) - Math.min(...near) < 1, `${q}: ${(Math.max(...near) - Math.min(...near)).toFixed(2)} m between the highest and lowest where he stood`); }
 });
+
+const HILL = along([...piece(491, true), ...piece(263, true).slice(1)]);
+
+test("Williams Street goes evenly up the hill from the bakery to the BP, so the lines on it run straight", () => {
+  // (it went up in steps, 1 in 100 and then 9, up to 42 cm off an even slope: Ash, 30 December 2026, with a picture of the bike lane's lines waving, "is this line meant to be like this?")
+  for (const i of [491, 263]) assert.equal(names[roads[i][4]], "Williams Street"); assert.ok(Math.abs(HILL.length - 199) < 4, `${HILL.length} m`);
+  for (const [q, land] of Object.entries(LANDS)) for (const o of [-4.35, -3.1, 0, 3.1, 4.35]) { const y = HILL.map(([x, z, nx, nz]) => land(x + nx * o, z + nz * o));
+    for (let s = 12; s < 182; s++) { const slope = (y[s + 6] - y[s]) / 6 * 100, bump = Math.abs(y[s] - (y[s - 12] + y[s + 12]) / 2); assert.ok(slope > 3 && slope < 6.6, `${q}: ${slope.toFixed(1)} in 100, ${s} m up and ${o} m across`); assert.ok(bump < .09, `${q}: ${bump.toFixed(2)} m off an even slope, ${s} m up and ${o} m across`); } }
+});

@@ -11885,3 +11885,15 @@ Ash: "Investigate delay in cars in escape artist its to do with multiplayer and 
 - **On the Australian beta** (`tools/relay-worker/README.md`) a person's car is about 0.11 s behind and that gap is about 7 m. Bots hadn't been sped up with people there; they have now.
 - Worked out with the page's own code, the relays' times as measured from Ash's PC that morning, and pretend phones. Not with real ones.
 - `node --test tools/test-inverloch-escape-bots-sent.mjs`
+
+## Inverloch: Williams Street's lines, and the car on them (30 December 2026)
+
+Ash, with a picture looking down Williams Street from High Street: "is this line meant to be like this? And this car?"
+
+- **The two lines are real:** a bike lane each side, in Street View of October 2025. What was wrong is that they waved and stopped dead just short of High Street.
+- **They waved because the hill did.** The land's a spot every 10 m, and the street went up in steps, 1 in 100 and then 9, up to 42 cm off an even slope. It's asphalt all over, so only the lines showed it. It's the third line in `ROADS` (`tools/inverloch/even_roads.py`), with `land`: the land's own
+  heights smoothed along the street, with no survey to download, as it's a steady hill already. 4 to 6 in 100 now, 6 cm at most off an even slope. 127 of `height.png`'s spots, none by more than 40 cm as drawn. It's 31 KB bigger, as it was packed without zopfli.
+- **They carry on now** (`LINES` in `inverloch-junction.mjs`): dashes over High Street's mouth on that side, both lines as far as the shops go, then the one by the traffic, up to the BP's own dashes. By eye off Street View, not measured. **Not done:** the bicycles painted in the lanes and the marks between the parking bays.
+- **The car** was most likely one somebody in town had driven there and got out of, which is where it stays for everybody: the same spot had one like that 40 minutes later, a parked car off A'Beckett Street. It was a metre too far left because Drive for me kept a quarter of the street's width from the middle, 3.2 m there, where the lane's middle is 1.75. The traffic had the same put right on 22 November
+  (`townLaneOf`); `laneOf` in `townCar` goes by it on two-way streets now, in all three towns. One-way ones are as they were.
+- `node --test tools/test-inverloch-junction.mjs tools/test-inverloch-even-roads.mjs tools/test-inverloch-town-bots.mjs`. **Not tried on an iPhone.** No listener, timer, fetch or page change.
