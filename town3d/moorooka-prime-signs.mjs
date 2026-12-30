@@ -7,7 +7,7 @@
 //
 // They're made up: there are no signs on that grass. It was picked because it's the one piece of public grass by the start that's big enough, and you can stand on the footpath to read them. They turn 45 degrees
 // off the street, towards the corner, so you see all three from there. Not Luxworth Place: that's a memorial.
-import { ARCH, OUTLINE, SIDE, UP, W, faces, hit, installPrimeSigns as put, paint } from "./inverloch-prime-signs.mjs?v=36";  // (the copy Inverloch's own page asks for. Raise this whenever theirs goes up)
+import { ARCH, OUTLINE, SIDE, UP, W, faces, hit, installPrimeSigns as put, paint } from "./inverloch-prime-signs.mjs?v=37";  // (the copy Inverloch's own page asks for. Raise this whenever theirs goes up)
 
 // the vet's own measure, as in moorooka-vet-back.mjs: x from Durack Street north along its front, o out from it to Beaudesert Road. The grass is from x -10.2, the back of the kerb, to -6.75, the footpath
 const V = [-230.4, -460.5], X = [.16897, -.98562], N = [.98562, .16897], on = (x, o) => [V[0] + X[0] * x + N[0] * o, V[1] + X[1] * x + N[1] * o], HALF = Math.SQRT1_2, FACE = [(X[0] + N[0]) * HALF, (X[1] + N[1]) * HALF];
@@ -21,7 +21,7 @@ export const HERE = SIGNS[1].at, OFF = 4.1;   // (the middle one, and how far ou
 export const ends = q => [-1, 1].map(s => [q.at[0] + s * q.face[1] * W / 2, q.at[1] - s * q.face[0] * W / 2]);   // its left end and its right, as you face it
 
 // ---- the pictures, with the tools paint() hands over. Each is 1000 across and TALL high: the words go down to about 450 and the button's at 656 to 740
-export const pictures = ({ g, dot, poly, pill, swell, TALL }) => {
+export const pictures = ({ g, dot, poly, pill, swell, TALL, games = true }) => {
   // a house on stumps, with its gable to you
   const house = (x, y, s, wall, roof) => { const P = (a, b) => [x + a * s, y + b * s]; for (const a of [-52, -18, 18, 52]) pill(...P(a - 4, -26), 8 * s, 34 * s, 2 * s, "#3d3a44"); poly([P(-62, -26), P(62, -26), P(62, -84), P(-62, -84)], wall); poly([P(-76, -80), P(0, -132), P(76, -80)], roof); poly([P(-46, -84), P(0, -116), P(46, -84)], "rgba(255,250,240,.85)"); poly([P(-46, -38), P(-18, -38), P(-18, -70), P(-46, -70)], "#4d6b86"); poly([P(18, -38), P(46, -38), P(46, -70), P(18, -70)], "#4d6b86"); poly([P(-10, -26), P(10, -26), P(10, -70), P(-10, -70)], "#8c4a35"); };
   const jacaranda = (x, y, s) => { pill(x - 5 * s, y - 60 * s, 10 * s, 64 * s, 4 * s, "#5a4538"); for (const [a, b, r, c] of [[-34, -82, 34, "#9a7bd1"], [32, -84, 36, "#8d6cc7"], [0, -108, 42, "#ad90df"], [-8, -76, 32, "#a586da"]]) dot(x + a * s, y + b * s, r * s, c); };
@@ -37,7 +37,7 @@ export const pictures = ({ g, dot, poly, pill, swell, TALL }) => {
       g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 7; g.setLineDash([3, 17]); g.lineCap = "round"; g.beginPath(); g.moveTo(1000, 452); g.bezierCurveTo(930, 500, 880, 432, 812, 470); g.stroke(); g.setLineDash([]);
       g.save(); g.translate(748, 500); g.scale(-.92, .92); g.rotate(-.32); poly([[-66, -9], [30, -13], [64, -4], [68, 4], [30, 13], [-60, 9]], "#fffaf0"); poly([[-8, -4], [22, -4], [-22, 74], [-44, 74]], "#fff"); poly([[-6, -8], [18, -8], [2, -52], [-14, -52]], "#ffd9c7"); poly([[-66, -9], [-48, -9], [-66, -42], [-80, -42]], "#ffd257"); dot(72, 0, 7, "#8e2c20"); g.restore();
       // the T-rex, looking over the roofs
-      g.save(); g.translate(905, 640); g.scale(-.98, .98); poly([[-90, 160], [-84, 30], [-52, -34], [6, -74], [96, -78], [142, -50], [138, -26], [66, -10], [40, 0], [112, 30], [104, 48], [30, 50], [8, 74], [30, 160]], "#3f7a3c"); poly([[-90, 160], [-84, 30], [-52, -34], [-20, -56], [-46, 40], [-40, 160]], "#356a33"); poly([[40, 0], [66, -10], [138, -26], [112, 30]], "#a3261d"); for (let i = 0; i < 6; i++) { poly([[60 + i * 13, -9 - i * 2.6], [70 + i * 13, -11 - i * 2.6], [66 + i * 13, 7 - i * 2]], "#fffaf0"); if (i < 5) poly([[52 + i * 12, 5 + i * 5.2], [61 + i * 12, 9 + i * 5.2], [59 + i * 12, -7 + i * 5]], "#fffaf0"); } dot(30, -48, 11, "#ffd257"); dot(34, -48, 5, "#1d2a1a"); g.restore();
+      if (games) { g.save(); g.translate(905, 640); g.scale(-.98, .98); poly([[-90, 160], [-84, 30], [-52, -34], [6, -74], [96, -78], [142, -50], [138, -26], [66, -10], [40, 0], [112, 30], [104, 48], [30, 50], [8, 74], [30, 160]], "#3f7a3c"); poly([[-90, 160], [-84, 30], [-52, -34], [-20, -56], [-46, 40], [-40, 160]], "#356a33"); poly([[40, 0], [66, -10], [138, -26], [112, 30]], "#a3261d"); for (let i = 0; i < 6; i++) { poly([[60 + i * 13, -9 - i * 2.6], [70 + i * 13, -11 - i * 2.6], [66 + i * 13, 7 - i * 2]], "#fffaf0"); if (i < 5) poly([[52 + i * 12, 5 + i * 5.2], [61 + i * 12, 9 + i * 5.2], [59 + i * 12, -7 + i * 5]], "#fffaf0"); } dot(30, -48, 11, "#ffd257"); dot(34, -48, 5, "#1d2a1a"); g.restore(); }
       house(742, 736, .86, "#efe6d2", "#9c4436"); house(930, 752, 1, "#cfe0e4", "#5a6472"); swell(716, 10, 2.1, SIGNS[0].sea[1]);
       // the ibis, and what it's after
       poly([[196, 742], [262, 742], [272, 640], [186, 640]], "#2f6b46"); poly([[180, 642], [278, 642], [272, 622], [188, 622]], "#c9382e"); ibis(122, 752, 1.12); swell(748, 6, 3.6, SIGNS[0].sea[0]); },
@@ -89,9 +89,9 @@ export function build(K, kit, ys) { const { rgb, shade, line } = kit, T = .05, t
 
 const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 // one of MOO_PIECES: the boards and their faces, put up with the town and again if the ground's found to be somewhere else
-export function install(T, m, { kit }) { let H = null, at = null; const heights = () => SIGNS.map(q => m.groundAt(...q.at)), draw = () => { at = heights(); const K = kit.kit(m), touch = coarse(); K.piece(() => build(K, kit, at)); H?.remove?.(); H = m.addParts([...K.out, { ...faces(at, SIGNS), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024, { signs: SIGNS, name: "MOOROOKA PRIME", draw: pictures }), unlit: true, matrix: ID.slice() }]); };
+export function install(T, m, { kit }) { let H = null, at = null; const heights = () => SIGNS.map(q => m.groundAt(...q.at)), draw = () => { at = heights(); const K = kit.kit(m), touch = coarse(); K.piece(() => build(K, kit, at)); H?.remove?.(); H = m.addParts([...K.out, { ...faces(at, SIGNS), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024, { signs: SIGNS, name: "MOOROOKA PRIME", draw: pictures, games: T.gamesOn !== false }), unlit: true, matrix: ID.slice() }]); };
   draw(); return { walls: C => { for (const q of SIGNS) { const [a, b] = ends(q), [nx, nz] = q.face, ux = (b[0] - a[0]) / W, uz = (b[1] - a[1]) / W, P = (u, o) => [a[0] + ux * u + nx * o, a[1] + uz * u + nz * o]; C.polygon([P(-.28, .12), P(W + .28, .12), P(W + .28, -.12), P(-.28, -.12)]); } },
-    swapped: () => { if (heights().some((y, i) => Math.abs(y - at[i]) > .02)) draw(); }, remove: () => { H?.remove?.(); H = null; } }; }
+    swapped: () => { if (heights().some((y, i) => Math.abs(y - at[i]) > .02)) draw(); }, gamesSet: draw, remove: () => { H?.remove?.(); H = null; } }; }  // (gamesSet: Games turned on or off, so the picture has its T-rex or hasn't)
 // what a tap does, and the card. (menu: how to fetch what they open)
-export const installPrimeSigns = (T, m, o) => put(T, m, { menu: n => import("./moorooka-prime-menu.mjs?v=24" + (n ? "&again=" + n : "")), ...o, signs: SIGNS, here: HERE, town: "Moorooka", off: OFF, drawn: false });
+export const installPrimeSigns = (T, m, o) => put(T, m, { menu: n => import("./moorooka-prime-menu.mjs?v=25" + (n ? "&again=" + n : "")), ...o, signs: SIGNS, here: HERE, town: "Moorooka", off: OFF, drawn: false });
 export { hit };

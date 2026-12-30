@@ -30,7 +30,7 @@ test("a tap lands on the sign you tapped, from the footpath, and not on one behi
 });
 test("the first sign has everything Ash asked for, and each has a picture", () => {
   // (his first list, and the six he said yes to on 26 December 2026: the seagull, the three motorbikes, the kangaroo and the dolphin)
-  assert.deepEqual(M.FUN.filter(f => !f.silly).map(f => f.id), ["plane", "helicopter", "drone", "pigeon", "seagull", "sports-bike", "cruiser", "trail-bike", "qantassaurus"]); assert.deepEqual(M.FUN.filter(f => f.silly).map(f => f.id), ["possum", "kangaroo", "dolphin", "race", "escape", "trex"]);
+  assert.deepEqual(M.FUN.filter(f => !f.silly).map(f => f.id), ["plane", "helicopter", "drone", "pigeon", "seagull", "sports-bike", "cruiser", "trail-bike", "qantassaurus"]); assert.deepEqual(M.FUN.filter(f => f.silly).map(f => f.id), ["possum", "kangaroo", "dolphin", "escape", "race", "trex"]);
   for (const f of M.FUN) { assert.ok(f.n && f.t && f.t.length < 80, f.id); const n = size(`prime/${f.id}.webp`); assert.ok(n > 1000 && n < 16000, `${f.id} ${n}`); assert.ok(f.go || f.wild || f.at.every(Number.isFinite) && f.off > 1 && f.off < 10, f.id); }
   // (they start where TOWN_RIDES has them, if the town can't say where they are now)
   assert.match(app, /inv: \{ planes: \[\{ x: 668, z: -2703\.5, h: -1\.5708, name: "The plane"/); assert.match(app, /\{ x: -261, z: -475\.5, h: 1\.75, heli: true, name: "The helicopter"/); assert.ok(app.includes("TOWN_RIDES.inv.drone = [{ at: [-318.481, 120.378, 1.1]"));

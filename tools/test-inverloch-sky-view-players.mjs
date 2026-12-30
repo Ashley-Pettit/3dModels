@@ -5,7 +5,7 @@ import fs from "node:fs";
 const app = fs.readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, from); return app.slice(a, b); };
 const upCode = cut("    const FIG = /", ", manOff") + ";\n" + cut("    const upTop = b =>", "\n"), seenCode = cut("    const known = b =>", "\n") + "\n" + upCode;
-const about = players => { const P = {}; new Function("P", "peers", "exSay", "performance", `${seenCode}\n${cut("    P.list = () =>", "\n    // (holding on")}\n${cut("    P.arlos = () =>", "\n")}\nP.poseOf = ${cut("P.poseOf = id =>", "  // (where they are: the race").slice(11)}`)(P, new Map(Object.entries(players)), a => a, { now: () => 1000 }); return P; };
+const about = (players, T = {}) => { const P = {}; new Function("P", "peers", "exSay", "performance", "T", `${seenCode}\n${cut("    const seenAs = ", "\n")}\n${cut("    P.list = () =>", "\n    // (holding on")}\n${cut("    P.arlos = () =>", "\n")}\nP.poseOf = ${cut("P.poseOf = id =>", "  // (where they are: the race").slice(11)}`)(P, new Map(Object.entries(players)), a => a, { now: () => 1000 }, T); return P; };
 const who = (b, more = {}) => ({ name: "Rod", b: { x: 5, y: 1, z: 6, h: 2, p: 0, r: 0, k: "walk", fx: 0, free: false, ...b }, shown: { x: 5, y: 1, z: 6, h: 2, p: 0, r: 0 }, arlo: { x: 7, z: 6, h: 0, t: 900 }, ...more });
 
 test("up in Sky view there's nobody there to draw, follow or walk a dog", () => {
@@ -22,6 +22,14 @@ test("up from a car, it's still there and still theirs: where it's drawn, not a 
 });
 test("a ghost in the T-rex fight stays, so a friend can bring them back", () => {
   const upTop = new Function(`${upCode}\nreturn upTop;`)(); assert.deepEqual([upTop({ k: "walk~a1", free: true }), upTop({ k: "ghost", free: true }), upTop({ k: "walk", free: false }), upTop(null)], [true, false, false, false]);
+});
+// (Ash, 30 December 2026: "If people have games off, do no render the dino or spud cars or anything to do with the fight")
+test("with Games off nobody's in the potato hotrod or a ghost: a car of their colour with no seat for you, and a person", () => {
+  const L = T => about({ rod: who({ k: "hotrod" }), ben: who({ k: "ghost" }), dad: who({ k: "car~0c8322b" }), jo: who({ k: "walk~a1" }) }, T).list().map(q => [q.k, q.kind]);
+  assert.deepEqual(L({ gamesOn: true }), [["hotrod", "hotrod"], ["ghost", "ghost"], ["car", "car~0c8322b"], ["walk", "walk~a1"]]); assert.deepEqual(L({ gamesOn: false }), [["taken", "car"], ["walk", "walk"], ["car", "car~0c8322b"], ["walk", "walk~a1"]]);
+  const reach = cut("    const RIDE_REACH = {", "\n"); assert.ok(!/\btaken:/.test(reach) && !/\btaken:/.test(cut("    const CLING_TOP = {", "\n")), "nothing to get in, or for the possum to hold on to");
+  // what's drawn goes by that, and what they've taken by what they're really in: a car that's only drawn isn't one of the town's
+  const frame = cut("      for (const [id, q] of peers) { if (!q.b) continue;", "        // where they are now, as near as can be told"); assert.match(frame, /: seenAs\(q\.b\.k\), \[base, lc\]/); assert.match(frame, /peerTook\?\.\(id, String\(q\.b\.k\)\.split\("~"\)\[0\], /);
 });
 test("the frame takes their figure, name and arrow away, and sets them down fresh", () => {
   const frame = cut("      for (const [id, q] of peers) { if (!q.b) continue;", "        // where they are now, as near as can be told");
