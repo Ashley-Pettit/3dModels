@@ -1,0 +1,176 @@
+// The guided tour of Inverloch Prime (Ash, 30 December 2026: "I want it to tour inverloch for me, i can start or pause or stop the tour at any time ... Occasionally fly, occasionally drive, start with a walk. It should
+// occasionally teleport so its not boring with long drives"). This is what runs it; the stops, their words and the ways between them are in inverloch-tour-stops.mjs.
+// It's only fetched for somebody who gets it: Settings, Admin, Guided tour, off to start with (invTourFor in app.html).
+//
+// How it goes: each stop is a list of things to do, and each of those is a generator that's stepped once a frame, before you're moved (step, from bsFlyTick). So a pause is just not stepping it, and it carries on from the same place.
+// - On foot it's you that's moved, along a line rounded at its corners, with the view easing round to what there is to see. In a car, a boat or in the air it's the town's own Autodrive, or the same stick and flying a person has.
+// - Between places that are too far apart the screen goes navy with the next stop's name on it, and it comes back once the new place is drawn, so whatever a jump has to load is behind that.
+// - Take over whenever you like: the Move stick, the driving keys, a click to walk, getting in or out of something, Sky view or a jump of your own all pause it. Looking round doesn't: the view comes back to the tour by itself.
+// - It's only ever your own view and your own person. To anybody else in town you're somebody walking, driving or flying past.
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k), GO_KEY = /^(Key[WASDCX]|Space|Arrow)/;
+
+// a line with its corners rounded (each pass cuts them, so it never leaves the inside of the line you gave it), and how far along each point is
+export function trail(points, passes = 3) {
+  let P = points.map(p => p.slice()); for (let n = 0; n < passes && P.length > 2; n++) { const Q = [P[0]]; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], mix = f => a.map((v, k) => v + (b[k] - v) * f); if (i) Q.push(mix(0.25)); if (i + 2 < P.length) Q.push(mix(0.75)); } Q.push(P[P.length - 1]); P = Q; }
+  const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = S[S.length - 1]; let k = 0;
+  const at = s => { s = clamp(s, 0, L); if (S[k] > s) k = 0; while (k + 2 < S.length && S[k + 1] < s) k++; const f = S[k + 1] > S[k] ? (s - S[k]) / (S[k + 1] - S[k]) : 0; return P[k].map((v, i) => v + (P[Math.min(k + 1, P.length - 1)][i] - v) * f); };
+  const near = (x, z, from = 0, reach = 60) => { let best = from, d = Infinity; for (let s = from; s <= Math.min(L, from + reach); s += 1) { const p = at(s), e = Math.hypot(p[0] - x, p[1] - z); if (e < d) { d = e; best = s; } } return [best, d]; };
+  return { P, L, at, near };
+}
+// eases one number to another without a jerk: v is [where it is, how fast it's going]
+const glide = (v, to, dt, secs, most) => { const w = 2 / secs, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), d = clamp(v[0] - to, -most * secs, most * secs), t = (v[1] + w * d) * dt; v[1] = (v[1] - w * t) * e; v[0] = v[0] - d + (d + t) * e; };
+
+const CSS = `
+.bs-tour-veil { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; background: #0b2239; color: #fff; opacity: 0; pointer-events: none; transition: opacity .32s ease; }
+.bs-tour-veil.on { opacity: 1; }
+.bs-tour-veil b { font: 800 clamp(26px, 5.2vw, 46px)/1.15 var(--ui, system-ui, sans-serif); letter-spacing: -.01em; padding: 0 24px; text-align: center; }
+.bs-tour { position: absolute; z-index: 5; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(460px, calc(100% - 32px)); padding: 11px 14px 12px; border-radius: 16px; color: #fff; pointer-events: auto;
+  background: rgba(24, 27, 44, .86); box-shadow: 0 6px 24px rgba(0, 0, 0, .28); -webkit-user-select: none; user-select: none; font: 500 14px/1.4 var(--ui, system-ui, sans-serif); }
+.bs-tour[hidden] { display: none; }
+.bs-tour-t { display: flex; align-items: baseline; gap: 10px; }
+.bs-tour-t b { flex: 1; font-size: 16px; font-weight: 700; min-width: 0; }
+.bs-tour-t span { font-size: 12px; opacity: .78; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bs-tour p { margin: 3px 0 9px; }
+.bs-tour-b { display: flex; gap: 8px; }
+.bs-tour-b button { flex: 1; min-height: 44px; border: 0; border-radius: 11px; font: inherit; font-weight: 650; color: #fff; background: rgba(255, 255, 255, .16); cursor: pointer; touch-action: manipulation; }
+.bs-tour-b button.main { flex: 1.5; color: #14182b; background: #ffd23f; }
+.bs-tour-b button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .bs-tour-b button:hover { background: rgba(255, 255, 255, .26); } .bs-tour-b button.main:hover { background: #ffdd6e; } }
+/* a phone held up: up under the buttons, clear of the sticks and what's in the corners down there. Held sideways: low in the middle, between them */
+@media (pointer: coarse) and (orientation: portrait) { .bs-tour { bottom: auto; top: calc(104px + env(safe-area-inset-top)); width: calc(100% - 24px); padding: 9px 12px 10px; font-size: 13.5px; } .bs-tour-t b { font-size: 15px; } .bs-tour p { margin: 2px 0 8px; } }
+@media (orientation: landscape) and (max-height: 520px) { .bs-tour { bottom: calc(8px + env(safe-area-inset-bottom)); width: min(400px, calc(100% - 392px)); padding: 7px 10px 8px; font-size: 12.5px; line-height: 1.3; border-radius: 14px; } .bs-tour-t b { font-size: 14px; } .bs-tour p { margin: 1px 0 6px; } .bs-tour-b { gap: 6px; } .bs-tour-b button { min-height: 40px; } }
+/* what would only be in the way while it's showing you round. It's all still there, and it's back as soon as you pause */
+/* (the Tour button makes that row longer: On foot and Sky view move along to make room, as they do for Arlo's. A small phone held sideways: only its picture) */
+@media (min-width: 1000px) { body.bstown:has(#bsTourBtn:not([hidden])) .bs-town-mode { left: min(50%, calc(100% - 597px)); } body.bstown:has(#bsTourBtn:not([hidden])):has(.bs-slides > .bs-arlo:not([hidden])) .bs-town-mode { left: min(50%, calc(100% - 701px)); } }
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 760px) { .bs-fly .bs-slides > #bsTourBtn { width: 34px; padding: 0; justify-content: center; } #bsTourBtn > span { display: none; } }
+/* (a small window: the list of keys would be under the card) */
+@media (max-width: 1180px) { body:has(.bs-tour:not([hidden])) .bs-keys { opacity: 0; pointer-events: none; } }
+body.bstour :is(.bs-upchip, #bsCarBtn, .bs-keys, .bs-arlo-tag, #toast), body.bstour:not(.bsplane) .inv-embed-labels { opacity: 0 !important; pointer-events: none !important; }
+/* (a computer has what you can press in a car or a boat low in the middle too, in one tray: out of the way while it's driving, and draw() stands the card on top of it once you've got it) */
+@media (hover: hover) and (pointer: fine) { body.bstour :is(.bs-ridebar, .bs-ridebtn) { visibility: hidden !important; } }
+@media (prefers-reduced-motion: reduce) { .bs-tour-veil { transition-duration: .01s; } }`;
+
+export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
+  const F0 = fly(), C = T.car, box = document.getElementById("bsFly"), row = document.querySelector("#bsFly .bs-slides"); if (!F0 || !C || !box || !row) return null;
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const css = make("style"); css.textContent = CSS; document.head.append(css);
+  // ---- the button, and what's on the screen while it's going
+  const btn = make("button", "bs-fly-x bs-tour-go"); btn.type = "button"; btn.id = "bsTourBtn"; btn.innerHTML = icon; btn.append(make("span", "", "Tour")); btn.setAttribute("aria-label", "Guided tour"); btn.title = "Guided tour: sit back and be shown round"; btn.hidden = true;
+  const veil = make("div", "bs-tour-veil"), veilName = make("b"); veil.setAttribute("aria-hidden", "true"); veil.append(veilName);
+  const card = make("section", "bs-tour"), top = make("div", "bs-tour-t"), name = make("b"), count = make("span"), text = make("p"), foot = make("div", "bs-tour-b"), bPause = make("button", "main", "Pause"), bNext = make("button", "", "Next stop"), bStop = make("button", "", "Stop");
+  card.setAttribute("aria-label", "Guided tour"); text.setAttribute("aria-live", "polite"); for (const b of [bPause, bNext, bStop]) b.type = "button"; top.append(name, count); foot.append(bPause, bNext, bStop); card.append(top, text, foot); card.hidden = true;
+  row.prepend(btn); box.prepend(veil); box.append(card);
+  // (a press on the card is the card's: never a look round, a walk or a shot at the town behind it)
+  for (const t of ["pointerdown", "pointerup", "click", "dblclick"]) card.addEventListener(t, e => e.stopPropagation(), { passive: true });
+
+  let run = null, fix = null, paused = false, why = "", i = 0, stops = [], S = null, again = 0, idle = 9, clock = 0, real = 0, going = false, shown = "", allowed = false, seen = performance.now(), lastPose = null;
+  const cam = { y: [0, 0], p: [0, 0], off: [0, 0], was: null }, want = { ride: null, x: 0, z: 0, yaw: 0, pitch: 0 }, swing = [0, 0, 1];
+  const ground = (x, z) => T.model.groundAt?.(x, z) ?? 0, games = () => T.race?.active?.() || T.tag?.active?.() || C.rexInfo?.()?.live || C.inGame?.();
+  const at = () => C.in ? C.where?.() || fly().pos : fly().pos, thumbs = F => !!F?.joys?.some(j => j.held());
+
+  // ---- the generators' own words. Each one's given how long the frame was
+  function* wait(secs) { for (let t = 0; t < secs;) t += yield; }
+  const dark = on => veil.classList.toggle("on", on);
+  // the screen's back once the new place is drawn: a few quick frames in a row, or 2.6 seconds at most
+  function* settle(least) { let t = 0, good = 0; while (t < least || (good < 5 && t < 2.6)) { yield; t += real; good = real < 0.07 ? good + 1 : 0; } }
+  // out of whatever the tour's in, and that goes back to where it lives (what's been driven off would be left all over town). Never something you got into yourself
+  const drop = () => { if (!C.in) return; const w = want.ride; if (w && w.is()) { if (w.G) w.G.goHome = true; if (w.home) { C.raceWarp(...w.home); C.carPoke(c => { c.v = 0; }); } C.out(); if (w.G) w.G.goHome = false; } else C.out(); };
+  const look = (yaw, pitch) => { const F = fly(); cam.y = [yaw, 0]; cam.p = [pitch, 0]; cam.off = [0, 0]; cam.was = null; F.yaw = yaw; F.pitch = pitch; };
+  function* jump(spot, title) { going = true; veilName.textContent = title || ""; dark(true); yield* wait(0.4); drop(); want.ride = null; aim([0, 0, 1]);
+    if (T.startAt(spot) === false) return false; look(spot[2], spot[3] || 0); Object.assign(want, { x: spot[0], z: spot[1], yaw: spot[2], pitch: spot[3] || 0 }); going = false; yield* settle(title ? 1.15 : 0.4); return true; }
+  const arrive = () => dark(false);
+
+  // the ride called this. is(): are you in it? free(): could you be?
+  const NAME = q => q.src?.name || q.home?.name, rideOf = what => { const carAt = Array.isArray(what), P = carAt ? null : C.planes.find(q => NAME(q) === what), G = carAt || P ? null : C.owns.find(q => NAME(q) === what), A = carAt || P || G ? null : C.zoo?.find(q => q.k === what);
+    // (one of the cars parked along the streets, by where it stands: the nearest to there, a few doors up if that one's out. home: where it goes back to)
+    if (carAt) { const q = T.model.nearestCar?.(what[0], what[1], 6) || T.model.nearestCar?.(what[0], what[1], 60); return q ? { what, o: q, home: [q.x, q.z, q.heading], free: () => true, is: () => !!C.in && C.where?.()?.kind === "car" && C.carPoke?.(c => !!c.id && String(c.id) === String(q.id)) === true, in: () => C.getIn({ ...q, distance: 0 }) } : null; }
+    const o = P || G || A; if (!o) return null;
+    return { what, P, G, A, o, free: () => !o.takenBy && !o.locked && !o.shut, is: () => { const w = C.in && C.where?.(); if (!w) return false; if (P) return w.kind === "plane" && Math.hypot(w.x - P.x, w.z - P.z) < 1; if (A) return w.kind === "animal" && w.animal === A.k; return w.kind === "car" && C.carPoke?.(c => c.own === G) === true; }, in: () => C.getIn(P ? { plane: P } : A ? { animal: A } : { own: G, gold: false }) }; };
+  const getIn = R => { const F = fly(); if (R.is()) return true; if (C.in || !R.free() || !T.walk || T.tween) return false; F.goTo = F.faceTo = null;
+    R.in(); if (!R.is()) { if (C.in) C.out(); return false; } want.ride = R; return true; };
+  // put it, and you in it, somewhere (behind the navy, or as it sets off): [x, z, which way it faces, how high up, how fast]
+  const place = (R, p) => { if (R.A) { R.A.x = p[0]; R.A.z = p[1]; R.A.h = p[2]; R.A.y = ground(p[0], p[1]); } C.raceWarp(p[0], p[1], p[2], R.P ? ground(p[0], p[1]) + (p[3] || 0) : undefined); if (R.G) C.carPoke(c => { c.v = p[4] || 0; }); if (R.P) { R.P.air = (p[3] || 0) > 1; R.P.v = p[4] || 0; if (R.P.air) R.P.spin = 1; } C.camReset?.(); };
+
+  // ---- what a stop can ask for
+  const DO = {
+    // walk: a line to follow. v: metres a second. see: [[from, to, x, z, how high off the ground]], what to look at between those shares of the way; the rest of the time you look where you're going
+    *walk(a) { const F = fly(), line = trail([[F.pos.x, F.pos.z], ...a.walk]), top = a.v || 3.7; let s = 0, v = a.roll || 0, off = [0, 0];
+      for (let g = again; s < line.L - 0.05;) { const dt = yield; if (g !== again) { const p = line.at(s); off = [F.pos.x - p[0], F.pos.z - p[1]]; g = again; v = 0; }
+        const left = line.L - s, to = a.thru ? top : Math.min(top, Math.max(0.5, Math.sqrt(2 * 1.8 * left))); v += clamp(to - v, -4 * dt, 2.6 * dt); s = Math.min(line.L, s + v * dt);
+        const p = line.at(s), ahead = line.at(Math.min(line.L, s + Math.max(2.2, top * 0.9))), k = s / line.L, e = Math.exp(-dt * 3); off[0] *= e; off[1] *= e; stand(p[0] + off[0], p[1] + off[1]);
+        const q = a.see?.find(q => k >= q[0] && k < q[1]); if (q) face(q.slice(2), dt); else if (Math.hypot(ahead[0] - p[0], ahead[1] - p[1]) > 0.4) turn(Math.atan2(-(ahead[0] - p[0]), -(ahead[1] - p[1])), a.pitch ?? -0.01, dt); else turn(want.yaw, want.pitch, dt); } },
+    // stay: seconds. see: a spot to look at (or a function of T, for something that moves about), or turn: how far to pan round, slowly, and pitch
+    *stay(a) { const y0 = cam.y[0], p0 = a.pitch ?? cam.p[0]; for (let t = 0; t < a.stay;) { const dt = yield; t += dt; stand(want.x, want.z); if (a.see) face(typeof a.see === "function" ? a.see(T) || [want.x, want.z - 9] : a.see, dt); else turn(y0 + (a.turn || 0) * ease(Math.min(1, t / a.stay)), p0, dt, 0.35); } },
+    // get in what's called this, from where you stand. put: and be somewhere else in it (behind the navy). cam: where the view starts, as drive's has it. False if somebody's in it, and the tour goes on to the next stop
+    *ride(a) { const lit = a.put && !veil.classList.contains("on"); if (lit) { dark(true); yield* wait(0.4); } const R = rideOf(a.ride); if (!R || !getIn(R)) return false; if (a.put) place(R, a.put); if (a.lights) C.lights?.(true); if (a.cam) aim(a.cam); yield* settle(a.put ? 0.7 : 0.3); if (lit) dark(false); },
+    // straight into the plane, already up: [x, z, which way it faces, how high over the ground, how fast]. (The one at the airfield, or the other one if somebody has it)
+    *air(a) { const [x, z, h, up, v] = a.air; if (!C.raceSwap("plane", x, z, h, ground(x, z) + up)) return false; const w = C.where(), P = C.planes.find(P => Math.hypot(P.x - w.x, P.z - w.z) < 1 && !P.heli); want.ride = P && rideOf(NAME(P)); if (!want.ride) return false; P.v = v; yield* settle(0.6); },
+    // drive to a spot by the streets, in the left lane, by the town's own Autodrive. over: near enough to be done with it
+    *drive(a) { let g = -1, slow = 0; for (let t = 0; t < (a.most || 60);) { if (g !== again) { g = again; if (!C.driveTo(a.drive[0], a.drive[1])) return; } const dt = yield; if (g !== again) continue; t += dt; view(a.cam, t, dt); const w = at(), d = Math.hypot(w.x - a.drive[0], w.z - a.drive[1]); if (d < (a.over || 7)) break; slow = Math.abs(w.speed) < 0.6 ? slow + dt : 0; if (slow > 5 || !C.autoOn()) break; } C.autoStop(); },
+    // steer it along a line yourself: off the road, on the sand, on the water, or an animal. v: metres a second
+    *steer(a) { const F = fly(), w0 = at(), line = trail([[w0.x, w0.z], ...a.steer]); let s = 0, slow = 0;
+      for (let t = 0; t < (a.most || 60);) { const dt = yield; t += dt; const w = at(), near = line.near(w.x, w.z, s, 40); s = near[0]; if (s > line.L - (a.over || 5)) break; const to = line.at(s + Math.max(5, Math.abs(w.speed) * 0.75)), top = a.v || 12, v = Math.min(top, Math.max(2.5, Math.sqrt(2 * 3 * (line.L - s)) + (a.thru ? top : 0)));
+        const h = Math.atan2(to[0] - w.x, to[1] - w.z), err = wrap(h - w.heading), push = clamp((v * (1 - 0.45 * Math.min(1, Math.abs(err))) - w.speed) / 4, -0.6, 1);
+        if (w.kind === "animal") { const k = clamp(v / (a.full || 14), 0.2, 1), f = wrap(h - (F.yaw + Math.PI)); drive(-Math.sin(f) * k, Math.cos(f) * k); } else drive(clamp(-err * 1.9, -1, 1), push);
+        view(a.cam, t, dt); slow = Math.abs(w.speed) < 0.4 ? slow + dt : 0; if (slow > 4) break; } drive(0, 0); },
+    // fly it along a line of [x, z, metres over the ground]. see: [[from, to, x, z]], what the view comes round to. side: where the view comes round to while it's down among the trees
+    *fly(a) { const P = want.ride?.P; if (!P) return false; const w0 = at(), line = trail([[w0.x, w0.z, Math.max(4, w0.y - ground(w0.x, w0.z))], ...a.fly]); let s = 0, off = false; const top = a.v || 26, hold = a.side || 0, back = { t0: performance.now(), x: 0, z: 0, label: "the tour" };
+      back.by = (P, dt) => { back.t0 = performance.now(); if (paused) return P.heli ? { climb: 0, str: 0, thr: 0 } : { climb: clamp((Math.max(back.y || 0, ground(P.x, P.z) + 90, ground(P.x + Math.sin(P.h) * 120, P.z + Math.cos(P.h) * 120) + 90) - P.y) / 30, -0.5, 0.7), str: 0.5, thr: 1 };
+        const near = line.near(P.x, P.z, s, 120); s = near[0]; const to = line.at(s + Math.max(14, Math.abs(P.v) * 1.15)), h = Math.atan2(to[0] - P.x, to[1] - P.z), err = wrap(h - P.h), up = Math.max(ground(P.x, P.z), ground(P.x + Math.sin(P.h) * 40, P.z + Math.cos(P.h) * 40), ground(P.x + Math.sin(P.h) * 90, P.z + Math.cos(P.h) * 90)); back.y = up + to[2];
+        if (!P.heli) return { climb: clamp((back.y - P.y) / 26, -0.55, 0.7), str: clamp(-err * 1.5, -0.8, 0.8), thr: P.v > top ? 0 : 1 };
+        const low = P.y - ground(P.x, P.z) < 7, left = line.L - s, v = low ? 2 : Math.min(top, Math.max(3, Math.sqrt(2 * 4 * left))) * (1 - 0.6 * Math.min(1, Math.abs(err))); return { climb: clamp((back.y - P.y) / 7, -0.7, 0.75), str: clamp(-err * 1.7, -0.7, 0.7), thr: clamp(v / 50, 0, 1) }; };
+      for (let t = 0; t < (a.most || 90) && !off;) { back.t0 = performance.now(); P.ap = back; const dt = yield; t += dt; off = s > line.L - (a.over || 12); const k = s / line.L, q = a.see?.find(q => k >= q[0] && k < q[1]); if (q) { const y = Math.atan2(P.x - q[2], P.z - q[3]); round(clamp(wrap(y - P.h - Math.PI), -1.35, 1.35), q[4] ?? -0.05, q[5] || 1.15, dt); } else round(P.y - ground(P.x, P.z) < 18 ? hold : 0, a.pitch || 0, a.out || 1.1, dt); }
+      if (!a.hold) P.ap = null; }
+  };
+  // where you stand, where you look, and how the view comes round to it. What you turn it by yourself is added on, and let go of a couple of seconds after
+  const stand = (x, z) => { const F = fly(); F.pos.x = x; F.pos.z = z; if (F.wv) F.wv[0] = F.wv[1] = 0; F.faceTo = null; want.x = x; want.z = z; };
+  const turn = (yaw, pitch, dt, secs = 0.75) => { const F = fly(); if (cam.was) { const dy = wrap(F.yaw - cam.was[0]), dp = F.pitch - cam.was[1]; idle = Math.abs(dy) + Math.abs(dp) > 1e-4 ? 0 : idle + dt; cam.off[0] = wrap(cam.off[0] + dy); cam.off[1] += dp; }
+    if (idle > 2.2) { const e = Math.exp(-dt * 1.6); cam.off[0] *= e; cam.off[1] *= e; } glide(cam.y, cam.y[0] + wrap(yaw - cam.y[0]), dt, secs, 1.15); glide(cam.p, pitch, dt, secs, 0.6);
+    F.yaw = cam.y[0] + cam.off[0]; F.pitch = clamp(cam.p[0] + cam.off[1], -1.4, 1.4); cam.was = [F.yaw, F.pitch]; want.yaw = cam.y[0]; want.pitch = cam.p[0]; };
+  const face = (q, dt) => { const F = fly(), dx = q[0] - F.pos.x, dz = q[1] - F.pos.z; turn(Math.atan2(-dx, -dz), clamp(Math.atan2(ground(q[0], q[1]) + (q[2] ?? 1.6) - F.pos.y, Math.hypot(dx, dz)), -0.6, 0.6), dt); };
+  const drive = (x, y) => { const F = fly(); F.stick.x = x; F.stick.y = y; F.tourStick = true; };
+  // the view in a car, a boat or in the air: round from behind (radians), up or down, and how far back, on top of the town's own (F.swing, in townCar)
+  const sw = [[0, 0], [0, 0], [1, 0]], round = (y, p, out, dt) => { glide(sw[0], y, dt, 1.3, 0.8); glide(sw[1], p, dt, 1.3, 0.4); glide(sw[2], out * (innerHeight > innerWidth ? 1.25 : 1), dt, 1.3, 0.8); swing[0] = sw[0][0]; swing[1] = sw[1][0]; swing[2] = sw[2][0]; };
+  const aim = q => { sw[0] = [q[0], 0]; sw[1] = [q[1] || 0, 0]; sw[2] = [q[2] || 1, 0]; swing[0] = q[0]; swing[1] = q[1] || 0; swing[2] = q[2] || 1; };
+  const view = (keys, t, dt) => { let q = [0, 0, 0, 1]; for (const k of keys || []) if (t >= k[0]) q = k; round(q[1], q[2] || 0, q[3] || 1, dt); };
+
+  function* act(a) { for (const k in DO) if (a[k] != null) return yield* DO[k](a); }
+  function* play(from) { let ok = false;
+    for (i = from; i < stops.length; i++) { S = stops[i]; if (!(S.on && ok)) { if (!(yield* jump(S.at, S.n))) return end(); } ok = true;
+      // (what it starts in is got into, and put where it goes, before you see anything)
+      for (const [k, a] of S.acts.entries()) { if (k || !(a.put || a.air)) arrive(); if ((yield* act(a)) === false) { ok = false; break; } } arrive(); }
+    end("That's the tour. The town's yours now: press Go to for anywhere you'd like to see again."); }
+  // back to where it was up to, if you've gone off somewhere: on your feet, or in what it was driving
+  function* back() { const R = want.ride, w = { ...want }, p = lastPose; if (!R) { yield* jump([w.x, w.z, w.yaw, w.pitch], S.n); arrive(); return true; }
+    yield* jump([R.o.x + 2.5, R.o.z, 0, 0], S.n); const ok = getIn(R); if (ok) place(R, p); yield* settle(0.5); arrive(); return ok; }
+
+  // ---- what's on the screen, only ever changed with no thumb on a stick
+  const draw = () => { const key = run ? [S?.id, paused, why, i, paused && !!C.in].join() : "off"; if (key === shown || thumbs(fly())) return; shown = key; document.body.classList.toggle("bstour", !!run && !paused); btn.setAttribute("aria-pressed", String(!!run)); card.hidden = !run; if (!run || !S) return;
+    const tray = paused && C.in ? document.querySelector(".bs-ridebar")?.getBoundingClientRect() : null; card.style.bottom = tray?.height ? Math.round(innerHeight - tray.top + 10) + "px" : "";
+    name.textContent = S.n; count.textContent = `${i + 1} of ${stops.length}`; const line = paused ? why || "Paused. Look round for as long as you like." : typeof S.t === "function" ? S.t(T) : S.t; if (text.textContent !== line) text.textContent = line; bPause.textContent = paused ? "Resume" : "Pause"; };
+  const pause = say => { if (!run || paused) return; paused = true; why = say || ""; fix = null; const F = fly(); dark(false); if (F.tourStick) { F.stick.x = F.stick.y = 0; F.tourStick = false; } if (C.autoOn?.()) C.autoStop(); const w = C.in ? C.where?.() : null; lastPose = w ? [w.x, w.z, w.heading, w.y != null ? w.y - ground(w.x, w.z) : 0, w.speed || 0] : null; draw(); };
+  const resume = () => { if (!run || !paused) return; if (games()) return toast("Finish the game you're in first.", 2600, true); const F = fly(), R = want.ride, off = !T.walk || (R ? !R.is() : C.in || Math.hypot(F.pos.x - want.x, F.pos.z - want.z) > 5); paused = false; why = ""; F.goTo = null; if (!off) { if (!R) { cam.y = [F.yaw, 0]; cam.p = [F.pitch, 0]; cam.off = [0, 0]; cam.was = null; } again++; } else { going = true; fix = back(); } draw(); };
+  const start = () => { if (run) return paused ? resume() : pause(); if (games()) return toast("Finish the game you're in first.", 2600, true); stops = ALL.filter(q => !q.when || q.when(T)); if (!stops.length) return; const x = document.querySelector(".bs-me-x"); if (x?.offsetParent) x.click();  // (Settings, if that's where you've just turned it on)
+    paused = false; why = ""; fix = null; S = stops[0]; i = 0; want.ride = null; going = true; run = play(0); draw(); };
+  const next = () => { if (!run) return; if (i + 1 >= stops.length) return stop(); paused = false; why = ""; fix = null; if (fly().tourStick) drive(0, 0); going = true; run = play(i + 1); i++; S = stops[i]; draw(); };
+  // over: whatever it was in goes home, and you're on your feet. told: it got to the end by itself
+  const end = told => { const F = fly(); run = fix = null; paused = false; why = ""; if (F) { if (F.tourStick) { F.stick.x = F.stick.y = 0; F.tourStick = false; } F.swing = null; } dark(false); if (told) toast(told, 6000, true); draw(); };
+  function* landing() { const w = at(); if (!C.in) return end(); const by = w.kind === "car" || w.kind === "animal" ? C.walkSpotNear?.(w.x + 2.4 * Math.cos(w.heading), w.z - 2.4 * Math.sin(w.heading), w.heading) : null, dry = by && !w.boat && Math.hypot(by.x - w.x, by.z - w.z) < 14;
+    let spot = dry ? [by.x, by.z, w.heading + Math.PI, -0.04] : null; if (!spot) { let d = Infinity; for (const q of stops) { const e = Math.hypot(q.at[0] - w.x, q.at[1] - w.z); if (e < d) { d = e; spot = q.at; } } } yield* jump(spot, ""); end(); }
+  // (Stop: on foot you're left right where you are. In something the tour's driving, it's put away behind the navy and you're beside where it was, or at the nearest stop if that's the water or the air. In something you got into yourself, you're left in it)
+  const stop = () => { if (!run) return; if (C.in && want.ride?.is()) { paused = false; why = ""; fix = null; if (fly().tourStick) drive(0, 0); going = true; run = landing(); shown = ""; } else end(); };
+  btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); if (run) stop(); else start(); });
+  bPause.addEventListener("click", () => paused ? resume() : pause()); bNext.addEventListener("click", next); bStop.addEventListener("click", stop);
+
+  // has somebody taken over? What the tour's doing itself is taken off the sticks at the end of every frame, so anything there now is theirs
+  const taken = F => { if (!T.walk) return "You're in Sky view. Resume takes you back to the tour."; if (T.tween || F.goTo || F.mw || F.vert || F.flyHand || F.turnBy || F.boost || F.stick.x || F.stick.y || F.joys?.some(j => j.move && j.held()) || [...F.keys].some(k => GO_KEY.test(k))) return "You've got the controls. Resume picks up where it was.";
+    const R = want.ride; if (R ? !R.is() : C.in) return R ? "You got out. Resume takes you back to the tour." : "You're driving. Resume takes you back to the tour."; if (!R && Math.hypot(F.pos.x - want.x, F.pos.z - want.z) > 3) return "You've gone off by yourself. Resume takes you back to the tour."; return ""; };
+  const step = dt => { const F = fly(); if (!run || !F) return; const now = performance.now(); real = Math.min(1, (now - clock) / 1000); clock = now; F.swing = paused ? null : swing;
+    if (games()) return end(); if (paused || dt <= 0) return; if (going) F.goTo = null; else { const say = taken(F); if (say) return pause(say); }
+    const g = fix || run, r = g.next(Math.min(dt, 0.1)); if (r.done && g === fix) { fix = null; if (r.value === false) { going = true; run = play(i + 1); } else again++; } };
+  // after everything's moved: the stick's let go of again, and the card's brought up to date
+  const frame = () => { const F = fly(), now = performance.now(), gone = now - seen; seen = now; if (!F || !here()) return; if (F.tourStick) { F.stick.x = F.stick.y = 0; F.tourStick = false; } if (run && !paused && gone > 90000) pause("Paused while you were away."); draw(); if (btn.hidden === allowed && !thumbs(F)) btn.hidden = !allowed; };
+  return { step, frame, start, pause, resume, next, stop, get on() { return !!run; }, get paused() { return paused; }, get at() { return S?.id || null; }, get list() { return stops; }, go: k => { stops = ALL.filter(q => !q.when || q.when(T)); const n = stops.findIndex(q => q.id === k); if (n < 0) return false; paused = false; fix = null; S = stops[n]; i = n; going = true; run = play(n); return true; },
+    allow: on => { allowed = !!on; if (!on && run) stop(); }, dispose: () => { if (run) end(); for (const e of [btn, veil, card, css]) e.remove(); document.body.classList.remove("bstour"); } };
+}
