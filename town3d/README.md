@@ -11907,3 +11907,15 @@ Ash, with a picture looking down Williams Street from High Street: "is this line
   as Street View has patched asphalt there and no bicycle.
 - **And the lines:** both of the west side's run on unbroken to the bicycle by the bakery, and its outer one stops at High Street. The east side's outer one goes 30 m past High Street, not 34, and starts a little after the inner one. By the BP the west side's stops at the bicycle, and the east side's goes on to where its dashes start. The left turn arrow (`ARROW`) in the lane
   by the shops is off Ash's first picture. The centre dashes are the town's own, every 12 m like the real ones but up to 3 m along from them.
+
+## Go to has a Games tab (30 December 2026)
+
+Ash: "Add another tab to the go to menu, games. So its You Drive, Autodrive, Jump and Games. In here there should be a setting to turn off games which just mirrors the setting in settings. Make the panel a bit wider to fit".
+
+- **What's in it:** the games Go to already had at the bottom of its list (`T.gps.games`), by themselves, and each does what it did there. They're still at the bottom of the list, and typing "escape" still finds Escape Artist: "this is in addition".
+- **The switch** is Settings' own (`exGamesSwitch`, which makes both), so it's one setting. Press either and the other changes, and so do Go to's lists. Off, the tab keeps the switch and says they're off.
+- **It isn't a way to get there,** so it's never remembered: Go to opens with the way you last picked. Typing, or picking one of the three, goes back to that.
+- **Every town has it,** as all three have games. In Logan it's Extras, as in Settings.
+- **The panel** is 500 px wide at most (420 before). Under 500 px each tab has its picture over its name, so four fit on a narrow phone. A phone on its side has the names alone, and the panel keeps clear of the notch.
+- What's new opens it for you: an entry whose name starts "Go to: Games" (`toNew`).
+- `node tools/test-inverloch-games-switch.mjs`. No listener, timer or fetch is new, and nothing changes unless Go to is open. **Not tried on an iPhone.**
