@@ -4411,7 +4411,7 @@ override the auto", and "I should be able to see in settings what my graphics ar
   raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
 - Settings > Graphics and sound: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
   up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
-  Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
+  Inverloch keeps its Detail preset (and Ultra), which takes effect when Inverloch reopens. Its frame-rate target went on 30 December 2026: "Inverloch: how often it's drawn looks after itself".
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
 - This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
   once (`gv: 2`).
@@ -8169,7 +8169,7 @@ Ash: "in escape artist i want a button that quickly shows me whats behind me, li
 - **It's only where the picture's taken from.** `T.tag.look()` moves the camera (`m.setCamera`) after the town has put it where it goes and before the names are drawn over it, so the names, the arrow and a tap all go by what you're looking at. `F.yaw`, `F.pos`, the sticks and what you're driving aren't
   told, so you carry on the way you were going, and letting go puts it back in the one frame.
 - **F** is On foot and Sky view everywhere else, and there's no Sky view in a game. C, what most games have for it, is down in a plane. If F's still held as a game ends its repeats go nowhere, or it would be up and down from Sky view till you let go.
-- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Gloat and Dodge upright, over Get out, and at the end of the row on its side, in the same place on foot, driving and flying. On a computer it's over Dodge. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
+- **The button** is on the right on a phone, big and round like Boost, since you hold it: beside Dodge (since 30 December; see "the buttons, laid out again", at the end). On a computer it's third in the bar along the bottom. Held like Boost, with passive listeners, and a finger that slides off it still has it. Test: `tools/test-inverloch-escape-mirror.mjs`.
 
 ### A rear-view mirror, on a computer (29 December 2026)
 
@@ -9296,9 +9296,15 @@ Rod: "For now, suggest that the glade market & carnival are on by default each t
 - **The big yellow buttons stay.** Anybody who packs one away does it on their own screen, and it's back the next time they open the town.
 - **Ash still has the say.** Packed away by him, with his button or in Settings, it's away for everyone till he puts it back. "Always up" is as it was (the buttons go too).
 - **If the Worker doesn't answer, they're up.**
-- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk.
+- **Behind the loading screen.** The screen waits for the answer about market day as well as for the Glade now, for as long as it waited for the Glade alone (5 s at most), so the stalls go up there and not as you walk. (Market day only: the carnival's next.)
 - **The carnival's words** (its calendar, and its page on the Prime sign) go by whether it's up, not only by "always up", so they don't tell you to press a button for what's already in front of you.
-- **What it costs,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
+- **The carnival waits till you're near, since later that morning.** Ash: "Carnival only draw/move if close. Delay load on game start", "Release mem if I move away", then "Maybe just release the animations? Your call". (`CLOSE` in `inverloch-carnival-rides.mjs`.)
+  - As the town opens it's only noted that it's on. It's made once you're within 165 m on foot or in a car, or 420 m from the air (so a click on Recreation Reserve in Sky view still flies you over a carnival), and never in the first 4 seconds after the loading screen. The town starts you 184 m off.
+  - Past that and 15 m more it's out of sight, all but what's painted on the ground. The big wheel used to show from 620 m. The rides turn within 250 m.
+  - After 10 seconds out there the rides are let go of, and made again when you're back. What stands still is kept, hidden: on a phone it's 2 MB (half of it a picture) to the rides' 0.7, but making it again took three times as long, and it'd send the graphics chip a picture each time you walked up.
+  - Never under a thumb, nor in a race, a game of Escape Artist or the T-rex. So **walk up without ever lifting your thumb and it isn't there till you do.**
+  - Measured at phone size on Low, on a slow machine: nothing of it at the start; 31, 140 and 23 ms over three frames the first time you're near; 16 ms for the rides when you come back.
+- **What it cost before that,** the same build opened with both off and both on, in Chrome with no graphics chip. At phone size on Medium: 34,000 more triangles at the carnival's gate (1.71 to 1.74 million) and 30 more draws, 16,000 to 35,000 more triangles in the town centre and at The Glade, about 100 more shapes and 2 to 4 more pictures. On a
   computer on High: 69,000 more at the gate (2.73 to 2.80 million) and 41 more draws. How long it took to open and to draw a frame, and its memory, moved less than two openings of the same thing do, so there's no number for those.
 - **Not tried on an iPhone.** `node --test tools/test-inverloch-market-day-shared.mjs tools/test-inverloch-always-up.mjs tools/test-inverloch-glade-lazy.mjs`
 
@@ -10572,7 +10578,7 @@ Good to know:
   And that night: "Slow down movement inside buildings by another 20%", so 0.216 and 0.4, and the keys are slowed by about as much (0.72 in `app.html`, where it was 0.82). In the houses that's the 2.4 of that afternoon again.
 
   In a game of Escape Artist it's all as it was, as everyone's meant to be at the one speed.
-- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot, and still is out there. A mouse's drag
+- **A swipe on a phone turns you 1.2 times as far in all six** (`SWIPE`, `Q.swipe`; Ash, 30 December 2026: "Increase by amount 20% from current"). It was the same as outside, 0.006 radians a pixel, or half that with Turn more slowly on foot. Every drag on a phone has gone a quarter further since later that morning (0.0075), so in here it's 0.009. A mouse's drag
   isn't changed.
 - **The Hub and the arcades have what the houses had** (`Q.hall`, `bsHall`): you can get within 30 cm of a wall (it was up to 63 on a phone on its side), and go round a corner or a door frame rather than stop at it; a click on the floor goes round what's in
   the way (`Q.way`); the view opens out to 54 degrees across on a phone held upright, over the first 1.5 m in, so nothing changes on the footpath (`Q.wide`); zoomed out, you're back in your own eyes till you leave (the camera went up in
@@ -11325,15 +11331,18 @@ Ash, with a picture of the panel: "polish this". It does what it did, laid out l
 
 ## Inverloch: homes for rent in the agents' windows (30 December 2026)
 
-Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett Street: "Add some low res made up ones, add an information btn i can press. That btn should offer to take me to their rental listings. Do similar for the other estate agents". Later that morning, of the "i": "Rather than the I icon in the arcade for listings. Use a similar thing to what you used on war memorial, right onto of the lease listings".
+Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett Street: "Add some low res made up ones, add an information btn i can press. That btn should offer to take me to their rental listings. Do similar for the other estate agents". Later that morning, of the "i": "Rather than the I icon in the arcade for listings. Use a similar thing to what you used on war memorial, right onto of the lease listings". And later still: "On the tap for rentals I should have two options, go to website or see them here". Asked which homes "here" is, the made-up ones or the real ones, Ash chose "Real ones: address, rent, link".
 
 - **`inverloch-agent-windows.mjs`** has all of it, for the five agents: Alex Scott & Staff, Barry Plant, Homes & Acreage, Ray White and Stockdale & Leggo. Each building says where its glass is (`T.agentWindows`: how far along it, how high, and where its sign hangs if that's not the middle), and `installAgentWindows` fills them once they're all up. It's two draws (the homes, and the sign) and one 512 x 420 picture, painted on the page.
-- **The homes are made up.** Eight little pictures with grey lines where the words would be, so there's no address, price, photo or name on any of them. Don't put a real listing in one.
+- **The homes in the windows are made up.** Eight little pictures with grey lines where the words would be, so there's no address, price, photo or name on any of them. Don't put a real listing in one.
 - **The sign:** yellow, "Tap for rentals" ("Click" with a mouse), hung right over the homes as the war memorial's "Tap to read" is (`inverloch-landmarks.mjs`): it turns to you, and bobs once you're near enough. There's one sign, at the nearest window you're facing, from up to 25 m (20 in Sky view). Side on it stops turning at 46 degrees, so it stays over the homes and doesn't stick out into the arcade. Photos leave it out.
-- **Press the sign, or the homes under it:** within 8 m a card opens, and from further off you walk up to it. The card says they're made up and asks. Only its yellow button leaves the model, in a new tab, and the card says which site it opens. From Sky view it opens within 20 m, as an artwork does. The rest of the shop front still opens the agent's own business card. The card can't be pressed for its first 0.4 s, as a business's can't: a phone sends the tap that opened it again as a click, and held upright that landed on Stay here.
+- **Press the sign, or the homes under it:** within 8 m a card opens, and from further off you walk up to it. The card says they're made up, and has the two choices: **See them here** and **Go to their website**, which opens the agent's own page in a new tab and says which site that is. From Sky view it opens within 20 m, as an artwork does. The rest of the shop front still opens the agent's own business card. The card can't be pressed for its first 0.4 s, as a business's can't: a phone sends the tap that opened it again as a click, and held upright that landed on Stay here (a button it had that morning).
+- **See them here** turns the card to that agent's real homes for rent in Inverloch (`RENTALS`): the address, the rent and a link to the listing, and nothing else. No photos, wording, phone numbers or names of people, as for the homes for sale. Barry Plant and Ray White had three each on 30 December. The other three had none, and their cards say that. Nothing's fetched: the list is in the file.
+- **It goes out of date, and nothing updates it.** The card gives the day it was read, and after 21 days says some have probably gone. To bring it up to date, read the agents' pages again, then change `RENTALS` and `READ`. Barry Plant's is its page below, and Ray White's is raywhite.com/rent/vic/inverloch-3996. Homely keeps old ones: it had two old ones that day.
+- **No agent has said yes to it yet.** Ash was told that before choosing it. If one asks for theirs to come off, take its line out of `RENTALS`; its card then says it had none, so change those words too.
 - **Alex Scott's are under the arcade's roof** (`inside`), so there's no sign for those in Sky view. Ray White's has a hedge in front that the walls' list has as high as a building (`hedge: 4`): from Sky view, what's in the last 4 m doesn't count as in the way.
 - **Where each one goes, looked at on 29 December 2026:**
-  - Alex Scott & Staff: alexscott.com.au/rent-residential. It's all of their offices, with none in Inverloch that day, so the card says to look for the ones in Inverloch.
+  - Alex Scott & Staff: alexscott.com.au/rent-residential. It's all of their offices, with none in Inverloch that day, so the card says the page is for all of their offices.
   - Barry Plant: its Inverloch office's homes for lease.
   - Homes & Acreage: its listings for rent. It said they were all occupied.
   - Stockdale & Leggo: its rentals for the Inverloch office. None that day.
@@ -11350,7 +11359,7 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **If it can't keep up it comes down to Medium,** after about 12 seconds under 27 frames a second, as every level does, and opens there next time. It was 40 for High on a phone at first. Ash's came down to Medium that morning, and offered 27 (High more often, maybe choppier) he said yes.
 - **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
 - **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
-- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
+- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. So it's told a screen that's held to 30 from a phone that's slow ("Inverloch: how often it's drawn looks after itself"), and it stays sharp.
 - **Weighed on a simulated iPhone 17,** twice each on a first visit and a later one (`claude/ios-memory-inv-high-weigh`, `-times`): the most the page and its graphics held was 1,198 to 1,232 MB on Medium, and 1,262 to 1,297 on High. About 70 MB, or 6%, more. It opened in 52 to 74 s on Medium and 56 to 68 on High, so no slower (that Mac was very busy). All four on High came down to Medium in the same town when the Mac couldn't keep up.
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
@@ -11451,3 +11460,31 @@ Ash: "The escape artist should always spawn near a car. Escape artist remove tow
 - **The zone's gone**: `escape-zone.mjs`, its wall, its fines, its arrow, the orange edge, the radio call and what the bots, boxes and landmarks did about it. `"out"` keeps its place in `PERKS`, as they go between phones by number.
 - A phone with an older copy ends at the time, as it always did, so for the first few minutes after this went live a game between the two could finish differently on each.
 - `node --test tools/test-inverloch-escape-ending.mjs`. Both endings were seen in Chrome at phone and PC size. **Not tried on an iPhone.**
+
+## Escape Artist: the buttons, laid out again (30 December 2026)
+
+Ash: "Polish the layout for btns for the escape artist". No picture, so it's Claude's reading: where they are and how they look, on a phone and a computer. What they do, their keys, their colours and their listeners are as they were.
+
+- **What was wrong.** On a phone they were pills and circles of different sizes, in a column that got wider and narrower as they counted down. Driving, Unstick came up on top of Gloat. On foot they hung over an empty corner. With the phone on its side a plane's power bar ran over Dodge and Boost. On a computer with a window under 1260 px wide, driving, Dodge was on the Handbrake, Gloat on Turn left, and Unstick on the power-up and Look back.
+- **On a phone:** a block of four round ones. Dodge (76 px) and Look back beside it, and over them, a size down (64 px), Gloat and what's come out of a box. In the corner on foot, over Boost and the Handbrake driving, over Up and Down flying, and beside all of those with the phone on its side. Get out and Chat line up under Look back. Unstick's round too, and has a place of its own.
+- **On a computer:** the top row of the bar along the bottom (`.bs-ridebar`), and on foot a bar of their own in the same place. Each has its key at its corner, as the rest there do.
+- **Waiting:** dark, with its name and the seconds left. On a phone a ring round it fills in its colour, on a computer the button does. Each button has its name (`word`) and the number (`count`) in it, and `--p` is how much of the wait has gone.
+- **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
+- **Nothing moves at a catch.** Get in, Chat, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
+- **Checked** in Chrome with the page's frames stopped and each state set by hand: 16 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
+
+## Inverloch: how often it's drawn looks after itself (30 December 2026)
+
+Ash, of Frame-rate target in Settings (30 or 60): "Can you remove this and just make it automatic?", then "why hard code numbers?" The setting's gone, and a 30 somebody had saved is ignored. `townPace` in `app.html` decides, and the model asks it before each frame (`tools/town/frame_pace.py`).
+
+- **It goes by the screen.** It's drawn each time the screen refreshes, or every second or third time where that would be over about 75 a second (`MOST`): 60 on a 60 Hz screen and on 120, 72 on 144, 75 on 75, 50 on 100, 45 on 90. It's always a whole number of refreshes, so each picture's up as long as the last. 60 on a 144 Hz screen was up for two
+  refreshes, then three.
+- **It works the screen's rate out for itself,** from how far apart the refreshes come, so Low Power Mode (30) counts, on or off as you go. Refreshes 33 ms apart can be a slow screen or slow frames, so a few are left undrawn, about half a second in all, to see if the next comes sooner. That takes the place of the iPhones that began at 30 till they'd shown more.
+- **A device that can't keep up** is blurred first, as it was. At its lowest sharpness, and still nearer the next rate down than this one for 5 seconds, it goes to that rate: a steady 30 on a 60 Hz screen, where it was anything from 25 to 45. Then the sharpness comes back up. It's never blurred to get past 60, and never sent under 28: slower than that, Auto lowers the detail.
+- **Back up:** once every refresh has been met for 10 seconds the quicker rate gets 8 seconds. If it doesn't hold it's 20 seconds to the next go, then 40, up to 5 minutes. A change of detail starts it off again. While it's at a slower rate, Auto doesn't add detail (`eased`).
+- **Settings** says it, under Detail preset: "Auto has it on High, at 2.0x sharpness, drawn up to 60 times a second."
+- Moorooka and Logan never had the setting. They're drawn at every refresh, as they were.
+- **On made-up devices** (three minutes each, uneven frames and the odd hitch), a fixed 60 beside this: one good for 43 a second went from 43 to a steady 30, half as uneven, and sharper (1.0 to 1.7 pixels). One held to 30 stays at 2 pixels, where it was cut to 1. A quick 60 Hz one is the same.
+  In Chrome, the real town was played refreshes 144, 60, 30 and 60 times a second and drawn 72, 60, 30 and 60.
+- **Not tried on a real iPhone or a fast monitor.** To hold it still for a test: `globalThis.__anFrameTarget = 30` or `60` before the town opens (`tools/playtest/performance` does).
+- `node --test tools/test-inverloch-frame-pace.mjs`

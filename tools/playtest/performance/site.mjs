@@ -23,7 +23,8 @@ function replaceOnce(source, anchor, replacement) {
 
 function setPreferences(frameTarget) {
   localStorage.setItem('an3d-inv', JSON.stringify({q: 'medium', ms: 800}));
-  localStorage.setItem('an3d-inv-graphics', JSON.stringify({preset: 'medium', frameTarget}));
+  localStorage.setItem('an3d-inv-graphics', JSON.stringify({gv: 2, preset: 'medium', frameTarget}));  // (frameTarget: a version from before 30 December 2026 reads it here, one since from __anFrameTarget)
+  globalThis.__anFrameTarget = frameTarget;
   localStorage.setItem('an3d-off-reset-1', '1');
   localStorage.setItem('an3d-off', '["players"]');
   localStorage.setItem('an-player', 'Tom'); localStorage.setItem('an-player-asked', '1');  // (testers play as Tom: CLAUDE.md)
