@@ -42,19 +42,27 @@ def tear(photo, model, top, foot, loose, strip, seed=11):
     lip = np.clip(1 - (edge[:, None] - x) / (5 * S), 0, 1) * .18; out = out * (1 - on[..., None]) + np.asarray(photo, float) * (1 - lip[..., None]) * on[..., None]
     return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), edge, bare
 
-# The loading screen's two: x, y, w and h of each (in the photo's own 4080 x 3060), how big it's saved, and how far down its labels are. The halves are that photo's (60, 100) to (2860, 3060), at 0.7. No logo, name or shade: the loading
-# screen puts its own words and shade over the bottom. The labels are beside the tear and well down, as a wide screen cuts a sixth off the top and a long phone as much off each side. LINE: where the tear is at y 718 and y 2167, as in the shared picture
-LOADING = {"wide": ((110, 640, 2650, 1656.25), (1600, 1000), .175), "tall": ((730, 273, 1500, 2666.67), (900, 1600), .125)}; LINE = (1523, 1373)
+# The loading screen's two: x, y, w and h of each (in the photo's own 4080 x 3060), how big it's saved, how far down its caption is, and how wide the tear's bare paper is. The halves are that photo's (60, 100) to (2860, 3060), at 0.7.
+# No logo, name or shade: the loading screen puts its own words and shade over the bottom. The caption is well down, as a wide screen cuts a fifth off the top and a long phone as much off each side. Wide stops short of the Visitor Information sign.
+# LINE: where the tear is at y 718 and y 2167, as in the shared picture
+LOADING = {"wide": ((60, 640, 2640, 1650), (1600, 1000), .232, 10), "tall": ((730, 273, 1500, 2666.67), (900, 1600), .125, 10)}; LINE = (1523, 1373)
+NAVY, GOLD, WHITE = (18, 50, 77), (255, 211, 107), (255, 255, 255)  # the loading screen's own: its background, its ring and its words
 
-def loading(shape, soft=False):
-    (x, y, w, h), size, down = LOADING[shape]; S = 2; big = (size[0] * S, size[1] * S); k = big[0] / w
-    halves = (Image.open(os.path.join(here, "tools/inverloch/torn", f"loading-{n}.jpg")).convert("RGB").crop([round(v * .7) for v in (x - 60, y - 100, x - 60 + w, y - 100 + h)]).resize(big, Image.LANCZOS) for n in ("photo", "model"))
-    at = lambda row: (LINE[0] + (LINE[1] - LINE[0]) * (row - 718) / 1449 - x) * k
-    im, edge, bare = tear(*halves, at(y), at(y + h), .25, 17); d = ImageDraw.Draw(im, "RGBA"); f = ImageFont.truetype(glob.glob("/usr/share/fonts/**/Inter-SemiBold.otf", recursive=True)[0], 26 * S); row = round(big[1] * down); gap = 14 * S
-    for words, right in (("Real photo", False), ("3D model", True)):
-        wide = d.textlength(words, font=f) + 38 * S; a = edge[row] + bare[row] + gap if right else edge[row] - gap - wide
-        d.rounded_rectangle([a, row, a + wide, row + 50 * S], 25 * S, fill=(10, 18, 26, 190)); d.text((a + wide / 2, row + 25 * S), words, font=f, fill=(255, 255, 255), anchor="mm")
-    return im.resize(size, Image.LANCZOS)
+def slip(im, x0, x1, y0, y1, fill, r, left):
+    """A slip of paper on `im` with a soft shadow, its outside end rounded by r (the left one or the right). The other end goes under the tear."""
+    on = Image.new("L", im.size, 0); ImageDraw.Draw(on).rounded_rectangle([x0, y0, x1, y1], r, fill=255, corners=(left, not left, not left, left))
+    dark = Image.fromarray(np.roll(np.asarray(on.filter(ImageFilter.GaussianBlur(10))), 6, 0)).point(lambda v: int(v * .45)); im.paste((6, 14, 22), (0, 0), dark); im.paste(fill, (0, 0), on)
+
+def loading(shape):
+    """One caption across both halves, torn with the picture: Real Photo on the photo, Inverloch Prime on the model (Ash, 30 December 2026: "can you render this a bit nicer. Real Photo / Inverloch Prime", then "decrease the tear a bit")."""
+    (x, y, w, h), size, down, strip = LOADING[shape]; S = 2; big = (size[0] * S, size[1] * S); k = big[0] / w
+    photo, model = (Image.open(os.path.join(here, "tools/inverloch/torn", f"loading-{n}.jpg")).convert("RGB").crop([round(v * .7) for v in (x - 60, y - 100, x - 60 + w, y - 100 + h)]).resize(big, Image.LANCZOS) for n in ("photo", "model"))
+    at = lambda row: (LINE[0] + (LINE[1] - LINE[0]) * (row - 718) / 1449 - x) * k; go = lambda: tear(photo, model, at(y), at(y + h), .25, strip)
+    _, edge, bare = go(); px = 28 * S; f = ImageFont.truetype(glob.glob("/usr/share/fonts/**/InterDisplay-Bold.otf", recursive=True)[0], px); top = round(big[1] * down); foot = top + round(px * 1.86); mid = (top + foot) // 2; gap, pad, r = px * .5, px * .62, round(px * .32)
+    e, over = edge[top:foot], (edge + bare)[top:foot]  # (where the tear is beside the caption: the words keep clear of the paper, and the slips go under it)
+    slip(photo, e.min() - gap - f.getlength("Real Photo") - pad, e.max() + 10 * S, top, foot, NAVY, r, True); ImageDraw.Draw(photo).text((e.min() - gap, mid), "Real Photo", font=f, fill=WHITE, anchor="rm")
+    slip(model, e.min() - 10 * S, over.max() + gap + f.getlength("Inverloch Prime") + pad, top, foot, GOLD, r, False); ImageDraw.Draw(model).text((over.max() + gap, mid), "Inverloch Prime", font=f, fill=NAVY, anchor="lm")
+    return go()[0].resize(size, Image.LANCZOS)
 
 def card(name):
     top, foot, bright, contrast, colour, loose, strip = TORN[name]; rng = np.random.default_rng(11)
@@ -83,7 +91,7 @@ if __name__ == "__main__":
     if name == "loading":
         import hashlib
         for shape, small in (("wide", (560, 350)), ("tall", (320, 569))):
-            im, to = loading(shape), os.path.join(here, "town3d/loading", f"inverloch-{shape}"); im.save(to + ".webp", quality=66, method=6); im.resize(small, Image.LANCZOS).save(to + "-soft.webp", quality=30, method=6)
+            im, to = loading(shape), os.path.join(here, "town3d/loading", f"inverloch-{shape}"); im.save(to + ".webp", quality=65, method=6); im.resize(small, Image.LANCZOS).save(to + "-soft.webp", quality=30, method=6)
             print(shape, os.path.getsize(to + ".webp"), "soft", os.path.getsize(to + "-soft.webp"), "?v=" + hashlib.sha256(open(to + ".webp", "rb").read()).hexdigest()[:8])
         sys.exit()
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "local/inv", "explore-share.jpg" if name == "town" else f"places/{name}.jpg")

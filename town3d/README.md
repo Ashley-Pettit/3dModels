@@ -11776,10 +11776,15 @@ What comes up when somebody shares <https://inverloch.prime3d.au/> is the town c
 Ash, of the picture: "cool can you make this the loading and share images". It was the shared one already.
 
 - **Its own two crops,** as the loading screen's nearly square or tall and thin, and puts its own name, ring and lines over the bottom. Wide (1600 x 1000) has what the shared one has and more sky and lawn. Tall (900 x 1600, for a phone held upright) has the memorial and the tree, half and half, with the tear in the
-  middle. The clock's too far over to fit. No logo or name is in them. "Real photo" and "3D model" are beside the tear, not in the corners, where a wide screen or a long phone would cut them off.
-- **To make them again:** `python3 tools/inverloch/torn_card.py loading` writes both, and the soft copy of each that's in the page itself. Then put the two `?v=` it prints in `app.html` (`.ex-load.inverloch`). The halves are `loading-photo.jpg` and `loading-model.jpg`: (60, 100) to (2860, 3060) of the same photo and
-  the same camera as above, at 0.7.
-- **117 and 105 KB,** where they were 83 and 60: a real photo's harder to pack than the model. The soft ones are 12.5 and 10.4 KB, and `tools/test-first-paint.mjs` stops one over 14.
+  middle. The clock's too far over to fit. No logo or name is in them.
+- **To make them again:** `python3 tools/inverloch/torn_card.py loading` writes both, and the soft copy of each that's in the page itself. Then put the two `?v=` it prints in `app.html` (`.ex-load.inverloch`). The halves are `loading-photo.jpg` and `loading-model.jpg`: (60, 100) to (2860, 3060) of 4080 x 3060, at 0.7.
+- **The words** (Ash, later that night: "On the loading screen can you render this a bit nicer. Real Photo / Inverloch Prime"). They were two see-through dark pills, "Real photo" and "3D model". Now it's one caption, torn with the picture: Real Photo in white on navy on the photo, Inverloch Prime in navy on gold on the
+  model, both going under the paper. Navy and gold are the loading screen's own (its background and its ring). It's lower on the wide one than the pills were: on a very wide screen (3440 x 1300) or a phone on its side the top fifth is cut off, and they went with it.
+- **The tear's narrower** (Ash, straight after: "Can you decrease the tear a bit? This may require retaking the shot"): about two thirds of what it was, `strip` 10, not 17. It did need it. The old camera had the memorial 35 pixels (of 1,960) further right in the model than in the photo, and the paper hid that.
+- **Where the model's half was taken from now:** x -206.322, z -378.301, 17.225 m up, facing 118.53 degrees true, 0.21 down, rolled -0.69, a lens 49.61 degrees tall at 4:3, on High, at 2:50 pm, lifted by a gamma of 0.83. That's 6 m further back than the shared picture's. It was worked out from the memorial, its bollards, the
+  clock, and where the lawn meets the path and the bricks at the tear: at the tear they're within 7 pixels of 1,960, with the memorial and its bollards 14 to 18 too high (the model's plaza slopes a bit more than the real one). The visitor information sign comes out where the photo has it. Anything nearer than 20 m above the horizon is left out (the
+  low tree by the sign), and so is the Christmas tree. Left of x 826 it's only a rough copy, as the photo covers it. The shared picture's still from the old camera, with the old words.
+- **116 and 107 KB,** as before (117 and 105). The soft ones are 12.5 and 10.7 KB, and `tools/test-first-paint.mjs` stops one over 14.
 - No code changed: it's two files and their numbers in the styles. Moorooka's and Logan's are as they were.
 
 ## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
