@@ -10475,15 +10475,15 @@ Ash: "Can you make it so I can take photos on phone and save to my photos". It w
 - The town's icon for the photo is fetched as every town opens now, one small picture behind the loading screen.
 - `node --test tools/test-inverloch-drone.mjs`.
 
-### An album for photos, on Ash's switch (all three towns, on a computer, 30 December 2026)
+### An album for photos (all three towns, on a computer, 30 December 2026)
 
-Ash: "If I left click while the download box is opening or closing and for a while after I get an error sound", then, with an album built as well, "Have you built both? Give me an admin toggle to switch in settings".
+Ash: "If I left click while the download box is opening or closing and for a while after I get an error sound", then, with an album built as well, "Have you built both? Give me an admin toggle to switch in settings", and once he'd tried it, "Make this the default, on".
 
-- **The switch:** Settings, Admin, **Taking photos**, Keep photos in an album (`photoSec`). It's Ash's only, kept in that browser (`an3d-album`), and works there and then. Off, and for everybody else, photos go to your computer as above.
+- **Everybody has the album,** in any browser on a computer. The two sections above are the other way, which is only what Ash gets with his switch off: Settings, Admin, **Taking photos**, Keep photos in an album (`photoSec`). It's kept in that browser (`an3d-album`) and works there and then.
 - **The noise:** Chrome locks its own window while a file box of Windows' is up, and goes on locking it after the box has shut, till the box's own program is done. A click on a locked window makes the sound, and a page can't stop that. So the cure is no box. **Not heard on a PC from here.**
-- **The album** (`town3d/photo-album.mjs`): a photo goes in it the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** too, under Controls, while the switch is on. Newest first; one big, with Copy picture, Save to computer and Delete (two presses, and only from the album).
+- **The album** (`town3d/photo-album.mjs`): a photo goes in it the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** too, under Controls. Newest first; one big, with Copy picture, Save to computer and Delete (two presses, and only from the album).
 - **A folder on your computer,** if you want one: chosen once in the album, and then every photo goes there as well by itself, the ones you've already taken too. That's the only box, and you press for it. It's the same one the other way uses, so choosing it in either does for both.
-- **When he picks:** the notes at `picDesk` in `app.html` say what to change to give everybody the album, and what to take out if it's not wanted.
+- **If the album's file can't be fetched,** the photo goes the other way, so it's not lost.
 - `node --test tools/test-photo-album.mjs`.
 
 ### A shutter sound (all three towns, 29 December 2026)
@@ -10648,6 +10648,19 @@ Ash: "if someone msgs me whilst im not in the game, store the chats and play onc
 - **Anyone can read what's kept,** as anyone in town could when it was said: there's no password on it. Settings, Privacy says it's kept. Swear words come out as `***`, as on the noticeboard. To take a line out: `POST /hide/explore-3dmodels-said-m7c2r` with the map edits password and its id.
 - **You're "away" when the page is hidden or closed.** Leave the game showing on a computer and walk off, and it counts you as there.
 - `node --test tools/test-explore-chat-kept.mjs` (the app's code against the Worker's, on a real SQLite).
+
+### Swear words come out of Chat (all three towns, 30 December 2026)
+
+Ash, with a picture of "You said fuck" over their head: "Add prof filtering". The noticeboard has had a filter since 13 December, and so did the "While you were away" card, but a line as it was said didn't. `INV_BOARD_BAD` and `invBoardClean` in `app.html`, one list for all of them.
+
+- **A swear word or a slur shows as `***`:** over you, over them, in the note at the top, and in what's kept for whoever's away. The rest of the line stays as it was typed.
+- **It's done twice,** as you say it and as somebody else's comes in (`clean` in `townPeers`), so an older copy of the app, or a made-up one, can't get one through.
+- **Read aloud, it's left out** (`chatVoice`), not read as "asterisk asterisk asterisk". A line that was nothing else isn't read.
+- **The usual ways round it are caught:** `f.u.c.k`, `f u c k`, `fu ck`, `sh1t`, `$hit`, `fuuuck`, `fück`. Somebody who really tries will still find one: add it to the list, and to the test.
+- **Ordinary words stay:** Scunthorpe, cockatoo, shiitake, Harshit. It was run over 275,000 English words, and every one it took out was meant. A few on the list are mild (crap, bugger), as they've been on the noticeboard, and a shag (the bird) and somebody called Dick come out as well.
+- **Not done:** the names people give themselves, which show over their heads, but for the noticeboard, the "While you were away" card and claimed houses.
+- No look-behind in its patterns: on an iPhone with iOS 16.3 or older that stops the whole page from opening.
+- `node --test tools/test-explore-chat-swearing.mjs`.
 
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
@@ -11492,3 +11505,12 @@ Ash, of Frame-rate target in Settings (30 or 60): "Can you remove this and just 
   In Chrome, the real town was played refreshes 144, 60, 30 and 60 times a second and drawn 72, 60, 30 and 60.
 - **Not tried on a real iPhone or a fast monitor.** To hold it still for a test: `globalThis.__anFrameTarget = 30` or `60` before the town opens (`tools/playtest/performance` does).
 - `node --test tools/test-inverloch-frame-pace.mjs`
+
+## Inverloch: the view zoomed out and back in the helicopter (30 December 2026)
+
+Ash: "In the helicopter there on mobile it's randomly zooming out and almost instantly back in. Happens about every 60s or so".
+
+- **Why:** on a phone held upright the view opens out from 60 degrees to 82 in the three houses, The Hub and both arcades (`bsHouseLens`), so you can see the doorways. It went by where you were on the map and nothing else, so flying over one did it too: 47 m over 1 Albatross Drive it went 60, 82, 60.
+- **Now** you have to be low enough to be in there (`bsAloft`: in something, and the view over 3.2 m off the ground, is over it). On foot nothing's different, and a possum or the drone in a room still gets the wide view.
+- **The same thing on every screen:** the view also started 7 to 10 cm in front of you as it passed over one, and 30 cm over any wall, where it's 2.4 to 3.3 m that high up. That's fine in a room, but from the air it makes far surfaces flicker (`bsNearWall`). It goes by the same check.
+- Flown over all six at phone size, then walked into all six. `node --test tools/test-inverloch-steady-view.mjs`. **Not tried on an iPhone.**

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Inverloch Prime for Android</title><link rel="stylesheet" href="../style.css">
+<style>
+.get { display: block; margin: 18px 0 6px; padding: 16px 20px; border-radius: 14px; background: #12324d; color: #fff; font-weight: 700; font-size: 1.1rem; text-align: center; text-decoration: none; }
+.get:active { background: #0a6fb8; } .get:focus-visible { outline: 3px solid #ffa95e; outline-offset: 3px; }
+.which { margin: 0; font-size: 0.9rem; color: #5a748a; text-align: center; } ol { padding-left: 1.3em; }
+</style>
+</head>
+<body><main>
+<header><img src="icon.png" alt=""><div><h1>Inverloch Prime for Android</h1><p class="lede">The copy for testers, and help with it</p></div></header>
+
+<a class="get" id="get" href="Inverloch-Prime.apk" download>Download the app</a>
+<p class="which" id="which">For Android 8 or newer</p>
+
+<h2>Put it on your phone</h2>
+<ol>
+<li>Open this page on your Android phone and tap <b>Download the app</b>. If Chrome says the file might be harmful, tap <b>Download anyway</b>. It can say that about any app that isn't from Google Play.</li>
+<li>When it's finished, tap <b>Open</b>. (Or find <b>Inverloch-Prime</b> in your Downloads.)</li>
+<li>The first time, your phone says it can't install apps from Chrome. Tap <b>Settings</b>, turn on <b>Allow from this source</b>, then go back.</li>
+<li>Tap <b>Install</b>. If Google Play Protect asks to scan it, let it.</li>
+<li>Tap <b>Open</b>, type your name and tap <b>Start</b>.</li>
+</ol>
+<p>Some Samsung phones have Auto Blocker on, which stops all of this. It's in Settings, Security and privacy, Auto Blocker: turn it off, install the app, then turn it back on.</p>
+
+<h2>Get a newer one</h2>
+<p>Come back to this page and do the same again. It goes over the top of the one you have and keeps your settings. The number in Settings, at the very bottom, says which one you're on.</p>
+
+<h2>Finding your way</h2>
+<ul>
+<li>The Move stick, bottom left, walks you. Drag anywhere else on the screen to look around, or tap the ground to walk there.</li>
+<li>To drive, tap a parked car once to pick it, then again to get in.</li>
+<li>Go to, at the top right, lists places and takes you there.</li>
+<li>Photos you take are in your phone's Photos or Gallery, in an album called Inverloch Prime.</li>
+<li>To leave, go back twice. If you swipe from the edge, the first swipe only brings your phone's own buttons up, so a thumb near the edge doesn't throw you out.</li>
+</ul>
+
+<h2>If something's wrong</h2>
+<ul>
+<li><b>Slow or jumpy:</b> close your other apps and open it again. You can also choose lighter graphics in Settings.</li>
+<li><b>It says the town closed:</b> your phone ran short of memory. Tap Open again, and tell us what you were doing.</li>
+<li><b>The Move stick lets go while your phone's charging:</b> try it unplugged. Some chargers upset the screen.</li>
+</ul>
+<p>Tell us what phone you have and the version at the bottom of Settings. How to reach us is on <a href="../support/">the support page</a>.</p>
+
+<footer>Inverloch Prime by Ashley Pettit. <a href="../privacy/">Privacy</a></footer>
+</main>
+<script>
+// which one's there now, and a new address for each, so a phone never gives back the last one it kept
+fetch("latest.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+  if (!v || !v.build) return;
+  document.getElementById("get").href = "Inverloch-Prime.apk?v=" + v.build;
+  document.getElementById("which").textContent = "Version " + v.commit + " \u00b7 Android app " + v.version + " (" + v.build + "), " + Math.round(v.bytes / 1e6) + " MB, " + new Date(v.made).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+}).catch(function () {});
+</script>
+</body></html>
