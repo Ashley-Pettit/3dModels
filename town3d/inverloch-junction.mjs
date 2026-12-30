@@ -34,12 +34,12 @@ const N0 = [-32.1, -449.1], ND = [.1484, -.9889], north = (s, o) => [N0[0] + ND[
 const run = (at, a, b, o, o1 = o) => Array.from({ length: Math.ceil((b - a) / 11) + 1 }, (_, i, L = Math.ceil((b - a) / 11)) => at(a + (b - a) * i / L, o + (o1 - o) * i / L));  // (points no more than 11 m apart, from a to b)
 export const LINES = [
   // Williams Street: a bike lane each side, and the middle carried down to the island. Street View of October 2025 has the lanes carry on past High Street (they stopped dead just short of it until
-  // 30 December 2026): dashes over its mouth on that side, both lines as far as the shops go, then only the one by the traffic, up to the BP's own dashes (inverloch-bp-corner.mjs) and the roundabout.
+  // 30 December 2026): dashes over its mouth on that side, both lines as far as the shops go on that side, and only the one by the traffic from there and on the other, up to the BP's own dashes (inverloch-bp-corner.mjs) and the roundabout.
   // Where each starts and stops is off the same Street View and Ash's three pictures from the air (the same day: "fix lines if you need to"), to a metre or so
   ...[-4.35, -3.1, 3.1, 4.35].map(o => [[along(0, o), along(11, o), along(22, o), along(33, o), along(44, o), along(55, o), along(66, o)], .11]),
   ...[[3.1, 8.4], [4.35, 12.2]].map(([o, b]) => [[along(67, o), north(-1, o), north(b, o)], .13, 1, 1.4]),
   [run(north, 9.6, 122, 3.1), .11], [run(north, 13.4, 30, 4.35), .11], [[north(124.6, 3.2), north(131, 3.5)], .2, 1, 1.7],
-  [[along(66, -3.1), along(76.3, -3.1), ...run(north, .5, 95, -3.1)], .11], [run(north, 95, 113.4, -3.1, -3.87), .11], [[north(115.5, -3.96), north(116.5, -4)], .2], [[along(66, -4.35), along(76.3, -4.35), ...run(north, .5, 34, -4.35)], .11],
+  [[along(66, -3.1), along(76.3, -3.1), ...run(north, .5, 95, -3.1)], .11], [run(north, 95, 113.4, -3.1, -3.87), .11], [[north(115.5, -3.96), north(116.5, -4)], .2],
   [[along(6, 0), along(9, 0)], .2], [[along(-4.9, 0), along(-9.3, .1), [-43.35, -358.4]], .16],
   [[along(0, -4.35), [-47.75, -364]], .11], [[along(0, -3.1), [-46.45, -364]], .11],
   [[[-47.96, -362.8], [-49.15, -356], [-50.5, -349.6]], .11, 1.2, 1.8], [[[-46.66, -362.8], [-47.85, -356], [-48.9, -350.6]], .11, 1.2, 1.8],
@@ -54,16 +54,20 @@ export const LINES = [
   [[[-61.3, -334.5], [-63.5, -335.6], [-70.4, -337.3]], .14], [[[-61.35, -333.7], [-63.4, -329.9]], .15, .9, .9],
 ];
 
-// ---- the bicycles painted in the bike lanes (Ash, 30 December 2026: "draw bike symbols as they are in reality"), [the middle of it, which way its riders go]. The six there are in Street View of October 2025, three
-// each side, one wherever a lane starts or stops: white, with no green under them. They're where they are in it and in the satellite picture, to a metre or so, in the middle of the lane as it's drawn here. (The one
+// ---- the bicycles painted in the bike lanes (Ash, 30 December 2026: "draw bike symbols as they are in reality"), [the middle of it, which way its riders go]. The six there are in Street View of October 2025, two
+// on the west side and four on the east, one wherever a lane starts or stops: white, with no green under them. They're where they are in it and in the satellite picture, to a metre or so, in the middle of the lane as it's drawn here. (The one
 // by the BP on the east side is nearly worn away. A seventh mark in Ash's second picture, in the west lane at High Street, is patched asphalt in Street View, so it isn't here)
 const N = ND, S = WD.map(v => -v), S2 = ND.map(v => -v);
-export const BIKES = [[[-46.95, -365.7], [.17, -.985]], [north(114.6, -4.75), N], [north(117, 3.75), S2], [north(14.6, 3.73), S2], [along(63.4, 3.73), S], [along(1.8, 3.73), S]];
+export const BIKES = [[[-46.84, -365.7], [.17, -.985]], [north(114.6, -4.75), N], [north(117, 3.75), S2], [north(14.6, 3.73), S2], [along(63.4, 3.73), S], [along(1.8, 3.73), S]];
 // the standard one, seen from behind as its rider comes to it: a metre wide, 1.45 m long, facing left. [u to the right, v ahead], from its middle
 const ring = (u, v, a, b, n = 16) => Array.from({ length: n + 1 }, (_, i) => [u + Math.cos(i / n * 2 * Math.PI) * a, v + Math.sin(i / n * 2 * Math.PI) * b]);
 const BIKE = [ring(-.33, -.3, .165, .43), ring(.33, -.3, .165, .43), [[-.33, -.3], [-.25, .68]], [[-.4, .7], [-.14, .7]], [[-.27, .42], [.06, .4]], [[-.28, .34], [.02, -.28]], [[.08, .68], [.02, -.28]], [[-.03, .7], [.2, .7]], [[.06, .4], [.33, -.3]], [[.02, -.28], [.33, -.3]]];
 const at = ([x, z], [dx, dz]) => ([u, v]) => [x + dx * v - dz * u, z + dz * v + dx * u];
 export const bikeStrokes = () => BIKES.flatMap(([c, d]) => { const P = at(c, d); return BIKE.flatMap(l => l.slice(1).map((p, i) => [...P(l[i]), ...P(p), .065])); });
+
+// and the left turn arrow in the lane by the shops across from the island, off Ash's first picture: [its middle, which way you drive]. Three corners to a triangle
+export const ARROW = [[-44.8, -319.9], [-.09, .996]];
+export const arrowTriangles = () => { const P = at(...ARROW), q = (a, b, c, d) => [[a, b, c], [a, c, d]]; return [...q([-.08, -1.4], [.08, -1.4], [.08, .45], [-.08, .35]), ...q([-.08, .35], [.08, .45], [-.42, .88], [-.42, .68]), [[-.42, .36], [-.42, 1.2], [-1.15, .78]]].map(t => t.map(P)); };
 
 const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 export const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [p, q] = R[j]; if ((b > z) !== (q > z) && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c; };
@@ -146,6 +150,7 @@ export function installJunction(THREE, T, m, { grid } = {}) {
 
   // ---- the paint
   const paint = []; for (const [x0, z0, x1, z1, w] of [...LINES.flatMap(strokes), ...bikeStrokes()]) { const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L * w / 2, nz = (x1 - x0) / L * w / 2, c = [[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]; for (const i of [0, 1, 2, 0, 2, 3]) paint.push(c[i][0], 0, c[i][1]); }
+  for (const t of arrowTriangles()) for (const [x, z] of t) paint.push(x, 0, z);
 
   const I4 = new THREE.Matrix4().elements, f32 = a => new Float32Array(a);
   const guest = m.addParts([{ positions: f32(solid.P), colors: f32(solid.C), matrix: I4, roughness: .92 }, { positions: f32(leaf.P), colors: f32(leaf.C), matrix: I4, roughness: .95, doubleSide: true },
