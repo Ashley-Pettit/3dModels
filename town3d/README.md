@@ -11661,6 +11661,8 @@ Ash: "in escape artist, increase the slowdown so the higher points i have the sl
 - **In front on points** (`lead`, `leadMost`): 2% slower for each point you're ahead of the next one, up to 30%. It was 1% and 10%, so it stopped at ten points in front and hardly showed. With the 8% a point you get for being behind, every point you win makes you a bit slower, till you're 15 ahead. It's off your top speed and how
   you pull away, on foot or in anything, for a bot as well, and it goes as they catch you up.
 - **The longer the escape artist's free** (`fade`): 1.2% off the top every 5 seconds, where it was 1%. After a minute they're at 83%, after two 69%, and still never under 60% by that alone. It's been 1.5% before, and Ash had that brought down ("Decrease the slowdown").
+- **It doesn't touch the steering** (`KS` in `townCar`). A car's lock goes by how hard it pulls away, so what slowed you for being in front turned you less too: a hardly noticed 16% at 54 km/h with the old most, 46% with the new. Ash, an hour after it went live: "there seems to also be changes to steering?" Then "make it
+  neither better nor worse sterring", so what you get for being behind, and the double speed after a catch, don't help you turn either: at any speed a car steers as it does outside the game. A handicap still takes half of itself off your steering, as he'd asked.
 - Both together never take anybody under half (`wingLow`): any slower and the escape artist's plane couldn't take off.
 - To change it: those three numbers. Nothing in the game says so, as before.
 
