@@ -1683,6 +1683,8 @@ body.bspossum .bs-fly-x.bs-boost.on { background: #ffd166; }
 .bs-peer.bs-freenote svg { flex: none; width: 15px; height: 15px; color: #ffd166; }
 body:is(.bsboss, .bsracing, .bsdrive, .bscam) .bs-peer.bs-freenote { display: none; }
 @media (hover: hover) and (pointer: fine) { .bs-peer.bs-freenote { top: 74px; max-width: 300px; } }
+@media not all and (pointer: coarse) { body.bstown.bsme:not(.bsdrive):not(.bswalk) .bs-peer.bs-freenote { top: 93px; } }  /* (in Sky view on a computer how high you are is there, from 62 to 85 px down, and to 98 in a narrow window: Ash, 30 December 2026, "btns overlap") */
+@media not all and (pointer: coarse) { @media (max-width: 999px) { body.bstown.bsme:not(.bsdrive):not(.bswalk) .bs-peer.bs-freenote { top: 106px; } } }
 @media (max-width: 350px) { .bs-peer.bs-freenote { max-width: 114px; padding: 5px 10px; } .bs-peer.bs-freenote svg { display: none; } }
 /* number 6's button, floating over its roof: the house as it is, or with the balcony concept (Ash, 22 November 2026) */
 /* number 6's balcony button: no label, just where to tap over the yellow button by the front stairs (Ash, 22 November 2026: "Remove the label for the button") */
@@ -64646,7 +64648,10 @@ float anNoise(vec2 p) {
   // There was a second on the deck at Eagles Nest for a day. Rod, 30 December 2026: "Drones are banned at Eagles Nest. Rather not have it there. Sends the wrong message & will get some offside". Don't put one back there.
   // (A list, as a town can have more than one: droneKits.) `drone` is where the drone itself waits: x, z, heading. It and the remote both face the water, as you do, so the screen's towards you and you take off from behind the drone
   TOWN_RIDES.inv.drone = [{ at: [-318.481, 120.378, 1.1], table: [-317.75, 120.75, 117], drone: [-314.4, 121, 1.1], name: "Pensioners Point: the drone", what: "A remote control on the picnic table at Pensioners Point, the drone on the grass past it. Pick up the remote to fly it",
-    stand: { x: -320.51, z: 119.34, yaw: -2.042 } }];
+    stand: { x: -320.51, z: 119.34, yaw: -2.042 } },
+    // (Ash, 30 December 2026, with a picture of the bench by The Hub's side wall: "render another drone here. the hub chair". `seat`: the middle of that bench, and which way it runs (inverloch-hub.mjs, K.seat). You stand in front of it, and the drone's off its end, pointed away from the wall)
+    { at: [-180.746, -386.935, -1.7191], seat: [-180.781, -386.839, -1.4224], drone: [-179.64, -388.387, 2.2077], name: "The Hub: the drone", what: "A remote control on the bench at the side of The Hub, the drone on the grass beside it. Pick up the remote to fly it",
+    stand: { x: -178.59, z: -386.613, yaw: 1.4224 } }];
   TOWN_RIDES.moo.drone = { at: [-251.0, -994.7, 1.9], roof6: true, name: "6 Beaudesert Road: the drone", what: "A remote control on the front path of 6 Beaudesert Road. The drone is up on the roof" };
   for (const t of Object.values(TOWN_RIDES)) if (t.more) { t.planes = [...t.planes, ...t.more.planes]; t.cars = [...t.cars, ...t.more.cars]; }
   // Other players (Ash, 15 November 2026: "making this multiplayer so I can see other people walking around and their names",
@@ -79568,7 +79573,7 @@ float anNoise(vec2 p) {
     const pos = PS ? { x: PS.x, z: PS.z, h: PS.h, y: 0, p: 0, r: 0, v: 0, vy: 0, t: 0, mode: "ground", wall: null, jumped: false } : null;
     // the pigeon (Moorooka: MOO_PIGEON): walks, and flies with Jump; built the first time you come within 400 m of it
     // the drone and its remote (RIDES.drone): placed the first time you come within 400 m of where they are
-    // (Inverloch has two, 6 km apart. DR, dr, remoteAt and the two shapes are the ones you're by: the nearest remote's, or the one you're flying, which never changes under you. The other's left where it was, drawn as it was: droneNear)
+    // (Inverloch has two, 500 m apart: Pensioners Point and The Hub. DR, dr, remoteAt and the two shapes are the ones you're by: the nearest remote's, or the one you're flying, which never changes under you. The other's left where it was, drawn as it was: droneNear)
     const droneKits = [RIDES.drone || []].flat().map(DR => ({ DR, dr: { x: 0, z: 0, y: 0, h: 0, v: 0, vy: 0, p: 0, r: 0, spin: 0, rev: 0, cam: false, flip: null, at: null, home: null }, droneMesh: null, remoteMesh: null, remoteAt: null }));
     let droneKit = droneKits[0] || null, DR = droneKit?.DR, dr = droneKit?.dr || null, droneMesh = null, remoteMesh = null, remoteAt = null;
     const droneNear = () => { if (droneKits.length < 2 || veh === "drone") return; const far = k => Math.hypot(k.DR.at[0] - F.pos.x, k.DR.at[1] - F.pos.z); let best = droneKit; for (const k of droneKits) if (far(k) < far(best)) best = k; if (best === droneKit) return;
@@ -79605,8 +79610,8 @@ float anNoise(vec2 p) {
     // face the drone as it goes. Your figure's drawn by townMe and, on everyone else's screen, by townPeers; the remote in your hands is the one off the ground
     // (on a table: a centimetre over its top, which is 0.8 m over the highest corner of the ground under it, as inverloch-pensioners.mjs has it, and you stand clear of it and its seats)
     const onTable = (a, b) => { const [x, z, t] = DR.table, s = Math.sin(t * Math.PI / 180), c = -Math.cos(t * Math.PI / 180); return [x + s * a - c * b, z + c * a + s * b]; };
-    const inTable = (x, z) => { if (!DR.table) return false; const t = DR.table[2] * Math.PI / 180, s = Math.sin(t), c = -Math.cos(t), dx = x - DR.table[0], dz = z - DR.table[1]; return Math.abs(dx * s + dz * c) < 1.3 && Math.abs(dz * s - dx * c) < 1.15; };
-    const remoteY = () => DR.table ? Math.max(...[[-1, -0.8], [1, -0.8], [1, 0.8], [-1, 0.8]].map(q => m.groundAt(...onTable(...q)))) + 0.81 : ground(remoteAt.x, remoteAt.z);
+    const inTable = (x, z) => { if (DR.seat) { const [sx, sz, t] = DR.seat, dx = x - sx, dz = z - sz; return Math.abs(dx * Math.cos(t) + dz * Math.sin(t)) < 1.05 && Math.abs(dz * Math.cos(t) - dx * Math.sin(t)) < 0.6; } if (!DR.table) return false; const t = DR.table[2] * Math.PI / 180, s = Math.sin(t), c = -Math.cos(t), dx = x - DR.table[0], dz = z - DR.table[1]; return Math.abs(dx * s + dz * c) < 1.3 && Math.abs(dz * s - dx * c) < 1.15; };
+    const remoteY = () => DR.seat ? m.groundAt(DR.seat[0], DR.seat[1]) + 0.47 /* (its slats are 46 cm up) */ : DR.table ? Math.max(...[[-1, -0.8], [1, -0.8], [1, 0.8], [-1, 0.8]].map(q => m.groundAt(...onTable(...q)))) + 0.81 : ground(remoteAt.x, remoteAt.z);
     const droneStand = () => { const R = remoteAt, from = Math.atan2(F.pos.x - R.x, F.pos.z - R.z), y0 = ground(R.x, R.z), others = T.peers?.standing?.() || [], home = droneHome(), low = Math.abs(dr.y - y0) < 1.5;
       for (const r of [0.75, 1.3, 1.9]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const a = from + k * Math.PI / 4, x = R.x + Math.sin(a) * r, z = R.z + Math.cos(a) * r;
         if (!inside(x, z) || solid(x, z) || inTable(x, z) || Math.abs(ground(x, z) - y0) > 0.5 || (low && Math.hypot(x - dr.x, z - dr.z) < 1.1) || (home && Math.hypot(x - home.x, z - home.z) < 1.1) || others.some(q => Math.hypot(q.x - x, q.z - z) < 0.8)) continue; return { x, z }; }
@@ -83799,7 +83804,7 @@ float anNoise(vec2 p) {
       if (possumMesh && pos && !pos.takenBy) test(pos.x, pos.y + 0.25, pos.z, 0.75, 6, 2, { possum: pos });
       if (pigeonMesh && pg && !pg.takenBy && pg.y - ground(pg.x, pg.z) < 8) test(pg.x, pg.y + 0.2, pg.z, 0.6, 4.5, 2, { pigeon: pg });
       for (const A of zoo) if (!A.takenBy) test(A.x, A.y + A.K.mid, A.z, A.K.hit, A.K.near, A.K.stop, { animal: A });
-      if (remoteMesh && remoteAt && veh !== "drone") test(remoteAt.x, remoteY() + (DR.table ? 0.15 : 0.6), remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
+      if (remoteMesh && remoteAt && veh !== "drone") test(remoteAt.x, remoteY() + (DR.table || DR.seat ? 0.15 : 0.6), remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
       for (const G of owns) if (G && G.x != null) test(G.x, (G.y ?? ground(G.x, G.z)) + 0.8, G.z, G.bus ? 4 : G.moto ? 1.3 : 2.4, G.bus ? 15 : G.moto ? 4.5 : 5.6, G.bus ? 5 : G.moto ? 1.7 : 2.6, { own: G, gold: G.gold });
       for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
       const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
