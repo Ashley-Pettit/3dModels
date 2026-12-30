@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createGladeMarket } from '../town3d/glade-market.mjs';
 import { marketSites } from '../town3d/glade-market-data.mjs';
+import { PLACES } from '../town3d/inverloch-whats-on.mjs';
+import { invCivicCollision } from '../src/explore/collision.mjs';
 import { STAIRS_FOOT, STAIRS_TOP } from '../town3d/glade-soundshell.mjs';
 import { gladeWalkingRoute } from '../town3d/glade-walking.mjs';
 
@@ -22,6 +24,14 @@ test('all 65 stalls go up, each in the middle of its site', () => {
 test('no two stalls are in the same space', () => {
   const { stalls } = createGladeMarket({}, nothing, gladeWalkingRoute);
   for (const a of stalls) for (const b of stalls) if (a.id < b.id) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 2.7, `${a.id} and ${b.id}`);
+});
+
+// (the market's up as the town opens, since 30 December 2026: three stalls stood on the old spot, so Jump put you somewhere behind it all, facing the other way)
+test("What's on's Jump to the Glade lands you clear of the stalls, with the calendar in view", () => {
+  const W = invCivicCollision((x, z) => [x, z], () => false), up = [], p = PLACES.glade, [x, z, yaw] = p.look;
+  createGladeMarket({}, { ...W, worldBox: (...q) => { const s = W.worldBox(...q); up.push(s); return s; } }, gladeWalkingRoute); for (const s of up) s.hidden = false;
+  assert.ok(up.length > 60 && W.depth(15.4, -195.6, 0, 0, .35) > 0, 'the old spot is in one'); assert.equal(W.depth(x, z, 0, 0, .8), 0, 'and this one has room round it');
+  assert.ok(Math.abs(Math.atan2(x - p.x, z - p.z) - yaw) < .15 && Math.hypot(x - p.x, z - p.z) > 4, 'the calendar, on a phone held upright too');
 });
 
 test("the button's stand looks for the steps where they are", () => {
