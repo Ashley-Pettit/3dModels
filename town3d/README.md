@@ -11046,6 +11046,15 @@ Ash: "move the drone remote control to the penisoners point pinic table. Add ano
 - **On a phone:** no listener, timer, fetch or page change. Each is made as you come within 400 m, as the one was. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-drone.mjs`. Flown from both in a built Inverloch, at computer and phone size.
 
+### Another drone, on the bench by The Hub (30 December 2026)
+
+Ash, with a picture of the brown bench by The Hub's blue side wall: "render another drone here. the hub chair".
+
+- **The remote's on the seat** (`seat` in `TOWN_RIDES.inv.drone`: the middle of the bench and which way it runs, from `K.seat` in `inverloch-hub.mjs`), a centimetre over the slats, and the drone's on the grass off the bench's north end, pointed away from the wall. If the bench moves, move `at` and `seat` with it: the test checks.
+- **Everything else is as at Pensioners Point:** each remote flies the one beside it, everybody gets a drone of their own, and Home brings it back to the one you picked up. It's in Go to, under Things to drive and fly.
+- On a phone: no listener, timer, fetch or page change. It's made as you come within 400 m, as the other is.
+- `node --test tools/test-inverloch-drone.mjs`
+
 ## Inverloch: more names in Sky view, and two small things of Rod's (30 December 2026)
 
 Rod, on WhatsApp that morning, and Ash: "Do all these".
@@ -11394,6 +11403,8 @@ Ash: "in the helicopter I want a way to be able to turn the blades off", then "B
   from their middles, so their noses and wings used up most of it). The view can be 20 m up: the same 4 m more, and still our guess.
 - Ash, with a picture of the helicopter: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change". In a plane, a jet or a helicopter, or as a passenger in one, the speed pill adds "· 120 m up", from the ground
   straight below, once you're more than 1.5 m up. In Sky view, which has no speed, the same pill has the height by itself. Not where the pointer is a finger. (The helicopter's height came off on 25 November because it ran over Arlo.)
+
+- Ash, 30 December 2026, with a picture of "4.6 m up" lying over "Hotrod is here, in Sky view": "btns overlap". The note about who's up there (`.bs-freenote`) had that spot first. In Sky view on a computer it's under the height now, 8 px clear, in a narrow window too. A phone has no height there, so nothing's moved on one.
 
 ## Explore: Chat and Get out are round, on a phone (all three towns, 29 December 2026)
 

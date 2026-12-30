@@ -31,3 +31,6 @@ test("on the way down you're where you'll land, not under the view", () => {
   const mine = cut("    const mine = () => {", "\n    P.here ="), at = T => new Function("T", "F", "BS", "ground", "look", `let lastWalk = null;\n${mine}\nreturn mine();`)(T, { pos: { x: 100, y: 90, z: 0 }, yaw: 0, jumpH: 0 }, { fly: { home: { x: 1, z: 2, yaw: 0 } } }, () => 3, () => "walk");
   assert.deepEqual(at({ walk: true, tween: { b: { x: 40, y: 5, z: 9, yaw: 1 } } }).slice(0, 3), [40, 3, 9]); assert.deepEqual(at({ walk: true, tween: null }).slice(0, 3), [100, 3, 0]); assert.deepEqual(at({ walk: false, tween: { b: { yaw: 1, pitch: 0 } } }).slice(0, 3), [1, 3, 2], "up there: where you left yourself");
 });
+test("on a computer the note about who's up there is under how high you are, not on it", () => {  // (the height: 62 to 85 px down, and 60 to 98 in a window under 1,000 px wide)
+  const up = "body\\.bstown\\.bsme:not\\(\\.bsdrive\\):not\\(\\.bswalk\\) ", at = r => +app.match(new RegExp(r))[1]; assert.match(app, new RegExp("@media not all and \\(pointer: coarse\\) \\{ " + up + "\\.bs-height:not"));
+  assert.ok(at("@media not all and \\(pointer: coarse\\) \\{ " + up + "\\.bs-peer\\.bs-freenote \\{ top: (\\d+)px") >= 62 + 23 + 6); assert.ok(at("\\(max-width: 999px\\) \\{ " + up + "\\.bs-peer\\.bs-freenote \\{ top: (\\d+)px") >= 60 + 38 + 6); });
