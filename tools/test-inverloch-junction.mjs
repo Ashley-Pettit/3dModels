@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ISLANDS, POINT, LONG, LINES, ownIslands, inside, outline, inset, strokes, installJunction } from "../town3d/inverloch-junction.mjs";
+import { ISLANDS, POINT, LONG, LINES, ownIslands, inside, outline, inset, strokes, BIKES, bikeStrokes, arrowTriangles, installJunction } from "../town3d/inverloch-junction.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), model = read("town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1]);
 const lanes = town.roads.filter(r => r[0] <= 3).map(r => ({ w: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(l => l.p.some(([x, z]) => Math.hypot(x + 52, z + 340) < 90 || Math.hypot(x + 23, z + 510) < 70));
@@ -28,6 +28,15 @@ test("Williams Street's bike lanes carry on over High Street, up to the roundabo
   const S = LINES.flatMap(strokes), street = lanes.filter(l => Math.abs(l.w - 6.35) < .01 && l.p.some(([x, z]) => Math.hypot(x + 32.1, z + 449.1) < 1)); assert.equal(street.length, 2);
   const mid = z => z > -449.1 ? -42 + (z + 372.9) * (9.9 / -76.2) : -32.1 + (z + 449.1) * (18.2 / -121.3), gap = (z, side) => Math.min(...S.map(([a, b, c, d]) => { const t = Math.max(0, Math.min(1, (z - b) / (d - b || 1e-9))), x = a + (c - a) * t, y = b + (d - b) * t; return (x - mid(z)) * side > 2 && (x - mid(z)) * side < 3.6 ? Math.abs(y - z) : 99; }));
   for (let z = -380; z > -552; z -= .5) { assert.ok(gap(z, -1) < .05, `a hole in the west side's at ${z}`); assert.ok(gap(z, 1) < (z < -437 && z > -463 ? .8 : .05), `a hole in the east side's at ${z}`); }
+});
+
+test("a bicycle is painted in the bike lane wherever one starts or stops, for riders keeping left, clear of the lines", () => {
+  // (Ash, 30 December 2026: "draw bike symbols as they are in reality". Six in Street View of October 2025, two going north and four going south)
+  const L = LINES.flatMap(strokes), S = bikeStrokes(), n = S.length / BIKES.length, seg = (x, z, [a, b, c, d, w]) => { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - dx * t, z - b - dz * t) - w / 2; };
+  assert.equal(BIKES.length, 6); assert.equal(BIKES.filter(([, d]) => d[1] < 0).length, 2);
+  BIKES.forEach(([[x, z], d], k) => { assert.ok(Math.abs(Math.hypot(...d) - 1) < .01); const mid = z > -449.1 ? -42 + (z + 372.9) * (9.9 / -76.2) : -32.1 + (z + 449.1) * (18.2 / -121.3); assert.equal(Math.sign(x - mid), -Math.sign(-d[1]), `${k} is on the wrong side`);
+    let near = 9; for (const [a, b, c, e, w] of S.slice(k * n, (k + 1) * n)) for (const p of [[a, b], [c, e]]) for (const l of L) near = Math.min(near, seg(...p, l) - w / 2); assert.ok(near > .02 && near < .6, `${k}: ${near.toFixed(2)} m from a line`); });
+  for (const t of arrowTriangles()) for (const [x, z] of t) { assert.ok(L.every(l => seg(x, z, l) > .3)); assert.ok(lanes.some(l => off(x, z, l) < l.w)); }
 });
 
 test("the model leaves its own islands out there, and only there", () => {
