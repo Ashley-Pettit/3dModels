@@ -222,11 +222,11 @@ export function installKerbs(T, m, plan) {
     leave: kerbs.leave,
     finish(asphalt) {
       const up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, corner = kerbs.cornerParts(), pull = (d, a, b) => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: a, polygonOffsetUnits: b }); };
-      const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -1, -2) }]);
+      const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, cut: true, onMesh: d => pull(d, -1, -2) }]);
       // (lit as if they were flat, and drawn from above only: a splinter of one that stands nearly on end between two streets was a black line across the mouth of Goroke Street, 26 December 2026)
-      if (corner.length) m.addParts([{ positions: corner, normals: up(corner.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, onMesh: d => pull(d, -2, -4) }]);
+      if (corner.length) m.addParts([{ positions: corner, normals: up(corner.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, cut: true, onMesh: d => pull(d, -2, -4) }]);
       const { tiles: list, stats, tar } = kerbs.build(); soil = earth(); room = m.insides?.()?.scene;
-      if (tar.length) m.addParts([{ positions: tar, normals: up(tar.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, onMesh: d => pull(d, -3, -6) }]);
+      if (tar.length) m.addParts([{ positions: tar, normals: up(tar.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, cut: true, onMesh: d => pull(d, -3, -6) }]);
       const [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)
       const parts = [], keep = (me, town, d) => { if (me.town !== town) { me.town = town; me.meshes = []; me.on = true; } me.meshes.push(d); };  // (town: 0 for the one it opens with, 1 for the next)
       for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], bank: null, fresh: false, town: 0 }; let laid = 0, sown = 0; tiles.push(me);

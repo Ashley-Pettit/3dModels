@@ -13,7 +13,7 @@ class Geometry { constructor() { Object.assign(this, { attributes: {}, index: nu
   setAttribute(k, a) { this.attributes[k] = a; } setIndex(a) { this.index = a; } computeBoundingBox() {} computeBoundingSphere() {} }
 class Mesh { constructor(geometry, material) { Object.assign(this, { geometry, material, name: '', visible: true, userData: {}, matrix: { copy(m) { this.from = m; } } }); } }
 const [, G] = code.match(/const q=new ([\w$]+),m=/), [, A] = code.match(/q\.setAttribute\(name,new ([\w$]+)\(/), [, M] = code.match(/const q=new ([\w$]+)\(g,d\.material\)/);
-const { anBlocks, anInBlocks } = new Function(G, A, M, code + ';return{anBlocks,anInBlocks}')(Geometry, Attribute, Mesh);
+const { anBlocks, anInBlocks, anLow } = new Function(G, A, M, code + ';return{anBlocks,anInBlocks,anLow}')(Geometry, Attribute, Mesh);
 
 // a field of little triangles, each its own colour
 const field = (n, wide, indexed) => { const g = new Geometry(), P = [], C = [], N = [], I = []; let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -33,10 +33,29 @@ for (const indexed of [false, true]) test(`every triangle is in one block, uncha
 });
 
 test('what is small, or kept hold of, is left whole', () => {
-  assert.equal(anBlocks(field(8000, 1000), 9000, 110), null, 'few triangles');
+  assert.equal(anBlocks(field(1100, 1000), 9000, 110), null, 'very few triangles'); assert.equal(anBlocks(field(8000, 250), 9000, 110), null, 'few, in one part of town');
   assert.equal(anBlocks(field(20000, 90), 9000, 110), null, 'one place');
   const kept = field(20000, 1000); kept.userData.keepArrays = true; assert.equal(anBlocks(kept, 9000, 110), null);
   const freed = field(20000, 1000); freed.attributes.color.array = null; assert.equal(anBlocks(freed, 9000, 110), null);
+});
+
+// (30 December 2026: 67 pieces as wide as the town, 420,000 triangles between them, were drawn whichever way you looked, because none had over 9,000)
+test("what reaches across the town is cut however few triangles it has, and it's all still there", () => { const g = field(5000, 6000), all = triangles(g), blocks = anBlocks(g, 9000, 110); assert.ok(blocks.length >= 4, `${blocks.length} blocks`);
+  for (const b of blocks) assert.ok(triangles(b).length <= 1200 || across(b) < 300, `${triangles(b).length} triangles, ${across(b)} m`); assert.deepEqual(blocks.flatMap(triangles).sort(), all.sort()); });
+
+test('paving, a lawn on a hill and a kerb are low; a wall, a post or anything tipped up is not', () => {
+  const part = (tris, up = 1) => { const geometry = new Geometry(); geometry.setAttribute('position', new Attribute(new Float32Array(tris.flat(2)), 3)); return { geometry, matrix: { elements: [1, 0, 0, 0, 0, up, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } }; };
+  const slab = (x, y, rise = 0) => [[[x, y, 0], [x, y, 9], [x + 9, y + rise, 0]], [[x + 9, y + rise, 0], [x, y, 9], [x + 9, y + rise, 9]]], wall = (x, h) => [[[x, 0, 0], [x, h, 0], [x + 9, 0, 0]], [[x + 9, 0, 0], [x, h, 0], [x + 9, h, 0]]], many = Array.from({ length: 700 }, (_, i) => slab(i * 9, 0)).flat();
+  assert.equal(anLow(part(slab(0, 4))), true); assert.equal(anLow(part(slab(0, 4, 3))), true, 'a steep lawn'); assert.equal(anLow(part([...slab(0, .15), ...wall(0, .15)])), true, 'a kerb'); assert.equal(anLow(part(many)), true);
+  assert.equal(anLow(part([...many, ...wall(0, 2.4)])), false, 'one wall among the paving'); assert.equal(anLow(part(wall(0, .6))), false); assert.equal(anLow(part(slab(0, 0), 0)), false); assert.equal(anLow(part([])), false);
+});
+
+test("what an onMesh only colours can be cut, asphalt too, and the town still knows how high the road is", () => {
+  assert.match(model, /\.onMesh&&!r\.cut\|\|r\.opacity<1\?e\.add\(d\)/); assert.match(model, /this\.roadOverlay\.add\(d\.anRoad=o\.getAttribute\("position"\)\.array\)/); assert.match(model, /this\.roadOverlay\.remove\(r\.anRoad\|\|r\.geometry\.getAttribute\("position"\)\.array\)/);
+  assert.match(model, /d\.anRoad&&d\.anBits\.length<2&&\(o\.userData\.keepArrays=!0\)/, 'left in one piece, its places are kept as they were');
+  // a part that says cut gives its mesh to its onMesh and that's all: if it kept hold of it to move it, only the first block would go
+  const files = readdirSync(new URL('../town3d/', import.meta.url)).filter(f => /^inverloch-.*\.mjs$/.test(f)).map(f => readFileSync(new URL('../town3d/' + f, import.meta.url), 'utf8')), cut = [host, ...files].flatMap(t => t.split('\n')).filter(l => /\bcut: ?true\b/.test(l));
+  assert.ok(cut.length >= 6, `${cut.length} lines`); for (const l of cut) assert.doesNotMatch(l, /onMesh: ?\(?\w+\)? ?=> ?\{? ?\(?\w+(\.\w+)? ?= ?\w+ ?[,;})]/, l.slice(0, 160));
 });
 
 test("a part's blocks look and act like the part", () => {
