@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-shore-track.mjs?v=3";
+import * as S from "../town3d/inverloch-shore-track.mjs?v=4";
 import { EAST } from "../town3d/inverloch-yacht-club.mjs?v=3";
 import { fights } from "./flicker/planes.mjs";
 const BOTH = [false, true].map(small => ({ small, ...place(["shoreTrack", "bowls"], { small }) })), say = p => p.map(v => v.toFixed(1)).join(", ");

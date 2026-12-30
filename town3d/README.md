@@ -8709,7 +8709,7 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
 
 - **The page's script is in plain Latin characters** (`latin` in `tools/pages/own_town.py`, every town). 422 emoji, curly quotes and the like made the browser keep all 6.4 MB of Inverloch's script at two bytes a character. Write them in `app.html` as you always have:
   the build turns them into `\u` codes. `tools/test-inverloch-page-file.mjs`.
-- **On foot, nothing built is drawn past 1 km** (`farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
+- **On foot, nothing built is drawn past 1 km** (1.3 km since 30 December, next section; `farThings` in `join-parts.mjs`, looked at with `smallThings`). There was no limit. In 48 views round town, computer at High: 410 draws a frame down to 325, and a sixth fewer triangles; from Eagles Nest's lookout 498 to 270,
   and 486 to 194 on a phone. At most 0.2% of the dots differ, all of them specks of the town across the water from the lookout. `SKYLINE` keeps the RACV resort, The Caves and Eagles Nest to 4 km: add a place there if you'd miss it. In a car, flying, in Sky view or more than 15 m up
   it's all drawn, as before. **It saves no memory**: everything's on the graphics chip from the start. Trees weren't shortened again (1 to 2% on a phone).
 - **The old town centre goes once the town's open** (`bsSpent`, `app.html`): 39 MB on a phone, 46 on a computer. Inverloch's shops, clock and flags are copied from the weather screen's, which nothing has drawn since 27 December. Its shapes and painted signs were kept all the same. They go behind the loading screen, once
@@ -8723,6 +8723,33 @@ shadows and the rest 12, code and data 275), and about 947 on a computer at High
   (185 MB of pictures down to 150) and 90 on a computer at High (384 to 294). The files are the same ones: a thread of its own packs each as it arrives, in about a sixth of a second for the phone's and half a second for the computer's, BC7 on computers and ASTC on phones. A chip or browser that can't
   gets them as before. Drawn the same moment both ways from eight spots, 0.1% of the dots at most were more than 12 of 255 out, but for one spot on a computer at 0.5%. **An eighth-size copy comes along unpacked** (`anTone`): the shader reads it to say what's lawn, what's paved and what's sand, and packed, those edges
   moved. It shares the map layers' sampler (`uOver`), as the ground already reads 16 pictures, an iPhone's limit: **don't add a 17th.** `inverloch-surface/` can't be packed (two switches in the lowest bits of its colours), so this saves less than the 50 and 120 MB first guessed. `tools/test-inverloch-ground-pack.mjs`.
+
+## Inverloch: a third less to draw, with the buildings as they are (30 December 2026)
+
+Ash: "do a mem check of inverloch. trying to make less laggy but without decreasing detail of buildings. Look at reducing draw distance of intense things", and the day before, "No I want detailed buildings". So nothing on a building was moved, thinned or changed.
+
+**The memory,** in Chrome at iPhone 15 size on Medium: about 750 MB (pictures 255, shapes 230, the page's script 187, its own lists 78). On a computer at High about 1,010 (439, 291, 178, 100). Of a phone's shapes the places the app adds are 150, the houses 28, the roads 22, the ground 12 and the
+trees 6. It's all sent as the town opens, so **a shorter draw distance saves work in each frame, not memory**: this came out about level (below).
+
+**The lag** was mostly things as wide as the town. If any of a piece is in view all of it's drawn, and pieces that reach right across town always are: 67 of them, 420,000 triangles, in every frame, and drawn again for the shadows. Mean of 40 looks round 10 places on a phone, and of 16 round 4 on a computer:
+
+| | Before | Now |
+|---|---|---|
+| Phone, Medium | 1,308,000 triangles, 282 draws | 855,000, 291 (35% fewer triangles) |
+| Computer, High | 2,224,000, 414 | 1,430,000, 422 (36% fewer) |
+
+- **Wide pieces are cut up** (`apply_wide`, `tools/lidar/model_lidar.py`): a piece over 300 m across with more than 1,200 triangles is halved till it isn't (5,000 for the streets and the houses). A part with an `onMesh` was never cut, and that's most of what's built with the kit. **If your part has an `onMesh` that only changes how
+  it looks, say `cut: true`**; never if it keeps the mesh to move or bend it.
+- **Flat things stop at 400 m, on foot** (`LOW_OFF`): paving, lawns, kerbs, the lines on the roads. The model works out what's flat (`anLow`: nothing in it stands half a metre), and those throw no shadow any more. **Roads stop at 700 m** (`ROAD_OFF`): the ground's own picture has them. The streets were in a group with no name, so the
+  limit had always missed them.
+- **Buildings stop at 1.3 km, not 1.** The old limit was to the near edge of pieces up to 500 m deep, so a lot past it still showed. Cut up, the roofs along the hill went as you looked back from the jetty. At 1.3 km every roof that showed before does. **Look at that one before making it less:** x 620, z -250, yaw 1.871.
+- **Trees stop at 1.8 km on foot** (3 km at High). **The ground far off is plainer** (`apply_far_ground`): every square now, not half of them, with a third shape past 1.8 km, and one on Medium past 1.1 km.
+- **What never moves isn't worked out again** (`stillThings`, `join-parts.mjs`): 2,500 of the town's 4,200 things were placed afresh before every frame. Now it's 730 of 5,250, about half the time.
+- **Driving, flying and in Sky view** it's all still drawn, but for the plainer ground.
+- **What the cutting costs:** more, smaller lists. The graphics chip holds 1 MB more, and an iPhone, which rounds each up to 16 KB, perhaps 10. At 1,200 for the streets and houses it was 18, for 3% fewer triangles.
+- **Looked at, and no use:** parked cars turning plain sooner (no fewer triangles).
+- Old and new were compared from the shops, the jetty, Bayview Avenue, the surf beach and the resort: nothing's missing. Every one of 57,000 things was checked to be where it was. **Not timed on a real iPhone.**
+- Tests: `tools/test-inverloch-blocks.mjs`, `test-inverloch-far-ground.mjs`, `test-inverloch-join-parts.mjs`, `test-inverloch-trees-on-foot.mjs`.
 
 ## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
 

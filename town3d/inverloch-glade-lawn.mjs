@@ -6,8 +6,8 @@
 // metre on the lawn, and two along the top and at the west end. Heights are off the photos too.
 // Guesses: which way each limb goes, and the trees at the west end that only the aerial shows (`GROVE`).
 // Not here: a landing half way down the timber stairs. In life the hill drops 1.7 m there. The town's drops 3, so its own stairs (invGladeStairs in app.html) stay as they are.
-import { line } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { line } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
 
 export const TRUNK = [-8.4, -209.3], FOUR = [[-3, -218.6], [-22.6, -214.2]], CAGE = [-13.8, -217.7], STAKED = [[-15.7, -212.5], [-26.5, -212.9]], SAPLING = [-4.3, -209], GRATE = [1.2, -209.3];
 export const TABLES = [[-8.95, -219.55, 1.16], [-18.35, -216.2, 1.18]];   // (and which way each runs)

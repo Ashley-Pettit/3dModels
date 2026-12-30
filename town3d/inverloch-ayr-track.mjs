@@ -7,8 +7,8 @@
 // Guesses: which bush stands where, how high the trees are, and what's behind the front of the bush. Left out: what's in people's back yards.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=14";
-import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=3";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=15";
+import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=4";
 
 // down the middle of it, from the kerb by the light to the bend past the last photo. Then on to the concrete at the kerb on Surrey Place, off the aerial. What's beside that, and everything past the street, is in inverloch-ayr-creek.mjs
 export const PATH = [[-1869.9, -554.3], [-1866, -553.6], [-1856, -553.6], [-1851, -553.4], [-1846, -552.6], [-1840, -551], [-1834, -549.4], [-1828, -548.1], [-1820, -547.9], [-1809, -548.6], [-1800, -549.6], [-1794.5, -550.2], [-1790.5, -549.8], [-1787, -547.8], [-1782, -545], [-1777.5, -541.9], [-1772.5, -539.5], [-1767.5, -538.3], [-1762, -538], [-1755.5, -538.7], [-1750, -539.1], [-1745, -538.4], [-1740, -537.6], [-1733, -536.9], [-1724, -536.2], [-1717, -535.2], [-1711, -533.9], [-1704, -532.2], [-1697.5, -531], [-1690, -529.4], [-1684, -528.5], [-1680, -528], [-1674, -527.3], [-1665, -527], [-1656, -527.9], [-1650, -527.8], [-1643, -526.8], [-1636, -525], [-1628, -521.9], [-1624.4, -520.9], [-1613.2, -518.6]];
