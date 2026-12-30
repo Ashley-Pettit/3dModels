@@ -71,7 +71,7 @@ export const along = (d, up) => { const y = unit(d), x = unit(cross(y, up)), z =
 // ---- the glass: a schooner with nothing written on it. R: how wide it is at a height
 export const GLASS = { h: .148, foot: .03, rim: .0385, full: .126, froth: .014 }; export const wideAt = h => mix(GLASS.foot, GLASS.rim, (h / GLASS.h) ** .85);
 const AMBER = ["#a4500a", "#c26c0c", "#d98610", "#eda41f", "#f6b838"];
-// what: "beer" (up to `full`, to be shrunk down as it's drunk), "froth" (from 0 up), "shell" (the glass, seen through), "rim" (its foot and rim, which aren't)
+// what: "beer" (up to `full`, to be shrunk down as it goes), "froth" (from 0 up), "shell" (the glass, seen through), "rim" (its foot and rim, which aren't)
 export function glass(D, what, { sides = 16, level = GLASS.full } = {}) { const t = .0022;
   if (what === "beer") { const H = [.012, .03, .06, .09, level].filter((h, i, L) => i === L.length - 1 || h < level); D.round(0, 0, H.map((h, i) => [wideAt(h) - t, h, AMBER[Math.min(4, i)]]), sides, AMBER[4], { foot: true, k: 1.12 }); }
   if (what === "froth") { const h = level, f = GLASS.froth; D.round(0, 0, [[wideAt(h) - t + .0002, h], [wideAt(h + f) - t, h + f - .003], [wideAt(h + f) - t - .006, h + f]], sides, "#fff7e6", { k: 1.05 }); }
