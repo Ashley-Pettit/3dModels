@@ -66825,7 +66825,7 @@ float anNoise(vec2 p) {
           const tday = vs.filter(v => v.s >= today), wk = vs.filter(v => v.s >= week);
           if (!vs.length) { body.replaceChildren(el("p", "bs-me-mem", "No visits counted yet. They show here within a minute or two of someone using the app.")); return; }
           // (a name with more than one browser in it opens to show each, a list no longer than this one: the most time first, and how many are left)
-          const MOST = 15, told = p => `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].map(t => TOWN[t] || "?").join(" and ")}, last ${when(p.last)}`, whole = usagePeople(wk);
+          const MOST = 15, told = p => `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].map(t => TOWN[t] || "?").join(", ").replace(/, ([^,]*)$/, " and $1")}, last ${when(p.last)}`, whole = usagePeople(wk);
           const names = ul(whole.slice(0, MOST).map(p => [p.name, told(p)])); whole.slice(0, MOST).forEach((p, i) => { if (p.from.length < 2) return; const li = names.children[i], d = el("details", "bs-me-usewho"), s = el("summary"), words = el("span"); words.append(...li.childNodes); words.firstChild.append(el("small", "", `${p.from.length} browsers`)); s.append(words);
             d.append(s, ul(p.from.slice(0, MOST).map(b => [(b.phone ? "Phone" : "Computer") + (b.app ? " (app)" : ""), told(b)]))); if (p.from.length > MOST) d.append(el("p", "bs-me-mem", `And ${p.from.length - MOST} more, with less time.`)); li.append(d); });
           // (each person once for each way in, most first)
