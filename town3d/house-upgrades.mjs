@@ -13,7 +13,7 @@
 // their first name and where they stood. The amounts are Rod's, from the Lions' offer (28 December 2026). It isn't in the iPhone app: Apple has its own rules about asking for donations.
 // Who gets it is a switch of Ash's (invUpgradesFor in app.html), and this isn't even fetched for anybody who doesn't. The card, and what's a house, are home-claims.mjs's (P.kit). No listener on the view or the sticks, no timer.
 import { house } from "./front-doors.mjs?v=3";
-import { firstName, OK, TO } from "./home-claims.mjs?v=9";
+import { firstName, OK, TO } from "./home-claims.mjs?v=10";
 
 export const REACH = 10;   // how close you have to be to the wall you tap (m)
 export const PAGE = "https://inverlochlions.au/inverloch3d/", PRICES = "$50 for a standard home, or $100 for a larger building";
