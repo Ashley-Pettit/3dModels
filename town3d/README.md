@@ -11974,3 +11974,22 @@ enough for its corner to clear", and "buildings is the key one".
 - **Only the way you're steering.** Steering into the wall, or with no room out there (a lane as wide as the car, a car alongside, the edge of the road), it's as it was. So is hitting a wall: there it's the step that's stopped, not only the turn, so it's still the soft bounce or the glance.
 - **All three towns, and everything on wheels:** it asks what already stops them (`civicStep`, `roadFit`, `trafficTravel`), so parked cars and the traffic are the same. Escape Artist's bots have their own (`escape-bot.mjs`), left alone.
 - `node --test tools/test-inverloch-wall-slide.mjs`. No listener, timer, fetch or page change. **Not tried on an iPhone.**
+
+## Inverloch: a guided tour (30 December 2026)
+
+Ash: "add a tour inverloch prime, admin setting leave it off by default for now. I want it to tour inverloch for me, i can start or pause or stop the tour at any time. Shows me all the cool things around town, all the high res areas. Eagles nest
+lookout, shops, glade, etc... All the things I can get in. Occasionally fly, occasionally drive, start with a walk. It should occasionally teleport so its not boring with long drives. Show there's also games around like escape artist."
+
+- **The switch:** Settings, Admin, Guided tour: On for all, Admin only or Off (`invTourFor` in `app.html`, `invWho`'s third, in a layer of its own, `inverloch-tour`). Never set, it's off. Off, neither file's fetched, there's no button and nothing runs but the switch's own small question every two minutes.
+- **The button** is Tour, first in the row at the top right (on a small phone held sideways, only its picture). It isn't "Show me the buttons" on the Inverloch Prime signs (`inverloch-prime-menu.mjs`), which is as it was. It starts it and stops it. The card has Pause (Resume), Next stop and Stop, always in reach: low in the middle, or under the
+  top buttons on a phone held up, clear of the sticks and Chat.
+- **`inverloch-tour-stops.mjs`** has the stops, their words and the ways between them: 26, about seven minutes. **`inverloch-tour.mjs`** runs them. A stop is a list of `walk`, `stay`, `ride`, `drive`, `steer`, `fly` and `air`, written out at `DO`. `when` leaves a stop out: the carnival while it's packed away, The Inlet if it isn't there, and Escape Artist with Games off.
+  The facts are the ones in `inverloch-prime-menu.mjs` and `inverloch-landmarks.mjs`, where their sources are.
+- **How it moves you:** on foot along a line with its corners rounded, the view easing round to what there is to see. In a car by Autodrive, on the beach and the water by the stick, and in the air by the helicopter's and the plane's own Autodrive with a way of its own (`P.ap.by`). `F.swing` takes the usual view behind you round to one side.
+  Between places the screen goes navy with the next stop's name, till the new place is drawn, so a jump's loading is behind that.
+- **You can always take over:** the Move stick, a driving key, a click to walk, getting in or out, Sky view or a jump of your own all pause it, and Resume carries on from there, or takes you back. Looking round doesn't pause it. A game starting ends it. Away for more than a minute and a half, it's paused when you're back.
+- **Stop** leaves you where you are on foot. From something it was driving you're put beside it, or at the nearest stop if that's the air or the water, and it goes back to where it lives. If somebody's in one of them, that stop's skipped, or it takes a parked car.
+- **To everybody else** you're somebody walking, driving or flying past. It never gets in the hotrod or the police car, so it can't start a fight or a game, and it leaves the golden ones alone, as nothing says where they are.
+- **Rescue 31's radio** is quiet while the tour has her (`sesTick`), or a call-out came up two stops later.
+- **Watched right through** in a browser at 960 x 540, 1280 x 720 and a phone's size, held up and sideways, with every way on foot walked against the town's walls. **Not tried on a real iPhone.**
+- `node --test tools/test-inverloch-tour.mjs`.
