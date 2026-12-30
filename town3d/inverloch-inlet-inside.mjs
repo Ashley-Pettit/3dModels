@@ -10,7 +10,7 @@ import { placesKit, line, inside } from "./inverloch-kit.mjs?v=15";
 import { front } from "./inverloch-the-inlet.mjs?v=10";
 import { FRAME, BASE, at, uv, floorH, bayV, building, painting, pen, light, BAR, OVER, HEARTH, LOBBY, ROOMS, W, N, E, S, CEIL } from "./inverloch-inlet-room.mjs?v=1";
 import { FACES, GLASS, head, NECK, pint } from "./inverloch-inlet-people.mjs?v=1";
-import { installBeer, shapes } from "./inverloch-inlet-beer.mjs?v=1";
+import { installBeer, shapes } from "./inverloch-inlet-beer.mjs?v=2";
 
 export const MAKE = 95, SHOW = 62, AT = 15, GONE = 120, KEEP = 12000, MIDDLE = at(8, 6);
 export const FAR = 30;   // (how near before anyone in there moves)
