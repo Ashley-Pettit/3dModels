@@ -1,0 +1,23 @@
+// The one Bass GT in Inverloch (town3d/bass-gt.mjs, handed over by town3d/service-vehicles.mjs): node --test tools/test-inverloch-bass-gt.mjs
+// The car itself has tests of its own, in tools/inverloch/bass-gt/car.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as S from "../town3d/service-vehicles.mjs";
+import { bassGT } from "../town3d/bass-gt.mjs";
+import { fights } from "./flicker/planes.mjs";
+import { app, cars, figure, HAIRS, OUTFITS } from "./cars/shapes.mjs";
+const K = S.kit(cars), U = S.KINDS.gt, ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], put = (q, M) => ({ ...q, positions: Float32Array.from({ length: q.positions.length }, (_, i) => { const j = i - i % 3, [x, y, z] = q.positions.subarray(j, j + 3), r = i % 3; return M[r] * x + M[4 + r] * y + M[8 + r] * z + M[12 + r]; }) }), drawn = o => { const W = K.at("gt", ID, o); return K.parts("gt").map((q, i) => put(q, W[i])); };
+
+test("it's the whole car with its wheels taken off to turn, and nothing's lost", () => { const all = bassGT().reduce((n, q) => n + q.positions.length / 9, 0), L = K.parts("gt"); assert.equal(L.reduce((n, q) => n + q.positions.length / 9, 0), all); assert.ok(all <= 1000); assert.equal(L.length, 5);
+  const sorted = L => L.flatMap(q => Array.from({ length: q.positions.length / 9 }, (_, i) => [...q.positions.subarray(i * 9, i * 9 + 9)].map(v => (Math.round(v * 1e3) || 0)).join())).sort(); assert.deepEqual(sorted(drawn({})), sorted(bassGT())); assert.deepEqual(fights(drawn({ turned: .3 }), { least: .0004, reach: .4 }), []); });
+
+test("its wheels roll forwards, and the front two steer", () => { const A = K.at("gt", ID, {}), B = K.at("gt", ID, S.roll("gt", {}, .05, 0)), L = K.at("gt", ID, { steer: -.4 }), at = (M, p) => [0, 1, 2].map(r => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + M[12 + r]); for (const i of [2, 3, 4]) assert.ok(at(B[i], [0, .3, 0])[2] > at(A[i], [0, .3, 0])[2] + .03); for (const i of [2, 3]) assert.ok(at(L[i], [0, 0, .3])[0] > at(A[i], [0, 0, .3])[0] + .1); assert.deepEqual(L[4], A[4]); });
+
+test("its own lamps light: brakes at the back, indicators at both ends of the side you're turning to", () => { const Q = K.lamps("gt"), P = q => Array.from({ length: q.positions.length / 3 }, (_, i) => [...q.positions.subarray(i * 3, i * 3 + 3)]); assert.ok(P(Q.brake).length && P(Q.brake).every(p => p[2] < -2)); for (const s of [1, -1]) { const L = P(Q.turn[s]); assert.ok(L.every(p => p[0] * s > .5)); assert.ok(L.some(p => p[2] > 2) && L.some(p => p[2] < -2)); }
+  assert.deepEqual(fights([...K.parts("gt").slice(0, 1), Q.brake, Q.turn[1], Q.turn[-1]], { least: .0004 }).map(f => `${f.of} at ${f.at}`), []); assert.equal(K.lamps("police"), null); });
+
+test("you're on its right-hand seat with your hands on its wheel, and no hair or hat comes through the roof", () => { assert.ok(U.sit[0] < -.3 && U.wheel[0] < -.3 && U.bring === false); const T = drawn({}).flatMap(q => Array.from({ length: q.positions.length / 9 }, (_, i) => q.positions.subarray(i * 9, i * 9 + 9))).filter(t => Math.max(t[1], t[4], t[7]) > 1.05);
+  const looks = [["person", ""], ["chef", ""], ["builder", ""], ["ses", ""], ...HAIRS.map(h => ["person", `.${h}.black`]), ...OUTFITS.map(o => ["person", o + ".."])]; for (const [who, look] of looks) { const L = figure("#2e86ab", who, look, true); let tall = 0; for (let i = 1; i < L[0].positions.length; i += 3) tall = Math.max(tall, L[0].positions[i]); const room = U.roof - .03 - U.sit[1], me = cars.atWheel(L, { at: U.sit, wheel: U.wheel, cushion: U.cushion, dash: U.dash, bring: false, room, tall, k: Math.min(cars.SAT, Math.max(.88, room / tall)) });
+    for (let i = 0; i < me.positions.length; i += 3) { const [x, y, z] = me.positions.subarray(i, i + 3); if (y < 1.1) continue; let high = -9; for (const [ax, ay, az, bx, by, bz, cx, cy, cz] of T) { const d = (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (Math.abs(d) < 1e-9) continue; const u = ((x - ax) * (cz - az) - (z - az) * (cx - ax)) / d, v = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / d; if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6) high = Math.max(high, ay + (by - ay) * u + (cy - ay) * v); } assert.ok(high > y + .005, `${who} ${look}: ${((y - high) * 1000).toFixed(0)} mm out at ${[x, y, z].map(n => n.toFixed(2))}`); } } });
+
+test("there's one of it, in the place of one parked sedan", () => { const R = [...app.matchAll(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), unit: "gt"/g)]; assert.equal(R.length, 1); const [x, z] = R[0].slice(1).map(Number), L = [...app.match(/const INV_CAR_TIDY = (.*)/)[1].matchAll(/\[(-?[\d.]+), ?(-?[\d.]+)\]/g)].map(q => [+q[1], +q[2]]); assert.equal(L.filter(q => Math.hypot(q[0] - x, q[1] - z) < .1).length, 1); });

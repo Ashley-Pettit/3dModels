@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fights } from "../../flicker/planes.mjs";
-import { bassGT, driver, paints, setLights } from "./car.mjs";
+import { bassGT, driver, paints, setLights } from "../../../town3d/bass-gt.mjs";
 
 const parts = bassGT();
 const [body, glass] = parts;

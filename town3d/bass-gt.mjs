@@ -1,4 +1,5 @@
-// Bass GT • a lightweight car for review. No registration or scene side effects.
+// Bass GT: a light two-door coupe by another agent (Codex, pull request 2153). Inverloch has one, to drive (Ash, 30 December 2026: "Change just one car so I can see it"):
+// town3d/service-vehicles.mjs hands it to the page. tools/inverloch/bass-gt/ has its tests and a page to look at it in. No registration or scene side effects.
 // Local metres like townCarPart in app.html. Y is up, +Z is forward, -X is the driver's right.
 const sides = [-1, 1], tau = 2 * Math.PI;
 const scale = (v, k) => v.map(x => x * k);
