@@ -20,7 +20,7 @@ test("the same words again, by the other message broker, are let go", () => {
 });
 
 test("the iPhone app sends no typed name with a race, and shows none", () => {
-  const src = cut("    const myName = () => window.EXPLORE_APP", "\n    const banner = "), make = win => new Function("window", "playerName", "T", "esc", src + "\nreturn { myName, theirName };")(win, () => "Tom", { peers: { nameOf: () => "Visitor 7L5" } }, t => String(t));
+  const src = cut("    const myName = () => window.EXPLORE_APP", "\n    const banner = "), make = win => new Function("window", "playerName", "fairName", "T", "esc", src + "\nreturn { myName, theirName };")(win, () => "Tom", n => n, { peers: { nameOf: () => "Visitor 7L5" } }, t => String(t));
   const site = make({}), ios = make({ EXPLORE_APP: "ios" });
   assert.equal(site.myName(), "Tom"); assert.equal(site.theirName("Rod", "b", "Someone"), "Rod"); assert.equal(ios.myName(), ""); assert.equal(ios.theirName("Rod", "b", "Someone"), "Visitor 7L5");
 });

@@ -15,7 +15,7 @@
 const V = "https://www.visitinverloch.co/whats-on/", LIBRARY = "A school holiday craft morning for children, at the library. Register first.";
 export const CHECKED = "26 December 2026", ALL = "https://www.visitinverloch.co/whats-on", SOON = 45;
 export const PLACES = {  // x and z are where its calendar stands, in the town's metres; look is where Go to's Jump puts you, and which way you face
-  glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [15.4, -195.6, .543] },
+  glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [12.3, -209.2, 2.84] },
   env: { n: "Bunurong Environment Centre", a: "1 Ramsey Boulevard", x: -80, z: -281, look: [-74, -288.5, 2.467] },
   hub: { n: "Inverloch Library and the Hub", a: "16 A'Beckett Street", x: -214.5, z: -374.2, look: [-207.5, -366.5, .738] },
   reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -163.2, z: -517.6, look: [-154.3, -515.3, 1.21] },  // (just in the gate, clear of the carnival's rides. You're put where you can see its button beside it as well: inverloch-carnival.mjs)

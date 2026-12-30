@@ -30,7 +30,7 @@ const SHED = [17.9, 20.95, 15.61, 16.65], BIN = [25.3, 27.25, 15.61, 16.9], CAN 
 const box4 = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]];
 // what you can't walk through, as rings of [u, v]
 export const SOLID = [box4([WALL.u0, WALL.u1, WALL.v0, WALL.v1]), BOX, KIOSK, box4([41.36, 41.52, 3.6, 15.5]), box4(SHED), box4(BIN), box4(CAN), box4([29.2, 31.1, 15.61, 16.15]),
-  ...BENCHES.front.map(([a, b]) => box4([a, b, .2, .62])), ...BENCHES.back.map(([a, b]) => box4([a, b, 1.15, 1.8]))];
+  ...[...BENCHES.front.map(([a, b]) => [a, b, .2, .62]), ...BENCHES.back.map(([a, b]) => [a, b, 1.15, 1.8])].map(q => Object.assign(box4(q), { fence: true }))];  // (the benches don't: you go through them, as you do a fence)
 
 // the ground: a floor of concrete, gravel round it at nearly the same height, and banks down to the oval and the land about. The survey's ground falls
 // 1.4 m along the building (Explore's hills are half as high again as life). d: how far under the floor, before the land itself is allowed for
@@ -181,7 +181,7 @@ export function installClubRooms(THREE, T, m, { grid, lawn, gravel } = {}) {
   // two mats of artificial grass where the players run out
   for (const R of [[[.4, -.6], [3.3, -.6], [1.8, -5.6], [-.9, -5.6]], [[33.8, -.6], [41.9, -.6], [42.8, -2.5], [39.3, -6.3], [34.5, -6.5]]]) { const a0 = Math.min(...R.map(p => p[0])), a1 = Math.max(...R.map(p => p[0])), b0 = Math.min(...R.map(p => p[1])); for (let i = 0; i + 1 < US.length; i++) for (let j = 0; j + 1 < VS.length; j++) { if (US[i + 1] < a0 || US[i] > a1 || VS[j + 1] < b0 || VS[j] > -.55) continue; const S = clip(clip(clip(clip(R, 0, US[i], 1), 0, US[i + 1], -1), 1, VS[j], 1), 1, VS[j + 1], -1); if (S.length < 3) continue; const P = S.map(([u, v]) => { const [x, z] = at(u, v), s = v > -.76 && u > -.35 && u < 41.9 ? base - KERB : surface(Math.min(Math.max(u, US[i] + 1e-6), US[i + 1] - 1e-6), Math.min(Math.max(v, VS[j] + 1e-6), VS[j + 1] - 1e-6)); return [x, Math.max(s ?? -1e9, m.groundAt(x, z)) + .035, z]; }); for (let k = 1; k + 1 < P.length; k++) tri(P[0], P[k], P[k + 1], rgb(0x5c7f4e, .97 + rnd() * .05)); } }
 
-  for (const R of SOLID) grid?.polygon(R.map(p => at(...p))); grid?.post(...at(31.72, 16.7), .58, (a, b) => [a, b]);
+  for (const R of SOLID) grid?.polygon(Object.assign(R.map(p => at(...p)), { fence: R.fence })); grid?.post(...at(31.72, 16.7), .58, (a, b) => [a, b]);
 
   // ---- the pictures: bricks, battens and the boards, all drawn here
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
