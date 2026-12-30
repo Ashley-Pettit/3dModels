@@ -10153,6 +10153,13 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 - **Came by an invite to a game** (`?race`, `?rex` or `?escape`): they're on for that visit, whatever the switch says.
 - No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
 - `tools/test-inverloch-games-switch.mjs`.
+- **Say no to a game and it's offered there and then** (31 December 2026, all three towns). Ash: "If I get invited to a game, if I decline it, show disable game features to stop future invites?" `exGamesAsk` in `app.html` (`T.gamesAsk`) is a card at the top with Turn games off and Keep games on. It presses the same switch (`exGamesSet`), so
+  Settings and Go to show it too, and says where to turn them back on. In Logan it says extras.
+  - **What counts as a no:** Not now to somebody's Escape Artist or one that's on, Nah to the police car (the first in a visit, and always from What's new, where it can be tried with nobody else about), Not right now to a T-rex fight or its lobby, Not now to Inverloch's race host when somebody's getting one together, and the race card's cross
+    before a race somebody else started is 20 seconds old, as that puts you on the grid without asking. A question that's let go by isn't a no.
+  - **Your no has already gone.** The card's only an offer: it goes after 12 seconds, when a game starts, or for the next question. It never comes up or goes under a thumb on a stick (it fades there, and goes once it's off). Join Escape Artist waits till it's gone, as they'd be in the same place.
+  - An invite to join a friend where they are isn't a game, so it's left alone, and games off doesn't stop those.
+  - `tools/test-inverloch-no-more-invites.mjs`. **Not tried on an iPhone.**
 
 ## Inverloch: always up, for everyone, and a Christmas tree (28 December 2026)
 
