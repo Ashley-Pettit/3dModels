@@ -11353,6 +11353,20 @@ Ash, with a picture of Alex Scott's blank windows in the arcade at 7 A'Beckett S
 - **Our guesses:** where in each window they are. We've no photo of what's in them now. The three windows in the arcade had their blinds down, and don't any more.
 - **An agent moves its page?** Change `go` in `AGENTS`, and `CHECKED`. `tools/test-inverloch-agent-windows.mjs` checks it's on the same site as the agent's business card (`inverloch-shops.mjs`), not that it opens.
 
+## Inverloch: who gets the real estate agents' features (30 December 2026)
+
+Ash: "Create an admin setting that can turn on or off real estate agent features. On for all / On for Admins / Not on at all". It's in Settings, Admin, **Real estate agents**, for the whole town, and it started on for all, as it was.
+
+- **What it turns on and off:** the for sale signs with their cards, their pins, the For sale button (and its 9 key), what an agent's own card says they're selling, the homes in the agents' windows with "Tap for rentals" and its card, House for sale among the places to go (Settings, the start card, the Prime signs' list), and
+  the entries in What's new that are about those (`T.news`, by their names).
+- **What stays:** the agents' shops and their cards, as for any other business, and the houses themselves with their detail and the rooms you can walk through. Those are the town's. So is Pipes, in Layers. The page about the house for sale on the website (`/house-for-sale`) is made when the site's built, so it stays as well. And the listings that are part of the arcade's own wall, by Rod's photos, stay.
+- **Admins are Ash, Rod, Hotrod and Ben,** by the name they've typed, as for What's new's admin entries (`isExploreTester`). Claude's reading: Ash didn't say who. Only Ash can change it.
+- **`invAgentsFor`** in `app.html`, kept as Market day is, in a layer of its own, `inverloch-agents` (`tools/posts-worker/README.md`). It's asked for as the town opens, then every two minutes. If there's no answer it's what that phone or computer heard last, or on for all if it never has.
+- **`allow(on)`** on the for sale signs and on the agents' windows is all it calls. Everything's put up as the town opens either way, and out of sight is a matrix of noughts, so it changes in front of people without a reload. Never under a thumb, or in a race or a game. **Something new about real estate** takes its `allow` from
+  `T.agentsFor.follow`, or asks `T.agentsFor?.shown() !== false`.
+- **Inverloch only.** Moorooka's homes for sale use the same signs, and nothing turns those off.
+- `tools/test-inverloch-agents-for.mjs` has all of it.
+
 ## Inverloch on High on a phone that's up to it (30 December 2026)
 
 Ash: "I ideally want high end phones running on high". Auto stopped at Medium on every phone, from when High was a second town built beside the first. In Inverloch it hasn't been since 29 December: it's Medium with all of the trees, drawn sharper (2 pixels to 1.3) and further off.
