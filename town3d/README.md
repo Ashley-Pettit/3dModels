@@ -4411,7 +4411,7 @@ override the auto", and "I should be able to see in settings what my graphics ar
   raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
 - Settings > Graphics and sound: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
   up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
-  Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
+  Inverloch keeps its Detail preset (and Ultra), which takes effect when Inverloch reopens. Its frame-rate target went on 30 December 2026: "Inverloch: how often it's drawn looks after itself".
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
 - This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
   once (`gv: 2`).
@@ -11348,7 +11348,7 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **If it can't keep up it comes down to Medium,** after about 12 seconds under 27 frames a second, as every level does, and opens there next time. It was 40 for High on a phone at first. Ash's came down to Medium that morning, and offered 27 (High more often, maybe choppier) he said yes.
 - **Every other phone is as it was,** and so are Moorooka and Logan, which stop at Medium: High is a different town there, and Logan's was laggy (18 December).
 - **A phone's High has Medium's lighter shadows now,** fixed or on Auto, as a computer's has since 28 December. 24 MB less.
-- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. One of these iPhones aims for 30 till it's shown it can do more, so it stays sharp.
+- **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. So it's told a screen that's held to 30 from a phone that's slow ("Inverloch: how often it's drawn looks after itself"), and it stays sharp.
 - **Weighed on a simulated iPhone 17,** twice each on a first visit and a later one (`claude/ios-memory-inv-high-weigh`, `-times`): the most the page and its graphics held was 1,198 to 1,232 MB on Medium, and 1,262 to 1,297 on High. About 70 MB, or 6%, more. It opened in 52 to 74 s on Medium and 56 to 68 on High, so no slower (that Mac was very busy). All four on High came down to Medium in the same town when the Mac couldn't keep up.
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
 - If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
@@ -11461,3 +11461,19 @@ Ash: "Polish the layout for btns for the escape artist". No picture, so it's Cla
 - **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
 - **Nothing moves at a catch.** Get in, Chat, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
 - **Checked** in Chrome with the page's frames stopped and each state set by hand: 16 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
+
+## Inverloch: how often it's drawn looks after itself (30 December 2026)
+
+Ash, of Frame-rate target in Settings (30 or 60): "Can you remove this and just make it automatic?", then "why hard code numbers?" The setting's gone, and a 30 somebody had saved is ignored. `townPace` in `app.html` decides, and the model asks it before each frame (`tools/town/frame_pace.py`).
+
+- **It goes by the screen.** It's drawn each time the screen refreshes, or every second or third time where that would be over about 75 a second (`MOST`): 60 on a 60 Hz screen and on 120, 72 on 144, 75 on 75, 50 on 100, 45 on 90. It's always a whole number of refreshes, so each picture's up as long as the last. 60 on a 144 Hz screen was up for two
+  refreshes, then three.
+- **It works the screen's rate out for itself,** from how far apart the refreshes come, so Low Power Mode (30) counts, on or off as you go. Refreshes 33 ms apart can be a slow screen or slow frames, so a few are left undrawn, about half a second in all, to see if the next comes sooner. That takes the place of the iPhones that began at 30 till they'd shown more.
+- **A device that can't keep up** is blurred first, as it was. At its lowest sharpness, and still nearer the next rate down than this one for 5 seconds, it goes to that rate: a steady 30 on a 60 Hz screen, where it was anything from 25 to 45. Then the sharpness comes back up. It's never blurred to get past 60, and never sent under 28: slower than that, Auto lowers the detail.
+- **Back up:** once every refresh has been met for 10 seconds the quicker rate gets 8 seconds. If it doesn't hold it's 20 seconds to the next go, then 40, up to 5 minutes. A change of detail starts it off again. While it's at a slower rate, Auto doesn't add detail (`eased`).
+- **Settings** says it, under Detail preset: "Auto has it on High, at 2.0x sharpness, drawn up to 60 times a second."
+- Moorooka and Logan never had the setting. They're drawn at every refresh, as they were.
+- **On made-up devices** (three minutes each, uneven frames and the odd hitch), a fixed 60 beside this: one good for 43 a second went from 43 to a steady 30, half as uneven, and sharper (1.0 to 1.7 pixels). One held to 30 stays at 2 pixels, where it was cut to 1. A quick 60 Hz one is the same.
+  In Chrome, the real town was played refreshes 144, 60, 30 and 60 times a second and drawn 72, 60, 30 and 60.
+- **Not tried on a real iPhone or a fast monitor.** To hold it still for a test: `globalThis.__anFrameTarget = 30` or `60` before the town opens (`tools/playtest/performance` does).
+- `node --test tools/test-inverloch-frame-pace.mjs`
