@@ -2092,7 +2092,8 @@ button.bs-camtip { border: 0; cursor: pointer; pointer-events: auto; white-space
 /* a suggested map change being reviewed (Ash, from Settings): who sent it, then Approve, Deny, Next */
 .bs-review { pointer-events: auto; position: absolute; z-index: 6; left: 50%; top: calc(124px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: rgba(22, 24, 34, 0.92); color: #fff; font: 500 0.86rem/1.35 var(--ui); }
 .bs-review[hidden] { display: none; }
-.bs-review.bs-gamesask { background: #181a24; } .bs-review.bs-gamesask p { margin-right: 0; } .bs-gamesask small { margin-top: 2px; }  /* (Said no to a game: exGamesAsk) */
+.bs-review.bs-gamesask { background: #181a24; } .bs-review.bs-gamesask p { margin-right: 0; } .bs-gamesask small { margin-top: 2px; } .bs-gamesask div { flex-wrap: wrap; }  /* (Said no to a game: exGamesAsk) */
+@media (orientation: landscape) and (max-height: 520px) { .bs-review.bs-gamesask { top: calc(66px + env(safe-area-inset-top)); width: min(400px, calc(100% - 320px)); } }  /* (a phone on its side: up under the buttons, and clear of the sticks each side) */
 /* the vet's sign: three lines to write your own joke on (16 px, so an iPhone doesn't zoom in on them: the stick rules) */
 .bs-review .bs-signform { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
 .bs-review.bs-offer:has(.bs-signform) { max-height: calc(100% - 124px - env(safe-area-inset-top) - 16px); }  /* (all three lines showing, not scrolled under the buttons) */
@@ -3165,6 +3166,7 @@ body.bsfly .toast.show { transform: translate(-50%, 0); }
 /* With Settings or Join a friend open, clear of the title and the x: at the bottom where the panel's most of the screen, and in what's left of the screen beside Settings where there's room (30 December 2026: on a phone they sat on Settings' title for a few seconds) */
 @media (max-width: 699px) { body.bsfly:has(.bs-me:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; } }
 @media (max-width: 699px), (max-height: 520px) { body.bsfly:has(.bs-invite-pick:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; } }
+body.bsfly:has(.bs-gamesask:not([hidden])) .toast { top: auto !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }  /* (leaving a race straight away, its "You're on the grid" was over the card) */
 @media (min-width: 700px) and (max-width: 1160px) { body.bsfly:has(.bs-me:not([hidden])) .toast { left: calc(50% + 178px); max-width: min(420px, calc(100vw - 396px)); } }
 /* a P2 Qantassaurus fact: a small strip, so it covers less of the game (Ash, 20 December 2026, TOWN_QANTY_FACT_P) */
 body.bsfly .toast.p2 { max-width: min(70vw, 340px); padding: 6px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 560; }
