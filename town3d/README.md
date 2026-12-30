@@ -7177,6 +7177,7 @@ Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copi
   Moorooka's model takes no light of a board's own (`onMesh` and `emissiveMap` do nothing there), so in the shade orange came out brown: its boards are `unlit` (`bright`), as the shops' signs are.
 - **A card that's just come up can't be pressed for 0.4 s** (`SETTLE`, both towns). It opens as the finger lifts, and the phone's click came just after, on whatever was under the finger by then: at 28 Millicent
   Street one tap opened the card and pressed "Make this house high res". It could as well have been Call.
+  Since 30 December 2026 the same goes for the landmarks' card (the war memorial's: on a phone held upright a link in it could be under your finger), the bins' in both towns and What's on. `tools/test-inverloch-landmarks.mjs` stops a new card with something to press that hasn't got it.
 - **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
 - **Left out on purpose:** anything under offer, off-market or not on the market yet, land with no home on it, a house and land package with no address, and one listing that nothing newer backed up.
   Homes that aren't for sale aren't named here or in the files.
@@ -11478,7 +11479,7 @@ Ash: "Fix the list known issues". They'd been logged as they were noticed. What 
 
 - **"They're clearing the oval for you. Follow the signals in"** never showed. Explore keeps most notes back (`toast` without its third argument), and `T.players.say` hadn't asked for it. It shows now, but not in a game of Escape Artist.
 - **Get out, high up in the helicopter,** did nothing and said nothing, for the same reason. It says to land first, and the notes about landing a plane and waiting for the bus to stop show as well.
-- **A helicopter that vanished** for everybody else as its pilot got out, in Moorooka and Logan: `heliToo` was Inverloch's only. It's in all three now.
+- **A helicopter that vanished** for everybody else as its pilot got out, in Moorooka and Logan: `heliToo` was Inverloch's only. It's in all three now (`flyToo` since later that day: below).
 - **A car that vanished** the same way. Take one out of the moving traffic and only your own town had it, so once you got out nobody else saw a car. `carToo` makes one of theirs, the same colour and look, out of sight till you get out of it (`C.peerTook`, `C.peerLeft`). Anyone can then get in it. Eight at most, put away if they leave
   town, and none in a game of Escape Artist. A **parked** car was matched by where it was when they first saw you in it, so it was missed if they came into town while you were driving. Now which parked car it is goes with where you are (`a[9]`), and theirs is moved whenever they come.
   And each person's golden car stands in place of a parked car, a different one for each of them, which is hidden for good. If somebody else drove that one off, you couldn't get in it wherever they left it. It's a car like any other now from when they take it till it's back in its bay (`T.goldOver`, `uncover`, `cover`).
@@ -11491,7 +11492,15 @@ Ash: "Fix the list known issues". They'd been logged as they were noticed. What 
   - Stand where one of them has to be and you're moved out of the way, 15 cm at a time (`P.ease`). Only you, on your own phone.
 - **The test of the footy starting again** was said to fail by chance. It didn't in about 2,500 goes, so which one it was isn't known. Its luck is the same every time now (`seed`, in `tools/test-inverloch-players.mjs`, as the umpire's test has). To try others: `LUCK=7 node --test tools/test-inverloch-players.mjs`. 80 were tried, and all passed.
 
-**Not fixed:** somebody's golden car, plane or helicopter still goes when they get out of it, as it stands somewhere different for each person. A car left in a game of Escape Artist isn't kept.
+**A golden car, plane or helicopter stays as well,** since later that day (Ash, off the next list of known issues: "When someone gets out of their golden car, plane or helicopter, it vanishes for everyone else": "do 15"). Each stands somewhere different for each person, or is out of sight till you've unlocked it, so there was nothing here to leave where they got out.
+
+- **One's made for theirs,** out of sight, as they get in (`goldToo`, and `flyToo`, which was `heliToo`), if yours isn't right there and unlocked. It's drawn where they get out, and anyone can get in it. Your own stays where it was, locked or not.
+- **An ordinary plane's the same as the helicopter now:** two of you can each be in it.
+- **How many:** golden cars count in the eight cars. Four aircraft at most. They go if whoever's in one leaves town, or gets out high up, and a car once it's been left five minutes with nobody by it. None with games off, or in a game of Escape Artist.
+- **It isn't yours for good.** Admin's list of golden things, Skip's plane and the way to the ones you've unlocked still go by your own (`P.extra` and `G.guest` are left out).
+- `node --test tools/test-left-cars.mjs`.
+
+**Not fixed:** a car left in a game of Escape Artist isn't kept.
 Tried with two people joined by a made-up broker, at phone size. **Not tried with two real phones.** `node --test tools/test-inverloch-oval-people.mjs tools/test-left-cars.mjs tools/test-people-in-town.mjs`.
 
 ## Inverloch: the crash in Escape Artist, and what three.js did every frame (30 December 2026)
@@ -11579,7 +11588,8 @@ Ash: "Polish the layout for btns for the escape artist". No picture, so it's Cla
 - **Waiting:** dark, with its name and the seconds left. On a phone a ring round it fills in its colour, on a computer the button does. Each button has its name (`word`) and the number (`count`) in it, and `--p` is how much of the wait has gone.
 - **To move them:** `--gi` and `--gu` are how far in and up the block is, `--x` and `--y` where each one is in it, `--ux` and `--uy` where Unstick goes. All of it's in `escape-artist.mjs`, with no `body.bstag` rule left in `app.html`'s phone styles.
 - **Nothing moves at a catch.** Get in, 180, the Radio and the Ladder are in the same places for the police (they go by `bstag`, not `bstagit`), as you can be caught, or catch somebody, with both thumbs down. Chat does move, once no thumb's down (`bstagup`, in `role`); till then it's where it was, and not shown if that's under Look back. `tools/test-inverloch-escape-buttons.mjs` stops a new one that would.
-- **Checked** in Chrome with the page's frames stopped and each state set by hand: 18 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores still go over Join a friend, as they did. **Not tried on an iPhone.**
+- **Checked** in Chrome with the page's frames stopped and each state set by hand: 18 of them (on foot, a car, a helicopter, a plane, the golden car and helicopter, an SES truck, as the police and so on) at twelve phone and tablet sizes from 360x640 to 1180x820, and 6 at four computer sizes from 800 to 1920 wide. Nothing on top of anything, or off the screen. Then a real game against bots: on foot, in a car, in a plane, caught, and after leaving. On a 320 px wide phone the scores went over Join a friend, as they had. They don't since later that day: the card's as narrow as the room there is (`min-width` on `.bar`). Under 390 px wide, who to catch goes on two lines, in place of the small line over it that said the same. **Not tried on an iPhone.**
+- **A plane's power bar** sits in the middle of the gap between Faster and Slower and Boost with the phone on its side, since later that day (`body.bspow .bs-ud::before` in `app.html`). Out of a game it ran 3 px over Boost.
 
 ## Inverloch: how often it's drawn looks after itself (30 December 2026)
 
