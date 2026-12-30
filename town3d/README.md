@@ -5563,6 +5563,14 @@ Test: `tools/test-inverloch-netball-surface.mjs`.
 - **It saves about 1 MB** on a phone at Medium, of some 600 the town holds in a test browser (0.16 MB of it on the graphics chip): every car and person shares the same few shapes, so one less is only its place and colour. About 19,000 fewer triangles by FoodWorks.
 - To check numbers like these, count `m.parkedCarBlockers()` and `life.walkers.n`. Six of the people are moved to the footy after they're picked, so work out who goes from where they were first put, not where they stand.
 
+### A quarter of the street cars, into the car parks (30 December 2026, later)
+
+- Ash: "take some of the cars that are parked on streets and move them into the carparks or car spots around town. move around 20-30% or so".
+- **127 of the 507 along the streets (25%) went, and 127 came back in car parks and marked bays** (211 there, now 338), so the number of parked cars is the same. What came back is only cars that had stood there before the thinning out above, so each is square in a bay
+  that was drawn for it. One of each four neighbours went from the streets, the nearest to a corner, so no street's emptied. The car parks fill evenly, to 60 to 95% of the cars they were drawn with, and their accessible bays stay free.
+- `INV_CAR_MOVES` in `app.html` has both lists, in quarter metres, and `invCarOut` reads them before `invFewerCars` does. Neither is made with the other's numbers: **change `invFewerCars`, or move a car park's bays, and run `tools/town/street_cars.py` again** for new lists.
+- No car's added to the model or drawn a new way, so it opens and runs as it did. Test: `tools/test-inverloch-town-moves.mjs`.
+
 ## Inverloch: what's on the town centre's flat roofs (29 December 2026)
 
 - Ash: "Can you add a little more detail to building roofs in the Inverloch city". The buildings redone from photos had real roofs; the rest were plain slabs from the air. Now each has capping along its parapet, a gutter,
