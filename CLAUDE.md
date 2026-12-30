@@ -113,6 +113,10 @@ of its own, `new-to-check/<what it is>.json`.** Add one with every pull request 
   Rod, Hotrod and Ben should get, put `"for": "admin",` first in the file. `tools/test-new-to-check.mjs` stops the usual slips.
 - The towns are `inv`, `logan` and `moo`: put in each one that has the change. After the name and what it is come `x, z, yaw, pitch`: where you stand (eye height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)`
   looks at the target). Jump to it once to check the thing is in view.
+- **Take them to where they'd start checking it,** not only to somewhere near. A new place: in front of it. Something you drive, fly or pick up: beside one, facing it. Somebody you talk to: in front of them. A button that's anywhere: somewhere clear, and say which button.
+  **A change to Escape Artist: start its name with "Escape Artist"** and stand them at the police station (`-221.2, -649.4, -0.13, -0.05`). They're then asked if they want a game, and Let's play opens its start card (`toNew` in `app.html`, `G.ask` in
+  `town3d/escape-artist.mjs`). Nobody else in town is asked till they press it, so keep it that way for any other game you add. If there's no easy way to take them there, a place will do. (Ash, 30 December 2026: "when making an update try to guess where to take me to to start
+  assessment of the new feature", and "if it's hard just don't do it".)
 - **Don't add to `INV_NEW`, `LOGAN_NEW` or `MOO_NEW` in `app.html`:** those hold what was there before 30 December 2026, which was written to Ash and his testers, so only they see it, and `tools/test-new-to-check.mjs` stops a pull request that does. A test of yours that checks its entry reads the file.
 - Don't write a date or a place in the order. The build has the newest first, by when the file came into `main` (`tools/pages/new_to_check.py`).
 - Changed something that's in the list already? Take its old entry out (its file, or its line in `app.html`) and add a new file, so it's at the top again.

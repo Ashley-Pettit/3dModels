@@ -21424,7 +21424,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=9e5f08af", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=37", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=38", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -22875,9 +22875,9 @@ const handle = async (m, post) => {
             const sm = document.createElement("small"); sm.textContent = (q.high ? "Flying, " : q.free ? "In Sky view, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`); b.append(q.name, sm); return b; });
           list.prepend(...top, head, ...btns); };
         if (inv && m.addParts) invWilliamsStreet30And30A(T, m, BS.B.THREE);
-        // (What's new: where each says, out of whatever you're in, or the nearest clear ground if something's been built there since, still facing the same way. Not in the middle of a race or Escape Artist)
+        // (What's new: one that starts "Escape Artist" asks if you want a game once you're there, with nobody else asked till you say yes. Otherwise where each says, out of whatever you're in, or the nearest clear ground if something's been built there since, still facing the same way. Not in the middle of a race or Escape Artist)
         const toNew = q => { const c = T.invStatic?.depth(q[2], q[3], 0, 0, .25) > 0 && T.car?.walkSpotNear?.(q[2], q[3], q[4]) || { x: q[2], z: q[3] };
-          if (T.startAt([c.x, c.z, q[4], q[5]]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); };
+          if (T.startAt([c.x, c.z, q[4], q[5]]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); else if (/^Escape Artist\b/.test(q[0])) T.tag?.ask?.(); };
         const goldOnes = () => { const C = T.car, out = []; if (!C || !T.gamesOn) return out;
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
           for (const P of C.planes || []) if (P.gold && !P.extra) out.push(P.heli ? { name: "The golden helicopter", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : `Faster, and the only plane with a boost${P.home?.at ? ". It's " + P.home.at : ""}`, G: P, k: "plane" });
