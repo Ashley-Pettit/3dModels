@@ -1,0 +1,1 @@
+cd /home/claude/3dmodels; git checkout -q app.html town3d/*.js town3d/moorooka/moorooka-model.js town3d/logan/logan-model.js; python3 tools/cars/model_cars.py && python3 /home/user/rig/gen/app_patch.py && rm -rf /tmp/site/new && GITHUB_REPOSITORY=Ashley-Pettit/3dModels python3 build.py /tmp/site/new 2>&1 | tail -1

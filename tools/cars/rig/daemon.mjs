@@ -1,0 +1,5 @@
+import http from 'node:http'; import { open } from './town.mjs'; import { writeFileSync } from 'node:fs';
+const [,, port, base, town, quality='high', touch=''] = process.argv; const { b, p } = await open(base, town, { quality, touch: !!touch, ...(touch?{width:390,height:844}:{}) });
+await p.evaluate(() => { const R=BS.town.model.insides?.().renderer; if (R) { window.__draw=R.render; R.render=()=>{}; } const raf = window.requestAnimationFrame.bind(window); window.__hold = false; const q=[]; window.requestAnimationFrame = f => window.__hold ? (q.push(f), q.length) : raf(f); window.__let = n => { for (let i=0;i<n;i++) for (const f of q.splice(0)) f(performance.now()); }; });
+const AF = Object.getPrototypeOf(async function(){}).constructor;
+http.createServer((rq, rs) => { let s=''; rq.on('data', d => s+=d); rq.on('end', async () => { try { const out = await new AF('p','fs', s)(p, { writeFileSync }); rs.end(JSON.stringify(out, null, 1) ?? 'undefined'); } catch (e) { rs.end('ERR ' + String(e.stack||e).slice(0,800)); } }); }).listen(+port, '127.0.0.1', () => console.log('READY'));
