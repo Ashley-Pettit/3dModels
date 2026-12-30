@@ -24,7 +24,7 @@
   window.anBack = () => {
     if (document.querySelector(".bs-wel-go")?.offsetParent) return false;  // (on the first screen Esc is Start)
     const seen = new MutationObserver(() => {}); seen.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] });
-    const at = document.activeElement || document.body;
+    const at = [...document.querySelectorAll(".bs-gps-box input")].find(q => q.offsetParent) || document.activeElement || document.body;  // (Go to only hears Esc in its own box, and on a phone the cursor isn't always in it)
     at.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true })); at.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", code: "Escape", bubbles: true }));
     const did = seen.takeRecords(); seen.disconnect(); return did.length > 0;
   };

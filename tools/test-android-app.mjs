@@ -3,12 +3,12 @@ import test from "node:test"; import assert from "node:assert/strict"; import { 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), app = read("app.html"), js = read("app-android/web/phone.js");
 
 // a page with just enough in it, and a phone that writes down what it's asked for
-const open = ({ esc = () => {}, first = false } = {}) => { const asked = [], heard = {}, went = [], seen = [], navigator = {}, body = { dispatchEvent: e => { went.push(`${e.type} ${e.code}`); if (e.type === "keydown") esc(seen); } };
+const open = ({ esc = () => {}, first = false, going = null } = {}) => { const asked = [], heard = {}, went = [], seen = [], navigator = {}, body = { dispatchEvent: e => { went.push(`${e.type} ${e.code}`); if (e.type === "keydown") esc(seen); } };
   const window = { Capacitor: { nativePromise: async (who, method, what) => { asked.push([who, method, what]); } } };
   class Reader { readAsDataURL(b) { b.arrayBuffer().then(a => { this.result = `data:${b.type};base64,${Buffer.from(a).toString("base64")}`; this.onload(); }); } }
   class Observer { observe() {} takeRecords() { return seen.splice(0); } disconnect() {} }
   class Key { constructor(type, o) { Object.assign(this, { type }, o); } }
-  const document = { addEventListener: (t, f) => { heard[t] = f; }, documentElement: {}, body, activeElement: null, querySelector: q => first && q === ".bs-wel-go" ? { offsetParent: body } : null };
+  const document = { addEventListener: (t, f) => { heard[t] = f; }, documentElement: {}, body, activeElement: null, querySelectorAll: q => going && q === ".bs-gps-box input" ? [going] : [], querySelector: q => first && q === ".bs-wel-go" ? { offsetParent: body } : null };
   new Function("window", "navigator", "document", "FileReader", "MutationObserver", "KeyboardEvent", "fetch", js)(window, navigator, document, Reader, Observer, Key, async u => ({ blob: async () => new Blob([u], { type: "image/jpeg" }) }));
   return { asked, heard, went, window, navigator }; };
 const settle = () => new Promise(r => setTimeout(r, 20)), pic = () => new File(["hello"], "inverloch-photo.jpg", { type: "image/jpeg" });
@@ -25,7 +25,9 @@ test("a photo the page downloads goes in the phone's pictures, and a link anywhe
 
 test("Back is Esc: it says if it shut something, and never starts the town from the first screen", () => {
   const shuts = open({ esc: seen => seen.push({}) }); assert.equal(shuts.window.anBack(), true); assert.deepEqual(shuts.went, ["keydown Escape", "keyup Escape"]);
-  assert.equal(open().window.anBack(), false, "nothing open, so the phone asks for one more to leave"); const W = open({ first: true, esc: seen => seen.push({}) }); assert.equal(W.window.anBack(), false); assert.deepEqual(W.went, []); });
+  assert.equal(open().window.anBack(), false, "nothing open, so the phone asks for one more to leave"); const W = open({ first: true, esc: seen => seen.push({}) }); assert.equal(W.window.anBack(), false); assert.deepEqual(W.went, []);
+  const heard = [], box = up => ({ offsetParent: up ? {} : null, dispatchEvent: e => { heard.push(e.type); } }), G = open({ going: box(true) }); G.window.anBack(); assert.deepEqual([heard.length, G.went.length], [2, 0], "Go to only hears Esc in its own box");
+  const shut = open({ going: box(false) }); shut.window.anBack(); assert.deepEqual([heard.length, shut.went.length], [2, 2], "and not when it's shut"); });
 
 test("app.html says which app it is, leaves the same out of both, and looks for no website files in it", () => {
   assert.match(app, /window\.EXPLORE_APP === "android" \? "Android" : "iPhone"\} app \$\{window\.EXPLORE_APP_BUILD\}/); assert.ok(!/EXPLORE_APP\s*[!=]==?\s*"ios"/.test(app), "what's left out goes by there being an app, not which");
