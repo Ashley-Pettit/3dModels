@@ -49,6 +49,8 @@ const CSS = `
 body.bstour :is(.bs-upchip, #bsCarBtn, .bs-keys, .bs-arlo-tag, #toast), body.bstour:not(.bsplane) .inv-embed-labels { opacity: 0 !important; pointer-events: none !important; }
 /* (a computer has what you can press in a car or a boat low in the middle too, in one tray: out of the way while it's driving, and draw() stands the card on top of it once you've got it) */
 @media (hover: hover) and (pointer: fine) { body.bstour :is(.bs-ridebar, .bs-ridebtn) { visibility: hidden !important; } }
+/* (a phone: the drone's four, up the right side of what it's showing you. They're back when you pause) */
+@media (pointer: coarse) { body.bstour :is(.bs-dhome, .bs-dfollow, .bs-coo, .bs-grip) { visibility: hidden !important; } }
 @media (prefers-reduced-motion: reduce) { .bs-tour-veil { transition-duration: .01s; } }`;
 
 export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
