@@ -10,7 +10,7 @@
 // 0 is a street where the data has two days and can't say which house is which: those bins stay in, and the card says to look it up.
 //
 // The model asks globalThis.anBinNight(day) as it draws each yard. Nothing's looked up while you play, and there's nothing to listen for but the taps that Explore already hands on.
-import { hit, iso, state, draw, CLOSE } from "./inverloch-bins.mjs?v=5";
+import { hit, iso, state, draw, CLOSE } from "./inverloch-bins.mjs?v=6";
 export { draw };  // (a bin's shape is the same in both towns)
 
 export const SOURCE = "https://www.brisbane.qld.gov.au/bins-waste-and-recycling/waste-and-recycling-bins/bin-collections";
@@ -52,7 +52,9 @@ export function installBins(T, m, { root, fly, now = () => new Date(), show = ""
   P.bins = (x, z, reach = 45) => { const Y = yards(), L = []; if (!Y) return L; for (let i = Math.floor((x - reach) / 90); i <= Math.floor((x + reach) / 90); i++) for (let j = Math.floor((z - reach) / 90); j <= Math.floor((z + reach) / 90); j++) for (const c of Y.cells.get(`${i}:${j}`) || [])
     for (const b of stood(Y.data, c, globalThis.anBinNight)) if (Math.hypot(b.x - x, b.z - z) < reach) { b.y = Y.hf.yAt(b.x, b.z); L.push(b); } return L; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.at = null; return true; };
-  P.open = b => { P.at = b; const W = words(b.day, now()), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), dl = el("dl"), go = el("div", "go"), a = el("a", W.rows.length ? "" : "call", "Look up your address"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Put the bins out, or the council's page. So a card that's just come up can't be pressed for a moment, as a shop's can't)
+  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, 400); };
+  P.open = b => { settle(); P.at = b; const W = words(b.day, now()), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), dl = el("dl"), go = el("div", "go"), a = el("a", W.rows.length ? "" : "call", "Look up your address"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(el("h2", "", W.title), el("p", "", W.under)); hd.append(who, x); card.setAttribute("aria-label", W.title); const parts = [hd];
     for (const r of W.rows) { const dd = el("dd"); LIDS.forEach(([, c], k) => { if (!r.lids[k]) return; const i = el("i", "lid"); i.style.background = c; dd.append(i); }); dd.append(el("span", "", r.text)); dl.append(el("dt", "", r.when), dd); }
     if (W.rows.length) { parts.push(dl, el("p", "say", P.all === "out" ? "They're at the kerb all over town now, ready for each street's next pick up." : P.all ? "The truck's been, all over town. From 8 am on the day the lids hang back like this." : "Red lid: general waste, every week. Yellow: recycling. Green: garden waste."));
@@ -72,6 +74,6 @@ export function installBins(T, m, { root, fly, now = () => new Date(), show = ""
   const redo = () => { const Y = yards(), k = stale.shift(), was = Y?.built.get(k); if (!was) return; const g = Y.build(Y.cells.get(k)); Y.group.remove(was); was.traverse(o => o.geometry?.dispose()); Y.built.set(k, g); Y.group.add(g); m.lgDebug().invalidate?.(); };
   // never while a thumb is on a stick. The card goes once you've walked off, or got into something: looked at twice a second
   let n = 0; P.frame = () => { if (P.dead) return; if (stale.length && !held()) redo(); if (!P.at || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || Math.hypot(F.pos.x - P.at.x, F.pos.z - P.at.z) > CLOSE + 4)) P.close(); };
-  P.dispose = () => { P.dead = true; stale = []; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; clearTimeout(P.wait); stale = []; card.remove(); style.remove(); };
   return P;
 }
