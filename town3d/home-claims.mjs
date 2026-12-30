@@ -17,7 +17,7 @@
 import { read, press, cleared, within } from "./front-doors.mjs?v=3";
 
 export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/homes";
-export const TO = "Ashley@digital380.com.au", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
+export const TO = "inverloch3d@gmail.com", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
 export const APART = 6;    // two signs are never closer than this (m): nearer, it's the same house
 export const SIGHT = 32;   // how far off the house in front of you can be when you claim it (m)
 export const CLOSE = 6;    // how close you have to be to open a sign's card (m)
