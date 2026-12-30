@@ -1065,6 +1065,24 @@ def apply_trim(b):
     return b
 
 
+MORE_MARK = "/*anMore1*/"
+
+
+def apply_more(b):
+    """Inverloch's: a little more on each car, and front seats where a driver fits (Ash, 30 December 2026: "Add a little more detail to the cars and fix how a person looks inside them"). Wing mirrors,
+    door lines and handles, a grille and bumper strips on every car near enough to be drawn whole, and a steering wheel in the ones you can get up to or drive: the app's `anCarMore` gives them, the
+    same as it puts on the cars it draws itself, so there's one list. The wagon's front seats are 20 cm nearer the wheel, and the ute's 37 cm further from it: they were hard up against the dash."""
+    if MORE_MARK in b:
+        return b
+    swaps = [("tt((S+E)/2+.17),g||tt(", "tt(g?.05:m?-.1:(S+E)/2+.17),g||tt("),
+             ("e.box(-.7,.23,v+.22,.7,.69,x-.22,d,null);const $=", MORE_MARK + "for(const[q,c]of globalThis.anCarMore?.(i,few||!s)||[])(c?e:t).quad(...q,c||n);e.box(-.7,.23,v+.22,.7,.69,x-.22,d,null);const $=")]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for what's more on the cars (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
 PLAIN_MARK = "/*anPlain1*/"
 
 
@@ -1689,7 +1707,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_beach(apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))))
-            out = apply_wide(apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))))))))))
+            out = apply_wide(apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_more(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
