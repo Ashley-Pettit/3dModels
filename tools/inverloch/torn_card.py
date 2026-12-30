@@ -46,6 +46,7 @@ def tear(photo, model, top, foot, loose, strip, seed=11):
 # No logo, name or shade: the loading screen puts its own words and shade over the bottom. The caption is well down, as a wide screen cuts a fifth off the top and a long phone as much off each side. Wide stops short of the Visitor Information sign.
 # LINE: where the tear is at y 718 and y 2167, as in the shared picture
 LOADING = {"wide": ((60, 640, 2640, 1650), (1600, 1000), .232, 10), "tall": ((730, 273, 1500, 2666.67), (900, 1600), .125, 10)}; LINE = (1523, 1373)
+CALLED = "Inverloch 3D"  # what the loading screen calls the town (Ash, 31 December 2026: "Redo the Inverloch loading screen with the name Inverloch 3D"). The shared picture says Inverloch Prime
 NAVY, GOLD, WHITE = (18, 50, 77), (255, 211, 107), (255, 255, 255)  # the loading screen's own: its background, its ring and its words
 
 def slip(im, x0, x1, y0, y1, fill, r, left):
@@ -54,14 +55,14 @@ def slip(im, x0, x1, y0, y1, fill, r, left):
     dark = Image.fromarray(np.roll(np.asarray(on.filter(ImageFilter.GaussianBlur(10))), 6, 0)).point(lambda v: int(v * .45)); im.paste((6, 14, 22), (0, 0), dark); im.paste(fill, (0, 0), on)
 
 def loading(shape):
-    """One caption across both halves, torn with the picture: Real Photo on the photo, Inverloch Prime on the model (Ash, 30 December 2026: "can you render this a bit nicer. Real Photo / Inverloch Prime", then "decrease the tear a bit")."""
+    """One caption across both halves, torn with the picture: Real Photo on the photo, the town's name on the model (Ash, 30 December 2026: "can you render this a bit nicer. Real Photo / Inverloch Prime", then "decrease the tear a bit")."""
     (x, y, w, h), size, down, strip = LOADING[shape]; S = 2; big = (size[0] * S, size[1] * S); k = big[0] / w
     photo, model = (Image.open(os.path.join(here, "tools/inverloch/torn", f"loading-{n}.jpg")).convert("RGB").crop([round(v * .7) for v in (x - 60, y - 100, x - 60 + w, y - 100 + h)]).resize(big, Image.LANCZOS) for n in ("photo", "model"))
     at = lambda row: (LINE[0] + (LINE[1] - LINE[0]) * (row - 718) / 1449 - x) * k; go = lambda: tear(photo, model, at(y), at(y + h), .25, strip)
     _, edge, bare = go(); px = 28 * S; f = ImageFont.truetype(glob.glob("/usr/share/fonts/**/InterDisplay-Bold.otf", recursive=True)[0], px); top = round(big[1] * down); foot = top + round(px * 1.86); mid = (top + foot) // 2; gap, pad, r = px * .5, px * .62, round(px * .32)
     e, over = edge[top:foot], (edge + bare)[top:foot]  # (where the tear is beside the caption: the words keep clear of the paper, and the slips go under it)
     slip(photo, e.min() - gap - f.getlength("Real Photo") - pad, e.max() + 10 * S, top, foot, NAVY, r, True); ImageDraw.Draw(photo).text((e.min() - gap, mid), "Real Photo", font=f, fill=WHITE, anchor="rm")
-    slip(model, e.min() - 10 * S, over.max() + gap + f.getlength("Inverloch Prime") + pad, top, foot, GOLD, r, False); ImageDraw.Draw(model).text((over.max() + gap, mid), "Inverloch Prime", font=f, fill=NAVY, anchor="lm")
+    slip(model, e.min() - 10 * S, over.max() + gap + f.getlength(CALLED) + pad, top, foot, GOLD, r, False); ImageDraw.Draw(model).text((over.max() + gap, mid), CALLED, font=f, fill=NAVY, anchor="lm")
     return go()[0].resize(size, Image.LANCZOS)
 
 def card(name):

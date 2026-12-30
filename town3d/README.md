@@ -5263,6 +5263,8 @@ card, and what a tap lands on. Nothing is looked up as you play.
   34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
 - **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. What it is (`k`) also gives it its yellow button's words (`ASKS`). `node --test tools/test-inverloch-shops.mjs` taps every one.
+- **Whose home it is** (`home`): a line right under the name. The Bunurong Environment Centre's says "Home of the South Gippsland Conservation Society" (Ash, 31 December 2026), and so does its place on the
+  Prime signs (`inverloch-prime-menu.mjs`). The building's own signs weren't changed: they're from Ash's photos, and the one to Ramsey Boulevard has the Society's name on it already.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
 - **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
@@ -11824,6 +11826,14 @@ Ash, of the picture: "cool can you make this the loading and share images". It w
   low tree by the sign), and so is the Christmas tree. Left of x 826 it's only a rough copy, as the photo covers it. The shared picture's still from the old camera, with the old words.
 - **116 and 107 KB,** as before (117 and 105). The soft ones are 12.5 and 10.7 KB, and `tools/test-first-paint.mjs` stops one over 14.
 - No code changed: it's two files and their numbers in the styles. Moorooka's and Logan's are as they were.
+
+### It says Inverloch 3D (31 December 2026)
+
+Ash: "Redo the Inverloch loading screen with the name Inverloch 3D". It said Inverloch Prime twice: the name over the messages, and the gold half of the caption in the picture. Both say Inverloch 3D now.
+
+- **The name's in three places that have to match:** `EX_CALLED` in `app.html`, `CALLED` in `tools/pages/first_paint.py` (the page's first paint, and a shared link's on its way to the town), and `CALLED` in `tools/inverloch/torn_card.py`, which writes it in the picture. `tools/test-first-paint.mjs` checks that they do.
+- **Only the loading screen** (Claude's reading). The page's title, the shared link's card and its picture, the signs in A'Beckett Street, invites, photos, and the name under the icon still say Inverloch Prime.
+- The two halves of the picture are the same ones, so nothing else in it moved. Moorooka's still says Moorooka Prime.
 
 ## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 
