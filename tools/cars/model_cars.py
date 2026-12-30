@@ -9,6 +9,7 @@ Raise each model's ?v= in app.html when it changes one. What it does:
 Inverloch  Every car's paint, trim and glass come from anCarInto, and the far ones from anCarFar (the model's own old shapes are still there for a page that gives none). A car's paint shines (anCarGloss) and
            its windows are lit like everything else, not a flat grey. Traffic is no longer squashed to fit a box 1.4 m high, which put people's heads near the roof. And the standing cars are drawn in
            five steps, not three, by how far off each one is: the ten or twenty within 24 m in full, then plainer at 24, 60 and 110 m, so all of them together cost about what they did.
+           Which shape and colour stands in each bay is the app's too (anCarMix).
 Moorooka   The nearest ten standing cars within 26 m are drawn finer than the rest, and the one you take is whole.
 Logan      The one you take is whole. The rest are baked into the town, the plainest that still look right.
 """
@@ -73,8 +74,16 @@ SHINES = {
 }
 
 
-def patch(text, swaps, name):
-    if MARK in text:
+# which car stands in which bay (townCarMix in app.html): the model's own, once it has them all, and the ones the app adds, a lot at a time. By where each one stands, so it's the same for everyone
+MIXED = "/*anMix1*/"
+INV_MIX = [
+    ("o.forEach((u,d)=>this.addParkedShape(u,d))}", MIXED + "if(globalThis.anCarMix){const q=o.flatMap((u,d)=>u.map(k=>(k.kind=d-1,k)));globalThis.anCarMix(q);for(const u of o)u.length=0;for(const k of q)o[1+k.kind].push(k)}o.forEach((u,d)=>this.addParkedShape(u,d))}"),
+    ("addCars(t){const e=[[],[],[],[]];", "addCars(t){globalThis.anCarMix&&(t=globalThis.anCarMix(t.map(n=>({...n}))));const e=[[],[],[],[]];"),
+]
+
+
+def patch(text, swaps, name, mark=MARK):
+    if mark in text:
         return text
     for old, to in swaps:
         if text.count(old) != 1:
@@ -88,6 +97,8 @@ def main():
     for key, path, swaps in (("inv", next(TOWN.glob("inverloch-model-v78-*.js")), INV + INV_NEAR), ("moo", TOWN / "moorooka/moorooka-model.js", MOO), ("log", TOWN / "logan/logan-model.js", LOG)):
         was = path.read_text(encoding="utf-8")
         out = patch(was, swaps + [SHINES[key]], path.name)
+        if key == "inv":
+            out = patch(out, INV_MIX, path.name, MIXED)
         print(path.name, "as it should be" if out == was else "changed")
         if out != was:
             bad = 1

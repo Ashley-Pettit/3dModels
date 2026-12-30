@@ -238,7 +238,7 @@ function kit(THREE, m, grid, seed = 20261222) {
     for (const r of L.rows) { if (!r.plain) { for (let i = 0; i <= r.n; i++) if (!(r.skip?.includes(i) && (i === 0 || r.skip.includes(i - 1)))) stroke(mix(...r.a, i / r.n), mix(...r.b, i / r.n)); for (const k of r.close || "") stroke(...r[k]); }
       for (const b of bays(r)) { if (!b.full) continue; const colour = COLOURS[nth % COLOURS.length], kind = [1, 0, 2, 1, 2][nth % 5]; nth++;
         const spot = r.long ? (() => { const s = b.length / 2 - 3; return [b.mid[0] + b.dir[0] * s, b.mid[1] + b.dir[1] * s]; })() : b.mid, back = !r.long && !r.side && rnd() < .15 ? Math.PI : 0;  // (one in seven backed in)
-        cars.push({ x: +spot[0].toFixed(2), z: +spot[1].toFixed(2), heading: Math.atan2(b.dir[0], b.dir[1]) + back, colour, kind: r.long && kind === 0 ? 1 : kind });
+        cars.push({ x: +spot[0].toFixed(2), z: +spot[1].toFixed(2), heading: Math.atan2(b.dir[0], b.dir[1]) + back, colour, kind: r.long && kind === 0 ? 1 : kind, ...(r.long && { tow: true }) });
         if (r.long) trailer([spot[0] - b.dir[0] * 6.7, spot[1] - b.dir[1] * 6.7], b.dir); } }
     for (const [p, q, w, on, off] of L.lines || []) on ? dashed(p, q, w, on, off) : stroke(p, q, w);
     if (L.hatch) { const h = L.hatch; stroke(h[0], h[1]); stroke(h[1], h[2]); stroke(h[2], h[0]); for (let t = .22; t < 1; t += .13) stroke(mix(h[0], h[1], t), mix(h[0], h[2], t), .28); }
