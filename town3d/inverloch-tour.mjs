@@ -82,6 +82,17 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
   const arrive = () => dark(false);
 
   // the ride called this. is(): are you in it? free(): could you be?
+  // the road rules, for a drive with a.law (Ash, 31 December 2026: "In this follow the road rules. 50km/h"). Autodrive keeps left, follows whatever's in front and indicates by itself, and asks this how fast it may go: a.law at most, easing off
+  // for each place in a.give, and stopping short of it while there's somebody to give way to (12 seconds at most, so nobody can keep it there).
+  // give: [x, z (the line), how fast to go over it, "cars" or "people", and where they'd be: x, z and how far round]
+  const busy = (who, x, z, r, w, ux, uz) => { const there = (a, b) => Math.hypot(a - x, b - z) < r; if ((T.peers?.list?.() || []).some(q => there(q.x, q.z))) return true;
+    if (who === "people") return [...(T.walkers?.near?.() || []), ...(T.folk?.() || []).filter(q => q.shown)].some(q => there(q.x, q.z));
+    return (T.traffic?.cars || []).some(D => { const v = D.v || 0, dx = D.x - w.x, dz = D.z - w.z; if (D.x == null || D.away || v < 0.8 || (dx * ux + dz * uz < 0 && Math.abs(dx * uz - dz * ux) < 3)) return false;  // (not one that's stopped, or that's behind you)
+      return [0, 0.7, 1.4, 2.1, 2.8].some(t => there(D.x + Math.sin(D.h) * v * t, D.z + Math.cos(D.h) * v * t)); }); };
+  const rules = a => { const give = a.give || [], waited = give.map(() => 0), law = dt => { const w = at(), ux = Math.sin(w.heading), uz = Math.cos(w.heading); let v = a.law; law.held = false;
+      give.forEach(([x, z, past, who, ...where], k) => { const d = (x - w.x) * ux + (z - w.z) * uz; if (d < 0 || Math.hypot(x - w.x, z - w.z) > 45) return; const wait = d > 2.4 && d < 24 && waited[k] < 12 && busy(who, ...where, w, ux, uz);
+        if (wait && Math.abs(w.speed) < 1) { waited[k] += dt; law.held = true; } v = Math.min(v, Math.sqrt((wait ? 0 : past * past) + 4.4 * Math.max(0, d - (wait ? 3.2 : 1)))); });
+      return v; }; return law; };
   const NAME = q => q.src?.name || q.home?.name, rideOf = what => { const carAt = Array.isArray(what), P = carAt ? null : C.planes.find(q => NAME(q) === what), G = carAt || P ? null : C.owns.find(q => NAME(q) === what), A = carAt || P || G ? null : C.zoo?.find(q => q.k === what);
     // (one of the cars parked along the streets, by where it stands: the nearest to there, a few doors up if that one's out. home: where it goes back to)
     if (carAt) { const q = T.model.nearestCar?.(what[0], what[1], 6) || T.model.nearestCar?.(what[0], what[1], 60); return q ? { what, o: q, home: [q.x, q.z, q.heading], free: () => true, is: () => !!C.in && C.where?.()?.kind === "car" && C.carPoke?.(c => !!c.id && String(c.id) === String(q.id)) === true, in: () => C.getIn({ ...q, distance: 0 }) } : null; }
@@ -90,7 +101,7 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
   const getIn = R => { const F = fly(); if (R.is()) return true; if (C.in || !R.free() || !T.walk || T.tween) return false; F.goTo = F.faceTo = null;
     R.in(); if (!R.is()) { if (C.in) C.out(); return false; } want.ride = R; return true; };
   // put it, and you in it, somewhere (behind the navy, or as it sets off): [x, z, which way it faces, how high up, how fast]
-  const place = (R, p) => { if (R.A) { R.A.x = p[0]; R.A.z = p[1]; R.A.h = p[2]; R.A.y = ground(p[0], p[1]); } C.raceWarp(p[0], p[1], p[2], R.P ? ground(p[0], p[1]) + (p[3] || 0) : undefined); if (R.G) C.carPoke(c => { c.v = p[4] || 0; }); if (R.P) { R.P.air = (p[3] || 0) > 1; R.P.v = p[4] || 0; if (R.P.air) R.P.spin = 1; } C.camReset?.(); };
+  const place = (R, p) => { if (R.A) { R.A.x = p[0]; R.A.z = p[1]; R.A.h = p[2]; R.A.y = ground(p[0], p[1]); } C.raceWarp(p[0], p[1], p[2], R.P ? ground(p[0], p[1]) + (p[3] || 0) : undefined); if (!R.P) C.carPoke(c => { c.v = p[4] || 0; }); if (R.P) { R.P.air = (p[3] || 0) > 1; R.P.v = p[4] || 0; if (R.P.air) R.P.spin = 1; } C.camReset?.(); };
 
   // ---- what a stop can ask for
   const DO = {
@@ -106,8 +117,8 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
     *ride(a) { const lit = a.put && !veil.classList.contains("on"); if (lit) { dark(true); yield* wait(0.4); } const R = rideOf(a.ride); if (!R || !getIn(R)) return false; if (a.put) place(R, a.put); if (a.lights) C.lights?.(true); if (a.cam) aim(a.cam); yield* settle(a.put ? 0.7 : 0.3); if (lit) dark(false); },
     // straight into the plane, already up: [x, z, which way it faces, how high over the ground, how fast]. (The one at the airfield, or the other one if somebody has it)
     *air(a) { const [x, z, h, up, v] = a.air; if (!C.raceSwap("plane", x, z, h, ground(x, z) + up)) return false; const w = C.where(), P = C.planes.find(P => Math.hypot(P.x - w.x, P.z - w.z) < 1 && !P.heli); want.ride = P && rideOf(NAME(P)); if (!want.ride) return false; P.v = v; yield* settle(0.6); },
-    // drive to a spot by the streets, in the left lane, by the town's own Autodrive. over: near enough to be done with it
-    *drive(a) { let g = -1, slow = 0; for (let t = 0; t < (a.most || 60);) { if (g !== again) { g = again; if (!C.driveTo(a.drive[0], a.drive[1])) return; } const dt = yield; if (g !== again) continue; t += dt; view(a.cam, t, dt); const w = at(), d = Math.hypot(w.x - a.drive[0], w.z - a.drive[1]); if (d < (a.over || 7)) break; slow = Math.abs(w.speed) < 0.6 ? slow + dt : 0; if (slow > 5 || !C.autoOn()) break; } C.autoStop(); },
+    // drive to a spot by the streets, in the left lane, by the town's own Autodrive. over: near enough to be done with it. law: by the road rules, and no quicker than this (metres a second); give: where to give way (rules, above)
+    *drive(a) { const law = a.law ? rules(a) : null; let g = -1, slow = 0; for (let t = 0; t < (a.most || 60);) { if (g !== again) { g = again; if (!C.driveTo(a.drive[0], a.drive[1], { law })) return; } const dt = yield; if (g !== again) continue; t += dt; view(a.cam, t, dt); const w = at(), d = Math.hypot(w.x - a.drive[0], w.z - a.drive[1]); if (d < (a.over || 7)) break; slow = Math.abs(w.speed) < 0.6 && !law?.held ? slow + dt : 0; if (slow > 5 || !C.autoOn()) break; } C.autoStop(); },
     // steer it along a line yourself: off the road, on the sand, on the water, or an animal. v: metres a second
     *steer(a) { const F = fly(), w0 = at(), line = trail([[w0.x, w0.z], ...a.steer]); let s = 0, slow = 0;
       for (let t = 0; t < (a.most || 60);) { const dt = yield; t += dt; const w = at(), near = line.near(w.x, w.z, s, 40); s = near[0]; if (s > line.L - (a.over || 5)) break; const to = line.at(s + Math.max(5, Math.abs(w.speed) * 0.75)), top = a.v || 12, v = Math.min(top, Math.max(2.5, Math.sqrt(2 * 3 * (line.L - s)) + (a.thru ? top : 0)));
