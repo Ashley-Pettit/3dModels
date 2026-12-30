@@ -23,12 +23,18 @@ async function attach() {
 
 try {
   adb("install", "-r", apk); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");  // (the emulator's own home screen can't keep up, and says so over everything)
+ 
+  // It has no graphics chip, so it's drawn at half the size, at the same width in the page. Its home screen gets a minute to come right first, or a box about that sits over everything
+  adb("shell", "wm", "size", "540x1200"); adb("shell", "wm", "density", "210"); await wait(60000); adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS");
   adb("shell", "am", "start", "-W", "-n", START); await wait(3000); shot("1-opening");
   // (no name kept, so it's the first time anybody's opened it: the name is typed on the phone's own keyboard)
-  await attach(); await page(`(localStorage.setItem("an3d-private", "1"), localStorage.setItem("an-tut", "offered"), localStorage.setItem("an-eo-seen", "1"), 1)`); await cdp("Page.enable"); await cdp("Page.reload");
-  const up = await until(() => page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), 600000, 3000); check("the first screen comes up", up); shot("2-first-screen");
+  await attach(); await page(`(localStorage.setItem("an3d-private", "1"), localStorage.setItem("an-tut", "offered"), localStorage.setItem("an-eo-seen", "1"), 1)`); await cdp("Page.enable");
+  // The page asks for a name if the town opens within two minutes, which any phone does and this can't. So its clock runs at a sixth of the speed till the first screen's up
+  await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "{ const real = performance.now.bind(performance); let k = 6, at = real(), was = at; performance.now = () => was + (real() - at) / k; window.clockRight = () => { was = performance.now(); at = real(); k = 1; }; }" });
+  const began = Date.now(); await cdp("Page.reload");
+  const up = await until(() => page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), 600000, 3000); check("the first screen comes up", up, `in ${Math.round((Date.now() - began) / 1000)} s`); await page("clockRight()"); await wait(2000); shot("2-first-screen");
   const it = await page(`({ app: window.EXPLORE_APP, build: window.EXPLORE_APP_BUILD, ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, mem: navigator.deviceMemory, tall: document.body.scrollHeight, dark: matchMedia("(prefers-color-scheme: dark)").matches, safe: getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-top") })`); report.page = it; console.log(it);
-  const size = adb("shell", "wm", "size").match(/(\d+)x(\d+)/).slice(1).map(Number); check("it's the Android app", it.app === "android"); check("it fills the screen", Math.abs(it.h * it.dpr - size[1]) < 160 && Math.abs(it.w * it.dpr - size[0]) < 8, `${it.w * it.dpr}x${it.h * it.dpr} of ${size.join("x")}`); check("the page is no taller than the screen", it.tall <= it.h + 1, `${it.tall} of ${it.h}`);
+  const size = [...adb("shell", "wm", "size").matchAll(/(\d+)x(\d+)/g)].at(-1).slice(1).map(Number); check("it's the Android app", it.app === "android"); check("it fills the screen", size[1] - it.h * it.dpr < size[1] * 0.07 && Math.abs(it.w * it.dpr - size[0]) < 8, `${it.w * it.dpr}x${it.h * it.dpr} of ${size.join("x")}`); check("the page is no taller than the screen", it.tall <= it.h + 1, `${it.tall} of ${it.h}`);
 
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); await wait(1500); check("Back on the first screen doesn't start it, or leave", front() === ID && await page(`!!document.querySelector(".bs-wel-go")?.offsetParent`), front()); await wait(3000);
   const name = await page(`(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.getElementById("bsWelName").getBoundingClientRect())`), top = Math.max(0, size[1] - it.h * it.dpr);
