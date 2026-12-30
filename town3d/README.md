@@ -11570,3 +11570,18 @@ right. The 50 places' own links keep their own pictures.
   the photo, which land within about 20 pixels of 1,000. Then 672 x 353 of 800 x 600, from (128, 84), of both.
 - **The photo** was only cropped and lifted a little: 10% brighter, with a bit more contrast and colour. There's somebody fishing at the end of the jetty, too small to make out.
 - Nothing in the town changed, and nothing's loaded as it opens.
+
+## Inverloch: donate to have your house done (30 December 2026)
+
+Ash: "if people donate to get an upgrade, rather than just donating, how do we know who they are & what property they are referring to & how do we let them know it's done? Idea is click on house if within 10m shows this. Build but admin only. In settings: On for all / admin only / off".
+`house-upgrades.mjs` (`T.upgrades`). Inverloch only, as the donation's to its Lions, and not in the iPhone app (Apple has its own rules about asking for donations).
+
+- **Tap any wall of a house from 10 m or closer**, on foot. It's asked last of all in a tap (`onWho`), after the front door you claim a house by, so a shop, a sign, a car or a person in front of it has the tap instead (`F.on.over`). From further off a tap still walks you there.
+- **Which house:** the payment reference says so. `3D 5V9VFB SAM` is where the middle of the house is, to 2 m, in five letters and numbers, and a sixth that catches a slip (`code`, `read`). It fits a bank's 18. Nothing's looked up to read one, so the Lions' bank statement is enough by itself.
+  Settings, Admin, House upgrades takes one, as typed or as a bank mangled it, and goes to the house. The middle's the plain house's, so it's the same once the house has been drawn by hand (`mid` in `front-doors.mjs`).
+- **Who they are:** an email to Ash from their own email app, written for them, with that reference, their first name, their address and a link to the house. Their address isn't kept or shown anywhere in the model. Their device keeps the reference, their first name and where they stood (`an3d-upgrades`).
+- **Telling them:** Ash taps the house and presses Mark it done. It copies a message with a link that opens where he's standing, to paste into a reply to their email, and keeps `["done", code, when, 1]` for everyone, so a note comes up on the device that asked. A house that's done isn't offered again. It can be undone.
+- **The switch** is the estate agents' one, made to do for both (`invWho`, `invUpgradesFor` in `app.html`), in a layer of its own, `inverloch-upgrades`. Never set, it's admins only: whoever has Admin open on their device (`adminOn`). A save takes the admin password. The file isn't fetched for anybody who doesn't get it.
+- **The amounts** ($50, or $100 for a larger building) are Rod's, from the Lions' offer in #1849. The Lions' page has the bank details; none are in the model.
+- **Before it's on for all:** two places still offer the same for nothing, "Ask for my house to be updated" on a claimed house's card and "Contact us if you'd like a free high res upgrade" on a for sale sign, and the Lions' page has no amounts and asks for "Inverloch 3D Your name" as the reference.
+- `node --test tools/test-inverloch-house-upgrades.mjs`.

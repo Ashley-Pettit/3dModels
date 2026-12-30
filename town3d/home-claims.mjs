@@ -12,7 +12,7 @@
 // Claims go to Ash's Worker with the noticeboard's posts (tools/posts-worker), which keeps them till they're taken off (/kept/homes; a file on GitHub till 29 December 2026).
 // Two kinds of post: {k:"h", g: town, n: name, x, z, y: which way the sign looks} and {k:"hx", h: the claim's id}, which takes it off.
 // Asking for a house to be updated writes an email to Ash in your own email app, as "make this house high res" does on a for sale sign: nothing you type there is kept in the game.
-import { read, press, cleared, within } from "./front-doors.mjs?v=2";
+import { read, press, cleared, within } from "./front-doors.mjs?v=3";
 
 export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/homes";
 export const TO = "Ashley@digital380.com.au", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
@@ -198,6 +198,9 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   P.tapAt = (sx, sy) => { away = false; const q = !P.dead && foot() && !held() && m.getCamera && P.shown.some(c => off(c) < CLOSE) ? hit(P.shown, y0, ...sight(sx, sy)) : null; if (!q || off(q.c) > CLOSE) { away = P.close(); return false; } P.sign(q.c); return true; };
   // a front door, there: app.html asks this last, once it's nobody's sign, picture or van you've pressed
   P.pressAt = (sx, sy) => { const door = !P.dead && !away && m.getCamera ? P.door(...sight(sx, sy)) : null; if (door) P.start(door); return !!door; };
+
+  // what house-upgrades.mjs goes by, so there's one card and one idea of what's a house (T.upgrades)
+  P.kit = { el, show, button, line, bad, held, foot, mouse, playing, toast, link, goTo, known, full, gone, others, put: () => away };
 
   // its line in Layers (services.mjs and council.mjs, ctx.more). once: it opens a card, it isn't something that's on or off
   P.layer = { id: "house", head: "Homes", colour: "#ffd257", once: true, on: () => false, toggle: () => { const c = P.mine(); c ? P.mineCard(c) : P.start(); }, get name() { const c = P.mine(); return c ? `My house: ${says(c.n)}` : "Claim this as my house"; },
