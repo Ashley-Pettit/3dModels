@@ -10058,7 +10058,7 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 
 Rod: "Suggest some features such as Market, Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off buttons disappear." Ash: "yes both".
 
-- **Settings, Just you, Always up, for everyone:** three switches, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
+- **Settings, Admin, Always up, for everyone:** three switches, only Ash's, as his is the only name the Worker keeps it for. On, it's there for everybody all the time, and the stand with its big yellow button is gone: what you see
   of it, its round button, its posts and the pad you stand on (`P.away` in `invStand`). So are the players' own switches for it in Settings, and the words on the carnival's calendar and its page on the Prime sign that say to press
   the button. Off, it's packed away and the stand's back.
 - **How it's kept:** in the same layers as a press (`invKept`: `inverloch-market`, `inverloch-carnival`), as a 2 where a press is a 1. A page from before this reads a 2 as on, so it shows it, with its button. The Worker didn't change.
@@ -10479,7 +10479,7 @@ Ash: "Can you make it so I can take photos on phone and save to my photos". It w
 
 Ash: "If I left click while the download box is opening or closing and for a while after I get an error sound", then, with an album built as well, "Have you built both? Give me an admin toggle to switch in settings", and once he'd tried it, "Make this the default, on".
 
-- **Everybody has the album,** in any browser on a computer. The two sections above are the other way, which is only what Ash gets with his switch off: Settings, Just you, **Taking photos**, Keep photos in an album (`photoSec`). It's kept in that browser (`an3d-album`) and works there and then.
+- **Everybody has the album,** in any browser on a computer. The two sections above are the other way, which is only what Ash gets with his switch off: Settings, Admin, **Taking photos**, Keep photos in an album (`photoSec`). It's kept in that browser (`an3d-album`) and works there and then.
 - **The noise:** Chrome locks its own window while a file box of Windows' is up, and goes on locking it after the box has shut, till the box's own program is done. A click on a locked window makes the sound, and a page can't stop that. So the cure is no box. **Not heard on a PC from here.**
 - **The album** (`town3d/photo-album.mjs`): a photo goes in it the moment it's taken, in this browser's own store, which all three towns share. A card says so, with **See photos**. Settings has **Your photos** too, under Controls. Newest first; one big, with Copy picture, Save to computer and Delete (two presses, and only from the album).
 - **A folder on your computer,** if you want one: chosen once in the album, and then every photo goes there as well by itself, the ones you've already taken too. That's the only box, and you press for it. It's the same one the other way uses, so choosing it in either does for both.
@@ -10709,7 +10709,7 @@ all take you there as before. Moorooka's (the Woolworths car park) and Logan's (
 
 Ash: "move the golden car somewhere not so obvious". Inverloch's stood on the lawn by The Hub, in full view of A'Beckett Street. It's on the grass behind the long iron shed in the pub's back lot now, between the shed and the pub's side wall,
 nose to the gap. The shed, the palings and the pub hide it from the yard, the car park and the streets: you see it only from the gravel behind. Drive straight out, then through the paling fence to the car park. Where to hide it is ours.
-Go to never listed it, and the red sports bike's note doesn't mention it any more, so only Settings, Admin (Ash's) and New to check (his and his testers') say where it is. Moorooka's (somewhere different each visit) and Logan's (behind the
+Go to never listed it, and the red sports bike's note doesn't mention it any more, so only Settings, Admin (Ash's) and the older things in What's new (only he and his testers get those) say where it is. Moorooka's (somewhere different each visit) and Logan's (behind the
 council) are as they were. `node --test tools/test-inverloch-gold-car.mjs`.
 
 ## Explore: low things, bushes and small trees don't stop you (Inverloch and Moorooka, 29 December 2026)
@@ -10959,7 +10959,7 @@ it on or off". It takes over from the made-up one at The Glade, on the same swit
 - **What it is** (`town3d/inverloch-xmas-tree.mjs`): a slim tree 5.15 m tall on a red drum with a gold rim, red and gold baubles, small warm lights, no star, inside a white picket fence two metres square. Its top leans 20 cm to the east, as the real one's does.
 - **How it was measured.** The four photos were solved together (about 3 pixels out in 1,600), off the Rotary clock and The Hub's posters, corner post and flagpoles, which were measured already. The memorial's own flagpoles and stones were left free, and came out
   up to 4 m further north than the town has them, so they're worth another look one day. The outline (`OUT`) is read off the closest photo.
-- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Just you, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
+- **When it's up:** from 1 December to 6 January by itself, by Inverloch's clock (`invXmasSeason`). Ash's switch (Settings, Admin, Always up) puts it up or packs it away for everyone, there and then. The day the season changes counts as a press (`season` in `invKept`), so
   his switch wins until the next of those days: packed away on 29 December, it's back the next 1 December. If the Worker doesn't answer it goes by the date.
 - **Nothing of it's fetched while it's away.** Up, it's one small file and four draws, behind the loading screen if the answer's in time and otherwise as Market day is: within 400 m, with no thumb on a stick. About 11,600 triangles, 8,300 on a phone, made in about 30 ms. No picture, listener or
   timer. Its two strings of lights take turns, about once a second, within 160 m.
