@@ -1401,8 +1401,8 @@ body.bsdrive.bslift:not(.bsplane) .bs-ud { display: flex; }  /* and in a car wit
 body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; top: calc(96px + env(safe-area-inset-top)) !important; bottom: auto !important; }  /* (top right, under GPS and clear of Boost and the SES buttons: Chat and Get out are in the middle) */
 /* (the plane on a phone: its left stick climbs and dives (23 November 2026), and the two buttons are Faster and Slower, the power,
    since Ash, 24 November 2026: "I now have no real way to slow down on phone ... I now can't adjust throttle". The bar beside them is the
-   power, full to empty, while it flies) */
-body.bspow .bs-ud::before { content: ""; position: absolute; left: -13px; top: 4px; bottom: 4px; width: 6px; border-radius: 3px; pointer-events: none;
+   power, full to empty, while it flies, 2 px from them: with the phone on its side there's 10 px between them and Boost, and it ran 3 px over it) */
+body.bspow .bs-ud::before { content: ""; position: absolute; left: -8px; top: 4px; bottom: 4px; width: 6px; border-radius: 3px; pointer-events: none;
   background: linear-gradient(to top, #ffd166 calc(var(--pow, 1) * 100%), rgba(255, 255, 255, 0.28) calc(var(--pow, 1) * 100%)); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-inset-bottom)); }
 /* Boost: held down while you drive or fly (Shift on a keyboard). In the bottom right corner on a phone (the block at the end of these styles), by Get out on a desktop */
@@ -21418,7 +21418,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=cf582999", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=33", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=34", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
