@@ -7931,6 +7931,7 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
   `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
 - **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
+- **Where Jump puts you at The Glade** (`look`) is by the foot of the steps since 30 December 2026. The old spot was on the open lawn, and three stalls have stood on it since the market's been up as the town opens, so all four events there put you somewhere behind them. `tools/test-inverloch-market-sites.mjs` keeps it clear of every stall.
 - **About 1.8 MB**: one piece, and one picture at twice its size. (It was at half, about 0.15 MB, until 29 December 2026: the date was only 48 dots across. Ash: "make a bit sharper". Moorooka's are the same.)
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
@@ -10374,8 +10375,8 @@ What moves you, what stops you, and how the sticks, the keys and the mouse work 
 
 Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
 
-- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
-  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the tops of the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush (but not beside Ayr Creek, since 30 December), a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
+  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the rails on the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
 - **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
 - **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
@@ -10386,6 +10387,15 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   - only there some of the time: the carnival's fences.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+**What was left, and Ash picked off a list (Inverloch, 30 December 2026):**
+
+- **The skate park's ramps** had a wall along each side, rail or no rail. The rails still stop you, where one's drawn. The eight stretches with nothing to see (`EDGES`) stop you from the floor, where there's a yellow side to walk into, and not from up on a ramp, so you step or drive off. `frame` works it out: up on a ramp they're hidden from the grid (`hidden`), and they
+  stay hidden till you're 60 cm clear of the edge (3.2 m in a car), or you'd catch on the one you'd just come through.
+- **The bush beside Ayr Creek and its track** (138 pieces): you go in one side and out the other. The big gums, the houses, and the rails of the footbridge still stop you. Bush elsewhere (Eagles Nest, the angling club's shore) still does too: he picked this one.
+- **Benches** at the bowls club (21, and the one along the long shelter's back wall) and the footy club rooms (13). A bench under 2.65 m has let you through since 28 December: these are longer.
+- **Sign boards:** Inverloch Prime's three, the holiday park's welcome and map boards, The Caves and Shack Bay, and the RACV's low stone one.
+- `node --test tools/test-fences.mjs tools/test-inverloch-skate-park.mjs`. In the built town each was walked at from both sides, on a computer and a phone held upright. **Not tried on an iPhone.**
 
 ## Inverloch: the islands into the roundabout by the BP (29 December 2026)
 
@@ -10716,9 +10726,21 @@ Ash, with a picture of "You said fuck" over their head: "Add prof filtering". Th
 - **Read aloud, it's left out** (`chatVoice`), not read as "asterisk asterisk asterisk". A line that was nothing else isn't read.
 - **The usual ways round it are caught:** `f.u.c.k`, `f u c k`, `fu ck`, `sh1t`, `$hit`, `fuuuck`, `fück`. Somebody who really tries will still find one: add it to the list, and to the test.
 - **Ordinary words stay:** Scunthorpe, cockatoo, shiitake, Harshit. It was run over 275,000 English words, and every one it took out was meant. A few on the list are mild (crap, bugger), as they've been on the noticeboard, and a shag (the bird) and somebody called Dick come out as well.
-- **Not done:** the names people give themselves, which show over their heads, but for the noticeboard, the "While you were away" card and claimed houses.
+- **Names** have their own rule: next.
 - No look-behind in its patterns: on an iPhone with iOS 16.3 or older that stops the whole page from opening.
 - `node --test tools/test-explore-chat-swearing.mjs`.
+
+### Rude names aren't shown (all three towns, 30 December 2026)
+
+Ash, given a list of known issues with "Rude names aren't filtered, so they show over people's heads" on it: "do 4". `fairName` in `app.html`.
+
+- **Somebody with a rude name is "Visitor 123"**, as they'd be with no name at all, not stars: over their head, on the map, in Chat, in a race, a T-rex fight and Escape Artist, and in an invite link.
+- **It's done twice**, as with Chat: your own as it's sent, and everybody else's as it comes in, so an older copy of the app, or a made-up one, can't get one through.
+- **Typing one** on the start card says "Please try another name." and doesn't let you start; in Settings it says the same and puts the old one back. One saved before today is asked for again on the start card.
+- **It goes by Chat's list** (`INV_BOARD_BAD`), and looks at a name with its capitals and numbers taken as new words too (BigDick69), as names are run together more than chat is. A few more words are stopped in a name only (`NAME_BAD`: Hitler, penis and the like): they can be said in Chat.
+- **Somebody really called Dick** has to pick another name, as it comes out of Chat too. Hancock, Cockburn, Dickson, Harshit and Phuc all stay.
+- The usage list in Admin still has the name as it was typed.
+- `node --test tools/test-explore-rude-names.mjs`.
 
 ### The footpaths at the roundabout by the BP (29 December 2026)
 

@@ -150,9 +150,11 @@ for all occurrences of this and try not to do in future". This section is Claude
 
 ## Fences don't stop anybody
 
-You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. A building's wall, a big tree, thick bush, and a rail with a drop of 75 cm or more behind it (a high deck, a jetty, a lookout, the beach stairs) do stop you.
+You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. The same goes for a bench of any length, a sign board, and the bush beside Ayr Creek and its track. A building's wall, a big tree, thick bush anywhere else, and a rail with a drop of 75 cm or more behind it (a high deck, a jetty, a lookout, the beach stairs) do stop you.
 
-Where this comes from: on 29 December 2026 Ash said "Remove collision from fences", and on 30 December "Some fences around town still have collision, plz remove, footy oval gates - remove collision". The rest is Claude's reading of that; if Ash words it differently, his wording wins.
+Where there's a drop and **no** rail to see, don't put a wall there: you should be able to step off. The skate park's ramps are the pattern (`EDGES` and `frame` in `town3d/inverloch-skate-park.mjs`): their open sides stop you from below, where there's a side to see, and not from on top.
+
+Where this comes from: on 29 December 2026 Ash said "Remove collision from fences", and on 30 December "Some fences around town still have collision, plz remove, footy oval gates - remove collision", and later that day picked the skate park's "invisible walls at the sides", the bush by Ayr Creek, the benches at the bowls club and the club rooms, and the large sign boards off a list of what was left. The rest is Claude's reading of that; if Ash words it differently, his wording wins.
 
 ## Inverloch's 3D model: build it from the full source only
 
@@ -606,6 +608,8 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **30 December 2026: tap a house to donate and have it done** (Inverloch only, `T.upgrades`, `town3d/house-upgrades.mjs`), for admins only until Ash turns it on (Settings, Admin, House upgrades). The sticks' code isn't touched, and there's no touch or pointer listener or timer. It's in the tap that opens a claimed house's card, when the finger lifts, by the same card, never with a
   thumb on a stick. New in play: its switch is asked for every two minutes, as the estate agents' is, and its small file's fetched if Ash turns it on while you're here. With it on, a tap on a house within 10 m opens its card where it used to walk you up to it, so **"it isn't walking" may only be that**. **Not confirmed on his iPhone yet: if a stick drops only just
   after a tap on a house, switch it off there first.**
+- **30 December 2026: off the open sides of the skate park's ramps, by itself** (Inverloch only: `T.skatePark.frame`, `EDGES` in `town3d/inverloch-skate-park.mjs`). It touches what stops you, and only at the skate park: eight thin walls are there or not by whether you're up on a ramp, a few sums a frame. The sticks' code isn't touched, and no listener, timer, fetch or
+  page change is new. The bush by Ayr Creek, the long benches and the big sign boards stopped stopping you with it, by the fences' own code. **Not confirmed on his iPhone yet: if a stick drops only at the skate park, take the `T.skatePark.frame` call out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

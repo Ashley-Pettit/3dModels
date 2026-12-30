@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as S from "../town3d/inverloch-reserve-toilets.mjs?v=4";
 import { PARK } from "../town3d/inverloch-mens-shed.mjs?v=7";
-import { at as roomsAt, isGravel, uv } from "../town3d/inverloch-club-rooms.mjs?v=5";
+import { at as roomsAt, isGravel, uv } from "../town3d/inverloch-club-rooms.mjs?v=6";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-reserve-toilets.mjs"), A = S.at, say = p => (p || []).map(v => v.toFixed(1)).join(", "), { long: L, deep: D } = S.SIZE;
 const LEND = { lend: ["ripple", "gladeBush"] }, BOTH = [false, true].map(small => ({ small, ...place(["reserveToilets"], { small, ...LEND }) })), least = (room, l) => along(l, .1).reduce((m, p) => { const r = room(...p); return r < m[0] ? [r, p] : m; }, [9, null]);
