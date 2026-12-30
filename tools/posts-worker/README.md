@@ -45,6 +45,26 @@ CREATE INDEX IF NOT EXISTS kept_kind_time ON kept (kind, time);
 
 `node --test tools/test-inverloch-kept-posts.mjs` runs the Worker on a real SQLite.
 
+## Photos people send each other (30 December 2026)
+
+Ash: "i want to be able to share photos ... Opens for the player the next time they open the app. Don't show an immediate noticification". Share, In app (`town3d/photo-post.mjs`) puts the photo here, and it's deleted once whoever it's for has it.
+
+- **Whose box is whose:** nobody has an account, so each browser makes itself a key and sends it as `X-Photo-Key`. Its address is worked out from the key, here and in the app, and the address is all anybody else is told. So whoever's been in town with you can send to you, and only you can look.
+  The key is never stored: only addresses are.
+- **What's kept:** the photo (a JPEG in base64, 900,000 characters at most), the name it's from, the town, when, both addresses, and the sender's hash, as every post has. Gone once everyone it went to has it, or after 30 days.
+- **Limits:** 20 an hour from one sender, 20 waiting for one address, 400 in all, 5 addresses for one photo.
+- **Tables:** `photos(id, time, who, sender, n, g, jpg)` and `photo_to(photo, addr)`. They make themselves the first time anybody asks, so there's nothing to run first.
+- **To stop it for everybody,** in the D1 console. What's waiting can still be collected. Delete the row to start it again.
+
+```sql
+INSERT OR REPLACE INTO settings (k, v) VALUES ('photos', 'off');
+```
+
+- **To throw everything waiting away:** `DELETE FROM photo_to; DELETE FROM photos;`
+- **Nobody looks at the photos first.** The app only sends ones taken in town, but somebody who knows how could send another picture to people they've been in town with. Whoever gets one can press No more from them, which their own browser remembers.
+
+`node --test tools/test-photo-post.mjs` runs the Worker on a real SQLite.
+
 ## The admin password (30 December 2026)
 
 Ash: "Is admin protected in app? If someone sets to rod or ash can they see admin?" (anyone who typed Ash could), then "Make admin features no longer name based, instead under admin they type password". So Settings has Admin for everybody,

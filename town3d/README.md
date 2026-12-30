@@ -10555,6 +10555,22 @@ Ash: "If I left click while the download box is opening or closing and for a whi
 - **If the album's file can't be fetched,** the photo goes the other way, so it's not lost.
 - `node --test tools/test-photo-album.mjs`.
 
+### Share a photo (all three towns, 30 December 2026)
+
+Ash: "i want to be able to share photos. User options - In App - Opens for the player the next time they open the app. Don't show an immediate noticification. They should be able to see it in their screenshots as 'From Ash'. Another Way - Should auto copy".
+
+- **Share** is on the card that comes up after a photo, on a phone and a computer, and on each photo in the album. It opens a box with the two ways (`installShare` in `town3d/photo-post.mjs`).
+- **Another way** copies the photo there and then, to paste into a message. If the browser won't, it says to save it and send that.
+- **In app** lists who you can send to: everybody this browser's been in town with in the last 30 days, whoever's in town now first. One line for each name, and it goes to every browser they've used under it. Somebody who hasn't typed a name is only there while they are.
+- **They get no alert.** It waits in Ash's Worker (`tools/posts-worker`, Photos) and opens the next time they open any town, or come back to it after five minutes or more away: never under a thumb, on the start card, with Settings open, or in Escape Artist or a race. A few at once open one after another.
+- **It's kept in Your photos as From Ash** (or whoever), with Share, Copy, Save and Delete. A phone has the same album, only for the ones you're sent, and Settings has Your photos there once there's one. The ones you take on a phone still go in its own Photos.
+- **No more from them** is on every photo you're sent (two presses). A photo from somebody this browser's never been in town with is thrown away unopened.
+- **In app comes up by itself once the Worker has its photo box** (it answers `/photos`). Till then Share only copies. When it's live, add it to What's new.
+- **Not in the iPhone or Android app** (nobody has a name there, and Apple wants anything people send each other checked first), so Share only copies there. Nor in private mode, as you're not in the room.
+- **An Android phone** saves a photo by itself, as it did. Its card's there for 9 seconds to share it from.
+- **On a phone:** no touch or pointer listener. One small question to the Worker as you join, and the photo itself only if there's one waiting (about 300 KB). **Not tried on an iPhone.**
+- `node --test tools/test-photo-post.mjs`.
+
 ### A shutter sound (all three towns, 29 December 2026)
 
 Ash: "play a camera sound if picture is taken". `snd.shutter`: four short ticks of noise and a soft knock, open and then shut a tenth of a second on, made as it plays, so there's no recording to fetch or decode. It's played as the picture's really been read, not as you press, on a phone's drone too, and it's off when the game's sound is.
