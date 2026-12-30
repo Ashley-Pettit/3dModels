@@ -11429,7 +11429,7 @@ Ash: "Fix the list known issues". They'd been logged as they were noticed. What 
 
 - **"They're clearing the oval for you. Follow the signals in"** never showed. Explore keeps most notes back (`toast` without its third argument), and `T.players.say` hadn't asked for it. It shows now, but not in a game of Escape Artist.
 - **Get out, high up in the helicopter,** did nothing and said nothing, for the same reason. It says to land first, and the notes about landing a plane and waiting for the bus to stop show as well.
-- **A helicopter that vanished** for everybody else as its pilot got out, in Moorooka and Logan: `heliToo` was Inverloch's only. It's in all three now.
+- **A helicopter that vanished** for everybody else as its pilot got out, in Moorooka and Logan: `heliToo` was Inverloch's only. It's in all three now (`flyToo` since later that day: below).
 - **A car that vanished** the same way. Take one out of the moving traffic and only your own town had it, so once you got out nobody else saw a car. `carToo` makes one of theirs, the same colour and look, out of sight till you get out of it (`C.peerTook`, `C.peerLeft`). Anyone can then get in it. Eight at most, put away if they leave
   town, and none in a game of Escape Artist. A **parked** car was matched by where it was when they first saw you in it, so it was missed if they came into town while you were driving. Now which parked car it is goes with where you are (`a[9]`), and theirs is moved whenever they come.
   And each person's golden car stands in place of a parked car, a different one for each of them, which is hidden for good. If somebody else drove that one off, you couldn't get in it wherever they left it. It's a car like any other now from when they take it till it's back in its bay (`T.goldOver`, `uncover`, `cover`).
@@ -11442,7 +11442,15 @@ Ash: "Fix the list known issues". They'd been logged as they were noticed. What 
   - Stand where one of them has to be and you're moved out of the way, 15 cm at a time (`P.ease`). Only you, on your own phone.
 - **The test of the footy starting again** was said to fail by chance. It didn't in about 2,500 goes, so which one it was isn't known. Its luck is the same every time now (`seed`, in `tools/test-inverloch-players.mjs`, as the umpire's test has). To try others: `LUCK=7 node --test tools/test-inverloch-players.mjs`. 80 were tried, and all passed.
 
-**Not fixed:** somebody's golden car, plane or helicopter still goes when they get out of it, as it stands somewhere different for each person. A car left in a game of Escape Artist isn't kept.
+**A golden car, plane or helicopter stays as well,** since later that day (Ash, off the next list of known issues: "When someone gets out of their golden car, plane or helicopter, it vanishes for everyone else": "do 15"). Each stands somewhere different for each person, or is out of sight till you've unlocked it, so there was nothing here to leave where they got out.
+
+- **One's made for theirs,** out of sight, as they get in (`goldToo`, and `flyToo`, which was `heliToo`), if yours isn't right there and unlocked. It's drawn where they get out, and anyone can get in it. Your own stays where it was, locked or not.
+- **An ordinary plane's the same as the helicopter now:** two of you can each be in it.
+- **How many:** golden cars count in the eight cars. Four aircraft at most. They go if whoever's in one leaves town, or gets out high up, and a car once it's been left five minutes with nobody by it. None with games off, or in a game of Escape Artist.
+- **It isn't yours for good.** Admin's list of golden things, Skip's plane and the way to the ones you've unlocked still go by your own (`P.extra` and `G.guest` are left out).
+- `node --test tools/test-left-cars.mjs`.
+
+**Not fixed:** a car left in a game of Escape Artist isn't kept.
 Tried with two people joined by a made-up broker, at phone size. **Not tried with two real phones.** `node --test tools/test-inverloch-oval-people.mjs tools/test-left-cars.mjs tools/test-people-in-town.mjs`.
 
 ## Inverloch: the crash in Escape Artist, and what three.js did every frame (30 December 2026)

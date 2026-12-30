@@ -22872,7 +22872,7 @@ const handle = async (m, post) => {
           if (T.startAt([c.x, c.z, q[4], q[5]]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, true); };
         const goldOnes = () => { const C = T.car, out = []; if (!C || !T.gamesOn) return out;
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
-          for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : `Faster, and the only plane with a boost${P.home?.at ? ". It's " + P.home.at : ""}`, G: P, k: "plane" });
+          for (const P of C.planes || []) if (P.gold && !P.extra) out.push(P.heli ? { name: "The golden helicopter", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : `Faster, and the only plane with a boost${P.home?.at ? ". It's " + P.home.at : ""}`, G: P, k: "plane" });
           return out; };
         if (inv && m.addParts) invToorakRoad54To58(T, m, BS.B.THREE);
         if (inv && m.addParts) invClerkCrescent3(T, m, BS.B.THREE);
@@ -24001,7 +24001,7 @@ const handle = async (m, post) => {
           T.gps.extras = () => { const out = [];
             if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 4.9 - F.pos.y, d), -1.45, 1.45); }));
             // Inverloch's golden plane and helicopter once you've unlocked them: the way to each (the plane's at the old airfield, the helicopter somewhere different each visit)
-            for (const heli of [false, true]) { const P = T.cfg?.place === "inv" && (townPerks().goldPlane || !heli && townPerks().skyGold) && (T.car?.planes || []).find(P => P.gold && !!P.heli === heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0, name = heli ? "The golden helicopter" : "The golden plane";
+            for (const heli of [false, true]) { const P = T.cfg?.place === "inv" && (townPerks().goldPlane || !heli && townPerks().skyGold) && (T.car?.planes || []).find(P => P.gold && !P.extra && !!P.heli === heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0, name = heli ? "The golden helicopter" : "The golden plane";
               if (P && d > 12) out.push(it(name, `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, name))); }
             if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
             const res = out.length ? [{ head: "Go" }, ...out] : [];
@@ -79376,7 +79376,7 @@ float anNoise(vec2 p) {
       if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: T.hideTrees || [], people: [] }); } }
     // where a plane or helicopter (one at random), or a golden one, is now: for the locals' news (townLocals)
     C.rideSpot = heli => { const L = planes.filter(P => !P.gold && !!P.heli === heli); const P = L[Math.floor(Math.random() * L.length)]; return P ? { x: P.x, z: P.z, name: P.home.name } : null; };
-    C.goldSpot = k => { if (k === "car") return gold?.gold && !gold.shut ? { x: gold.x, z: gold.z } : null; const P = planes.find(P => P.gold && !P.locked && !!P.heli === (k === "heli")); return P ? { x: P.x, z: P.z } : null; };  // (not one that's still hidden)
+    C.goldSpot = k => { if (k === "car") return gold?.gold && !gold.shut ? { x: gold.x, z: gold.z } : null; const P = planes.find(P => P.gold && !P.locked && !P.extra && !!P.heli === (k === "heli")); return P ? { x: P.x, z: P.z } : null; };  // (not one that's still hidden)
     // ---- the possum (Moorooka only): the app's own brushtail possum, and the street lights it can climb. Being the possum,
     // W and S run forward and back at three times walking pace (half as fast again on the boost), A and D turn, Space jumps.
     // Run into a street light or a building and it climbs it (keep pushing forward); at the top it steps on to the roof or
@@ -79616,8 +79616,8 @@ float anNoise(vec2 p) {
     // asked for: null if they're up, or why not. P: the plane nearest whoever you asked, that nobody's in
     C.skyGo = q => { if (gamesOff) return "Games are off. Turn them on in Settings, under Games."; if (T.race?.active?.() || T.tag?.active?.()) return "You're in a game. Finish it first, then come back."; if (veh) return "Hop out first, then ask again.";
       // (the course ends 9 km off, so if you left his plane out there he's had it flown back)
-      if (SKY_AT && !planes.some(P => !P.heli && !P.shut && !P.locked && !P.takenBy && Math.hypot(P.x - q.x, P.z - q.z) < 2500)) { const P = planes.find(P => !P.heli && !P.gold && !P.takenBy && P.home && Math.hypot(P.home.x - q.x, P.home.z - q.z) < 200); if (P) skyPark(P, P.home); }
-      const P = planes.filter(P => !P.heli && (!P.gold || SKY_AT && townPerks().skyGold) && !P.locked && !P.takenBy && !P.shut).map(P => [Math.hypot(P.x - q.x, P.z - q.z), P]).sort((a, b) => a[0] - b[0])[0]; if (!P || P[0] > 2500) return "The plane's out just now. Try again when it's back."; if (sky) skyEnd(); skyStart(P[1]); return null; };
+      const his = P => !P.heli && (!P.gold || SKY_AT && townPerks().skyGold) && !P.locked && !P.takenBy && !P.shut; if (SKY_AT && !planes.some(P => his(P) && Math.hypot(P.x - q.x, P.z - q.z) < 2500)) { const P = planes.find(P => !P.heli && !P.gold && !P.takenBy && P.home && Math.hypot(P.home.x - q.x, P.home.z - q.z) < 200); if (P) skyPark(P, P.home); }
+      const P = planes.filter(his).map(P => [Math.hypot(P.x - q.x, P.z - q.z), P]).sort((a, b) => a[0] - b[0])[0]; if (!P || P[0] > 2500) return "The plane's out just now. Try again when it's back."; if (sky) skyEnd(); skyStart(P[1]); return null; };
     C.skyStop = () => { if (sky) skyEnd(); };
     C.skyWord = () => { const k = townPerks(), b = +k.skyBest2 || 0; return { on: !!sky, best: SKY_AT && b ? skyClock(b) : "", gold: !!k.skyGold }; };
     // back at Skip's, having earned it: the golden plane comes out by the strip, unlocked for good. (Its shape's been there since the town opened, out of sight.) True if it was handed over
@@ -79882,18 +79882,24 @@ float anNoise(vec2 p) {
     // Two players can each be in the town's helicopter (every town since 30 December 2026: a helicopter left in Moorooka vanished for anyone who'd come in while it was up. Only Inverloch had this). Come into town while somebody's flying it and yours is still standing behind The Hub, so you get in that. There was no copy of theirs here then, so when they got
     // out on the footy oval it vanished on your screen, and the oval's scene with it, and yours on theirs (Ash, 29 December 2026: "the helicopter scene is good but buggy if i have 2 ppl there, maybe the 2 helicopters or 2 players confused
     // things"). So there's one more for theirs, out of sight till they get out of it, and it's put away again if they don't leave it on the ground. `first`: they were in it when we first heard of them. Otherwise it's only where one lives that
-    // they've got into, and ours is out. Never in a game of Escape Artist, which hands helicopters out, and three at most
-    const heliToo = (x, z, first) => { if (T.lifeOff || T.tag?.active?.() || !(first || planes.some(P => P.heli && !P.gold && !P.extra && Math.hypot(P.home.x - x, P.home.z - z) < 25))) return null; const spare = planes.filter(P => P.extra); if (spare.length > 2) return spare.find(P => !P.takenBy && P !== plane) || null;
-      const P = planeAt({ x, z, h: 0, heli: true, name: "The helicopter", at: "" }); P.extra = true; P.takenBy = "-"; showPlane(P); P.takenBy = null; planes.push(P); return P; };
+    // they've got into, and ours is out. Never in a game of Escape Artist, which hands helicopters out
+    // Since 30 December 2026 the same goes for a plane, and for the golden plane and helicopter (from Ash's list of known issues: "When someone gets out of their golden car, plane or helicopter, it vanishes for everyone else"). Those two stand somewhere else on
+    // everybody's screen, or are out of sight till you've unlocked them, so if there isn't one here there's always one made for theirs, and it's anybody's once they've got out of it (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to
+    // be able to get it in"). Four at most: a fifth is one that's been left, moved to where they are if it's the same, else in place of one that's a way off
+    const flyToo = (k, x, z, first) => { const heli = /heli/.test(k), gold = /^gold/.test(k), like = P => !!P.heli === heli && !!P.gold === gold; if (T.lifeOff || T.tag?.active?.() || (gold ? gamesOff : !(first || planes.some(P => like(P) && !P.extra && Math.hypot(P.home.x - x, P.home.z - z) < 25)))) return null;
+      const spare = planes.filter(P => P.extra), free = spare.filter(P => !P.takenBy && P !== plane); if (spare.length > 3) { const same = free.find(like); if (same) return same; const far = free.find(P => Math.hypot(P.x - F.pos.x, P.z - F.pos.z) > 60); if (!far) return null; heliOff(far); }
+      const P = planeAt({ x, z, h: 0, heli, gold, name: `The ${gold ? "golden " : ""}${heli ? "helicopter" : "plane"}`, at: "" }); P.extra = true; P.locked = false; P.takenBy = "-"; showPlane(P); P.takenBy = null; planes.push(P); return P; };
     const ONE_OF = { bus: 1, gold: 1, ses: 1, van: 1, fire: 1, moto: 1, plane: 1 };
     const heliOff = P => { const i = planes.indexOf(P); if (i < 0 || P === plane) return; planes.splice(i, 1); try { P.parts.remove(); } catch {} };
     // a car by its look: "0f2f2ee" is its shape and its colour, "o" the old red one. (It was any of the app's cars within 25 m, whatever it looked like)
     const LOOK = /^[0-2][0-9a-f]{6}$/, alike = (G, lc) => G.carHex ? lc === (G.carKind | 0) + G.carHex.slice(1) : !LOOK.test(lc || "");
     // a moving car: the traffic's different on every screen, so there was no copy here of one somebody took out of theirs, and it vanished as they got out of it (Ash, 30 December 2026: "Fix the list known issues"). So one's made as they get
     // in, out of sight till they leave it here, and it's yours to drive like any other. It goes once it's been left five minutes with nobody looking (restoreAbandoned), eight at most, and never in a game of Escape Artist, which hands cars out
-    const carToo = (lc, x, z) => { if (T.lifeOff || T.tag?.active?.()) return null; const L = owns.filter(G => G.guest); if (L.length > 7) { const o = L.find(G => !G.takenBy && G !== car?.own && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) > 60); if (!o) return null; carOff(o); }
-      const kind = +lc[0], hex = "#" + lc.slice(1), G = { x, z, h: 0, y: ground(x, z), p: 0, r: 0, gold: false, bus: false, carKind: kind, carHex: hex, guest: true, glass: true, np: 2 };
-      G.parts = m.addParts([townCarPart(kind, hex), townCarGlass(kind)].map(q => ({ ...q, matrix: NONE.slice() }))); owns.push(G); return G; };
+    const guestCar = (x, z, what, parts) => { if (T.lifeOff || T.tag?.active?.()) return null; const L = owns.filter(G => G.guest); if (L.length > 7) { const o = L.find(G => !G.takenBy && G !== car?.own && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) > 60); if (!o) return null; carOff(o); }
+      const made = parts(), G = { x, z, h: 0, y: ground(x, z), p: 0, r: 0, gold: false, bus: false, guest: true, np: made.length, ...what }; G.parts = m.addParts(made.map(q => ({ ...q, matrix: NONE.slice() }))); owns.push(G); return G; };
+    const carToo = (lc, x, z) => { const kind = +lc[0], hex = "#" + lc.slice(1); return guestCar(x, z, { carKind: kind, carHex: hex, glass: true }, () => [townCarPart(kind, hex), townCarGlass(kind)]); };
+    // the golden car: it's parked somewhere different for each of you in Moorooka, and in every town yours may be out already when they get in theirs
+    const goldToo = (x, z) => gamesOff ? null : guestCar(x, z, { gold: true }, () => townPlaneParts("#e8b923", true));
     const carOff = G => { const i = owns.indexOf(G); if (i < 0 || G === car?.own) return false; owns.splice(i, 1); T.invStatic?.own?.(G, true); returns?.take({ own: G }); try { G.parts.remove(); } catch {} return true; };
     // one of the model's parked cars, by its id: where it stands on this screen, else in its bay (an id is where that is). Not the one you're in
     const sameCar = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
@@ -79915,10 +79921,12 @@ float anNoise(vec2 p) {
       if (k === "car" && /^m/.test(lc || "")) { if (cid) uncover(cid); const pc = cid ? carSpot(cid, x, z) : parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") return;
       else if (zoo.some(A => A.k === k)) obj = zoo.find(A => A.k === k && A !== an) || null;
-      else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && (G.moto || "") === (k === "moto" ? String(lc || "s")[0] : "") && (G.unit || "") === (T.unitKit?.KINDS[k] ? k : "") && !G.extra && (k !== "car" || alike(G, lc)) && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
+      else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane && !P.locked) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && (G.moto || "") === (k === "moto" ? String(lc || "s")[0] : "") && (G.unit || "") === (T.unitKit?.KINDS[k] ? k : "") && !G.extra && (k !== "car" || alike(G, lc)) && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         // (one there's only one of, like the bus or the fire truck, and they were in it already when you came: it's that one, wherever they've got to. There were two of it, and theirs vanished as they got out)
         let far = first && (k in ONE_OF || T.unitKit?.KINDS[k]) ? Infinity : 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
-      if (!obj && k === "heli") obj = heliToo(x, z, first);
+      if (!obj && (k === "gold" || /plane|heli/.test(k))) { const heli = /heli/.test(k), was = [...taken].find(([who, o]) => { const p = (k === "gold" ? owns.includes(o) && o.gold : planes.includes(o) && !!o.heli === heli && !!o.gold === /^gold/.test(k)) && T.peers?.poseOf?.(who); return p && Math.hypot(p.x - x, p.z - z) < (k === "gold" ? 6 : 20); });
+        if (was) { taken.delete(was[0]); taken.set(id, was[1]); was[1].takenBy = id; return; }  // (they've swapped seats, as with a car above)
+        obj = k === "gold" ? goldToo(x, z) : flyToo(k, x, z, first); }
       if (!obj && k === "car" && LOOK.test(lc || "")) { const S = striped.find(S => !S.G && lc === S.kind + S.col[0].slice(1) && Math.hypot(S.x - x, S.z - z) < 25); if (S) stripeOwn(S); obj = S?.G || carToo(lc, x, z); }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at, gone) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
@@ -84496,7 +84504,7 @@ float anNoise(vec2 p) {
       if (on) { for (const [L, q] of shelf.splice(0)) { q.shut = false; L.push(q); (L === planes ? showPlane : showOwn)(q); } return; }
       rexOfferHide(); if (lobMine) lobLeave(); if (rex || rexRole || rexArmed) rexEnd();  // (out of the T-rex, wherever it's up to: a card asking you in, a friend's lobby, a fight. If it's your own it's over for everyone, as when you leave town)
       if (veh && (car?.own?.hotrod || car?.own?.gold || plane?.gold)) leave(false);
-      for (const L of [owns, planes]) for (const q of L.filter(q => q.hotrod || q.gold)) { L.splice(L.indexOf(q), 1); q.shut = true; shelf.push([L, q]); (L === planes ? showPlane : showOwn)(q); } };
+      for (const L of [owns, planes]) for (const q of L.filter(q => q.hotrod || q.gold)) { if (q.guest || q.extra) { for (const [who, o] of taken) if (o === q) taken.delete(who); q.takenBy = null; (L === planes ? heliOff : carOff)(q); continue; }  /* (one made here for somebody else's: gone) */ L.splice(L.indexOf(q), 1); q.shut = true; shelf.push([L, q]); (L === planes ? showPlane : showOwn)(q); } };
     C.planes = planes; C.owns = owns; C.gold = gold; C.goldHeli = planes.find(P => P.heli && P.gold) || null;
     // Logan's street life switched off (townLifeOff): every plane, helicopter and car nobody is in goes, its parts let go now; the one
     // you're in stays until you get out of it, and other players' stay with them
