@@ -25,7 +25,7 @@ test("a ghost in the T-rex fight stays, so a friend can bring them back", () => 
 });
 test("the frame takes their figure, name and arrow away, and sets them down fresh", () => {
   const frame = cut("      for (const [id, q] of peers) { if (!q.b) continue;", "        // where they are now, as near as can be told");
-  assert.match(frame, /const kind = gone\(q\.b\) \? "none" : /); assert.match(frame, /if \(!q\.parts\) \{ q\.el\.hidden = true; if \(gone\(q\.b\)\) \{ q\.shown = null; q\.el\.edge\.hidden = true; \} continue; \}/);
+  assert.match(frame, /const kind = gone\(q\.b\) \? "none" : /); assert.match(frame, /if \(!q\.parts\) \{ q\.el\.hidden = true; if \(gone\(q\.b\)\) \{ q\.shown = q\.glide = null; q\.el\.edge\.hidden = true; \} continue; \}/);
 });
 test("on the way down you're where you'll land, not under the view", () => {
   const mine = cut("    const mine = () => {", "\n    P.here ="), at = T => new Function("T", "F", "BS", "ground", "look", `let lastWalk = null;\n${mine}\nreturn mine();`)(T, { pos: { x: 100, y: 90, z: 0 }, yaw: 0, jumpH: 0 }, { fly: { home: { x: 1, z: 2, yaw: 0 } } }, () => 3, () => "walk");

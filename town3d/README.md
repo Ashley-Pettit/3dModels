@@ -10734,6 +10734,29 @@ Ash: "if someone msgs me whilst im not in the game, store the chats and play onc
 - **You're "away" when the page is hidden or closed.** Leave the game showing on a computer and walk off, and it counts you as there.
 - `node --test tools/test-explore-chat-kept.mjs` (the app's code against the Worker's, on a real SQLite).
 
+### No note for what somebody says (all three towns, 30 December 2026)
+
+Ash, with a picture of "Willy W: I've never played it before" over the top of something white: "remove this toast". Every line of Chat came up as a note at the bottom as well as over the head of whoever said it. `chatted` and the edge pills in `townPeers`.
+
+- **On your screen:** it's over their head for 30 s, as it was, and that's all.
+- **Off your screen:** the note was the only place it could be read, so now it's under their name at the edge of the screen, for the same 30 s. A long one goes over a few lines, and the names under it move down to make room (`dataset.tall`, worked out from how long it is, so nothing's measured in a frame).
+- **Somebody with neither** (up in Sky view, or riding with you) still gets the note, or their words wouldn't be written anywhere.
+- It's still read out as it was, and the pop's the same. No listener, timer or fetch is new.
+- `node --test tools/test-people-turning.mjs`
+
+### Somebody else on foot, turning (all three towns, 30 December 2026)
+
+Ash: "there is an issue with rendering players on foot, sometimes i turn left then right and then flash one way then the other".
+
+- **What it was.** Between two words of where somebody is, they were carried on at the speed and turn they'd been going at (3 December: "Is it possible to reduce lag so that I can see another players location more accurately"). On foot that's five words a second, and a turn is over in less. Played through the app's own sums, 90
+  degrees left and back right was drawn as 109 left and then 30 too far right, and somebody running went up to a metre the way they'd been going and slid back.
+- **Now** they're drawn between the words that have really come (`townGlide.hear` and `real`, which the Australian beta has had since that morning: "I don't want movement prediction"). The same turn goes to 90 and back to 0. It's for anybody on foot (`FIG`), bots on somebody else's phone too.
+- **What it costs:** on foot they're about a third of a second behind, a metre or two for somebody running. Cars, planes and the rest are carried on as they were, where a third of a second is a long way.
+- A word that's a little late (up to 1.9 times the usual gap) doesn't count as having stood still, or they'd stop and dash.
+- Down from Sky view, they're put straight where they land: what was kept from before is let go of.
+- What's sent is the same, so older copies of the app are fine. No listener, timer, fetch or page change. **Not seen on a real phone yet.**
+- `node --test tools/test-people-turning.mjs`
+
 ### Swear words come out of Chat (all three towns, 30 December 2026)
 
 Ash, with a picture of "You said fuck" over their head: "Add prof filtering". The noticeboard has had a filter since 13 December, and so did the "While you were away" card, but a line as it was said didn't. `INV_BOARD_BAD` and `invBoardClean` in `app.html`, one list for all of them.

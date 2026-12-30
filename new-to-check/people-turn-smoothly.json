@@ -1,0 +1,26 @@
+{
+  "inv": [
+    "People turn smoothly",
+    "Watch somebody else on foot look left, then right. They turn as far as they really did and stop, where they swung too far one way and flicked back the other",
+    -187.65,
+    -368.65,
+    0.44,
+    -0.05
+  ],
+  "logan": [
+    "People turn smoothly",
+    "Watch somebody else on foot look left, then right. They turn as far as they really did and stop, where they swung too far one way and flicked back the other",
+    5754.2,
+    -13194.7,
+    0.292,
+    -0.05
+  ],
+  "moo": [
+    "People turn smoothly",
+    "Watch somebody else on foot look left, then right. They turn as far as they really did and stop, where they swung too far one way and flicked back the other",
+    -221.5,
+    -455.5,
+    1.754,
+    0.02
+  ]
+}
