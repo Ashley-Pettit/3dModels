@@ -3,7 +3,7 @@
 //
 // Everything a place says is from the pages it lists, in our own words, checked on the day in CHECKED, or is about what's in the town itself. Fourteen are the landmarks', with the same words
 // (moorooka-landmarks.mjs), so there's one place to change them. No phone numbers. There's no video of Moorooka, so its sign hasn't got that button.
-import { HERE, fill as show } from "./inverloch-prime-menu.mjs?v=31";  // (the copy Inverloch's own signs ask for. Raise this whenever theirs goes up)
+import { HERE, fill as show } from "./inverloch-prime-menu.mjs?v=32";  // (the copy Inverloch's own signs ask for. Raise this whenever theirs goes up)
 import { LANDMARKS, CHECKED as READ } from "./moorooka-landmarks.mjs?v=9";
 
 export const CHECKED = "27 December 2026";

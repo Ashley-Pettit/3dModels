@@ -65,3 +65,10 @@ test("walls, traffic and other players all know how small one is", () => { const
   assert.match(app, /RIDEK = new Set\(\[[^\]]*"moto"/); assert.match(app, /const SEAT = \{[^}]*moto: "on a motorbike"/); assert.match(app, /me\.k\?\.startsWith\("moto~"\) \? "moto"/); assert.match(app, /SHAPES\.moto = \(c, lc\) =>/); });
 
 test("it listens to nothing, fetches nothing and keeps nothing: the sticks are none of its business", () => { assert.doesNotMatch(src, /addEventListener|fetch\(|import\(|document\.|window\.|localStorage|setInterval|setTimeout/); assert.doesNotMatch(src, /^(?:export )?(?:const|let|var) [^\n(]*= new (?:Map|WeakMap|Set)/m, "no store of made shapes"); const line = app.match(/const biking = .*/)[0]; assert.match(line, /motorbikes\.mjs\?v=\d+/); assert.match(line, /\.catch\(/); });
+test("one that's put away (`off: true` in TOWN_RIDES) isn't in the town or on the sign, and is back in both with that taken out", async () => {
+  // (the sports bike: Ash, 30 December 2026, "Remove the sports bike, i might bring it back later". This passes with it away or back)
+  const M = await import("../town3d/inverloch-prime-menu.mjs"), line = app.match(/^  for \(const t of Object\.values\(TOWN_RIDES\)\) t\.cars = t\.cars\.filter\(.*$/m)[0], red = "Motorbike: the red sports bike", F = M.FUN.find(f => f.id === "sports-bike");
+  const left = off => { const R = { inv: { cars: [{ name: red, moto: "s", ...(off ? { off: true } : {}) }, { name: "Motorbike: the blue cruiser", moto: "c" }] } }; new Function("TOWN_RIDES", line)(R); return R.inv.cars; }, sign = L => F.when({ car: { ridesNow: () => new Map(L.map(q => [q, { x: 0, z: 0, h: 0 }])) } });
+  assert.deepEqual(left(true).map(q => q.moto), ["c"]); assert.equal(sign(left(true)), false); assert.deepEqual(left(false).map(q => q.moto), ["s", "c"]); assert.equal(sign(left(false)), true); assert.equal(F.when({}), false);
+  // before anything reads the lists, and after the ones with `more` have theirs added
+  assert.ok(app.indexOf(line) > app.indexOf("if (t.more) { t.planes = [")); assert.ok(app.includes(`moto: "s", off: true, name: "${red}"`) || app.includes(`moto: "s", name: "${red}"`)); });

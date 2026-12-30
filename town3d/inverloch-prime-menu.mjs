@@ -14,7 +14,7 @@ export const VIDEO = { src: "prime/inverloch-prime.mp4?v=3", poster: "prime/inve
 
 // ---- the first sign. at: where it waits if nobody's moved it, [x, z, the way it faces]; ride: what it's called among the town's rides, which say where it is now;
 // from: which way off it you stand (radians, from the way it faces, or from north if `fixed`), and how far. wild: an animal you can be (INV_ANIMALS in app.html), which says where to stand itself;
-// when: only there if this says so (the games, which Settings can turn off: T.setGames in app.html);
+// when: only there if this says so (the games, which Settings can turn off: T.setGames in app.html; and the sports bike, which is put away for now: `off` in TOWN_RIDES there. It comes back here by itself when it's back in the town);
 // must: it's a ride that can be missing, so there's no use standing where it would have been
 export const FUN = [
   { id: "plane", n: "Fly the plane", t: "At the old airfield. For entertainment only: it's not a real scenic flight.", ride: /plane$/i, at: [668, -2703.5, -1.5708], from: -.62, off: 8.6, pitch: -.06, told: "Here's the plane. Get in when you're ready." },
@@ -22,7 +22,7 @@ export const FUN = [
   { id: "drone", v: 2, n: "Fly the drone", t: "The remote's on the picnic table at Pensioners Point.", at: [-318.481, 120.378, 1.1], from: Math.atan2(-2.045, -1.048), fixed: true, off: 2.3, pitch: -.38, told: "The remote's on the table in front of you. Press Fly the drone." },
   { id: "pigeon", n: "Fly a pigeon", t: "At The Glade, by the Soundshell. Fly out over the inlet.", ride: /pigeon$/i, at: [22, -206, 2.3], from: Math.atan2(2.4, -2.7), fixed: true, off: 3.6, pitch: -.25, told: "There's the pigeon. Press Be the pigeon." },
   { id: "seagull", n: "Fly a seagull", t: "On the sand at the surf beach. Walk it about, or hold Flap to fly.", ride: /seagull$/i, wild: true, pitch: -.3, told: "There's the seagull. Press Be the seagull." },
-  { id: "sports-bike", n: "Ride the red sports bike", t: "On the lawn by The Hub. It's the quickest of the three bikes.", ride: /sports bike$/i, must: true, at: [-227.6, -375.3, .2], from: .85, off: 3.8, pitch: -.2, told: "Here's the sports bike. Get on when you're ready." },
+  { id: "sports-bike", n: "Ride the red sports bike", t: "On the lawn by The Hub. It's the quickest of the three bikes.", ride: /sports bike$/i, must: true, when: T => !!ride(T, { ride: /sports bike$/i }), at: [-227.6, -375.3, .2], from: .85, off: 3.8, pitch: -.2, told: "Here's the sports bike. Get on when you're ready." },
   { id: "cruiser", n: "Ride the blue cruiser", t: "At the kerb outside Thirsty Camel. Low, loud and the easiest to ride.", ride: /cruiser$/i, must: true, at: [-125.9, -337.7, 3.8], from: .85, off: 3.8, pitch: -.2, told: "Here's the cruiser. Get on when you're ready." },
   { id: "trail-bike", n: "Ride the yellow trail bike", t: "In the surf beach car park. The one for the sand, and for big wheelies.", ride: /trail bike$/i, must: true, at: [-2436.4, 1027.3, -3.06], from: 2.6, off: 3.8, pitch: -.2, told: "Here's the trail bike. Get on when you're ready." },
   { id: "qantassaurus", n: "Meet the Qantassaurus", t: "At the Environment Centre. Call him and he'll follow you.", pet: true, at: [-73.5, -277, 2.2], from: 0, off: 4, pitch: -.12, told: "Press Follow me and he'll come with you." },

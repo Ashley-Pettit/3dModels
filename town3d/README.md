@@ -8002,6 +8002,9 @@ them had their decks out on the asphalt. What's there is a caravan park. `inverl
 Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the lawn by The Hub, a blue cruiser at the kerb outside Thirsty Camel, by the pub, and a yellow trail bike in the surf beach car park. They're nobody's real bikes: no make is copied, and where
 they stand is made up.
 
+- **The red one is put away in Inverloch for now** (Ash, 30 December 2026: "Remove the sports bike, i might bring it back later"). Its line in `TOWN_RIDES.inv.cars` says `off: true`, which leaves it out of the town, Go to and the fun things sign, for
+  everyone. **To bring it back, take out that `off: true`:** its shape, its picture, its words on the sign and its tests are all still here. (Then take `new-to-check/sports-bike-put-away.json` out, and add one that says it's back.) `off: true` does the
+  same for any line in a town's `cars`. Somebody still on an older copy of the page may be riding theirs: you see them on it, and it goes when they get off. Moorooka's is still there.
 - **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
 - **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
   yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
@@ -10757,6 +10760,17 @@ Ash: "there is an issue with rendering players on foot, sometimes i turn left th
 - What's sent is the same, so older copies of the app are fine. No listener, timer, fetch or page change. **Not seen on a real phone yet.**
 - `node --test tools/test-people-turning.mjs`
 
+### The markers for people at the sides of the screen (all three towns, 30 December 2026)
+
+Ash: "Sometimes i pivot left then right and it jumps straight from left to right which should be impossible. Maybe they are infront of me?" They were. `townSpot` in `app.html`, used by `townPeers`.
+
+- **What it was.** Somebody was off the screen whenever their *name* was, over their head: looking down a bit (about 25 to 30 degrees, at any distance), standing close to them, or with a hill between you. Their marker then went to the left or right edge by which half they were in, so it went straight
+  across as you turned past them. The same for anybody in front of you and more than 1.5 km off. It wasn't only people on foot: a car's name is over it too.
+- **Now** somebody in front is never at a side. Their name stays in line with them, stopped at the top of the view (under the buttons) or near the bottom (above the sticks), and goes to a side only once they're off that side. Over 1.5 km off, it's the yellow marker with how far, in line with them, with no arrow.
+- **Right behind you** a marker does have to change sides, as it's as quick to turn either way. It holds the side it's on till they're 20 degrees past the middle, so small turns don't flick it.
+- A few sums and a style, as before. No listener, timer, fetch or page change. The T-rex's red marker has its own code and isn't touched.
+- `node --test tools/test-person-markers.mjs`: every distance, height, hill, tilt and screen size, turning past somebody in front, all the way round, and behind.
+
 ### Swear words come out of Chat (all three towns, 30 December 2026)
 
 Ash, with a picture of "You said fuck" over their head: "Add prof filtering". The noticeboard has had a filter since 13 December, and so did the "While you were away" card, but a line as it was said didn't. `INV_BOARD_BAD` and `invBoardClean` in `app.html`, one list for all of them.
@@ -11845,3 +11859,13 @@ realistic trees from photos in last year is okay if you need to".
 - **On a phone:** no listener, timer, fetch or page change, and it's all sent behind the loading screen. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-big-tree.mjs`
 
+## Inverloch: how far behind other people's cars are in Escape Artist (30 December 2026)
+
+Ash: "Investigate delay in cars in escape artist its to do with multiplayer and delay".
+
+- **What it is.** Every car but your own is where its phone says it is, so you see it late: about 0.2 s in the live town (0.3 on a slow day), nearly all of it the public relays. That's 5.7 m at 100 km/h, and 11 at the 200 a new escape artist can do. It's the same all over town; the game's where you're beside
+  each other at speed.
+- **A catch is late twice.** Whoever touches decides, on their own screen, where you're drawn 0.2 s back. Then word of it takes 0.2 s to reach you. So at 100 km/h you're caught with the police car still about 12 m off your bumper on your screen. That's the attacker favoured, as he'd asked (26 December), and a quicker relay is what shortens it.
+- **On the Australian beta** (`tools/relay-worker/README.md`) a person's car is about 0.11 s behind and that gap is about 7 m. Bots hadn't been sped up with people there; they have now.
+- Worked out with the page's own code, the relays' times as measured from Ash's PC that morning, and pretend phones. Not with real ones.
+- `node --test tools/test-inverloch-escape-bots-sent.mjs`
