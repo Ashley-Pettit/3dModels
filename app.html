@@ -2227,6 +2227,9 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
   body.bstown #bsFly .bs-pic-btn { display: inline-flex; box-sizing: border-box; left: auto; right: max(16px, env(safe-area-inset-right)); top: calc(106px + env(safe-area-inset-top)); width: 44px; height: 44px; touch-action: manipulation; } body.bstown #bsFly .bs-pic-btn svg { width: 21px; height: 21px; }
   body:is(.bsracing, .bsboss, .bstag, .flypeek) #bsFly .bs-pic-btn { visibility: hidden; pointer-events: none; }
 }
+/* (upright: beside the golden possum's Up and Down, which are up there in a car; and a size down on a short phone, clear of the drone's Follow) */
+@media (pointer: coarse) and (orientation: portrait) { body.bstown.bsdrive.bslift:not(.bsplane) #bsFly .bs-pic-btn { right: calc(max(16px, env(safe-area-inset-right)) + 66px); } }
+@media (pointer: coarse) and (orientation: portrait) and (max-height: 600px) { body.bstown #bsFly .bs-pic-btn { width: 40px; height: 40px; } }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px), (pointer: coarse) and (min-width: 1000px) { body.bstown #bsFly .bs-pic-btn { top: calc(60px + env(safe-area-inset-top)); } }
 /* Make it an app, on a computer: right of Take photo, only while it isn't one (appShow. Ash, 29 December 2026: "on pc also add a button in the top left for this. Hide the btn if already is an app"). What's right of it moves along: Chat, and
    Prototype information (their own rules are further down). Under 1000 px a race's card needs the room */
