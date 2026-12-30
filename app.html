@@ -256,8 +256,8 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
 .ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=2729a206"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=2db38f0c"); } }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=bc26dd8e"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=590a66c9"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
@@ -9783,10 +9783,10 @@ const handle = async (m, post) => {
           put(mg, new THREE.BoxGeometry(2, 0.1, L - 8.6), 0xb5654f, mtx(D.c[0] + dx * t, G0 + 0.055, D.c[1] + dz * t, Math.atan2(dx, dz))); }
         if (W.invAustr) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 7.5, 8), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4 })); pole.applyMatrix4(mm(-2.4, G0 + 3.75, -3.2)); TG.add(pole); }  // the pole behind it
         // the town's own memorial (TOWN_MEMORIAL) has two flags. They're made here, not with its stone and poles in townModelExtras, so they swing in the wind with The Hub's: they were part of the stonework till
-        // 29 December 2026, and never moved. (8.9 m over the plaza, which is 0.2 m up; the town's block adds 0.08)
+        // 29 December 2026, and never moved. (0.68 m under the top of a pole, over the plaza, which is 0.2 m up; the town's block adds 0.08)
         if (W.invAustr) { const [mx, mz, mr] = TOWN_MEMORIAL, look = new THREE.MeshStandardMaterial({ map: W.invAustr, side: THREE.DoubleSide, roughness: .8 });
           for (const [a, b] of TOWN_MEMORIAL_POLES) { const fg = new THREE.Group(), fl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), look); fl.position.set(0.95, 0, 0); fg.add(fl);
-            fg.position.set(mx + Math.cos(mr) * a + Math.sin(mr) * b, G0 + 8.9 + 0.2 - 0.08, mz - Math.sin(mr) * a + Math.cos(mr) * b); TG.add(fg); W.invFlags.push(fg); } }
+            fg.position.set(mx + Math.cos(mr) * a + Math.sin(mr) * b, G0 + TOWN_MEMORIAL_POLE - 0.68 + 0.2 - 0.08, mz - Math.sin(mr) * a + Math.cos(mr) * b); TG.add(fg); W.invFlags.push(fg); } }
         for (let i = 0; i < 6; i++) put(mg, new THREE.TorusGeometry(1 + i * 0.6, 0.012, 3, 40).rotateX(Math.PI / 2), 0x8f4c3b, mm(0, G0 + 0.115, 0));
         part(new THREE.BoxGeometry(2.8, 0.25, 2.8), 0, G0 + 0.22, 0); part(new THREE.BoxGeometry(2.3, 1.0, 2.3), 0, G0 + 0.85, 0);  // the step and the base
         part(new THREE.BoxGeometry(2.4, 0.12, 2.4), 0, G0 + 1.41, 0);
@@ -24236,8 +24236,12 @@ const handle = async (m, post) => {
   const TOWN_SES_HQ = [-835.2, -495.6, -800.4, -495.6, -800.4, -477.6, -835.2, -477.6];
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
-  const TOWN_MEMORIAL = [17.2, 18.0, Math.PI - 0.115];  // the memorial: where it stands and which way it faces (the lawn)
-  const TOWN_MEMORIAL_POLES = [[-2.6, 3.0], [4.2, 0.0]];  // its two flagpoles, in its own frame: across, and out towards the front
+  // The war memorial, measured on 30 December 2026 off three of Rod's photos (26 and 28 December), solved together to about 3 pixels in 4,000, and the state's aerial photo, which has the same to 20 cm. It's 3.25 m tall. Its
+  // frame is square to the streets: a to the west, b to the north. The shaft's square to that and the plinth's cornerwise to it, so its front, with the big plaque, looks north-west: up the path from The Hub.
+  // (Till then it was 1.5 m further south, 5.6 m tall and square to the streets all through, with its poles 9.5 m tall, 2 and 3.5 m from where they are.)
+  const TOWN_MEMORIAL = [17.577, 16.475, Math.PI - 0.115];
+  const TOWN_MEMORIAL_POLES = [[4.47, 0.98], [0.9, 4.5]];  // its two flagpoles, in that frame
+  const TOWN_MEMORIAL_POLE = 5.7;                         // and how tall they are
   // The Rotary clock. Measured on 29 December 2026 off five of Google's street-level pictures of October 2025 (the bearings to it cross within half a metre) and the
   // state's aerial photo: its poles stand on the brick, at the back of the garden along A'Beckett Street, a metre west and 13 m south of the memorial. Its two
   // faces look straight up and down the street, its ship sails south, and it's 1.7 m across the cogs, 4.7 m up to the middle of the dials and 6.4 m to the masthead.
@@ -24248,7 +24252,10 @@ const handle = async (m, post) => {
   const TOWN_BLOCKS = [0, 1, 2, 3].map(k => [TOWN_CLOCK[0] + .82 + .69 * k, TOWN_CLOCK[1] - .78 - .725 * k]);
   // a across the plaza (along the street, east), b down it (towards the street): from the town's metres
   const townPlazaAB = (x, z) => { const [ox, oz, t] = TOWN_PLAZA, dx = x - ox, dz = z - oz; return [dx * Math.cos(t) + dz * Math.sin(t), -dx * Math.sin(t) + dz * Math.cos(t)]; };
-  const townOnPlaza = (x, z) => { const [a, b] = townPlazaAB(x, z); return (a > -5.8 && a < 5.1 && b > -4.2 && b < 3.4) || (a > -5.8 && a < 1.5 && b >= 3.4 && b < 12.15) || (a >= 1.5 && a < 5.8 && b > 7.7 && b < 12.15); };
+  // the memorial's end of the plaza, in the plaza's frame, corners in order. It's brick up to a line that runs under the memorial from corner to corner, and concrete past it, out to Reilly Street's footpath
+  const TOWN_BRICK = [[-5.85, 3.7], [-5.85, -4.2], [-3.12, -7.02], [5.07, -6.26], [-2.18, 3.7]], TOWN_CONCRETE = [[5.07, -6.26], [6.35, -6.2], [7.02, 3.15], [5.4, 3.25], [5.4, 3.7], [-2.18, 3.7]];
+  const townInRing = (R, a, b) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > b) !== (R[j][1] > b) && a < (R[j][0] - R[i][0]) * (b - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
+  const townOnPlaza = (x, z) => { const [a, b] = townPlazaAB(x, z); return townInRing(TOWN_BRICK, a, b) || townInRing(TOWN_CONCRETE, a, b) || (a > -5.8 && a < 5.1 && b > -4.2 && b < 3.4) || (a > -5.8 && a < 1.5 && b >= 3.4 && b < 12.15) || (a >= 1.5 && a < 5.8 && b > 7.7 && b < 12.15); };
   const townInPiece = (P, x, z) => P.every((a, i) => { const b = P[(i + 1) % P.length]; return (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0; });
   const townInBlock = (x, z) => TOWN_BLOCK.some(P => townInPiece(P, x, z));
   // ---- Moorooka's shops and places (Ash, 14 November 2026: "Add known businesses to moorooka ... make the post office look
@@ -37988,7 +37995,7 @@ const handle = async (m, post) => {
       // what he says first (Ash, 25 December 2026: "talk about Andy the real mechanic here, then offer to upgrade your car"). Only what the business lists about itself: its name, address, trade and number
       T.invWorkshop = { name: "L.A. Auto Service", at: "66 Dixon Street", does: "car servicing and repairs", phone: "03 5674 2390" };
       if (pie) { const mx = (pie[0] + pie[2]) / 2, mz = (pie[1] + pie[3]) / 2; standAt("the bakery", mx + pie[4] * 27, mz + pie[5] * 27, (pie2[0] + pie2[2]) / 2, (pie2[1] + pie2[3]) / 2, 0.06); }
-      standAt("the war memorial", TOWN_MEMORIAL[0] + 1.5, TOWN_MEMORIAL[1] - 11, TOWN_MEMORIAL[0], TOWN_MEMORIAL[1], 0.05);
+      standAt("the war memorial", TOWN_MEMORIAL[0] - 4.66, TOWN_MEMORIAL[1] - 5.87, TOWN_MEMORIAL[0], TOWN_MEMORIAL[1], 0);  // (on the path, straight out from its front, between its flagpoles)
       // the library, from out the front of it; and the shops, from the middle of A'Beckett Street looking along both rows past the bakery
       // (the library from in front of its entrance, where its round window and its "Library" glass are now, at its corner: a along the
       // front from that corner, o out from it)
@@ -51926,16 +51933,15 @@ const handle = async (m, post) => {
       const plate = (bk, colour, ring, y1, y0 = 0, hole) => { const sh = new THREE.Shape(ring.map(([a, b]) => new THREE.Vector2(a, -b))); if (hole) sh.holes.push(new THREE.Path(hole.map(([a, b]) => new THREE.Vector2(a, -b))));
         const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }), U = g.attributes.uv; g.rotateX(-Math.PI / 2); for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) / 1.6, U.getY(i) / 1.6); add(bk, g, colour, ox, y0, oz, -t); };
       const rect = (a0, a1, b0, b1) => [[a0, b0], [a1, b0], [a1, b1], [a0, b1]];
-      // the memorial's end: brick, edged with pale concrete
-      { const [x, z] = pl(-0.35, -0.25); brickPad(x, z, 10.3, 7.3, PL, -t); }
-      [[-0.35, -4.05, 10.9, 0.3], [-5.65, 3.95, 0.3, 15.7], [4.95, -0.25, 0.3, 7.3], [3.75, 3.55, 4.9, 0.3], [-2.1, 3.55, 6.8, 0.24], [-0.6, 1.265, 1.5, 4.33]].forEach(([a, b, w, d]) => slab(a, b, w, d, bits, 0xd6c8a8, PL + 0.015));
+      // the memorial's end, off the aerial photo: brick right up to the path and the lawn, and concrete on the street's side
+      plate(pavement, 0, TOWN_BRICK, PL); plate(bits, 0xcbc2b0, TOWN_CONCRETE, PL); slab(-5.65, 7.75, 0.3, 8.1, bits, 0xd6c8a8, PL + 0.015);
       // the clock's end, as it was in October 2025 (street-level pictures and the aerial photo: see TOWN_CLOCK). The path across to the car park, a row of brick down each side;
       // the brick square the clock and its pictures stand on, a grey panel let into it; the way out to the crossing; and the corner rounded off into Reilly Street, planted
       plate(pavement, 0, rect(-5.5, 5.75, 3.7, 3.95), PL); plate(bits, 0xbdb7ab, rect(-5.5, 5.75, 3.95, 5.95), PL);
       const GREY = rect(3.9, 5.7, 6.9, 10.6), WAY = [[-5.5, 5.95], [5.75, 5.95], [5.75, 7.15], [6.4, 7.15], [6.4, 12.1], [3.3, 12.1], [3.3, 10.75], [-2.2, 10.75], [-2.2, 6.2], [-5.5, 6.2]];
       plate(pavement, 0, WAY, PL, 0, GREY); plate(bits, 0x8f8d88, GREY, PL);
       plate(bits, 0xb8805a, rect(3.7, 6.0, 11.25, 11.85), PL + 0.012, PL - 0.05);  // the studs at the kerb, for people who can't see it
-      for (const R of [rect(-5.8, 5.1, -4.2, 3.4), rect(-5.5, 5.75, 3.4, 6.2), rect(-2.2, 5.75, 6.2, 10.75), rect(5.75, 6.4, 7.15, 12.1), rect(3.3, 5.75, 10.75, 12.1)]) stand(R); for (const R of [rect(-5.8, -2.2, 6.2, 12.1), rect(-2.2, 3.3, 10.75, 12.1), [[6.4, 7.15], [11, 7.15], [10.05, 9.9], [8.8, 11.6], [7.3, 12.1], [6.4, 12.1]]]) stand(R, PL + 0.1);
+      for (const R of [TOWN_BRICK, [...TOWN_CONCRETE.slice(0, 4), [-1.838, 3.25]], rect(-2.18, 5.4, 3.25, 3.7), rect(-5.5, 5.75, 3.7, 6.2), rect(-2.2, 5.75, 6.2, 10.75), rect(5.75, 6.4, 7.15, 12.1), rect(3.3, 5.75, 10.75, 12.1)]) stand(R); for (const R of [rect(-5.8, -2.2, 6.2, 12.1), rect(-2.2, 3.3, 10.75, 12.1), [[6.4, 7.15], [11, 7.15], [10.05, 9.9], [8.8, 11.6], [7.3, 12.1], [6.4, 12.1]]]) stand(R, PL + 0.1);
       // the kerbs to the road: along A'Beckett Street to the way out, level there, then round the corner
       const CURVE = [[6.4, 12.11], [7.3, 12.11], [8.0, 11.98], [8.8, 11.6], [9.5, 10.9], [10.05, 9.9], [10.4, 8.8], [10.75, 7.8], [11.1, 7.12]], inset = (P, d) => P.map((p, i) => { const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]); return [p[0] + (r[1] - q[1]) / l * d, p[1] - (r[0] - q[0]) / l * d]; });
       const IN = inset(CURVE, 0.22); plate(bits, 0xcfcac0, [...CURVE, ...IN.slice().reverse()], PL + 0.14);
@@ -51994,50 +52000,51 @@ const handle = async (m, post) => {
             add(bits, box(0.2, 0.045, 0.012), 0xeceae4, ...out(0.963, 0.008)); } }); }
     }
 
-    // ---- the war memorial, as in photos of it: a tall tapering concrete obelisk with a pyramid top on a big square plinth,
-    // its plaques (the weather's own pictures), six granite bollards (little obelisks, a poppy on each) on a concrete pad set
-    // cornerwise, a rough dark boulder with a plaque out to each side, and a white flagpole either side in front with the
-    // flag flying. In its own frame: a across (to the right, seen from the front), b out towards the front (the lawn).
+    // ---- the war memorial, off Rod's photos (TOWN_MEMORIAL has how it was measured): a stubby tapering shaft with a pyramid top, painted white, square to the streets, on a square plinth set cornerwise, on a square
+    // of concrete; eight granite bollards round that, a tall one at each corner and a short one in the middle of each side, with a poppy on each face that looks out; a dark rock out to each side in front, a plaque
+    // leaning on it; and a white flagpole out past each. In its own frame: a to the west, b to the north. All of it's the same either side of the line north-west, which is its front.
     { const [MX, MZ, MR] = TOWN_MEMORIAL, at = (a, b) => [MX + Math.cos(MR) * a + Math.sin(MR) * b, MZ - Math.sin(MR) * a + Math.cos(MR) * b];
       const put = (bk, geo, colour, a, y, b, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const [x, z] = at(a, b); add(bk, geo, colour, x, y, z, MR + ry, rx, rz, sx, sy, sz); };
-      const CONC = 0xe6e5df, CONC2 = 0xd9d8d2, GRANITE = 0xcfcdd0, Q = Math.PI / 4;
-      collision.box(MX,MZ,MR,2.5,2.5);
-      put(bits, box(4.1, 0.03, 4.1), 0xb9bcbc, 0, PL + 0.015, 0.1, Q);                     // the pad it stands on, set cornerwise
-      // the plinth with its sloping shoulder, the shaft and its pyramid top
-      // (old concrete: mottled, with dark streaks run down from the ledges)
-      const cc = document.createElement("canvas"); cc.width = cc.height = 256; { const g = cc.getContext("2d"); g.fillStyle = "#f4f3ee"; g.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${rnd(i) > 0.5 ? "255,255,255" : "70,78,84"},${0.03 + rnd(i * 3) * 0.06})`; g.beginPath(); g.ellipse(rnd(i * 7) * 256, rnd(i * 5) * 256, 6 + rnd(i * 2) * 26, 4 + rnd(i * 9) * 14, rnd(i) * 3, 0, 7); g.fill(); }
-        for (let i = 0; i < 46; i++) { const x = rnd(i * 13 + 2) * 256, gr = g.createLinearGradient(0, 0, 0, 90 + rnd(i) * 150); gr.addColorStop(0, "rgba(60,66,70,0.14)"); gr.addColorStop(1, "rgba(60,66,70,0)"); g.fillStyle = gr; g.fillRect(x, 0, 2 + rnd(i * 4) * 5, 256); } }
-      put(bits, box(2.5, 0.16, 2.5), CONC2, 0, PL + 0.11, 0); put(mesh({ map: cc, roughness: 0.95 }), box(2.3, 1.45, 2.3), 0, 0, PL + 0.915, 0);
-      put(bits, new THREE.CylinderGeometry(1.3, 1.63, 0.16, 4), CONC2, 0, PL + 1.72, 0, Q);
-      put(mesh({ map: cc, mapRepeat: [4, 1.6], roughness: 0.95 }), new THREE.CylinderGeometry(0.8, 1.24, 3.3, 4), 0, 0, PL + 3.45, 0, Q); put(bits, new THREE.ConeGeometry(0.86, 0.5, 4), CONC2, 0, PL + 5.35, 0, Q);
-      // the marble panel on the side facing the street: "Commemorating Inverloch Volunteers, Great War 1914-18"
-      { const mc = document.createElement("canvas"); mc.width = 384; mc.height = 288; const g = mc.getContext("2d"); g.fillStyle = "#eceae4"; g.fillRect(0, 0, 384, 288);
-        for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(120,125,135,${0.08 + rnd(i + 500) * 0.1})`; g.lineWidth = 1 + rnd(i) * 2; g.beginPath(); g.moveTo(rnd(i * 3) * 384, 0); g.bezierCurveTo(rnd(i * 5) * 384, 90, rnd(i * 7) * 384, 190, rnd(i * 11) * 384, 288); g.stroke(); }
-        g.fillStyle = "#2f3f66"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '700 34px Georgia, "Times New Roman", serif';
-        ["COMMEMORATING", "INVERLOCH VOLUNTEERS", "GREAT WAR 1914-18"].forEach((tx, i) => { g.font = `700 ${i === 1 ? 29 : 34}px Georgia, "Times New Roman", serif`; g.fillText(tx, 192, 70 + i * 76); });
-        put(bits, box(1.42, 1.08, 0.03), 0xb4b9bc, 0, PL + 0.93, -1.158, Math.PI); put(mesh({ map: mc, roughness: 0.5 }), new THREE.PlaneGeometry(1.3, 0.96), 0, 0, PL + 0.93, -1.178, Math.PI); }
-      // its plaques: the weather's own, widest on the front of the plinth, the next on the back, the small one on the shaft
-      const pics = [], [OX, OZ] = TOWN_OLD_MEMORIAL; W.invTG?.traverse(o => { const mp = o.isMesh && o.geometry?.type === "PlaneGeometry" && o.material?.map, q = o.geometry?.parameters; if (!mp?.image || !q || q.width > 1.6) return;
-        const pw = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(new THREE.Matrix4().copy(W.invTG.matrixWorld).invert());
-        if (Math.hypot(pw.x - OX, pw.z - OZ) < 3.2 && pw.y < 6 && !pics.some(k => k.img === mp.image)) pics.push({ img: mp.image, w: q.width, h: q.height }); });
-      pics.sort((p, q) => q.w - p.w);
-      const plaque = (k, a, y, b, ry, rx, sc = 1, rim = 0x1b1c1e) => { const pic = pics[k], w = (pic ? pic.w : 0.9) * sc, h = (pic ? pic.h : 0.5) * sc, [ox, oz] = [Math.sin(ry) * 0.012, Math.cos(ry) * 0.012];
-        put(bits, box(w + 0.1, h + 0.1, 0.02), rim, a, y, b, ry, rx); if (pic) put(mesh({ map: townKept(pic.img), roughness: 0.5, metalness: 0.3 }), new THREE.PlaneGeometry(w, h), 0, a + ox, y, b + oz, ry, rx); };
-      plaque(0, 0, PL + 0.95, 1.162, 0, 0, 0.85); plaque(3, 0, PL + 3.0, 0.775, 0, -0.133, 1.2);
-      // the bollards: little granite obelisks with a poppy, round the pad
-      [[-1.9, 1.3], [-0.75, 2.2], [0.75, 2.2], [1.9, 1.3], [-2.2, -0.4], [2.2, -0.4]].forEach(([a, b]) => { put(bits, new THREE.CylinderGeometry(0.13, 0.2, 1.05, 4), GRANITE, a, PL + 0.525, b, Q);
-        collision.post(...at(a,b),.20);
-        put(bits, new THREE.ConeGeometry(0.13, 0.2, 4), GRANITE, a, PL + 1.15, b, Q); put(bits, new THREE.SphereGeometry(0.05, 8, 6), 0xc21b2a, a, PL + 0.85, b + 0.13); });
-      // the boulders: rough, dark basalt, a bronze plaque leaning on each
-      const rock = new THREE.DodecahedronGeometry(0.6, 0);
-      [[-1.7, 2.3, 0.5], [3.7, -2.5, -0.6]].forEach(([a, b, r], i) => { put(bits, rock, 0x5a5650, a, PL + 0.42, b, r + i * 1.3, 0.2, 0.15, 1.15, 0.95, 0.8);
-        collision.post(...at(a,b),.59);
-        put(bits, new THREE.DodecahedronGeometry(0.3, 0), 0x4d4944, a + 0.35, PL + 0.2, b - 0.3, i, 0.4, 0, 1.2, 0.8, 1);
-        put(bits, box(0.55, 0.36, 0.03), 0x7a6a3e, a, PL + 0.3, b + 0.62, r * 0.3, -0.3); });
-      // the flagpoles either side in front (their flags swing in the wind, so they're made with The Hub's, in bsBuild)
-      TOWN_MEMORIAL_POLES.forEach(([a, b]) => { put(bits, rod(0.06, 9.5, 10, 0.045), 0xf4f3ef, a, PL + 4.75, b); put(bits, new THREE.SphereGeometry(0.09, 10, 8), 0xf4f3ef, a, PL + 9.55, b); put(bits, rod(0.14, 0.12, 10), 0xdedad2, a, PL + 0.06, b);
-        collision.post(...at(a,b),.11); });
+      const real = { ...mesh({ ...photo.spec }), tone: photo.tone }, WHITE = 0xe6e6e4, GRANITE = 0xaeb0ae, Q = Math.PI / 4, R2 = Math.SQRT2, flat = g => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; };
+      const four = (w0, w1, h) => flat(new THREE.CylinderGeometry(w1 * R2, w0 * R2, h, 4, 1));  // a square tapering block, half as wide as w0 at the foot and w1 at the top: turned Q it's square to the frame, not turned it's cornerwise
+      collision.box(MX, MZ, MR + Q, 1.7, 1.7);
+      put(bits, box(3.83, 0.03, 3.83), 0xc3bcae, 0, PL + 0.015, 0, Q);
+      // the plinth: a skirting, the block, and the slope up to the shaft
+      const Y = PL + 0.03; put(real, box(1.7, 0.14, 1.7), WHITE, 0, Y + 0.07, 0, Q); put(real, box(1.642, 0.935, 1.642), WHITE, 0, Y + 0.6075, 0, Q); put(real, four(0.821, 0.6, 0.09), WHITE, 0, Y + 1.12, 0);
+      const FT = Y + 1.13, UP = 1.76, LEAN = Math.atan(0.116 / UP), half = y => 0.492 - 0.116 * y / UP; put(real, four(0.492, 0.376, UP), WHITE, 0, FT + UP / 2, 0, Q); put(real, flat(new THREE.ConeGeometry(0.376 * R2, 0.36, 4)), WHITE, 0, FT + UP + 0.18, 0, Q);
+      // Its plaques, on one sheet. The front of the plinth's is off Rod's photos, and Monument Australia has the same words; the marble one, on the side facing the street, isn't in his photos. The one low on the shaft and
+      // the rocks' can't be read in them, so they have their badges and lines where the writing is: no made-up words on a war memorial
+      const pc = document.createElement("canvas"); pc.width = pc.height = 512; const g = pc.getContext("2d"), at4 = { marble: [0, 0, 256, 190], front: [256, 0, 256, 158], shaft: [0, 192, 230, 156], rocks: [256, 192, 256, 184] };
+      const written = (x, y, lines, px, gap, ink, face) => { g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle"; lines.forEach((t, i) => { g.font = `700 ${px}px ${face}`; g.fillText(t, x, y + i * gap); }); };
+      const worn = (x, y, w, rows, gap, ink) => { g.fillStyle = ink; for (let r = 0; r < rows; r++) { const l = w * (0.82 + 0.18 * rnd(r * 3 + x)); for (let q = 0, a = x - l / 2; a < x + l / 2; q++) { const n = 7 + rnd(r * 31 + q * 7 + x) * 16; g.fillRect(a, y + r * gap, Math.min(n, x + l / 2 - a), gap * 0.55); a += n + 3; } } };
+      const badge = (x, y, r, ink) => { g.fillStyle = ink; g.beginPath(); for (let k = 0; k < 18; k++) { const an = k / 18 * 2 * Math.PI, q = r * (k % 2 ? 0.82 : 1); g[k ? "lineTo" : "moveTo"](x + Math.sin(an) * q, y + Math.cos(an) * q); } g.fill(); };
+      g.fillStyle = "#e6e4dd"; g.fillRect(0, 0, 256, 190); for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(120,125,135,${0.08 + rnd(i + 500) * 0.1})`; g.lineWidth = 1 + rnd(i) * 1.5; g.beginPath(); g.moveTo(rnd(i * 3) * 256, 0); g.bezierCurveTo(rnd(i * 5) * 256, 60, rnd(i * 7) * 256, 126, rnd(i * 11) * 256, 190); g.stroke(); }
+      written(128, 46, ["COMMEMORATING", "INVERLOCH VOLUNTEERS", "GREAT WAR 1914-18"], 19, 50, "#2f3f66", 'Georgia, "Times New Roman", serif');
+      g.fillStyle = "#17181c"; g.fillRect(256, 0, 256, 158); written(384, 19, ["IN MEMORY OF", "THOSE WHO", "GAVE THEIR LIVES", "FOR KING AND COUNTRY", "1939 - 1945", "LEST WE FORGET"], 19, 24, "#cfcbbd", "Arial, Helvetica, sans-serif");
+      g.fillStyle = "#2b2a2c"; g.fillRect(0, 192, 230, 156); g.fillStyle = "#4d4540"; g.fillRect(6, 238, 218, 88); badge(115, 212, 13, "#cdb98a"); worn(115, 230, 110, 1, 8, "#8d8474"); worn(115, 244, 200, 9, 9, "#6a6058");
+      g.fillStyle = "#b08d4e"; g.fillRect(256, 192, 256, 184); g.fillStyle = "#2c313c"; g.fillRect(264, 200, 240, 168); for (const x of [296, 384, 472]) badge(x, 220, 17, "#cda87a"); worn(384, 246, 214, 5, 11, "#b9995f"); badge(320, 320, 15, "#cda87a"); worn(408, 312, 130, 2, 11, "#b9995f"); worn(384, 342, 150, 2, 11, "#b9995f");
+      photo.picture(pc); const print = mesh({ map: pc, roughness: 0.6, color: photo.lift });
+      const plaque = (k, w, h, a, y, b, ry, rx = 0) => { const [u, v, uw, vh] = at4[k], q = new THREE.PlaneGeometry(w, h), U = q.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, (u + 1 + U.getX(i) * (uw - 2)) / 512, 1 - (v + 1 + (1 - U.getY(i)) * (vh - 2)) / 512); put(print, q, 0, a, y, b, ry, rx); };
+      const NW = Math.PI / 4, out = (d, ry) => [Math.sin(ry) * d, Math.cos(ry) * d];
+      { const [a, b] = out(0.821, NW); put(real, box(0.79, 0.52, 0.04), WHITE, a, Y + 0.63, b, NW); const [a1, b1] = out(0.854, NW); plaque("front", 0.7, 0.43, a1, Y + 0.63, b1, NW); }
+      { const d = half(0.53); put(real, box(0.02, 0.33, 0.46), WHITE, d, FT + 0.53, 0, 0, 0, LEAN); plaque("shaft", 0.4, 0.27, d + 0.022, FT + 0.531, 0, Math.PI / 2, -LEAN); }
+      { const [a, b] = out(0.826, -3 * NW); put(real, box(0.98, 0.75, 0.03), 0xb4b9bc, a, Y + 0.62, b, -3 * NW); const [a1, b1] = out(0.854, -3 * NW); plaque("marble", 0.9, 0.67, a1, Y + 0.62, b1, -3 * NW); }
+      // the bollards, square to the plinth: [tall or short, where, the faces with a poppy on them]
+      const POPPY = new THREE.SphereGeometry(0.034, 8, 6), bollard = [0.964, 0.728].map(h => [h, four(0.115, 0.066, h - 0.08), flat(new THREE.ConeGeometry(0.066 * R2, 0.08, 4))]);
+      for (const [k, a, b, faces] of [[0, 2.38, 0, [1, 3]], [0, 0, 2.38, [1, -1]], [0, -2.38, 0, [-1, -3]], [0, 0, -2.38, [3, -3]], [1, 1.19, 1.19, [1]], [1, -1.19, 1.19, [-1]], [1, -1.19, -1.19, [-3]], [1, 1.19, -1.19, [3]]]) { const [h, stem, cap] = bollard[k], y = k ? h - 0.16 : h - 0.18, o = 0.115 - 0.049 * y / (h - 0.08) + 0.004;
+        put(real, stem, GRANITE, a, Y + (h - 0.08) / 2, b); put(real, cap, GRANITE, a, Y + h - 0.04, b); collision.post(...at(a, b), .15); for (const f of faces) put(real, POPPY, 0xb01824, a + Math.sin(f * Q) * o, Y + y, b + Math.cos(f * Q) * o, f * Q, 0, 0, 1, 1.25, 0.4); }
+      // The rocks: broken basalt, with flat sides and a flat, tilted top. Rings of corners from the foot up, each [how high, then the corners, going round], and a lid
+      const rock = (a, b, rings, tilt) => { const N = rings[0].length - 1, P = [], L = [], at3 = (r, k) => { const [x, z] = rings[r][1 + k % N]; return [x, rings[r][0] + (r === rings.length - 1 ? tilt[0] * x + tilt[1] * z : 0), z]; };
+        for (let r = 0; r + 1 < rings.length; r++) for (let k = 0; k < N; k++) { const p = at3(r, k), q = at3(r, k + 1), u = at3(r + 1, k + 1), w = at3(r + 1, k); (k + r) % 2 ? P.push(...p, ...q, ...u, ...p, ...u, ...w) : P.push(...p, ...q, ...w, ...q, ...u, ...w); }
+        for (let k = 1; k + 1 < N; k++) L.push(...at3(rings.length - 1, 0), ...at3(rings.length - 1, k), ...at3(rings.length - 1, k + 1));
+        for (const [V, hue] of [[P, 0x5d574e], [L, 0x85837f]]) { const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(V, 3)); q.computeVertexNormals(); put(real, q, hue, a, Y - 0.05, b); } collision.post(...at(a, b), .5); };
+      // (to the south-west, tall and narrow at the top; to the north-east, lower and longer, and wider at the top than the foot on one side)
+      rock(3.2, -1.83, [[0, [-.42, .42], [.3, .5], [.52, .1], [.36, -.42], [-.3, -.46], [-.54, -.04]], [.42, [-.4, .46], [.34, .46], [.55, .02], [.34, -.44], [-.34, -.42], [-.52, .02]], [.96, [-.26, .28], [.2, .33], [.34, .04], [.2, -.29], [-.18, -.31], [-.35, -.03]]], [.12, -.1]);
+      rock(-1.83, 3.18, [[0, [-.4, .36], [.3, .42], [.5, .06], [.32, -.36], [-.34, -.4], [-.52, -.02]], [.4, [-.46, .4], [.34, .44], [.56, .08], [.36, -.38], [-.4, -.42], [-.6, .02]], [.8, [-.44, .3], [.12, .37], [.4, .1], [.24, -.28], [-.36, -.32], [-.6, -.02]]], [-.1, .12]);
+      // each rock's plaque, leaning on it: both look west to north-west
+      for (const [a, b, ry] of [[3.2 + .44, -1.83 + .5, Q], [-1.83 + .66, 3.18 + .16, 1.3]]) { put(real, box(0.52, 0.38, 0.03), 0x8a6d3c, a, Y + 0.2, b, ry, -0.42); plaque("rocks", 0.5, 0.36, a + Math.sin(ry) * 0.0275, Y + 0.212, b + Math.cos(ry) * 0.0275, ry, -0.42); }
+      // the flagpoles (their flags swing in the wind, so they're made with The Hub's, in bsBuild), each with a flat cap
+      TOWN_MEMORIAL_POLES.forEach(([a, b]) => { const h = TOWN_MEMORIAL_POLE; put(bits, rod(0.045, h - 0.08, 10, 0.036), 0xf4f3ef, a, PL + (h - 0.08) / 2, b); put(bits, rod(0.03, 0.05, 10, 0.085), 0xf4f3ef, a, PL + h - 0.055, b); put(bits, rod(0.085, 0.03, 12, 0.06), 0xf4f3ef, a, PL + h - 0.015, b); collision.post(...at(a, b), .08); });
     }
 
     // ---- the last touches from Street View: the speed and bike-lane signs on their post in the clock's garden, the parking sign, and the
