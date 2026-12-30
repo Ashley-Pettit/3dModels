@@ -1,14 +1,14 @@
 """Link-preview pictures for the local apps (Ash, 16 November 2026: "Improve sharing link images").
 
     python3 tools/share_cards.py              all of them
-    python3 tools/share_cards.py inv          just Inverloch's
+    python3 tools/share_cards.py logan        just Logan's
 
 Writes:
 - local/<slug>/share.png (1200 x 630), for Moorooka News and The Logan Wire: the town, the app's icon, name and tagline, on its colours
   (the app's link preview). Not Coastline News: its page shows the town's own card since 27 December 2026 (PRIME in build.py);
-- local/<slug>/explore-share.jpg (1200 x 630), for Logan and Inverloch: the town full size with "Explore Logan in 3D" or "Inverloch Prime"
+- local/<slug>/explore-share.jpg (1200 x 630), for Logan: the town full size with "Explore Logan in 3D"
   (the 3D model's link preview, Ash, 16 November 2026: "Better share links 4 explores"). Not Moorooka: its picture is the vet's sign,
-  taken by tools/moorooka/front_pictures.cjs.
+  taken by tools/moorooka/front_pictures.cjs. Not Inverloch since 30 December 2026: its is half a real photo, by tools/inverloch/torn_card.py.
 Both are made from local/<slug>/explore-shot.jpg, a 1200 x 630 view of the town from its 3D model (a render from Explore at high quality:
 Inverloch's is by tools/inverloch/share_shot.cjs). Uses Playwright's Chromium and the Inter font. build.py puts them in the pages'
 og:image (share.png?v=2, explore-share.jpg?v=2, or ?v= the town's `share` in PRIME).
@@ -24,8 +24,7 @@ LOOK = {  # the app's colour, its accent, and what the second chip says
     "inv": ("#0c435f", "#bfe6f5", "Inverloch"),
 }
 NEWS = ("moo", "logan")  # whose app's card is made here
-TOWN = {"logan": ("Explore Logan in 3D", 54, "30%, rgba(8,10,14,.55) 62%, rgba(8,10,14,.88)"),  # whose town's: what it's called, how far up the words are, and where the shade under them comes in
-        "inv": ("Inverloch Prime", 34, "56%, rgba(8,10,14,.62) 76%, rgba(8,10,14,.9)")}  # (seen from the street, so it's kept off the clock and the memorial)
+TOWN = {"logan": ("Explore Logan in 3D", 54, "30%, rgba(8,10,14,.55) 62%, rgba(8,10,14,.88)")}  # whose town's: what it's called, how far up the words are, and where the shade under them comes in
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 
 def card(slug):
