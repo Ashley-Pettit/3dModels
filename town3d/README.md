@@ -6462,8 +6462,11 @@ Ash: "if I walk onto the footy oval and its not in the heli scene have an umpire
   To change what one says, change the recording and its words and length in `LINES` together. The whistle is the town sounds' own (`inverloch-town-sound.mjs`, when `blows` goes up).
 - **The look:** a plain orange top, black shorts and a whistle on a cord. No club, league or badge, and nobody's likeness. Four draws and under 1,500 triangles in the townspeople's own material. The mouth is a piece of its own, opened as loud as they are.
 - Each player's umpire is their own, like the match: nobody else sees you told off. They aren't solid: walk at them and they step round you.
+- **They're moved in every picture** (`umpire` in `inverloch-players.mjs`), not 30 times a second with the players. Ash, 30 December 2026: "the umprie is jittery when i strafe right left or foward". They keep 3.4 m in front of you as you go, so standing still for every second picture (two in three on a 144 Hz screen) had them
+  17 cm to and fro, about 20 pixels each picture on a 1080 screen; it's under one now. It was so from the day they went in, and drawing the town in step with the screen (#2098, that morning) didn't start it: 60 a second shook the same. The bubble's moved after them, so the two go together. Also since then: a player running past nudges
+  them over a few pictures (`ease` in `clear`), and run right at them and they step round you a little at a time (`BUMP`), where they hopped half a metre. The players, the paramedics and the netball are still moved 30 times a second: they don't go with you, so it hardly shows.
 
-Tests: `tools/test-inverloch-umpire.mjs`. Looked at in a browser at desktop and phone sizes, on Low. Not tried on a phone, and nobody's listened to the yells in the game yet.
+Tests: `tools/test-inverloch-umpire.mjs`, and the shake in `tools/test-inverloch-players.mjs`. Looked at in a browser at desktop and phone sizes, on Low. Not tried on a phone, and nobody's listened to the yells in the game yet.
 
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
