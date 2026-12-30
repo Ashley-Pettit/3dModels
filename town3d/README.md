@@ -11384,7 +11384,7 @@ Ash: "Create an admin setting that can turn on or off real estate agent features
 
 Ash: "Is admin protected in app? If someone sets to rod or ash can they see admin? Might need to add admin password", then "Make admin features no longer name based, instead under admin they type password". Until then, typing Ash as your name was all it took.
 
-- **Settings, Admin is there for everybody,** in all three towns, folded up, with only a box for the password in it. The right one opens the rest on that device, whatever name they go by, and it's remembered. Lock Admin on this device, at the bottom of it, puts the box back.
+- **Settings, Admin is there for everybody,** in all three towns, folded up, with only a box for the password in it. The right one opens the rest on that device, whatever name they go by, and it's remembered. Forget Admin on this device (Lock Admin for its first hour: Ash, "lock admin should say forget admin"), at the bottom of it, puts the box back.
 - **`adminOn()`** in `app.html` is the one thing that says if it's open here. It's what everything of Admin's asks: Settings' Admin, the pencil's Save, Suggestions and the Town worker role, Remove on the noticeboard, Market day and the carnival for everyone, who gets the real estate agents' features, the golden rides' key, the boss fight's test tools, keeping photos
   off the album, the vet's sign's Undo, and Logan's floods. Anything new for admins asks it too, never `isAsh()`.
 - **On a screen it's only tidiness:** somebody who knows how can make a page show anything. What counts is that Ash's Worker checks the password with every save for everyone and with the list of visits (`tools/posts-worker/README.md`, "The admin password", which also says how to change it).
