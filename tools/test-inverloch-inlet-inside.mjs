@@ -1,7 +1,7 @@
 // Inside The Inlet, and getting a beer there (town3d/inverloch-inlet-inside.mjs, -room, -people and -beer; Ash, 30 December 2026: "i want to be able to walk inside the inlet hotel and get a beer"):
 //   node --test tools/test-inverloch-inlet-inside.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
-import { ART, BAR, BASE, CEIL, FRAME, GUT, KINDS, ROOMS, SHEET, STOOLS, TABLES, TAKEN, TOP, at, building, floorH, uv } from "../town3d/inverloch-inlet-room.mjs?v=1";
+import { ART, BAR, BASE, CEIL, FRAME, GUT, KINDS, ROOMS, SHEET, STOOLS, TABLES, TAKEN, TOP, at, bayV, building, floorH, uv } from "../town3d/inverloch-inlet-room.mjs?v=1";
 import { FAR, GONE, HOLE, KEEP, MAKE, PUB, SHOW, floorAt, installInlet, solids } from "../town3d/inverloch-inlet-inside.mjs?v=1";
 import { shapes } from "../town3d/inverloch-inlet-beer.mjs?v=1"; import { inside, toLine } from "../town3d/inverloch-kit.mjs"; import { fights } from "./flicker/planes.mjs";
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = read("app.html"), FILES = ["inside", "room", "people", "beer"].map(n => read(`town3d/inverloch-inlet-${n}.mjs`)), all = g => { let q; while (!(q = g.next()).done); return q.value; };
@@ -9,7 +9,7 @@ const room = [false, true].map(small => all(building({ small }))), hands = [fals
 
 test("the room's whole, light enough, lighter on a phone, and no two surfaces are in the same spot", () => { const n = room.map(r => (r.D.P.length + r.G.P.length) / 9); assert.ok(n[0] < 46000 && n[1] < n[0] * .75, n.join()); for (const { D, G } of room) { for (const q of [D, G]) for (const k of ["P", "C", "U"]) assert.ok(q[k].length && q[k].every(Number.isFinite), k); assert.equal(D.P.length, D.C.length); assert.equal(D.P.length / 3, D.U.length / 2);
   assert.deepEqual(fights([{ positions: Float32Array.from(D.P), colors: Float32Array.from(D.C) }], { reach: .3 }).map(f => `${f.area} m2 at ${f.at}: ${f.of}`), []); } });
-test("nothing of it comes out through the walls, the roof or the floor", () => { const { D } = room[0]; for (let i = 0; i < D.P.length; i += 3) { const [u, v, h] = D.P.slice(i, i + 3); assert.ok(u > -.1 && u < 16.8 && v > -3.9 && v < 17.6 && h > -.2 && h < CEIL + .5, [u, v, h].map(q => q.toFixed(2)).join()); } });
+test("nothing of it comes out through the walls, the roof or the floor", () => { const { D } = room[0]; for (let i = 0; i < D.P.length; i += 3) { const [u, v, h] = D.P.slice(i, i + 3); assert.ok(u > -.1 && u < 16.8 && v > -3.9 && v < 17.6 && h > -.2 && h < CEIL + .5, [u, v, h].map(q => q.toFixed(2)).join()); if (v < 0) assert.ok(v > (u < 11.99 ? bayV(u) - .16 : -2.8), `out through the long window's wall, or the main doors', at ${[u, v, h].map(q => q.toFixed(2))}`); if (u > 12 && (h < .02 || h > CEIL - .01)) assert.ok(v > -2.63, "the floor or the ceiling out past the main doors"); } });
 test("its picture: every part has a border round it, inside the sheet, and none is over another", () => { const L = Object.entries(ART); for (const [n, [x, y, w, h]] of L) { assert.ok(x >= GUT && y >= GUT && x + w + GUT <= SHEET[0] && y + h + GUT <= SHEET[1], n); for (const [k, [a, b, c, d]] of L) if (k !== n) assert.ok(x + w + GUT <= a || a + c + GUT <= x || y + h + GUT <= b || b + d + GUT <= y, `${n} and ${k}`); } });
 test("the town's metres and the room's, there and back", () => { for (const p of [[1, 2], [8, -1.5], [12.9, 16]]) { const q = uv(...at(...p)); assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9); } });
 

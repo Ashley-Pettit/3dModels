@@ -10146,7 +10146,7 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
   mission, number 6's pool, the sky rings). Out of Go to, Jump to and the Prime signs' lists too, and nobody else's game asks you in. **What stays:** everything you can drive, fly, ride or be, other players, chat, emotes, the
   mechanic, and the big buttons at The Glade and the reserve.
 - **It's done there and then**, with no loading: `T.setGames(on)` in `app.html`. The race and Escape Artist are taken out by their own `dispose` and made again, and `C.games` in `townCar` takes the hotrod and the golden rides out of
-  `owns` and `planes`, the two lists everything there goes by (what's near, what a tap finds, what's solid), and puts them back. They're still in memory, just not drawn.
+  `owns` and `planes`, the two lists everything there goes by (what's near, what a tap finds, what's solid), and puts them back. The golden rides are still in memory, just not drawn. The hotrod isn't, since 30 December 2026 ("Games off takes out the whole T-rex fight", at the end).
 - **Turned off in the middle of one, you're out of it.** Anyone's T-rex fight puts you in it where you stand, and anyone's race puts you on its grid, neither of them asking, and at first the switch said to finish it first. Now you leave it, as you would with the
   cross on its card. If it's a T-rex fight of your own it's over for everyone, as when you leave town. Only rings you've started yourself, and Dino Land, are seen through first (`C.inGame`).
 - **Nobody's left waiting for you:** whoever has a T-rex lobby open is told once that you're not coming (`lobno`; their card said you'd been asked), and so is whoever starts a race (`out`, as when you're busy with something else).
@@ -11940,13 +11940,27 @@ Ash, with a picture looking down Williams Street from High Street: "is this line
 
 Ash: "Add another tab to the go to menu, games. So its You Drive, Autodrive, Jump and Games. In here there should be a setting to turn off games which just mirrors the setting in settings. Make the panel a bit wider to fit".
 
-- **What's in it:** the games Go to already had at the bottom of its list (`T.gps.games`), by themselves, and each does what it did there. They're still at the bottom of the list, and typing "escape" still finds Escape Artist: "this is in addition".
+- **What's in it:** the games Go to already had at the bottom of its list (`T.gps.games`), by themselves, and each does what it did there. Escape Artist's first since later that day ("Move escape artist to the top of the games"), and on Inverloch's Prime sign too (`FUN`). They're still at the bottom of the list, and typing "escape" still finds Escape Artist: "this is in addition".
 - **The switch** is Settings' own (`exGamesSwitch`, which makes both), so it's one setting. Press either and the other changes, and so do Go to's lists. Off, the tab keeps the switch and says they're off.
 - **It isn't a way to get there,** so it's never remembered: Go to opens with the way you last picked. Typing, or picking one of the three, goes back to that.
 - **Every town has it,** as all three have games. In Logan it's Extras, as in Settings.
 - **The panel** is 500 px wide at most (420 before). Under 500 px each tab has its picture over its name, so four fit on a narrow phone. A phone on its side has the names alone, and the panel keeps clear of the notch.
 - What's new opens it for you: an entry whose name starts "Go to: Games" (`toNew`).
 - `node tools/test-inverloch-games-switch.mjs`. No listener, timer or fetch is new, and nothing changes unless Go to is open. **Not tried on an iPhone.**
+
+## Games off takes out the whole T-rex fight (all three towns, 30 December 2026)
+
+Ash: "If people have games off, do no render the dino or spud cars or anything to do with the fight. Escape artist can stay as is."
+
+- **The potato hotrod isn't made at all** if the town opens with Games off, and it's let go of as the switch goes off (`rodOff` and `rodOn` in `townCar`). It was only put out of sight. That's 15,221 triangles in nine pieces, about half a megabyte. Turned on
+  again, it's made as the switch is pressed, 25 to 45 ms on a slow machine. The T-rex, Mumma, the spuds, the packs and the bunker were already only made for a fight, and a fight can't start or come through with Games off.
+- **Somebody else in one** is in an ordinary car of their colour on your screen (`seenAs` in `townPeers`), and a ghost from the fight is the person they were. They still have their name over them, and you can go to them. There's no seat for you in it: on their
+  screen it's the turret, and the driver can't fire while someone's on it.
+- **Go to** had the hotrod under Things to ride with Games off, and found it by typing "car" or "hotrod". It doesn't now.
+- **The Prime signs** in Inverloch and Moorooka have a T-rex painted on the first one. With Games off it's painted without (`games` in `paint`), and again as the switch is pressed (`gamesSet`).
+- **What stays:** Escape Artist is as it was (off with the rest). The Qantassaurus, at the environment centre and Eagles Nest, isn't part of the fight.
+- **Put right on the way:** the rings round the ghosts were never let go of at the end of a fight (`resP` in `rexHide`), so each one left six small pieces behind.
+- No listener, timer or fetch. `T.gamesOn` is worked out before anything's made now. `tools/test-inverloch-games-switch.mjs`, `test-inverloch-sky-view-players.mjs` and `test-inverloch-moorooka-prime-signs.mjs`. **Not tried on an iPhone.**
 
 ## Cars: turning away when flat against a wall (30 December 2026)
 
