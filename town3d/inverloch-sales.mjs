@@ -6,9 +6,8 @@
 // Each board has its street number on it, so it's plain which house it's for (Ash: "right now its hard to know which of 2 properities are for sale").
 // The board is a drawing of our own: no agency's logo, photos or wording, and nobody's name. Its band and its pin are in the colour of the agency it's listed with (Ash, 25 December
 // 2026: "With the property listings they are all pink in Inverloch atm. Use a colour that matches the agent, update the sign and the top down icon"): LOOKS and AGENCIES, below.
-// Its card also has two offers (Ash, 25 December 2026: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers email
-// to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority"). The first goes to 1 Albatross Drive. The second asks who you are, then writes the email in
-// your own email app for you to send: nothing you type is sent or kept anywhere else.
+// Its card also takes you to an example of a high res house you can walk into, 1 Albatross Drive (Ash, 25 December 2026). It used to offer the owner or their agent a free one of this house as well, by email: gone since
+// 30 December 2026 (Ash: "Remove the old free upgrade"), as a house is done for a donation to the Lions now (house-upgrades.mjs).
 // Moorooka's signs are these too, with its own list (moorooka-sales.json, written by tools/moorooka/sales.py): a list with no `houses` in it gets no detail on its houses.
 import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=3";  // (their houses, in a little more detail: raise this when that file changes)
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
@@ -107,18 +106,6 @@ export const near = (sales, y0, eye, at, sx, sy, seen = () => true) => { let bes
     if (d <= Math.max(24, (a[2] + b[2]) / 2 * ((BOARD.high - BOARD.low) / 2 + .2)) && (!best || d < best.d) && seen(s, i)) best = { s, i, d }; });
   return best; };
 
-// ---- "make this house high res": the email it writes. It's the real house that gets made, inside too, once its owner or their agent says so (Ash, 25 December 2026: "If they
-// authorise we will make the real house"). Only the example house's inside is made up. who: { role: "owner" or "agent", name, agency }
-// It's just free, with no price crossed out (Rod, 25 December 2026: "Unless you are definitely going to monetize it, suggest changing that to 'contact us if you'd like a free high res upgrade' or similar.
-// More likely to get them interested while the site has no users". Ash, 26 December: yes. It said $50, currently free, for a day)
-export const TO = "Ashley@digital380.com.au", OFFER = "Contact us if you'd like a free high res upgrade", ROLE = { owner: "I own this property.", agent: "I'm a licensed real estate agent and I have the owner's authority to ask for this." };
-export const DECLARE = "I declare that this is true, and I authorise the real house, inside and out, to be modelled and shown to the public.";
-// what's still missing, in words, or null
-export const missing = ({ role, name, agency, sure }) => !Object.hasOwn(ROLE, role) ? ["role", "Say if you're the owner or a licensed agent."] : !name?.trim() ? ["name", "Add your name."] : role === "agent" && !agency?.trim() ? ["agency", "Add your agency and licence number."] : !sure ? ["sure", "Tick the declaration."] : null;
-export const email = (sale, town, who, day) => { const subject = `High res house: ${sale.address}, ${town}`, body = [`Please make this house high res in Explore.`, "", `Address: ${sale.address}, ${town}`, `Listing: ${sale.link}`, ...(sale.agency ? [`Listed with: ${sale.agency}`] : []), "Price: free", "", `Name: ${who.name.trim()}`, ...(who.role === "agent" ? [`Agency and licence number: ${who.agency.trim()}`] : []), "",
-  "Declaration", ROLE[who.role], DECLARE, `Declared on ${day}.`, "", "Photos or a floor plan I can send, and anything to leave out:", ""].join("\r\n");
-  return { subject, body, href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }; };
-
 // what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
 export const number = address => address.match(/^Lot \d+/)?.[0] || address.split(" ")[0].toUpperCase();
 // the drawing the boards share: their picture (ART), then a small space for each one's number
@@ -176,17 +163,6 @@ const CSS = `
 .bs-sale .go { display: block; width: 100%; min-height: 52px; margin: 8px 0 0; box-sizing: border-box; padding: 8px 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.95rem/1.25 var(--ui, system-ui, sans-serif); text-align: left; text-decoration: none; cursor: pointer; }
 .bs-sale .go.first { margin-top: 12px; }
 .bs-sale .go small { display: block; margin-top: 2px; color: #d5dde6; font-weight: 500; font-size: 0.82rem; }
-.bs-sale .go s { color: #b9c4cf; }
-.bs-sale .go b { color: #9ff0b8; }
-.bs-sale .ask p { margin: 8px 0 0; }
-.bs-sale fieldset { margin: 10px 0 0; padding: 0; border: 0; } .bs-sale legend { padding: 0; font-weight: 700; }
-.bs-sale .ask label.pick { display: flex; flex-flow: row nowrap; align-items: flex-start; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 10px 2px; cursor: pointer; } .bs-sale .ask label.pick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #ff4fa3; } .bs-sale .ask label.pick span { flex: 1; min-width: 0; }
-.bs-sale .ask label.line { display: block; margin: 8px 0 0; font-weight: 700; } .bs-sale .ask label.line[hidden] { display: none; }
-.bs-sale .ask label.line input { display: block; width: 100%; min-height: 44px; margin-top: 4px; box-sizing: border-box; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 500 16px var(--ui, system-ui, sans-serif); }
-.bs-sale .ask .bad { color: #ffc9c9; font-weight: 700; } .bs-sale .ask .bad:empty { display: none; }
-.bs-sale .ask .send { display: block; width: 100%; min-height: 48px; margin: 10px 0 0; border: 0; border-radius: 999px; background: #fff; color: #101820; font: 700 0.98rem var(--ui, system-ui, sans-serif); cursor: pointer; }
-.bs-sale .ask .two { background: rgba(255, 255, 255, 0.14); color: #fff; }
-.bs-sale .go:focus-visible, .bs-sale input:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
 .bs-sale a:focus-visible, .bs-sale button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
 @media (max-height: 520px) { .bs-sale { top: calc(54px + env(safe-area-inset-top)); width: min(320px, calc(100% - 330px)); min-width: 260px; } }`;
 
@@ -208,30 +184,19 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   // ---- the card
   const style = el("style", "", CSS), card = el("div", "bs-sale"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = s => { const F = fly(); return F ? Math.hypot(F.pos.x - s.x, F.pos.z - s.z) : Infinity; };
-  // (a tap somewhere else puts the card away, but not while you're filling in the form: that's its x, Back, or walking off)
-  P.close = sure => { if (card.hidden || (P.asking && sure !== true)) return false; card.hidden = true; P.sale = null; P.asking = false; return true; };
+  // (a tap somewhere else puts the card away)
+  P.close = () => { if (card.hidden) return false; card.hidden = true; P.sale = null; return true; };
   const button = (cls, text, f) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", e => { e.stopPropagation(); f(b); }); return b; };
   const top = s => { const hd = el("div", "hd"), who = el("div"), x = button("x", "\u00d7", () => P.close(true)); x.setAttribute("aria-label", "Close"); const L = look(s), tag = el("span", "tag", "For sale"), pr = el("p", "pr", s.price || "No price on the listing"); who.append(tag, el("h2", "", s.address), pr);
     if (L !== LOOKS.ours) { tag.setAttribute("style", `background:${L.c};color:${L.ink};box-shadow:0 0 0 1px rgba(255,255,255,.45)`); pr.setAttribute("style", "color:#fff"); } if (s.agency) { who.append(el("p", "ag", `Listed with ${s.agency}`)); } hd.append(who, x); return hd; };
-  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Call, or the high res request. So a card that's just come up can't be pressed for a moment)
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then, such as Call. So a card that's just come up can't be pressed for a moment)
   const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
-  P.open = s => { if (P.asking && P.sale === s) return; settle(); P.sale = s; P.board = false; P.asking = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.has ? T.openHouse.has(s.address) : T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
+  P.open = s => { settle(); P.sale = s; P.board = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.has ? T.openHouse.has(s.address) : T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
     const kids = [top(s)], plain = LINK_ONLY.has(town), W = plain ? [] : ways(s, town), c = contact(s); if (plain) kids.push(a);
     if (W.length) { const row = el("div", "ways"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Contact the agent"); for (const [text, href, label] of W) { const w = el("a", "", text); w.href = href; w.setAttribute("aria-label", label); if (/^https/.test(href)) { w.target = "_blank"; w.rel = "noopener"; } w.addEventListener("click", () => w.blur()); row.append(w); } kids.push(row, el("p", "no", [c.phone, c.email].filter(Boolean).join("  \u00b7  "))); }
     if (home) kids.push(el("p", "in", `${T.openHouse.address === s.address ? "This is the example house: walk" : "You can go inside this one: walk"} in the front door and look round. For privacy, the inside isn't the real one.`));  // (inverloch-open-house.mjs, inverloch-open-homes.mjs)
     if (eg && !home) { let b; if (eg.link) { b = el("a", "go first"); b.href = eg.link; b.target = "_blank"; b.rel = "noopener"; b.addEventListener("click", () => b.blur()); } else b = button("go first", "", () => { if (eg.go() === false) toast?.("Finish the race first."); else P.close(true); }); b.append("See an example high res house", el("small", "", eg.link ? "One you can walk into, in Inverloch" : "Goes to one you can walk into")); kids.push(b); }
-    if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append(OFFER, el("small", "", "For this house's owner or their agent")); kids.push(b); }
     card.replaceChildren(...kids, ...(plain ? [] : [a]), el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(s.on)}${old(s.on, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
-  // ---- asking for a house in high res: who you are, a declaration, then the email
-  P.ask = s => { P.sale = s; P.asking = true; const box = el("div", "ask"), bad = el("p", "bad"), set = el("fieldset"), who = {}, line = (key, text, max, auto) => { const l = el("label", "line", text), i = el("input"); i.type = "text"; i.maxLength = max; i.autocomplete = auto; i.addEventListener("input", () => { who[key] = i.value; }); l.append(i); who["$" + key] = i; return l; };
-    bad.setAttribute("role", "alert"); set.append(el("legend", "", "Who are you?")); const agency = line("agency", "Agency and licence number", 80, "organization"); agency.hidden = true;
-    for (const [role, text] of [["owner", "I own this property"], ["agent", "I'm a licensed agent with the owner's authority"]]) { const l = el("label", "pick"), i = el("input"); i.type = "radio"; i.name = "bs-sale-role"; i.addEventListener("change", () => { who.role = role; agency.hidden = role !== "agent"; }); who.$role ||= i; l.append(i, el("span", "", text)); set.append(l); }
-    const sure = el("label", "pick"), tick = el("input"); tick.type = "checkbox"; tick.addEventListener("change", () => { who.sure = tick.checked; }); who.$sure = tick; sure.append(tick, el("span", "", DECLARE));
-    const send = button("send", "Write the email", () => { const no = missing(who); bad.textContent = no ? no[1] : ""; if (no) { who["$" + no[0]].focus(); return; }
-      const m1 = email(s, town, who, when(day(now()))), a = el("a"); a.href = m1.href; card.append(a); a.click(); a.remove(); send.textContent = "Open the email again"; done.hidden = false; }), done = el("div"); done.hidden = true;
-    done.append(el("p", "", `Press Send in your email app to finish. If it didn't open, copy the request and email it to ${TO}.`), button("send two", "Copy the request", b => { const m1 = email(s, town, who, when(day(now()))); (navigator.clipboard?.writeText ? navigator.clipboard.writeText(`To: ${TO}\n${m1.subject}\n\n${m1.body.replace(/\r/g, "")}`) : Promise.reject()).then(() => { b.textContent = "Copied"; }, () => { bad.textContent = `That didn't copy. Email ${TO} instead.`; }); }));
-    box.append(el("p", "", "It's free. With your OK, we model the real house in high detail, inside and out, and anyone can walk through it. We leave out alarms, cameras and locks."), set, line("name", "Your name", 60, "name"), agency, sure, bad, send, done, button("send two", "Back", () => { P.asking = false; P.open(s); }), el("p", "ck", "This opens your own email app with the request written out. Nothing you type here is kept in the model."));
-    card.setAttribute("aria-label", `Make ${s.address} high res`); card.replaceChildren(top(s), box); card.hidden = false; card.scrollTop = 0; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || !P.allowed || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };

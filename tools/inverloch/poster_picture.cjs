@@ -1,5 +1,5 @@
-// Takes the picture on Inverloch Prime's poster (tools/front_poster.cjs inv): the Rotary clock on A'Beckett Street at five in the afternoon, when the sun's on its face, with the kangaroo from
-// The Glade having a look at the pictures beside it. That's something you can do (be the kangaroo and hop into town): here it's only stood there, in this browser's copy.
+// Takes the picture on Inverloch Prime's poster (tools/front_poster.cjs inv): the Rotary clock on A'Beckett Street at five in the afternoon, when the sun's on its face, with the town's
+// kangaroo having a look at the pictures beside it. That's something you can do (be the kangaroo and hop into town): here it's only stood there, in this browser's copy.
 //   node tools/inverloch/poster_picture.cjs http://localhost:8765/3dModels
 // Writes local/inv/front/poster.jpg. Look at it before it goes on the poster: the cars and the people walking by are wherever they are, so take it again if one's in the way. Serve a build first:
 //   GITHUB_REPOSITORY=Ashley-Pettit/3dModels python3 build.py /tmp/site/3dModels && (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1)
