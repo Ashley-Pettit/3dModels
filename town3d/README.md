@@ -11974,3 +11974,14 @@ enough for its corner to clear", and "buildings is the key one".
 - **Only the way you're steering.** Steering into the wall, or with no room out there (a lane as wide as the car, a car alongside, the edge of the road), it's as it was. So is hitting a wall: there it's the step that's stopped, not only the turn, so it's still the soft bounce or the glance.
 - **All three towns, and everything on wheels:** it asks what already stops them (`civicStep`, `roadFit`, `trafficTravel`), so parked cars and the traffic are the same. Escape Artist's bots have their own (`escape-bot.mjs`), left alone.
 - `node --test tools/test-inverloch-wall-slide.mjs`. No listener, timer, fetch or page change. **Not tried on an iPhone.**
+
+## Escape Artist: no Turn left, Drive for me or Turn right (31 December 2026)
+
+Ash, with a picture of the three: "Hide these 3 btns during escape artist".
+
+- **The buttons** (`.bs-ez`, a computer with Simple controls only) go with the same rule as a race's: `body.bstown:is(.bsracing, .bstag)`. Nothing's left in their row of the tray, so it closes up. They're back as `bstag` goes: the game's over and the winners are
+  done, or you've left it. A phone never had them.
+- **Their keys** (G, < and >) do nothing in a game (`ezNone`), so G can't start the car driving itself. With WASD they had no buttons, only two lines in the list of controls, and those go too. The game's own keys are 1, 2, 3, V, F and R.
+- **A car that's driving itself stops** as the game starts (`C.tagRules`).
+- **What stays:** a click on the road in Simple still drives you there, as it did, and any driving key takes the wheel back. The game's own Autodrive isn't this one (`escape-powers.mjs`).
+- `node --test tools/test-inverloch-escape-drive-for-me.mjs`. No listener, timer or fetch, and nothing changes on a phone.
