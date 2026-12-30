@@ -16,7 +16,7 @@ const WAR = GROUPS[0], SPORT = GROUPS[1], SEA = GROUPS[2], PARK = GROUPS[3], HEL
 const p = (group, text, sub, x, z, words = "", more = {}) => ({ group, text, sub, x, z, words, ...more });
 
 export const PLACES = [
-  p(WAR, "The war memorial", "The cenotaph, on the corner by the clock", -179.6, -369.3, "cenotaph anzac remembrance soldiers ww1 ww2 world war rose garden monument", { is: ["the war memorial"], look: [-186.6, -360.4, -.67] }),
+  p(WAR, "The war memorial", "The cenotaph, on the corner by the clock", -179.2, -370.9, "cenotaph anzac remembrance soldiers ww1 ww2 world war rose garden monument", { is: ["the war memorial"], look: [-183.85, -376.77, -2.471] }),
   p(WAR, "The Australian Military Heritage Walk", "The panels along the hall's back wall, by the car park", -237.5, -441.9, "war anzac gallipoli vietnam korea navy army air force raaf ww2 world war", { look: [-242.5, -444.5, -1.55] }),
   p(WAR, "The Rotary clock", "A'Beckett and Reilly Streets", -180, -358.5, "clock tower", { is: ["the clock"], look: [-189.3, -355, -1.211] }),
   p(WAR, "The Amazon shipwreck", "On the surf beach, where she was driven ashore in December 1863", -2914.3, 1303.2, "wreck of the amazon sunken ship boat barque 1863 history", { look: [-2894.5, 1281.2, 2.51] }),

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
-const { place, along, inside, LANDS } = await import("./inverloch/places-stub.mjs"), R = await import("../town3d/inverloch-thompson-reserve.mjs?v=4"), C = await import("../town3d/inverloch-thompson.mjs");
+const { place, along, inside, LANDS } = await import("./inverloch/places-stub.mjs"), R = await import("../town3d/inverloch-thompson-reserve.mjs?v=6"), C = await import("../town3d/inverloch-thompson.mjs");
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), app = text("app.html"), SRC = text("town3d/inverloch-thompson-reserve.mjs"), num = v => +v;
 const LEND = { lend: ["ripple", "gladeBush", "hub"] }, BOTH = [false, true].map(small => ({ small, ...place(["thompsonReserve"], { small, ...LEND }) })), phone = small => small ? " on a phone" : "", say = p => p.map(v => v.toFixed(1)).join(", ");
 
@@ -37,6 +37,10 @@ test("the car park is sealed with its bays marked, the parked car's clear of eve
   for (const { small, room } of BOTH) for (const c of R.cars) for (const [a, b] of [[0, 2.2], [0, -2.2], [.9, 0], [-.9, 0]]) { const s = Math.sin(c.heading), k = Math.cos(c.heading), p = [c.x + s * b + k * a, c.z + k * b - s * a]; assert.ok(room(...p) > .4, `${say(p)}: ${room(...p).toFixed(2)}${phone(small)}`); }
   assert.ok(R.gone(764.5, -1211.6) && R.gone(739.6, -1185.2) && !R.gone(764.5, -1192.9)); assert.ok(R.clearings.some(c => c.roads)); assert.ok(town.roads.length); });
 
+// Ash's list of known issues, 30 December 2026: "The street is too narrow at one lane off Cuttriss Street". The road in was laid over its edge
+test("the road in stops at Cuttriss Street's edge, with concrete up to the kerb, and none of it lies on the street", () => {
+  const p = town.roads.filter(r => town.names[r[4]] === "Cuttriss Street" && r[0] <= 3).map(r => ({ half: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })), back = (x, z) => Math.min(...p.map(r => Math.min(...r.p.slice(1).map((b, i) => { const a = r.p[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); })) - r.half));
+  for (const { parts, small } of BOTH) { let near = 9; for (const q of parts) for (let i = 0; i < q.positions.length; i += 3) { const x = q.positions[i], z = q.positions[i + 2]; if (x > 940 && x < 956 && z > -1140 && z < -1118) near = Math.min(near, back(x, z)); } assert.ok(near > 0 && near < .2, `${near.toFixed(2)} m back from it${phone(small)}`); } });
 test("New to check takes you to clear spots that look at the pavilion and down the BMX track", () => {
   const list = app.slice(app.indexOf("const INV_NEW = [")), at = name => list.match(new RegExp(`\\["${name}.*?", (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+)\\]`)).slice(1).map(num), sees = ([x, z, yaw], ring, far) => { const d = [-Math.sin(yaw), -Math.cos(yaw)]; return along([[x, z], [x + d[0] * far, z + d[1] * far]], .2).some(p => inside(ring, ...p)); };
   const oval = at("Thompson Reserve, from Rod's photos"), bmx = at("The BMX track at Thompson Reserve"), box = [[728, -1160], [728, -1214], [800, -1214], [800, -1186]]; for (const { room } of BOTH) { assert.ok(room(oval[0], oval[1]) > 2); assert.ok(room(bmx[0], bmx[1]) > .5); }

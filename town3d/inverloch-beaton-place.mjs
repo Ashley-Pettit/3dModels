@@ -6,10 +6,10 @@
 // map has the shops' backs and the store a few metres off the aerial, each its own way, so what's in the yard goes by the walls here, not by the aerial. The land's half as steep again here as it is really.
 // Guesses: the backs and far sides of the units, most of the second one (trees hide it), the brick unit but for its end, and which cars are parked. Left out: the waste company's and the van's names, phone and web
 // addresses, number plates, and the signs too small to read.
-import { clear, line } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
-import { at, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
-import { at as shed, SHED, STORE, COOL, KERBED } from "./inverloch-beckett-back.mjs?v=7";
+import { clear, line } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
+import { at, box4, from, rect, dim, homeParts, gums } from "./inverloch-home-parts.mjs?v=4";
+import { at as shed, SHED, STORE, COOL, KERBED } from "./inverloch-beckett-back.mjs?v=8";
 
 // u metres east and v north, in the measure of Williams Street's homes (inverloch-home-parts.mjs). The two units' walls, the brick one's, and the land each stands on
 export const UNITS = [[-148, -134.65, -261.1, -253.2], [-164.2, -150.85, -261.3, -253.4]], BRICK = [-123.3, -115.1, -265.8, -255.2];

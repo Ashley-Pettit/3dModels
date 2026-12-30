@@ -11,8 +11,10 @@
 //   - it isn't in the iPhone app, which sends nothing you type to other players.
 // Claims go to Ash's Worker with the noticeboard's posts (tools/posts-worker), which keeps them till they're taken off (/kept/homes; a file on GitHub till 29 December 2026).
 // Two kinds of post: {k:"h", g: town, n: name, x, z, y: which way the sign looks} and {k:"hx", h: the claim's id}, which takes it off.
-// Asking for a house to be updated writes an email to Ash in your own email app, as "make this house high res" does on a for sale sign: nothing you type there is kept in the game.
-import { read, press, cleared, within } from "./front-doors.mjs?v=2";
+//
+// **Off since 30 December 2026** (Ash: "remove claim house for now"): `CLAIMING` in app.html. No signs, nothing in Layers, nothing to press, and nothing asked for. What's been claimed is still kept, so it's all there if he wants it back.
+// This is still fetched in Inverloch, for its card and for what's a house, which house-upgrades.mjs goes by (P.kit). Asking for your house to be updated for nothing went the same day ("Remove the old free upgrade").
+import { read, press, cleared, within } from "./front-doors.mjs?v=3";
 
 export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://explore-posts.ashley-98e.workers.dev/kept/homes";
 export const TO = "Ashley@digital380.com.au", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
@@ -80,11 +82,8 @@ export const signs = (list, y0) => { const P = [], C = [], U = [], [W, H] = shee
     { const r = post / 2, lo = -.35, hi = low + .02; for (const [ax, az, bx, bz, col] of [[-r, r, r, r, wood], [r, r, r, -r, dark], [r, -r, -r, -r, wood], [-r, -r, -r, r, dark]]) quad(at(ax, lo, az), at(bx, lo, bz), at(bx, hi, bz), at(ax, hi, az), col); } });
   return { positions: new Float32Array(P), colors: new Float32Array(C), uvs: new Float32Array(U) }; };
 
-// asking for a house to be updated: the email. What's still missing from it, or null
+// what somebody says yes to before their house is done like the real one (house-upgrades.mjs)
 export const OK = "This is my home, or I have its owner's OK, and I'm happy for its outside to be shown here.";
-export const missing = ({ name, like, sure }) => !firstName(name) ? ["name", "Add your first name."] : String(like || "").trim().length < 8 ? ["like", "Say what it looks like now, in a few words."] : !sure ? ["sure", "Tick the box if it's your home."] : null;
-export const email = ({ name, like, town, link }) => { const subject = `House update: ${says(firstName(name))}, ${town}`, body = ["Please update my house in Explore.", "", `First name: ${firstName(name)}`, `Town: ${town}`, ...(link ? [`Where it is: ${link}`] : []), "", "What it looks like now:", String(like).trim(), "", OK, "",
-  "Photos of the front help a lot: please attach one or two.", ""].join("\r\n"); return { subject, body, href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }; };
 
 const CSS = `
 .bs-home { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(350px, calc(100% - 24px)); max-height: calc(100% - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.4 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); }
@@ -94,13 +93,13 @@ const CSS = `
 .bs-home p { margin: 8px 0 0; } .bs-home .ck { color: #c9d3de; font-size: 0.82rem; }
 .bs-home .x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .bs-home label.line { display: block; margin: 10px 0 0; font-weight: 700; }
-.bs-home input[type=text], .bs-home textarea { display: block; width: 100%; min-height: 44px; margin-top: 4px; box-sizing: border-box; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 500 16px/1.35 var(--ui, system-ui, sans-serif); resize: vertical; } .bs-home textarea { min-height: 84px; }
-.bs-home input::placeholder, .bs-home textarea::placeholder { color: rgba(255, 255, 255, 0.62); }
+.bs-home input[type=text] { display: block; width: 100%; min-height: 44px; margin-top: 4px; box-sizing: border-box; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 500 16px/1.35 var(--ui, system-ui, sans-serif); }
+.bs-home input::placeholder { color: rgba(255, 255, 255, 0.62); }
 .bs-home label.pick { display: flex; flex-flow: row nowrap; align-items: flex-start; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 10px 2px 4px; cursor: pointer; } .bs-home label.pick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #ffd257; } .bs-home label.pick span { flex: 1; min-width: 0; }
 .bs-home .go { display: block; width: 100%; min-height: 48px; margin: 10px 0 0; box-sizing: border-box; padding: 8px 14px; border: 0; border-radius: 999px; background: #ffd257; color: #1b1830; font: 750 0.98rem/1.25 var(--ui, system-ui, sans-serif); cursor: pointer; }
 .bs-home .go.two { background: rgba(255, 255, 255, 0.14); color: #fff; } .bs-home .go:disabled { opacity: .6; cursor: default; }
 .bs-home .bad { color: #ffc9c9; font-weight: 700; } .bs-home .bad:empty { display: none; }
-.bs-home button:focus-visible, .bs-home input:focus-visible, .bs-home textarea:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
+.bs-home button:focus-visible, .bs-home input:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
 @media (max-height: 520px) { .bs-home { top: calc(54px + env(safe-area-inset-top)); width: min(340px, calc(100% - 330px)); min-width: 270px; } }`;
 
 // everything there is about the town's claims: what's been kept, then the last day's posts. Asked for as the town loads. null: neither came
@@ -109,8 +108,8 @@ export const ask = async (get = fetch) => { const o = () => ({ cache: "no-store"
   if (kept.status === "fulfilled") { for (const c of kept.value.h || []) out.push({ k: "h", ...c }); for (const h of kept.value.x || []) out.push({ k: "hx", h, id: h, time: 1 }); }
   if (live.status === "fulfilled") for (const l of live.value.split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") out.push(ev); } catch {} } out.whole = kept.status === "fulfilled" && live.status === "fulfilled"; return out; };
 
-// town: its short name (inv, moo) and what it's called. posts: what ask() found, or a promise of it. ok: whether a name can be shown. link(at): the address that opens the town at a spot. dry: nothing is sent (a scripted browser). bright: a town whose model can't give the signs a light of their own (Moorooka's)
-export function installClaims(T, m, { town, called, root, canvas, fly, toast, posts, ok = () => true, link = () => null, playing = () => false, shut = () => {}, goTo, others = () => [], shop = () => false, left = null, drawn = [], bright = false, dry = false, get = fetch }) {
+// town: its short name (inv, moo) and what it's called. posts: what ask() found, or a promise of it. ok: whether a name can be shown. link(at): the address that opens the town at a spot. claiming: false, and nobody can claim one or see who has. dry: nothing is sent (a scripted browser). bright: a town whose model can't give the signs a light of their own (Moorooka's)
+export function installClaims(T, m, { town, called, root, canvas, fly, toast, posts, ok = () => true, link = () => null, playing = () => false, shut = () => {}, goTo, others = () => [], shop = () => false, left = null, drawn = [], bright = false, claiming = true, dry = false, get = fetch }) {
   const P = { dead: false, list: [], open: null, due: false }, KEY = `an-house-${town}`, seen = []; let y0 = [], part = null, asked = performance.now(), from = null;
   const mine = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }, keep = c => { try { c ? localStorage.setItem(KEY, JSON.stringify(c)) : localStorage.removeItem(KEY); } catch {} };
   P.mine = () => { const c = mine(); return c && P.list.find(q => q.id === c.id) || null; };
@@ -124,7 +123,7 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   let raw = T.streetData?.town || null, homes = null; P.know = data => { if (!homes) raw = data || null; };
   const gone = left && m.fromLatLon ? cleared(...left, (a, b) => m.fromLatLon(a, b)) : undefined, known = () => { if (raw) { try { homes = read(town, raw); if (drawn.length && homes.rings) homes.rings = [...homes.rings, ...own]; } catch (e) { console.warn("Claiming a house: the front doors aren't known", e); } raw = null; } return homes; };
   const full = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .02) > 0 : !!m.solidAt?.(x, z); }, room = (x, z) => { const S = T.invStatic; return S?.wholeTown ? !S.depth(x, z, 0, 0, .5) : [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => !m.solidAt?.(x + a, z + b)); };
-  P.door = (eye, way) => { const F = fly(); return P.dead || !F || !foot() || held() || playing() || P.open?.typing ? null : press(town, known, eye, way, F.pos, { full, wall, gone, shop, others, ground: (x, z) => m.groundAt(x, z), rings: () => m.wallRings?.() || [], roads: () => T.roadsAll || [], set: globalThis.anSet, style: globalThis.anStyle }); };
+  P.door = (eye, way) => { const F = fly(); return P.dead || !claiming || !F || !foot() || held() || playing() || P.open?.typing ? null : press(town, known, eye, way, F.pos, { full, wall, gone, shop, others, ground: (x, z) => m.groundAt(x, z), rings: () => m.wallRings?.() || [], roads: () => T.roadsAll || [], set: globalThis.anSet, style: globalThis.anStyle }); };
   // whose house that is, if it's claimed: a sign close by, or one that has its back to the same wall
   const back = c => { const ux = -Math.sin(c.y), uz = -Math.cos(c.y); for (let d = .4; d <= SIGHT; d += .4) if (wall(c.x + ux * d, c.z + uz * d)) return [c.x + ux * d, c.z + uz * d]; return null; };
   const taken = ({ at: [x, z], out }) => P.list.find(c => { if (Math.hypot(c.x - x, c.z - z) > SIGHT) return false; const b = back(c), ix = x - out[0] * 1.3, iz = z - out[1] * 1.3; return !!b && Math.hypot(b[0] - ix, b[1] - iz) < 8 && [0, .2, .4, .6, .8, 1].every(k => wall(b[0] + (ix - b[0]) * k, b[1] + (iz - b[1]) * k)); });
@@ -142,7 +141,7 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   const work = () => { const next = settle(seen, town, ok); if (next.length === P.list.length && next.every((c, i) => c.id === P.list[i].id)) return false; P.list = next; P.due = true; return true; };
   const take = got => { if (P.dead || !got) return; asked = performance.now(); const have = new Set(seen.map(e => (e.message ?? e.k) + e.id)); for (const e of got) if (!have.has((e.message ?? e.k) + e.id)) seen.push(e); work(); const c = mine(); if (got.whole && c && Date.now() / 1000 - c.time > 120 && !P.list.some(q => q.id === c.id)) keep(null); };  // (yours has been taken off since)
   Promise.resolve(posts).then(take, () => {});
-  P.fresh = () => { if (!P.dead && !held() && performance.now() - asked > 45000) { asked = performance.now(); ask(get).then(take, () => {}); } };  // (as Layers opens: anyone's since you came)
+  P.fresh = () => { if (!P.dead && claiming && !held() && performance.now() - asked > 45000) { asked = performance.now(); ask(get).then(take, () => {}); } };  // (as Layers opens: anyone's since you came)
   const send = async body => { if (dry) return { id: "try" + Date.now().toString(36), time: Math.floor(Date.now() / 1000) }; const r = await get(POSTS, { method: "POST", body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status); return r.json(); };
   const add = (id, time, b) => { seen.push({ id, time, message: JSON.stringify(b) }); work(); if (P.due) draw(); };
   P.remove = async c => { const b = { k: "hx", h: c.id }, r = await send(b); if (mine()?.id === c.id) keep(null); add(r.id, r.time, b); };
@@ -155,7 +154,7 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   const button = (cls, text, f) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", e => { e.stopPropagation(); f(b); }); return b; };
   const show = (title, what, ...kids) => { const fresh = card.hidden; if (fresh) shut(); P.open = what; const hd = el("div", "hd"), x = button("x", "\u00d7", () => P.close(true)); x.setAttribute("aria-label", "Close"); hd.append(el("h2", "", title), x); card.setAttribute("aria-label", title); card.replaceChildren(hd, ...kids); card.scrollTop = 0; const F = fly(); from = F ? [F.pos.x, F.pos.z] : null;
     if (fresh) { clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; card.querySelector("[data-first]")?.focus({ preventScroll: true }); }, 350); } card.hidden = false; };  // (it can open as a finger lifts, and the phone's click comes just after, on whatever's under it by then)
-  const line = (text, tag, o) => { const l = el("label", "line", text), i = el(tag); Object.assign(i, o); l.append(i); return [l, i]; }, bad = () => { const p = el("p", "bad"); p.setAttribute("role", "alert"); return p; }, WHY = "Why doesn't my house look like the real one?";
+  const line = (text, tag, o) => { const l = el("label", "line", text), i = el(tag); Object.assign(i, o); l.append(i); return [l, i]; }, bad = () => { const p = el("p", "bad"); p.setAttribute("role", "alert"); return p; };
   const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // claiming the house in front of you, or the one whose front door you've pressed (door: from P.door)
@@ -167,26 +166,16 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
     const go = button("go", P.mine() ? "Move my name to this house" : "Claim this as my house", async () => { const n = firstName(i.value); if (!n) { no.textContent = "Type a first name, letters only."; i.focus(); return; } if (!ok(n)) { no.textContent = "Try another name."; i.focus(); return; } go.disabled = true; go.textContent = "Putting your sign in\u2026";
       try { const c = await P.claim(n, at); if (P.dead) return; P.mineCard(c, true); } catch { go.disabled = false; go.textContent = "Claim this as my house"; no.textContent = "That didn't save. Check your connection and try again."; } });
     i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } });
-    show("Claim this as my house", { at, typing: true }, l, sure, no, el("p", "ck", `A little sign goes in out the front, ${door ? "by the door" : "where you're facing"}. Everyone who visits will see it, so only claim the house you live in. Kids, ask a parent first. You can take it off any time.`), go, button("go two", WHY, () => P.why(() => P.start(door)))); };
+    show("Claim this as my house", { at, typing: true }, l, sure, no, el("p", "ck", `A little sign goes in out the front, ${door ? "by the door" : "where you're facing"}. Everyone who visits will see it, so only claim the house you live in. Kids, ask a parent first. You can take it off any time.`), go); };
 
-  // yours: go to it, take it off, ask for it to be updated
+  // yours: go to it, take it off
   P.mineCard = (c, just = false) => { if (!c) return P.start(); const no = bad(), rm = button("go two", "Take my name off", async () => { rm.disabled = true; rm.textContent = "Taking it off\u2026"; try { await P.remove(c); P.close(true); toast("Done. Your name's off it."); } catch { rm.disabled = false; rm.textContent = "Take my name off"; no.textContent = "That didn't save. Check your connection and try again."; } });
-    show(just ? `It's ${says(c.n)} now` : says(c.n), { c }, el("p", "", just ? "Your sign's in, out the front." : "This one's yours."), ...(off(c) > 25 && goTo ? [button("go", "Take me there", () => { if (goTo([c.x + Math.sin(c.y) * 4, c.z + Math.cos(c.y) * 4, c.y, 0]) === false) toast("Finish the game you're in first."); else P.close(true); })] : []), button("go two", WHY, () => P.why(() => P.mineCard(c))), rm, no); };
+    show(just ? `It's ${says(c.n)} now` : says(c.n), { c }, el("p", "", just ? "Your sign's in, out the front." : "This one's yours."), ...(off(c) > 25 && goTo ? [button("go", "Take me there", () => { if (goTo([c.x + Math.sin(c.y) * 4, c.z + Math.cos(c.y) * 4, c.y, 0]) === false) toast("Finish the game you're in first."); else P.close(true); })] : []), rm, no); };
 
   // someone else's. Nobody checks who claims a house, so nobody's asked who they are to take a name off one either
   P.sign = c => { if (mine()?.id === c.id) return P.mineCard(c); const no = bad(), rm = button("go two", "Not right? Take this name off", async () => { if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Tap again to take it off for everyone"; return; }
       rm.disabled = true; rm.textContent = "Taking it off\u2026"; try { await P.remove(c); P.close(true); toast("Done. The name's off that house, for everyone."); } catch { rm.disabled = false; rm.dataset.sure = ""; rm.textContent = "Not right? Take this name off"; no.textContent = "That didn't save. Check your connection and try again."; } });
     show(says(c.n), { c }, el("p", "", "Someone here has claimed this house as theirs. Nobody checks, so if it's your house and that's not you, take it off."), rm, no, el("p", "ck", "To claim your own, walk up to it and press its front door.")); };
-
-  // why it doesn't look like the real one, and asking for it to be updated
-  P.why = back => show(WHY, { why: true }, el("p", "", "Most houses here start as a simple shape, worked out from maps and photos taken from the air. Making one look like the real place is done one house at a time, from photos of its front, so it takes time and effort."),
-    el("p", "", "If you'd like yours done, ask, and it goes on the list."), button("go", "Ask for my house to be updated", () => P.update(back)), button("go two", "Back", back));
-  P.update = back => { const F = fly(), c = P.mine(), who = {}, [l1, i1] = line("Your first name", "input", { type: "text", maxLength: 40, autocomplete: "given-name" }), [l2, i2] = line("What does it look like now?", "textarea", { maxLength: 600, rows: 3, placeholder: "Cream brick, green tin roof, carport on the left\u2026" }), no = bad(), sure = el("label", "pick"), tick = el("input"), after = el("div"); after.hidden = true;
-    try { i1.value = c?.n || firstName(localStorage.getItem("an-player") || ""); } catch {} if (mouse()) i1.dataset.first = "1"; tick.type = "checkbox"; sure.append(tick, el("span", "", OK)); Object.assign(who, { name: i1, like: i2, sure: tick });
-    const at = c ? [c.x + Math.sin(c.y) * 4, c.z + Math.cos(c.y) * 4, c.y, .02] : F ? [F.pos.x, F.pos.z, F.yaw, F.pitch || 0] : null, made = () => email({ name: i1.value, like: i2.value, town: called, link: at && link(at.map((v, k) => +v.toFixed(k < 2 ? 1 : 3)).join(",")) });
-    const go = button("go", "Write the email", () => { const q = missing({ name: i1.value, like: i2.value, sure: tick.checked }); no.textContent = q ? q[1] : ""; if (q) { who[q[0]].focus(); return; } const a = el("a"); a.href = made().href; card.append(a); a.click(); a.remove(); go.textContent = "Open the email again"; after.hidden = false; });
-    after.append(el("p", "", `Press Send in your email app to finish, with a photo or two of the front if you can. If it didn't open, copy the request and email it to ${TO}.`), button("go two", "Copy the request", b => { const e = made(); (navigator.clipboard?.writeText ? navigator.clipboard.writeText(`To: ${TO}\n${e.subject}\n\n${e.body.replace(/\r/g, "")}`) : Promise.reject()).then(() => { b.textContent = "Copied"; }, () => { no.textContent = `That didn't copy. Email ${TO} instead.`; }); }));
-    show("Ask for my house to be updated", { typing: true }, l1, l2, sure, no, go, after, button("go two", "Back", () => P.why(back)), el("p", "ck", "This opens your own email app with the request written out, and where the house is. Only the outside is made to match. Nothing you type here is kept in the model.")); };
 
   // ---- a click or a tap on a sign. With Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null: it missed them
   P.tap = (eye, way, stop) => { if (P.dead || held() || !P.shown.length) return null; const q = hit(P.shown, y0, eye, way, stop); if (!q) { P.close(); return null; } if (off(q.c) > CLOSE) { P.close(); return { claim: q.c, go: { x: q.c.x + Math.sin(q.c.y) * 2.2, z: q.c.z + Math.cos(q.c.y) * 2.2 } }; } P.sign(q.c); return { claim: q.c, go: null }; };
@@ -199,9 +188,12 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   // a front door, there: app.html asks this last, once it's nobody's sign, picture or van you've pressed
   P.pressAt = (sx, sy) => { const door = !P.dead && !away && m.getCamera ? P.door(...sight(sx, sy)) : null; if (door) P.start(door); return !!door; };
 
+  // what house-upgrades.mjs goes by, so there's one card and one idea of what's a house (T.upgrades)
+  P.kit = { el, show, button, line, bad, held, foot, mouse, playing, toast, link, goTo, known, full, gone, others, put: () => away };
+
   // its line in Layers (services.mjs and council.mjs, ctx.more). once: it opens a card, it isn't something that's on or off
-  P.layer = { id: "house", head: "Homes", colour: "#ffd257", once: true, on: () => false, toggle: () => { const c = P.mine(); c ? P.mineCard(c) : P.start(); }, get name() { const c = P.mine(); return c ? `My house: ${says(c.n)}` : "Claim this as my house"; },
-    get what() { return P.mine() ? "Go to it, take your name off, or ask for it to be updated" : "Walk up to your house and press its front door, or stand out the front and press this. Your first name goes on a little sign there"; } };
+  P.layer = !claiming ? null : { id: "house", head: "Homes", colour: "#ffd257", once: true, on: () => false, toggle: () => { const c = P.mine(); c ? P.mineCard(c) : P.start(); }, get name() { const c = P.mine(); return c ? `My house: ${says(c.n)}` : "Claim this as my house"; },
+    get what() { return P.mine() ? "Go to it, or take your name off" : "Walk up to your house and press its front door, or stand out the front and press this. Your first name goes on a little sign there"; } };
 
   let last = 0;  // (four times a second, and never under a thumb)
   P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.due) draw(); if (P.open && from) { const F = fly(); if (F && (Math.hypot(F.pos.x - from[0], F.pos.z - from[1]) > (P.open.typing ? 14 : 9) || (P.open.at && !foot()))) P.close(true); } };

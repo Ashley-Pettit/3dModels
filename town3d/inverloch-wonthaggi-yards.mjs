@@ -7,8 +7,8 @@
 // Not here: phone numbers, the firewood man's and the digger's makers' names, number plates, the camera notice, the alarms, and what's wrong with the cars.
 //
 // u and v are the estate's own metres (inverloch-estate.mjs): u east, v south.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=14";
-import { scrub } from "./inverloch-scrub.mjs?v=3";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=15";
+import { scrub } from "./inverloch-scrub.mjs?v=4";
 
 const O = [-1114.9, -999.6], C = .99138, S = .13105;
 export const at = (u, v) => [O[0] + C * u - S * v, O[1] + S * u + C * v], uv = (x, z) => { const a = x - O[0], b = z - O[1]; return [a * C + b * S, b * C - a * S]; };

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, `"${from.trim().slice(0, 50)}" isn't where it was in app.html`); return app.slice(a, b); };
-const fight = win => new Function("window", "P", cut("    const NAMED = { s: 1", "    let sendRex = null;") + "\nreturn nameless;")(win, { nameOf: id => id === "b" ? "Visitor 7L5" : null });
+const fight = win => new Function("window", "P", "fairName", cut("    const NAMED = { s: 1", "    let sendRex = null;") + "\nreturn nameless;")(win, { nameOf: id => id === "b" ? "Visitor 7L5" : null }, n => n);
 
 test("the T-rex fight's words leave the app without the typed name", () => {
   const out = fight({ EXPLORE_APP: "ios" }), s = ["s", "f1", "Tom", 1, 2, 3];
@@ -39,9 +39,9 @@ test("no letters and no Tell the team form in the app: both send the name you ty
 });
 
 test("its Settings have the privacy page, a way to reach us, and nothing about sending your name", () => {
-  const about = cut("      const APP_PAGES = ", "      // suggested map changes"), draw = win => new Function("window", "el", "place", about + "\nreturn { priv, help };")(win, () => ({ innerHTML: "" }), "inv"), app1 = draw({ EXPLORE_APP: "ios" }), web = draw({});
+  const about = cut("      const APP_PAGES = ", "      // suggested map changes"), draw = win => new Function("window", "el", "place", "CLAIMING", about + "\nreturn { priv, help };")(win, () => ({ innerHTML: "" }), "inv", false), app1 = draw({ EXPLORE_APP: "ios" }), web = draw({});
   for (const page of ["privacy", "support"]) { assert.ok((app1.priv.innerHTML + app1.help.innerHTML).includes(`https://prime3d.au/inverloch-3d/${page}/`), page); assert.ok(readFileSync(new URL(`../app-ios/pages/${page}/index.html`, import.meta.url), "utf8").includes("Inverloch Prime")); }
-  assert.ok(!/sends the name you typed/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends the name you typed/); assert.equal(web.help, null);
+  assert.ok(!/sends the name you typed/.test(app1.priv.innerHTML)); assert.match(web.priv.innerHTML, /sends the name you typed/); assert.doesNotMatch(web.priv.innerHTML, /claim a house/, "nobody can, for now"); assert.equal(web.help, null);
 });
 
 test("the noticeboard stands there in the app with nobody's notes: none fetched, no button, nothing to open", () => {

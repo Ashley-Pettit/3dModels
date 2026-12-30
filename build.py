@@ -53,10 +53,10 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
                  "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
                  "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
                  "alt": "A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime."},
-         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 5, "every": True,
+         "inv": {"name": "Inverloch Prime", "home": "https://inverloch.prime3d.au/", "share": 7, "every": True,
                  "title": "Inverloch Prime: Inverloch, Victoria, in 3D",
                  "desc": "Walk, drive and fly around Inverloch in 3D. Visit the Rotary clock and the surf beach, or meet the local dinosaur. Free, in your browser, nothing to install.",
-                 "alt": "Inverloch Prime: the Rotary clock and the war memorial on A'Beckett Street, in 3D.",
+                 "alt": "Inverloch's town centre, torn down the middle: a real photo of the war memorial and the shops on the left, and the Rotary clock and A'Beckett Street in 3D in Inverloch Prime on the right.",
                  "place": {"@type": "Place", "name": "Inverloch", "address": {"@type": "PostalAddress", "addressLocality": "Inverloch", "addressRegion": "VIC", "postalCode": "3996", "addressCountry": "AU"},
                            "geo": {"@type": "GeoCoordinates", "latitude": -38.6338, "longitude": 145.728}, "sameAs": "https://en.wikipedia.org/wiki/Inverloch"}}}
 # the key IndexNow knows the site by (indexnow.org: how Bing, DuckDuckGo and the rest are told a page is new). It's meant to be public: having it on the site is what shows the site's ours
@@ -601,7 +601,7 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                     pd = Path(site) / name; assert not pd.exists(), f"{name} is already a page"
                     pd.mkdir(); shutil.copy(photo, pd / "share.jpg")
                     (pd / "index.html").write_text(share_page(said, f"{pl['name']}, {sub}", pl["what"], f"{top}{key}/", f"{top}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
-                        f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True, first=first_paint.hop_page(slug, app, "../")), encoding="utf-8")
+                        pl.get("alt") or f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True, first=first_paint.hop_page(slug, app, "../")), encoding="utf-8")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             write_manifest(ex, {"name": prime["name"] if prime else t, "short_name": on_phone, "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#12324d", "theme_color": "#0e0d16",

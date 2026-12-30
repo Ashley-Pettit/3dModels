@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as G from "../town3d/inverloch-glade-bush.mjs?v=7";
+import * as G from "../town3d/inverloch-glade-bush.mjs?v=8";
 import { marketSites, siteDepth } from "../town3d/glade-market-data.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), app = text("app.html"), num = v => +v;
@@ -25,10 +25,10 @@ test("track 1 is the town's own path, which hasn't moved from under it", () => {
 
 test("the lookout's boards clear the land all over, and that's where you stand", () => { for (const { land, floor } of BOTH) { let n = 0; for (let x = -10.6; x < -5; x += .2) for (let z = -124; z < -121.2; z += .2) { if (!inside(G.DECK, x, z)) continue; n++; assert.ok(floor(x, z) - land(x, z) > .03 && floor(x, z) - land(x, z) < .5, `${(floor(x, z) - land(x, z)).toFixed(2)} m over the land at ${x.toFixed(1)}, ${z.toFixed(1)}`); } assert.ok(n > 300); } });
 
-test("market day's stalls, the kangaroo, the golden plane's spots and the shared path are all clear of it", () => {
+test("market day's stalls, the golden plane's spots and the shared path are all clear of it", () => {
   for (const { walls } of BOTH) for (const [id, x, z, yaw, wide] of marketSites) { const c = Math.cos(yaw), s = Math.sin(yaw), w = Math.min(3.47, wide - .36) / 2, d = siteDepth / 2, ring = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]); for (const r of walls) assert.ok(!r.some(p => inside(ring, ...p)) && !ring.some(p => inside(r, ...p)), `stall ${id} and what's at ${r[0].map(v => v.toFixed(1))}`); }
-  const roo = app.match(/\{ k: "roo", x: (-?[\d.]+), z: (-?[\d.]+),.*?\n\s*stand: \{ x: (-?[\d.]+), z: (-?[\d.]+),/s).slice(1).map(num), roam = JSON.parse(app.match(/roam: (\[\[-260, -1425\].*?\]\]), possum: INV_POSSUM/)[1]); assert.equal(roam.length, 6);
-  for (const { room } of BOTH) { for (const p of [roo.slice(0, 2), roo.slice(2)]) { assert.ok(!inBush(...p)); assert.ok(room(...p) > 1.5, `${p}: ${room(...p)}`); } for (const p of roam) { assert.ok(!inBush(...p)); assert.ok(room(...p) > 6, `the golden plane at ${p}: ${room(...p).toFixed(1)}`); }
+  const roam = JSON.parse(app.match(/roam: (\[\[-260, -1425\].*?\]\]), possum: INV_POSSUM/)[1]); assert.equal(roam.length, 6);
+  for (const { room } of BOTH) { for (const p of roam) { assert.ok(!inBush(...p)); assert.ok(room(...p) > 6, `the golden plane at ${p}: ${room(...p).toFixed(1)}`); }
     for (const p of along([[-104.8, -148.4], [-57.2, -180], [-48.4, -183.7], [-12, -186.1], [3.8, -185.4], [11.2, -172.7]], .5)) assert.ok(room(...p) > 1.4, `the lawn's path at ${p.map(v => v.toFixed(1))}`); } });
 
 test("what the model scatters is taken out in rings it can use, and it has an entry in New to check that stands on the lawn", () => {

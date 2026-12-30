@@ -11,7 +11,7 @@
 // Left out: everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
 //
 // F: a front's own measure. u along it from its left end as you face it, o out from it to the street, and heights over the sea. Each stands on the path at its own door.
-import { four } from "./inverloch-kit.mjs?v=14";
+import { four } from "./inverloch-kit.mjs?v=15";
 import { topped } from "./inverloch-roof-tops.mjs?v=1";
 
 export const A3 = [[-140.21, -334.4], [-154.53, -335.6]], PIE = [[-154.53, -335.6], [-166.54, -337.01]], AGENT = [[-170.15, -337.44], [-177.66, -338.41]], BENNY = [[-177.66, -338.41], [-186.27, -339.52]],

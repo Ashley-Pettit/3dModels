@@ -12,8 +12,8 @@
 //
 // Guesses: which bush stands where inside it, the heights (off the photos by eye), the wires, and everything past where Rod walked (west of track 1 it's the aerial alone). Not here: the graffiti on the
 // Soundshell's back wall, the logos and web address on the festival's board, and the cameras.
-import { inside, clear, line, toLine } from "./inverloch-kit.mjs?v=14";
-import { bits } from "./inverloch-bits.mjs?v=5";
+import { inside, clear, line, toLine } from "./inverloch-kit.mjs?v=15";
+import { bits } from "./inverloch-bits.mjs?v=6";
 
 // ---- the tracks, down the middle
 // (the town's own path, from the wooden stairs to the sand. Its last part is track 1)

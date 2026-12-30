@@ -8,8 +8,8 @@
 //
 // Guesses: which plants, and how many; what the signs that face away from the photos say (the yellow one, and the two by the kerb); which posts the wires go to down the street.
 // Left out: number plates, the carnival's trucks, and what's on the blue plate under the street's name.
-import { clear, four, inside, line } from "./inverloch-kit.mjs?v=14";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=3";
+import { clear, four, inside, line } from "./inverloch-kit.mjs?v=15";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=4";
 
 // ---- Reilly Street's own measure: metres south down it from where it meets Bayview Avenue, and metres east of its middle
 const S = [-.12617, .99201], E = [.99201, .12617];

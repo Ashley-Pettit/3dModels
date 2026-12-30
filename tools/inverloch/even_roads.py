@@ -37,7 +37,7 @@ ROADS = [
          sides=[dict(name="Scarborough Street", part=47, back=False, at=400, far=70), dict(name="Hillside Avenue", part=122, back=True, at=144, far=38), dict(name="St Kilda Street", part=123, back=True, at=263, far=70)]),
     # along the foot of a bank, where a survey with a spot every 5 m has the bank come down over the road: 57 in 100 from side to side. Its level's 1 to 7 m out from the middle, on the sea side, where the road's shelf is
     # (and 100 m into Surf Parade: there was a dip 1 to 2 m deep where the one becomes the other. What's kept is the land under 1 Miller Terrace, whose floor goes by it)
-    dict(name="Ramsey Boulevard, west of Pensioners Point", parts=[480, 862], back=False, on=(10, 60), off=(870, 80), hold=(.005, .02), keep=[(-415.5, 146.2, 18, .3)], long=960, end=60, look=(-7, -5.5, -4, -2.5, -1), fine=30,
+    dict(name="Ramsey Boulevard, west of Pensioners Point", parts=[480, 861], back=False, on=(10, 60), off=(870, 80), hold=(.005, .02), keep=[(-415.5, 146.2, 18, .3)], long=960, end=60, look=(-7, -5.5, -4, -2.5, -1), fine=30,
          sides=[dict(name="Miller Terrace", part=246, back=False, at=108, far=25), dict(name="the car park's lane", part=482, back=False, at=374, far=40), dict(name="Abbott Street", part=125, back=False, at=687, far=60)]),
 ]
 WIDE, NARROW = (-6, -4.5, -3, -1.5, 0, 1.5, 3, 4.5, 6), (-3.5, -1.75, 0, 1.75, 3.5)   # how far out from the middle it's looked at: kerb to kerb and a bit
