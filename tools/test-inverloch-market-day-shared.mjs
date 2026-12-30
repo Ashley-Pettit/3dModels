@@ -9,24 +9,31 @@ const host = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
 const source = host.slice(host.indexOf('  function invMarketDay('), host.indexOf('  function invGladeMarketButton('));
 const settle = () => new Promise(ok => setTimeout(ok, 10));
 
-const worker = (layer = 'inverloch-market') => { const W = { rows: [], gets: 0, posts: 0, down: false };
+const worker = (layer = 'inverloch-market') => { const W = { pass: 'a-test-word', rows: [], gets: 0, posts: 0, down: false };
   W.fetch = async (url, o = {}) => { assert.ok(url.startsWith('https://worker.test/edits/' + layer));
     if (o.method !== 'POST') W.gets++; else W.posts++;
     if (W.down) throw new Error('offline');
     if (o.method !== 'POST') { assert.ok(url.endsWith('/all')); return { ok: true, json: async () => ({ paint: W.rows.slice(), gone: {} }) }; }
-    if (!/^ash(ley)?$/i.test(o.headers['X-Edits-Name'])) return { ok: false, status: 401 };
+    assert.ok(!('X-Edits-Name' in o.headers)); if (o.headers['X-Edits-Pass'] !== W.pass) return { ok: false, status: 401 };
     const e = JSON.parse(o.body); assert.equal(e.town, layer); assert.ok(Array.isArray(e.paint) && typeof e.gone === 'object'); W.rows.push(...e.paint); return { ok: true, status: 200 }; };
   return W; };
-const player = (W, name, make = 'invMarketDay', x = 0, z = -190, INV_UP = 0) => { let now = 100000; const P = { toasts: [], sets: [], held: false, blocked: false };
+const player = (W, name, make = 'invMarketDay', x = 0, z = -190, INV_UP = 0) => { let now = 100000; const P = { pass: name === 'Ash' ? 'a-test-word' : '', toasts: [], sets: [], held: false, blocked: false };
   P.market = { enabled: false, setEnabled(model, on, pose) { P.sets.push([on, pose]); if (on && P.blocked) return false; this.enabled = on; return true; } };
   P.T = { on: true, walk: true, pair: { cur: {} }, ...(make === 'invMarketDay' ? { glade: { market: P.market } } : { carnival: { get enabled() { return P.market.enabled; }, setEnabled: (on, pose) => P.market.setEnabled(null, on, pose) } }) };
   P.BS = { town: P.T, fly: { pos: { x, y: 6, z }, joys: [{ held: () => P.held }], touches: new Map() } };
   P.doc = { hidden: false };
   P.app = { BS: P.BS, exLoad: null, EDITS_API: 'https://worker.test/edits/', INV_GLADE_AT: [18.6, -178.55], INV_UP, performance: { now: () => now },
-    document: P.doc, fetch: W.fetch, playerName: () => name, toast: t => P.toasts.push(t) }; P.day = vm.runInNewContext(source + ';' + make, P.app)(P.T, {});
+    document: P.doc, fetch: W.fetch, adminOn: () => !!P.pass, editsPass: () => P.pass, adminOut: () => { P.pass = ''; return 'locked'; }, toast: t => P.toasts.push(t) }; P.day = vm.runInNewContext(source + ';' + make, P.app)(P.T, {});
   P.tick = async (ms = 1000) => { now += ms; P.day.frame(); await settle(); };
   P.press = on => { P.market.enabled = on; return P.day.pressed(on); };
   return P; };
+
+// (Ash here is whoever has Admin open, by its password: Ash, 30 December 2026, "Make admin features no longer name based")
+test("a name does nothing, and a password that's been changed since locks Admin and isn't tried again", async () => {
+  const W = worker(), ash = player(W, 'Ash'), sue = player(W, 'Sue'); sue.pass = W.pass; assert.equal(sue.press(true), true, 'under any name'); await settle(); assert.equal(W.rows.length, 1);
+  ash.pass = ''; assert.equal(ash.press(true), false); assert.equal(ash.day.keep(true), false); await settle(); assert.equal(W.rows.length, 1);
+  W.pass = 'another-word'; assert.equal(sue.press(false), true); await settle(); assert.deepEqual([sue.pass, sue.toasts], ['', ['locked']]); const n = W.posts; await sue.tick(9000); await sue.tick(9000); assert.equal(W.posts, n); assert.equal(W.rows.length, 1);
+});
 
 test("what Ash turns on stays on for everyone, and what he turns off stays off", async () => {
   const W = worker(), ash = player(W, 'Ash'), tom = player(W, 'Tom');

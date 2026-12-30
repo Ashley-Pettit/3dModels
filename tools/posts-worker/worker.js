@@ -11,11 +11,13 @@
 // Map edits (Ash, 21 December 2026: "I can't remember the github key for the construction worker, is it possible to use a cloudflare
 // worker instead?" ... "Yes"): a construction worker playing as Ash saves the town's map edits here, with a password, in place of the
 // GitHub key; every town loads them with its published edits.json.
-//   POST /edits/<town>        header X-Edits-Name: Ash (or X-Edits-Pass), body {town, v, paint, gone}   ->  {ok, id}
-//   POST /edits/<town>/check  header X-Edits-Pass                                ->  {ok}  (Settings checks the password)
+//   POST /edits/<town>        header X-Edits-Pass, body {town, v, paint, gone}   ->  {ok, id}
+//   POST /edits/<town>/check  header X-Edits-Pass                                ->  {ok}  (Settings, Admin is opened with it)
 //   GET  /edits/<town>/all                                                       ->  {paint: [...], gone: {kind: [...]}} (every save, in order)
-// The password: the first one checked or saved becomes it (only a salted hash is kept, in the settings table). 10 wrong tries an
-// hour from one sender, then it waits. Tables: edits(id, town, time, json), settings(k, v), fails(who, time).
+// The password (the app calls it the admin password): only a salted hash is kept, in the settings table. 10 wrong tries an hour from one
+// sender, then it waits. Everybody has the box for it since 30 December 2026 (Ash: "Make admin features no longer name based, instead under
+// admin they type password"), so the first one typed can't just become it any more: README.md says how to change it.
+// Tables: edits(id, town, time, json), settings(k, v), fails(who, time).
 // Taking a post down (Ash, 21 December 2026: "The only thing I care about is removing post. Can cloudflare worker do that?" ... "Yes"),
 // with the same map edits password, in place of the GitHub key:
 //   POST /hide/<topic>   header X-Edits-Pass, body = the post's id   ->  {ok}  (gone from /<topic>/json straight away)
@@ -53,15 +55,18 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 const rid = () => { const a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => a[x % a.length]).join(""); };
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("explore-posts:" + s)))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
 
-// The map edits password, for a save or a take-down: {res} (a refusal to send back) or {set} (true if this one just became it)
-// look: only reading, so it can't be what sets the password
+// Who's trying: their address, or on IPv6 the network it's in, as one home or phone has billions of those to try from
+const from = ip => { if (!ip.includes(":")) return ip; const [a, b = ""] = ip.split("::").map(s => s.split(":").filter(Boolean)), all = [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b]; return all.slice(0, 4).map(h => parseInt(h, 16)).join(":"); };
+// The admin password (the map edits password, it was), for a save or a take-down: {res} (a refusal to send back) or {set} (true if this one just became it)
+// look: only reading, so it can't be what sets the password. Nor can anything else, unless whoever has the D1 console has just said so: a row 'edits-open' in settings, the time it's good until
 async function password(req, env, now, look) {
-  const who = await hash(req.headers.get("CF-Connecting-IP") || ""), pass = req.headers.get("X-Edits-Pass") || "";
+  const who = await hash(from(req.headers.get("CF-Connecting-IP") || "")), pass = req.headers.get("X-Edits-Pass") || "";
   if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM fails WHERE who = ? AND time > ?").bind(who, now - 3600).first("n")) >= 10) return { res: json({ error: "too many wrong tries, wait an hour" }, 429) };
   if (pass.length < 6) return { res: json({ error: "password too short" }, 401) };
   const salt = (await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-salt'").first("v")) || rid(), key = await hash(salt + ":" + pass);
-  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v"); if (!have && look) return { res: json({ error: "no password set yet" }, 401) };
-  if (!have) await env.DB.batch([env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-salt', ?)").bind(salt), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-pass', ?)").bind(key)]);
+  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v");
+  if (!have && (look || !(Number(await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-open'").first("v")) > now))) return { res: json({ error: "no password set yet" }, 401) };
+  if (!have) await env.DB.batch([env.DB.prepare("DELETE FROM settings WHERE k = 'edits-open'"), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-salt', ?)").bind(salt), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-pass', ?)").bind(key)]);
   else if (have !== key) { await env.DB.prepare("INSERT INTO fails (who, time) VALUES (?, ?)").bind(who, now).run(); return { res: json({ error: "wrong password" }, 401) }; }
   return { set: !have };
 }
@@ -77,12 +82,9 @@ async function edits(req, env, parts, now) {
     return new Response(JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
   if (req.method !== "POST" || (what && what !== "check")) return json({ error: "not found" }, 404);
-  // Playing as Ash is enough to save map edits, no password (Ash, 22 December 2026, told that anyone who types his name could then change
-  // the map for everyone: "don't worry about people guessing ash"). Every save is a row of its own, so a bad one can be taken out again
-  // (delete it from the edits table), and a town takes 20 saves a minute at most. The check and taking posts down still need the password
-  const ash = !what && /^ash(ley)?$/i.test((req.headers.get("X-Edits-Name") || "").trim());
-  if (ash) { if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM edits WHERE town = ? AND time > ?").bind(town, now - 60).first("n")) >= 20) return json({ error: "too many saves, wait a minute" }, 429); }
-  else { const pw = await password(req, env, now); if (pw.res) return pw.res; if (what === "check") return json({ ok: true, set: pw.set }); }
+  // Always the password, whoever they say they are. (From 22 to 30 December 2026 the name Ash was enough to save: "don't worry about people guessing ash". Then: "Make admin features no longer name based".)
+  // Every save is a row of its own, so a bad one can be taken out again (delete it from the edits table)
+  const pw = await password(req, env, now); if (pw.res) return pw.res; if (what === "check") return json({ ok: true, set: pw.set });
   const body = await req.text(); if (!body || body.length > EDIT_MAX) return json({ error: body ? "too big" : "empty" }, 400);
   let e; try { e = JSON.parse(body); } catch { return json({ error: "not JSON" }, 400); }
   if (!e || !Array.isArray(e.paint) || typeof e.gone !== "object") return json({ error: "not map edits" }, 400);
