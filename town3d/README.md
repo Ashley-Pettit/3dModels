@@ -10468,7 +10468,7 @@ Ash: "needs a confirmation once photo is taken, saved to X with an easy way for 
 
 Ash: "Can you make it so I can take photos on phone and save to my photos". It was only in the drone there.
 
-- **The camera** is the computer's own button (`#bsPicBtn`), round, on the right under the row of icons, and under Go to with the phone on its side. The top row's full, and that row of icons goes as you go indoors. It isn't there in the race, the fight or Escape Artist.
+- **The camera** is the computer's own button (`#bsPicBtn`), third in the group top left with Settings and Join a friend (`.bs-lead`). For its first morning it was round and by itself on the right, as the top row was full. It isn't there in the race or Escape Artist: the rest of the row isn't either.
 - **It takes one as your finger lands,** not on the click: with a thumb on the stick, an iPhone never makes a second finger's tap a click. The click that follows a tap by itself is let go by.
 - **Saving it, on an iPhone:** the card the drone has had, with the photo and Save photo, comes up once no thumb's on a stick (`picShow`, now in every frame with a photo waiting, not only the drone's). A page can't put a photo in Photos by itself: Save photo opens the share sheet, and **Save Image** there does it.
   It says where it went after. A page isn't told what you pressed in the sheet, so it says "If you chose Save Image". An Android phone downloads it.
@@ -11514,3 +11514,13 @@ Ash: "In the helicopter there on mobile it's randomly zooming out and almost ins
 - **Now** you have to be low enough to be in there (`bsAloft`: in something, and the view over 3.2 m off the ground, is over it). On foot nothing's different, and a possum or the drone in a room still gets the wide view.
 - **The same thing on every screen:** the view also started 7 to 10 cm in front of you as it passed over one, and 30 cm over any wall, where it's 2.4 to 3.3 m that high up. That's fine in a room, but from the air it makes far surfaces flicker (`bsNearWall`). It goes by the same check.
 - Flown over all six at phone size, then walked into all six. `node --test tools/test-inverloch-steady-view.mjs`. **Not tried on an iPhone.**
+
+## Explore: the top buttons, tidied, with Take photo in the row on a phone (all three towns, 30 December 2026)
+
+Ash: "Polish the top btns on mobile and desktop, noting photo is soon coming to mobile".
+
+- **Three groups, built the same.** Settings, Join a friend, Take photo and Make it an app were circles of their own, each with its place worked out by hand. They're one group now (`.bs-lead`), like On foot and Sky view, and like the tools. What's pressed is white in all three, the keycaps are level, and the group is as wide as what's in it.
+- **Pictures for the tools.** Tide was the one with only a word. On a phone they're all pictures and one size, upright or on its side (it was pictures and a word or two between them).
+- **On a phone** On foot and Sky view sit midway between the group and Go to, the speed's level with the tools (it was 2 px lower), and each button is 44 px tall to a finger though it's drawn 38. On its side, the row starts clear of the corners and the camera, as the stick does, and the 36 px hole before Go to is 8 px like the rest.
+- **Take photo on a phone** is third in the group. It went live that morning as a round button by itself on the right, as the row was full. Under 400 px wide there's less round On foot and Sky view, up to 385 px Go to is its picture alone, and up to 345 px it's Sky and not Sky view.
+- Measured in Chrome with nothing nearer than 4 px to anything else: 320, 360, 375, 390, 402 and 820 px upright, and 667 and 874 on its side, in all three towns; on a computer from 760 to 3,440 px (Logan from 820). A photo taken with a thumb on Move keeps the stick held, and a swipe that starts on any of them still looks round. `node --test tools/test-top-buttons.mjs`. **Not tried on an iPhone.**
