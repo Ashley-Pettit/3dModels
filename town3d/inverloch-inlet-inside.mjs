@@ -77,7 +77,7 @@ export function installInlet(THREE, T, m, { grid, shade, small = false, root, fl
       if (d > GONE) { if (P.stage) { left ||= now; if (now - left > KEEP && !wait() && !folk?.holding) down(); } } else left = 0;
       if (d < MAKE && P.stage < 4) { const held = wait(), door = d < AT + 8; if (P.stage < 2) step(held ? small ? 1.6 : 3 : small ? 4 : 8); else if (!held || door) { if (P.stage === 2) { put(); P.stage = 3; try { m.insides()?.renderer?.initTexture?.(art.tex); } catch {} } else { people(); P.stage = 4; warm(); } } }
       if (P.stage === 4) { if (P.up ? d > SHOW + 12 : d < SHOW && (ready || d < AT)) { if (!wait() || d < AT + 8 || P.up) show(!P.up); } }
-      if (P.up && d < FAR || folk?.holding) { const [u, v] = uv(c.x, c.z), eye = [u, v, c.y - BASE]; if (P.up && d < FAR) heed(t, dt, F?.walk ? eye : null); folk?.frame(t, dt, eye, F); } else folk?.away(); hear(t, c, F);
+      if (P.up && d < FAR || folk?.out) { const [u, v] = uv(c.x, c.z), eye = [u, v, c.y - BASE]; if (P.up && d < FAR) heed(t, dt, F?.walk ? eye : null); folk?.frame(t, dt, eye, F); } else folk?.away(); if (mine && !folk?.holding) P.own(null); hear(t, c, F);
       // (once a visit: where to go for one)
       if (beer && !said && P.up && F?.walk && !busy() && !wait()) { const [u, v] = uv(F.pos.x, F.pos.z); if (within(u, v) && v > .1) { said = true; if (!(folk?.reach(u, v))) toast("Walk up to the bar to order a beer", 3200); } }
     } catch (e) { failed(e); } };

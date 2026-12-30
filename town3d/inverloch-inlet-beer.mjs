@@ -102,8 +102,8 @@ export function installBeer(THREE, T, m, { made, small = false, root, fly, wait 
   P.order = () => { if (P.state !== "idle" || !eyeNow) return false; const v = eyeNow[1], t = performance.now() / 1000; S.to = spotFor(v); const by = [...TAPPED].sort((a, b) => Math.abs(a.v - S.to) - Math.abs(b.v - S.to)); S.tap = by[Math.floor(Math.random() * 2)]; P.kind = S.tap.name; P.state = "pouring"; go("go", t); dip(); return true; };
   P.pick = () => { if (!canPick()) return false; P.holding = true; P.had = 0; Y.level = Y.want = GLASS.full; Y.froth = 1; Y.sip = -1; Y.was = null; S.on = false; S.level = S.froth = 0; go("taken", performance.now() / 1000); P.state = "taken"; snd()?.clink(.6); sent(true); if (back && Math.abs(fly().pitch - back.to) < .002) look(back.was); back = null; return true; };
   P.drink = () => { if (!P.holding || Y.sip >= 0 || P.had >= SIPS) return false; P.had++; Y.sip = 0; Y.want = P.had >= SIPS ? 0 : mix(.012, GLASS.full, 1 - P.had / SIPS); setTimeout(() => { if (!P.dead) snd()?.gulp(); }, 430); return true; };
-  // down it goes: on the bar or a table if you're in there, and out of your hand either way
-  P.drop = quiet => { if (!P.holding) return false; P.holding = false; Y.sip = -1; if (!quiet) snd()?.thud(); sent(false); if (quiet) label(); return true; };
+  // down it goes: on the bar or a table if you're in there, and out of your hand either way. quiet: at once (you've got into a car, or gone up to Sky view)
+  P.drop = quiet => { if (!P.holding) return false; P.holding = false; Y.sip = -1; if (quiet) Y.k = 0; else snd()?.thud(); sent(false); if (quiet) label(); return true; };
   P.press = pressed => { const w = P.says(); if (!w || w[0] === "*") return false; let did; if (w === "Order a beer") did = P.order(); else if (w === "Another beer") { P.drop(); did = P.order(); } else if (w === "Pick up your beer") did = P.pick(); else if (w === "Drink") did = P.drink(); else did = P.drop(); label(pressed); return did; };
 
   P.frame = (t, dt, eye, F) => { if (P.dead) return; eyeNow = eye; if (P.holding && (T.car?.in || F?.drive || !F?.walk)) P.drop(true); if (up) tend(t, dt, F?.walk ? eye : null); hold(t, dt, F); nodding(dt, F); label();
@@ -113,5 +113,7 @@ export function installBeer(THREE, T, m, { made, small = false, root, fly, wait 
   P.away = () => { if (!eyeNow) return; eyeNow = null; label(); if (said) eyeNow = [99, 99, 0]; };
   // (the room's gone out of sight. What's in your hand stays there)
   P.show = on => { up = on; if (!on) { for (const k of names) if (!["hand", "mine", "top", "glass"].includes(k)) set(k); if (P.state !== "idle") { P.state = "idle"; S.at = null; S.level = S.froth = 0; S.on = true; go("idle", 0); } } };
+  // (there's still some of it to draw: in your hand, or your hand going down)
+  Object.defineProperty(P, "out", { get: () => P.holding || !!Y.shown });
   P.S = S; P.Y = Y; P.dispose = () => { if (P.dead) return; if (P.holding) { P.holding = false; sent(false); } P.dead = true; main?.remove(); off?.remove(); style?.remove(); try { H.remove(); } catch {} };
   return P; }
