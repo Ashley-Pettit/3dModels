@@ -7916,6 +7916,7 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
   `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
 - **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
+- **Where Jump puts you at The Glade** (`look`) is by the foot of the steps since 30 December 2026. The old spot was on the open lawn, and three stalls have stood on it since the market's been up as the town opens, so all four events there put you somewhere behind them. `tools/test-inverloch-market-sites.mjs` keeps it clear of every stall.
 - **About 1.8 MB**: one piece, and one picture at twice its size. (It was at half, about 0.15 MB, until 29 December 2026: the date was only 48 dots across. Ash: "make a bit sharper". Moorooka's are the same.)
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
@@ -10332,8 +10333,8 @@ What moves you, what stops you, and how the sticks, the keys and the mouse work 
 
 Ash: "Remove collision from fences". You walk and drive straight through them now, in a game or not. They look as they did, and nothing crunches outside Escape Artist. Logan's never stopped anybody.
 
-- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush, a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
-  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the tops of the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
+- **What counts:** paling, picket, steel, mesh and wire fences, the rails round the oval and along the paths, slats, and low front walls up to 30 cm thick, whatever they're on. **What still stops you:** a building's walls, inside and out, a tree, a hedge or the edge of thick bush (but not beside Ayr Creek, since 30 December), a parked car, and a rail where there's a drop of 75 cm or more on the other side: the
+  jetties and footbridges, both lookouts and the beach stairs at Eagles Nest and Shack Bay, high verandahs, the rails on the skate ramps, retaining walls. The last ones are our call, so nobody walks off a deck.
 - **A new fence:** draw it with the kit's `fence` (`inverloch-kit.mjs`) and it's one already: `installRodsList` makes each inside `asFence`. Anywhere else, put `fence: true` on the corners you give the grid.
 - **The older ones** were drawn by hand, each in its own file, with nothing to say what they are. So everything thin that stopped you was measured in the finished town: how high it is, whether there's a roof over it, and the drop at its foot. Then the doubtful ones were looked up in the code. Their middles are in `inverloch-fences.mjs` (976) and
   `moorooka-fences.mjs` (163), and `fences` in `src/explore/collision.mjs` goes by them. If one's missed, add `fence: true` where it's drawn, not to the list.
@@ -10344,6 +10345,15 @@ Ash: "Remove collision from fences". You walk and drive straight through them no
   - only there some of the time: the carnival's fences.
 - **A click** on a fence takes you to the ground behind it. Nothing's put down standing in one (`taken`).
 - `node --test tools/test-fences.mjs`. Six walked into in the built town, and three in Moorooka: every fence let you through, and The Hub's inside wall didn't. **Not tried on an iPhone.**
+
+**What was left, and Ash picked off a list (Inverloch, 30 December 2026):**
+
+- **The skate park's ramps** had a wall along each side, rail or no rail. The rails still stop you, where one's drawn. The eight stretches with nothing to see (`EDGES`) stop you from the floor, where there's a yellow side to walk into, and not from up on a ramp, so you step or drive off. `frame` works it out: up on a ramp they're hidden from the grid (`hidden`), and they
+  stay hidden till you're 60 cm clear of the edge (3.2 m in a car), or you'd catch on the one you'd just come through.
+- **The bush beside Ayr Creek and its track** (138 pieces): you go in one side and out the other. The big gums, the houses, and the rails of the footbridge still stop you. Bush elsewhere (Eagles Nest, the angling club's shore) still does too: he picked this one.
+- **Benches** at the bowls club (21, and the one along the long shelter's back wall) and the footy club rooms (13). A bench under 2.65 m has let you through since 28 December: these are longer.
+- **Sign boards:** Inverloch Prime's three, the holiday park's welcome and map boards, The Caves and Shack Bay, and the RACV's low stone one.
+- `node --test tools/test-fences.mjs tools/test-inverloch-skate-park.mjs`. In the built town each was walked at from both sides, on a computer and a phone held upright. **Not tried on an iPhone.**
 
 ## Inverloch: the islands into the roundabout by the BP (29 December 2026)
 
