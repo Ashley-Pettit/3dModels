@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-bbq-shed.mjs?v=8";
-import { BARK, SEATS } from "../town3d/inverloch-rainbow-park.mjs?v=11";
+import * as S from "../town3d/inverloch-bbq-shed.mjs?v=9";
+import { BARK, SEATS } from "../town3d/inverloch-rainbow-park.mjs?v=12";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-bbq-shed.mjs"), A = S.at, say = p => p.map(v => v.toFixed(1)).join(", ");
 // (built with the rest of the park, which it stands in)

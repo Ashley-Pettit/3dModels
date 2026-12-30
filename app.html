@@ -12888,7 +12888,7 @@ const handle = async (m, post) => {
       // "When the game starts on desktop I can't use the menu as mouse moves the camera. Lock it until I press play")
       if (!BS.welcomed) { BS.welcomed = true; F.waitPlay = true; setTimeout(() => { F.waitPlay = false; }, 125000);
         const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
-        const saved = (ls("an-player") || "").trim(), needName = !saved, needTut = !ls("an-tut"), fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        const saved = fairName((ls("an-player") || "").trim()), needName = !saved, needTut = !ls("an-tut"), fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
         let onAt = 0; const t0 = performance.now(), wait = setInterval(() => { const T = BS.town, now = performance.now();
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
@@ -12962,7 +12962,7 @@ const handle = async (m, post) => {
           const poke = e => { if (!card.contains(e.target)) nudge(); };  // (passive, and only while the card's up: it never holds up a finger on the sticks)
           ["pointerdown", "wheel"].forEach(t => document.addEventListener(t, poke, { capture: true, passive: true }));
           const play = () => { if (!wrap.isConnected) return;
-            if (inp && !(inp.value || "").replace(/[<>]/g, "").trim()) { nameErr.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", nameErr.id); try { inp.focus({ preventScroll: true }); } catch {} return; }  // (no name yet: not without one)
+            if (inp && !fairName((inp.value || "").replace(/[<>]/g, "").trim())) { nameErr.textContent = inp.value.replace(/[<>]/g, "").trim() ? "Please try another name." : "Type your name to start."; nameErr.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", nameErr.id); try { inp.focus({ preventScroll: true }); } catch {} return; }  // (no name yet: not without one)
             ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
             if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
             if (privC.checked !== townPrivate()) { if (BS.town?.peers?.setPrivate) BS.town.peers.setPrivate(privC.checked); else townPrivateKeep(privC.checked); }
@@ -13610,7 +13610,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=77", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=78", assets: TOWN3D, place: "inv", pre: ["town.json?v=27832138", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -14269,13 +14269,14 @@ const handle = async (m, post) => {
           is a new van to everyone else, and with nothing left here to send again it was black: Ash, 28 December 2026, "bug when sharing vehicle, driver may have press i") */ t.source.data = { width: c.width, height: c.height }; t.anSent = true; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); if ((mooPhone || graphics && touch) && !c.kept) spent.add(c); };
       const wait = o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) { quay.all.children.push(o); quay.bytes += weigh(o.geometry); } };
       if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = Object.assign(new o.material.constructor(), { colorWrite: false, depthWrite: false }); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait);
+        if (touch && !mooPhone) scene.traverse(o => { if (o.name === "terrain" && !o.visible) wait(o); });  // (each square of the ground has plainer shapes for further off, one shown at a time: on a phone all of them go now, so none's sent as you walk)
         if (mooPhone) scene.traverse(o => { if (o.parent !== last) for (const q of [].concat(o.material || [])) { sent(q.map); sent(q.emissiveMap); } }); }  // (and Moorooka Square's own signs, which the model paints)
       quay.last = last; last.traverseVisible(wait);
       for (const o of last.children) { const M = o.material, t = M?.map, c = t?.source?.data, q = c instanceof HTMLCanvasElement ? first.get(c) : null;
         if (q && q !== t && q.repeat?.equals(t.repeat) && (!M.emissiveMap || M.emissiveMap === t)) { M.map = q; if (M.emissiveMap) M.emissiveMap = q; continue; } if (c instanceof HTMLCanvasElement && !q) first.set(c, t); sent(t); sent(M?.emissiveMap); }
       for (const c of spent) { c.anGone = `${c.width} x ${c.height}`; c.width = c.height = 0; }
-      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
-      try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
+      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), put = L.filter(o => o.name === "terrain" && !o.visible), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; for (const o of put) o.visible = true; renderer.autoClear = false;
+      try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; for (const o of put) o.visible = false; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
     // every picture the town has from one of these canvases is put on the graphics chip, and only its size kept, so the canvases can be emptied (bsSpent). False: this isn't the one town of the visit, so another may want them
     const sentAll = pics => { const { scene, renderer } = cur?.insides?.() || {}; if (!single() || log.length || !scene || !renderer?.initTexture) return false; const all = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture && pics.has(m[k].source?.data)) all.add(m[k]); });
@@ -21283,7 +21284,7 @@ const handle = async (m, post) => {
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
     const playing = inv ? import(new URL("inverloch-players.mjs?v=23", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
-    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
+    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21311,7 +21312,7 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=44", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // Inverloch's ground pictures, packed for the graphics chip as they arrive (Ash, 29 December 2026, of the memory check: "Compress the ground pictures"): the model asks it for each. Without it, or on a chip that can't read
     // them, they load as they always have. Waited for, as the model asks for its ground first thing
     const packing = inv ? import(new URL("ground-pack.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(m => { window.anGroundPack ??= m.groundPack(); }).catch(() => {}) : null;
@@ -21327,9 +21328,9 @@ const handle = async (m, post) => {
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
     if (inv) { T.agentsFor = invAgentsFor(T); T.agentsFor.early(); }  // (and who gets them, with the agents' rentals: Ash's switch)
     if (inv && !window.EXPLORE_APP) { T.upgradesFor = invUpgradesFor(T); T.upgradesFor.early(); }  // (and who's offered an upgrade to their house: the same. Not in the iPhone app, which has no claimed houses either)
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=23", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=94f4ec2f", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=24", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=94f4ec2f", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=23", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=24", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the houses people have claimed (Ash, 28 December 2026: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house"): a little sign out the front of each with a first
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed.
@@ -21343,27 +21344,27 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=12", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=4b04d637", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=13", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=4b04d637", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=bafde99a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the wreck of the Amazon, between the tide marks off the surf beach (Ash, 27 December 2026: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button"). Her info button is with the landmarks
-    const wrecking = inv ? import(new URL("inverloch-amazon.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the wreck of the Amazon could not be loaded", error); return null; }) : null;
+    const wrecking = inv ? import(new URL("inverloch-amazon.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the wreck of the Amazon could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
-    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
-    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
     const wading = inv ? import(new URL("inverloch-estuary.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
     const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
-    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
+    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
@@ -21373,13 +21374,13 @@ const handle = async (m, post) => {
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
     const housing = inv ? import(new URL("inverloch-open-house.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
-    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
+    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // doorways you can click, the room you're in and a way out, and a step back from the walls: in the houses, The Hub and both arcades (inverloch-indoors.mjs)
-    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
+    const insiding = inv ? import(new URL("inverloch-indoors.mjs?v=15", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: getting about indoors could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
-    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
+    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
@@ -21392,9 +21393,9 @@ const handle = async (m, post) => {
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=12" : "../moorooka-landmarks.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=32", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=21", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=155", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=33", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=22", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=157", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21402,7 +21403,7 @@ const handle = async (m, post) => {
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
     const chatting = inv ? import(new URL("inverloch-linda.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the guide behind the counter in The Hub's visitor centre, talked to the same way (Ash, 29 December 2026: "a person i can talk to about inverloch, she should offer to take me to their website outside of the game")
-    const guiding = inv ? import(new URL("inverloch-visitor-guide.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the visitor centre's guide could not be loaded", error); return null; }) : null;
+    const guiding = inv ? import(new URL("inverloch-visitor-guide.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the visitor centre's guide could not be loaded", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
     // Moorooka's are an ibis and a brush turkey, and those, koalas and echidnas about (Ash, 27 December 2026). They use Inverloch's file as well
     const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
@@ -21416,11 +21417,11 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
-    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=cf582999", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
+    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=6410d211", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=33", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=34", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -21436,7 +21437,7 @@ const handle = async (m, post) => {
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     // The Hub's finer things, drawn only when you're near it or inside (Ash, 29 December 2026: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if
     // im close or inside"). Not on the phones with the least memory, which stay on Low: The Hub's as it was there
-    const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
+    const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, nearing, guiding, insiding, packing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, nearAsset, guideAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
@@ -21622,7 +21623,7 @@ const handle = async (m, post) => {
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
         if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
-        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings; T.far = joinAsset?.farThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
+        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings; T.far = joinAsset?.farThings; T.still = joinAsset?.stillThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.lock === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -24026,7 +24027,7 @@ const handle = async (m, post) => {
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };
         const raceOn = () => { if (!T.race && (cfg.place === "moo" || cfg.place === "inv" || cfg.place === "logan") && !OFF.has("race")) try { if (cfg.place === "moo") T.raceLap(Math.floor(Math.random() * RACE_MOO_LAPS.length)); else T.race = townRace(T, m, F, ground, box, cfg.place === "logan" ? RACE_LOGAN : RACE_INV); } catch (e) { console.warn("Town model: the race couldn't start", e); } };
-        const tagOn = () => { if (chaseAsset && T.peers && !T.tag) try { T.tag = chaseAsset.installEscapeArtist(T, m, { root: $("bsFly") || box, view: $("bsTown") || box, fly: () => BS.fly, toast, myName: playerName, word: exSay, ground, share: townShareUrl, perk: () => townPerks().car, app: !!window.EXPLORE_APP, late: (msg, x) => exCrumb.late(msg, x), desk: matchMedia("(hover: hover) and (pointer: fine)").matches }); } catch (e) { T.tag = null; console.warn("Inverloch: Escape Artist could not be added", e); } };
+        const tagOn = () => { if (chaseAsset && T.peers && !T.tag) try { T.tag = chaseAsset.installEscapeArtist(T, m, { root: $("bsFly") || box, view: $("bsTown") || box, fly: () => BS.fly, toast, myName: playerName, fair: fairName, word: exSay, ground, share: townShareUrl, perk: () => townPerks().car, app: !!window.EXPLORE_APP, late: (msg, x) => exCrumb.late(msg, x), desk: matchMedia("(hover: hover) and (pointer: fine)").matches }); } catch (e) { T.tag = null; console.warn("Inverloch: Escape Artist could not be added", e); } };
         // Games on or off (Settings > Games): Escape Artist, the race, the potato hotrod with its T-rex, the golden rides and the possum's gold ring. Off, they're gone from the town, from Go to and from
         // the Prime signs, and nobody's game asks you in. Done there and then, and you're out of whatever you're in: anyone's T-rex fight or race puts you in it without asking, and the switch wouldn't turn off till
         // it was over (Ash, 28 December 2026: "The trex and escape artist they should not get invited to"). False only for rings you've started yourself, and Dino Land, which have an end of their own. Came by an invite to a game (?race, ?rex, ?escape): they're on for that visit
@@ -24036,12 +24037,12 @@ const handle = async (m, post) => {
           for (const k of ["race", "tag"]) { try { T[k]?.dispose?.(); } catch (e) { console.warn("Town model: a game couldn't be put away", e); } T[k] = null; } return true; };
         if (T.gamesOn) { raceOn(); tagOn(); } else T.car?.games?.(false);
         // opened from a race invite (?race=1&from=Ash): to the start line, ready (once: the link's bits are taken off the address)
-        try { const qs = new URLSearchParams(location.search); if (qs.has("race")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("race"); qs.delete("from");
+        try { const qs = new URLSearchParams(location.search); if (qs.has("race")) { const from = fairName((qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16)); qs.delete("race"); qs.delete("from");
           history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
           // (once the start card's gone: its Start took you off to Free view, out of the car it had just put you in)
           const go = () => { if (BS.town !== T || T.dead) return; if (BS.fly?.waitPlay) return setTimeout(go, 500); T.race?.arrive?.(from); }; if (T.race?.arrive) setTimeout(go, 3500); } } catch {}
         // opened from a T-rex fight invite (?rex=1&from=Ash, Inverloch): into the fight when there's word of it (townCar)
-        try { const qs = new URLSearchParams(location.search); if (qs.has("rex")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("rex"); qs.delete("from");
+        try { const qs = new URLSearchParams(location.search); if (qs.has("rex")) { const from = fairName((qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16)); qs.delete("rex"); qs.delete("from");
           history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); if (T.car?.rexArrive) setTimeout(() => T.car?.rexArrive?.(from), 3500); } } catch {}
         // (not in the iPhone app: a letter carries your typed name and whatever you write to another player, with nobody checking it. Its privacy page says the app sends neither, and App Store guideline 1.2 wants
         // words between players filtered and reportable)
@@ -24289,7 +24290,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=2",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=4",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=21",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=22",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=2",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27767,7 +27768,6 @@ const handle = async (m, post) => {
     ["Go to takes your car right to the plane or the kangaroo", "Get in any car, press Go to, then Jump, and pick the plane, the helicopter or the kangaroo (or any animal you can be): you and the car are put down right beside it. On foot, you're by the plane's door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -258.4, -480.2, 2.64, -0.05],
     ["The units across from the scout hall", "On Reilly Street: six brick units under pale iron roofs, two at the front with gardens and four up the drive in pairs, their garages on to a court. They were five plain boxes. Walk up the drive between the letterboxes", -134.6, -573.6, -1.45, 0.02],
-    ["Nothing built is drawn past 1 km on foot", "On the surf beach. The resort up on its hill is still there, and so are the houses near you, but far-off streets hidden behind them aren't drawn any more, so there's less to lag. Get in a car or fly, or press Sky view, and you see all of the town, as before", -2450, 1125, 2.394, -0.02],
     ["A'Beckett Street's real homes", "From across the road: the charcoal house on the corner of Alma Street, the brick one with the verandah, the weatherboards with the stone tower, the house in the trees, the white one with the long deck, and the one with the gable and the palm. They were plain boxes", -329, -375.6, 3.0, 0.02],
     ["Chat is read out more often", "Have someone in town with you type in Chat. With just the two of you it's read out wherever they are. With three or more, it's anyone within 60 m, and always whoever's riding with you. On a computer the first lines are in its own voice, until Emma's has downloaded", -72, -330, 0.0, -0.75],
     ["Skip, and the plane rings", "At the old airfield, by the plane. Walk up to Skip and say you're in: ten gold rings go up. The clock starts as you leave the ground, and he remembers your best. Also at the bottom of Go to: Plane rings", 665.6, -2687.6, 0.41, -0.02],
@@ -33368,6 +33368,10 @@ const handle = async (m, post) => {
       .replace(/(^|[^\p{L}\p{N}'’])f\s*u\s*c\s*k\p{L}*/giu, "$1***")
       // then each word: the parts of it (what-the-...), or all of it with the dots and dashes out
       .replace(/[\p{L}\p{M}\p{N}@$!.*_'’\u00ad\u200b-\u200f\u2060\ufeff-]+/gu, w => { const parts = w.replace(/[^.*_'’-]+/g, q => bad(q) ? star(q) : q); return parts !== w ? parts : bad(w) ? star(w) : w; }); };
+  // A name with one of those in it isn't shown to anybody (Ash, 30 December 2026, of the names over people's heads): whoever has it is "Visitor 123", as with no name at all, on their own screen and on everyone else's, so an older
+  // copy of the app can't get one through. Names are run together more than chat is (BigDick69), so it's looked at with its capitals and its numbers taken as new words as well, and a few words that are only stopped in a name (NAME_BAD). fairName(n, or): the name, or `or` if it's a rude one
+  const NAME_BAD = /(^|[^\p{L}])(penis(es)?|vagina|boob(s|ies)?|nazis?|hitler|rapist|pa?edo(s|phile)?)(?!\p{L})/iu;
+  const fairName = (n, or = "") => { const seen = fairName.seen ||= new Map(), k = String(n || ""); if (!seen.has(k)) { if (seen.size > 300) seen.clear(); const words = k.replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 "); seen.set(k, ![k, words, words.replace(/\p{N}+/gu, " ")].some(q => NAME_BAD.test(q) || invBoardClean(q) !== q)); } return seen.get(k) ? k : or; };
   function townBoard(T, m) {
     const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://explore-posts.ashley-98e.workers.dev/" + B.topic;
     const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.23, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.23;  // (on the face of the brick)
@@ -62305,7 +62309,7 @@ const handle = async (m, post) => {
     panel(-43.63,-413.83,-1.44);
     if (globalThis.anFour) { panel(-42.3,-304.05,.05); panel(-43.33,-304.55,-.785); }  // (and off 4 Williams Street's corner)
 
-    const common={doubleSide:true,roughness:.94,onGround:true,matrix:new THREE.Matrix4().elements};
+    const common={doubleSide:true,roughness:.94,onGround:true,cut:true,matrix:new THREE.Matrix4().elements};
     // Drawn as the model draws its streets: no shadow of their own on the ground beside them, and the same pull towards the camera
     // (inverloch-model.js, polygonOffset -2, -4). Without that the streets showed over these from a few metres off, however thin the lap.
     const onMesh = d => { d.castShadow=false; if (d.material) Object.assign(d.material,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); };
@@ -65599,7 +65603,7 @@ float anNoise(vec2 p) {
   // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
   const testerName = n => navigator.webdriver !== true || /^tom\b/i.test(n) ? n : "Tom";
   const playerName = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim().slice(0, 16); } catch {}
-    n = testerName(n);
+    n = fairName(testerName(n));
     if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = "Visitor " + id; } return n; };
   // Yourself, seen from behind, once you zoom out on foot (and as a giant): your figure (hi-vis and a hard hat) stands where you
   // are, arms swinging as you go, and the view sits about 5 m behind and just over head height, looking the same way (pulled
@@ -66464,7 +66468,7 @@ float anNoise(vec2 p) {
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     // (the iPhone app sends no name you typed and shows none that others did: its privacy page says so. Besides "name" itself (tell and named,
     // below) and a race's (townRace), some words of the T-rex fight carry one, and one of a seat swap. They're taken out here, both ways)
-    const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!window.EXPLORE_APP || !Array.isArray(d) || !NAMED[d[0]]) return d; const nm = id ? P.nameOf(id) || "A visitor" : ""; d = d.slice(); d[2] = nm;
+    const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!Array.isArray(d) || !NAMED[d[0]]) return d; if (!window.EXPLORE_APP) { const L = d[0] === "lob" && Array.isArray(d[4]) ? d[4] : null; if (!id || ![d[2], ...(L || [])].some(n => n && !fairName(n))) return d; d = d.slice(); d[2] = fairName(d[2]); if (L) d[4] = L.map(n => fairName(n, "Visitor")); return d; } const nm = id ? P.nameOf(id) || "A visitor" : ""; d = d.slice(); d[2] = nm;
       if (d[0] === "lob" && Array.isArray(d[4])) d[4] = id ? [nm, ...d[4].slice(1).map(() => "Visitor")] : ["Host", ...d[4].slice(1)]; return d; };
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(nameless(d), to); } catch {} };  // (the T-rex fight with friends: townCar)
     let sendRace = null, soloId = null; P.myId = () => room?.id || (solo ? soloId ||= tagKept()?.me || Math.random().toString(36).slice(2, 10).padEnd(8, "0") : null);  /* (in private mode, an id of your own, for a game against bots) */ P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && !gone(q.b) && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
@@ -66523,7 +66527,7 @@ float anNoise(vec2 p) {
         if (dt < 1.2 && Math.hypot(vx, vz) < 140) { const e = 0.6; s.vx = (pv.vx || 0) + (vx - (pv.vx || 0)) * e; s.vy = (pv.vy || 0) + (vy - (pv.vy || 0)) * e; s.vz = (pv.vz || 0) + (vz - (pv.vz || 0)) * e; s.vh = bsClamp((pv.vh || 0) + (vh - (pv.vh || 0)) * e, -6, 6); } }
       q.a = q.b && now - q.b.t < 1500 ? (q.shown || q.b) : s; q.b = s; q.from = now; };
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
-      const q = peers.get(id), name = window.EXPLORE_APP ? "Visitor " + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || "Visitor";  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ const fresh = q.name !== name; q.name = name; if (fresh) nameIn(id, name); q.el.textContent = name; q.el.dataset.k = ""; /* (so it's looked at again: a chat, or whose drone it is) */ } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
+      const q = peers.get(id), some = "Visitor " + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1"), name = window.EXPLORE_APP ? some : fairName(String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || "Visitor", some);  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ const fresh = q.name !== name; q.name = name; if (fresh) nameIn(id, name); q.el.textContent = name; q.el.dataset.k = ""; /* (so it's looked at again: a chat, or whose drone it is) */ } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
     // a bot in Escape Artist (escape-artist.mjs), put in with the others so it's drawn, named and pointed to as they are. v: its { k, x, y, z, h, p, r }, or null when it goes. Played on this phone, it's told
     // every frame and drawn right there. Someone else's comes a few times a second with their clock (at), and glides as they do. Nobody can invite one, or slip it a love potion (q.bot)
     // (and whose name's the pink one there, the escape artist's, or null for nobody's)
@@ -66668,7 +66672,7 @@ float anNoise(vec2 p) {
       // your player: the name over you and the colour of your top
       const you = el("div", "bs-me-sec"), lab = nameLabel(el("label", "bs-me-lbl", "Name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
       inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); }; inp.onkeyup = e => e.stopPropagation();
-      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(`Your name is ${playerName()}.`, 2200); };
+      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v && !fairName(v)) { inp.value = fairName(localStorage.getItem("an-player") || ""); toast("Please try another name.", 2600, true); return; } if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(`Your name is ${playerName()}.`, 2200); };
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
@@ -67013,7 +67017,7 @@ float anNoise(vec2 p) {
       const say = { yes: "said yes. They're on their way.", came: "opened your invite and joined you.", no: "can't come right now.", late: "didn't answer your invite." }[kind];
       if (say) withName(who => toast(`${who} ${say}`, 3200, true)); };
     // here by an invite link: once you're in town and can see them, straight to them
-    try { const qs = new URLSearchParams(location.search); if (qs.has("join")) { invArrive = { id: (qs.get("join") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16), name: (qs.get("from") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16), from: 0 };
+    try { const qs = new URLSearchParams(location.search); if (qs.has("join")) { invArrive = { id: (qs.get("join") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16), name: fairName((qs.get("from") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16)), from: 0 };
       qs.delete("join"); qs.delete("from"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } } catch {}
     const invLook = now => { const A = invArrive; if (A && solo && !F.waitPlay) { invArrive = null; return toast(`Private mode is on, so you can't join ${A.name || "your friend"}. Turn it off in Settings, then open the link again.`, 6000, true); }
       if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
@@ -68578,7 +68582,7 @@ float anNoise(vec2 p) {
       if (race.state === "go" && now > race.nextHit) { race.nextHit = now + 28000 + Math.random() * 20000; const L2 = standings(), b = L2[0].you && L2[1]; if (b && !b.fin && race.m - b.m < 160 && TOT - race.m > 250) struck(["magpie", "storm", "joke"][Math.floor(Math.random() * 3)], b.id); } };
     // (the name that goes with a race you host, and the host's as it's shown. The iPhone app never sends the name you typed, or shows one
     // someone else did: its privacy page says so, app-ios/pages)
-    const myName = () => window.EXPLORE_APP ? "" : String(playerName() || "").slice(0, 16), theirName = (n, id, or) => esc((!window.EXPLORE_APP && n) || T.peers?.nameOf?.(id) || or);
+    const myName = () => window.EXPLORE_APP ? "" : String(playerName() || "").slice(0, 16), theirName = (n, id, or) => esc((!window.EXPLORE_APP && fairName(n)) || T.peers?.nameOf?.(id) || or);
     const banner = (t, sub, ms) => { legBox.replaceChildren(); const b2 = document.createElement("b"), s2 = document.createElement("span"); b2.textContent = t; s2.textContent = sub || ""; legBox.append(b2, s2);
       legBox.hidden = false; legBox.classList.remove("in"); void legBox.offsetWidth; legBox.classList.add("in"); clearTimeout(legT); legT = setTimeout(() => { legBox.hidden = true; }, ms); };
     const fanfare = big2 => { const N = big2 ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047]; N.forEach((f, i) => setTimeout(() => T.snd?.tone?.(f, f, i === N.length - 1 ? 0.55 : 0.16, 0.1, "square"), i * 120)); };
@@ -84996,7 +85000,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.tag?.look?.(); T.peers?.frame();
-    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.binRows?.frame(F.pos, F.joys?.some(j => j.held())); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.hubClose?.frame(); T.guideBody?.frame(); T.guide?.frame(); T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.upgradesFor?.frame(); T.upgrades?.frame(); T.agentsFor?.frame(); T.agents?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.flying?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.bots?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
+    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.binRows?.frame(F.pos, F.joys?.some(j => j.held())); T.whatson?.frame(); T.claims?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.xmasDay?.frame(); T.xmas?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.rooAsk?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.hubClose?.frame(); T.guideBody?.frame(); T.guide?.frame(); T.indoors?.frame(); T.sales?.frame(); T.art?.frame(); T.upgradesFor?.frame(); T.upgrades?.frame(); T.agentsFor?.frame(); T.agents?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); if (T.skatePark) { const w = T.car?.in ? T.car.where?.() : null; T.skatePark.frame?.(w?.x != null ? w : F.pos, w ? 3.2 : .6); } T.flying?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.bots?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
     if (T.walk && !T.car?.in && !F.home && !T.tween) T.players?.ease?.(F.pos);  // (out of the way of the ambulance and the paramedics on the oval)
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
@@ -85018,8 +85022,8 @@ float anNoise(vec2 p) {
       for (const g of roots) { if (g.rest || !g.list.length) continue; const L0 = g.list[0], p = M.copy(L0.place).multiply(T.toTG).multiply(L0.o.matrixWorld).elements, far = Math.hypot((g.x = p[12]) - F.pos.x, (g.z = p[14]) - F.pos.z) > (g.far ? 850 : 900);
         if (far) { if (!g.far) for (const L of g.list) L.h.setMatrix(L.i, AWAY); } else for (const L of g.list) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); g.far = far; } }
     // (what's too small to see from here isn't drawn: looked at every 20 frames, and as soon as you've gone 25 m, so nothing's missing when you jump somewhere)
-    // (and on foot nothing built is drawn past 1 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
-    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1000 : 0); } }
+    // (and on foot nothing built is drawn past 1.3 km: farThings. Not behind the loading screen: what isn't drawn there isn't sent to the graphics chip there)
+    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); T.still?.(T.pair.cur); T.far?.(T.pair.cur, !exLoad && globalThis.anOnFoot?.() ? 1300 : 0); } }
     if (T.glow) for (const E of T.glow) { const e = E.mat.emissive, k = E.mat.emissiveIntensity * 1e7 + e.getHex();
       if (k !== E.k) { E.k = k; E.h.setEmissive(E.i, e.r, e.g, e.b, E.mat.emissiveIntensity); } }
   }

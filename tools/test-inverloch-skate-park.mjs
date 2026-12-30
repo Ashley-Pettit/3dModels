@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ART, AWNING, FLOOR, HALL, RAMPS, SERVICES, SOLID, STREET, TOILETS, WALK, at, clearings, installSkatePark, uv } from "../town3d/inverloch-skate-park.mjs";
+import { ART, AWNING, EDGES, FLOOR, HALL, RAMPS, SERVICES, SOLID, STREET, TOILETS, WALK, at, clearings, installSkatePark, onRamp, uv } from "../town3d/inverloch-skate-park.mjs";
 import { uv as court } from "../town3d/inverloch-netball.mjs";
 import { invCivicCollision } from "../src/explore/collision.mjs";
 
@@ -34,6 +34,17 @@ test("nothing you can't see stops you between the path and the paintings: over t
   for (let u = -16.5; u <= 0; u += .5) for (const [a, b] of [[[u, 17.5], [u, 10.1]], [[u, 10.1], [u, 17.5]]]) assert.ok(walk(a, b) < .1, `stopped at ${u}, going ${a[1] > b[1] ? "in" : "out"}`);
   assert.ok(walk([-7.6, 18], [-9.5, 1.2]) < .1, "from where Ash stood to the big painting"); assert.ok(walk([-8, 1.5], [-8, -3]) > 1, "and the hall's wall still stops you");
 });
+// Ash, 30 December 2026, off a list: "the skate park's big ramps have invisible walls at the sides". A rail still holds you, and from the floor the ramp's side does
+test("up on a ramp you step off any side with no rail, on foot or in a car, and from the floor its side stops you", () => {
+  const W = invCivicCollision((x, z) => [x, z], () => false), own = installSkatePark(THREE, {}, { groundAt: land, addParts() {} }, { grid: { polygon: W.polygon, post() {} } }), step = .05, stay = () => { for (const [u, v] of [[-20, 1], [-20, -9]]) own.frame({ x: at(u, v)[0], z: at(u, v)[1] }); };
+  const walk = (a, b, room) => { stay(); const e = at(...b), p = { x: at(...a)[0], z: at(...a)[1] }, l = Math.hypot(e[0] - p.x, e[1] - p.z), dx = (e[0] - p.x) / l * step, dz = (e[1] - p.z) / l * step; own.frame(p); for (let i = Math.round(l / step); i--;) { const x = p.x, z = p.z; p.x += dx; p.z += dz; W.slide(p, x, z, room); own.frame(p); } return (e[0] - p.x) * dx / step + (e[1] - p.z) * dz / step < .1; };   // (all the way along: the end of a rail beside you can move you over a little)
+  const drive = (a, b) => { stay(); const A = at(...a), B = at(...b), h = Math.atan2(B[0] - A[0], B[1] - A[1]), n = 80; let p = A; own.frame({ x: p[0], z: p[1] }, 3.2); for (let i = 1; i <= n; i++) { const q = [0, 1].map(k => A[k] + (B[k] - A[k]) * i / n); if (!W.canDrive(p[0], p[1], h, q[0], q[1], h, 2.25, .95)) return false; p = q; own.frame({ x: p[0], z: p[1] }, 3.2); } return true; };
+  // each open side: from up on the ramp out over it, and from the floor beyond it in. (which way is up is whichever side of it has a ramp)
+  assert.equal(EDGES.length, 8); for (const [[a, v], [b]] of EDGES) for (const k of [.25, .5, .75]) { const u = a + (b - a) * k, s = onRamp(u, v + .3) ? 1 : -1, up = [u, v + s * 1.2], down = [u, v - s * 1.6]; assert.ok(onRamp(...up) && !onRamp(...down)); for (const room of [.35, .48]) { assert.ok(walk(up, down, room), `held at ${u.toFixed(1)}, ${v}`); assert.ok(!walk(down, up, room), `through its side at ${u.toFixed(1)}, ${v}`); } }
+  for (const [a, b] of [[[-23, 4.4], [-23, .8]], [[-24.7, 8.2], [-24.7, 11.4]], [[-37.2, 6.5], [-39.6, 6.5]], [[-37.35, 8.2], [-37.35, 11.4]]]) assert.ok(!walk(a, b, .35) && !walk(b, a, .35), `over the rail at ${a}`);
+  for (const [a, b] of [[[3, 7.6], [3, 14.4]], [[-21.6, 8], [-21.6, 14.6]]]) { assert.ok(drive(a, b), `a car's held at ${a}`); assert.ok(!drive(b, a), "and not from the floor"); }
+  assert.match(app, /T\.skatePark\.frame\?\.\(w\?\.x != null \? w : F\.pos, w \? 3\.2 : \.6\)/);
+});
 test("the way through by the toilets is level with the park, then runs down to Reilly Street with no step in it", () => {
   for (let v = 1; v > -11.5; v -= .5) assert.equal(h(8.9, v), 0, `under the awning at ${v}`); let last = 0; for (let u = 8.9; u < STREET - .05; u += .3) { const y = h(u, -9.2); assert.ok(y != null && Math.abs(last - y) < .03 && (u > 22 || y < .001), `${y} after ${last} at ${u.toFixed(1)}`); last = y; } assert.ok(AWNING.under > 2.2 && AWNING.u1 - TOILETS.u1 > 1.9);
 });
@@ -43,7 +54,7 @@ test("the heritage walk: every heading, in order from the north end, on the righ
   for (const L of [WALK, ART]) for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const [a, b, c, d] = L[i], [e, f, g, k] = L[j]; assert.ok(!(b < e - .001 && f < a - .001 && c < k - .001 && g < d - .001), `${L[i][4]} over ${L[j][4]}`); }
 });
 test("the town makes room: the hall's outline is cut back, the old pieces are gone, and it's loaded, installed and drawn over level ground", () => {
-  assert.doesNotMatch(app, /13\.7,-55\.6/); assert.match(app, /inverloch-skate-park\.mjs\?v=\d+/); assert.match(app, /globalThis\.anOwnSkatePark = !!skateAsset/); assert.match(app, /skateAsset\.installSkatePark\(/); assert.match(app, /for \(const own of \[roomsAsset, denAsset(?:, \w+)*, skateAsset(?:, \w+)*\]\)/); assert.ok(clearings[0].latLon.length > 4 && polys.length === SOLID.length + 1);
+  assert.doesNotMatch(app, /13\.7,-55\.6/); assert.match(app, /inverloch-skate-park\.mjs\?v=\d+/); assert.match(app, /globalThis\.anOwnSkatePark = !!skateAsset/); assert.match(app, /skateAsset\.installSkatePark\(/); assert.match(app, /for \(const own of \[roomsAsset, denAsset(?:, \w+)*, skateAsset(?:, \w+)*\]\)/); assert.ok(clearings[0].latLon.length > 4 && polys.length === SOLID.length + EDGES.length + 1);
   assert.match(model, /\.s==="skateboard"&&!globalThis\.anOwnSkatePark&&/); assert.match(model, /const anSk=anSkateLevel\(/); const worker = Buffer.from(/\bcf="([A-Za-z0-9+/=]{20000,})"/.exec(model)[1], "base64").toString(); assert.match(worker, /const anSk=anSkateLevel\(/);
 });
 test("the ground: level under the park and the hall, the town's own at its edges, on a 10 m and a 20 m grid", () => {

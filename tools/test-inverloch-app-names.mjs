@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, `"${from.trim().slice(0, 50)}" isn't where it was in app.html`); return app.slice(a, b); };
-const fight = win => new Function("window", "P", cut("    const NAMED = { s: 1", "    let sendRex = null;") + "\nreturn nameless;")(win, { nameOf: id => id === "b" ? "Visitor 7L5" : null });
+const fight = win => new Function("window", "P", "fairName", cut("    const NAMED = { s: 1", "    let sendRex = null;") + "\nreturn nameless;")(win, { nameOf: id => id === "b" ? "Visitor 7L5" : null }, n => n);
 
 test("the T-rex fight's words leave the app without the typed name", () => {
   const out = fight({ EXPLORE_APP: "ios" }), s = ["s", "f1", "Tom", 1, 2, 3];

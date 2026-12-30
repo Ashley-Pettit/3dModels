@@ -3,8 +3,8 @@
 // before the beach was rebuilt. The land itself, and where the scrub stops, are tools/inverloch/surf_club_shore.py's (its EDGE is this one), and the rows of young grass are inverloch-surf-beach.mjs's.
 //
 // Where each stick, creeper and star picket is, and the bank past the first 30 m, are by eye. Not here: the council's and the state's badges, the QR code, and the small print.
-import { inside, line, four } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { inside, line, four } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
 
 // the scrub's edge along the top of the bank, going east
 export const EDGE = [[-2410, 1043], [-2398, 1043], [-2391, 1040.5], [-2386, 1037.5], [-2381, 1034], [-2375, 1032], [-2365, 1030.5], [-2355, 1029.5], [-2345, 1028.5], [-2335, 1027.5], [-2325, 1026.5], [-2315, 1026], [-2300, 1026], [-2285, 1027.5], [-2270, 1030], [-2255, 1034], [-2240, 1038], [-2230, 1040], [-2200, 1041], [-2180, 1041.5], [-2150, 1041], [-2130, 1041.5], [-2110, 1043.5]];

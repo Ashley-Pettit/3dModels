@@ -9,8 +9,8 @@
 // three far ones, the back walls beyond the white box and the roof aren't in the photos. The unit numbers, the agents' names and their phone numbers on the two boards are left off.
 //
 // One measure for all of it: u metres west along the front from the row's east end, o metres out towards Bayview Avenue from the front of the balconies.
-import { line, four, clear } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { line, four, clear } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
 
 const O = [-74.92217, -606.54058], D = [-.99197765, -.12641339], N = [.12641339, -.99197765], Y = 25.15;   // (heights are over this: the photos' own, and 15 cm to sit with the town's streets)
 export const P = (u, o) => [O[0] + D[0] * u + N[0] * o, O[1] + D[1] * u + N[1] * o], to = (...q) => q.map(p => P(...p));

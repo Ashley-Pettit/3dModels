@@ -6,10 +6,10 @@
 // walls are from number 4's listing (photos of 19 November 2025) and Google Street View (October 2025), looked at and drawn by hand; none of them is in here.
 // Guesses: the backs of them, which nobody's photo shows; that all eight fronts are the same as number 4's; what's round the pool past the one photo of it. The land falls to the west and the east in
 // the model as it does in life, but it climbs behind them faster than it should, so their back doors are cut into it. Left out: who lives there, what's on the balconies and in the garages.
-import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
-import { hedges } from "./inverloch-hedge.mjs?v=3";
-import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=3";
+import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
+import { hedges } from "./inverloch-hedge.mjs?v=4";
+import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=4";
 
 // each pair: where the wall between the two is, and how high their ground floor is. From that wall a house is 4.9 m wide, and its garage 3.5 m more, set back 6.4
 export const PAIRS = [[4.9, 22.15], [21.77, 22.55], [38.57, 22.35], [55.38, 22.08]], WIDE = 4.9, OUT = 8.4, BACK = 12.8, SET = 6.4;

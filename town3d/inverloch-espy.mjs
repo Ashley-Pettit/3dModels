@@ -10,8 +10,8 @@
 //
 // The hotel's own measure: u metres east along its wall on A'Beckett Street from that wall's true west corner, o out from it to the street; round the corner, t metres down Ramsey Boulevard's wall from the
 // corner, q out from it. Heights are over the solve's zero, 18 cm over the walkway at the front door.
-import { line, four } from "./inverloch-kit.mjs?v=14";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=3";
+import { line, four } from "./inverloch-kit.mjs?v=15";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=4";
 import { ISLANDS, outline, inset, inside } from "./inverloch-junction.mjs?v=3";
 
 const A = [-114.473, -332.287], E = [.99202, .12607], N = [.12607, -.99202], S0 = 5.64, FACE = .405, D = [-.4326, -.9016], Q = [.9016, -.4326];
