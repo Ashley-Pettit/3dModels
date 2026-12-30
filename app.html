@@ -5997,7 +5997,8 @@ const handle = async (m, post) => {
       try { if (tts.paused) tts.resume(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0.01; tts.speak(u); } catch {} };
     unlockOn.forEach(k => document.addEventListener(k, prime, { passive: true, capture: true }));
     // (all: every one of them is read, however many are waiting: what was said while you were away)
-    const say = (text, all) => { if (!all && q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
+    // (a swear word that's been taken out, ***, is left out, not read as "asterisk asterisk asterisk"; nothing's said if that's all there was)
+    const say = (text, all) => { const s = String(text).replace(/\*{3}/g, " ").replace(/\s+/g, " ").trim(); if (/\*{3}/.test(text) && !/[\p{L}\p{N}]/u.test(s)) return; if (!all && q.length >= 3) q.shift(); q.push(s.slice(0, 160)); next(); }; say.hush = () => { q.length = 0; }; return say; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
   aud.preload = "auto";
@@ -13094,11 +13095,14 @@ const handle = async (m, post) => {
   // at that (13 cm to its corners on the widest screen). It was 30 cm, which left a gap you could miss with a thumb (Ash, 24 December 2026: "I can't walk around it")
   const BS_NEAR = .3, bsIndoors = T => { const p = BS.fly?.pos; return !!p && !!T.openHouse?.holds(p.x, p.z); }, bsHall = T => { const p = BS.fly?.pos; return !!p && !!T.indoors?.hall(p.x, p.z); }, bsScene = T => T.model?.insides?.() || (T.footWalls && window.anCam ? { scene: window.anScene, camera: window.anCam } : null);
   const bsRoom = T => { if (bsIndoors(T)) return .18; if (bsHall(T)) return .3; const c = bsScene(T)?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  // In something and up in the air, you're over a building and not in it, though by the map alone you're in both places (Ash, 30 December 2026: "In the helicopter there on mobile it's randomly zooming out and almost instantly back in": a phone held upright went from 60 degrees
+  // to 82 and back each time the view passed over The Hub, an arcade or a house you can walk into). Down low it can still be in there: a possum, or the drone. A ceiling's 3 m up at most
+  const bsAloft = T => { const F = BS.fly; return !!F?.drive && F.pos.y - (T.model?.groundAt?.(F.pos.x, F.pos.z) ?? 0) > 3.2; };
   function bsNearWall(T) { const { scene, camera } = bsScene(T) || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
-    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && F?.walk && BS.town === T && bsIndoors(T)) { c.near = .07; c.updateProjectionMatrix(); } else if (c === camera && F?.walk && BS.town === T && bsHall(T)) { c.near = .1; c.updateProjectionMatrix(); } else if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly, low = c === camera && F?.walk && BS.town === T && !bsAloft(T); if (low && bsIndoors(T)) { c.near = .07; c.updateProjectionMatrix(); } else if (low && bsHall(T)) { c.near = .1; c.updateProjectionMatrix(); } else if (low && c.near > BS_NEAR && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   // A phone held upright sees 37 degrees across, a slit in a room a few metres wide: you couldn't see the doorways either side of you. In 1 Albatross Drive it opens
   // out to about 54 across, coming on over the last couple of metres to the door and going again as you leave (Ash, 24 December 2026: "I can't walk around it")
-  function bsHouseLens(T) { const F = BS.fly, c = T.openHouse && T.model?.insides?.()?.camera; if (!c || !F) return; const k = F.walk && !T.tween ? Math.max(T.openHouse.wide(F.pos.x, F.pos.z), T.indoors?.wide(F.pos.x, F.pos.z) || 0) : 0; if (!k && !c.userData.anFov) return;
+  function bsHouseLens(T) { const F = BS.fly, c = T.openHouse && T.model?.insides?.()?.camera; if (!c || !F) return; const k = F.walk && !T.tween && !bsAloft(T) ? Math.max(T.openHouse.wide(F.pos.x, F.pos.z), T.indoors?.wide(F.pos.x, F.pos.z) || 0) : 0; if (!k && !c.userData.anFov) return;
     const base = c.userData.anFov ||= c.fov, most = bsClamp(Math.atan(.51 / c.aspect) * 360 / Math.PI, base, 82), fov = base + (most - base) * k * k * (3 - 2 * k); if (Math.abs(fov - c.fov) > .01) { c.fov = fov; c.updateProjectionMatrix(); } if (!k) c.userData.anFov = 0; }
   // a walk with corners in it, in and round 1 Albatross Drive (T.openHouse.way): G.via is where to go in turn, and the view turns with you, a little ahead of each
   // corner, then to what you tapped. Not the big turn a tap makes in the street, which leaves you facing a wall in a room. Gives the way to go this frame, or null when there
@@ -33305,12 +33309,25 @@ const handle = async (m, post) => {
   // (posts go to Ash's own Worker, explore-posts, since ntfy.sh began refusing posts from web pages on 21 December 2026: tools/posts-worker)
   const INV_BOARD = { topic: "explore-inverloch-board-v7k3q", file: "https://explore-posts.ashley-98e.workers.dev/kept/board",
     wall: [43.99, 15.26, 42.88, 22.56], along: 2.43, nx: -0.989, nz: -0.146 };  // (along: the board's middle, metres from the wall's north end)
-  // (the swear words: whole words, with the usual tricks undone first: l33t letters, dots and repeated letters)
-  const INV_BOARD_BAD = /\b(f+u+c+k+\w*|f+u+k+(?:s|i+n+g?|e+d)?|f+c+k+\w*|f+k+n+\w*|(?:b+u+l+l+)?s+h+i+t+(?:s|t+y|t+e+r+s?|h+e+a+d+s?|e+d)?|c+u+n+t+s?|b+i+t+c+h+\w*|b+a+s+t+a+r+d+s?|d+i+c+k+(?:h+e+a+d+)?s?|p+i+s+s+(?:e+d|i+n+g)?|c+o+c+k+s?(?:u+c+k+e+r+\w*)?|w+a+n+k+(?:e+r+s?|i+n+g)?|t+w+a+t+s?|s+l+u+t+s?|w+h+o+r+e+s?|f+a+g+(?:s|g+o+t+s?)?|b+o+l+l+o+c+k+s?|a+r+s+e+(?:h+o+l+e+)?s?|a+s+s+h+o+l+e+s?|m+o+t+h+e+r+f+\w*|n+i+g+g+(?:a+|e+r+)s?|r+e+t+a+r+d+(?:s|e+d)?|p+r+i+c+k+s?|d+o+u+c+h+e+(?:b+a+g+)?s?|c+r+a+p+(?:s|p+y)?|b+u+g+g+e+r+s?|s+h+a+g+(?:s|g+e+d|g+i+n+g)?|p+u+s+s+y+|d+i+l+d+o+s?)\b/gi;
+  // (the swear words, for the noticeboard, the names on claimed houses and, since 30 December 2026, Chat: Ash, "Add prof filtering". Each is a whole word, any letter in it as often as you like; "." is anything. What's in an ordinary word or
+  // a name (Scunthorpe, Harshit, cockatoo) stays. tools/test-explore-chat-swearing.mjs has both kinds: add to it with a word here)
+  const INV_BOARD_BAD = new RegExp("^(?:" + [".*fuck.*", "fuk(?:s|in|ing|n|ed|er|ers)?", "fck.*", "fvck.*", "phuck.*", "fk(?:n.*|s|ing|ed)?", "muthaf.*", "motherf.*", ".*cunt(?!h).*",
+    "(?:bull|horse|dog|bat|dip|chicken|ape|holy|oh|no|jack|dumb)?shit(?:s|e|y|ty|tier|tiest|er|ers|ed|ing|head|heads|hole|holes|house|show|face|bag|bags|load|loads|storm)?",
+    "(?:sonofa)?bitch.*", "bastard(?:s)?", "dick(?:s|head|heads|face|wad|wads)?", "cock(?:s|head|heads|sucker|suckers|sucking)?", "piss(?:ed|es|ing|er|ers|y|head|heads)?", "wank(?:s|ed|er|ers|ing|y)?", "twat(?:s)?", "prick(?:s)?",
+    "slut(?:s|ty)?", "whore(?:s)?", "arse(?:s|hole|holes|wipe)?", "ass(?:hole|holes|wipe|wipes|hat|hats)", "dumbass(?:es)?", "bollock(?:s)?", "bugger(?:s|ed|ing)?", "crap(?:s|py)?", "shag(?:s|ged|ging)?", "douche(?:s|bag|bags)?", "knobhead(?:s)?",
+    "puss(?:y|ies)", "tits", "titties", "dildo(?:s)?", "cum(?:s|ming)?", "jizz", "blowjob(?:s)?", "handjob(?:s)?",
+    "nigg(?:a|as|az|er|ers)", "fag(?:s|ot|ots)?", "poofter(?:s)?", "retard(?:s|ed)?", "spastic(?:s)?", "boong(?:s)?", "coon(?:s)?", "abo(?:s)?", "gook(?:s)?", "kike(?:s)?", "paki(?:s)?"].join("|").replace(/[a-z]/g, "$&+") + ")$");
   const invBoardClean = text => { const leet = { "@": "a", "4": "a", "3": "e", "1": "i", "!": "i", "0": "o", "$": "s", "5": "s", "7": "t" };
-    // each word checked as it reads with its l33t undone and the dots and dashes in it taken out; a bad one is ***
-    return String(text || "").replace(/[\p{L}\p{N}@$!.*_-]+/gu, w => { const plain = w.toLowerCase().replace(/[@4310!$57]/g, c => leet[c] || c).replace(/[.*_-]+/g, "");
-      INV_BOARD_BAD.lastIndex = 0; return INV_BOARD_BAD.test(plain) ? "***" : w; }); };
+    // a word as it reads: its accents off, its l33t undone (a 1 can be an i or an l) and what's in between its letters taken out. A number's just a number
+    const plain = (w, one) => w.normalize("NFKD").toLowerCase().replace(/[1!]/g, one).replace(/[@4310!$57]/g, c => leet[c]).replace(/[^\p{L}\p{N}]+/gu, "");
+    const bad = w => /\p{L}/u.test(w) && [w, w.replace(/[^\p{L}]+$/u, "")].some(q => INV_BOARD_BAD.test(plain(q, "i")) || INV_BOARD_BAD.test(plain(q, "l")));
+    const star = w => "***" + (/[!.]*$/.exec(w)[0]);
+    return String(text || "")
+      // letters spaced out (f u c k, s.h.i.t), and that one split in two (fu ck). (No look-behind in any of these: an iPhone on iOS 16.3 or older can't read one)
+      .replace(/(^|[^\p{L}\p{N}'’])([\p{L}\p{N}@$!](?:[\s.,_*-]+[\p{L}\p{N}@$!](?![\p{L}\p{N}'’])){2,})/gu, (all, a, w) => bad(w) || /shit|bitch|nigger/.test(plain(w, "i")) ? a + "***" : all)
+      .replace(/(^|[^\p{L}\p{N}'’])f\s*u\s*c\s*k\p{L}*/giu, "$1***")
+      // then each word: the parts of it (what-the-...), or all of it with the dots and dashes out
+      .replace(/[\p{L}\p{M}\p{N}@$!.*_'’\u00ad\u200b-\u200f\u2060\ufeff-]+/gu, w => { const parts = w.replace(/[^.*_'’-]+/g, q => bad(q) ? star(q) : q); return parts !== w ? parts : bad(w) ? star(w) : w; }); };
   function townBoard(T, m) {
     const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://explore-posts.ashley-98e.workers.dev/" + B.topic;
     const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.23, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.23;  // (on the face of the brick)
@@ -65521,7 +65538,7 @@ float anNoise(vec2 p) {
     const last = (s, g) => s.left[g] || (all() ? Math.max(0, ...Object.values(s.left)) : 0);
     const back = async () => { if (asking) return; const s = load(), t = clock(), from = Math.min(...towns().map(g => last(s, g) || Infinity)); if (from === Infinity || t - from < 5000) { owed = false; if (!due) mark(); return; }
       asking = owed = true; asked = t; try { const d = await get(Math.ceil(Math.min(WEEK, Math.max(0, t - from)) / 1000) + 30), me = name().toLowerCase(), now = load(), was = new Set((due || []).map(q => q.id));
-        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, q.t) && Math.abs(at - q.time * 1000) < 120000));
+        const L = (Array.isArray(d?.m) ? d.m : []).filter(q => q && towns().includes(q.g) && typeof q.n === "string" && typeof q.t === "string" && q.n.toLowerCase() !== me && q.time * 1000 > last(s, q.g) - 30000 && !was.has(q.id) && !now.had.some(([k, at]) => k === q.id || k === line(q.n, tidy(q.t)) && Math.abs(at - q.time * 1000) < 120000));
         if (L.length) due = [...(due || []), ...L]; owed = false; if (!due) mark(); } catch {} finally { asking = false; } };
     return { back, get due() { return due?.length || 0; },
       // said by you: kept for the others
@@ -65531,7 +65548,7 @@ float anNoise(vec2 p) {
       gone() { if (!owed && !due) mark(); },
       frame() { const t = clock(); if (owed && asked > 0 && !asking && t - asked > 60000) back(); else if (!owed && !due && t - marked > 60000) mark();
         if (!due || !free()) return; const s = load(), L = due.sort((a, b) => a.time - b.time), few = L.slice(-MOST); due = null; for (const q of L) s.had.push([q.id, t]); save(s);
-        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, q.t))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
+        show(few.map(q => ({ who: tidy(q.n), text: tidy(q.t), at: q.time * 1000, town: q.g === town ? "" : SAID_TOWNS[q.g] })), L.length - few.length); for (const q of few) if (!aloud.has(line(q.n, tidy(q.t)))) read(`${tidy(q.n)} said: ${tidy(q.t)}`); aloud.clear(); mark(); } }; }
   // the card they come up on: it's on the page from the start, touches nothing but its own cross, and goes by its own animation, so nothing's written while a thumb's on a stick
   function awayCard(L, more, hush, now = Date.now()) { const el = document.getElementById("bsAway"); if (!el) return; const ul = el.querySelector("ul"), secs = Math.min(40, 8 + L.reduce((n, q) => n + 2 + q.text.length / 15, 0));
     const when = at => { const d = new Date(at), h = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date(now).toDateString() ? h : `${d.toLocaleDateString("en-AU", { weekday: "short" })} ${h}`; };
@@ -66296,7 +66313,8 @@ float anNoise(vec2 p) {
     // Chat (Ash, 15 November 2026: "Add chat, under emote chat. If I press chat then open up the keyboard. Show as cloud box above
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
-    const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    // (swear words come out as ***, both as you say it and as it comes in, so an older copy of the app or a made-up one can't get one through: Ash, 30 December 2026, "Add prof filtering")
+    const clean = t => invBoardClean(String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120)).slice(0, 120);
     // (not in the iPhone app, which has no typed chat, nor for a scripted browser: a test's chatter isn't for anyone)
     const away = window.EXPLORE_APP || navigator.webdriver ? null : townAway({ town: place, all: isAsh, name: playerName, store: localStorage, tidy: invBoardClean, read: s => chatVoice(s, true), show: (L, more) => { T.snd?.pop?.(); awayCard(L, more, () => chatVoice.hush()); },
       get: s => fetch(`${SAID_KEPT}?ago=${s}`, { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }), post: body => { fetch(SAID, { method: "POST", body, keepalive: true }).catch(() => {}); },
@@ -66719,10 +66737,11 @@ float anNoise(vec2 p) {
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
       const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
-      // (Ash, 16 November 2026: a note in settings about privacy)
+      // (Ash, 16 November 2026: a note in settings about privacy. Inverloch has its own words since 30 December 2026, as The Hub, the arcade and the surf club's garage are built from Rod's photos of the inside, and it still said none were
+      // used. Build another town's inside from photos and its words have to change too)
       // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
       const APP_PAGES = "https://prime3d.au/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
-      const priv = el("div", "bs-me-sec bs-me-priv"); priv.innerHTML = `<span class="bs-me-lbl">Privacy</span><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends the name you typed, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("div", "bs-me-sec bs-me-priv"); priv.innerHTML = `<span class="bs-me-lbl">Privacy</span>${place === "inv" ? "<p>Inverloch is mapped mainly from satellite and aerial photos. Photos taken around town were used to get the streets and buildings right.</p><p>A few places you can walk into, such as The Hub, the arcade at 10 A'Beckett Street and the surf club's garage, were built from photos taken inside. For privacy, the rooms inside homes are made up, and so is most of what's behind shop windows.</p>" : "<p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>"}${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends the name you typed, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location. That goes in private mode as well.</p><p>If you claim a house, the first name you type goes on a sign there for everyone to see, until somebody takes it off. Its street address isn't kept with it.</p><p>What you type in Chat is kept for a week with your name, so someone who's away can read it when they're back.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
       const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.n = n;

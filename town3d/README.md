@@ -10649,6 +10649,19 @@ Ash: "if someone msgs me whilst im not in the game, store the chats and play onc
 - **You're "away" when the page is hidden or closed.** Leave the game showing on a computer and walk off, and it counts you as there.
 - `node --test tools/test-explore-chat-kept.mjs` (the app's code against the Worker's, on a real SQLite).
 
+### Swear words come out of Chat (all three towns, 30 December 2026)
+
+Ash, with a picture of "You said fuck" over their head: "Add prof filtering". The noticeboard has had a filter since 13 December, and so did the "While you were away" card, but a line as it was said didn't. `INV_BOARD_BAD` and `invBoardClean` in `app.html`, one list for all of them.
+
+- **A swear word or a slur shows as `***`:** over you, over them, in the note at the top, and in what's kept for whoever's away. The rest of the line stays as it was typed.
+- **It's done twice,** as you say it and as somebody else's comes in (`clean` in `townPeers`), so an older copy of the app, or a made-up one, can't get one through.
+- **Read aloud, it's left out** (`chatVoice`), not read as "asterisk asterisk asterisk". A line that was nothing else isn't read.
+- **The usual ways round it are caught:** `f.u.c.k`, `f u c k`, `fu ck`, `sh1t`, `$hit`, `fuuuck`, `fück`. Somebody who really tries will still find one: add it to the list, and to the test.
+- **Ordinary words stay:** Scunthorpe, cockatoo, shiitake, Harshit. It was run over 275,000 English words, and every one it took out was meant. A few on the list are mild (crap, bugger), as they've been on the noticeboard, and a shag (the bird) and somebody called Dick come out as well.
+- **Not done:** the names people give themselves, which show over their heads, but for the noticeboard, the "While you were away" card and claimed houses.
+- No look-behind in its patterns: on an iPhone with iOS 16.3 or older that stops the whole page from opening.
+- `node --test tools/test-explore-chat-swearing.mjs`.
+
 ### The footpaths at the roundabout by the BP (29 December 2026)
 
 Ash, with a picture of the north island from Sky view: "You just redid this but it doesn't feel right. Either footpath or concrete middle bit is out". It was the footpaths: they were off the map's lines, and crossed up to 11 m along
@@ -11506,3 +11519,12 @@ Ash, of Frame-rate target in Settings (30 or 60): "Can you remove this and just 
   In Chrome, the real town was played refreshes 144, 60, 30 and 60 times a second and drawn 72, 60, 30 and 60.
 - **Not tried on a real iPhone or a fast monitor.** To hold it still for a test: `globalThis.__anFrameTarget = 30` or `60` before the town opens (`tools/playtest/performance` does).
 - `node --test tools/test-inverloch-frame-pace.mjs`
+
+## Inverloch: the view zoomed out and back in the helicopter (30 December 2026)
+
+Ash: "In the helicopter there on mobile it's randomly zooming out and almost instantly back in. Happens about every 60s or so".
+
+- **Why:** on a phone held upright the view opens out from 60 degrees to 82 in the three houses, The Hub and both arcades (`bsHouseLens`), so you can see the doorways. It went by where you were on the map and nothing else, so flying over one did it too: 47 m over 1 Albatross Drive it went 60, 82, 60.
+- **Now** you have to be low enough to be in there (`bsAloft`: in something, and the view over 3.2 m off the ground, is over it). On foot nothing's different, and a possum or the drone in a room still gets the wide view.
+- **The same thing on every screen:** the view also started 7 to 10 cm in front of you as it passed over one, and 30 cm over any wall, where it's 2.4 to 3.3 m that high up. That's fine in a room, but from the air it makes far surfaces flicker (`bsNearWall`). It goes by the same check.
+- Flown over all six at phone size, then walked into all six. `node --test tools/test-inverloch-steady-view.mjs`. **Not tried on an iPhone.**
