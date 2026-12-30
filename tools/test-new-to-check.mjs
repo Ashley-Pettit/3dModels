@@ -66,4 +66,4 @@ test("the built list has all of them, newest first, with the last few on show an
 test("everybody has it in Settings, and only Ash and his testers get the older ones, the admin ones and Copy where I am", () => {
   assert.match(app, /T\.news = \(\) => townNews\(cfg\.place, isExploreTester\(\)\)\.map\(/); assert.match(app, /T\.news \? flat\("new", "What's new", \(\) => \[newsSec\(\)\]\) : null/); assert.match(app, /if \(testing\) \{ const cp = act\("copy", "Copy where I am"/); assert.match(app, /testing = isExploreTester\(\), newsSec = /);
   // (one that takes you somewhere doesn't in the middle of a race or Escape Artist, and gets you out of what you're in)
-  assert.match(cut(app, "        const toNew = q => {", "        const goldOnes"), /if \(T\.startAt\(\[c\.x, c\.z, q\[4\], q\[5\]\]\) === false\) toast\(/); });
+  assert.match(cut(app, "        const toNew = q => {", "        const goldOnes"), /if \(T\.startAt\(\[c\.x, c\.z, q\[4\], q\[5\]\]\) === false\) toast\(/); assert.equal(app.split('"Finish the race first.", 2600, true)').length, 3, "it says why (in a town, a toast that isn't forced doesn't show)"); });
