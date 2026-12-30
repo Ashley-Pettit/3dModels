@@ -161,7 +161,7 @@ ${areas}
 <dt>Is my house in it?</dt><dd>Probably. The houses are where they really are, and about the right size, from survey and aerial maps. Most are kept plain, so don't go looking for your curtains.</dd>
 <dt>How do I get around?</dt><dd>On a phone, the left stick walks and the right one looks around. On a computer, use the W, A, S and D keys and drag to look, or just click where you want to go.</dd>
 <dt>Can other people see me?</dt><dd>If somebody else is in there, they'll see your character and the name you typed in. Make one up. It doesn't need your real name.</dd>
-<dt>Something's wrong, or missing</dt><dd>Press the green sign beside the vet and choose Tell the team, or put it on <a href="https://github.com/Ashley-Pettit/3dModels/issues" rel="noopener">the project's page</a>.</dd>
+<dt>Something's wrong, or missing</dt><dd>Press the green sign beside the vet and choose Tell the team, or put it on <a href="https://github.com/Ashley-Pettit/Inverloch-Prime/issues/new?title=Moorooka%3A%20" rel="noopener">the project's page</a>.</dd>
 <dt>Whose is it?</dt><dd>It's made by a Moorooka local. It isn't Brisbane City Council's, and it isn't a map to dig, build or plan for floods with.</dd>
 </dl></div></section>
 <section class="wash"><div class="in"><h2>Tell a neighbour</h2>
