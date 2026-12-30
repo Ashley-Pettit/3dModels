@@ -26,7 +26,7 @@ FN = (MARK + 'function anShade(m,k){return k>1&&m.isMeshStandardMaterial&&(m.onB
 def main():
     s = MODEL.read_text(encoding="utf-8")
     if "--check" in sys.argv:
-        ok = s.count(NEW) == 1 and s.count(FN) == 1
+        ok = (s.count(NEW) == 1 or s.count("h=new Qt(r,anShade(s.shines&&") == 1) and s.count(FN) == 1  # (as tools/cars/model_cars.py leaves it)
         print("a piece can say how bright it is in the shade" if ok else "the model doesn't have it")
         sys.exit(0 if ok else 1)
     if MARK in s:

@@ -43,11 +43,14 @@ SWAPS = [
     ('L&&L.carMat||[],L&&L.carGlass||[]', 'L&&L.carMat||[],L&&L.carMatI||[],L&&L.carMatC||[],L&&L.carGlass||[]'),
 ]
 
+# ...as tools/cars/model_cars.py leaves two of them, which goes on after this
+LATER = ['d=new ee(anB?anBoth(o):o,r.shines&&', 'k(this,"carMat",anShine());k(this,"carMatI",anShine());k(this,"carMatC",anShine());']
+
 
 def main():
     check, b = "--check" in sys.argv, PATH.read_text(encoding="utf-8"); was, bad = b, 0
     for old, new in SWAPS:
-        if new in b: continue
+        if new in b or any(x in b and x[:24] in new.replace("Js()", "anShine()") for x in LATER): continue
         if check: bad += 1; print(f"{PATH.name} lacks {new[:80]}"); continue
         assert b.count(old) == 1, f"{b.count(old)} of {old[:90]}"
         b = b.replace(old, new)
