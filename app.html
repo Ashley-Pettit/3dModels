@@ -65377,6 +65377,18 @@ float anNoise(vec2 p) {
     at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
       if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
       G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 4); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; } };
+  // ---- Where somebody's name goes on your screen (Ash, 30 December 2026: "Sometimes i pivot left then right and it jumps straight from left to right which should be impossible. Maybe they are infront of me?"). They were:
+  // a name just over or under what you can see counted as off the screen, and went to the left or right edge by which half they were in, so it crossed over as you turned past them. Now somebody in front is never at a side.
+  // Their name stays in line with them, at the top or bottom of the view, and only goes to a side once they're off that side. Right behind you it does have to change sides, once: it holds the one it's on till they're 20 degrees past.
+  // d: from the camera to their name [east, up, south]; f: 1 / tan(half the view's height); held: the side it's on now ("l", "r" or nothing). on: "in" the view, over it ("top"), under it ("low"), or at a side ("l", "r")
+  const townSpot = (d, yaw, pitch, w, h, f, held) => {
+    const ahead = -Math.sin(yaw) * d[0] - Math.cos(yaw) * d[2], across = Math.cos(yaw) * d[0] - Math.sin(yaw) * d[2], cp = Math.cos(pitch), sp = Math.sin(pitch), depth = ahead * cp + d[1] * sp, k = f * h / 2, fits = x => x >= -40 && x <= w + 40;
+    const x = depth < 0.2 ? 0 : w / 2 + across / depth * k, y = depth < 0.2 ? 0 : h / 2 - (d[1] * cp - ahead * sp) / depth * k;
+    if (depth >= 0.2 && y >= 0 && y <= h && fits(x)) return { on: "in", x, y, depth };
+    if (ahead > 0.05 && (depth < 0.2 || y < 0 || y > h)) { const half = Math.atan(1 / f), way = Math.atan2(d[1], ahead) > pitch ? 1 : -1, at = w / 2 + across / ahead * Math.cos(pitch + way * half) / Math.cos(half) * k;  // (straight up or down from them, to where that meets the edge of the view)
+      if (fits(at)) return { on: way > 0 ? "top" : "low", x: at, y: way > 0 ? 0 : h, depth }; }
+    const right = (held === "l" || held === "r") && ahead < 0 && Math.abs(across) < -ahead * 0.364 ? held === "r" : across >= 0;
+    return { on: right ? "r" : "l", x, y, depth }; };
   const TOWN_BROKERS = [["wss://public.cloud.shiftr.io/", "public", "public"], ["wss://broker.emqx.io:8084/mqtt", "", ""]];
   // keep: the id you had, if you were in a game of Escape Artist when the page went (tagKept): the others still have you by it
   const tagKept = () => { try { const s = JSON.parse(sessionStorage.getItem("an3d-tag") || "null"); return s && Date.now() - s.t < 180000 && /^[a-z0-9]{6,10}$/.test(s.me) ? s : null; } catch { return null; } };
@@ -67268,22 +67280,23 @@ float anNoise(vec2 p) {
           for (const [i, sx] of [[1, 1], [2, -1]]) q.parts.setMatrix(i, M.clone().multiply(new THREE.Matrix4().makeTranslation(sx * 0.07, 0.31, 0.03)).multiply(new THREE.Matrix4().makeRotationY(air ? 0 : sx * 1.45)).multiply(new THREE.Matrix4().makeRotationZ(sx * fl)).elements); }
         if (kind === "possum") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.27)).multiply(new THREE.Matrix4().makeRotationY(0.22 * Math.sin(now / 160))).elements);  // its tail, swaying
         // their name over them, where they are on the screen
-        const top = q.creature ? q.creature.tall : kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : base === "moto" ? 2.35 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
-        const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
-        const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
-        if (!q.name || !onScreen || depth > 1500 || upTop(q.b)) q.el.hidden = true;
-        else { q.el.hidden = false; q.at = [sx, sy]; q.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`; }
+        const top = q.creature ? q.creature.tall : kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : base === "moto" ? 2.35 : 2.9, edge = q.el.edge, mine = riders.has(id) && T.car?.in,
+          at = townSpot([s.x - cam.x, s.y + top - cam.y, s.z - cam.z], cam.yaw, cam.pitch, w, h, f, q.side), { on, depth } = at, sx = at.x, sy = at.y, ahead = on === "in" || on === "top" || on === "low"; q.side = ahead ? "" : on;
+        // (over or under the view, it stops just inside: clear of the buttons along the top, and above the sticks. The top's in the CSS, so a long line of Chat stops there too)
+        const low = Math.max(h * 0.62, h - (BS_PASSIVE ? 170 : 64)), ny = on === "low" ? low : on === "in" && T.walk && !T.car?.in ? Math.min(sy, low) : sy;
+        if (!q.name || !ahead || on !== "in" && mine || depth > 1500 || upTop(q.b)) q.el.hidden = true;
+        else { q.el.hidden = false; if (on === "in") q.at = [sx, sy]; q.el.style.transform = `translate(calc(${Math.round(sx)}px - 50%), max(calc(58px + env(safe-area-inset-top)), calc(${Math.round(ny)}px - 100%)))`; }
         if (man) { const L = man.el, x = q.b.man.x - cam.x, y = man.top - cam.y, z = q.b.man.z - cam.z, deep = x * fx + y * fy + z * fz, px = deep < 1 ? -99 : w / 2 + (x * rx + z * rz) / deep * f * (h / 2), py = deep < 1 ? -99 : h / 2 - (x * ux + y * uy + z * uz) / deep * f * (h / 2);
           man.at = q.name && deep >= 1 && deep <= 1500 && px >= -40 && px <= w + 40 && py >= 0 && py <= h ? [px, py] : null; if (L.hidden === !!man.at) L.hidden = !man.at; if (man.at) { sayIn(L, q.name, q.chat, now); L.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px) translate(-50%, -100%)`; } const far = q.el.classList.contains("far"); if (L.classList.contains("far") !== far) L.classList.toggle("far", far); }
         // off the screen (or too far to name): pinned to the left or right edge, whichever way they are, with how far
-        if (edge) { if (onScreen && depth <= 1500 || mine || q.b.free) edge.hidden = true;  // (in Free view: the note says they're here, freeNote)
-          else { const side = dx * rx + dz * rz, right = depth < 1 ? side >= 0 : sx > w / 2, dist = Math.hypot(s.x - cam.x, s.z - cam.z),
-              says = q.chat && q.name && now - q.chat.t < CHAT_MS ? q.chat.text : "", t2 = (right ? "" : "\u25c0 ") + (q.name || "A visitor") + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "") + (says ? "\n" + says : "");
+        if (edge) { if (ahead && depth <= 1500 || mine || q.b.free) edge.hidden = true;  // (in Free view: the note says they're here, freeNote)
+          else { const right = on === "r", dist = Math.hypot(s.x - cam.x, s.z - cam.z),  // (ahead, but too far to name: in line with them, with no arrow)
+              says = q.chat && q.name && now - q.chat.t < CHAT_MS ? q.chat.text : "", t2 = (on === "l" ? "\u25c0 " : "") + (q.name || "A visitor") + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "") + (says ? "\n" + says : "");
             if (edge.classList.contains("said") !== !!says) edge.classList.toggle("said", !!says); edge.dataset.tall = says ? 28 + 16 * Math.ceil(says.length / 28) : 26;  // (what they've just said, under their name)
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
-            edge.dataset.side = right ? "r" : "l"; edge.dataset.ey = ey; edge.dataset.nm = q.name || ""; edge.dataset.at = Math.round(s.x) + "," + Math.round(s.z);
-            edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } }
+            edge.dataset.side = ahead ? "m" : on; edge.dataset.ey = ey; edge.dataset.nm = q.name || ""; edge.dataset.at = Math.round(s.x) + "," + Math.round(s.z);
+            edge.style.transform = ahead ? `translate(${Math.round(bsClamp(sx, 70, w - 70))}px, ${ey}px) translate(-50%, -50%)` : right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } }
       // the edge pills, once each and never on top of one another (Ash, 13 December 2026: "There is an issue with the player indicator
       // showing twice"): one player heard under two ids (back in before the old one timed out) shows one pill, the second hidden while
       // they're within 25 m of each other under the same name; and on each side every pill sits at least 30 px below the one above it
