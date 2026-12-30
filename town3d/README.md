@@ -5263,6 +5263,8 @@ card, and what a tap lands on. Nothing is looked up as you play.
   34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
 - **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. What it is (`k`) also gives it its yellow button's words (`ASKS`). `node --test tools/test-inverloch-shops.mjs` taps every one.
+- **Whose home it is** (`home`): a line right under the name. The Bunurong Environment Centre's says "Home of the South Gippsland Conservation Society" (Ash, 31 December 2026), and so does its place on the
+  Prime signs (`inverloch-prime-menu.mjs`). The building's own signs weren't changed: they're from Ash's photos, and the one to Ramsey Boulevard has the Society's name on it already.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
 - **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
