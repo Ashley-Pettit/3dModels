@@ -10565,7 +10565,7 @@ Ash: "i want to be able to share photos. User options - In App - Opens for the p
 - **They get no alert.** It waits in Ash's Worker (`tools/posts-worker`, Photos) and opens the next time they open any town, or come back to it after five minutes or more away: never under a thumb, on the start card, with Settings open, or in Escape Artist or a race. A few at once open one after another.
 - **It's kept in Your photos as From Ash** (or whoever), with Share, Copy, Save and Delete. A phone has the same album, only for the ones you're sent, and Settings has Your photos there once there's one. The ones you take on a phone still go in its own Photos.
 - **No more from them** is on every photo you're sent (two presses). A photo from somebody this browser's never been in town with is thrown away unopened.
-- **In app comes up by itself once the Worker has its photo box** (it answers `/photos`). Till then Share only copies. When it's live, add it to What's new.
+- **In app is only there while the Worker answers `/photos`.** That's been live since that evening (version `70e4835d`; Ash: "yes"), tried with two test people: it waits, only the one it's for can see it, it comes out the same, and it's gone once they have it. Without it Share only copies.
 - **Not in the iPhone or Android app** (nobody has a name there, and Apple wants anything people send each other checked first), so Share only copies there. Nor in private mode, as you're not in the room.
 - **An Android phone** saves a photo by itself, as it did. Its card's there for 9 seconds to share it from.
 - **On a phone:** no touch or pointer listener. One small question to the Worker as you join, and the photo itself only if there's one waiting (about 300 KB). **Not tried on an iPhone.**
