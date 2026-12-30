@@ -31,9 +31,9 @@ test("Williams Street's bike lanes carry on over High Street, up to the roundabo
 });
 
 test("a bicycle is painted in the bike lane wherever one starts or stops, for riders keeping left, clear of the lines", () => {
-  // (Ash, 30 December 2026: "draw bike symbols as they are in reality". Six in Street View of October 2025, two going north and four going south)
+  // (Ash, 30 December 2026: "draw bike symbols as they are in reality". Six in Street View of October 2025, two going north and four going south, and one more going north off his picture)
   const L = LINES.flatMap(strokes), S = bikeStrokes(), n = S.length / BIKES.length, seg = (x, z, [a, b, c, d, w]) => { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - dx * t, z - b - dz * t) - w / 2; };
-  assert.equal(BIKES.length, 6); assert.equal(BIKES.filter(([, d]) => d[1] < 0).length, 2);
+  assert.equal(BIKES.length, 7); assert.equal(BIKES.filter(([, d]) => d[1] < 0).length, 3);
   BIKES.forEach(([[x, z], d], k) => { assert.ok(Math.abs(Math.hypot(...d) - 1) < .01); const mid = z > -449.1 ? -42 + (z + 372.9) * (9.9 / -76.2) : -32.1 + (z + 449.1) * (18.2 / -121.3); assert.equal(Math.sign(x - mid), -Math.sign(-d[1]), `${k} is on the wrong side`);
     let near = 9; for (const [a, b, c, e, w] of S.slice(k * n, (k + 1) * n)) for (const p of [[a, b], [c, e]]) for (const l of L) near = Math.min(near, seg(...p, l) - w / 2); assert.ok(near > .02 && near < .6, `${k}: ${near.toFixed(2)} m from a line`); });
   for (const t of arrowTriangles()) for (const [x, z] of t) { assert.ok(L.every(l => seg(x, z, l) > .3)); assert.ok(lanes.some(l => off(x, z, l) < l.w)); }
