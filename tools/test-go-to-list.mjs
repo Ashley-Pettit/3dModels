@@ -24,6 +24,6 @@ test("every picture there is can be drawn, and nothing asks for one there isn't"
 test("most places have a picture of their own, not the plain pin", () => { for (const [L, what] of [[I.PLACES, "Inverloch"], [M.PLACES, "Moorooka"]]) { const plain = L.filter(p => gpsKind(p, p.group || "Popular places") === "pin"); assert.ok(plain.length < L.length * .1, `${what}: ${plain.map(p => p.text)}`); } const shops = SHOPS.map(s => gpsKind({ text: s.n, sub: s.k }, "In the town centre")); assert.ok(!shops.includes("pin")); assert.ok(new Set(shops).size >= 7); });
 
 test("on a touch screen the keyboard only comes up when you tap the box", () => {
-  const line = cut("    const ready = () => {", "\n"), run = coarse => { let n = 0; new Function("matchMedia", "inp", line + " ready();")(q => ({ matches: q === "(pointer: coarse)" && coarse }), { focus: () => n++ }); return n; };
-  assert.equal(run(true), 0); assert.equal(run(false), 1);
+  const line = cut("    const ready = () => {", "\n"), run = (coarse, showing = null) => { let n = 0; new Function("matchMedia", "inp", "showing", line + " ready();")(q => ({ matches: q === "(pointer: coarse)" && coarse }), { focus: () => n++ }, showing); return n; };
+  assert.equal(run(true), 0); assert.equal(run(false), 1); assert.equal(run(false, () => {}), 0, "nor on a computer, when it's the guided tour that has it up: the keys would be the box's, not the town's");
   assert.equal((cut("  function townGps(", "    G.close = () => {").match(/inp\.focus\(/g) || []).length, 1); });  // (nowhere else in it, as it opens or after)

@@ -70777,7 +70777,8 @@ float anNoise(vec2 p) {
     // ready to type: on a computer the cursor goes in the box as it opens and after picking one of the three. Not on a touch screen, where it brought the keyboard up over the
     // list (Ash, 30 December 2026: "stop the autofocus on the text input on mobile. Reason it brings up keyboard blocking what I was looking at"): there you tap the box to type
     // (nor when it's the guided tour that has it up)
-    let showing = null; const ready = () => { if (!showing && !matchMedia("(pointer: coarse)").matches) inp.focus(); };
+    let showing = null;
+    const ready = () => { if (!showing && !matchMedia("(pointer: coarse)").matches) inp.focus(); };
     // (and Jump: straight there, on your feet, no route. Ash, 10 December 2026: "Add a 3rd option to gps called jump which takes the person
     // straight to it", when Jump to came out of the top row)
     const howShow = () => { for (const b of boxEl.querySelectorAll("[data-how]")) b.setAttribute("aria-checked", String(b.dataset.how === (gaming ? "games" : how))); };
