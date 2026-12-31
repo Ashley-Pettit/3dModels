@@ -6504,8 +6504,21 @@ Tests: `tools/test-inverloch-umpire.mjs`, and the shake in `tools/test-inverloch
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
-`hq: true` for where Jump to stands you. So it has Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water. It's after Rescue 31 in the list on purpose: whatever wants "the" SES vehicle (Rod's start, Jump to) takes the
+`hq: true` for where Jump to stands you. So it has Code 1, Lights, the radio's call-outs (put away for now: the next section) and the ladder, and it's a boat in the water. It's after Rescue 31 in the list on purpose: whatever wants "the" SES vehicle (Rod's start, Jump to) takes the
 first. On foot at a job, the card points back to whichever of the two you came in (`sesMine`).
+
+## Inverloch: the SES's jobs and radio, put away for now (31 December 2026)
+
+Ash: "Hide the ses jobs and radio for now, too buggy". Rescue 31 and the truck on Bear Street are still there to drive, with Code 1, Lights, the ladder and the SES volunteer. What's gone, for everyone: the call-outs (the pager, the job card, the beam,
+the ring and the arrow, and whoever you'd rescue), the Radio button and its 3 key, its chatter, and "On call" beside the speed. Code 1 is only the lights and siren.
+
+- **One setting: `SES_JOBS_ON` in `townCar` (`app.html`). To bring it all back, make it `true`.** None of the code's gone. The setting stops a job where it would start (`sesStart`, `sesTick`), so nothing that comes after one can show. (Then take
+  `new-to-check/ses-jobs-put-away.json` out, and add one that says they're back.)
+- Whether you'd had the radio on or off is still kept (`an-ses-radio`), but not read, so nobody's old setting turns it on.
+- The jobs were never sent to anybody else, so somebody on an older copy of the page can't give you one.
+- Another radio, Escape Artist's police one, is the game's own and isn't touched.
+- Taken out of What's new: the four older notes about the jobs, which only Ash and his testers saw.
+- `tools/test-inverloch-ses-jobs.mjs` passes with them away or back.
 
 ## Inverloch: footy on the oval and netball on the court (24 December 2026)
 
