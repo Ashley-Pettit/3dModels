@@ -33176,7 +33176,7 @@ const handle = async (m, post) => {
     const S = invWho(T, { layer: "inverloch-tour", key: "an3d-inv-tour", first: "off", follow: on => { if (on && T.car && !T.tour) S.load().then(L => { if (!L || S.dead || T.tour || BS.town !== T) return;
       try { T.tour = L[0].installTour(T, { stops: L[1].STOPS, fly: () => BS.fly, here: () => BS.town === T && T.on, toast, talking, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>' }); T.tour?.allow(S.shown()); } catch (e) { T.tour = null; console.warn("Inverloch: the guided tour could not be added", e); } });
       T.tour?.allow(on); } }, admin);
-    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=9", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=8", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
+    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=10", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=9", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
     return S; }
   function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();
@@ -70758,7 +70758,8 @@ float anNoise(vec2 p) {
     const HOW_KEY = "an3d-gps-how2"; let how = "auto"; try { const v = localStorage.getItem(HOW_KEY); if (v === "you" || v === "jump") how = v; } catch {}
     // ready to type: on a computer the cursor goes in the box as it opens and after picking one of the three. Not on a touch screen, where it brought the keyboard up over the
     // list (Ash, 30 December 2026: "stop the autofocus on the text input on mobile. Reason it brings up keyboard blocking what I was looking at"): there you tap the box to type
-    const ready = () => { if (!matchMedia("(pointer: coarse)").matches) inp.focus(); };
+    // (nor when it's the guided tour that has it up)
+    let showing = null; const ready = () => { if (!showing && !matchMedia("(pointer: coarse)").matches) inp.focus(); };
     // (and Jump: straight there, on your feet, no route. Ash, 10 December 2026: "Add a 3rd option to gps called jump which takes the person
     // straight to it", when Jump to came out of the top row)
     const howShow = () => { for (const b of boxEl.querySelectorAll("[data-how]")) b.setAttribute("aria-checked", String(b.dataset.how === (gaming ? "games" : how))); };
@@ -71088,7 +71089,12 @@ float anNoise(vec2 p) {
     const vv = window.visualViewport, fit = () => { const h = vv.offsetTop + vv.height; if (h < innerHeight - 80) boxEl.style.setProperty("--gps-h", Math.round(h) + "px"); else boxEl.style.removeProperty("--gps-h"); }, fitOn = on => { for (const k of ["resize", "scroll"]) vv?.[on ? "addEventListener" : "removeEventListener"](k, fit, { passive: true }); };
     G.open = tab => { if (dead) return; boxEl.hidden = false; if (vv) { fit(); fitOn(true); } gamesTab(false); inp.value = ""; show(suggestions()); budget = 24;
       say(route ? `Going to ${route.dest.label}. Pick somewhere else, or Cancel.` : net ? "" : "Getting the streets ready. Type an address now: the way shows as soon as they are."); if (tab === "games") gamesTab(true); load().catch(() => {}); mark(); setTimeout(ready, 30); };  // (tab: "games", for What's new)
-    G.close = () => { boxEl.hidden = true; fitOn(false); clearTimeout(sugT); ctl?.abort(); asking = entered = false; inp.blur(); };
+    // the guided tour shows how Go to's used (Ash, 31 December 2026: "You can open screens to show how people do things whilst car is driving"): it's up, a place is typed in and the ways to get there light up one by one, and nothing's picked,
+    // looked up online or kept. Touch it and it's yours: `taken` is told, once (SHOW, in inverloch-tour.mjs)
+    const howLit = k => { for (const b of boxEl.querySelectorAll("[data-how]")) b.classList.toggle("bs-tour-lit", b.dataset.how === k); };
+    G.show = { open(taken) { if (dead) return; if (boxEl.hidden) G.open(); showing = taken || (() => {}); }, type(q) { if (!showing) return; inp.value = q; show(q ? local(q) : suggestions()); say(""); }, how(k) { if (showing) howLit(k); }, games() { if (showing) { gamesTab(true); howLit("games"); } }, close() { if (!showing) return; showing = null; howLit(); G.close(); } };
+    boxEl.addEventListener("pointerdown", () => { const f = showing; if (!f) return; showing = null; howLit(); f(); }, { passive: true });
+    G.close = () => { showing = null; boxEl.hidden = true; fitOn(false); clearTimeout(sugT); ctl?.abort(); asking = entered = false; inp.blur(); };
     G.routePts = () => route && { pts: Array.from(route.pts), dest: route.dest };  // (for tests)
     G.swapped = () => { if (route && cfg.place !== "inv") draw(route.pts, route.dest); };
     G.netInfo = () => net && { nodes: net.X.length, pieces: net.SA.length, ms: net.ms };  // (for tests: how big, and how long it took to build)
