@@ -8294,7 +8294,7 @@ Ash: "make escape artist last 10 mins, plane at 1 min left. Make the make alt in
 - **Ten minutes** (`RULES.secs`, five till then), and the planes still come with a minute to go. It can still end early, once nobody can catch up. Played through 16 times by three bots and a pretend player, with everything below, every game got to the planes, and first and second were never more than 9 points apart by then.
 - **Double points** are from 7 to 9 minutes in (`RULES.double`: `points`, `doubles`), and the final minute's don't count double any more. There's a call on the radio as they start: `radio/double.mp3`, which is the old final minute's call (`take-off.mp3`) cut in two, and `radio/final-minute.mp3` is the rest of it. (A new name, so nobody hears the old one out of their browser's cache.)
 - **Whoever's in front** is 1% slower for each point they're ahead of the next one, 10% at most (`lead` and `leadMost`, in `speeds`; the numbers are ours). It's off their top speed and how they pull away, it goes as they're caught up, and it's the same for a bot. As with the help for being behind, nothing in the game says so.
-- **200 m** off the ground is as high as a plane or a helicopter goes in a game (`RULES.high`, `C.tagHigh`, and `lidAt` in `townCar`), a bot's too. The nose comes level over the last 30 m of it, and where the ground drops away under you, you come down after it at 40 m a second. Out of a game it's 1,500 m, as it was. The pigeon stopped at 150 already.
+- **200 m** off the ground is as high as a plane or a helicopter goes in a game (`RULES.high`, `C.tagHigh`, and `lidAt` in `townCar`), a bot's too. The nose comes level over the last 30 m of it, and where the ground drops away under you, you come down after it at 40 m a second. Out of a game it was 1,500 m; it's 300 in Inverloch since 31 December ("The plane and the helicopters stall at 300 m", at the end), and it stalls at the top in a game too. The pigeon stopped at 150 already.
 - **Bots** are 5% slower again (`BOT.quick`).
 - An old copy of the page in the same game stops at five minutes, and needs a reload.
 
@@ -12169,3 +12169,17 @@ lookout, shops, glade, etc... All the things I can get in. Occasionally fly, occ
 - **Rescue 31's radio** is quiet while the tour has her (`sesTick`), or a call-out came up two stops later.
 - **Watched right through** in a browser at 960 x 540, 1280 x 720 and a phone's size, held up and sideways, with every way on foot walked against the town's walls. **Not tried on a real iPhone.**
 - `node --test tools/test-inverloch-tour.mjs`.
+
+## Inverloch: the plane and the helicopters stall at 300 m (31 December 2026)
+
+Ash: "As I climb in the helicopter or plane it stops rendering properly, rather than this I want my plane to stall and stop", then "Stall around 300 or so".
+
+- **What went wrong.** The model starts the view further out the higher you are (`near`, about 5% of your height), and doesn't draw what's nearer. What you're flying is 15 to 27 m off, so from about 200 m up, hovering, the helicopter lost its tail, and by 600 there was nothing of it. The plane went the same way. Higher still, or from 300 m by the edge of the map, what's past the land was nearly black.
+- **300 m** over the ground is as high as either goes now (`FLY_HIGH`, `lidAt` in `townCar`), 200 in Escape Artist as before (`RULES.high`). It runs out of lift over the last 30 m, and still climbing 5 m from the top it stalls (`flyStall`): the nose drops, the wings shake and the engine dies away for a second and a half, and it sinks about 20 m, or 8 in the helicopter. Then it climbs back and holds level at the top,
+  however long you hold Up. Once each time up: it won't again till you've been 70 m down. You can steer and dive all through it. A toast says so, at most once a minute, and not in a game.
+- **The ground it goes by** is evened out over a second or two (`P.under`), so along the top you don't ride over every bump, and where it drops away you come down at 10 m a second, not 40 (40 is still there for a long way over).
+- **The view starts nearer** in anything you drive or fly (`bsNearFly`, told each frame, and `bsNearWall`, which sets it just before the town's drawn): short of what you're in, and never past 6 m, where it already was at 115 m up. A frame at 300 m came out the same both ways but for one dot in 7,000, so nothing flickers for it.
+- **Past the edge of the map** is the horizon's haze (`bsHaze`), while you're in something. Off Eagles Nest there's still a thin dark line where the sea stops.
+- **Moorooka** has the same model code, so the view and the haze are put right there too. Its limit's still 1,500 m, and so is Logan's, whose model has a view of its own. The drone, the seagull and the pigeon go as high as they did.
+- **Not touched by it:** the guided tour (110 m at most), the plane rings (50) and Autodrive (120).
+- `node --test tools/test-inverloch-flying-high.mjs`.

@@ -13143,7 +13143,12 @@ const handle = async (m, post) => {
   // to 82 and back each time the view passed over The Hub, an arcade or a house you can walk into). Down low it can still be in there: a possum, or the drone. A ceiling's 3 m up at most
   const bsAloft = T => { const F = BS.fly; return !!F?.drive && F.pos.y - (T.model?.groundAt?.(F.pos.x, F.pos.z) ?? 0) > 3.2; };
   function bsNearWall(T) { const { scene, camera } = bsScene(T) || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
-    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly, low = c === camera && F?.walk && BS.town === T && !bsAloft(T); if (low && bsIndoors(T)) { c.near = .07; c.updateProjectionMatrix(); } else if (low && bsHall(T)) { c.near = .1; c.updateProjectionMatrix(); } else if (low && c.near > BS_NEAR && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly, low = c === camera && F?.walk && BS.town === T && !bsAloft(T); if (low && bsIndoors(T)) { c.near = .07; c.updateProjectionMatrix(); } else if (low && bsHall(T)) { c.near = .1; c.updateProjectionMatrix(); } else if (low && c.near > BS_NEAR && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } else if (c === camera && F?.drive && BS.town === T) { if (c.near > F.nearMost) { c.near = F.nearMost; c.updateProjectionMatrix(); } bsHaze(s); } return was.call(this, r, s, c, ...a); }; }
+  // The model starts the view further out the higher you are (5% of your height: 10 m off at 200 m up, 15 at 300), and whatever's nearer isn't drawn. What you're flying is 19 m off at most, so on the way up the helicopter lost its tail, then all of it, and so did
+  // the plane (Ash, 31 December 2026: "As I climb in the helicopter or plane it stops rendering properly"). So in the air it starts short of what you're in: `most` off, and never past 6 m, which is where it is at 115 m up anyway. Told every frame by townCar
+  // And what's past the end of the land, under the horizon, is the horizon's own haze. It was nearly black, for a sea that's drawn over it anyway: from 300 m up by the old airfield, a black band behind the paddocks. (Here, not as the light changes, as the model puts its own back then)
+  const bsHaze = s => { const sky = s.userData.bsSky ??= s.children?.find(o => o.material?.uniforms?.uBelow && o.material.uniforms.uHorizon) || false; if (sky) sky.material.uniforms.uBelow.value.copy(sky.material.uniforms.uHorizon.value); };
+  const bsNearFly = (T, F, most) => { F.nearMost = bsClamp(most, 1.2, 6); bsNearWall(T); };
   // A phone held upright sees 37 degrees across, a slit in a room a few metres wide: you couldn't see the doorways either side of you. In 1 Albatross Drive it opens
   // out to about 54 across, coming on over the last couple of metres to the door and going again as you leave (Ash, 24 December 2026: "I can't walk around it")
   function bsHouseLens(T) { const F = BS.fly, c = T.openHouse && T.model?.insides?.()?.camera; if (!c || !F) return; const k = F.walk && !T.tween && !bsAloft(T) ? Math.max(T.openHouse.wide(F.pos.x, F.pos.z), T.indoors?.wide(F.pos.x, F.pos.z) || 0) : 0; if (!k && !c.userData.anFov) return;
@@ -82403,6 +82408,10 @@ ${q}`); };
     // (up in a plane, Moorooka's model stops fetching its sharpest ground and building backyards: window.anFast, moorooka-model.js patched.
     // Not a helicopter: it flies low and slow, and the ground going soft the moment it lifted off was the change Ash saw. Ash, 25 November
     // 2026, two pictures at the chemist on Pampas Street, landed and 2 m up: "In helicopter why is the graphics changing like this")
+    // Inverloch's plane and helicopters stall at the top (Ash, 31 December 2026: "I want my plane to stall and stop", then "Stall around 300 or so"). Still climbing with 5 m left (`left`), it stalls, once: the nose drops and it sinks for a second and a half, about 20 m in the plane
+    // and 8 in the helicopter. Then it's yours again, and it climbs back and holds level just under the top, however long you hold Up. It won't stall again till you've been 70 m down. You can steer all through it, and dive out. True while it's in one; `say` is the first of
+    // them in a minute
+    const FLY_HIGH = T.cfg?.place === "inv" ? 300 : 1500, flyStall = (P, left, climb, dt, say) => { if (left > 70) { P.stall = 0; P.stalled = false; } else if (P.stall > 0) P.stall = Math.max(0, P.stall - dt); else if (P.air && !P.stalled && left < 5 && climb > 0.05) { P.stalled = true; P.stall = P.heli ? 1.2 : 1.5; const now = performance.now(); if (!(now - P.toldAt < 60000)) { P.toldAt = now; say?.(); } } return P.stall > 0; };
     const steer = dt0 => { if ((upLook -= dt0) <= 0) { upLook = 0.5; upShow(veh === "car" && car && !car.bus ? "car" : veh === "possum" || veh === "pigeon" ? veh : null); } window.anFast = veh === "plane" && !!plane?.air && !plane.heli; dt0Now = Math.min(dt0, 0.1); fxTick(dt0Now); if (veh !== "car") { rockets(false); exhaust(false); } const dt = Math.min(dt0, 0.1), k = F.keys, has = (...c) => c.some(x => k.has(x));
       // flying the camera, a jump to a place or starting again has moved the view: that is getting out
       if (!T.walk || T.tween || BS.town !== T || Math.abs(F.pos.x - last[0]) + Math.abs(F.pos.y - last[1]) + Math.abs(F.pos.z - last[2]) > 1e-3) return leave(false);
@@ -82901,9 +82910,9 @@ ${q}`); };
               if (!P.air) { str = bsClamp(-err * 1.2, -1, 1) * (P.v < 6 ? 1 : 0.25); climb = P.v > LIFT ? 1 : 0; }
               else if (dist < 220) { if (!A.over) { A.over = true; toast(`Over ${A.label}. Autodrive circles here: land it yourself, or pick somewhere else.`, 4500); } str = 0.55; climb = bsClamp((tY - P.y) / 30, -0.6, 0.8); }
               else { str = bsClamp(-err * 1.6, -1, 1); climb = bsClamp((tY - P.y) / 30, -0.6, 0.8); } } } }
-        // How high you can go: 1,500 m over the ground under you, or 200 in Escape Artist (Ash, 28 December 2026: "Make the max alt in escape artist 200m"), where the nose comes level over the last 30 m of it. Where the ground drops away
-        // under you up there, you come down after it at 40 m a second, not all at once
-        const lidAt = P => { const lid = ground(P.x, P.z) + (C.tagHigh || 1500); return [lid, C.tagHigh ? bsClamp((lid - P.y) / 30, 0, 1) : 1]; };
+        // How high you can go over the ground under you: 300 m in Inverloch, 200 in Escape Artist (Ash, 28 December 2026: "Make the max alt in escape artist 200m") and 1,500 in the other towns. In Inverloch it runs out of lift over the last 30 m and stalls at the top
+        // (flyStall, above). Where the ground drops away under you up there, you come down after it at 10 m a second, or 40 if you're a long way over. `under` is the ground's height evened out over a second or two, so going along at the top you don't ride over every bump
+        const lidAt = P => { const g = ground(P.x, P.z), lid = (P.under = Math.abs(g - P.under) < 80 ? P.under + (g - P.under) * Math.min(1, dt * 0.6) : g) + (C.tagHigh || FLY_HIGH), stalls = !!C.tagHigh || FLY_HIGH < 1500, room = stalls ? bsClamp((lid - P.y) / 30, 0, 1) : 1; return [lid, room, stalls && flyStall(P, lid - P.y, climb, dt, () => { if (!C.tagOn) toast(`Stalled. ${FLY_HIGH} m is as high as it goes.`, 2600, true); })]; }, lidded = (P, y, lid) => Math.min(y, Math.max(lid, P.y - (P.y - lid > 40 ? 40 : 10) * dt));
         // flown by the mouse (F.flyHand: "go" or "land"). Both lift off by themselves, and while you hold the left button neither flies into the ground. Let go and the helicopter pulls up and hovers, and the plane holds its speed,
         // level, till you take a key to it (easy). The right button brings the plane down, and turns the helicopter on the spot (F.turnBy; still on the ground, only the view turns)
         if (P.off && F.turnBy) { off[0] = wrap(off[0] + F.turnBy); F.turnBy = 0; }  // (its blades off, on a roof: only the view turns)
@@ -82939,10 +82948,10 @@ ${q}`); };
             const pc = Math.round(Math.min(1, 1 - wait / ROD_FLIP_CD) * 50) * 2 + "%"; if (flipBtn.dataset.pc !== pc) { flipBtn.dataset.pc = pc; flipBtn.style.setProperty("--charge", pc); flipBtn.classList.toggle("wait", wait > 0); } }
           const spin = P.flip; let go = P.h, going = P.v; if (spin) { spin.t += dt; const f = Math.min(1, spin.t / 0.6), g = f * f * (3 - 2 * f); go = spin.h0; going = P.v * Math.cos(Math.PI * g); P.h = spin.h0 + Math.PI * g * spin.way; P.roll = -spin.way * 0.55 * Math.sin(Math.PI * f); P.turn = 0; if (f >= 1 || !P.air) { P.flip = null; P.roll = 0; P.h = wrap(P.h); if (f >= 1) { go = P.h; going = P.v; } } }
           else { P.turn += (str - P.turn) * Math.min(1, dt * 5); P.h -= P.turn * 1.25 * dt; go = P.h; }
-          const [lid, room] = lidAt(P); P.vy = (P.vy || 0) + ((up ? (climb > 0 ? climb * room : climb) * 11 * HK : -3) - (P.vy || 0)) * Math.min(1, dt * 2.2);
+          const [lid, room, stall] = lidAt(P); P.vy = (P.vy || 0) + ((!up ? -3 : stall ? Math.min(-8, climb * 11 * HK) : (climb > 0 ? climb * room : climb) * 11 * HK) - (P.vy || 0)) * Math.min(1, dt * (stall ? 3.5 : 2.2));
           if (!P.air) { if (up && climb > 0.05) P.air = true; else { P.vy = 0; const [y, p, r] = lie(P, 1.5, 0.9); P.y = y; P.p += (p - P.p) * e; P.r += (r - P.r) * e; } }
-          if (P.air) { P.p += (-0.3 * P.v / 50 - P.p) * e; P.r += (P.turn * 0.3 * Math.min(1, Math.abs(P.v) / 20) - P.r) * e;
-            P.x = bsClamp(P.x + Math.sin(go) * going * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(go) * going * dt, F.lim[2], F.lim[3]); P.y = Math.min(P.y + P.vy * dt, Math.max(lid, P.y - 40 * dt));
+          if (P.air) { P.p += (-0.3 * P.v / 50 - (stall ? 0.14 : 0) - P.p) * e; P.r += (P.turn * 0.3 * Math.min(1, Math.abs(P.v) / 20) - P.r) * e + (stall ? Math.sin(P.stall * 17) * 0.8 * dt : 0);
+            P.x = bsClamp(P.x + Math.sin(go) * going * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(go) * going * dt, F.lim[2], F.lim[3]); P.y = lidded(P, P.y + P.vy * dt, lid);
             // (roofs are solid at their real height: Ash, 15 November 2026, "Can you make the roofs all collision so things hit them?"
             // A helicopter can come down on one and sit there; a plane bounces up off it)
             const rY = roofAt(P.x, P.z), roof = rY != null || solid(P.x, P.z), floor = rY != null ? rY + 0.15 : ground(P.x, P.z) + (roof ? (roofs ? 6.5 : 12) : 0); P.high = P.y - floor;
@@ -82994,17 +83003,17 @@ ${q}`); };
           // 45) and quicker, turns more for the bank, and the nose comes up and down sooner and a little further
           P.r += (P.turn * 0.95 - P.r) * Math.min(1, dt * 3.4 * K); P.h -= (Math.sin(P.r) * 1.15 + P.turn * 0.12) * K * dt;
           const slow = bsClamp((LIFT * 0.92 - P.v) / (LIFT * 0.92), 0, 1);  // too slow to stay up: the nose drops and it sinks
-          const [lid, room] = lidAt(P); P.p += ((climb > 0 ? 0.48 * room : 0.55) * climb * K - slow * 0.45 - P.p) * Math.min(1, dt * 2.6 * K);
+          const [lid, room, stall] = lidAt(P); P.p += ((stall ? Math.min(-0.34, 0.55 * climb * K) : (climb > 0 ? 0.48 * room : 0.55) * climb * K) - slow * 0.45 - P.p) * Math.min(1, dt * (stall ? 3.4 : 2.6) * K); if (stall) P.r += Math.sin(P.stall * 21) * 1.1 * dt;  // (stalled: the nose drops, and the wings shake a little)
           P.x = bsClamp(P.x + Math.sin(P.h) * P.v * Math.cos(P.p) * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(P.h) * P.v * Math.cos(P.p) * dt, F.lim[2], F.lim[3]);
           // (off the power it comes down faster: up to 6 m a second more with the throttle right off. Ash, 25 November 2026, "At low throttle the
           // plane should fall faster")
           const lowP = pTouch ? bsClamp(1 - (P.pow ?? 1), 0, 1) : thr > 0.05 || easy ? 0 : 1;
-          const sink = P.v * Math.sin(P.p) - slow * 7 - lowP * 6; P.y = Math.min(P.y + sink * dt, Math.max(lid, P.y - 40 * dt));
+          const sink = P.v * Math.sin(P.p) - slow * 7 - lowP * 6; P.y = lidded(P, P.y + sink * dt, lid);
           const rY = roofAt(P.x, P.z), roof = rY != null || solid(P.x, P.z), floor = rY != null ? rY + 0.4 : ground(P.x, P.z) + (roof ? (roofs ? 6.5 : 12) : 0);
           if (P.y <= floor) { if (roof && P.y < floor - 0.3 && P.v > 10) snd.thud(Math.min(1.4, 0.4 + P.v / 40)); P.y = floor; if (roof) P.p = Math.max(P.p, 0.08); else { P.air = false; thud = Math.max(2, -sink * 1.6); } }  // over a building it clears the roof; anywhere else that is a landing
         }
         if (thud > 1.5) snd.thud(Math.min(1.6, 0.4 + thud / 14));
-        P.spin += ((thr > 0.05 ? 1 : 0.45) - P.spin) * Math.min(1, dt * 1.5); P.ang = (P.ang || 0) + P.spin * 40 * dt; showPlane(P);
+        P.spin += ((P.air && P.stall > 0 ? 0.3 : thr > 0.05 ? 1 : 0.45) - P.spin) * Math.min(1, dt * 1.5); P.ang = (P.ang || 0) + P.spin * 40 * dt; showPlane(P);
         const alt = Math.max(0, P.y - ground(P.x, P.z));
         // what to do next (and the sky rings, up over Moorooka)
         const skyTxt = skyTick(P, dt); if (skyOwed) skyHome(P);
@@ -83075,6 +83084,8 @@ ${q}`); };
       F.pos.x = o.x + camOff[0]; F.pos.y = Math.max(o.y + camOff[1], (critter ? surf(F.pos.x, F.pos.z) + 0.5 : ground(F.pos.x, F.pos.z) + 0.7)); F.pos.z = o.z + camOff[2]; F.yaw = yaw;
       // (the drone's own camera: from under its nose, level however it leans, looking where you point it. camOff's let go of, so the view goes straight back behind it after)
       if (veh === "drone" && dr.cam) { F.pos.x = dr.x + Math.sin(dr.h) * 0.3; F.pos.z = dr.z + Math.cos(dr.h) * 0.3; F.pos.y = Math.max(dr.y + 0.12, ground(F.pos.x, F.pos.z) + 0.3); camOff = null; }
+      // (where the view may start, to have all of what you're in: bsNearFly. How far off its middle is, less how far it reaches back towards you. Not looking through the drone's own camera, where there's nothing of it to see)
+      { const far = Math.hypot(F.pos.x - o.x, F.pos.y - o.y, F.pos.z - o.z), air = veh === "plane" || (veh === "ride" && /plane|heli/.test(ride.k)); if (veh === "drone" && dr.cam) F.nearMost = Infinity; else bsNearFly(T, F, far - (!air ? 1.6 : plane?.heli ? plane.kit.back * 0.55 : veh === "ride" && /heli/.test(ride.k) ? 10.5 : 7.5)); }
       if (veh === "drone") trkLook();
       // (and tipped up or down to fit in its head and feet as well as you, where they'll both fit; you come first)
       { let tilt = 0; if (aim) { const hv = (innerWidth / innerHeight < 0.8 ? 38 : 30) * Math.PI / 180 * 0.8, v0 = pitch + tilt, ang = (x, y, z) => Math.atan2(y - F.pos.y, Math.hypot(x - F.pos.x, z - F.pos.z) || 1);
