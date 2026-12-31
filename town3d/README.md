@@ -11085,6 +11085,7 @@ first one in the town does it (`firstFull` in `app.html`), as the button or key 
 Ash: "add to drone some drone like features like auto track a person or car".
 
 - **Follow** (V on a computer): press it, then click or tap who. White corners go round everybody it could follow: up to 12, within 100 m and in plain sight. That's people walking about, the locals, cars and the bus on the road, parked ones you can drive, and other players. Gold corners are the one your click would get, then who it's on.
+  Everybody else in town can be picked by their name too, however far off they are (below).
   You can still fly while you choose, and a click on nobody is left alone. Press it again to cancel, or it gives up after 25 seconds. With the mouse looking round, it's whoever's in the middle. (`sel`, `selDraw`, `C.dronePick`. It took whoever was nearest the middle of the picture until Ash, that evening: "after i click follow, i should select the target i want to follow")
 - It stays about as far off and as high as it was, comes round behind them as they go, and keeps up at up to 86 km/h (you fly it at 35). Through its camera they stay in the middle.
 - **Your stick still works:** sideways goes round them, forward and back is nearer and further, Up and Down are up and down. Hold the left mouse button, or press Stop following, and you've got it back.
@@ -11094,6 +11095,21 @@ Ash: "add to drone some drone like features like auto track a person or car".
 - **How:** the sums are `DRONE_TRACK`, with nothing of the page in them; who's about and the flying are in `townCar` (`trkAbout`, `trkFly`). Walkers say where they're drawn by `T.walkers.near`. Looking for a clear view is about 60 looks at what's in the way, six times a second, and only while it's following.
 - **On a phone:** two more buttons over Camera, there while you fly the drone, with one passive listener each. The corners are only moved and faded. The sticks' code isn't touched. **Not confirmed on Ash's iPhone: if a stick drops only in the drone, take out the `trkLook()` call first.**
 - `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, on a slow machine: followed and circled someone walking, followed a car at 29 km/h, and flew home, at 760x520 and at phone size. Not tried in Moorooka's build.
+
+### Follow anybody, by their name, wherever they are (Inverloch and Moorooka, 31 December 2026)
+
+Ash: "In the drone if I click follow I want me able to click a player name anywhere on the map. It should take me there very quickly". It only offered who was in sight within 100 m.
+
+- **The names are what you click:** the one over somebody's head, or the one pinned to the edge of the screen with how far off they are, which everybody in town has already. Press Follow and they're all outlined in white, gold under the mouse. A click right on a name is that person, then the
+  corners round people, then a near miss of a name (`C.dronePick`, `selName`, `T.peers.whoAt`). The names still take no touches of their own, so none can take a thumb: the view asks, as it does for Join and Come to me. An admin's bots go by their names too, while they're drawn.
+- **On a phone** the drone's buttons are over the right-hand edge, so while you choose, the names there come in to the left of them (`rim`). They're back at the edge when you've picked.
+- **There in 1.4 s at most** (`DRONE_TRACK.rush`, `trkDash`): more than 40 m off, it flies the first 120 m and the last, up and over the roofs, and skips what's between at full speed, so nothing on the way is loaded or drawn. What's there loads as it does after Go to, which is the same jump.
+  It comes down 8 m from them (13 from a car) where it can see them, on the side it came from if there's a clear spot there.
+- **Then it follows as usual,** but it keeps up with whoever's here with you in anything: a car on boost or a plane was faster than it. It goes 120 m up at most, as it does when you fly it.
+- **If they** go to another part of town, it goes after them. Get in with somebody: it follows who's driving. Go indoors: it stays over the roof. Leave, or go up to Sky view: it says it's lost them after a second and hovers. Somebody in Sky view, or riding in somebody else's car, has no name to click.
+- **Somebody flying a drone** has two names: Dan's drone is the drone, and Dan, at the remote, is Dan.
+- **Escape Artist** isn't changed. Nobody in a game can fly the drone, and everyone in town could already see who the escape artist is, which way and how far.
+- `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, with made-up people: 20 m to 4.2 km off, on foot, in a car at 209 km/h, in a plane at 324 km/h, leaving, jumping across town and going up to Sky view, at 1280x720, 390x664 and 844x390. **Not tried on an iPhone, or with two real people.**
 
 ## The drone: one each, you at the remote, and names and the logo on its photos (Inverloch and Moorooka, 29 December 2026)
 
