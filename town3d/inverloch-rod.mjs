@@ -98,8 +98,8 @@ export function pieces(small = false) { const n = (big, less) => small ? less : 
   return P; }
 export const ORDER = ["torso", "head", "pelvis", "upper", "fore", "upper", "fore", "thigh", "shin", "foot", "thigh", "shin", "foot", "grip", "grip", "hand", "phone", "flash"];  // (right then left, of each pair. His left hand's one of two: on the phone, or open)
 
-// ---- how he stands at any moment: a place for every piece, as the 16 numbers of its matrix. gaze: { yaw, tip, k } where you are from him, and how much he's looking. talk, wave: 0 to 1
-export function pose(R, t, { gaze = null, talk = 0, wave = 0 } = {}) {
+// ---- how he stands at any moment: a place for every piece, as the 16 numbers of its matrix. gaze: { yaw, tip, k } where you are from him, and how much he's looking. talk, wave: 0 to 1. open: his left hand's never the one on the phone, for going from one pose to another
+export function pose(R, t, { gaze = null, talk = 0, wave = 0, open = false } = {}) {
   const { r, p, s, w, F, left, fwd, seat, feet, hips, tip } = stance(R, t), M = []; seat[1] -= sink(R, t); const shoot = p.what === "shoot", end = p.secs, shot = shoot ? ease((s - .35) / 1.05) * (1 - ease((s - end + 1.5) / 1)) : 0, two = shoot ? ease((s - .75) / .8) * (1 - ease((s - end + 1.75) / .7)) : 0;
   const d = i => (feet[i].x - r.x) * fwd[0] + (feet[i].z - r.z) * fwd[2], swing = clamp((d(0) - d(1)) * .16, -.09, .09), breath = Math.sin(t * 1.5), chest = turn(r.yaw - swing, tip - .02 * shot), trunk = add(seat, F.y, .002 * breath); M[0] = put(chest, trunk); M[2] = put(hips, seat);
   // what he's taking: a little to one side, then the other, between photos
@@ -119,7 +119,7 @@ export function pose(R, t, { gaze = null, talk = 0, wave = 0 } = {}) {
   if (talk > 0) { const a = t * 2.1; put2(talk * ease(.7 + 1.1 * Math.sin(t * .57)), out(chest, trunk, [.225 + .03 * Math.sin(a), .215 + .04 * Math.sin(a * 1.3 + 1), .285 + .02 * Math.cos(a)]), way(chest, [.1 + .25 * Math.sin(a), .4 + .2 * Math.sin(a * 1.3), 1]), way(chest, [.55, .85, 0]), way(F, [.75, -.7, -.4])); }
   if (wave > 0) { const a = Math.sin(t * 8.5) * .09; put2(wave, out(chest, trunk, [.33 + a * .6, .575 - Math.abs(a) * .2, .12]), way(chest, [a * 3 + .08, 1, .05]), way(chest, [-1, .1, .1]), way(chest, [.8, -.7, -.1])); }
   put2(two, from(other, WRIST), y.map((v, i) => v * .9 - z[i] * .3), z.map((v, i) => v * .4 + x[i] * .8), way(F, [.55, -.8, -.25]));
-  const e = arm(1, to, unit(mix3(fwd, thumb, .4)), bend); if (two > .985) { M[14] = other; M[15] = GONE; } else { const v = dir.map(k => -k), f = unit(add(thumb, v, -dot(thumb, v))), g = cross(v, f).map(k => -k); M[14] = GONE; M[15] = [...g, 0, ...v, 0, ...f, 0, ...e, 1]; }
+  const e = arm(1, to, unit(mix3(fwd, thumb, .4)), bend); if (two > .985 && !open) { M[14] = other; M[15] = GONE; } else { const v = dir.map(k => -k), f = unit(add(thumb, v, -dot(thumb, v))), g = cross(v, f).map(k => -k); M[14] = GONE; M[15] = [...g, 0, ...v, 0, ...f, 0, ...e, 1]; }
   return M; }
 
 // ---- into the town. small: on a phone
@@ -141,7 +141,7 @@ export function install(T, m, { small = false } = {}) { if (!m.addParts || !m.gr
     // he looks at you when you're close, if you're not behind him, and gives you a wave the first time, if he's not in the middle of a photo
     const to = wrap(Math.atan2(dx, dz) - way), near = flat > .5 && flat < 8 && Math.abs(y + 1.6 - c.y) < 4 && Math.abs(to) < 1.5, want = near ? .92 : 0; gaze.k += (want - gaze.k) * Math.min(1, dt * 3.5); if (want) { gaze.yaw += (clamp(to, -1.25, 1.25) - gaze.yaw) * Math.min(1, dt * 6); gaze.tip += (clamp(Math.atan2(y + 1.6 - c.y, flat), -.45, .45) - gaze.tip) * Math.min(1, dt * 6); }
     if (near && !was && r.p.what !== "shoot" && now - hello > 60000) hello = now; if (r.p.what !== "shoot" || hold) was = near; const up = now - hello < 2400; wave = clamp(wave + (up ? dt : -dt) / .4, 0, 1); talk = clamp(talk + (open && now < until && !up ? dt : -dt) / .5, 0, 1);
-    const hands = { gaze, talk: ease(talk), wave: ease(wave) }; let M = pose(R, t, { ...hands, wave: r.p.what === "shoot" ? 0 : hands.wave }); if (hold?.k) M = between(M, pose(standing(R, r.x, r.z, hold.yaw, hold.step), now / 1000, hands), ease(hold.k)); for (let i = 0; i < M.length; i++) H.setMatrix(i, M[i]);
+    const hands = { gaze, talk: ease(talk), wave: ease(wave), open: !!hold?.k }; let M = pose(R, t, { ...hands, wave: r.p.what === "shoot" ? 0 : hands.wave }); if (hold?.k) M = between(M, pose(standing(R, r.x, r.z, hold.yaw, hold.step), now / 1000, hands), ease(hold.k)); for (let i = 0; i < M.length; i++) H.setMatrix(i, M[i]);
     // (his name goes while you talk: it's at the top of the card)
     const s = !open && d < 60 ? seen(c, r.x, y + 2.04, r.z) : null, where = s ? `translate(${s[0]}px, ${s[1]}px) translate(-50%, -100%)` : ""; if (tag.hidden !== !s) tag.hidden = !s; if (s && where !== said) tag.style.transform = said = where; };
   P.frame = () => { try { tick(); } catch (e) { P.frame = () => {}; tag.hidden = true; console.warn("Inverloch: Rod stopped", e); } };  // (never the whole town with him)
