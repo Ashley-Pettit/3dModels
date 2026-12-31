@@ -152,6 +152,14 @@ request (`tools/test-inverloch-rods-list.mjs` has one).
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
+## No security cameras, locks or alarms
+
+Never draw a real building's security cameras, alarms, locks or keypads, wherever they are and however small, and leave them out of the notes and pull requests too: say "left out", not where they were. Inverloch's model tells visitors they're never
+included, so a new one would break that. A traffic light or a phone in somebody's hand is fine.
+
+Where this comes from: on 31 December 2026 Ash asked for the town to say "we follow Victorian photography guidelines, no security camera, locks or alarms are ever included", and had the last two that had slipped in taken out. This section is Claude's
+reading of that; if Ash words it differently, his wording wins.
+
 ## Fences don't stop anybody
 
 You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. The same goes for a bench of any length, a sign board, and the bush beside Ayr Creek and its track. A building's wall, a big tree, thick bush anywhere else, and a rail with a drop of 75 cm or more behind it (a high deck, a jetty, a lookout, the beach stairs) do stop you.
