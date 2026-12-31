@@ -16,7 +16,7 @@ const E = (secs, words, more) => ({ by: "E", secs, words, ...more }), S = (secs,
 export const STOPS = [
   { id: "signs", n: "Welcome to Inverloch", at: [-98.8, -350.7, 0, .02], say: [
       E(7.5, "Welcome to Inverloch! Sit back and enjoy the ride. Look around as you go, and pause or stop whenever you like."),
-      S(9.0, "About six and a half thousand people live here, where Anderson Inlet meets Bass Strait. The Bunurong people have cared for this coast for thousands of years.")],
+      S(9.1, "About six and a half thousand people live here, where Anderson Inlet meets Bass Strait. The Bunurong people have cared for this coast for thousands of years.")],
     acts: [{ stay: 6.5, see: [-97.5, -366, 2.2] }, { walk: [[-99.8, -352.6], [-105, -353.8], [-112, -354.4], [-118.6, -355.6], [-122, -359], [-123.4, -362.5]], v: 2.9, see: [[0, .3, -108, -358, 2.4]], thru: true }] },
   { id: "arcade", on: true, n: "The arcade", at: [-123.2, -361.6, .15, 0], say: [
       E(4.4, "This arcade is a handy short cut, from the main street through to the supermarket."),
@@ -51,7 +51,7 @@ export const STOPS = [
         by: [[-73, -339.5], [-69, -338.95], [-65.5, -338.45], [-62.5, -337.95], [-60, -337.45], [-57.6, -336.5], [-55.4, -336.5], [-53.6, -337.7], [-52.5, -340], [-51.7, -342.9], [-50.7, -346]], over: 22, most: 120, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
   { id: "inlet", n: "The Inlet", when: T => !!T.pub, at: [5.4, -269.5, -.74, .02], say: [
       E(5.0, "The pub on The Esplanade is open, with the cricket on over the bar. Come in and have a look around.")],
-    acts: [{ stay: 1.6 }, { walk: [[8, -272.45], [8.8, -273.4], [9.75, -273.9], [10.08, -274.6], [10.25, -275.5], [11.6, -275.5], [13.7, -275.8], [14.6, -277.2], [14.4, -279.6]], v: 2.2, see: [[.52, 1.1, 10.6, -281.4, 1.4]] }, { stay: 3.5, turn: -.7 }] },
+    acts: [{ stay: 1.6 }, { walk: [[8, -272.45], [8.8, -273.4], [9.75, -273.9], [10.08, -274.6], [10.25, -275.5], [11.6, -275.5], [13.7, -275.8], [14.6, -277.2], [14.4, -279.6]], v: 2.5, see: [[.52, 1.1, 10.6, -281.4, 1.4]] }, { stay: 2.2, turn: -.5 }] },
   { id: "glade", n: "The Glade", at: [-13, -202.6, -1.45, 0], say: [
       E(6.8, "This is The Glade. The Soundshell was a Lions Club project, and it opened in November 2021."),
       E(8.9, "On the last Sunday of the month, the Lions run a farmers' market here, from nine until one. Everything's grown or made in Gippsland, and you can bring the dog."),
@@ -73,13 +73,14 @@ export const STOPS = [
     acts: [{ stay: 14, till: 2, see: T => T.qanty?.pet && [T.qanty.pet.x, T.qanty.pet.z, 1] }, { stay: 9, turn: .8, pitch: .04 }] },
   { id: "heli", n: "Up in the helicopter", at: [-275, -473.4, -1.39, .01], say: [
       S(6.8, "Up we go! The helicopter's yours to fly. And from up here you can see the whole town, right out to the ocean.", { at: 2.8 }),
+      E(8.8, "That's Anderson Inlet, where the Tarwin River comes out to the sea. It's a good spot for boating and kite surfing. Melbourne's about two hours' drive away.", { on: [2, .14] }),
       // (Ash: "about 50% of the way through add info about controls and how to use")
-      S(7.2, "To fly it yourself, push the stick to go, and hold Up or Down to climb or drop. Let go, and it hovers.", { on: [2, .45], show: ["keys", "#bsUpBtn", "#bsDnBtn"] }),
+      S(7.2, "To fly it yourself, push the stick to go, and hold Up or Down to climb or drop. Let go, and it hovers.", { on: [2, .45], show: ["keys", ".bs-ud .bs-udb"] }),
       S(6.4, "On a computer, hold the left mouse button, and it flies where you point. To land, just point at the ground.", { show: ["keys"] })],
     acts: [{ stay: 1.2 }, { ride: "The helicopter" }, { side: -.4, fly: [[-238, -480, 16], [-205, -468, 38], [-172, -400, 46], [-125, -340, 44], [-20, -265, 40], [70, -190, 36], [190, -125, 34], [320, -70, 34], [420, -10, 38], [400, 90, 40], [290, 110, 40]], v: 34, most: 50, over: 40, see: [[.12, .34, -190, -372], [.44, .6, 20, -185], [.72, 1, 120, -250, -.02, 1.3]] }] },
   { id: "drone", n: "Fly the drone", at: [-177.6, -382.4, .42, -.08], say: [
       E(7.1, "Now for the drone. Its remote's on the bench beside The Hub. Look through its camera, take photos, or have it follow somebody."),
-      E(5.6, "One thing to remember. In real life, flying a drone at Eagles Nest is prohibited.", { on: [2, .3] })],
+      E(5.6, "One thing to remember. In real life, flying a drone at Eagles Nest is prohibited.", { on: [2, .4] })],
     acts: [{ stay: 1.8, see: [-180, -387.8, .3] }, { ride: "The drone" }, { drone: [[-180, -382, 6], [-183.5, -371, 8.5], [-179, -359, 9], [-165, -351, 8], [-150, -348.5, 6], [-120, -344.2, 5.5], [-95, -340.6, 6], [-72, -337, 9], [-52, -318, 17], [-35, -295, 22]], eye: [.16, .9], most: 45, cam: [[0, 0, .02, 1.1], [5.2, -.35, .1], [8.6, .3, .1], [13, 0, .06], [16, 0, 0, 1.15]] }] },
   { id: "carnival", n: "The Family Carnival", when: T => !!(T.carnivalDay?.kept || T.carnival?.enabled), at: [-152.5, -516.2, 1.5, .06], say: [
       E(8.7, "This is the Family Carnival, with the big wheel, the teacups and the dodgems. The first Inverloch Carnival was back in 1936."),
@@ -103,7 +104,7 @@ export const STOPS = [
   { id: "amazon", on: true, n: "The wreck of the Amazon", at: [-2850, 1216, .9, -.06], say: [
       S(6.8, "The wreck of the Amazon. A hurricane drove her ashore here in 1863, and everyone got off alive."),
       S(7.5, "In real life, she's mostly under the sand. She's protected by law, so if you find a piece of her, leave it where it is.")],
-    acts: [{ ride: "Surf club: the black buggy", put: [-2856, 1220, -1.1, 0, 8] }, { steer: shore([[-2885, 1262], [-2901, 1279], [-2920, 1292], [-2940, 1306], [-2975, 1322], [-3010, 1336], [-3050, 1346]]), v: 7, most: 24, thru: true, cam: [[0, .5, .03, 1.2], [1.5, 1, .02, 1.2], [9, .7, .02, 1.2], [15, .2, 0, 1.1]] }] },
+    acts: [{ ride: "Surf club: the black buggy", put: [-2856, 1220, -1.1, 0, 8] }, { steer: shore([[-2885, 1262], [-2901, 1279], [-2920, 1292], [-2940, 1306], [-2980, 1324]]), v: 7, most: 24, thru: true, cam: [[0, .5, .03, 1.2], [1.5, 1, .02, 1.2], [9, .7, .02, 1.2], [15, .2, 0, 1.1]] }] },
   // (in over the bowls club to the middle of town. Ash: "fly over something else, near the cbd, maybe bowls club to city")
   { id: "plane", n: "Take the plane", at: [600, -100, 1.57, 0], say: [
       E(7.4, "Now we're in the plane, coming in over the bowls club. In summer you can have a go at barefoot bowls down there, and they'll lend you the bowls."),

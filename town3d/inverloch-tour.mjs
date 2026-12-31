@@ -58,7 +58,7 @@ body.bstour :is(.bs-upchip, .bs-unstick, #bsCarBtn, .bs-keys, .bs-arlo-tag, #toa
 .bs-tour-lit { outline: 3px solid #ffd23f !important; outline-offset: 3px; animation: bs-tour-lit 1.1s ease-in-out infinite; }
 @keyframes bs-tour-lit { 50% { outline-color: rgba(255, 210, 63, .35); } }
 body.bstourshow .bs-gps-box { max-height: calc(100% - 256px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-body.bstour.bstourkeys .bs-keys { opacity: 1 !important; }
+body.bstour.bstourkeys :is(.bs-keys, #bsFly .bs-keys) { opacity: 1 !important; }
 @media (pointer: coarse) and (orientation: portrait) { body.bstourshow .bs-tour { top: auto; bottom: calc(196px + env(safe-area-inset-bottom)); } body.bstourshow .bs-gps-box { max-height: calc(100% - 424px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
 @media (orientation: landscape) and (max-height: 520px) { body.bstourshow .bs-gps-box { max-height: calc(100% - 186px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .bs-tour-veil { transition-duration: .01s; } .bs-tour-lit { animation: none; } }`;
