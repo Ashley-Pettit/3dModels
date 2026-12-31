@@ -6,7 +6,9 @@
 // - On foot it's you that's moved, along a line rounded at its corners, with the view easing round to what there is to see. In a car, a boat or in the air it's the town's own Autodrive, or the same stick and flying a person has.
 // - Between places that are too far apart the screen goes navy with the next stop's name on it, and it comes back once the new place is drawn, so whatever a jump has to load is behind that.
 // - Take over whenever you like: the Move stick, the driving keys, a click to walk, getting in or out of something, Sky view or a jump of your own all pause it. Looking round doesn't: the view comes back to the tour by itself.
+// - Emma or Stuart says a line at each stop (inverloch-tour-voice.mjs), which pauses, skips and stops with it.
 // - It's only ever your own view and your own person. To anybody else in town you're somebody walking, driving or flying past.
+import { tourVoice } from "./inverloch-tour-voice.mjs?v=1";
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k), GO_KEY = /^(Key[WASDCX]|Space|Arrow)/;
 
 // a line with its corners rounded (each pass cuts them, so it never leaves the inside of the line you gave it), and how far along each point is
@@ -53,7 +55,7 @@ body.bstour :is(.bs-upchip, #bsCarBtn, .bs-keys, .bs-arlo-tag, #toast), body.bst
 @media (pointer: coarse) { body.bstour :is(.bs-dhome, .bs-dfollow, .bs-coo, .bs-grip) { visibility: hidden !important; } }
 @media (prefers-reduced-motion: reduce) { .bs-tour-veil { transition-duration: .01s; } }`;
 
-export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
+export function installTour(T, { stops: ALL, fly, here, toast, icon, talking }) {
   const F0 = fly(), C = T.car, box = document.getElementById("bsFly"), row = document.querySelector("#bsFly .bs-slides"); if (!F0 || !C || !box || !row) return null;
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const css = make("style"); css.textContent = CSS; document.head.append(css);
@@ -66,7 +68,7 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
   // (a press on the card is the card's: never a look round, a walk or a shot at the town behind it)
   for (const t of ["pointerdown", "pointerup", "click", "dblclick"]) card.addEventListener(t, e => e.stopPropagation(), { passive: true });
 
-  let run = null, fix = null, paused = false, why = "", i = 0, stops = [], S = null, again = 0, idle = 9, clock = 0, real = 0, going = false, shown = "", allowed = false, seen = performance.now(), lastPose = null, letGo = false;
+  let run = null, fix = null, paused = false, why = "", i = 0, stops = [], S = null, again = 0, idle = 9, clock = 0, real = 0, going = false, shown = "", allowed = false, seen = performance.now(), lastPose = null, letGo = false, told = -1;
   const cam = { y: [0, 0], p: [0, 0], off: [0, 0], was: null }, want = { ride: null, x: 0, z: 0, yaw: 0, pitch: 0 }, swing = [0, 0, 1];
   const ground = (x, z) => T.model.groundAt?.(x, z) ?? 0, games = () => T.race?.active?.() || T.tag?.active?.() || C.rexInfo?.()?.live || C.inGame?.();
   const at = () => C.in ? C.where?.() || fly().pos : fly().pos, thumbs = F => !!F?.joys?.some(j => j.held());
@@ -81,7 +83,9 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
   const look = (yaw, pitch) => { const F = fly(); cam.y = [yaw, 0]; cam.p = [pitch, 0]; cam.off = [0, 0]; cam.was = null; F.yaw = yaw; F.pitch = pitch; };
   function* jump(spot, title) { going = true; veilName.textContent = title || ""; dark(true); yield* wait(0.4); drop(); want.ride = null; aim([0, 0, 1]);
     if (T.startAt(spot) === false) return false; look(spot[2], spot[3] || 0); Object.assign(want, { x: spot[0], z: spot[1], yaw: spot[2], pitch: spot[3] || 0 }); going = false; yield* settle(title ? 1.15 : 0.4); return true; }
-  const arrive = () => dark(false);
+  // (the screen's back, and the stop's line is said, once: talk)
+  const arrive = () => { dark(false); if (told !== i) { told = i; const q = stops[i]; if (q.say) voice.cue(q.id, q.say[2] ?? 0.35, soon(i + 1)); } };
+  const voice = tourVoice({ snd: () => T.snd, talking }), soon = k => stops.slice(k, k + 2).filter(q => q.say).map(q => q.id), hush = k => { told = -1; voice.cut(); voice.want(k == null ? [] : soon(k)); };
 
   // the ride called this. is(): are you in it? free(): could you be?
   // the road rules, for a drive with a.law (Ash, 31 December 2026: "In this follow the road rules. 50km/h"). Autodrive keeps left, follows whatever's in front and indicates by itself, and asks this how fast it may go: a.law at most, easing off
@@ -178,10 +182,10 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
   const pause = say => { if (!run || paused) return; paused = true; why = say || ""; fix = null; const F = fly(); dark(false); if (F.tourStick) { F.stick.x = F.stick.y = F.vert = 0; F.tourStick = false; } if (C.autoOn?.()) C.autoStop(); const w = C.in ? C.where?.() : null; lastPose = w ? [w.x, w.z, w.heading, w.y != null ? w.y - ground(w.x, w.z) : 0, w.speed || 0] : null; draw(); };
   const resume = () => { if (!run || !paused) return; if (games()) return toast("Finish the game you're in first.", 2600, true); const F = fly(), R = want.ride, off = !T.walk || (R ? !R.is() : C.in || Math.hypot(F.pos.x - want.x, F.pos.z - want.z) > 5); paused = false; why = ""; F.goTo = null; const following = C.droneOn?.(); if (following) C.droneKey(following.mode === "home" ? "KeyH" : "KeyV"); if (!off) { if (!R) { cam.y = [F.yaw, 0]; cam.p = [F.pitch, 0]; cam.off = [0, 0]; cam.was = null; } again++; } else { going = true; fix = back(); } draw(); };
   const start = () => { if (run) return paused ? resume() : pause(); if (games()) return toast("Finish the game you're in first.", 2600, true); stops = ALL.filter(q => !q.when || q.when(T)); if (!stops.length) return; const x = document.querySelector(".bs-me-x"); if (x?.offsetParent) x.click();  // (Settings, if that's where you've just turned it on)
-    paused = false; why = ""; fix = null; S = stops[0]; i = 0; want.ride = null; going = true; run = play(0); draw(); };
-  const next = () => { if (!run) return; if (i + 1 >= stops.length) return stop(); paused = false; why = ""; fix = null; if (fly().tourStick) drive(0, 0); going = true; run = play(i + 1); i++; S = stops[i]; draw(); };
-  // over: the sticks, the view and the flying are let go of. told: it got to the end by itself, on foot
-  const end = told => { const F = fly(), P = want.ride?.P; run = fix = null; paused = letGo = false; why = ""; if (P?.ap?.by) P.ap = null; if (F) { if (F.tourStick) { F.stick.x = F.stick.y = F.vert = 0; F.tourStick = false; } F.swing = null; } dark(false); if (told) toast(told, 6000, true); draw(); };
+    paused = false; why = ""; fix = null; S = stops[0]; i = 0; want.ride = null; going = true; hush(0); run = play(0); draw(); };
+  const next = () => { if (!run) return; if (i + 1 >= stops.length) return stop(); paused = false; why = ""; fix = null; if (fly().tourStick) drive(0, 0); going = true; run = play(i + 1); i++; S = stops[i]; hush(i); draw(); };
+  // over: the sticks, the view and the flying are let go of. say: it got to the end by itself, on foot
+  const end = say => { const F = fly(), P = want.ride?.P; run = fix = null; hush(); paused = letGo = false; why = ""; if (P?.ap?.by) P.ap = null; if (F) { if (F.tourStick) { F.stick.x = F.stick.y = F.vert = 0; F.tourStick = false; } F.swing = null; } dark(false); if (say) toast(say, 6000, true); draw(); };
   // (Stop: you're left right where you are, in whatever you're in, and it's yours to drive or fly from there (Ash, 31 December 2026: "if im in the tour and i press stop, keep me in the vehicle, atm there is code that takes me to on foot at the relevant
   // point. Don't do that"). A car, the buggy or the boat pulls up, the helicopter and the drone hover, with the drone's camera off as it is when you pick it up, and the kangaroo stands there. The plane flies on, level, at the speed it was doing: on a computer that's the
   // town's own "let go of the mouse" (P.byMouse), till you take a key or the mouse to it. On a phone it's the plane's own power lever. The view comes round behind it over half a second (letGo, in frame))
@@ -196,9 +200,9 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
     if (games()) return end(); if (paused || dt <= 0) return; if (going) F.goTo = null; else { const say = taken(F); if (say) return pause(say); }
     const g = fix || run, r = g.next(Math.min(dt, 0.1)); if (r.done && g === fix) { fix = null; if (r.value === false) { going = true; run = play(i + 1); } else again++; } };
   // after everything's moved: the stick's let go of again, and the card's brought up to date
-  const frame = () => { const F = fly(), now = performance.now(), gone = now - seen; seen = now; if (!F || !here()) return; if (F.tourStick) { F.stick.x = F.stick.y = F.vert = 0; F.tourStick = false; }
+  const frame = () => { const F = fly(), now = performance.now(), gone = now - seen; seen = now; if (!F || !here()) return voice.tick(0, false); voice.tick(Math.min(gone, 100) / 1000, !!run && !paused && !fix); if (F.tourStick) { F.stick.x = F.stick.y = F.vert = 0; F.tourStick = false; }
     if (letGo) { const e = Math.exp(-Math.min(gone, 100) / 160); swing[0] *= e; swing[1] *= e; swing[2] = 1 + (swing[2] - 1) * e; if (!C.in || Math.abs(swing[0]) + Math.abs(swing[1]) + Math.abs(swing[2] - 1) < 0.004) { letGo = false; F.swing = null; } }
     if (run && !paused && gone > 90000) pause("Paused while you were away."); draw(); if (btn.hidden === allowed && !thumbs(F)) btn.hidden = !allowed; };
-  return { step, frame, start, pause, resume, next, stop, get on() { return !!run; }, get paused() { return paused; }, get at() { return S?.id || null; }, get list() { return stops; }, go: k => { stops = ALL.filter(q => !q.when || q.when(T)); const n = stops.findIndex(q => q.id === k); if (n < 0) return false; paused = false; fix = null; S = stops[n]; i = n; going = true; run = play(n); return true; },
+  return { step, frame, start, pause, resume, next, stop, get on() { return !!run; }, get paused() { return paused; }, get at() { return S?.id || null; }, get saying() { return voice.saying; }, get list() { return stops; }, go: k => { stops = ALL.filter(q => !q.when || q.when(T)); const n = stops.findIndex(q => q.id === k); if (n < 0) return false; paused = false; fix = null; S = stops[n]; i = n; going = true; hush(n); run = play(n); return true; },
     allow: on => { allowed = !!on; if (!on && run) stop(); }, dispose: () => { if (run) end(); for (const e of [btn, veil, card, css]) e.remove(); document.body.classList.remove("bstour"); } };
 }
