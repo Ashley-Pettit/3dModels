@@ -6472,7 +6472,7 @@ Ash: "On sky view I want to be able to click businesses for hours and bookings".
 - **Which one a roof is:** `P.under` in `inverloch-shops.mjs`. The first front, or roof at 4 m up, the tap comes to. A roof belongs to the front it's behind: 10 m back (`NEAR`) without asking, as Moorooka's strip has no walls in `solidAt`, then on to 32 m (`DEEP`)
   only while there's building all the way. Of two back to back, the nearer front. Up to 20 m off (`SKY`), measured along the tap. Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
 - **20 m since 30 December 2026** (it was 160). Ash, with a picture of the Esplanade Hotel's card up over the town from well above it: "Decrease sky view click distance", then "20m". Everything else a tap opens from up there got the same: the Tap to read signs, the Prime signs,
-  and the Market day and Carnival buttons (that they're in it is our reading). Left as they were: vehicles (15 m), artworks and the estate agents' windows (20 m), for sale signs (30 m) and the kangaroo.
+  and the Market day and Carnival buttons (that they're in it is our reading). Left as they were: vehicles (15 m), artworks and the estate agents' windows (20 m), for sale signs (30 m) and the kangaroo (20 m since the next day: "The kangaroo in Sky view", below).
 - **A business's floating name** (the Esplanade Hotel, the Inlet Hotel, the Bunurong Environment Centre) still opens its card from further off. The first tap on it flies you in, as any place's name does (`flyToName` in `app.html`), and the next one, if you haven't moved, opens the card. As near
   in as that goes (about 80 m off, 40 m up), the first tap turns you to face it instead. So one tap on a name never puts a card up, but for within 40 m of the middle of the place. Before, the first tap did from anywhere about as near as it would have flown you: over 250 m off on a phone held upright. `flew.to`.
   The Hub isn't a business in our list, so its name only flies you in: the Bunurong Environment Centre's name there has the card.
@@ -11360,7 +11360,7 @@ bench on the deck; the kerb by the hall, which the aerial has up to a metre near
 Ash, with a picture of the four blocks by the Rotary clock from the air: "allow click from sky view". Clicking one there did nothing: the card only came up on foot.
 
 - **Click or tap** any artwork whose artist we credit, in Inverloch or Moorooka, from up to 20 m off (`SKY`, straight from the view: 150 for its first hour, as for the landmarks, then Ash: "20m"), and its card opens where you are. A click on anything else puts it away, and so does flying 12 m, or landing. `A.skyTap` in `artworks.mjs`.
-- **Straight on one comes first**, before the Prime signs, the landmarks and the businesses, as on foot: so a mural on a shop's wall says who painted it, and the rest of the shop is still the shop. Within a fingertip of one (20 px, or 10 with a mouse, and 20 cm for a block's top) comes last, before only the kangaroo's 8 m.
+- **Straight on one comes first**, before the Prime signs, the landmarks and the businesses, as on foot: so a mural on a shop's wall says who painted it, and the rest of the shop is still the shop. Within a fingertip of one (20 px, or 10 with a mouse, and 20 cm for a block's top) comes last.
 - **Only a side you can see:** not a wall's from behind it, nor through a building (`C.skySees` in `townCar`, by what a click on a car stops at).
 - No new listener, timer or fetch: it's in the tap Sky view already had, and nothing opens or shuts under a thumb on a stick. `node --test tools/test-inverloch-artworks.mjs`. **Not tried on an iPhone.**
 
@@ -11965,12 +11965,22 @@ Ash, with a picture of Market day and carnival in Settings: "remove". Then, with
 Ash, with a picture of it standing on the grass in front of the blue Inverloch Prime sign: "move kangaroo here". It lived at The Glade.
 
 - **Where:** -92.85, -356.75, facing the street (`INV_ANIMALS` in `app.html`). The camera was worked out from 17 points on the signs in the picture (2 px out on average), and the town drawn from there has the kangaroo where his does.
-- **It's in nobody's way.** It's 3 m off the path, and over 2 m to the side of the line to each sign, from the start and from where a tap on one walks you. A tap that near a sign still opens the sign, and one from Sky view does too: the signs and the fish and chip shop are asked
-  before the grass within 8 m of the kangaroo.
+- **It's in nobody's way.** It's 3 m off the path, and over 2 m to the side of the line to each sign, from the start and from where a tap on one walks you. A tap that near a sign still opens the sign, and one from Sky view does too: the signs are asked first.
 - **Be the kangaroo** comes up within 6 m, so not where everyone starts (8.5 m off), but it does in front of the blue sign.
 - **`stand`** (Go to, the red sign's Be a kangaroo and What's new) is on the lawn, not the footpath: there a car parked at the kerb is as near, and the button said Get in the car.
 - The red sign's words and picture of it are new too. Nothing more is drawn or loaded, and it still goes home once you've left it and are 150 m off.
 - `node --test tools/test-inverloch-animals.mjs`.
+
+### The kangaroo in Sky view (31 December 2026)
+
+Ash: "Fix bug, click distance kangaroo, sky view". It asked "Be the kangaroo?" from too far away, in two ways: with the view anywhere up to 220 m across the ground from it, however high; and for a click on the ground within 8 m of it, which near
+the kangaroo is most of a phone's screen. Since it moved to the three signs, in the middle of town, that was a click meant for something else.
+
+- **Now:** a click or tap on the kangaroo itself (give or take a fingertip), with the view within 20 m of it (`ROO_FAR` in `townCar`, `app.html`), straight from the view, as the signs, businesses and artworks are. The cars, planes and the Qantassaurus were
+  right already: 15 m from their sides, and 20 m up or less. A click on the grass by it does nothing.
+- **The 8 m** came from Ash's first words, "from sky view if i click the kangaroo within 8m ask?" (29 December). It was read as 8 m round the kangaroo. With the cars, the artworks and the shops, "within" is how far off you are, so that's how it's read now, at the 20 m
+  Ash has since given the rest ("Decrease sky view click distance", "20m"). That it's 20 and not 8 is our choice: Sky view only comes down to about 6 m from the ground.
+- Inverloch only: Moorooka's ibis and brush turkey aren't asked about from Sky view. On foot nothing's changed. No new listener, timer or fetch.
 
 ## Inverloch: bots an admin adds, by name (30 December 2026)
 

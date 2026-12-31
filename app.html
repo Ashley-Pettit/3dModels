@@ -22434,8 +22434,8 @@ const handle = async (m, post) => {
             if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive.", 3200, true); return; } }
           else toMode(true, true);
           if (!T.car.driveTo?.(hit.x, hit.z)) toast("Couldn't find a way there. Try a spot on a road.", 2600, true); };
-        // Sky view: a click or tap on the kangaroo, or on the ground within 8 m of it, asks if you want to be it (Ash, 29 December 2026: "from sky view if i click the kangaroo
-        // within 8m ask? Be the kangaroo?"). Yes puts you down beside it and into it, out of whatever you'd left yourself in. Already it: back to it. It's never shown or put away under a thumb on a stick
+        // Sky view: a click or tap on the kangaroo, from 20 m off or nearer, asks if you want to be it (Ash, 29 December 2026: "from sky view if i click the kangaroo within 8m ask? Be the kangaroo?". It asked from up to 220 m off, and for the ground
+        // within 8 m of it too, until the 31st: "Fix bug, click distance kangaroo, sky view". 20 m is what Ash gave the shops, the signs and the artworks up there). Yes puts you down beside it and into it, out of whatever you'd left yourself in. Already it: back to it. It's never shown or put away under a thumb on a stick
         if (inv) { const ask = document.createElement("div"), q = document.createElement("p"), row = document.createElement("div"), yes = document.createElement("button"), no = document.createElement("button"), held = () => !!F.joys?.some(j => j.held()); let who = null, from = null;
           ask.className = "bs-roo-ask"; ask.hidden = true; ask.setAttribute("role", "dialog"); ask.setAttribute("aria-label", "Be the kangaroo?"); q.textContent = "Be the kangaroo?"; yes.type = no.type = "button"; yes.textContent = "Yes"; no.textContent = "No"; no.className = "no"; row.append(yes, no); ask.append(q, row); box.append(ask);
           ask.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
@@ -22445,8 +22445,7 @@ const handle = async (m, post) => {
             if (T.car.isRoo(A)) return toMode(true, true);
             const a = Math.atan2(F.pos.x - A.x, F.pos.z - A.z), x = A.x + Math.sin(a) * 2, z = A.z + Math.cos(a) * 2, c = T.car.walkSpotNear?.(x, z, a) || { x, z }; T.standAt(c.x, c.z, Math.atan2(c.x - A.x, c.z - A.z)); T.car.getIn({ animal: A }); };
           T.rooAsk = { hide, remove: () => { hide(); ask.remove(); T.rooAsk = null; },
-            // (near: anywhere within the 8 m, and not only on the kangaroo itself)
-            tap: (R, pad, near, sx, sy) => { if (T.walk || held()) return false; const A = T.car?.skyRoo?.(R, pad, near); if (!A) return false; const b = box.getBoundingClientRect(), y = sy - b.top;
+            tap: (R, pad, sx, sy) => { if (T.walk || held()) return false; const A = T.car?.skyRoo?.(R, pad); if (!A) return false; const b = box.getBoundingClientRect(), y = sy - b.top;
               who = A; from = [F.pos.x, F.pos.y, F.pos.z]; ask.classList.toggle("under", y < 150); ask.style.left = bsClamp(sx - b.left, 122, Math.max(122, b.width - 122)) + "px"; ask.style.top = y + "px"; ask.hidden = false; return true; },
             // (gone once the view's moved off, you're down, or somebody else is it)
             frame: () => { if (!who || held()) return; if (T.walk || who.takenBy || Math.hypot(F.pos.x - from[0], F.pos.y - from[1], F.pos.z - from[2]) > 4) hide(); } }; }
@@ -22533,12 +22532,12 @@ const handle = async (m, post) => {
               const on = !driveTap && !!T.whatson?.tapAt(e.clientX, e.clientY), sale = on || (T.sales?.on ? !!T.sales.sale : !!T.sales?.tapAt(e.clientX, e.clientY)), R = !sale && !driveTap && (T.shops || T.lands || T.prime || T.art) && townRayAt(m, F, e.clientX, e.clientY, 60); if (sale) { T.shops?.close(); T.lands?.close(); T.art?.close(); }  // (a what's on calendar first: it stands in front of whatever's behind it)
               if (R) { const name = [...box.querySelectorAll(".inv-label")].find(b => { if (b.style.visibility === "hidden") return false; const c = b.getBoundingClientRect(); return c.width && e.clientX > c.left - 4 && e.clientX < c.right + 4 && e.clientY > c.top - 4 && e.clientY < c.bottom + 10; })?.textContent;
                 // (and a landmark first: its Tap to read sign, a board of ours or the thing itself opens its story. Ash, 29 December 2026, "I want to be able to press this from sky view". A fingertip's about 20 px either way, a mouse's half that)
-                // (an artwork first of all, right on it: the blocks by the Rotary clock, a mural. Within a fingertip of one only after everything else but the kangaroo's 8 m. Ash, that night, with a picture of the blocks from the air: "allow click from sky view")
+                // (an artwork first of all, right on it: the blocks by the Rotary clock, a mural. Within a fingertip of one only after everything else. Ash, that night, with a picture of the blocks from the air: "allow click from sky view")
                 const open = () => { if (BS.town !== T) return; const wide = (e.pointerType === "mouse" ? 20 : 40) / (R.h * R.f), art = pad => !!T.art?.skyTap(R, [R.dx, R.dy, R.dz], pad, far => T.car?.skySees?.(R, far) ?? true); if (art(0)) { T.shops?.close(); T.lands?.close(); return; }
                   if ([T.gladeBtn, T.carnivalBtn].some(q => q?.skyTap?.(e.clientX, e.clientY)) || T.prime?.skyTap(R, [R.dx, R.dy, R.dz], wide)) { T.shops?.close(); T.lands?.close(); return; }  // (and before that, the Market day and Carnival buttons and the Prime signs. Ash, the same day: "Allow tap from sky view", "Also market and carnival btns")
                   if (T.agents?.skyTap(R, [R.dx, R.dy, R.dz], wide, far => T.car?.skySees?.(R, far) ?? true)) { T.shops?.close(); T.lands?.close(); return; }  // (and the sign over an estate agent's rentals)
-                  // (then the kangaroo itself; and once it's no business either, anywhere within 8 m of the kangaroo)
-                  if (T.lands?.skyTap(R, [R.dx, R.dy, R.dz], wide) || T.rooAsk?.tap(R, wide, false, e.clientX, e.clientY)) T.shops?.close(); else if (!T.shops?.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name) && !art(wide)) T.rooAsk?.tap(R, wide, true, e.clientX, e.clientY); };
+                  // (then the kangaroo, before the business behind it)
+                  if (T.lands?.skyTap(R, [R.dx, R.dy, R.dz], wide) || T.rooAsk?.tap(R, wide, e.clientX, e.clientY)) T.shops?.close(); else if (!T.shops?.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name)) art(wide); };
                 if (e.pointerType === "mouse" || earthOn()) shopT = setTimeout(open, 300); else open(); } }  // (where a double click or tap zooms, only once it isn't one: the card would be in the way of the second)
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
             if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && (p.b === 0 || p.b === 2))) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
@@ -27816,7 +27815,6 @@ const handle = async (m, post) => {
     ["The drone follows people and cars", "Fly the drone, press Follow (V on a computer), then click or tap someone walking or a car on the road. It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press Stop following (V again) to end it, or Circle (G) to go round them. Home (H) flies it back to its remote and lands it. The remote's on the picnic table at Pensioners Point", -320.51, 119.34, -2.042, -0.42],
     ["The drone follows people and cars", "Fly the drone and point it at someone walking or a car on the road, then press Follow (V on a computer). It stays with them by itself, over roofs and trees, and moves to keep them in sight. The stick goes round them, nearer and further. Press Stop following (V again) to end it, or Circle (G) to go round them. Home (H) flies it back to its remote and lands it. The remote's on the picnic table at Pensioners Point", -320.51, 119.34, -2.042, -0.42],
     ["Noticeboard: gone at 4 m", "The Noticeboard button goes as soon as you're 4 m off, even with your thumb still on the stick. It stayed up until you let go. If the Move stick drops here, say so: this is the first thing to take out", -156.3, -370.15, -1.717, -.02],
-    ["Be the kangaroo, from Sky view", "Press Sky view here and tap the kangaroo, or the grass within 8 m of it. It asks Be the kangaroo? Press Yes and you're it, wherever you'd left yourself. If somebody else is the kangaroo, it doesn't ask", -97.4, -355, -1.204, -0.12],
     ["Go to takes your car right to the plane or the kangaroo", "Get in any car, press Go to, then Jump, and pick the plane, the helicopter or the kangaroo (or any animal you can be): you and the car are put down right beside it. On foot, you're by the plane's door. It used to be the nearest road, however far off that was", -258.4, -480.2, 2.64, -0.05],
     ["Get out when you've nearly landed", "Fly the helicopter or the plane down close to the ground, slowly, and press Get out before you touch down: it's set down for you and you're out. Any higher or faster and it still says to land first. Not over a roof", -258.4, -480.2, 2.64, -0.05],
     ["The units across from the scout hall", "On Reilly Street: six brick units under pale iron roofs, two at the front with gardens and four up the drive in pairs, their garages on to a court. They were five plain boxes. Walk up the drive between the letterboxes", -134.6, -573.6, -1.45, 0.02],
@@ -84074,13 +84072,11 @@ ${q}`); };
       for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
       const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
       return best; };
-    // Sky view's tap (R: townRayAt's ray): the kangaroo if that's what's under it, give or take a fingertip (pad), or if `near`, if the ground it lands on is within 8 m. Only
-    // while it's drawn (220 m, as zooTick) and nobody else is it
-    const ROO_NEAR = 8; C.isRoo = A => !!A && A === an && veh === "animal";
-    C.skyRoo = (R, pad, near) => { const A = zoo.find(q => q.k === "roo" && !q.takenBy); if (!A || Math.hypot(A.x - R.x, A.z - R.z) > 220) return null;
-      const x = A.x - R.x, y = A.y + A.K.mid - R.y, z = A.z - R.z, t = x * R.dx + y * R.dy + z * R.dz; if (t < 0.5 || t > 300) return null;
-      if (Math.hypot(x - R.dx * t, y - R.dy * t, z - R.dz * t) < A.K.hit + pad * t) return A; if (!near || R.dy > -0.02) return null;
-      const s = (A.y - R.y) / R.dy; return s > 0 && Math.hypot(R.x + R.dx * s - A.x, R.z + R.dz * s - A.z) <= ROO_NEAR ? A : null; };
+    // Sky view's tap (R: townRayAt's ray): the kangaroo if that's what's under it, give or take a fingertip (pad), it's within 20 m of the view, as the artworks and the signs are (straight from it, not across the ground), and nobody else is it
+    const ROO_FAR = 20; C.isRoo = A => !!A && A === an && veh === "animal";
+    C.skyRoo = (R, pad) => { const A = zoo.find(q => q.k === "roo" && !q.takenBy); if (!A) return null;
+      const x = A.x - R.x, y = A.y + A.K.mid - R.y, z = A.z - R.z, t = x * R.dx + y * R.dy + z * R.dz; if (t < 0.5 || Math.hypot(x, y, z) > ROO_FAR) return null;
+      return Math.hypot(x - R.dx * t, y - R.dy * t, z - R.dz * t) < A.K.hit + pad * t ? A : null; };
     // get into the one a click picked (C.pickRay's want, or a parked car of the model's under the mouse at x, z)
     // Jump to... Rescue 31: wherever the boat (or truck) was left, straight into it (Ash, 6 December 2026: "If I jump to the boat, spawn me in
     // the boat regardless of its current location ... often the boat has been driven somewhere, so I want to find it and go to it")
