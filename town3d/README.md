@@ -12231,3 +12231,18 @@ Ash: "During 10pm-12pm tonight, render fireworks over the oval, set dark". The r
 - **The dark** is the model's own night (`setMinutes`, 11 pm), with the sky's light three times as strong so you can see where you're walking.
 - **The fireworks** go by the clock, so everybody sees the same ones: balls, rings, gold willows and two-coloured ones, busiest over both New Years. One piece, one draw, no picture and no sound; the graphics chip works out where each spark is. Bursts are 0.6 s apart at least, so nothing flashes fast. Keep it so.
 - `node --test tools/test-inverloch-fireworks.mjs`. To put it on another night, change `WHEN` there and the two dates beside `nye` in `app.html`.
+
+## All three towns: a download that stalls doesn't keep the loading screen up for good (1 January 2027)
+
+Ash, on his iPhone: "Issue with loading", with "Still loading. A slow connection can do this" and Try again. Inverloch asks for about 220 files before it opens (195 of them `.mjs`), and `townModelOn` waited for every piece with no limit. One that fails was always left out, but one that never comes and never fails
+kept the town from opening, and gave that same screen when it was tried here. Which file it was on his phone, or whether it was that at all, isn't known.
+
+- **`townStall`** in `app.html` watches while the loading screen's up, by time spent looking at it. A piece still to come and nothing arriving for 12 s (15 s in at least): it asks the site for `version.json`, and if that answers, the page starts again by itself, once in 10 minutes. If it stalls again, or the site doesn't
+  answer by 45 s, the town opens without that piece, as it does when one fails.
+- **The town's own files** (the model, its maps, heights and ground) it can't open without: 40 s in, with nothing for 25 s, it starts again the once, then it's Try again as before.
+- **A slow connection is left alone:** anything arriving starts the 12 s again.
+- **A new piece the town waits for** goes in the list in `T.stall.pieces({ ... })`, in the same place as in the `then` under it. Its name there is what the note says.
+- **What stalled is written down** beside the crash notes, `k: "stall"`: `what` is `again` (it started again), `without` (it opened without `out`) or `waiting` (Try again came up), `out` the pieces and `core` the town's own files still to come, `secs` how long it had been and `quiet` since anything came. **If it's reported again, read that first:**
+  `curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h" | grep stall`
+- **`ground-pack.mjs`** (`?v=2`) lets go of its thread if it hasn't answered in 20 s, and the pictures load as they did before it.
+- `node --test tools/test-explore-stalled-load.mjs`.
