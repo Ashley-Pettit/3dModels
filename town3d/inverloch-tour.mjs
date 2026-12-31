@@ -60,7 +60,7 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon }) {
   // ---- the button, and what's on the screen while it's going
   const btn = make("button", "bs-fly-x bs-tour-go"); btn.type = "button"; btn.id = "bsTourBtn"; btn.innerHTML = icon; btn.append(make("span", "", "Tour")); btn.setAttribute("aria-label", "Guided tour"); btn.title = "Guided tour: sit back and be shown round"; btn.hidden = true;
   const veil = make("div", "bs-tour-veil"), veilName = make("b"); veil.setAttribute("aria-hidden", "true"); veil.append(veilName);
-  const card = make("section", "bs-tour"), top = make("div", "bs-tour-t"), name = make("b"), count = make("span"), text = make("p"), foot = make("div", "bs-tour-b"), bPause = make("button", "main", "Pause"), bNext = make("button", "", "Next stop"), bStop = make("button", "", "Stop");
+  const card = make("section", "bs-tour"), top = make("div", "bs-tour-t"), name = make("b"), count = make("span"), text = make("p"), foot = make("div", "bs-tour-b"), bPause = make("button", "main", "Pause"), bNext = make("button", "", "Next"), bStop = make("button", "", "Stop");
   card.setAttribute("aria-label", "Guided tour"); text.setAttribute("aria-live", "polite"); for (const b of [bPause, bNext, bStop]) b.type = "button"; top.append(name, count); foot.append(bPause, bNext, bStop); card.append(top, text, foot); card.hidden = true;
   row.prepend(btn); box.prepend(veil); box.append(card);
   // (a press on the card is the card's: never a look round, a walk or a shot at the town behind it)

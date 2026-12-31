@@ -46,6 +46,9 @@ test("nothing on the screen's changed under a thumb: it waits till you let go", 
 
 test("gone off by yourself, resume brings you back", () => { const W = world(TWO); W.tour.start(); W.step(260); const { x, z } = W.F.pos; W.F.goTo = { x: 5, z: 5 }; W.step(1); W.F.goTo = null; W.F.pos.x = -300; W.step(5); W.tour.resume(); W.step(90); assert.equal(W.jumps, 2); near(W.F.pos.x, x, 3); near(W.F.pos.z, z, 3); assert.equal(W.tour.paused, false); });
 
+// (Ash, 31 December 2026: "Next stop - just next")
+test("the card's buttons say Pause, Next and Stop", () => { const W = world(TWO); W.tour.start(); W.step(200); assert.deepEqual(W.card.kids[2].kids.map(b => b.textContent), ["Pause", "Next", "Stop"]); });
+
 test("it goes on to the next stop, and says so when it's over", () => { const W = world(TWO); W.tour.start(); W.step(200); W.press(1); W.step(120); assert.equal(W.tour.at, "two"); W.step(600); assert.equal(W.tour.on, false); assert.equal(W.card.hidden, true); assert.match(W.told.at(-1), /That's the tour/); });
 
 const FLY = [{ id: "up", n: "Up", t: "Up.", at: [48, 0, 0, 0], acts: [{ ride: "The helicopter" }, { fly: [[50, 60, 30], [50, 400, 30]], v: 30 }] }, { id: "after", n: "After", t: "After.", at: [0, 200, 0, 0], acts: [{ stay: 3 }] }];
