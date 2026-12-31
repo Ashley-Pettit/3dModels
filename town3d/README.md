@@ -12204,3 +12204,20 @@ Ash: "As I climb in the helicopter or plane it stops rendering properly, rather 
 - **Moorooka** has the same model code, so the view and the haze are put right there too. Its limit's still 1,500 m, and so is Logan's, whose model has a view of its own. The drone, the seagull and the pigeon go as high as they did.
 - **Not touched by it:** the guided tour (110 m at most), the plane rings (50) and Autodrive (120).
 - `node --test tools/test-inverloch-flying-high.mjs`.
+
+## Somebody else's car on the water is a boat (31 December 2026)
+
+Ash: "When in someone else's car, the model does not swap to a boat".
+
+- **What went wrong.** An ordinary car in the water is still a car to everyone else: it goes by the same name (`car~m`, `gold`, `van` and so on), so whoever was riding in it, and anybody looking on, saw a car sitting on the water. Only what has a boat of its own said so: the SES's, the surf club's, a jet ski, the police's in Escape Artist.
+- **Now** its driver says so as well: 128 in the flags sent with where you are (`hulled`, in `C.fxFlags`), and everybody else draws the same runabout the driver sees in its place (`hullAt`, in `townPeers`). What it's called stays the same, so it isn't left behind on your screen and taken up again. An older copy of the app takes no notice of the 128, and sends none.
+- All three towns. `node --test tools/test-passenger-boat.mjs`.
+
+## Inverloch: turned round at the edge of the town (31 December 2026)
+
+Ash: "If I reach the end of the model, make me do a 180 just before and say would you ever want to leave Inverloch? On foot only", then "As in a vehicle too just not sky view".
+
+- **Just before the edge** you're turned right round, and it says "Why would you ever want to leave Inverloch?". On foot, in anything you drive or fly, and as an animal. Not in Sky view, and only the driver's: whoever's riding goes round with them. It was a dead stop there, with nothing to say so.
+- **`bsTurnBack`** in `app.html` works it out from the way you're really moving, so walking or backing up to it counts, and a jump to somewhere near it doesn't. It starts 3 m off at a stroll and up to about 40 m off in a plane going flat out, takes half a second on foot, 0.7 s in a vehicle and a second in a plane, and goes round by the side the town's on. Your view turns with it, so with the
+  stick still held forward you carry on back into town. Autodrive, and a walk to where you tapped, end there.
+- Moorooka and Logan stop you as they did. `node --test tools/test-inverloch-edge.mjs`.
