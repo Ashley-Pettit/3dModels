@@ -1,0 +1,30 @@
+// New Year's Eve's dark and fireworks over Inverloch's footy oval (town3d/inverloch-fireworks.mjs): when it's on, that the sun waits for the thumbs, and that the bursts are spaced out
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { DAY, NIGHT, FALL, LIFE, RISE, SHELLS, SPACE, WHEN, busy, installFireworks, on, shell, sparks } from "../town3d/inverloch-fireworks.mjs";
+import { OVAL } from "../town3d/inverloch-players.mjs";
+
+const HOUR = 36e5, app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
+class Shader { constructor(o) { Object.assign(this, o); this.isShaderMaterial = true; } dispose() {} }
+const model = () => { const light = { isHemisphereLight: true, intensity: 1.25 }, M = { light, gone: 0, insides: () => ({ scene: { traverse: f => [{ material: new Shader({}) }, light].forEach(f) } }), groundAt: () => 18, addParts: ([p]) => { M.part = p; M.mesh = { material: { dispose() {} } }; p.onMesh(M.mesh); return { remove: () => M.gone++ }; } }; return M; };
+
+test("it's 10 pm to midnight in Inverloch, and in Brisbane, that night only", () => {
+  const at = s => on(Date.parse(s)); assert.ok(!at("2026-12-31T21:59:59+11:00")); assert.ok(at("2026-12-31T22:00:00+11:00")); assert.ok(at("2026-12-31T22:00:00+10:00")); assert.ok(at("2026-12-31T23:59:59+10:00")); assert.ok(!at("2027-01-01T00:00:00+10:00")); assert.ok(!at("2027-12-31T23:00:00+11:00"));
+  assert.match(app, /Date\.now\(\) > Date\.parse\("2026-12-31T08:00:00\+11:00"\) && Date\.now\(\) < Date\.parse\("2027-01-01T01:00:00\+11:00"\)/); });
+
+test("it gets dark over a few seconds, never starting under a thumb, and light again after", () => {
+  const M = model(); let thumb = true, now = WHEN[0] - 5000; const F = installFireworks({}, M, { held: () => thumb }), run = s => { let q; for (const end = now + s * 1000; now < end; now += 50) q = F.frame(now); return q; };
+  assert.equal(run(4), DAY); assert.equal(run(10), DAY, "a thumb's down"); thumb = false; const half = run(FALL / 2); assert.ok(half > DAY && half < NIGHT); thumb = true; assert.equal(run(FALL), NIGHT); assert.ok(M.mesh.material.uniforms.uAt.value.some((v, i) => i % 4 === 3 && v >= 0));
+  M.light.intensity = .55; F.light(); F.light(); assert.ok(Math.abs(M.light.intensity - 1.65) < 1e-6, "once, not over and over"); thumb = false; now = WHEN[1] - 100; run(FALL + 1); assert.equal(F.frame(now), DAY); assert.ok(M.mesh.material.uniforms.uAt.value.every((v, i) => i % 4 !== 3 || v === -1));
+  F.dispose(); assert.equal(M.gone, 1); assert.equal(F.frame(WHEN[0] + HOUR), DAY); });
+
+test("behind the loading screen it's dark at once, and ?fireworks=1 has it on at any time", () => { const F = installFireworks({}, model(), { always: true, loading: () => true }); assert.equal(F.frame(Date.parse("2026-12-30T12:00:00+11:00")), NIGHT); });
+
+test("they burst over the oval, high up, and never closer together than SPACE", () => {
+  const bursts = []; for (let i = 0; i < SHELLS; i++) { let last = -1; for (let t = WHEN[0]; t < WHEN[0] + 6e5; t += 50) { const q = shell(i, t); if (!q) { last = -1; continue; } assert.ok(Math.hypot(q[0] - OVAL.x, q[2] - OVAL.z) < OVAL.b); assert.ok(q[1] > 100 && q[1] < 170); if (last >= 0 && last < RISE && q[3] >= RISE) bursts.push(t); last = q[3]; } }
+  bursts.sort((a, b) => a - b); assert.ok(bursts.length > 300, String(bursts.length)); for (let i = 1; i < bursts.length; i++) assert.ok(bursts[i] - bursts[i - 1] >= SPACE * 1000 - 51); assert.ok(SPACE >= .5 && RISE + LIFE <= SHELLS * SPACE + 1e-9); });
+
+test("both New Years get the lot", () => { for (const s of ["2027-01-01T00:00:30+11:00", "2027-01-01T00:00:30+10:00"]) assert.ok(busy(Date.parse(s))); });
+
+test("it's light: under 2,000 triangles on a phone, one piece and no picture", () => { const M = model(); installFireworks({}, M, { small: true }); assert.ok(M.part.indices.length / 3 < 2000); assert.equal(M.part.map, undefined); const s = sparks(110); assert.ok(Math.max(...s.indices) < s.positions.length / 3); assert.ok(s.positions.every(Number.isFinite)); });

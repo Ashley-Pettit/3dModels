@@ -12222,3 +12222,12 @@ Ash: "If I reach the end of the model, make me do a 180 just before and say woul
 - **`bsTurnBack`** in `app.html` works it out from the way you're really moving, so walking or backing up to it counts, and a jump to somewhere near it doesn't. It starts 3 m off at a stroll and up to about 40 m off in a plane going flat out, takes half a second on foot, 0.7 s in a vehicle and a second in a plane, and goes round by the side the town's on. Your view turns with it, so with the
   stick still held forward you carry on back into town. Autodrive, and a walk to where you tapped, end there.
 - Moorooka and Logan stop you as they did. `node --test tools/test-inverloch-edge.mjs`.
+
+## Inverloch: New Year's Eve, dark with fireworks over the footy oval (31 December 2026)
+
+Ash: "During 10pm-12pm tonight, render fireworks over the oval, set dark". The real show's at 9:30 pm with none at midnight, so this one goes on past it.
+
+- **That night only,** 10 pm to 1 am by Inverloch's clock, which takes in 10 pm to midnight in Brisbane as well. The town goes dark over 12 seconds and light again after. Every other day it's midday, as Ash wants it, and `town3d/inverloch-fireworks.mjs` isn't fetched. To see it at any time: `?fireworks=1` on the town's address.
+- **The dark** is the model's own night (`setMinutes`, 11 pm), with the sky's light three times as strong so you can see where you're walking.
+- **The fireworks** go by the clock, so everybody sees the same ones: balls, rings, gold willows and two-coloured ones, busiest over both New Years. One piece, one draw, no picture and no sound; the graphics chip works out where each spark is. Bursts are 0.6 s apart at least, so nothing flashes fast. Keep it so.
+- `node --test tools/test-inverloch-fireworks.mjs`. To put it on another night, change `WHEN` there and the two dates beside `nye` in `app.html`.
