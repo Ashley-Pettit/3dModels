@@ -7798,6 +7798,33 @@ She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you 
 
 Tests: `tools/test-inverloch-visitor-guide.mjs`, and `tools/test-inverloch-linda.mjs` for what she shares with Linda.
 
+## Inverloch: talk to Rod, taking photos on A'Beckett Street (31 December 2026)
+
+Ash, with a picture of him: "Add Rod who walks up and down a little around abeckett street with a his phone taking photos". Then "Maybe sons Ben and Ash", and two lines for the question about privacy.
+
+- **He strolls up and down 18 m of the footpath in front of The Hub,** on its grass side, clear of the parked cars, the bike racks and the war memorial. Three stops a round, of 67 seconds in all: three photos at each, of the shops over the road, The Hub, then the clock.
+  He lifts the phone in both hands, moves it about a little as you would, and there's a small blink at its lenses as each is taken. Between them he carries it in his right hand and has a look through what he's got. He looks at you when you're close, and gives you a wave.
+- **Tap or click him and he stops, turns to you and talks,** within 11 m. From further off you walk up to him first. He goes on from where he was when you've finished, and catches up with where everybody else sees him. Everyone in town sees him in the same spot: he goes by the clock.
+- **He's a cartoon of the real Rod,** Ash's dad, at his family's asking: dark hair going grey, glasses, a black jumper with buttons at the neck and a pocket, tan trousers, brown lace-ups. The photo isn't kept in here. That Rod's the one on the right of it is Claude's reading.
+- **How he's made:** `inverloch-rod.mjs` is his body, his walk (`his`, three stops) and how he holds himself (`pose`). The walking is Linda's (`routine` in `inverloch-wildlife.mjs`, which takes somebody else's stages now). The taps and the card are `installTalk` in `inverloch-linda.mjs`, and what he says is
+  `inverloch-rod-says.mjs`, fetched the first time you talk to him. He's in Go to as well.
+- **Light:** 18 pieces and one small picture, about 7,000 triangles on a phone and 11,000 on a computer, sent behind the loading screen, and only drawn within 130 m.
+- **The privacy answer is a promise.** It's Ash's own wording and nothing's been added to it. Don't draw anything that would break it: "No security cameras, locks or alarms" in `CLAUDE.md`.
+- **The email is the town's own** (`TO` in `home-claims.mjs`). Its button opens your email app with the subject filled in, and the address is written on it for anyone without one.
+
+He starts with: "Hi! I've been making this model with my sons, Ben and Ash. Right now I'm taking photos for the model." Then:
+
+| What you can ask | What he says |
+|---|---|
+| How is Inverloch 3D made? | It starts with photos, like the ones I'm taking now. We put them together with public maps and aerial photos to work out where everything goes. Then we build the town one place at a time, and keep fixing it up. |
+| Can I be involved? | Sure, email us! Tell us what you'd like to help with. |
+| My house is low res. Can I get it fixed? | Email us your address and a photo of the front, and we'll see what we can do. |
+| Aren't you worried about privacy? | I always ask permission before we show real people or the inside of buildings based on these photos. We also use public images from websites. For privacy, the inside of a house is either made up or shown with consent. We follow Victorian photography guidelines. Real security cameras, locks and alarms are never included. Any you see aren't based on the real ones. |
+
+Where tapping a house offers to have it upgraded (Settings, Admin, House upgrades), the third is: "Yes. Walk up to your house and tap it. Donate to the Inverloch Lions, and as a thank you we'll make it look like the real one."
+
+Tests: `node --test tools/test-inverloch-rod.mjs`. **Not tried on a real iPhone.**
+
 ## Inverloch: what each real estate agent is selling (26 December 2026)
 
 Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
