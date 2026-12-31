@@ -1,0 +1,26 @@
+{
+  "inv": [
+    "Chat reads you the newest line, not the lot",
+    "Come back to the town after somebody's typed in Chat. What you missed still comes up under 'While you were away', and only the newest line is read out, not all of them. If you've already heard that one, nothing is. With more than four other people here, you hear the nearest four, from up to 60 m away, and whoever's riding with you. Everyone's words still show over their heads",
+    -187.65,
+    -368.65,
+    0.44,
+    -0.42
+  ],
+  "logan": [
+    "Chat reads you the newest line, not the lot",
+    "Come back to the town after somebody's typed in Chat. What you missed still comes up under 'While you were away', and only the newest line is read out, not all of them. If you've already heard that one, nothing is. With more than four other people here, you hear the nearest four, from up to 60 m away, and whoever's riding with you. Everyone's words still show over their heads",
+    5754.2,
+    -13194.7,
+    0.292,
+    -0.05
+  ],
+  "moo": [
+    "Chat reads you the newest line, not the lot",
+    "Come back to the town after somebody's typed in Chat. What you missed still comes up under 'While you were away', and only the newest line is read out, not all of them. If you've already heard that one, nothing is. With more than four other people here, you hear the nearest four, from up to 60 m away, and whoever's riding with you. Everyone's words still show over their heads",
+    -221.5,
+    -455.5,
+    1.754,
+    0.02
+  ]
+}
