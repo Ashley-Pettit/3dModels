@@ -13147,7 +13147,7 @@ const handle = async (m, post) => {
   // The model starts the view further out the higher you are (5% of your height: 10 m off at 200 m up, 15 at 300), and whatever's nearer isn't drawn. What you're flying is 19 m off at most, so on the way up the helicopter lost its tail, then all of it, and so did
   // the plane (Ash, 31 December 2026: "As I climb in the helicopter or plane it stops rendering properly"). So in the air it starts short of what you're in: `most` off, and never past 6 m, which is where it is at 115 m up anyway. Told every frame by townCar
   // And what's past the end of the land, under the horizon, is the horizon's own haze. It was nearly black, for a sea that's drawn over it anyway: from 300 m up by the old airfield, a black band behind the paddocks. (Here, not as the light changes, as the model puts its own back then)
-  const bsHaze = s => { const sky = s.userData.bsSky ??= s.children.find(o => o.material?.uniforms?.uBelow && o.material.uniforms.uHorizon) || false; if (sky) sky.material.uniforms.uBelow.value.copy(sky.material.uniforms.uHorizon.value); };
+  const bsHaze = s => { const sky = s.userData.bsSky ??= s.children?.find(o => o.material?.uniforms?.uBelow && o.material.uniforms.uHorizon) || false; if (sky) sky.material.uniforms.uBelow.value.copy(sky.material.uniforms.uHorizon.value); };
   const bsNearFly = (T, F, most) => { F.nearMost = bsClamp(most, 1.2, 6); bsNearWall(T); };
   // A phone held upright sees 37 degrees across, a slit in a room a few metres wide: you couldn't see the doorways either side of you. In 1 Albatross Drive it opens
   // out to about 54 across, coming on over the last couple of metres to the door and going again as you leave (Ash, 24 December 2026: "I can't walk around it")
