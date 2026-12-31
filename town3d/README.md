@@ -7885,6 +7885,8 @@ sporadic only. Move the drone away from 11 Norman Rd, somewhere near city, same 
 - **Why the kangaroo isn't a car.** It goes where the stick points from the first push, sideways and back too, and turns its body to suit. It has no throttle and no steering, only hops: two a second, longer the further you push, its feet still while
   they're down. In the air it can only turn a little, so it changes direction as it lands. A light push and it walks on its hands and tail. The view doesn't sit behind it (`K.free`): it stays the way you left it and comes round slowly after 1.5 s.
   It hops over a low wall by itself, a big jump gets it on to a car, a house stops it, and it wades to 70 cm.
+- **The dolphin is put away for now** (Ash, 31 December 2026: "Remove the dolphin"). Its line in `INV_ANIMALS` says `off: true`, which leaves it out of the water, Go to and the fun things sign for everyone. **To bring it back, take out that `off: true`**, put it back in the tour's
+  words at the jetty (`inverloch-tour-stops.mjs`), take `new-to-check/dolphin-put-away.json` out and add one that says it's back. Its shape, how it moves, its picture and its tests are all still here. The rubber one in The Hub's playground is the real playground's, so it stays.
 - **The dolphin** goes 150 km/h (Shift, 200). It skims: its back out, small leaps by itself when it's going well, a big one on Leap. Dive takes it 1 m down at most, so the view stays above and there's nothing to draw under there. It bends away from
   the shallows by itself (`shoal`, 75 cm), and won't leap with a deck over it. Its foam is one mesh, 28 drops and 210 dabs.
 - **The gull** walks until you hold Flap. It glides about 13 m for each metre it comes down, sits on the water, and lands on roofs.
