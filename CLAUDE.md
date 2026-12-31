@@ -152,6 +152,14 @@ request (`tools/test-inverloch-rods-list.mjs` has one).
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
+## No security cameras, locks or alarms
+
+Never draw a real building's security cameras, alarms, locks or keypads, wherever they are and however small, and leave them out of the notes and pull requests too: say "left out", not where they were. Inverloch's model tells visitors they're never
+included, so a new one would break that. A traffic light or a phone in somebody's hand is fine.
+
+Where this comes from: on 31 December 2026 Ash asked for the town to say "we follow Victorian photography guidelines, no security camera, locks or alarms are ever included", and had the last two that had slipped in taken out. This section is Claude's
+reading of that; if Ash words it differently, his wording wins.
+
 ## Fences don't stop anybody
 
 You walk and drive through every fence, rail along a path and low front wall. So draw a fence with the kit's `fence`, or put `fence: true` on the corners you give the grid. The same goes for a bench of any length, a sign board, and the bush beside Ayr Creek and its track. A building's wall, a big tree, thick bush anywhere else, and a rail with a drop of 75 cm or more behind it (a high deck, a jetty, a lookout, the beach stairs) do stop you.
@@ -637,6 +645,8 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **30 December 2026: a guided tour, off until Ash turns it on** (Inverloch only: `invTourFor` in `app.html`, `town3d/inverloch-tour.mjs`). Off, the only thing new in play is one small question to Ash's Worker every two minutes, never under a thumb, as the estate agents' is. The sticks' code isn't touched, and there's no touch listener or timer. On and going, a thumb on the
   Move stick pauses it in the next frame, and nothing on the page is changed till every thumb's lifted: the card's words, its button and the row wait. It works the stick's numbers itself (`F.stick`) on the beach, in the boat and as the kangaroo, only while nobody's thumb is down, and lets go of them at the end of each frame. **Not confirmed on his iPhone
   yet: if a stick drops in Inverloch and not in Moorooka, switch it off there first; if it's off already, take the `T.tourFor?.frame()` call out.**
+- **31 December 2026: Rod, taking photos in front of The Hub** (Inverloch only: `town3d/inverloch-rod.mjs`, `T.rodBody`, `T.rod`). The sticks' code isn't touched, and there's no touch or pointer listener, timer or page layout change. It's 18 small pieces and one small picture, sent to the graphics chip behind the loading screen and moved each
+  frame within 45 m of him, as Linda is. What he says is a small file fetched the first time you talk to him. His card opens and shuts only with no thumb on a stick, by the code Linda's has used since the 26th. **Not confirmed on his iPhone yet: if a stick drops only near The Hub on A'Beckett Street, take the `T.rodBody?.frame()` call out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

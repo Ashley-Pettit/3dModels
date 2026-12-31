@@ -72,10 +72,10 @@ export function shape() { const P = [], N = [], K = [], U = [], I = []; const S 
     for (let i = 0; i + 1 < R; i++) for (let j = 0; j < to - from; j++) { const [a, b, c, d] = [ids[i][j], ids[i][j + 1], ids[i + 1][j + 1], ids[i + 1][j]]; S.tri(a, b, c); S.tri(a, c, d); } return S; },
   loft(rings, sides, col, { place = p => p, ...more } = {}) { return S.grid(rings.map(r => Array.from({ length: sides + 1 }, (_, j) => place(ringAt(r, (j % sides) / sides * TAU + Math.PI)))), col, more); },
   ball([x, y, z], [a, b, c], col, sides = 10, rows = 6, more) { return S.loft(Array.from({ length: rows + 1 }, (_, i) => { const t = i / rows * Math.PI, s = Math.max(.002, Math.sin(t)); return [y - Math.cos(t) * b, a * s, c * s, c * s, x, z]; }), sides, col, more); },
-  // a round bar from one point to the next
-  tube(pts, r, col, sides = 6, closed = false) { const n = pts.length, rows = []; let e = null; for (let i = 0; i < n + (closed ? 1 : 0); i++) { const p = pts[i % n], a = closed ? pts[(i - 1 + n) % n] : pts[Math.max(0, i - 1)], b = closed ? pts[(i + 1) % n] : pts[Math.min(n - 1, i + 1)], d = unit(sub(b, a)); e = e ? unit(add(e, d, -dot(e, d))) : unit(cross(d, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0])); const f = cross(d, e), q = Array.isArray(r) ? r[i % n] : r;
+  // a round bar from one point to the next, its ends a little rounded (flat, they'd no way to face: some fingertips came out black)
+  tube(pts, r, col, sides = 6, closed = false) { const n = pts.length, rows = [], ends = []; let e = null; for (let i = 0; i < n + (closed ? 1 : 0); i++) { const p = pts[i % n], a = closed ? pts[(i - 1 + n) % n] : pts[Math.max(0, i - 1)], b = closed ? pts[(i + 1) % n] : pts[Math.min(n - 1, i + 1)], d = unit(sub(b, a)); e = e ? unit(add(e, d, -dot(e, d))) : unit(cross(d, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0])); const f = cross(d, e), q = Array.isArray(r) ? r[i % n] : r; if (!i || i === n - 1) ends.push(add(p, d, (i ? .3 : -.3) * q));
       rows.push(Array.from({ length: sides + 1 }, (_, j) => { const t = (j % sides) / sides * TAU; return add(add(p, e, Math.cos(t) * q), f, Math.sin(t) * q); })); }
-    if (!closed) { rows.unshift(rows[0].map(() => pts[0])); rows.push(rows[0].map(() => pts[n - 1])); } return S.grid(rows, col); },
+    if (!closed) { rows.unshift(rows[0].map(() => ends[0])); rows.push(rows[0].map(() => ends[1])); } return S.grid(rows, col); },
   bar(x0, x1, y0, y1, z0, z1, col, place = p => p) { for (const [n, q] of [[[0, 0, 1], [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]], [[0, 0, -1], [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]]], [[1, 0, 0], [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]]], [[-1, 0, 0], [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]]], [[0, 1, 0], [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]]], [[0, -1, 0], [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]]]]) {
       const o = place([0, 0, 0]), w = sub(place(n), o), [a, b, c, d] = q.map(p => S.corner(place(p), w, col)); S.tri(a, b, c); S.tri(a, c, d); } return S; },
   // the logo, flat on something: its middle, which way it faces, which way is up
@@ -162,16 +162,18 @@ export const ROUTE = { out: [beside(.12, -3.02), beside(1.2, -3.17), beside(2.7,
 export function line(P) { const out = []; let far = 0; for (let i = 0; i + 1 < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], n = Math.max(4, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) * 10));
     for (let k = i ? 1 : 0; k <= n; k++) { const t = k / n, q = [0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)), last = out[out.length - 1]; if (last) far += Math.hypot(q[0] - last[0], q[1] - last[1]); out.push([q[0], q[1], far]); } } return out; }
 const spot = (L, s) => { s = clamp(s, 0, L[L.length - 1][2]); let a = 0, b = L.length - 1; while (b - a > 1) { const c = a + b >> 1; L[c][2] <= s ? a = c : b = c; } const k = (s - L[a][2]) / (L[b][2] - L[a][2] || 1); return [mix(L[a][0], L[b][0], k), mix(L[a][1], L[b][1], k)]; };
-const heading = (L, s) => { const e = L[L.length - 1][2], a = spot(L, Math.max(0, s - .3)), b = spot(L, Math.min(e, s + .3)); return Math.atan2(b[0] - a[0], b[1] - a[1]); };
+export const heading = (L, s) => { const e = L[L.length - 1][2], a = spot(L, Math.max(0, s - .3)), b = spot(L, Math.min(e, s + .3)); return Math.atan2(b[0] - a[0], b[1] - a[1]); };
 
 // ---- what she does, over and over: a stop at the van, down to the beach, a go with the net, and back. Worked out from the time alone, so it's the same for everybody
 const PACE = 1.1, GO = .9, SWING = .4, HEEL = .72, VAN_STOP = 9, BEACH_STOP = 12.6, SQUAT = [[0, 0], [.7, 1], [.95, 1], [1.7, 0]];
 // a value that eases from one mark to the next: [[when, what], ...]
 const curve = (t, marks) => { if (t <= marks[0][0]) return marks[0][1]; for (let i = 1; i < marks.length; i++) if (t < marks[i][0]) return mix(marks[i - 1][1], marks[i][1], ease((t - marks[i - 1][0]) / (marks[i][0] - marks[i - 1][0]))); return marks[marks.length - 1][1]; };
-export function routine(ground) {
-  const out = line(ROUTE.out), back = line(ROUTE.back), long = L => L[L.length - 1][2], secs = L => long(L) / PACE + GO, there = heading(out, 0), away = heading(out, long(out)), home = heading(back, 0), at = VAN.h, plan = []; let T = 0;
-  const stage = (what, s, more) => { plan.push({ what, from: T, secs: s, ...more }); T += s; };
-  stage("van", VAN_STOP, { yaw: at, at: ROUTE.out[0] }); stage("turn", 1.25, { yaw: at, by: wrap(there - at), at: ROUTE.out[0] }); stage("walk", secs(out), { L: out }); stage("beach", BEACH_STOP, { yaw: away, at: ROUTE.back[0] }); stage("turn", 1.7, { yaw: away, by: wrap(home - away), at: ROUTE.back[0] }); stage("walk", secs(back), { L: back, by: wrap(at - heading(back, long(back))) });
+// (lay: what somebody does, a stage at a time. Rod's, on A'Beckett Street, are in inverloch-rod.mjs: he walks as she does. `turn` goes round on the spot by `by`, and `walk` goes along a line, turning by `by` as it ends)
+export const long = L => L[L.length - 1][2], secs = L => long(L) / PACE + GO;
+const hers = stage => { const out = line(ROUTE.out), back = line(ROUTE.back), there = heading(out, 0), away = heading(out, long(out)), home = heading(back, 0), at = VAN.h;
+  stage("van", VAN_STOP, { yaw: at, at: ROUTE.out[0] }); stage("turn", 1.25, { yaw: at, by: wrap(there - at), at: ROUTE.out[0] }); stage("walk", secs(out), { L: out }); stage("beach", BEACH_STOP, { yaw: away, at: ROUTE.back[0] }); stage("turn", 1.7, { yaw: away, by: wrap(home - away), at: ROUTE.back[0] }); stage("walk", secs(back), { L: back, by: wrap(at - heading(back, long(back))) }); return { out, back }; };
+export function routine(ground, lay = hers) {
+  const plan = []; let T = 0; const { out, back } = lay((what, s, more) => { plan.push({ what, from: T, secs: s, ...more }); T += s; });
   const N = 2 * Math.round(T / .96), STEP = T / N, find = t => { t = ((t % T) + T) % T; let i = plan.length - 1; while (i && plan[i].from > t) i--; return [plan[i], t - plan[i].from]; };
   // where her middle is over the ground, which way she faces, and how fast she's going
   const root = t => { const [p, s] = find(t); if (p.what !== "walk") return { x: p.at[0], z: p.at[1], yaw: p.yaw + (p.by ? p.by * ease(s / p.secs) : 0), v: 0, k: 0, p, s };
@@ -191,12 +193,12 @@ export function routine(ground) {
   const level = t => { const r = root(t); return r.p.high(r.k); };
   const rest = p => { const c = Math.cos(p.yaw), s = Math.sin(p.yaw), x = p.at[0] + c * .335 + s * .03, z = p.at[1] - s * .335 + c * .03, a = ground(x + s * .2, z + c * .2), b = ground(x - s * .2, z - c * .2), l = ground(x + c * .13, z - s * .13), r = ground(x - c * .13, z + s * .13); return { x, z, yaw: p.yaw, y: Math.max((a + b) / 2, (l + r) / 2), tip: Math.atan2(b - a, .4), roll: Math.atan2(l - r, .26) }; };
   const crates = new Map(plan.filter(p => p.what === "van" || p.what === "beach").map(p => [p, rest(p)]));
-  return { T, plan, STEP, root, foot, level, holds, crates, ground, out, back }; }
+  return { T, plan, STEP, root, foot, level, holds, crates, ground, out, back, light: lay !== hers }; }  // (light: nothing heavy in one hand to lean away from)
 
 // stopped at a spot to talk to you, facing `yaw`: a way round that goes nowhere, for `pose`. shuffle: how far through a step she is as she turns (0: both feet down)
 export const standing = (R, x, z, yaw, shuffle = 0) => { const p = { what: "stand", at: [x, z], yaw, secs: 1 }, y = R.ground(x, z), feet = [0, 1].map(f => { const s = f ? -1 : 1, h = { x: x + Math.cos(yaw) * s * BODY.wide, z: z - Math.sin(yaw) * s * BODY.wide, yaw: yaw + s * .1 }, sx = Math.sin(h.yaw), cz = Math.cos(h.yaw), toe = R.ground(h.x + sx * .12, h.z + cz * .12), heel = R.ground(h.x - sx * .07, h.z - cz * .07), tip = Math.atan2(heel - toe, .19), fw = BODY.ankle * Math.sin(tip);
     return { x: h.x + sx * fw, y: Math.max(R.ground(h.x, h.z), (toe * .07 + heel * .12) / .19) + BODY.ankle * Math.cos(tip) + Math.max(0, Math.sin(shuffle + f * Math.PI)) * .05, z: h.z + cz * fw, yaw: h.yaw, tip }; });
-  const S = { T: 1, STEP: R.STEP, plan: [p], crates: new Map(), ground: R.ground, root: () => ({ x, z, yaw, v: 0, k: 0, p, s: 0 }), level: () => y, foot: f => feet[f] }; S.sunk = [stance(S, 0).over]; return S; };
+  const S = { T: 1, STEP: R.STEP, plan: [p], crates: new Map(), ground: R.ground, light: R.light, root: () => ({ x, z, yaw, v: 0, k: 0, p, s: 0 }), level: () => y, foot: f => feet[f] }; S.sunk = [stance(S, 0).over]; return S; };
 // one way of standing eased into another. (A piece that isn't there in one of them isn't slid in from nowhere)
 export const between = (A, B, k) => A.map((a, i) => { const b = B[i]; return a === GONE || b === GONE ? (k < .5 ? a : b) : a.map((v, j) => v + (b[j] - v) * k); });
 
@@ -213,16 +215,16 @@ export const kit = { clamp, mix, ease, add, sub, dot, cross, unit, mix3, wrap, r
 export const ORDER = ["torso", "head", "pelvis", "upper", "lower", "upper", "lower", "thigh", "shin", "foot", "thigh", "shin", "foot", "pole", "bag", "crate", "open"];  // (right then left, of each pair. The last is her left arm again with its hand open, in place of the shut one)
 // how she's standing: where her feet are and how low she is. `over`: how much lower her hips have to be for both feet to be in reach
 const REACH = (BODY.thigh + BODY.shin) * .986, hipAt = (hips, seat, i) => out(hips, seat, [i ? BODY.wide : -BODY.wide, BODY.hip - BODY.seat, 0]);
-const stance = (R, t) => {
+export const stance = (R, t) => {
   const r = R.root(t), { p, s } = r, w = r.v / PACE, gy = R.level(t), F = turn(r.yaw), fwd = F.z, left = F.x, beat = (t / R.STEP) * Math.PI, stop = p.what === "van" || p.what === "beach", beach = p.what === "beach";
   // putting the crate down as she stops, and picking it up again before she goes. q: how low she is, onGround: she's let go of it
   const k = s < p.secs / 2 ? s : p.secs - s, q = stop ? curve(k, SQUAT) : 0, onGround = stop && k > .76, ready = beach ? curve(s, [[1.3, 0], [2.5, 1], [9.1, 1], [10.5, 0]]) : 0, low = beach ? curve(s, [[3, 0], [3.65, 1], [5.9, 1], [6.9, 0]]) : 0, mid = (a, b) => stop ? ease((s - a) / .9) * (1 - ease((s - b) / 1)) : 0, round = p.what === "van" ? mid(1.9, 5.7) : 0, twist = .58 * round - .16 * ready - .2 * low;
-  const slope = Math.atan2(R.level(t - .35) - R.level(t + .35), .7 * PACE) * w, tip = -.01 + .015 * w - slope * .15 + .66 * q + .3 * low + .06 * ready, has = onGround ? 0 : 1 - q * .4, roll = .055 * has * (1 - q) - .2 * q;
+  const slope = Math.atan2(R.level(t - .35) - R.level(t + .35), .7 * PACE) * w, tip = -.01 + .015 * w - slope * .15 + .66 * q + .3 * low + .06 * ready, has = onGround || R.light ? 0 : 1 - q * .4, roll = .055 * has * (1 - q) - .2 * q;
   let seat = [r.x, gy + BODY.seat - .012 * w - .41 * q - .05 * low, r.z]; seat = add(add(seat, fwd, -.13 * q - .03 * low), left, .02 * w * Math.sin(beat + 1.1));
   const feet = [1, 0].map(f => R.foot(f, t)), hips = turn(r.yaw + twist * .6, tip * .3, roll * .4); let over = 0; feet.forEach((a, i) => { const h = hipAt(hips, seat, i), d = Math.hypot(h[0] - a.x, h[2] - a.z); over = Math.max(over, h[1] - a.y - Math.sqrt(Math.max(.01, REACH * REACH - d * d))); });
   return { r, p, s, w, gy, F, fwd, left, beat, stop, beach, k, q, onGround, ready, low, mid, round, twist, tip, roll, seat, feet, hips, over }; };
 // (that, worked out once for the whole way round and evened out, so her hips ease down before a long step and up after it. Never less than she needs: the most within 0.16 s, then smoothed inside that)
-const sink = (R, t) => { if (!R.sunk) { const n = Math.round(R.T * 50), at = i => (i + n) % n, over = Array.from({ length: n }, (_, i) => stance(R, i / n * R.T).over), near = (a, w, f) => a.map((_, i) => { let v = null; for (let j = -w; j <= w; j++) v = f(v, a[at(i + j)]); return v; }), even = a => near(a, 4, (v, x) => (v || 0) + x / 9); R.sunk = even(even(near(over, 8, (v, x) => v == null ? x : Math.max(v, x)))); }
+export const sink = (R, t) => { if (!R.sunk) { const n = Math.round(R.T * 50), at = i => (i + n) % n, over = Array.from({ length: n }, (_, i) => stance(R, i / n * R.T).over), near = (a, w, f) => a.map((_, i) => { let v = null; for (let j = -w; j <= w; j++) v = f(v, a[at(i + j)]); return v; }), even = a => near(a, 4, (v, x) => (v || 0) + x / 9); R.sunk = even(even(near(over, 8, (v, x) => v == null ? x : Math.max(v, x)))); }
   const n = R.sunk.length, x = (((t % R.T) + R.T) % R.T) / R.T * n, i = Math.floor(x); return mix(R.sunk[i % n], R.sunk[(i + 1) % n], x - i); };
 // (she walks upright, the crate or no crate: Ash, 28 December 2026, "linda looks a bit too much like a hunchback when carrying". It was her stride more than her back: a foot stayed down for 76 cm of ground, so her hips
 // had to ride 6 to 13 cm low the whole way. Short steps, and a heel that comes well up behind her (HEEL), keep her tall)

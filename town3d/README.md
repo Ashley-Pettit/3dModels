@@ -5180,7 +5180,11 @@ What was wrong, and what it is now:
   planter, and Ramsey Boulevard's gardens. The model leaves its own out (`anOwnIslands`, `apply_own_gardens` in `tools/lidar/model_lidar.py`). A car in the middle of any lane clears them by
   half a metre or more; the tests check it.
 - **No lines past the bakery.** `LINES` in the same file: the middle down to the island, its painted nose, a bike lane each side up to High Street, dashes past the islands, A'Beckett's middle. The give way
-  lines at Hopetoun and A'Beckett are as they were (the model's and `road-lines.mjs`'s).
+  line at Hopetoun is as it was (`road-lines.mjs`'s).
+- **A'Beckett Street ends at a stop sign** (Ash, 31 December 2026, with Street View and the satellite picture of it: "Add stop sign and adjust stopping line"). It had the model's broken give way line, at a slant of its
+  own. `STOP_LINE` is solid and 30 cm wide, from the bakery's kerb across the way out, in line with the edge of Williams Street, with dashes on across the way in; the middle line opens into a small painted island with
+  two bars. `STOP_SIGN` is 75 cm across, its middle 2.42 m up, in the bed on the driver's left. The model asks before it paints a give way line (`apply_no_give_way` in `tools/lidar/model_lidar.py`, `noDash` here), so
+  The Esplanade keeps its one. By eye off his two pictures, fitted to our kerbs.
 - **The bakery had 8.4 m of its wall; it's 6.4 m,** the agent's 10.5 m. OpenStreetMap's outline runs 4 m past the building's end, over the bakery's yard, so that corner is cut back in
   `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
 - **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
@@ -6500,8 +6504,21 @@ Tests: `tools/test-inverloch-umpire.mjs`, and the shake in `tools/test-inverloch
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
-`hq: true` for where Jump to stands you. So it has Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water. It's after Rescue 31 in the list on purpose: whatever wants "the" SES vehicle (Rod's start, Jump to) takes the
+`hq: true` for where Jump to stands you. So it has Code 1, Lights, the radio's call-outs (put away for now: the next section) and the ladder, and it's a boat in the water. It's after Rescue 31 in the list on purpose: whatever wants "the" SES vehicle (Rod's start, Jump to) takes the
 first. On foot at a job, the card points back to whichever of the two you came in (`sesMine`).
+
+## Inverloch: the SES's jobs and radio, put away for now (31 December 2026)
+
+Ash: "Hide the ses jobs and radio for now, too buggy". Rescue 31 and the truck on Bear Street are still there to drive, with Code 1, Lights, the ladder and the SES volunteer. What's gone, for everyone: the call-outs (the pager, the job card, the beam,
+the ring and the arrow, and whoever you'd rescue), the Radio button and its 3 key, its chatter, and "On call" beside the speed. Code 1 is only the lights and siren.
+
+- **One setting: `SES_JOBS_ON` in `townCar` (`app.html`). To bring it all back, make it `true`.** None of the code's gone. The setting stops a job where it would start (`sesStart`, `sesTick`), so nothing that comes after one can show. (Then take
+  `new-to-check/ses-jobs-put-away.json` out, and add one that says they're back.)
+- Whether you'd had the radio on or off is still kept (`an-ses-radio`), but not read, so nobody's old setting turns it on.
+- The jobs were never sent to anybody else, so somebody on an older copy of the page can't give you one.
+- Another radio, Escape Artist's police one, is the game's own and isn't touched.
+- Taken out of What's new: the four older notes about the jobs, which only Ash and his testers saw.
+- `tools/test-inverloch-ses-jobs.mjs` passes with them away or back.
 
 ## Inverloch: footy on the oval and netball on the court (24 December 2026)
 
@@ -7784,6 +7801,33 @@ She starts with: "Hi, welcome to Inverloch! Ask me about the town. Or would you 
 | What does the real visitor centre do? | Its staff and volunteers have maps, tickets for attractions, ideas for places to stay, and souvenirs. You can also borrow a beach wheelchair for free. | <https://www.visitbasscoast.com.au/inverloch-visitor-information-centre> |
 
 Tests: `tools/test-inverloch-visitor-guide.mjs`, and `tools/test-inverloch-linda.mjs` for what she shares with Linda.
+
+## Inverloch: talk to Rod, taking photos on A'Beckett Street (31 December 2026)
+
+Ash, with a picture of him: "Add Rod who walks up and down a little around abeckett street with a his phone taking photos". Then "Maybe sons Ben and Ash", and two lines for the question about privacy.
+
+- **He strolls up and down 18 m of the footpath in front of The Hub,** on its grass side, clear of the parked cars, the bike racks and the war memorial. Three stops a round, of 67 seconds in all: three photos at each, of the shops over the road, The Hub, then the clock.
+  He lifts the phone in both hands, moves it about a little as you would, and there's a small blink at its lenses as each is taken. Between them he carries it in his right hand and has a look through what he's got. He looks at you when you're close, and gives you a wave.
+- **Tap or click him and he stops, turns to you and talks,** within 11 m. From further off you walk up to him first. He goes on from where he was when you've finished, and catches up with where everybody else sees him. Everyone in town sees him in the same spot: he goes by the clock.
+- **He's a cartoon of the real Rod,** Ash's dad, at his family's asking: dark hair going grey, glasses, a black jumper with buttons at the neck and a pocket, tan trousers, brown lace-ups. The photo isn't kept in here. That Rod's the one on the right of it is Claude's reading.
+- **How he's made:** `inverloch-rod.mjs` is his body, his walk (`his`, three stops) and how he holds himself (`pose`). The walking is Linda's (`routine` in `inverloch-wildlife.mjs`, which takes somebody else's stages now). The taps and the card are `installTalk` in `inverloch-linda.mjs`, and what he says is
+  `inverloch-rod-says.mjs`, fetched the first time you talk to him. He's in Go to as well.
+- **Light:** 18 pieces and one small picture, about 7,000 triangles on a phone and 11,000 on a computer, sent behind the loading screen, and only drawn within 130 m.
+- **The privacy answer is a promise.** It's Ash's own wording and nothing's been added to it. Don't draw anything that would break it: "No security cameras, locks or alarms" in `CLAUDE.md`.
+- **The email is the town's own** (`TO` in `home-claims.mjs`). Its button opens your email app with the subject filled in, and the address is written on it for anyone without one.
+
+He starts with: "Hi! I've been making this model with my sons, Ben and Ash. Right now I'm taking photos for the model." Then:
+
+| What you can ask | What he says |
+|---|---|
+| How is Inverloch 3D made? | It starts with photos, like the ones I'm taking now. We put them together with public maps and aerial photos to work out where everything goes. Then we build the town one place at a time, and keep fixing it up. |
+| Can I be involved? | Sure, email us! Tell us what you'd like to help with. |
+| My house is low res. Can I get it fixed? | Email us your address and a photo of the front, and we'll see what we can do. |
+| Aren't you worried about privacy? | I always ask permission before we show real people or the inside of buildings based on these photos. We also use public images from websites. For privacy, the inside of a house is either made up or shown with consent. We follow Victorian photography guidelines. Real security cameras, locks and alarms are never included. Any you see aren't based on the real ones. |
+
+Where tapping a house offers to have it upgraded (Settings, Admin, House upgrades), the third is: "Yes. Walk up to your house and tap it. Donate to the Inverloch Lions, and as a thank you we'll make it look like the real one."
+
+Tests: `node --test tools/test-inverloch-rod.mjs`. **Not tried on a real iPhone.**
 
 ## Inverloch: what each real estate agent is selling (26 December 2026)
 
@@ -12036,15 +12080,16 @@ lookout, shops, glade, etc... All the things I can get in. Occasionally fly, occ
 - **How it moves you:** on foot along a line with its corners rounded, the view easing round to what there is to see. In a car by Autodrive, on the beach and the water by the stick, and in the air by the helicopter's and the plane's own Autodrive with a way of its own (`P.ap.by`). `F.swing` takes the usual view behind you round to one side.
   Between places the screen goes navy with the next stop's name, till the new place is drawn, so a jump's loading is behind that.
 - **Take a car goes by the road rules** (Ash, 31 December 2026: "Start at 1/4 way down a'beckett street. Travel to end of road. Drive 40km/h, turn left. End 20m before roundabout. Follow road rules."): from a quarter of the way down A'Beckett Street to its end, left into Williams Street, and up to 20 m short of the roundabout by the BP. It
-  keeps to 40 km/h, the limit on the sign by the clock, in the left lane, behind whatever's in front, slowing for the zebra by the clock and stopping if there's somebody on it, and giving way at the end of A'Beckett Street. It's `law` and `give` on the stop, and `rules` in `inverloch-tour.mjs`, which Autodrive asks how fast it may go (`C.driveTo`'s
-  `law`). About 55 seconds with a clear road. (Earlier that day it was the foreshore at 50 km/h, and before that the click to drive's Autodrive, which goes as fast as the car will.)
+  keeps to 40 km/h, the limit on the sign by the clock, in the left lane, behind whatever's in front, slowing for the zebra by the clock and stopping if there's somebody on it, and stopping at the stop sign at the end of A'Beckett Street. It's `law` and `give` on the stop, and `rules` in `inverloch-tour.mjs`, which Autodrive asks how fast it may go (`C.driveTo`'s
+  `law`). About 58 seconds with a clear road. **The stop sign and the zebra** (Ash, 31 December 2026: "In the cars autodrife for the demo, stop at the stop sign. Also slow down a bit earlier for the pedestrian crossing but then speed up again quickly"): it stops dead 3.6 m short of the line's middle whoever's about, stands about a
+  second and a half, waits for anything coming, then goes. For the zebra it starts to ease off 25 m out (14 before), is down to 27 km/h on it, and back to 38 within 9 m. `by` on the stop is the line it takes round the corner (`o.by` in `C.driveTo`): the middle of the lanes there cuts across the painted island and clips the kerb. (Earlier that day it was the foreshore at 50 km/h, and before that the click to drive's Autodrive, which goes as fast as the car will.)
 - **A car in its way goes home** (Ash, 31 December 2026: "If a parked car is going to be in my way, remove it. E.g. a player leaves a car in middle of street."): `C.clearRoad` in `app.html` looks along Autodrive's line as the tour's car sets off, then 70 m ahead twice a second for one left there since. One standing in the lane goes back where it lives, as the daily
   tidy-up would send it (`sendHome`, which `C.tidy` uses too). A car whose own bay is in the lane is hidden till you next come to town; there isn't one on this drive. It's on your screen only: whoever left it still sees it there. Never one somebody's in, one that's rolling, the traffic, or a car clear of the lane in its bay. Looking at the whole way takes about 11 ms on a
   computer, behind the navy, and each look ahead under 3 ms.
 - **The drone's where the fire truck was** (Ash, 31 December 2026: "Remove the fire truck, replace with drone"). The truck's still at the station for anybody to drive. You pick up the remote on the bench beside The Hub, it goes up past the war memorial, then down A'Beckett Street about 6 m up with its camera on, and climbs over the roundabout. About 27 seconds.
   It's the drone's own sticks that fly it (`*drone` in `inverloch-tour.mjs`, with `F.vert` for Up and Down), so Up, Down, Follow and Home take over as a stick does. `C.droneAt` says where it stands, `C.raceWarp` puts it back there after, and `C.where` says if you're looking through its camera.
 - **You can always take over:** the Move stick, a driving key, a click to walk, getting in or out, Sky view or a jump of your own all pause it, and Resume carries on from there, or takes you back. Looking round doesn't pause it. A game starting ends it. Away for more than a minute and a half, it's paused when you're back.
-- **Stop** leaves you where you are on foot. From something it was driving you're put beside it, or at the nearest stop if that's the air or the water, and it goes back to where it lives. If somebody's in one of them, that stop's skipped.
+- **Stop** leaves you where you are on foot. In the car, the buggy or the boat you stay in it, and it pulls up where it is for you to drive (Ash, 31 December 2026: "If I stop the tour, stay in the car I was in during the tour"). Off the kangaroo you're put beside it, and from the air at the nearest stop, and that goes back to where it lives. If somebody's in one of them, that stop's skipped.
 - **To everybody else** you're somebody walking, driving or flying past. It never gets in the hotrod or the police car, so it can't start a fight or a game, and it leaves the golden ones alone, as nothing says where they are.
 - **Rescue 31's radio** is quiet while the tour has her (`sesTick`), or a call-out came up two stops later.
 - **Watched right through** in a browser at 960 x 540, 1280 x 720 and a phone's size, held up and sideways, with every way on foot walked against the town's walls. **Not tried on a real iPhone.**
