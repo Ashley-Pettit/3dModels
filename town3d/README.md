@@ -11710,7 +11710,23 @@ Ash: "Is admin protected in app? If someone sets to rod or ash can they see admi
 - **Still by name:** `isAsh()` for what's nice for Ash and changes nothing for anybody (his letterbox and Home in Moorooka, his drive, the version number, Chat from all three towns), and `isExploreTester()` for What's new's older and admin entries (and Copy where I am, till 31 December 2026: Ash, "Remove copy where I am from settings"). The older copy of the app at /beta/ goes by name as well, but can't save anything for anybody.
 - `node --test tools/test-explore-admin-password.mjs`
 
+## Phones open on Medium at most (1 January 2027)
+
+Ash, the morning his iPhone sat on "Still loading": "Dial back phones to load to medium". Newer iPhones had opened Inverloch on High for two days (below). Auto stops at Medium on every phone now, in every town.
+
+- **An iPhone with 8 GB or more** (`newer`) opens straight on Medium: one build, where before 30 December it was Low with Medium's trees planted after it, then a test of how quick it was that could leave it on Low (`straight`, in `townModelPair`). If it can't keep up it comes down to Low, after about
+  12 seconds under 27 frames a second.
+- **An Android phone with 8 GB** isn't taken up to High any more. It opens on Low and goes to Medium behind the loading screen, as other phones do.
+- **One that had settled on High** opens on Medium from its next visit. Nobody has to change anything.
+- **A level fixed in Settings is kept, High too.** He didn't say whether to change those, and "a level you've fixed is yours" has been the rule since 26 December. Settings says High takes more memory than Auto would use.
+- **4 GB iPhones and data saver stay on Low.**
+- **It's lighter, not a cure for that screen.** High held about 70 MB more than Medium on a simulated iPhone 17 (below), and is drawn at 2 pixels, not 1.3. What most likely kept the loading screen up was a download that stalled, which is put right by itself.
+- To put High back on newer iPhones: `level: "high"` for `newer` in `PHONES`, `top` and `straight` in `townModelPair`, and the pull request this came in shows the rest.
+- `node --test tools/test-inverloch-phones-on-medium.mjs`
+
 ## Inverloch on High on a phone that's up to it (30 December 2026)
+
+**Not so since 1 January 2027 (above).** Kept for what was measured.
 
 Ash: "I ideally want high end phones running on high". Auto stopped at Medium on every phone, from when High was a second town built beside the first. In Inverloch it hasn't been since 29 December: it's Medium with all of the trees, drawn sharper (2 pixels to 1.3) and further off.
 
@@ -11722,8 +11738,6 @@ Ash: "I ideally want high end phones running on high". Auto stopped at Medium on
 - **Held to 30 frames a second** (Low Power Mode, or inside Claude till you touch it), the model took that for being slow and cut its sharpness to 1 in about 8 seconds. So it's told a screen that's held to 30 from a phone that's slow ("Inverloch: how often it's drawn looks after itself"), and it stays sharp.
 - **Weighed on a simulated iPhone 17,** twice each on a first visit and a later one (`claude/ios-memory-inv-high-weigh`, `-times`): the most the page and its graphics held was 1,198 to 1,232 MB on Medium, and 1,262 to 1,297 on High. About 70 MB, or 6%, more. It opened in 52 to 74 s on Medium and 56 to 68 on High, so no slower (that Mac was very busy). All four on High came down to Medium in the same town when the Mac couldn't keep up.
 - **On a real one:** the stick log has an iPhone with a 402 x 874 screen on High (fixed in Settings) on and off from noon to 1:52 pm on 29 December, 33 minutes of it in one visit. The only crash note in that time was a reload, as the page opened. **How many frames a second it gets isn't known,** and this version hasn't been tried on one.
-- If Inverloch starts closing by itself on newer iPhones, take `level: "high"` out of `PHONES` in `app.html`: that puts them back on Medium.
-- `node --test tools/test-inverloch-high-on-phones.mjs`
 
 ### Nine known issues, with other people about (30 December 2026)
 

@@ -1,5 +1,5 @@
 // A quick iPhone that Safari holds to 30 frames a second isn't a slow one (30 December 2026). Ash: "It set the graphics to low. This is a bug. On high quality phone". Safari holds a page to 30 when it's shown inside another
-// site (as Claude shows its copy of Inverloch) until it's touched, and any page in Low Power Mode. The opening test wanted 55, so it got Low, and opened on Low from then on. (The ones with 8 GB go straight to High since: test-inverloch-high-on-phones.mjs.) Run with node --test tools/test-inverloch-held-to-30.mjs
+// site (as Claude shows its copy of Inverloch) until it's touched, and any page in Low Power Mode. The opening test wanted 55, so it got Low, and opened on Low from then on. (The ones with 8 GB open straight on Medium: test-inverloch-phones-on-medium.mjs.) Run with node --test tools/test-inverloch-held-to-30.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
@@ -12,7 +12,7 @@ const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebK
 async function open({ saved = { gv: 2 }, kind = "middle", phone = true, ua = IPHONE, framed = false, fps = 60, place = "inv" } = {}) {
   let now = 0; const T = { on: true, tag: { active: () => false } }, box = { children: [] }, models = [], timers = [], page = { fps }, key = "an3d-" + place, store = { [key]: JSON.stringify(saved) }, window = {}; window.top = framed ? {} : window;
   class D extends Date { static now() { return 1e12 + now; } }
-  const env = { Date: D, BS: { town: T }, exLoad: null, anPhone: { kind, pics: 1, ...(kind === "older" ? { level: "low" } : kind === "newer" ? { level: "high" } : {}) }, navigator: { userAgent: ua, deviceMemory: undefined }, matchMedia: () => ({ matches: phone }), invGraphics: { preset: "auto", frameTarget: 60 }, invGraphicsPresets: ["auto", "low", "medium", "high"],
+  const env = { Date: D, BS: { town: T }, exLoad: null, anPhone: { kind, pics: 1, ...(kind === "older" ? { level: "low" } : kind === "newer" ? { level: "medium" } : {}) }, navigator: { userAgent: ua, deviceMemory: undefined }, matchMedia: () => ({ matches: phone }), invGraphics: { preset: "auto", frameTarget: 60 }, invGraphicsPresets: ["auto", "low", "medium", "high"],
     document: { hidden: false, addEventListener() {}, removeEventListener() {} }, localStorage: { getItem: k => store[k] ?? null, setItem(k, v) { store[k] = v; } }, exploreName: () => "Inverloch", $: () => ({ hidden: true }), bsNote() {}, console: { ...console, warn() {} }, window, performance: { now: () => now },
     requestAnimationFrame(f) { queueMicrotask(() => { now += 1000 / page.fps; f(now); }); }, setTimeout(f, ms) { if (ms >= 500) { timers.push([f, ms]); return; } queueMicrotask(() => { now += ms; f(); }); } };
   const lib = { highInPlace: true, canYieldQualityCommit: true, create(node, o) { const root = { dataset: {}, style: {} }; node.children.push(root); node.lastElementChild = root;
