@@ -8,7 +8,7 @@ import * as S from "../town3d/inverloch-bp-corner.mjs?v=9";
 import { fights } from "./flicker/planes.mjs";
 import { unpack } from "../town3d/inverloch-kerbs.mjs";
 import { GAPS } from "../town3d/inverloch-bayview-ring.mjs?v=8";
-import { FANS, inFrom } from "../town3d/inverloch-bp.mjs?v=17";
+import { FANS, inFrom } from "../town3d/inverloch-bp.mjs?v=18";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), xz = r => r.map(([x, z]) => [x, z]), loop = r => [...r, r[0]];
 const BOTH = [false, true].map(small => ({ small, ...place(["bpCorner"], { small, lend: ["reserveWayIn"] }) }));
 const roads = town.roads.map(r => ({ kind: r[0], half: r[3] / 20, line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(r => r.kind <= 4 && r.line.some(([x, z]) => Math.hypot(x + 11, z + 592) < 60));
