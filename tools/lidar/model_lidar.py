@@ -328,6 +328,20 @@ def apply_no_dash(b):
     return r.sub(lambda q: "%s%sif(globalThis.anNoDash?.(%s,%s))continue;%s" % (q.group(1), DASH_MARK, q.group(3), q.group(4), q.group(5)), b, count=1)
 
 
+GIVE_MARK = "/*anNoGiveWay1*/"
+
+
+def apply_no_give_way(b):
+    """Inverloch's: the broken give way line at the end of a street is left out where the app says its own line takes its place (globalThis.anNoDash(x, z) with
+    the street's end: A'Beckett Street's stop line, town3d/inverloch-junction.mjs)."""
+    if GIVE_MARK in b:
+        return b
+    r = re.compile(r"(for\(const ([\w$]+) of [\w$]+\)\{if\(\2\.name!==[\w$]+\)continue;)(const [\w$]+=[\w$]+\.length;if\(Math\.hypot\([\w$]+\[0\]/10-\2\.end\[0\])")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find where the give way lines are looked up (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: "%s%sif(globalThis.anNoDash?.(%s.end[0],%s.end[1]))continue;%s" % (q.group(1), GIVE_MARK, q.group(2), q.group(2), q.group(3)), b, count=1)
+
+
 LANE_MARK = "/*anLaneUnder1*/"
 
 
@@ -1706,7 +1720,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_beach(apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))))
+            out = apply_own_beach(apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_give_way(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))))
             out = apply_wide(apply_ground_pack(apply_trees_once(apply_fewer(apply_roofs(apply_trees_on_foot(apply_far_ground(apply_own_jetty(apply_seams(apply_binspots(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_more(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:

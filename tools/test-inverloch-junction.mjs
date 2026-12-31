@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ISLANDS, POINT, LONG, LINES, ownIslands, inside, outline, inset, strokes, BIKES, bikeStrokes, arrowTriangles, installJunction } from "../town3d/inverloch-junction.mjs";
+import { ISLANDS, POINT, LONG, LINES, STOP_LINE, STOP_SIGN, noDash, ownIslands, inside, outline, inset, strokes, BIKES, bikeStrokes, arrowTriangles, installJunction } from "../town3d/inverloch-junction.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), model = read("town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1]);
 const lanes = town.roads.filter(r => r[0] <= 3).map(r => ({ w: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(l => l.p.some(([x, z]) => Math.hypot(x + 52, z + 340) < 90 || Math.hypot(x + 23, z + 510) < 70));
@@ -42,6 +42,15 @@ test("a bicycle is painted in the bike lane wherever one starts or stops, for ri
 test("the model leaves its own islands out there, and only there", () => {
   assert.ok(model.includes("/*anOwnGardens1*/"), "run tools/lidar/model_lidar.py"); const kerbs = [...model.matchAll(/\{planted:![01],kerb:\[(-?[\d.]+),(-?[\d.]+)/g)].map(m => [+m[1], +m[2]]); assert.equal(kerbs.length, 5); for (const k of kerbs) assert.ok(ownIslands(...k), k.join());
   assert.ok(!ownIslands(-8, -608) && !ownIslands(-723, -1108)); assert.match(app, /inverloch-junction\.mjs\?v=\d+/); assert.match(app, /for \(const own of \[crossAsset, rodAsset\]\) if \(own\?\.ownIslands\) \{ const was = globalThis\.anOwnIslands; globalThis\.anOwnIslands = \(x, z\) => !!was\?\.\(x, z\) \|\| own\.ownIslands\(x, z\)/);
+});
+
+test("A'Beckett Street has a stop sign and a solid line, and the model's broken one is left out", () => {
+  // (Ash, 31 December 2026, with Street View and the satellite picture: "Add stop sign and adjust stopping line")
+  assert.ok(model.includes("/*anNoGiveWay1*/"), "run tools/lidar/model_lidar.py"); const ends = [...model.matchAll(/name:"([^"]+)",end:\[(-?[\d.]+),(-?[\d.]+)\]/g)].map(m => [m[1], +m[2], +m[3]]); assert.ok(ends.length >= 2);
+  for (const [n, x, z] of ends) assert.equal(noDash(x, z), n === "A'Beckett Street", n); assert.match(app, /globalThis\.anNoDash = \(x, z\) => [^\n]*crossAsset\?\.noDash\?\.\(x, z\)/);
+  const [a, b] = STOP_LINE, L = Math.hypot(b[0] - a[0], b[1] - a[1]); assert.ok(L > 5 && L < 7); assert.equal(strokes([STOP_LINE, .3]).length, 1, "solid"); assert.ok(LINES.some(l => l[0] === STOP_LINE));
+  const [x, z] = STOP_SIGN.at; assert.ok(inside(outline(POINT), x, z), "in the bed on the corner"); assert.ok(Math.abs(Math.hypot(...STOP_SIGN.dir) - 1) < .01); assert.ok(STOP_SIGN.dir[0] < -.9, "facing back down the street");
+  for (const l of lanes) assert.ok(off(x, z, l) > 2, "clear of the lanes");
 });
 
 test("it's all finite, and you can stand on an island", () => {

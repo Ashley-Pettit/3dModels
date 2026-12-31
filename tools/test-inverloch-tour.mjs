@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { installTour, trail } from "../town3d/inverloch-tour.mjs";
 import { STOPS } from "../town3d/inverloch-tour-stops.mjs";
+import { STOP_LINE, STOP_SIGN } from "../town3d/inverloch-junction.mjs";
 
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), near = (a, b, d = 0.01) => assert.ok(Math.abs(a - b) <= d, `${a} isn't ${b}`), count = s => app.split(s).length - 1;
 
@@ -85,13 +86,25 @@ const drive = () => { const W = world(LAW); let law = null; W.C.driveTo = (x, z,
   return Object.assign(W, { law, cap(z, v = 8) { Object.assign(W.P, { x: 50, z, h: 0, v }); return law(1 / 60) * 3.6; } }); };
 test("Take a car starts a quarter of the way down A'Beckett Street and ends 20 m short of the roundabout by the BP", () => { const S = STOPS.find(S => S.id === "drive"), [R, D] = S.acts, along = (R.put[0] + 430.2) / (430.2 - 57.6); assert.ok(along > .22 && along < .27, String(along)); assert.ok(R.put[2] > 1.3 && R.put[2] < 1.6, "facing down the hill");
   near(Math.hypot(D.drive[0] + 16.3, D.drive[1] + 597.4), 0, 1.5); near(D.over, 22, 2.5); assert.match(S.t, /left into Williams Street/); });
-test("Take a car goes no quicker than 40, and says to Autodrive to go by the rules", () => { const D = STOPS.find(S => S.id === "drive").acts.find(a => a.drive); near(D.law * 3.6, 40); assert.deepEqual(D.give.map(g => g[3]), ["people", "cars"]); for (const g of D.give) assert.ok(g.length === 7 && g[2] * 3.6 <= 31);
-  const W = drive(); near(W.cap(5), 50); near(W.cap(180), 50); assert.ok(W.cap(57) < 40, "easing off for the crossing"); assert.ok(W.cap(118) < 20, "and more for the give way line");
-  for (const w of ["{ click: !o.law, law: o.law || null, goal: [gx, gz] }", "if (A.law) vt = Math.min(vt, A.law(dt));", "if (auto && was.law) auto.law = was.law;"]) assert.equal(count(w), 1, w); });
+test("Take a car goes no quicker than 40, and says to Autodrive to go by the rules", () => { const D = STOPS.find(S => S.id === "drive").acts.find(a => a.drive); near(D.law * 3.6, 40); assert.deepEqual(D.give.map(g => g[3]), ["people", "cars"]); for (const g of D.give) assert.ok(g.length === 8 && g[2] * 3.6 <= 31); assert.ok(D.give[1][7].stop >= 1, "a full stop at the stop sign"); assert.ok(!D.give[0][7].stop);
+  const W = drive(); near(W.cap(5, 50 / 3.6), 50); near(W.cap(180, 50 / 3.6), 50); assert.ok(W.cap(57) < 40, "easing off for the crossing"); assert.ok(W.cap(118) < 20, "and more for the give way line");
+  for (const w of ["{ click: !o.law, law: o.law || null, goal: [gx, gz] }", "if (o.by) autoBy(auto, o.by);", "if (A.law) vt = Math.min(vt, A.law(dt));", "if (auto && was.law) auto.law = was.law;"]) assert.equal(count(w), 1, w); });
 test("it stops short of the crossing for somebody on it, and goes on once they're over, or after a while", () => { const W = drive(); W.folk = [{ x: 51, z: 64 }]; assert.ok(W.cap(45) > 20, "not yet"); near(W.cap(57, 0), 0); assert.ok(W.law.held); W.folk = []; assert.ok(W.cap(57, 0) > 20); assert.equal(W.law.held, false);
   W.folk = [{ x: 51, z: 64 }]; for (let i = 0; i < 60 * 13; i++) W.cap(57, 0); assert.ok(W.cap(57, 0) > 20, "nobody can keep it there"); });
 test("it gives way to a car that's coming, not to one that's stopped, going away or behind it", () => { const W = drive(), T = W.T.traffic, wait = D => { T.cars = [D]; return W.cap(116.9, 0) < 1; };
   assert.equal(wait({ x: 80, z: 126, h: -Math.PI / 2, v: 10 }), true); assert.equal(wait({ x: 80, z: 126, h: Math.PI / 2, v: 10 }), false); assert.equal(wait({ x: 62, z: 126, h: -Math.PI / 2, v: 0 }), false); assert.equal(wait({ x: 50, z: 105, h: 0, v: 10 }), false); assert.equal(wait({ x: 80, z: 126, h: -Math.PI / 2, v: 10, away: true }), false); });
+
+// Ash, 31 December 2026: "Add stop sign and adjust stopping line. In the cars autodrife for the demo, stop at the stop sign. Also slow down a bit earlier for the pedestrian crossing but then speed up again quickly"
+const HALT = give => { const S = structuredClone(LAW); S[0].acts[1].give = give; const W = world(S); let law = null; W.C.driveTo = (x, z, o) => { law = o.law; return true; }; W.C.autoOn = () => true; W.T.walkers = { near: () => [] }; W.T.traffic = { cars: [] }; W.tour.start(); for (let i = 0; i < 400 && !law; i++) W.step(1);
+  return Object.assign(W, { law, cap(z, v = 8) { Object.assign(W.P, { x: 50, z, h: 0, v }); return law(1 / 60) * 3.6; } }); };
+test("at a stop sign it stops with nobody about, short of the line, stands there a moment, then gives way and goes", () => { const W = HALT([[50, 120, 4, "cars", 50, 126, 7, { stop: 1.5, short: 3.6 }]]), T = W.T.traffic; let z = 80, v = 40 / 3.6, stood = 0;
+  for (let i = 0; i < 60 * 20 && stood === 0; i++) { v = Math.max(0, Math.min(v + .05, W.cap(z, v) / 3.6)); z += v / 60; if (v < .05) stood = 1; } assert.ok(z > 115.8 && z < 116.6, `it stops at ${z}`);
+  for (let i = 0; i < 60 * 1.3; i++) { near(W.cap(z, 0), 0, 1.2); assert.ok(W.law.held, "it's waiting, not stuck"); } T.cars = [{ x: 80, z: 126, h: -Math.PI / 2, v: 10 }]; for (let i = 0; i < 60; i++) W.cap(z, 0); near(W.cap(z, 0), 0, 1.2); T.cars = []; assert.ok(W.cap(z, 0) > 14, "off it goes"); assert.equal(W.law.held, false); });
+test("it eases off sooner for the crossing, and has its foot down once it's over", () => { const from = give => { const W = HALT([give]); let z = 0; while (W.cap(z, 50 / 3.6) > 49.9 && z < 60) z += .5; return 60 - z; }, G = [50, 60, 8, "people", 50, 64, 7]; assert.ok(from([...G, { ease: 1.3 }]) > from(G) * 1.4);
+  const W = HALT([G]); assert.ok(W.cap(61, 8) > 50, "it asks for more than the limit while it's well under"); near(W.cap(61, 50 / 3.6 - .2), 50); near(W.cap(61, 50 / 3.6), 50); });
+test("the stop on the drive is at the painted line, by its sign, and the way round the corner is in the left lane", () => { const D = STOPS.find(S => S.id === "drive").acts.find(a => a.drive), [a, b] = STOP_LINE, G = D.give[1], dx = b[0] - a[0], dz = b[1] - a[1], off = ([x, z]) => ((x - a[0]) * dz - (z - a[1]) * dx) / Math.hypot(dx, dz);
+  assert.ok(Math.abs(off(G)) < 1, "the line"); const t = ((G[0] - a[0]) * dx + (G[1] - a[1]) * dz) / (dx * dx + dz * dz); assert.ok(t > .15 && t < .6, "on the left half"); assert.ok(D.by.length > 8); assert.ok(Math.hypot(STOP_SIGN.at[0] - G[0], STOP_SIGN.at[1] - G[1]) < 6);
+  for (let i = 1; i < D.by.length; i++) assert.ok(Math.hypot(D.by[i][0] - D.by[i - 1][0], D.by[i][1] - D.by[i - 1][1]) < 5); });
 
 // ---- a car in its way (Ash, 31 December 2026: "If a parked car is going to be in my way, remove it. E.g. a player leaves a car in middle of street.")
 test("the tour looks for cars in the way as it sets off, then twice a second for what's coming up", () => { const W = world(LAW), asked = []; W.C.driveTo = () => true; W.C.autoOn = () => true; W.C.clearRoad = m => { asked.push(m); return 0; }; W.T.walkers = { near: () => [] }; W.T.traffic = { cars: [] }; W.tour.start();
