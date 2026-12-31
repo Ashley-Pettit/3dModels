@@ -61,13 +61,14 @@ function reads(gl, name, code) { const ext = gl.getExtension(name); if (!ext) re
   const ok = !gl.getError(); gl.bindTexture(gl.TEXTURE_2D, was); gl.deleteTexture(t); return ok; }
 
 // The model's side of it. `use(gl)` before it asks for anything; `picture(url, Texture, signal)` is the picture, ready to draw, or null for it to be loaded as it always was
-export function groundPack({ Thread = globalThis.Worker, load = globalThis.fetch?.bind(globalThis), idle = 4000 } = {}) {
+export function groundPack({ Thread = globalThis.Worker, load = globalThis.fetch?.bind(globalThis), idle = 4000, patience = 20000 } = {}) {
   let code = 0, worker = null, link = "", next = 0, rest = 0; const asked = new Map();
   const stop = () => { worker?.terminate(); worker = null; if (link) URL.revokeObjectURL(link); link = ""; for (const no of asked.values()) no(null); asked.clear(); };
   const ask = (file, bc7) => new Promise(done => { clearTimeout(rest);
     if (!worker) { link = URL.createObjectURL(new Blob([`(${thread})(${packing})`], { type: "text/javascript" })); worker = new Thread(link); worker.onerror = e => { e.preventDefault?.(); code = 0; stop(); };
       worker.onmessage = ({ data }) => { asked.get(data.id)?.(data.maps ? data : null); asked.delete(data.id); if (!asked.size) { clearTimeout(rest); rest = setTimeout(stop, idle); } }; }   // (the thread's let go of once there's been nothing to do for a while)
-    const id = ++next; asked.set(id, done); worker.postMessage({ id, file, bc7 }); });
+    // (a thread that never answers, as if the phone had taken it away without a word: the town waited for its ground for good. After 20 s it's let go of, and every picture loads as it always did)
+    const id = ++next, late = setTimeout(() => { if (asked.has(id)) { code = 0; stop(); } }, patience); asked.set(id, got => { clearTimeout(late); done(got); }); worker.postMessage({ id, file, bc7 }); });
   return { get code() { return code; }, stop,
     use(gl) { try { code = !Thread || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined" ? 0 : reads(gl, "EXT_texture_compression_bptc", BC7) ? BC7 : reads(gl, "WEBGL_compressed_texture_astc", ASTC) ? ASTC : 0; } catch { code = 0; } return code; },
     // (the close-up pictures of one house or one corner are too small to be worth it: 54 dots across, most of them)

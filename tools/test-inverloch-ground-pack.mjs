@@ -55,8 +55,12 @@ test("if it can't be fetched, or the thread fails, it's loaded as it always was"
   const url = "https://x/town3d/ground.webp", gl = () => GL(["EXT_texture_compression_bptc"]); let p = groundPack({ Thread, load: async () => { throw new Error("offline"); } }); p.use(gl()); assert.equal(await p.picture(url, Texture), null);
   p = groundPack({ load, Thread: class { postMessage() { setTimeout(() => this.onerror({})); } terminate() {} } }); p.use(gl()); assert.equal(await p.picture(url, Texture), null); assert.equal(p.code, 0, "and it isn't tried again"); }));
 
+test("a thread that never answers is let go of, and the pictures load as they always did", withBrowser(async () => {
+  let ended = 0; const p = groundPack({ load, patience: 30, Thread: class { postMessage() {} terminate() { ended++; } } }); p.use(GL(["WEBGL_compressed_texture_astc"]));
+  assert.deepEqual(await Promise.all(["ground-2k", "west-2k"].map(f => p.picture(`https://x/town3d/${f}.webp`, Texture))), [null, null]); assert.equal(ended, 1); assert.equal(p.code, 0, "and it isn't tried again"); }));
+
 test("the model asks for it, and the page fetches the pictures once", () => {
   const model = read("town3d/inverloch-model-v78-13cee243.js"), app = read("app.html"), build = read("build.py");
   for (const s of ["globalThis.anGroundPack?.use(t.getContext())", "globalThis.anGroundPack?.picture(new URL(q,document.baseURI).href,", "globalThis.anGroundPack?.picture(e,", "q.generateMipmaps=!q.isCompressedTexture", "tone = anTone(3.0).rgb; wide = anTone(4.0).rgb;"]) assert.equal(model.split(s).length, 2, s);
-  assert.match(app, /ground-pack\.mjs\?v=\d+"[^\n]*window\.anGroundPack \?\?= m\.groundPack\(\)/); assert.match(app, /insiding, packing\]\)\.then\(/, "waited for: the model asks first thing");
+  assert.match(app, /ground-pack\.mjs\?v=\d+"[^\n]*window\.anGroundPack \?\?= m\.groundPack\(\)/); assert.match(app, /insiding, packing \}\)\]\)\.then\(/, "waited for: the model asks first thing");
   assert.match(build, /\[ground, "fetch"\]/); assert.match(build, /\[west, "fetch"\], \[wider\.south, "fetch"\]/); });

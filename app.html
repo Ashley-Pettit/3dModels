@@ -13773,6 +13773,39 @@ const handle = async (m, post) => {
       "G0VZt9we5vpoAE8PXwYUt5uYCNNZbPHr7/4Nvsinhy/8+Kt/gv+z";
   }
 
+  // ---- a download that stops part way (Ash, 1 January 2027, on his iPhone: "Issue with loading", on "Still loading. A slow connection can do this"). Inverloch asks for about 220 files before it opens, and it waited for
+  // every one of its pieces with no limit: one that never came, and never failed either, kept the loading screen up for good. So while the town opens this watches for nothing at all arriving:
+  //  1. a piece is still to come and there's been nothing for 12 s (15 s in at least): if the site answers, the page starts again by itself, as Try again does. What's come already is in the browser's cache
+  //  2. it's started again once in the last 10 minutes, or the site won't answer (45 s in): the town opens without the pieces that are missing, as it always has when one fails
+  // The town's own files (its model, map, heights and ground) it can't open without: 40 s in, with nothing for 25 s, it starts again the once. After that it's Try again, as before.
+  // A slow connection isn't a stalled one: files keep arriving, so it's left alone. Only time spent looking at the loading screen counts. It's over before you're playing: nothing here runs once the town's on.
+  // Either way a line goes beside the crash notes (CRASH_NTFY, k: "stall") with what was missing. Nothing personal: the same as they have
+  const STALL = { least: 15000, quiet: 12000, core: 40000, coreQuiet: 25000, alone: 45000, once: 10 * 60000, tick: 500, probe: 5000 };
+  function townStall(T, core = []) {
+    const out = new Map(); let waited = 0, seen = Date.now(), last = 0, count = -1, asking = false, told = false, asked = -Infinity, clock = 0;
+    const path = f => { try { return new URL(f, document.baseURI).pathname; } catch { return f; } }, files = core.map(path);
+    const missing = () => files.filter(f => !BS.assetSeen?.has(f)), quiet = () => waited - last;
+    const U = { without: [], out, missing };
+    // a piece that never comes is null in the end, as one that fails is
+    U.piece = (name, p) => !p?.then ? p : new Promise((ok, no) => { out.set(name, ok); const done = () => { if (out.delete(name)) last = waited; }; p.then(v => { done(); ok(v); }, e => { done(); no(e); }); });
+    U.pieces = list => Object.entries(list).map(([name, p]) => name === "piecing" ? p : U.piece(name, p));  // (Moorooka's are watched one by one, so one that stalls doesn't take the rest with it)
+    U.note = what => { if (told && what === "waiting") return; told = true; try { fetch(CRASH_NTFY, { method: "POST", keepalive: true, body: JSON.stringify({ k: "stall", what, p: T.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", secs: Math.round(waited / 1000), quiet: Math.round(quiet() / 1000),
+      got: BS.assetSeen?.size || 0, out: [...out.keys()].slice(0, 20), core: missing().slice(0, 8), on: navigator.onLine !== false, ua: navigator.userAgent.slice(0, 160) }) }).catch(() => {}); } catch {} };
+    const could = () => { try { return Date.now() - (+sessionStorage.getItem("an3d-stall") || 0) > STALL.once; } catch { return false; } };
+    // does the site answer at all? Starting again without it would swap the loading screen for the browser's own "can't connect" (g=1: sw.js)
+    const answers = async () => { const c = new AbortController(), stop = setTimeout(() => c.abort(), STALL.probe); try { const m = document.querySelector('meta[name="an-version"]')?.content || "version.json"; return (await fetch(new URL(m, location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store", signal: c.signal })).ok; } catch { return false; } finally { clearTimeout(stop); } };
+    const again = async () => { asking = true; asked = waited; const yes = await answers(); asking = false; if (!yes || T.on || T.dead || BS.town !== T || !could()) return; try { sessionStorage.setItem("an3d-stall", String(Date.now())); } catch { return; } U.note("again"); last = waited; location.reload(); };  // (it has another 12 s to go: till then this page doesn't start building the town as well)
+    const on = () => { U.without.push(...out.keys()); console.warn("Town model: opening without what never came:", U.without.join(", ")); U.note("without"); last = waited; const all = [...out.values()]; out.clear(); for (const ok of all) ok(null); };
+    const look = () => { if (T.on || T.dead || BS.town !== T) return; const now = Date.now(); if (!document.hidden) waited += Math.min(now - seen, 1000); seen = now;
+      const n = BS.assetSeen?.size || 0; if (n !== count) { count = n; last = waited; }
+      if (!asking && !document.hidden) { const mine = waited - asked >= STALL.quiet;
+        if (out.size && waited >= STALL.least && quiet() >= STALL.quiet) { if (!could() || waited >= STALL.alone) on(); else if (mine) again(); }
+        else if (!out.size && waited >= STALL.core && quiet() >= STALL.coreQuiet && mine && missing().length && could()) again(); }
+      clock = setTimeout(look, STALL.tick); };
+    clock = setTimeout(look, STALL.tick); U.stop = () => clearTimeout(clock);
+    return U;
+  }
+
   function townModelLoad(cfg) {
     if (window[cfg.lib]) return Promise.resolve(window[cfg.lib]);
     const libs = BS.townLibs || (BS.townLibs = {});
@@ -13922,7 +13955,7 @@ const handle = async (m, post) => {
         // (45 s, or Logan's 90, and still no town: it stays up and offers Try again. It used to lift all the same, onto a blank screen with the sticks. Only time
         // spent looking at it counts: the phone stops the page while you're in another app, and coming back counted all of that)
         { const now = Date.now(); if (!document.hidden) waited += Math.min(now - seen, 1000); seen = now; }
-        if (!T.on && !retry && waited > (cfg.wait || 45000)) { exLines(exLoad, EX_SLOW); retry = document.createElement("button"); retry.type = "button"; retry.className = "ex-load-go"; retry.textContent = "Try again"; retry.onclick = () => location.reload(); exLoad.appendChild(retry); }
+        if (!T.on && !retry && waited > (cfg.wait || 45000)) { T.stall?.note("waiting"); exLines(exLoad, EX_SLOW); retry = document.createElement("button"); retry.type = "button"; retry.className = "ex-load-go"; retry.textContent = "Try again"; retry.onclick = () => location.reload(); exLoad.appendChild(retry); }
         if (T.on && retry) { retry.remove(); retry = null; }
         if (T.on) { const F = BS.fly, at = performance.now();
           if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); if (exLoad) exLines(exLoad, EX_NEARLY, true); T.gladeLoad?.early?.(); }
@@ -21308,6 +21341,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({lat:-38.640423161289,lon:145.706011232084,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 41017, individually pinned.
     if (inv) clearLatLon.push({lat:-38.640510992401,lon:145.706034201580,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 41056, individually pinned.
     if (inv) clearLatLon.push({lat:-38.640423161289,lon:145.706016974458,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 43167, individually pinned.
+    // (what it can't open without: Logan's come a square at a time as you go, so there it's only the pieces)
+    T.stall = townStall(T, cfg.place === "logan" ? [] : [cfg.src, ...[cfg.pre[0], cfg.pre[1], window.anSmallGround ? cfg.ground2k || cfg.ground1k : cfg.pre[2], ...(cfg.wider ? [cfg.wider.town, cfg.wider.height] : [])].map(f => cfg.assets + f)]);
     const outriggerPathDetail = inv ? import(new URL("outrigger-public-path.mjs?v=3", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: outrigger-public-path load failed", error); return null; }) : null;
     const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs?v=2", new URL(cfg.assets, document.baseURI)))
@@ -21350,7 +21385,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // Inverloch's ground pictures, packed for the graphics chip as they arrive (Ash, 29 December 2026, of the memory check: "Compress the ground pictures"): the model asks it for each. Without it, or on a chip that can't read
     // them, they load as they always have. Waited for, as the model asks for its ground first thing
-    const packing = inv ? import(new URL("ground-pack.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(m => { window.anGroundPack ??= m.groundPack(); }).catch(() => {}) : null;
+    const packing = inv ? import(new URL("ground-pack.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(m => { window.anGroundPack ??= m.groundPack(); }).catch(() => {}) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=37" : "moorooka-shops.mjs?v=32", new URL(TOWN3D, document.baseURI)))
@@ -21359,7 +21394,7 @@ const handle = async (m, post) => {
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
     const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
-    const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
+    const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => T.stall.piece(f, import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; })))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
     if (inv) { T.agentsFor = invAgentsFor(T); T.agentsFor.early(); }  // (and who gets them, with the agents' rentals: Ash's switch)
     if (inv && !window.EXPLORE_APP) { T.upgradesFor = invUpgradesFor(T); T.upgradesFor.early(); }  // (and who's offered an upgrade to their house: the same. Not in the iPhone app, which has no claimed houses either)
@@ -21482,7 +21517,7 @@ const handle = async (m, post) => {
     // The Hub's finer things, drawn only when you're near it or inside (Ash, 29 December 2026: "if i step near or inside the inverloch hub, i want it to be more detailed. look at rods photos. only render if
     // im close or inside"). Not on the phones with the least memory, which stay on Low: The Hub's as it was there
     const nearing = inv && window.anPhone?.level !== "low" ? import(new URL("inverloch-hub-close.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: The Hub's finer things could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, nearing, guiding, snapping, pubbing, insiding, packing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, nearAsset, guideAsset, snapAsset, pubAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), ...T.stall.pieces({ easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing, nearing, guiding, snapping, pubbing, insiding, packing })]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset, nearAsset, guideAsset, snapAsset, pubAsset, insideAsset, packAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       T.lids = [rodAsset?.PLACES?.surfClub].filter(p => p?.lid);  // (rooms you can drive in, for the view from behind a car: the surf club's shed. By name: the Hub has a `lid` of its own that means something else, and taking every one held the view down behind every car in town)
