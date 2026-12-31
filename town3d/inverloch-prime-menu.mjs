@@ -14,7 +14,7 @@ export const VIDEO = { src: "prime/inverloch-prime.mp4?v=3", poster: "prime/inve
 
 // ---- the first sign. at: where it waits if nobody's moved it, [x, z, the way it faces]; ride: what it's called among the town's rides, which say where it is now;
 // from: which way off it you stand (radians, from the way it faces, or from north if `fixed`), and how far. wild: an animal you can be (INV_ANIMALS in app.html), which says where to stand itself;
-// when: only there if this says so (the games, which Settings can turn off: T.setGames in app.html; and the sports bike, which is put away for now: `off` in TOWN_RIDES there. It comes back here by itself when it's back in the town);
+// when: only there if this says so (the games, which Settings can turn off: T.setGames in app.html; and the sports bike and the dolphin, which are put away for now: `off` in TOWN_RIDES there. Each comes back here by itself when it's back in the town);
 // must: it's a ride that can be missing, so there's no use standing where it would have been
 export const FUN = [
   { id: "plane", n: "Fly the plane", t: "At the old airfield. For entertainment only: it's not a real scenic flight.", ride: /plane$/i, at: [668, -2703.5, -1.5708], from: -.62, off: 8.6, pitch: -.06, told: "Here's the plane. Get in when you're ready." },
@@ -28,7 +28,7 @@ export const FUN = [
   { id: "qantassaurus", n: "Meet the Qantassaurus", t: "At the Environment Centre. Call him and he'll follow you.", pet: true, at: [-73.5, -277, 2.2], from: 0, off: 4, pitch: -.12, told: "Press Follow me and he'll come with you." },
   { id: "possum", silly: true, n: "Control a possum", t: "In Norman Road. Climb the trees and run over the roofs.", ride: /possum$/i, at: [-1592, 377, -2.54], from: Math.PI / 4, fixed: true, off: 4.2, pitch: -.16, told: "There's the possum. Press Be the possum." },
   { id: "kangaroo", v: 2, silly: true, n: "Be a kangaroo", t: "On the grass beside these signs. Its big jump clears a car.", ride: /kangaroo$/i, wild: true, pitch: -.12, told: "There's the kangaroo. Press Be the kangaroo." },
-  { id: "dolphin", silly: true, n: "Be a dolphin", t: "Off the end of the jetty. It's fast, and it leaps right out.", ride: /dolphin$/i, wild: true, pitch: -.2, told: "There's the dolphin. Press Be the dolphin." },
+  { id: "dolphin", silly: true, n: "Be a dolphin", t: "Off the end of the jetty. It's fast, and it leaps right out.", ride: /dolphin$/i, wild: true, when: T => !!ride(T, { ride: /dolphin$/i }), pitch: -.2, told: "There's the dolphin. Press Be the dolphin." },
   { id: "escape", silly: true, n: "Play Escape Artist", t: "One on the run, everyone else the police. Bots make up the numbers.", when: T => !!T.tag, go: T => T.tag ? (T.tag.open(), true) : false },
   { id: "race", silly: true, n: "Race around Inverloch with your friends", t: "One lap of town. Ash starts it, and you can invite people first.", when: T => !!T.race, go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
   { id: "trex", silly: true, n: "Fight a T-rex", t: "You're in the potato hotrod by The Hub. Start when you're ready.", when: T => T.gamesOn !== false, go: T => T.car?.bossGo?.() !== false && !!T.car?.bossGo },

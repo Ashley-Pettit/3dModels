@@ -130,7 +130,7 @@ test("the helicopter is in the middle of town, a long way from 11 Norman Road, w
   const [x, z] = [+H[1], +H[2]], clear = Math.min(...town.buildings.map(b => { let d = 1e9; for (let i = 0; i < b.p.length; i += 2) { const j = (i + 2) % b.p.length, ax = b.p[i] / 10, az = b.p[i + 1] / 10, dx = b.p[j] / 10 - ax, dz = b.p[j + 1] / 10 - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(ax + dx * k - x, az + dz * k - z)); } return d; })); assert.ok(clear > 12, `${clear} m from a building: its blades are 6.9 m, and its tail 9.7`);
   for (let i = 0; i + 2 < T3.length; i += 3) assert.ok(Math.hypot(T3[i] / 4 - x, T3[i + 1] / 4 - z) > 12, "no tree by it"); });
 
-test("they're all in New to check", () => { const list = cut("  const INV_NEW = [", "\n  ];"); for (const w of ["Be the kangaroo", "Be the dolphin", "Be a seagull", "Seagulls about", "More koalas", "Wombats", "The helicopter's behind The Hub"]) assert.ok(list.includes(`["${w}", `), w); });
+test("they're all in New to check", () => { const list = cut("  const INV_NEW = [", "\n  ];"); for (const w of ["Be the kangaroo", "Be a seagull", "Seagulls about", "More koalas", "Wombats", "The helicopter's behind The Hub"]) assert.ok(list.includes(`["${w}", `), w); });
 
 // ---- Ash, 29 December 2026: "from sky view if i click the kangaroo within 8m ask? Be the kangaroo?"
 test("in Sky view a tap on the kangaroo, or on the ground within 8 m of it, finds it, and nothing else does", () => {
@@ -152,3 +152,13 @@ test("the kangaroo lives by the three signs: on the grass, clear of the path and
   const d = Math.hypot(stand[0] - x, stand[1] - z); assert.ok(d > 3.5 && d < A.BE.roo.near - .5, `${d}`); assert.ok(Math.abs(wrap(yaw - Math.atan2(stand[0] - x, stand[1] - z))) < .02); assert.ok(inside(BLOCK, ...stand)); assert.ok(stand[1] < -354.5);
   const [name, what, ...at] = JSON.parse(read("new-to-check/kangaroo-at-the-signs.json")).inv; assert.match(name + what, /three signs/); assert.deepEqual(at.slice(0, 2), stand); assert.ok(Math.abs(wrap(at[2] - yaw)) < .01);
   assert.match(home[4], /^The Inverloch Prime signs: the kangaroo$/); assert.match(read("town3d/inverloch-prime-menu.mjs"), /id: "kangaroo", v: 2, silly: true, n: "Be a kangaroo", t: "On the grass beside these signs\./); });
+
+test("one that's put away (`off: true` in INV_ANIMALS) isn't in the town, in Go to or on the sign, and is back in all three with that taken out", async () => {
+  // (the dolphin: Ash, 31 December 2026, "Remove the dolphin". This passes with it away or back)
+  const M = await import("../town3d/inverloch-prime-menu.mjs"), F = M.FUN.find(f => f.id === "dolphin"), line = app.match(/^  for \(const t of Object\.values\(TOWN_RIDES\)\) if \(t\.animals\) t\.animals = .*$/m)[0];
+  const all = new Function("return " + cut("const INV_ANIMALS = [", "  // and in Moorooka").replace("const INV_ANIMALS = ", ""))(), left = off => { const R = { inv: { animals: all.map(({ off: was, ...q }) => q.k === "dolphin" && off ? { ...q, off } : q) }, logan: {} }; new Function("TOWN_RIDES", line)(R); return R.inv.animals; }, sign = L => F.when({ car: { ridesNow: () => new Map(L.map(q => [q, q])) } });
+  assert.deepEqual(left(true).map(q => q.k), ["roo", "gull"]); assert.equal(sign(left(true)), false); assert.deepEqual(left(false).map(q => q.k), ["roo", "dolphin", "gull"]); assert.equal(sign(left(false)), true); assert.equal(F.when({}), false);
+  // before anything reads the lists: the rides, Go to and the places on the map all take them from TOWN_RIDES
+  assert.ok(app.indexOf(line) < app.indexOf("for (const home of RIDES.animals || [])")); assert.equal((app.match(/\banimals: INV_ANIMALS\b/g) || []).length, 1); assert.equal((app.match(/^[^/\n]*\bINV_ANIMALS\b/gm) || []).length, 2, "nothing goes round TOWN_RIDES to it");
+  // the tour doesn't tell you to look for one that isn't there
+  const away = all.find(q => q.k === "dolphin").off, { STOPS } = await import("../town3d/inverloch-tour-stops.mjs"); if (away) for (const s of STOPS) assert.doesNotMatch(String(s.t), /dolphin/i, s.id); });
