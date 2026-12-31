@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { LENGTHS, RULES, SEEN, STATION, doubleOf, doubled, extras, installEscapeArtist, lenOf, newGame, points, settled, standings, story } from "../town3d/escape-artist.mjs";
+import { LENGTHS, RULES, SEEN, STATION, USUAL, doubleOf, doubled, extras, installEscapeArtist, lenOf, newGame, points, settled, standings, story } from "../town3d/escape-artist.mjs";
 import { AWAY_SECS, SHOW, awards, flight, handsOut, lasts } from "../town3d/escape-winners.mjs";
 import { EXIT, LANDMARKS, pickExit } from "../town3d/escape-powers.mjs";
 import { newBot } from "../town3d/escape-bot.mjs";
@@ -33,7 +33,7 @@ const town = (...who) => { const W = { t: 0, deaf: new Set(), store: {}, P: {} }
 const start = P => { const R = Math.random; Math.random = () => 0; try { P.press("Start"); } finally { Math.random = R; } };
 
 // ---- how long it is
-test("whoever starts it picks 3, 5, 10 or 15 minutes, everyone who's said yes sees it, and it's that long on every phone", () => { assert.deepEqual(LENGTHS, [3, 5, 10, 15]); const W = town("ash", "rod"), { ash, rod } = W.P; W.go(1); ash.own(() => ash.G.open()); W.go(2.5); assert.match(ash.panel.textContent, /^Escape Artist Up to 10 minutes/, "ten, if nobody's picked");
+test("whoever starts it picks 3, 5, 10 or 15 minutes, everyone who's said yes sees it, and it's that long on every phone", () => { assert.deepEqual(LENGTHS, [3, 5, 10, 15]); const W = town("ash", "rod"), { ash, rod } = W.P; W.go(1); ash.own(() => ash.G.open()); W.go(2.5); assert.equal(USUAL, 5); assert.match(ash.panel.textContent, /^Escape Artist Up to 5 minutes/, "five, if nobody's picked"); assert.equal(ash.btn("5 min").at["aria-pressed"], "true"); ash.press("10 min");
   rod.press("I'm in"); W.go(0.3); rod.own(() => rod.G.open()); assert.match(rod.panel.textContent, /Up to 10 minutes/); ash.press("5 min"); assert.equal(ash.btn("5 min").at["aria-pressed"], "true"); assert.equal(ash.btn("10 min").at["aria-pressed"], "false"); assert.match(ash.panel.textContent, /^Escape Artist Up to 5 minutes/); assert.match(ash.panel.textContent, /Double points with 2:40 to go\. When time's up there's a final escape: \+10 if they make it, \u22122 if they're caught/);
   W.go(0.3); assert.match(rod.panel.textContent, /Up to 5 minutes/, "at once"); ash.press("Start"); W.go(0.3); for (const P of [ash, rod]) { assert.equal(P.game().len, 300); assert.equal(P.game().end, 300 + RULES.final); } W.go(20); assert.match(rod.hud.textContent, /4:4\d/, "the clock counts down from it");
   W.restart("ash"); for (const P of [ash, rod]) assert.equal(P.game().len, 300, "and so's the one after"); rod.own(() => rod.G.leave()); ash.own(() => ash.G.leave()); W.go(1); rod.own(() => rod.G.open(true)); assert.match(rod.panel.textContent, /Up to 5 minutes/, "and Play again, whoever presses it"); });

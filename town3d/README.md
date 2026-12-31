@@ -10403,7 +10403,7 @@ escape artist", and "escape artist doesn't seem to be always invite everyone. ma
   - **"Gotcha!" and "Haha, can't catch me!"** (`shout`, `town3d/voice/escape`): ElevenLabs, eleven_v4, the voice Charlie, trimmed and levelled to match the radio's. Only you hear them.
   - **Slower to slow down** (`fade`): 1% off the top for every 5 seconds free, where it was 1.5%, and still never under 60%. After a minute you're at 84% (it was 79%), after two 72% (61%). **More help from behind** (`band`, `most`): 8% for each point, up to 80%. It was 5% and 50%. A bot's is as it was.
   - **Landmarks are worth 5**, and getting to one makes you gold for 5 seconds and twice as quick for 6, as taking over does (`goldAt`, `landed`: a catch in that time isn't one, and it's worked out from the lists, so it's the same on every phone). The label under the green arrow says it's optional and what it's worth.
-  - **Autodrive** goes by itself as you drive through its box (`autoGo`), and stops 35 m short (`autoTo`).
+  - **Autodrive** goes by itself as you drive through its box (`autoGo`), and stops 35 m short (`autoTo`; 50 since the 31st).
   - **The winners fly in straight away.** It was 3 s to be sure, 1.8 s of "You win!", and then not till both thumbs were off the sticks, which on a phone was most of the wait. Now it's 1.2 s with other people in it (`settle`), a quarter of a second against bots (`alone`), and thumbs don't matter: it's laid over the top, and
     the sticks stay put till they're let go of (`bswinsheld`). The game's card, the names and the bots are put away afterwards, with no finger down.
   - **No Code 1 or Lights in a game**, or their keys (`C.tagOn` in `copTick` and as you get in). They only went with no thumb on a stick, so they stayed on the escape artist's car.
@@ -11835,6 +11835,19 @@ Ash: "in escape artist, increase the slowdown so the higher points i have the sl
   neither better nor worse sterring", so what you get for being behind, and the double speed after a catch, don't help you turn either: at any speed a car steers as it does outside the game. A handicap still takes half of itself off your steering, as he'd asked.
 - Both together never take anybody under half (`wingLow`): any slower and the escape artist's plane couldn't take off.
 - To change it: those three numbers. Nothing in the game says so, as before.
+
+## Escape Artist: stronger comebacks, five minutes, and Autodrive (31 December 2026)
+
+Ash: "Dial up the comeback mechanics another 20% in escape artist. In addition if I'm on 0 points by 2 mins, give me an additional 10% top speed", then "Make default 5 minutes", then "If im more than 300m away from the escape artist, give me 50% more chance to find autodrive. Make autodrive not get quite as close". All in `RULES`, `speeds` and `USUAL` in `escape-artist.mjs`, and `findWait` and `find` in `escape-powers.mjs`.
+
+- **Behind on points** (`band`, `most`): 9.6% quicker for each point you're behind the leader, up to 96%. It was 8% and 80%, so still all of it at ten points behind. On top and pulling away, on foot or in anything, police or escape artist. **Power-ups too** (`findWait`): whoever has the fewest points waits about 11 seconds for the next, where it was 14, so a fifth more often; with everyone level, or in front, it's as it was. Never under 10 seconds (`findGap`).
+- **Still on 0 two minutes in** (`nilFrom`, `nil`): a tenth more top speed on top of that, till their first point, and back if they lose what they've got. Top speed only, as he said, so nothing on how they pull away. It's two minutes into a game of any length, final escape and all. Anyone, whoever they are, and somebody who's come in late.
+- **Both come from the points and the clock**, as before, so everybody's phone works out the same and nothing new goes between them. On an older copy somebody's only a bit slower.
+- **Not changed:** the bots' help (2% a point, 20% at most, none for a medium or easy one, none for being on 0), and how much whoever's in front is slowed.
+- **How fast that is.** The most there can be, just after catching somebody with 0 points and ten or more behind, is 4.3 times for a few seconds, where it was 3.6. A car still moves in steps of 1.2 m at most and somebody on foot is swept from where they were (`stroll`), so quicker doesn't get anyone through a wall.
+- **Five minutes** (`USUAL`): what the card starts on. It was ten. 3, 5, 10 and 15 are all still there, and a length somebody's picked is kept on their phone, so they still start on that. In five minutes points count double from 2:20 to 4:00. A phone that doesn't say a length is still taken as ten (`lenOf`, `RULES.secs`): that's a copy from before there was a choice.
+- **Autodrive from over 300 m** (`autoFar`, `autoMore`): it isn't one of the things in the box by chance. For the police the box is always Autodrive, and what's down to luck is how long till the next. So that wait goes by half as quick again for as long as you're over 300 m from them. Still only in a car, and over 200 m back.
+- **It stops 50 m short** (`autoTo`), where it was 35.
 
 ## Escape Artist: the buttons, laid out again (30 December 2026)
 
