@@ -132,13 +132,16 @@ test("the helicopter is in the middle of town, a long way from 11 Norman Road, w
 
 test("they're all in New to check", () => { const list = cut("  const INV_NEW = [", "\n  ];"); for (const w of ["Be the kangaroo", "Be a seagull", "Seagulls about", "More koalas", "Wombats", "The helicopter's behind The Hub"]) assert.ok(list.includes(`["${w}", `), w); });
 
-// ---- Ash, 29 December 2026: "from sky view if i click the kangaroo within 8m ask? Be the kangaroo?"
-test("in Sky view a tap on the kangaroo, or on the ground within 8 m of it, finds it, and nothing else does", () => {
-  const roo = { k: "roo", K: A.BE.roo, x: -13, y: 5, z: -172, takenBy: null }, C = {}; new Function("C", "zoo", "an", "veh", cut("    const ROO_NEAR = 8;", "    // get into the one a click picked"))(C, [{ k: "gull", K: A.BE.gull, x: 0, y: 5, z: 0 }, roo], null, "");
-  const eye = { x: -13, y: 65, z: -132 }, tap = (x, y, z, near, pad = .02, from = eye) => { const d = [x - from.x, y - from.y, z - from.z], l = Math.hypot(...d); return C.skyRoo({ ...from, dx: d[0] / l, dy: d[1] / l, dz: d[2] / l }, pad, near); };
-  assert.equal(tap(-13, 5.9, -172, false), roo, "on it"); assert.equal(tap(-6, 5, -172, false), null, "7 m off isn't on it"); for (const [x, z] of [[-5.1, -172], [-20.9, -172], [-13, -164.1], [-13, -179.9]]) assert.equal(tap(x, 5, z, true), roo, `${x}, ${z}`); for (const [x, z] of [[-4.8, -172], [-13, -180.3], [-7, -166]]) assert.equal(tap(x, 5, z, true), null, `${x}, ${z}`);
-  assert.equal(tap(-13, 5.9, -172, true, .02, { x: -13, y: 5.9, z: 100 }), null, "too far off to be drawn"); roo.takenBy = "someone"; assert.equal(tap(-13, 5.9, -172, true), null, "somebody else is it");
-  for (const w of ["T.rooAsk?.tap(R, wide, false,", "T.rooAsk?.tap(R, wide, true,", "T.rooAsk?.frame();", "T.rooAsk?.remove();", "driveHide(); T.rooAsk?.hide();"]) assert.equal(app.split(w).length, 2, w); });
+// ---- Ash, 29 December 2026: "from sky view if i click the kangaroo within 8m ask? Be the kangaroo?", and on the 31st, "Fix bug, click distance kangaroo, sky view": it asked from 220 m off, and for the ground 8 m round it
+test("in Sky view a tap on the kangaroo from within 20 m finds it, and not from further off, nor one on the grass by it", () => {
+  const roo = { k: "roo", K: A.BE.roo, x: -13, y: 5, z: -172, takenBy: null }, C = {}; new Function("C", "zoo", "an", "veh", cut("    const ROO_FAR = 20;", "    // get into the one a click picked"))(C, [{ k: "gull", K: A.BE.gull, x: 0, y: 5, z: 0 }, roo], null, "");
+  // (the view `up` over the ground it stands on and `off` metres across from it, and a tap at x, y, z)
+  const mid = 5 + A.BE.roo.mid, tap = (up, off, [x, y, z] = [-13, mid, -172], pad = .02) => { const from = { x: -13, y: 5 + up, z: -172 + off }, d = [x - from.x, y - from.y, z - from.z], l = Math.hypot(...d); return C.skyRoo({ ...from, dx: d[0] / l, dy: d[1] / l, dz: d[2] / l }, pad); };
+  for (const [up, off] of [[3, 3], [6, 4], [10, 10], [12, 15], [20, 5], [20.8, 0]]) assert.equal(tap(up, off), roo, `${up} m up, ${off} m across: near enough`);
+  for (const [up, off] of [[21.2, 0], [15, 15], [4, 20], [20, 15], [40, 30], [60, 40], [150, 100]]) for (const pad of [.02, .035]) assert.equal(tap(up, off, undefined, pad), null, `${up} m up, ${off} m across: too far off`);
+  for (const pad of [.017, .035]) for (const [x, z] of [[-10.5, -172], [-15.5, -172], [-13, -169], [-13, -177], [-6, -172], [-5.1, -172]]) assert.equal(tap(12, 12, [x, 5, z], pad), null, `the grass at ${x}, ${z}`);
+  assert.equal(tap(10, 12, [-11.7, mid, -172], .035), roo, "a fingertip off it"); roo.takenBy = "someone"; assert.equal(tap(10, 10), null, "somebody else is it");
+  for (const w of ["T.rooAsk?.tap(R, wide, e.clientX, e.clientY)", "T.rooAsk?.frame();", "T.rooAsk?.remove();", "driveHide(); T.rooAsk?.hide();"]) assert.equal(app.split(w).length, 2, w); });
 
 // ---- Ash, 30 December 2026, with a picture of it on the grass in front of the blue Inverloch Prime sign: "move kangaroo here"
 test("the kangaroo lives by the three signs: on the grass, clear of the path and the shop, and not in front of a sign from the start or from where a tap on one walks you", () => {
