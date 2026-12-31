@@ -11821,10 +11821,10 @@ Ash, of the picture: "cool can you make this the loading and share images". It w
 - **The words** (Ash, later that night: "On the loading screen can you render this a bit nicer. Real Photo / Inverloch Prime"). They were two see-through dark pills, "Real photo" and "3D model". Now it's one caption, torn with the picture: Real Photo in white on navy on the photo, Inverloch Prime in navy on gold on the
   model, both going under the paper. Navy and gold are the loading screen's own (its background and its ring). It's lower on the wide one than the pills were: on a very wide screen (3440 x 1300) or a phone on its side the top fifth is cut off, and they went with it.
 - **The tear's narrower** (Ash, straight after: "Can you decrease the tear a bit? This may require retaking the shot"): about two thirds of what it was, `strip` 10, not 17. It did need it. The old camera had the memorial 35 pixels (of 1,960) further right in the model than in the photo, and the paper hid that.
-- **Where the model's half was taken from now:** x -206.322, z -378.301, 17.225 m up, facing 118.53 degrees true, 0.21 down, rolled -0.69, a lens 49.61 degrees tall at 4:3, on High, at 2:50 pm, lifted by a gamma of 0.83. That's 6 m further back than the shared picture's. It was worked out from the memorial, its bollards, the
+- **Where the model's half was taken from** (till the 31st: "The two halves line up", below, has where it's from now): x -206.322, z -378.301, 17.225 m up, facing 118.53 degrees true, 0.21 down, rolled -0.69, a lens 49.61 degrees tall at 4:3, on High, at 2:50 pm, lifted by a gamma of 0.83. That's 6 m further back than the shared picture's. It was worked out from the memorial, its bollards, the
   clock, and where the lawn meets the path and the bricks at the tear: at the tear they're within 7 pixels of 1,960, with the memorial and its bollards 14 to 18 too high (the model's plaza slopes a bit more than the real one). The visitor information sign comes out where the photo has it. Anything nearer than 20 m above the horizon is left out (the
   low tree by the sign), and so is the Christmas tree. Left of x 826 it's only a rough copy, as the photo covers it. The shared picture's still from the old camera, with the old words.
-- **116 and 107 KB,** as before (117 and 105). The soft ones are 12.5 and 10.7 KB, and `tools/test-first-paint.mjs` stops one over 14.
+- **116 and 107 KB,** as before (117 and 105); 121 and 114 since the 31st. The soft ones were 12.5 and 10.7 KB, 13.2 and 11.2 since the 31st, and `tools/test-first-paint.mjs` stops one over 14.
 - No code changed: it's two files and their numbers in the styles. Moorooka's and Logan's are as they were.
 
 ### It says Inverloch 3D (31 December 2026)
@@ -11834,6 +11834,26 @@ Ash: "Redo the Inverloch loading screen with the name Inverloch 3D". It said Inv
 - **The name's in three places that have to match:** `EX_CALLED` in `app.html`, `CALLED` in `tools/pages/first_paint.py` (the page's first paint, and a shared link's on its way to the town), and `CALLED` in `tools/inverloch/torn_card.py`, which writes it in the picture. `tools/test-first-paint.mjs` checks that they do.
 - **Only the loading screen** (Claude's reading). The page's title, the shared link's card and its picture, the signs in A'Beckett Street, invites, photos, and the name under the icon still say Inverloch Prime.
 - The two halves of the picture are the same ones, so nothing else in it moved. Moorooka's still says Moorooka Prime.
+
+### The two halves line up (31 December 2026)
+
+Ash: "In the loading screen there is a picnic table, remove that as it makes it obvious it's a model. Remove from the model itself then retake the picture, also the Inverloch 3d and real photo seem maybe a tiny bit out of sync?"
+
+- **The picnic table** was a timber seat, out on the concrete between the memorial and the big tree. Behind the rock it looked like a table. It's gone from the town, with what stopped you there. The real one's a dark bench further back, in the tree's shade in Rod's photo, and it isn't in the town. The bin stays.
+- **They were out of sync, by up to 45 pixels of 1,960,** each thing by a different amount, so no nudge would have fixed it. The model's half was taken 7 m too far back, with too narrow a lens.
+- **Where the photo was really taken from:** x -199.377, z -376.637, 17.111 m up (a phone 1.5 m over the path), facing 122.533 degrees true, 0.084 down, rolled -1.797, a lens 59.323 degrees tall at 4:3. The memorial, its posts and both flagpoles come out within about 6 pixels, and the clock within 13. Take anything else from
+  here with that. (three.js: rotation order YXZ, `(pitch, -bearing, roll)`.)
+- **Then only the ground was out,** as the town's path wasn't where the real one is: straight, with a sharp corner, up to 0.8 m off and standing 14 cm out of the grass, and the bricks 20 cm out of it. `inverloch-memorial-path.mjs` (on Rod's list) lays it as it bends in the photo, with its colour, its joints and its pebbled piece, and
+  brings the lawn up level with it and with the bricks. The town centre's own path stops where it starts (`PAVED`, `globalThis.anWalk`, as The Hub's does).
+- **The lawn's edge is the ground's own colour there,** measured from above in each place (`BY`): the kit's `lawn` and `dry` both showed as a stripe.
+- **The big tree's 60 cm taller,** so its top carries across the tear.
+- **To take the model's half again:** High, 2:50 pm on 28 December, no people, moving cars, Christmas tree or yellow "Tap to read" signs, 4080 x 3060 from the camera above. Crop (60, 100) to (2860, 3060), take it to 0.7 of the size. Don't lift it: it's taken in the sun, as the photo was. The town's clouds put this corner in the shade as they cross it, and it's in the shade for the first minutes after
+  the town opens (the first go was taken then, and looked dull beside the photo). To take it at once, put every material's `uCloudOffset` at (-0.7, 0.7). The low tree by the sign hangs into the top right corner: take that corner
+  (right of x 1700 and above y 480) from a second one with nothing nearer than 20 m. Save it as `tools/inverloch/torn/loading-model.jpg`, then `python3 tools/inverloch/torn_card.py loading`.
+- **Guesses:** the far side of the bend, which the photo looks along, and how far out the grass starts to rise.
+- **Not taken again:** the shared link's picture, and the pictures of this corner (the clock's, the town centre's and the memorial's). They have the seat and the straight path in them.
+- **On a phone:** no listener, timer, fetch or page change. Two more small pieces, about 350 triangles with the joints, all sent behind the loading screen, and the seat's gone. **Not tried on an iPhone.**
+- `node --test tools/test-inverloch-memorial-path.mjs tools/test-inverloch-big-tree.mjs tools/test-first-paint.mjs`
 
 ## Inverloch: donate to the Lions to get your house upgraded (30 December 2026)
 
@@ -11917,10 +11937,10 @@ realistic trees from photos in last year is okay if you need to".
 
 - **Where it is:** its trunk's 12 m from the clock, in a bed at the kerb with long grass at its ends (`TOWN_BIG_TREE`, `TOWN_TREE_BED`, in the plaza's frame). The state's aerial photo has the crown 11 m along the street and 8 across. The trunk itself is in the dark in Rod's photo, so it's in the middle
   of the crown, and the bed's size is a guess: the crown hides it from above.
-- **How big, and how low it hangs:** off Rod's photo of 28 December 2026 (15:02:01), whose camera is worked out in "the war memorial, as it really is". 8 m tall. What tree it is isn't known.
+- **How big, and how low it hangs:** off Rod's photo of 28 December 2026 (15:02:01), whose camera is worked out in "the war memorial, as it really is". 8 m tall, and 8.6 since the 31st, when the camera was worked out again. What tree it is isn't known.
 - **How it's made** (in `townModelExtras`, with `townSprigs` for its picture): 66 bunches over an egg shape, 19 cards in each with a picture of a leafy sprig, all lit as the whole crown's round, so the cards don't show, and darker the deeper in they are. A dark middle stops you seeing through it.
   2,500 triangles and one picture (1,024 x 512); on a phone 1,500, and 384 x 192. It's the way to make any other tree that has to look real close up. Over the footpath and the road nothing hangs below about 2 m.
-- **People** walked right through where it stands, so they go between its bed and the seat (`PAST_TREE` in `tools/walkers/own_paths.py`). Its trunk stops you; the bed doesn't.
+- **People** walked right through where it stands, so they go round its bed (`PAST_TREE` in `tools/walkers/own_paths.py`). There was a timber seat on their other side till the 31st ("The two halves line up"). Its trunk stops you; the bed doesn't.
 - **The pictures of this corner** (the loading ones, the clock's, the town centre's and the memorial's) were taken again.
 - **On a phone:** no listener, timer, fetch or page change, and it's all sent behind the loading screen. **Not tried on an iPhone.**
 - `node --test tools/test-inverloch-big-tree.mjs`
