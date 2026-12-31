@@ -16,7 +16,7 @@ const E = (secs, words, more) => ({ by: "E", secs, words, ...more }), S = (secs,
 export const STOPS = [
   { id: "signs", n: "Welcome to Inverloch", at: [-98.8, -350.7, 0, .02], say: [
       E(7.5, "Welcome to Inverloch! Sit back and enjoy the ride. Look around as you go, and pause or stop whenever you like."),
-      S(9.1, "About six and a half thousand people live here, where Anderson Inlet meets Bass Strait. The Bunurong people have cared for this coast for thousands of years.")],
+      S(9.5, "About six and a half thousand people live here, where Anderson Inlet meets Bass Strait. The Bunurong people have cared for this coast for thousands of years.")],
     acts: [{ stay: 6.5, see: [-97.5, -366, 2.2] }, { walk: [[-99.8, -352.6], [-105, -353.8], [-112, -354.4], [-118.6, -355.6], [-122, -359], [-123.4, -362.5]], v: 2.9, see: [[0, .3, -108, -358, 2.4]], thru: true }] },
   { id: "arcade", on: true, n: "The arcade", at: [-123.2, -361.6, .15, 0], say: [
       E(4.4, "This arcade is a handy short cut, from the main street through to the supermarket."),
@@ -30,7 +30,7 @@ export const STOPS = [
     acts: [{ stay: 6, see: [-181, -359, 4.2] }, { walk: [[-187.4, -356.4], [-185, -360.4], [-182.6, -362.4]], v: 1.9, see: [[0, .6, -181, -359, 3.4], [.6, 1.1, -178.6, -360, 1.2]] }, { stay: 17, see: [-178.6, -360, 1.2] }] },
   { id: "memorial", on: true, n: "The war memorial", at: [-185.6, -369.2, -1.8, .02], say: [
       S(7.5, "This is the war memorial. It was built in 1931, with stones the school children collected from the shore of the inlet."),
-      S(8.0, "It used to stand by the sports ground, until the RSL moved it here in 2009. Lest we forget.", { at: 0.8 })],
+      S(6.9, "It used to stand by the sports ground, until the RSL moved it here in 2009. Lest we forget.", { at: 0.8 })],
     acts: [{ walk: [[-184.6, -365.5], [-185.6, -369.2]], v: 1.9, see: [[.1, 1.1, -179.2, -370.9, 1.9]] }, { stay: 10, till: 2, see: [-179.2, -370.9, 1.9] }, { stay: 1.2, see: [-179.2, -370.9, 1.9] }, { walk: [[-188, -375.5], [-196, -379], [-199.2, -384]], thru: true, see: [[.5, 1.1, -199.3, -391, 1.7]] }] },
   { id: "hub", on: true, n: "The Hub", at: [-198.6, -381.5, .15, 0], say: [
       E(10.0, "This is The Hub, with the library, the visitor centre and the hall. It was finished in 2010, and more than 40,000 people a year drop in to the visitor centre.", { at: 0.8 }),

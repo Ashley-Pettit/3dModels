@@ -60,7 +60,8 @@ body.bstour :is(.bs-upchip, .bs-unstick, #bsCarBtn, .bs-keys, .bs-arlo-tag, #toa
 body.bstourshow .bs-gps-box { max-height: calc(100% - 256px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 body.bstour.bstourkeys :is(.bs-keys, #bsFly .bs-keys) { opacity: 1 !important; }
 @media (pointer: coarse) and (orientation: portrait) { body.bstourshow .bs-tour { top: auto; bottom: calc(196px + env(safe-area-inset-bottom)); } body.bstourshow .bs-gps-box { max-height: calc(100% - 424px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
-@media (orientation: landscape) and (max-height: 520px) { body.bstourshow .bs-gps-box { max-height: calc(100% - 186px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+/* (a phone on its side has the artwork's card on the right: this one goes between that and the stick) */
+@media (orientation: landscape) and (max-height: 520px) { body.bstourart .bs-tour { left: 162px; transform: none; width: min(400px, calc(100% - 510px)); } body.bstourshow .bs-gps-box { max-height: calc(100% - 186px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .bs-tour-veil { transition-duration: .01s; } .bs-tour-lit { animation: none; } }`;
 
 export function installTour(T, { stops: ALL, fly, here, toast, icon, talking }) {
@@ -109,7 +110,7 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon, talking }) 
   const SHOW = {
     light: (...sel) => { light(...sel); return {}; },
     // an artwork's own card, as a tap on it opens
-    art: title => { const A = T.art, q = A?.list?.find(q => q.title === title); if (!q) return {}; A.open(q, 0.3); document.body.classList.add("bstourshow"); return { off: () => { if (A.art === q) A.close(); } }; },
+    art: title => { const A = T.art, q = A?.list?.find(q => q.title === title); if (!q) return {}; A.open(q, 0.3); document.body.classList.add("bstourshow", "bstourart"); return { off: () => { document.body.classList.remove("bstourart"); if (A.art === q) A.close(); } }; },
     // Go to, as you'd use it. steps: [seconds into the line, "light" its button, "open", "type" (what), "how" (you, auto or jump), "games"]. T.gps.show does each of them, and says if you touch it
     goto: () => { const G = T.gps?.show; if (!G) return {}; let word = "", from = 0, n = 0; const DOES = { light: () => light("#bsGpsBtn"), open: () => { light(); document.body.classList.add("bstourshow"); G.open(() => { up = null; pause("Go to is yours now. Resume carries on with the tour."); }); }, type: w => { word = w; }, how: k => G.how(k), games: () => G.games() };
       return { line(l) { this.steps = l.show[1]; this.k = 0; }, tick(t) { for (let q; (q = this.steps[this.k]) && t >= q[0]; this.k++) { DOES[q[1]](q[2]); if (q[1] === "type") { from = q[0]; n = 0; } } const m = Math.min(word.length, Math.floor((t - from) / 0.16) + 1); if (word && this.steps.some(q => q[2] === word) && m > n) { n = m; G.type(word.slice(0, n)); } }, off: () => G.close() }; },
