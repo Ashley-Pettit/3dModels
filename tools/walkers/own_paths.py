@@ -33,8 +33,8 @@ is that, from the shed's corner to its end by the two posts, and on over the bar
 The roundabout by the BP (Ash, 29 December 2026: "Either footpath or concrete middle bit is out"): the footpaths round it are where the state's aerial photo has them now, up to 11 m from the map's (invCentreFootpaths,
 in app.html). BY_BP is the map's, and RING the real ones, with a way to the kerb at each crossing. People stop at the kerb: nobody walks over a street.
 
-The big street tree by the war memorial (Rod's photo of 28 December 2026; TOWN_BIG_TREE in app.html): it stands in a bed at the kerb, where the map's footpath ran. BY_TREE goes, and PAST_TREE is the way round it, between
-the bed and the seat.
+The big street tree by the war memorial (Rod's photo of 28 December 2026; TOWN_BIG_TREE in app.html): it stands in a bed at the kerb, where the map's footpath ran. BY_TREE goes, and PAST_TREE is the way round it (there was a seat out on the
+concrete there till 31 December 2026, and it goes between the two).
 """
 import hashlib
 import json

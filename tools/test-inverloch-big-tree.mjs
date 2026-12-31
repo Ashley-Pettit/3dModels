@@ -14,10 +14,10 @@ test("it stands in its bed, where the aerial photo has it, and not among the one
   const [c, d] = model(0, 0), clock = [-196.783 + 1.00131 * CLOCK[0], -387.42 + 1.00424 * CLOCK[1]]; assert.ok(c < x && d < z); assert.ok(Math.hypot(x - clock[0], z - clock[1]) > 11);
   assert.match(app, /const TOWN_STREET_TREES = \[\[45\.8, 30\.4, \.87, 5\], \[66\.07,/); });
 
-test("people walk between its bed and the seat, not through either", () => {
+test("people walk past its bed, not through it", () => {
   const { lines } = JSON.parse(read("town3d/inverloch-walks.json")); let n = 0;
   for (const [, , x0, z0, ...d] of lines) { let x = x0 / 10, z = z0 / 10; for (let i = 0; i < d.length; i += 2) { const u = d[i] / 10, v = d[i + 1] / 10, L = Math.ceil(Math.hypot(u, v) / .2) || 1; for (let k = 0; k <= L; k++) { const [a, b] = frame(x + u * k / L, z + v * k / L); if (Math.abs(a) > 12 || b < -9 || b > 4) continue; n++;
-    assert.ok(a < A0 - .4 || a > A1 || b < B0 - .4 || b > B1 + .4, `in the bed at ${a.toFixed(1)}, ${b.toFixed(1)}`); assert.ok(Math.hypot(a - 3.9, b - 1.6) > 1.2, `in the seat at ${a.toFixed(1)}, ${b.toFixed(1)}`); } x += u; z += v; } } assert.ok(n > 40, `${n}`); });
+    assert.ok(a < A0 - .4 || a > A1 || b < B0 - .4 || b > B1 + .4, `in the bed at ${a.toFixed(1)}, ${b.toFixed(1)}`); } x += u; z += v; } } assert.ok(n > 40, `${n}`); });
 
 test("its trunk stops you, and it's light: one small picture, fewer leaves on a phone, and nothing going on while you're in the town", () => {
   assert.match(it, /collision\.plant\(\.\.\.pl\(A, B\)/); assert.match(it, /few \? 192 : 512/); const [, a, b] = it.match(/lumps = few \? (\d+) : (\d+)/).map(Number), [, c, d] = it.match(/cards = few \? (\d+) : (\d+)/).map(Number); assert.ok(b * d * 2 < 2600 && a * c * 2 < b * d * 2 * .65, `${b * d * 2} and ${a * c * 2} triangles`);

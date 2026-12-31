@@ -256,8 +256,8 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
 .ex-load.moorooka { --soft: var(--soft-moorooka, none); --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
-.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=627a0d9c"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=c60a023c"); } }
+.ex-load.inverloch { --soft: var(--soft-inverloch, none); --pic: url("town3d/loading/inverloch-wide.webp?v=fd97d4a7"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=31897ef6"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
@@ -21415,7 +21415,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=39", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=28", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=168", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=169", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // (where the older fences are, the ones drawn by hand: they don't stop anybody. Ash, 29 December 2026: "Remove collision from fences")
     if (inv) import(new URL("inverloch-fences.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(q => { T.fenceList = [q.FENCES, q.LOW, q.BIG]; (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).fences(...T.fenceList); }).catch(error => console.warn("Inverloch: the fences' list could not be loaded", error));
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
@@ -21482,7 +21482,7 @@ const handle = async (m, post) => {
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
-      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnEspy = !!rodAsset?.PLACES?.espy; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anInletOpens = !!pubAsset; globalThis.anHub = rodAsset?.PLACES?.hub || null; globalThis.anSouth = rodAsset?.PLACES?.beckettSouth || null; globalThis.anBacks = rodAsset?.PLACES?.beckettBack || null;  // (and the path to where its front door used to be)
+      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnEspy = !!rodAsset?.PLACES?.espy; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anInletOpens = !!pubAsset; globalThis.anHub = rodAsset?.PLACES?.hub || null; globalThis.anWalk = rodAsset?.PLACES?.memorialPath || null; globalThis.anSouth = rodAsset?.PLACES?.beckettSouth || null; globalThis.anBacks = rodAsset?.PLACES?.beckettBack || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anFour = rodAsset?.PLACES?.four || null;  // (4 Williams Street and the shops it's on the back of: inverloch-four-williams.mjs)
@@ -39849,8 +39849,8 @@ const handle = async (m, post) => {
     const layFlat = (bk, poly) => {
       for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); }
     };
-    // what's left of a flat shape outside INV_PAVE_CIVIC, and outside The Hub's own paving on Reilly Street (inverloch-hub.mjs): a slice off it past each side in turn
-    const stops = [INV_PAVE_CIVIC, ...(globalThis.anHub?.PAVED || [])].map(ring => ring.map(([x, z]) => [(x - o0[0]) / kx, (z - o0[1]) / kz]));
+    // what's left of a flat shape outside INV_PAVE_CIVIC, and outside The Hub's own paving on Reilly Street (inverloch-hub.mjs) and the path to the war memorial (inverloch-memorial-path.mjs): a slice off it past each side in turn
+    const stops = [INV_PAVE_CIVIC, ...(globalThis.anHub?.PAVED || []), ...(globalThis.anWalk?.PAVED || [])].map(ring => ring.map(([x, z]) => [(x - o0[0]) / kx, (z - o0[1]) / kz]));
     const outside = (poly, stopAt) => { const left = [];
       for (let i = 0; i < stopAt.length && poly.length; i++) { const [ax, az] = stopAt[i], [bx, bz] = stopAt[(i + 1) % stopAt.length], side = p => (bx - ax) * (p[2] - az) - (bz - az) * (p[0] - ax);
         const half = keep => { const out = []; for (let j = 0; j < poly.length; j++) { const p = poly[j], q = poly[(j + 1) % poly.length], sp = keep * side(p), sq = keep * side(q);
@@ -51999,12 +51999,7 @@ const handle = async (m, post) => {
       plate(pavement, 0, [[-2.4, 6.2], [-2.2, 6.2], [-2.2, 10.75], [3.3, 10.75], [3.3, 11.89], [3.1, 11.89], [3.1, 10.95], [-2.4, 10.95]], PL + 0.17);
       plate(bits, bark, [[6.6, 7.15], ...IN.slice().reverse().map(([a, b], i) => i ? [a, b] : [a, 7.15]).filter(([a]) => a > 6.6), [6.6, 11.88]], BARK); plate(pavement, 0, rect(6.4, 6.6, 7.15, 11.89), PL + 0.17);
       const thing = (geo, colour, a, y, b, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const [x, z] = pl(a, b); add(bits, geo, colour, x, y, z, -t + ry, rx, rz, sx, sy, sz); };
-      // a seat by the memorial, and the bin on the lawn's edge
-      [[3.9, 1.6, -Math.PI / 2]].forEach(([a, b, r]) => { const c = Math.cos(r), sn = Math.sin(r);
-        collision.box(...pl(a,b),r-t,1.8,.62);
-        for (let k = 0; k < 4; k++) thing(box(1.8, 0.04, 0.11), 0x8a6a45, a + sn * (k * 0.13 - 0.2), PL + 0.46, b + c * (k * 0.13 - 0.2), r);
-        for (let k = 0; k < 3; k++) thing(box(1.8, 0.1, 0.035), 0x8a6a45, a - sn * 0.3, PL + 0.6 + k * 0.14, b - c * 0.3, r, -0.12);
-        [-0.8, 0.8].forEach(o => { thing(box(0.06, 0.46, 0.5), 0x2d3033, a + c * o, PL + 0.23, b - sn * o, r); thing(box(0.06, 0.5, 0.05), 0x2d3033, a + c * o - sn * 0.3, PL + 0.7, b - sn * o - c * 0.3, r, -0.12); }); });
+      // the bin on the lawn's edge. (There was a timber seat out on the concrete here till 31 December 2026: behind the rock it looked like a picnic table, and Ash had it taken out. The one in Rod's photo is a dark bench, back in the tree's shade)
       collision.post(...pl(-7.6,2.2),.3);
       thing(rod(0.27, 1.0, 12, 0.3), 0x2f5a3a, -7.6, 0.6, 2.2); thing(rod(0.31, 0.06, 12), 0x24452d, -7.6, 1.13, 2.2);
       // planting. A shrub is a round of small leafy clumps over a dark middle, a tussock a fan of thin blades
@@ -52025,7 +52020,7 @@ const handle = async (m, post) => {
         [10.1, 7.7, 0.7, REED], [7.25, 11.1, 0.75, GOLD], [8.3, 10.95, 0.7, GOLD], [9.95, 9.0, 0.6, GOLD], [6.95, 8.95, 0.5, REED]].forEach(([a, b, h, hues], i) => tussock(a, b, h, hues, i + 1));
       // ---- the big street tree by the memorial, and the bed at the kerb it stands in with the long grass: off Rod's photo of 28 December 2026 (how wide, how tall and how low it hangs) and the state's aerial photo (where it
       // stands). Its leaves are cards, each with a picture of a leafy sprig on it, in bunches all over an egg shape, and all lit as the whole crown's round, so the cards don't show. A dark middle keeps you from seeing through
-      { const [A, B] = TOWN_BIG_TREE, few = BS_PASSIVE, RA = 6, RU = 3.3, RB = 4.2, MID = 4.3, at = ([x, y, z], g, hex) => thing(g, hex, A - z, y, B + x, -Math.PI / 2); let k = 0; const R = () => rnd(++k + 3000);
+      { const [A, B] = TOWN_BIG_TREE, few = BS_PASSIVE, RA = 6, RU = 3.6, RB = 4.2, MID = 4.6, at = ([x, y, z], g, hex) => thing(g, hex, A - z, y, B + x, -Math.PI / 2); let k = 0; const R = () => rnd(++k + 3000);
         plate(bits, bark, rect(...TOWN_TREE_BED), BARK); { const [a0, a1, b0, b1] = TOWN_TREE_BED; plate(bits, 0xcbc2b0, [[a0 - 0.12, b0 - 0.12], [a1, b0 - 0.12], [a1, b0], [a0, b0], [a0, b1], [a1, b1], [a1, b1 + 0.12], [a0 - 0.12, b1 + 0.12]], PL + 0.13); }
         [[7.55, -3.75, 0.95, GOLD], [8.5, -4.05, 0.85, GOLD], [8.35, -2.9, 1.0, REED], [9.35, -3.3, 0.9, GOLD], [7.65, -2.2, 0.8, REED], [9.2, -1.7, 0.7, REED], [7.6, 2.0, 0.75, REED], [9.3, 1.9, 0.8, GOLD]].forEach(([a, b, h, hues], i) => tussock(a, b, h, hues, i + 31));
         collision.plant(...pl(A, B), 0.42);
