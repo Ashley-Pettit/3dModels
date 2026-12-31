@@ -71111,7 +71111,7 @@ float anNoise(vec2 p) {
     // the guided tour shows how Go to's used (Ash, 31 December 2026: "You can open screens to show how people do things whilst car is driving"): it's up, a place is typed in and the ways to get there light up one by one, and nothing's picked,
     // looked up online or kept. Touch it and it's yours: `taken` is told, once (SHOW, in inverloch-tour.mjs)
     const howLit = k => { for (const b of boxEl.querySelectorAll("[data-how]")) b.classList.toggle("bs-tour-lit", b.dataset.how === k); };
-    G.show = { open(taken) { if (dead) return; if (boxEl.hidden) G.open(); showing = taken || (() => {}); }, type(q) { if (!showing) return; inp.value = q; show(q ? local(q) : suggestions()); say(""); }, how(k) { if (showing) howLit(k); }, games() { if (showing) { gamesTab(true); howLit("games"); } }, close() { if (!showing) return; showing = null; howLit(); G.close(); } };
+    G.show = { open(taken) { if (dead) return; showing = taken || (() => {}); if (boxEl.hidden) G.open(); }, type(q) { if (!showing) return; inp.value = q; show(q ? local(q) : suggestions()); say(""); }, how(k) { if (showing) howLit(k); }, games() { if (showing) { gamesTab(true); howLit("games"); } }, close() { if (!showing) return; showing = null; howLit(); G.close(); } };
     boxEl.addEventListener("pointerdown", () => { const f = showing; if (!f) return; showing = null; howLit(); f(); }, { passive: true });
     G.close = () => { showing = null; boxEl.hidden = true; fitOn(false); clearTimeout(sugT); ctl?.abort(); asking = entered = false; inp.blur(); };
     G.routePts = () => route && { pts: Array.from(route.pts), dest: route.dest };  // (for tests)
