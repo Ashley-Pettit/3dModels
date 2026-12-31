@@ -7829,6 +7829,34 @@ Where tapping a house offers to have it upgraded (Settings, Admin, House upgrade
 
 Tests: `node --test tools/test-inverloch-rod.mjs`. **Not tried on a real iPhone.**
 
+## Inverloch: Pete, cycling the coast road (31 December 2026)
+
+Ash: "Add Pete as a cyclist who rides around eagles nest. In lyrica. On the highway on the left. Somewhere between flat rocks and eagles nest. Hey I'm Pete, I love to cycle this road. Maybe a little more".
+
+- **Pete rides up and down the clifftop part of the coast road,** from above The Caves to the turn into Eagles Nest's car park, keeping left both ways, with a U-turn at each end. It takes about four and a half minutes there and back. It goes by the clock, so everyone in town sees Pete in
+  the same place and nothing's sent.
+- **On foot by the road, Pete pulls up about 5 m short of you,** puts a foot down, looks at you and says a few lines in a speech bubble (below), then rides off and catches up with the clock. Only you see that stop. Then it's 45 seconds before Pete stops for you again. Going past in something, you get two short lines.
+- **Cars:** Pete eases out round a parked car or anybody in the way and pulls up if there's no room, moves right over for something coming past, goes on to the grass for a car head-on in the lane, and waits for a gap before a U-turn. The town's traffic (`townTraffic`), Drive for me and
+  the guided tour's car all see the bike (`T.pete.body`), give it a metre or more, and wait behind it when there isn't room.
+- **One file,** `inverloch-pete.mjs`: the ride (`route`), the bike and the rider (`PIECES`, `pose`), what's said (`SAYS`) and the install. `shape` comes from `inverloch-wildlife.mjs` and the speech bubble from `inverloch-umpire.mjs`: **keep their `?v=` the same here as in `app.html` and `inverloch-players.mjs`,** or a
+  second copy is fetched. A test checks.
+- **Start beside Pete:** the entry in What's new does (`toNew` asks `T.pete.meet()`), and so does a link to the town with `pete=1` in it, such as `?at=-4962,3123,-0.51&pete=1`. Pete's always somewhere else, so the spot's worked out as you arrive.
+- **Light:** 16 pieces, about 7,000 triangles and no picture. Nothing's worked out when you're away from that road, and Pete's drawn only within 280 m.
+- **First name only.** Pete's a real person, so nothing's in here about them but the line Ash gave: no surname, club, job, distance or speed. The figure's a plain one like the town's others, not a likeness, and no photo's kept.
+
+| When | What Pete says |
+|---|---|
+| Always first | Hey I'm Pete, I love to cycle this road. |
+| Heading for Eagles Nest | Eagles Nest is just up ahead. The lookout's well worth a stop. |
+| Heading for Flat Rocks | Flat Rocks is down this way, where the dinosaur fossils were found. |
+| Then one of these, in turn | Just look at that view. You don't get that on an exercise bike! |
+| | If you're driving along here, slow down and give us riders plenty of room. |
+| | It's a bit up and down, but the sea's right beside you the whole way. |
+| Riding off | Righto, back to it. See you out there! |
+| You're going past in something | Thanks for giving me plenty of room! / Beautiful day for it! |
+
+Tests: `node --test tools/test-inverloch-pete.mjs`. **Not tried on a real iPhone.**
+
 ## Inverloch: what each real estate agent is selling (26 December 2026)
 
 Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
