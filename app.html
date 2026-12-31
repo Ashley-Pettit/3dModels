@@ -13176,6 +13176,15 @@ const handle = async (m, post) => {
     if (T?.bal6?.block(F, ox, oz)) return;  // (up on number 6's balcony: no stepping off it)
     if (!T?.solidWalk || !T.solid || !T.solid(F.pos.x, F.pos.z) || T.solid(ox, oz)) return;
     if (!T.solid(F.pos.x, oz)) F.pos.z = oz; else if (!T.solid(ox, F.pos.z)) F.pos.x = ox; else { F.pos.x = ox; F.pos.z = oz; } if (F.wv) F.wv = [0, 0]; }
+  // ---- Inverloch's edge: you're turned right round just before it, on foot and in anything you drive, fly or are, but not in Sky view, and it says why (LEAVING). It was a dead stop, with nothing to say so.
+  // (Ash, 31 December 2026: "If I reach the end of the model, make me do a 180 just before and say would you ever want to leave Inverloch? On foot only", then "As in a vehicle too just not sky view")
+  // How far round to turn this frame, in radians. S: kept between frames. x, z: where you are, and lim how far the town goes. secs: how long the turn takes. It goes by the way you're really moving, so walking or backing up to the edge counts as well,
+  // it starts further back the faster you're going, and it's round by the side the town's on
+  const LEAVING = "Why would you ever want to leave Inverloch?";
+  function bsTurnBack(S, x, z, lim, dt, secs) {
+    const near = S.x != null && dt > 0 && Math.hypot(x - S.x, z - S.z) < 150 * dt + 1, vx = near ? (x - S.x) / dt : 0, vz = near ? (z - S.z) / dt : 0; S.x = x; S.z = z; S.now = false;
+    if (S.p == null) { const e = [[x - lim[0], -vx, -1, 0], [lim[1] - x, vx, 1, 0], [z - lim[2], -vz, 0, -1], [lim[3] - z, vz, 0, 1]].find(([d, v]) => v > 0.8 && d < 3 + v * secs * 0.45); if (!e) return 0; S.p = 0; S.now = true; S.way = vz * e[2] - vx * e[3] > 0 ? -1 : 1; }
+    const ease = p => p * p * (3 - 2 * p), was = S.p; S.p = Math.min(1, was + dt / secs); const d = Math.PI * (ease(S.p) - ease(was)) * S.way; if (S.p >= 1) S.p = null; return d; }
   // stuck on foot (see bsFlyTick), pushing one way and not getting anywhere: inside a town's solid walls, out to the nearest clear spot
   // within 4 m; otherwise half a metre the nearest way round to where you're pushing (30, 60, then 90 degrees either side) that something
   // lets you step to (a wall, number 6's edges and glass: bsBlock), so you slide round a corner or along a rail rather than through it;
@@ -13275,6 +13284,8 @@ const handle = async (m, post) => {
     if (F.walk && !pin && !trafficBlocked) { const now = performance.now(), want = kb || go || Math.hypot(F.stick.x, F.stick.y) > 0.3;
       if (!want) F.stk = null; else if (!F.stk) F.stk = { t: now, x: F.pos.x, z: F.pos.z };
       else if (now - F.stk.t > 350) { if (Math.hypot(F.pos.x - F.stk.x, F.pos.z - F.stk.z) < 0.15) bsUnstick(F, go ? go[0] : -sy * f + cy * r, go ? go[1] : -cy * f - sy * r); F.stk = { t: now, x: F.pos.x, z: F.pos.z }; } }
+    // at Inverloch's edge you're turned round (bsTurnBack). A walk to where you tapped ends there
+    if (F.walk && !pin && BS.town?.cfg?.place === "inv" && !BS.town.tween) { const S = F.turnBack ||= {}, d = bsTurnBack(S, F.pos.x, F.pos.z, lim, lk, 0.55); if (S.now) { F.goTo = F.faceTo = null; toast(LEAVING, 3200, true); } if (d) F.yaw += d; } else F.turnBack = null;
     // Sue's bread: on foot, Space (or Jump) jumps, rather than raising your eyes (Ash, 16 November 2026: "Make sues bread give me the
     // ability to jump rather than be big"); C and Down still lower them
     // (whether Space was down is kept every frame on foot: it was only kept while Space was down or you were in the air, so holding Space
@@ -66619,10 +66630,16 @@ float anNoise(vec2 p) {
     const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull", "ibis", "turkey", "policeboat", "runabout", ...Object.keys(T.unitKit?.KINDS || {})]);
     // someone flying the drone: they're stood at the remote, holding theirs, with their name over them, and the drone says whose it is
     const FIG = /^(walk|builder|chef|sesp)(~|$)/, manOff = q => { const N = q.man; q.man = null; try { N?.parts.remove(); } catch {} N?.el.remove(); };
-    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b, true); } catch {} try { q.parts?.remove(); q.mug?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
+    // someone's car on the water: it's the same boat they see themselves (boatDraw, in townCar), in place of the car. What they're in stays the car all along, so it isn't left behind on your screen and taken up again. The boat's made the
+    // first time and kept till they get out. (Ash, 31 December 2026: "When in someone else's car, the model does not swap to a boat". It didn't for anybody looking on, either)
+    const hullOff = q => { const H = q.hull; q.hull = null; try { H?.remove(); } catch {} };
+    const hullAt = (q, s, now, e) => { if (!q.b.boat) return q.hull?.setMatrix(0, NONE); if (!q.hull) try { q.hull = m.addParts([{ ...townRunabout()[0], matrix: NONE.slice() }]); q.nose = 0; } catch { return; }
+      const t = now / 1000; q.nose += (Math.min(0.12, Math.hypot(q.b.vx || 0, q.b.vz || 0) / 60) - q.nose) * e * 0.3; M.compose(V.set(s.x, s.y + Math.sin(t * 2.1) * 0.06 - 0.32, s.z), Q.setFromEuler(E.set(-(s.p || 0) - q.nose, s.h, (s.r || 0) + Math.sin(t * 1.6) * 0.03, "YXZ")), ONE);
+      q.hull.setMatrix(0, M.elements.slice()); for (let i = 0; i < q.n; i++) q.parts.setMatrix(i, NONE.slice()); q.spin?.hide(); };
+    const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; manOff(q); if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b, true); } catch {} try { q.parts?.remove(); q.mug?.remove(); } catch {} hullOff(q); q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
-      const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ still: !!((+a[7] || 0) & 64), /* (their helicopter's blades are off. Older copies of the app take no notice of it) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
+      const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ still: !!((+a[7] || 0) & 64), /* (their helicopter's blades are off. Older copies of the app take no notice of it) */ boat: !!((+a[7] || 0) & 128), /* (their car's on the water, so it's a boat: hullAt. The same goes for older copies) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       { const w = a[9]; if (s.k === "drone" && !s.free && Array.isArray(w) && w.slice(0, 3).every(Number.isFinite) && w.length > 3 && FIG.test(String(w[3]))) s.man = { x: w[0], z: w[1], h: w[2], k: String(w[3]).slice(0, 40) };
         if (/^car~m/.test(s.k) && Array.isArray(w) && w.length === 2 && w.every(Number.isFinite)) s.car = [w[0], w[1]];  // (which of the parked cars)
         if (s.k === "none" && typeof w === "string") s.by = w.replace(/[^a-z0-9]/gi, "").slice(0, 16); }  // (by: whose passenger they are. man: at the remote. Older copies of the app take no notice of it, and send none)
@@ -67272,7 +67289,7 @@ float anNoise(vec2 p) {
         { const quiet = starId ? id !== starId : !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
         const kind = gone(q.b) ? "none" : upTop(q.b) && /^moto~/.test(q.b.k) ? q.b.k + "u" : seenAs(q.b.k), [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
         if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, RIDEK.has(base) && /g/.test(lc || "") ? null : q.shown || q.a || q.b);  /* (caught in a parked car, in Escape Artist: they're in their police car now, right there, and the parked one's back in its bay) */ if (RIDEK.has(base)) T.car?.peerTook?.(id, String(q.b.k).split("~")[0], q.b.x, q.b.z, lc, !q.kind || q.fresh, q.b.car); } catch {}  /* (what they're really in: one that's only drawn as a car isn't one of yours. fresh: their name came before any word of where they are) */
-          try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.rotor = null; q.kind = kind; q.fresh = q.b.y === -1e5; q.carId = q.b.car; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.n = L.length; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
+          try { q.parts?.remove(); } catch {} q.parts = null; hullOff(q); q.spin?.remove(); q.spin = null; q.rotor = null; q.kind = kind; q.fresh = q.b.y === -1e5; q.carId = q.b.car; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.n = L.length; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
         else if (q.b.car && q.carId && (q.b.car[0] !== q.carId[0] || q.b.car[1] !== q.carId[1])) { q.carId = q.b.car; try { T.car?.peerLeft?.(id, q.shown || q.a); T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc, true, q.b.car); } catch {} }  // (straight out of one parked car and into another)
         if (q.mug && (!q.beer || !q.parts)) { q.mug.remove(); q.mug = null; }  // (their beer from The Inlet, put down, or they've gone in or up)
         if (!q.parts) { q.el.hidden = true; if (gone(q.b)) { q.shown = q.glide = null; q.el.edge.hidden = true; } continue; }  // (up in Sky view: gone from here, and back down they're put straight where they land, no glide from the old spot)
@@ -67314,6 +67331,7 @@ float anNoise(vec2 p) {
           const w = q.step ||= { x: s.x, z: s.z, t: now, on: 0, amp: 0 }, went = Math.hypot(s.x - w.x, s.z - w.z), sec = Math.max(0.001, (now - w.t) / 1000); w.x = s.x; w.z = s.z; w.t = now;
           if (went < 5) { w.on += Math.min(went, sec * 9) * 2.4 / big; w.amp += (Math.min(0.65, went / sec * 0.22 / big) - w.amp) * Math.min(1, sec * 8); } const a = Math.sin(w.on) * w.amp;
           const arm = M.clone().multiply(SH[0]).multiply(R1.makeRotationZ(-armR)).multiply(R2.makeRotationX(cup ? -fwdR : a - fwdR)); q.parts.setMatrix(1, arm.elements); if (cup) (q.mug ||= T.pub.mug())?.at(arm.elements, big); q.parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R1.makeRotationZ(armL)).multiply(R2.makeRotationX(-a - fwdL)).elements); townStride(q.parts, M, a); }
+        if (q.b.boat || q.hull) hullAt(q, s, now, e);  // (their car, on the water)
         const man = q.b.man ? manAt(q, s, now) : null; sayIn(q.el, man && q.name ? `${q.name}'s drone` : q.name, man ? null : q.chat, now, sign);
         if (base === "heli" || kind === "goldheli") { const K = townHeliOf(T, kind === "goldheli"), W = q.rotor ||= { v: q.b.still ? 0 : 1, a: 0, t: now }, sec = Math.min(0.1, (now - W.t) / 1000); W.t = now; W.v = townRotor(W.v, q.b.still, sec); W.a += W.v * sec * 1000 / 60;  // (going round, or coasting to a stop once they've turned the blades off)
           q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(...K.mast)).multiply(new THREE.Matrix4().makeRotationY(W.a)).elements);
@@ -83032,6 +83050,10 @@ ${q}`); };
         { const pw = pTouch && P.air ? Math.round(P.pow * 20) / 20 : null; if (pw !== powShown) { powShown = pw; document.body.classList.toggle("bspow", pw != null); if (pw != null) udBox?.style.setProperty("--pow", pw); } }
         o = P; D = 13 + Math.min(16, P.v / 7); text = Math.round(P.v * 3.6) + " km/h"; }  // (the speed only, as the helicopter)
       }
+      // at Inverloch's edge it's turned round, view and all (bsTurnBack): the driver's, so whoever's riding with them goes too. A plane takes longer about it
+      if (veh !== "ride" && T.cfg?.place === "inv" && !trk && !(veh === "car" && car.flip) && !(veh === "plane" && plane.flip)) { if (F.turnBack?.veh !== veh) F.turnBack = { veh }; const S = F.turnBack, d = bsTurnBack(S, o.x, o.z, F.lim, dt, veh === "plane" ? 1 : 0.7);
+        if (S.now) { if (auto) autoEnd(); if (plane) plane.ap = null; snd.whoosh?.(); toast(LEAVING, 3200, true); }
+        if (d) { const A = veh === "car" ? car : veh === "plane" ? plane : veh === "drone" ? dr : veh === "possum" ? pos : veh === "pigeon" ? pg : an; A.h = wrap(A.h + d); if (veh === "car") car.dir = wrap(car.dir + d); if (A.mh != null) A.mh = wrap(A.mh + d); if (o !== A) o.h = A.h; camYaw += d; } }
       // how high, beside the speed, in a plane, a jet or a helicopter, yours or as somebody's passenger: on a computer only (Ash, 29 December 2026: "in sky view or in plane, show altitude next to speed. Desktop only no mobile change".
       // The height came off on 25 November because it ran over Arlo on a phone). From the ground straight below, in the same words as the drone's. Sky view's own is in app.html's heightAt
       if (!touch && (veh === "plane" || (veh === "ride" && /plane|heli/.test(ride.k)))) { const high = o.y - ground(o.x, o.z); if (high > 1.5) text += " \u00b7 " + Math.round(high) + " m up"; }
@@ -84753,7 +84775,9 @@ ${q}`); };
         toast(gold && spin ? `\ud83d\ude80 ${from}, the golden possum: mega jump!` : spin ? `${from} sent you flying!` : `${from} made you jump!`, 1600); }
       else if (veh === "plane" && !plane.trick) { plane.trick = { t: 0, turns: gold ? 2 : 1 }; snd.whoosh(); if (gold) gBurst(plane, 3, 10, 1); toast(gold ? `${from} spun you round twice!` : `${from} spun you round!`, 1600); }
       return true; };
-    C.fxFlags = () => veh === "car" && car ? (car.trick?.spin ? 1 : 0) | (rkOn ? 2 : 0) | (exOn ? 8 : 0) | (gunnerOf() ? 16 : 0) : veh === "plane" && plane ? (planeGold(plane) ? 4 : 0) | (plane.off ? 64 : 0) : 0;
+    // (128: it's on the water, so it's drawn as the runabout: boatDraw. What's a boat of its own there, the SES's, the surf club's, a jet ski or the police's in Escape Artist, says so by its name, in C.pose)
+    const hulled = () => !!car?.boat && !car.ses && !car.moto && !car.U?.wet && !car.own?.cop;
+    C.fxFlags = () => veh === "car" && car ? (hulled() ? 128 : 0) | (car.trick?.spin ? 1 : 0) | (rkOn ? 2 : 0) | (exOn ? 8 : 0) | (gunnerOf() ? 16 : 0) : veh === "plane" && plane ? (planeGold(plane) ? 4 : 0) | (plane.off ? 64 : 0) : 0;
     const planeGold = P => !!(P.trick?.turns > 1 || (P.teamK > 1 && P.teamTil > performance.now()));
     // the effects on someone else's car, as their pose says (sparks while it's up in a trick, rockets while its golden boost is on)
     let peerRk = null, peerGold = null, peerEx = null, peerExShown = false;
