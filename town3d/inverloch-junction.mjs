@@ -28,6 +28,10 @@ export const ownIslands = (x, z) => Math.hypot(x + 60, z + 322) < 30;
 export const POINT = { ring: [[-64.4, -342, .5], [-61.6, -341.35, .5], [-58.3, -339.75, 1], [-57.1, -340, .8], [-55.9, -342.2, .6], [-57.5, -344, .8], [-60.6, -342.9, 1], [-63.6, -343.3, .5]], n: 17, tall: .85, tree: [-59.5, -341.6] };
 export const LONG = { ring: [[-56.05, -347.45], [-54.05, -346.15], [-52.5, -348.5], [-51.5, -356], [-50.75, -360.1], [-50.05, -364.1], [-51.8, -364.1], [-53.05, -356.1], [-53.7, -351.1]], n: 26, tall: .95 };
 
+// A'Beckett Street's stop line and its sign, on the left as you drive up to it, in the bed on the bakery's corner (Ash, 31 December 2026, with Street View and the satellite picture of it: "Add stop sign and adjust
+// stopping line"). They're by eye off his two pictures, fitted to the kerbs here. sign: where it stands and which way it faces, back down the street
+export const STOP_LINE = [[-58.6, -339.1], [-62.45, -334.4]], STOP_SIGN = { at: [-62.4, -341.85], dir: [-.97, .24] };
+
 // ---- the lines, [points, width, dash, gap] (no dash: unbroken). Everything's on the road
 const W0 = [-42, -372.9], WD = [.1288, -.9917], along = (s, o) => [W0[0] + WD[0] * s - WD[1] * o, W0[1] + WD[1] * s + WD[0] * o];  // (s metres up Williams Street from where its two ways part, o to the right of its middle, going north)
 const N0 = [-32.1, -449.1], ND = [.1484, -.9889], north = (s, o) => [N0[0] + ND[0] * s - ND[1] * o, N0[1] + ND[1] * s + ND[0] * o];  // (the same from High Street on, up to the roundabout by the BP)
@@ -50,9 +54,14 @@ export const LINES = [
   [[[-50.3, -337.9], [-55, -332.3]], .15, 1, 1], [[[-55.45, -328.7], [-58.3, -325.6]], .15, 1, 1], [[[-47.1, -336.4], [-49.7, -329.6], [-54, -323.1]], .15, 1, 1],
   [[[-42.3, -344], [-42.9, -335.5], [-44, -327]], .13, 1.6, 2.6],
   [[[-48.35, -322.8], [-49.65, -318.8]], .13], [[[-48.35, -322.8], [-48, -318]], .13], [[[-48.95, -320.6], [-48.25, -320]], .3],
-  // A'Beckett Street's way out: its middle, and across the way in
-  [[[-61.3, -334.5], [-63.5, -335.6], [-70.4, -337.3]], .14], [[[-61.35, -333.7], [-63.4, -329.9]], .15, .9, .9],
+  // A'Beckett Street's way out: its middle, opening into a painted island at the end with two bars across it, and dashes across the way in
+  [[[-67.3, -336.5], [-70.4, -337.3]], .14], [[[-67.3, -336.5], [-64.3, -336.3], [-61.24, -335.9]], .13], [[[-67.3, -336.5], [-64.9, -335.6], [-62.45, -334.4]], .13],
+  [[[-62.75, -336], [-63.75, -335.15]], .3], [[[-64.35, -336.2], [-65.05, -335.75]], .3], [[[-62.8, -333.95], [-65.3, -330.9]], .15, .9, .9],
+  // and its stop line, right across the way out from the bakery's kerb, in line with the edge of Williams Street
+  [STOP_LINE, .3],
 ];
+// (the model paints a broken give way line there, at a slant of its own: this end of the street is left bare for the solid one. It asks as it lays the street, with the street's end: globalThis.anNoDash)
+export const noDash = (x, z) => Math.hypot(x + 57.6, z + 332.8) < .5;
 
 // ---- the bicycles painted in the bike lanes (Ash, 30 December 2026: "draw bike symbols as they are in reality"), [the middle of it, which way its riders go]. Six are in Street View of October 2025, two
 // on the west side and four on the east, one wherever a lane starts or stops: white, with no green under them. They're where they are in it and in the satellite picture, to a metre or so, in the middle of the lane as it's drawn here. (The one
@@ -140,7 +149,7 @@ export function installJunction(THREE, T, m, { grid } = {}) {
   // ---- the signs. A frame facing (dx, dz): u to its right as you look at it, h up, o out
   const face = ([x, z], [dx, dz], y) => { const l = Math.hypot(dx, dz), f = [dx / l, dz / l]; return (u, h, o = 0) => [x + f[1] * u + f[0] * o, y + h, z - f[0] * u + f[1] * o]; };
   const board = (P, u0, u1, h0, h1, o, t, hex, back = 0x8d9396) => { const a = P(u0, h0, o), b = P(u1, h0, o), c = P(u1, h1, o), d = P(u0, h1, o), e = P(u0, h0, o - t), f = P(u1, h0, o - t), g = P(u1, h1, o - t), k = P(u0, h1, o - t); quad(solid, a, b, c, d, rgb(hex)); quad(solid, f, e, k, g, rgb(back)); quad(solid, e, a, d, k, rgb(back)); quad(solid, b, f, g, c, rgb(back)); quad(solid, d, c, g, k, rgb(back)); quad(solid, e, f, b, a, rgb(back, .7)); };
-  const stake = (P, u, h, r = .035, hex = 0x9aa0a3) => board(P, u - r, u + r, -.1, h, r, r * 2, hex, hex), flat = (P, pts, o, hex) => { for (let i = 2; i < pts.length; i++) tri(solid, P(...pts[0], o), P(...pts[i - 1], o), P(...pts[i], o), rgb(hex)); };
+  const stake = (P, u, h, r = .035, hex = 0x9aa0a3) => board(P, u - r, u + r, -.1, h, r, r * 2, hex, hex), flat = (P, pts, o, hex, k = 1) => { for (let i = 2; i < pts.length; i++) tri(solid, P(...pts[0], o), P(...pts[i - 1], o), P(...pts[i], o), rgb(hex, k)); };
   const post = (x, z, r = .1) => grid?.post(x, z, r, (a, b) => [a, b]), onIsland = (x, z) => road(x, z) + UP;
   // (white arrows on black, which way to go round)
   const chevrons = (at, dir, way) => { const P = face(at, dir, onIsland(...at)); for (const u of [-.55, .55]) stake(P, u, .5); board(P, -.75, .75, .3, .78, .08, .04, 0x18191b); for (const u of [-.46, 0, .46]) { const s = way * .13; flat(P, way > 0 ? [[u - s, .36], [u, .36], [u + s, .54], [u, .54]] : [[u, .54], [u + s, .54], [u, .36], [u - s, .36]], .095, 0xf2f1ec); flat(P, way > 0 ? [[u, .54], [u + s, .54], [u, .72], [u - s, .72]] : [[u - s, .72], [u, .72], [u, .54], [u + s, .54]].reverse(), .095, 0xf2f1ec); } post(...at, .35); };
@@ -148,6 +157,13 @@ export function installJunction(THREE, T, m, { grid } = {}) {
   chevrons([-52.15, -329.35], [.8, .6], -1);
   { const at = [-52.35, -330.7], P = face(at, [.8, .6], onIsland(...at)); stake(P, 0, 2.5); const t = (r, o, hex) => flat(P, [[0, 2.05 - r * .1 - (r - .38) * .9], [r * 1.16, 2.62 + (r - .42) * .5], [-r * 1.16, 2.62 + (r - .42) * .5]], o, hex); t(.42, .06, 0xc22a26); t(.27, .075, 0xf2f1ec); { const o = .035, hex = 0x8d9396, r = .42; flat(P, [[0, 2.05 - r * .1 - .036], [-r * 1.16, 2.62], [r * 1.16, 2.62]], o, hex); } post(...at); }  // (give way)
   { const P = face([-54.55, -330.9], [-.75, -.66], onIsland(-54.55, -330.9)); for (const u of [-.85, .85]) stake(P, u, .62, .05, 0x7d7468); board(P, -1.05, 1.05, .4, .62, .09, .05, 0x8b8276, 0x7d7468); post(-54.55, -330.9, .5); }  // (the low rail)
+
+  // A'Beckett Street's stop sign: 75 cm across on a grey post. Its letters are strokes, [across, up] in a box 4 wide and 6 high
+  { const { at, dir } = STOP_SIGN, P = face(at, dir, paving(...at)), H = 2.42, oct = r => Array.from({ length: 8 }, (_, i) => { const a = (i + .5) * Math.PI / 4; return [Math.cos(a) * r, H + Math.sin(a) * r]; }), k = .043, w = .017;
+    stake(P, 0, H + .3, .03); flat(P, oct(.406), .05, 0xf2f1ec, 1.2); flat(P, oct(.382), .056, 0xb8232b, 1.7);  /* (brighter than the paint: a real one throws the light back, and this faces away from the sun till the afternoon) */ flat(P, oct(.406).reverse(), .036, 0x8d9396); post(...at, .06);
+    [[[[3.7, 4.7], [3.2, 5.6], [.8, 5.6], [.3, 5], [.3, 3.9], [.8, 3.3], [3.2, 2.7], [3.7, 2.1], [3.7, 1], [3.2, .4], [.8, .4], [.3, 1.3]]], [[[0, 5.6], [4, 5.6]], [[2, 5.6], [2, 0]]], [[[.3, 1.1], [.3, 4.9], [.9, 5.6], [3.1, 5.6], [3.7, 4.9], [3.7, 1.1], [3.1, .4], [.9, .4], [.3, 1.1]]], [[[.4, 0], [.4, 5.6], [3.1, 5.6], [3.7, 5], [3.7, 3.2], [3.1, 2.6], [.4, 2.6]]]]
+      .forEach((letter, i) => { const X = u => (u - 2) * k * .82 + (i - 1.5) * .166, Y = v => H + (v - 3) * k; for (const line of letter) for (let j = 1; j < line.length; j++) { const a = [X(line[j - 1][0]), Y(line[j - 1][1])], b = [X(line[j][0]), Y(line[j][1])], l = len(a, b), d = [(b[0] - a[0]) / l * w, (b[1] - a[1]) / l * w], e = .6;
+        flat(P, [[a[0] - d[0] * e + d[1], a[1] - d[1] * e - d[0]], [b[0] + d[0] * e + d[1], b[1] + d[1] * e - d[0]], [b[0] + d[0] * e - d[1], b[1] + d[1] * e + d[0]], [a[0] - d[0] * e - d[1], a[1] - d[1] * e + d[0]]], .062, 0xf2f1ec, 1.2); } }); }
 
   // ---- the paint
   const paint = []; for (const [x0, z0, x1, z1, w] of [...LINES.flatMap(strokes), ...bikeStrokes()]) { const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L * w / 2, nz = (x1 - x0) / L * w / 2, c = [[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]; for (const i of [0, 1, 2, 0, 2, 3]) paint.push(c[i][0], 0, c[i][1]); }

@@ -19,8 +19,9 @@ export const STOPS = [
   { id: "drive", n: "Take a car", at: [-338.6, -379.6, 0, -.1], t: "You can get into nearly any car in town. This one drives itself down A'Beckett Street and left into Williams Street. Autodrive will do the same for you.",
     // (from a quarter of the way down A'Beckett Street to 20 m short of the roundabout by the BP: the last spot is its give way line)
     acts: [{ ride: [-340.3, -375.8], put: [-341.7, -373.4, 1.44, 0, 8] },
-      // (40 km/h, giving way at the zebra by the clock and at the line at the end, before the left into Williams Street)
-      { drive: [-15.6, -597], law: 40 / 3.6, give: [[-160.2, -350.8, 8.5, "people", -156.4, -349, 7], [-60, -336.4, 4.2, "cars", -56, -334, 7]], over: 22, most: 110, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
+      // (40 km/h, easing off well before the zebra by the clock and giving way there, then stopping at the stop sign at the end before the left into Williams Street. by: the line it takes round that corner, in its own lane and clear of the painted island)
+      { drive: [-15.6, -597], law: 40 / 3.6, give: [[-160.2, -350.8, 7.5, "people", -156.4, -349, 7, { ease: 1.3 }], [-60, -337.4, 4.2, "cars", -56, -334, 7, { stop: 1.5, short: 3.6 }]],
+        by: [[-73, -339.5], [-69, -338.95], [-65.5, -338.45], [-62.5, -337.95], [-60, -337.45], [-57.6, -336.5], [-55.4, -336.5], [-53.6, -337.7], [-52.5, -340], [-51.7, -342.9], [-50.7, -346]], over: 22, most: 120, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
   { id: "inlet", n: "The Inlet", when: T => !!T.pub, at: [5.4, -269.5, -.74, .02], t: () => globalThis.EXPLORE_APP ? "The pub on The Esplanade is open, with the cricket on over the bar. Go in by either door and have a look around." : "The pub on The Esplanade is open, with the cricket on over the bar. Walk up, press Order a beer and it's poured for you.",
     acts: [{ stay: 1.6 }, { walk: [[8, -272.45], [8.8, -273.4], [9.75, -273.9], [10.08, -274.6], [10.25, -275.5], [11.6, -275.5], [13.7, -275.8], [14.6, -277.2], [14.4, -279.6]], v: 2.2, see: [[.52, 1.1, 10.6, -281.4, 1.4]] }, { stay: 3.5, turn: -.7 }] },
   { id: "glade", n: "The Glade", at: [-13, -202.6, -1.45, 0], t: "The home of the Soundshell, and of the farmers' market the local Lions run here on the last Sunday of every month.",
