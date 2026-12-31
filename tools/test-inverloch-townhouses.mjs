@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as S from "../town3d/inverloch-townhouses.mjs?v=4";
-import { HOUSE, STORE } from "../town3d/inverloch-bp.mjs?v=17";
+import { HOUSE, STORE } from "../town3d/inverloch-bp.mjs?v=18";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-townhouses.mjs"), { P, PATH, GATES, DRIVE, KERB, FENCE } = S, say = p => (p || []).map(v => v.toFixed(1)).join(", ");
 const LEND = { lend: ["ripple", "gladeBush"] }, BOTH = [false, true].map(small => ({ small, ...place(["townhouses"], { small, ...LEND }) })), least = (room, l) => along(l, .1).reduce((m, p) => { const r = room(...p); return r < m[0] ? [r, p] : m; }, [9, null]);
