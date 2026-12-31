@@ -7,7 +7,7 @@ const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
 const between = (start, end) => app.slice(app.indexOf(start), app.indexOf(end, app.indexOf(start)));
 const collision = import("../src/explore/collision.mjs");
 const mechanics = between("  function townIndicatorSide(", "  function townCritter(");
-const walkCode = between("  function bsFlyTick(", "  function bsStrike(");
+const walkCode = between("  const LEAVING = ", "  // stuck on foot (see bsFlyTick)") + between("  function bsFlyTick(", "  function bsStrike(");  // (and being turned round at the edge of town, bsTurnBack)
 const normalDrive = between("        const trafficTravel = ", "        if (bump > 1.5)");
 const at = (x,z,h=0,y=0) => ({x,z,h,y});
 class MatrixStub {
