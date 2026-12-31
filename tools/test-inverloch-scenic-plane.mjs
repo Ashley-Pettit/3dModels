@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { fights } from "./flicker/planes.mjs";
 const app = fs.readFileSync(new URL("../app.html", import.meta.url), "utf8"), L = app.split("\n"), find = re => { const i = L.findIndex(l => re.test(l)); assert.ok(i >= 0, String(re)); return i; }, end = i => { let k = i + 1; while (L[k] !== "  }") k++; return k; };
 const { townPlaneParts, townWord, TOWN_DOTS } = Function([...L.slice(find(/^  const TOWN_DOTS = /), find(/^  function townHeliParts\(/)).filter(l => !/^  \/\//.test(l)), ...L.slice(find(/^  function townPlaneParts\(/), end(find(/^  function townPlaneParts\(/)) + 1)].join("\n") + "\nreturn { townPlaneParts, townWord, TOWN_DOTS };")();
 const lin = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2), INK = lin("#0b5c80"), box = p => { const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < p.length; i++) { lo[i % 3] = Math.min(lo[i % 3], p[i]); hi[i % 3] = Math.max(hi[i % 3], p[i]); } return [...lo, ...hi]; };
@@ -20,6 +21,15 @@ test("SCENIC FLIGHTS is on both sides, on top of the wing and under it, each the
     // (the first letter, S: its top row starts one dot in, and its last row ends one dot short of its right edge. Backwards, or upside down, that's the other way about)
     const row = r => T.filter(t => { const m = (v(t.p[0]) + v(t.p[1]) + v(t.p[2])) / 3; return m < v1 - r * dot && m > v1 - (r + 1) * dot; }).flatMap(t => t.p.map(u)).filter(q => q < u0 + dot * 5.01); const first = row(0), last = row(6);
     assert.ok(Math.abs(Math.min(...first) - u0 - dot) < dot * .3, `${name}: its top row starts ${((Math.min(...first) - u0) / dot).toFixed(1)} dots in`); assert.ok(Math.abs(Math.min(...last) - u0) < dot * .3 && Math.abs(Math.max(...last) - u0 - 4 * dot) < dot * .3, `${name}: its last row`); } });
+
+test("Inverloch's say INVERLOCH on top of the wing, one word right across it, read from behind, and nothing else is different", () => {
+  const I = townPlaneParts(undefined, false, { wing: "INVERLOCH" }), T = townPlaneParts(), G = townPlaneParts("gold", false, { wing: "INVERLOCH" }), top = P => words(P).filter(t => t.n[1] > .9), rest = P => words(P).filter(t => t.n[1] <= .9);
+  assert.deepEqual(rest(I), rest(T), "SCENIC FLIGHTS stays on the sides and underneath"); assert.deepEqual(I.slice(1), T.slice(1)); assert.deepEqual(G[0].positions, I[0].positions, "and on the golden one"); assert.deepEqual(fights(I), fights(T)); assert.deepEqual(townPlaneParts("#16296e", false, { wing: "INVERLOCH" }), townPlaneParts("#16296e"), "not the police's");
+  // every dot of the word, and no other, from where the pilot's camera is: across is -x, down is -z
+  const q = top(I).flatMap(t => t.p), x1 = Math.max(...q.map(p => p[0])), z1 = Math.max(...q.map(p => p[2])), n = "INVERLOCH".length * 6 - 1, X = .145, Z = .1, on = new Set(); assert.ok(Math.abs(x1 + Math.min(...q.map(p => p[0])) - 0) < .3 && x1 < 4.3 && Math.min(...q.map(p => p[0])) > -4.3 && Math.min(...q.map(p => p[2])) > -.18, "between the bands at the tips, clear of the flaps");
+  const left = n * X / 2, inside = (px, pz) => top(I).some(({ p: [a, b, c] }) => { const s = (u, v) => (v[0] - u[0]) * (pz - u[2]) - (v[2] - u[2]) * (px - u[0]), k = [s(a, b), s(b, c), s(c, a)]; return k.every(v => v >= 0) || k.every(v => v <= 0); }); for (let c = 0; c < n; c++) for (let r = 0; r < 7; r++) if (inside(left - (c + .4) * X, .6 - (r + .45) * Z)) on.add(`${c},${r}`);
+  const want = [..."INVERLOCH"].flatMap((ch, k) => TOWN_DOTS[ch].flatMap(([r, c, m]) => Array.from({ length: m }, (_, i) => `${k * 6 + c + i},${r}`))); assert.deepEqual([...on].sort(), want.sort());
+  assert.match(app, /const townWing = T => T\.cfg\?\.place === "inv" \? \{ wing: "INVERLOCH" \} : null;/); assert.equal(app.split("false, townWing(T))").length, 4, "yours, a friend's, and a friend's golden one"); });
 
 test("the golden plane and the police's have none of it, and it's still the size it was", () => {
   const G = townPlaneParts("#e2ad1c"), T = townPlaneParts(), count = P => P.reduce((n, p) => n + p.positions.length / 9, 0); for (const c of ["#e2ad1c", "#16296e", "#c8322b"]) assert.equal(words(townPlaneParts(c)).length, 0, c);

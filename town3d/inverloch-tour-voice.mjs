@@ -6,7 +6,7 @@
 // - A line waits, or stops where it is and carries on after, while the tour's paused or somebody's chat is being read out (talking).
 // - Next, Stop and the end of the tour cut it. Going on to the next stop by itself, one that's nearly done gets to finish, and the next one starts after it.
 export const VOICES = { E: "Emma", S: "Stuart" };
-const LOUD = 1.25, NEARLY = 2.5, LATE = 8, AFTER_CHAT = 15, V = 1;
+const LOUD = 1.25, NEARLY = 2.5, LATE = 8, AFTER_CHAT = 15, V = 2;
 
 export function tourVoice({ snd, talking = () => false, base = import.meta.url, get = url => fetch(url).then(r => r.ok || (globalThis.EXPLORE_APP && r.status === 0) ? r.arrayBuffer() : null) }) {
   const have = new Map(); let wants = [], now = null, up = null, held = 0;
