@@ -1,12 +1,12 @@
-// Emma and Stuart, who talk you round on the guided tour (Ash, 31 December 2026: "Add voice lines to the tour from eleven labs, use my two fav voices"). What each of them says, and where, is `say` in inverloch-tour-stops.mjs; the recordings are
-// voice/tour/<the stop's id>.mp3, about 40 KB each. The tour's own words stay on its card.
+// Emma and Stuart, who talk you round on the guided tour (Ash, 31 December 2026: "Add voice lines to the tour from eleven labs, use my two fav voices"). What each of them says, and when, is `say` in inverloch-tour-stops.mjs; the recordings are
+// voice/tour/<the stop's id>.mp3 for its first line, then <id>2.mp3 and so on, about 40 KB each. inverloch-tour.mjs keeps the time, and has each line's words on its card while it's said.
 //
-// - Nothing's fetched till a tour's going with the sound on, and then only for the stop you're at and the two after it. Each is let go of once it's been said.
+// - Nothing's fetched till a tour's going with the sound on, and then only the next three lines. Each is let go of once it's been said.
 // - It's played through the town's own sound (T.snd.live()), so Settings' volume and mute are its as well. It never starts the sound itself: your tap on Tour does, as any tap in town does, which is what an iPhone wants.
 // - A line waits, or stops where it is and carries on after, while the tour's paused or somebody's chat is being read out (talking).
-// - Next, Stop and the end of the tour cut it. Going on to the next stop by itself, one that's nearly done gets to finish, and the next one starts after it.
+// - Next, Stop and the end of the tour cut it. By itself the tour waits for a line to be done (busy) before the next one, and before it moves on.
 export const VOICES = { E: "Emma", S: "Stuart" };
-const LOUD = 1.25, NEARLY = 2.5, LATE = 8, AFTER_CHAT = 15, V = 2;
+const LOUD = 1.25, NEARLY = 2.5, LATE = 8, AFTER_CHAT = 15, V = 3;
 
 export function tourVoice({ snd, talking = () => false, base = import.meta.url, get = url => fetch(url).then(r => r.ok || (globalThis.EXPLORE_APP && r.status === 0) ? r.arrayBuffer() : null) }) {
   const have = new Map(); let wants = [], now = null, up = null, held = 0;
@@ -30,5 +30,7 @@ export function tourVoice({ snd, talking = () => false, base = import.meta.url, 
       if (live) wants.forEach((k, n) => n < 2 ? ready(k, live.a) : fetched(k));
       if (!up || !on) return; up.wait -= dt; if (up.wait > 0) return; const q = have.get(up.id);
       if (!now && open && live && q?.buf) { now = { id: up.id, buf: q.buf, from: 0 }; have.delete(up.id); wants = wants.filter(k => k !== up.id); up = null; play(live); } else if ((up.late += dt) > LATE) up = null; },
+    // still talking, or about to be. Never with the sound off, so nothing waits for it then
+    get busy() { return !!snd()?.live?.() && !!(now || up); },
     get saying() { return now?.sn ? now.id : null; } };
 }
