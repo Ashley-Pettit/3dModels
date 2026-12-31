@@ -5184,7 +5184,7 @@ What was wrong, and what it is now:
 - **A'Beckett Street ends at a stop sign** (Ash, 31 December 2026, with Street View and the satellite picture of it: "Add stop sign and adjust stopping line"). It had the model's broken give way line, at a slant of its
   own. `STOP_LINE` is solid and 30 cm wide, from the bakery's kerb across the way out, in line with the edge of Williams Street, with dashes on across the way in; the middle line opens into a small painted island with
   two bars. `STOP_SIGN` is 75 cm across, its middle 2.42 m up, in the bed on the driver's left. The model asks before it paints a give way line (`apply_no_give_way` in `tools/lidar/model_lidar.py`, `noDash` here), so
-  The Esplanade keeps its one. By eye off his two pictures, fitted to our kerbs. There's no security camera on the shop, though the real one has one: he wants none in the town.
+  The Esplanade keeps its one. By eye off his two pictures, fitted to our kerbs.
 - **The bakery had 8.4 m of its wall; it's 6.4 m,** the agent's 10.5 m. OpenStreetMap's outline runs 4 m past the building's end, over the bakery's yard, so that corner is cut back in
   `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
 - **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
