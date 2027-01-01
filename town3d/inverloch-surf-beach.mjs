@@ -11,15 +11,17 @@ export const day = { near, on, fewer };                 // (where the people, to
 const X0 = -2560, STEP = 10;                      // the flat top of the dune every 10 m going east: its landward edge and its seaward one (z runs south)
 const TOP = [[1100.1, 1124.1], [1102, 1125.8], [1100.5, 1124.1], [1098.9, 1122.4], [1097.4, 1120.7], [1095.8, 1119], [1089.4, 1112.4], [1076.5, 1099.4], [1068.3, 1091], [1068, 1090.5], [1068, 1090.4], [1068, 1090.2], [1068, 1090.1], [1068, 1089.9], [1068, 1089.8], [1068, 1089.6], [1068.2, 1089.6], [1064, 1090.2], [1048, 1090.6], [1046, 1091.4], [1046, 1091.6], [1046, 1091.2], [1045, 1090.8], [1044, 1090.4], [1043, 1090], [1042, 1089.6], [1041.5, 1089.2]];   // (from -2400 on it's further in since 28 December 2026: tools/inverloch/surf_club_shore.py)
 export const X1 = X0 + STEP * (TOP.length - 1), WAY = [-2456, -2450.5];   // the way through to the beach, at the end of the club's own track
+export const OVER = { line: [[-2504, 1066], [-2505.5, 1071], [-2508, 1084], [-2512, 1100], [-2520, 1122], [-2524, 1130]], half: 2.6 };   // and where the footpath from the kiosk comes over it: nothing's planted this near the line, so it goes on to the sand (the tour's buggy drives it: TRACK in inverloch-tour-stops.mjs)
 export const APART = 1.35, PIECES = 5, SEEN = 140;
 const GRASS = [[.5, .55, .32], [.56, .59, .36], [.6, .6, .39], [.46, .53, .34]], lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 
 export function top(x) { const t = Math.min(TOP.length - 1.001, Math.max(0, (x - X0) / STEP)), i = Math.floor(t), f = t - i; return [0, 1].map(k => TOP[i][k] + (TOP[i + 1][k] - TOP[i][k]) * f); }
+const onWay = (x, z) => OVER.line.some(([c, d], i) => { const n = OVER.line[i + 1]; if (!n) return false; const u = n[0] - c, v = n[1] - d, t = Math.min(1, Math.max(0, ((x - c) * u + (z - d) * v) / (u * u + v * v))); return Math.hypot(x - c - u * t, z - d - v * t) < OVER.half; });
 const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // each young plant: [x, z, how big, which way round], in staggered rows along the dune
 export function plants() {
-  const rnd = dice(20260926), out = []; for (let row = 0; row < 43; row++) for (let x = X0 + 2 + row % 2 * APART / 2; x < X1 - 2; x += APART) { const [a, b] = top(x), z = a + 2 + row * APART * .87, px = x + (rnd() - .5) * .3, pz = z + (rnd() - .5) * .3, size = .75 + rnd() * .5, turn = rnd() * 6.28, dead = rnd() < (x > -2406 && z < 1070 ? .5 : .06); if (dead || z > b + 1.2 || px > WAY[0] - .9 && px < WAY[1] + .9) continue; out.push([px, pz, size, turn]); }
+  const rnd = dice(20260926), out = []; for (let row = 0; row < 43; row++) for (let x = X0 + 2 + row % 2 * APART / 2; x < X1 - 2; x += APART) { const [a, b] = top(x), z = a + 2 + row * APART * .87, px = x + (rnd() - .5) * .3, pz = z + (rnd() - .5) * .3, size = .75 + rnd() * .5, turn = rnd() * 6.28, dead = rnd() < (x > -2406 && z < 1070 ? .5 : .06); if (dead || z > b + 1.2 || px > WAY[0] - .9 && px < WAY[1] + .9 || onWay(px, pz)) continue; out.push([px, pz, size, turn]); }
   return out;
 }
 
