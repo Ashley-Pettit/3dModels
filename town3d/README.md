@@ -4943,7 +4943,7 @@ Ash said "yes go" to the Lions Den next, from the same batch of his dad's photos
   1400), so sizes are good to 10 or 15 cm. The long shed came out 22.5 by 6.9 m, and OpenStreetMap has 22.4 by 6.8 (ODbL). The new shed isn't on the map, so its
   size and place are from the photos alone. The photos aren't in the repo.
 - **The lettering** has the words on the real boards in plain type. The Lions' emblem on its four boards is the real one (`lions-emblem.mjs` and `lions-international.webp`, cut out of the
-  picture Ash sent on 1 January 2027: "Add to replace with authority given"), or a plain gold and blue disc if that doesn't load. Since later that day it's on their market stall, its volunteers' shirts and the yellow sign on Reilly Street's noticeboard too. Ask for `lions-emblem.mjs` by the same `?v=` everywhere, or there are two of it. The hotel's is a plain oval, and phone numbers,
+  picture Ash sent on 1 January 2027: "Add to replace with authority given"), or a plain gold and blue disc if that doesn't load. Since later that day it's on their market stall, its volunteers' shirts and the yellow sign on Reilly Street's noticeboard too, and on the Soundshell and both ends of the Lions' barbecue shelter in The Glade. Ask for `lions-emblem.mjs` by the same `?v=` everywhere, or there are two of it. The hotel's is a plain oval, and phone numbers,
   email and web addresses and the contact's name are left out.
 - **Estimated:** how far the gravel goes to the east and south, the fence west of the long shed, and anything on the roofs, which his photos barely show.
 - **Colours:** the walls are drawn lighter and warmer than the paint, because the town's light takes a dark colour down to navy.
@@ -9227,7 +9227,7 @@ Rod, with ten photos: "SGYC Shed & Lions BBQ, Fix errors in the bushes & path de
 - **The old one, still showing through it.** Rod, an hour after it went live: "Remove the model of the shed that is wrong. Only have the one shed correct shed". It had gone, but his browser had the new page with its own copy of the old `glade-soundshell.mjs`,
   whose address never changed. The Glade's six files, its mesh and four others had no version number. `build.py` gives them one now (`UNNUMBERED`), out of what's in them, and `tools/check-explore-pages.py` stops a build where anything a town fetches has none.
 
-**Guesses.** The frame under the shelter's roof, the back of the barbecue, the far end of the rusty shed, which twig goes where. **Left out:** the people and cars, the badge (ours is a plain round sign with the club's name) and the notices.
+**Guesses.** The frame under the shelter's roof, the back of the barbecue, the far end of the rusty shed, which twig goes where. **Left out:** the people and cars, and the notices. (The Lions' emblem on its two round signs is the real one since 1 January 2027.)
 
 ## Moorooka Prime's front page, and being found (27 December 2026)
 
@@ -10044,8 +10044,7 @@ tree over the stone shelter, the big gums along the top, and at the west end the
 
 About 17,700 triangles, 13,200 on a phone; 7,700 went with the old shell. Tests: `tools/test-inverloch-soundshell.mjs` and `tools/test-inverloch-glade-lawn.mjs`.
 
-**Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. **Left out:** the badge on the back wall
-(a plain one hangs there), what the notices say, and the paint on the back of the room.
+**Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. The badge on the back wall is the Lions' real emblem since 1 January 2027. **Left out:** what the notices say, and the paint on the back of the room.
 
 ## Inverloch: the townhouses across The Esplanade from The Glade (28 December 2026)
 

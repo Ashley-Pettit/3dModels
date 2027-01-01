@@ -3,7 +3,8 @@
 // but for a boarded bay on the beach side and a narrow one with the meter box at the west end, where the post carries on up through the roof with a floodlight on top.
 //
 // The roof's corners are off the state's aerial photo; the posts, heights and what's under it are off Rod's photos, two of which were solved for where they were taken from: ten points on it come out within
-// 10 cm. The phone says those were taken with its widest lens (13 mm), and they weren't: they fit at 24. Guesses: the frame up under the roof, and the far sides of the barbecue. The round signs are plain ones of our own with the club's name on, not its badge.
+// 10 cm. The phone says those were taken with its widest lens (13 mm), and they weren't: they fit at 24. Guesses: the frame up under the roof, and the far sides of the barbecue. The round signs have the Lions' real emblem on since 1 January 2027 (lions-emblem.mjs: Ash, with their authority), or a plain one of our own with the club's name if it didn't load.
+import { draw as lionsEmblem } from "./lions-emblem.mjs?v=1";
 import { bits } from "./inverloch-bits.mjs?v=6";
 
 const AT = [59.29, -194.28], TURN = .208, C = Math.cos(TURN), S = Math.sin(TURN), LONG = 4.22, OUT = 2.95;
@@ -18,8 +19,8 @@ export const noPeople = (x, z) => { const a = x - AT[0], b = z - AT[1]; return M
 export const gone = () => false;
 
 export const art = {
-  // a round sign with the club's name on it
-  round: [.66, .66, 190, (g, w, h, { text }) => { const disc = (r, hex) => { g.fillStyle = hex; g.beginPath(); g.arc(w / 2, h / 2, w * r, 0, 6.3); g.fill(); }; disc(.495, "#d9b13b"); disc(.47, "#f3f1ea"); disc(.33, "#26479a"); text("LIONS", w / 2, h * .115, h * .105, w * .4, "#26479a"); text("CLUB", w / 2, h * .885, h * .1, w * .34, "#26479a"); text("INVERLOCH", w / 2, h * .45, h * .12, w * .56, "#f2cf5b"); text("& DISTRICT", w / 2, h * .57, h * .085, w * .46, "#f2cf5b"); }, true, 1],
+  // the Lions' emblem, or a round sign with the club's name on it
+  round: [.66, .66, 190, (g, w, h, { text }) => { if (lionsEmblem(g, w / 2, h / 2, w * .99)) return; const disc = (r, hex) => { g.fillStyle = hex; g.beginPath(); g.arc(w / 2, h / 2, w * r, 0, 6.3); g.fill(); }; disc(.495, "#d9b13b"); disc(.47, "#f3f1ea"); disc(.33, "#26479a"); text("LIONS", w / 2, h * .115, h * .105, w * .4, "#26479a"); text("CLUB", w / 2, h * .885, h * .1, w * .34, "#26479a"); text("INVERLOCH", w / 2, h * .45, h * .12, w * .56, "#f2cf5b"); text("& DISTRICT", w / 2, h * .57, h * .085, w * .46, "#f2cf5b"); }, true, 1],
 };
 
 // The lawn comes up level with the slab, which stands on its highest corner: how much higher than the land the grass is, up to WIDE metres out from it
@@ -55,8 +56,8 @@ export function build(K, T, m, { shade } = {}) {
     F.box(.1, .7, .03, .2, .95, 1.98, 0xaaa798); F.box(.125, .675, .2, .212, .975, 1.955, 0xb9b6a7); F.box(.59, .62, .212, .24, 1.4, 1.58, 0x77756c); F.flat(0x8d8b80, .2, .32, 1.68, 1.8, .222); }
   // the corner post goes on up through the roof, with a floodlight on it
   { const v = OUT - .1, y = HIGH - v * slope; box(spot(-LONG, v), AX, .2, 5.3 - y + .04, .2, g + y - .04, 0x8a857c); box(spot(-LONG, v), AX, .27, .3, .27, g + 5.3, 0x9b9c99); box(spot(-LONG, v), AX, .2, .2, .29, g + 5.35, 0xd8dcdc); box(spot(-LONG, v), AX, .34, .06, .34, g + y - .02, 0xc9cdce); }
-  // ==== the round signs, hung from the tie at each end
-  for (const [a, b] of [[spot(LONG, .36), spot(LONG, -.3)], [spot(-LONG, -.36), spot(-LONG, .3)]]) { const F = K.on(a, b, g); F.pic("round", 0, F.L, 2.68, 3.34, .25); F.box(F.L / 2 - .02, F.L / 2 + .02, .216, .238, 2.62, 2.75, 0x6f6b64); }
+  // ==== the round signs, hung from the tie at each end, and the right way round from under the roof as well
+  for (const [a, b] of [[spot(LONG, .36), spot(LONG, -.3)], [spot(-LONG, -.36), spot(-LONG, .3)]]) { const F = K.on(a, b, g); F.pic("round", 0, F.L, 2.68, 3.34, .25); K.on(b, a, g).pic("round", 0, F.L, 2.68, 3.34, -.222); F.box(F.L / 2 - .02, F.L / 2 + .02, .2285, .2435, 2.62, 2.72, 0x6f6b64); }
   // ==== the barbecue: a long green cabinet across the middle, steel on top, two plates
   { const p = spot(.3, 0); box(p, AV, 1.86, .86, .78, g, 0x3f5142); box(p, AV, 1.92, .04, .84, g + .86, 0x8d9290); for (const s of [-1, 1]) { const q = spot(.3, s * .46); box(q, AV, .62, .012, .5, g + .9, 0x3a3d3d); }
     for (const w of [-1, 1]) { const F = w > 0 ? K.on(spot(.69, .9), spot(.69, -.9), g) : K.on(spot(-.09, -.9), spot(-.09, .9), g); for (const u of [.02, .62, 1.22]) F.flat(0x4a5e4d, u, u + .56, .08, .8, .012); } K.wallIn(ring(-.12, .72, -.96, .96)); }

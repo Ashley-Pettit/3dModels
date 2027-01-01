@@ -50,6 +50,6 @@ test("the signs carry no phone number, email or web address", () => {
 test("the Lions' emblem is the real one, one picture loaded before the signs are drawn, and every sign that has it shares it", () => {
   const E = read("town3d/lions-emblem.mjs"), [, file] = E.match(/new URL\("([\w-]+\.webp)\?v=\d+", base\)/), b = readFileSync(new URL("../town3d/" + file, import.meta.url)), app = read("app.html");
   assert.equal(b.toString("latin1", 8, 12), "WEBP"); assert.ok(b.length < 60000, `${b.length} bytes`); assert.match(app, /inverloch-lions-den\.mjs\?v=\d+"[^\n]*await asset\.load\(\)/);
-  const asks = ["inverloch-lions-den", "inverloch-lions-stall"].flatMap(f => [...read(`town3d/${f}.mjs`).matchAll(/lions-emblem\.mjs\?v=(\d+)/g)].map(q => q[1])); assert.ok(asks.length >= 3); assert.equal(new Set(asks).size, 1, "a different ?v= is a second copy, with no picture in it");
+  const asks = ["inverloch-lions-den", "inverloch-lions-stall", "inverloch-lions-bbq", "inverloch-soundshell"].flatMap(f => [...read(`town3d/${f}.mjs`).matchAll(/lions-emblem\.mjs\?v=(\d+)/g)].map(q => q[1])); assert.ok(asks.length >= 5); assert.equal(new Set(asks).size, 1, "a different ?v= is a second copy, with no picture in it");
   assert.match(app, /T\.lionsEmblem = denAsset\.lionsEmblem/); assert.match(app, /T\.lionsEmblem\?\.\(g, x, 600, 99\)/);
 });
