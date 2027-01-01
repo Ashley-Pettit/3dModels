@@ -12307,3 +12307,14 @@ kept the town from opening, and gave that same screen when it was tried here. Wh
   `curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h" | grep stall`
 - **`ground-pack.mjs`** (`?v=2`) lets go of its thread if it hasn't answered in 20 s, and the pictures load as they did before it.
 - `node --test tools/test-explore-stalled-load.mjs`.
+
+## Inverloch: on foot, only the place names you can see (1 January 2027)
+
+Ash: "On foot I often see black and white labels that I cant actually get to. Plan only. No change to sky view", and, asked how they should work, "Only places you can see".
+
+- **Why it was like that.** The names were made to be looked down on: over the middle of the roof, 12 to 26 m up, and from the ground shown to 350 m off whatever was in the way. From 708 spots along the streets, 82% of the names up had the place hidden by buildings, and a name slid off the top of the screen about 40 m before you reached it.
+- **On foot now,** a name shows within 150 m with no building or hill in the way, 4 m up at the front door (or over the middle of a park or a beach), so it's with you to about 7 m off. From the same 708 spots that's 311 names up, where it was 3,422. Anderson Inlet and Bass Strait are open water, so they're only in Sky view.
+- **Where each goes** is `SPOTS` in `town3d/inverloch-foot-names.mjs`, from the town's own doors where a file has one. **A new name in the model needs a spot there,** or a place in `SKY_ONLY`: the test says so.
+- **What counts as in the way:** anything in the walls' grid at least 2.2 m wide and 4 m long, taken as 4.5 m high. Not a stall, a shed, a fence, a car or a tree. Bush doesn't either: you can walk through most of it, and a lot of it isn't in the grid. One name's looked at in each frame, and it goes at the second look that can't see it, so it doesn't blink as a corner goes past.
+- **Sky view, cars, planes, the drone and the animals** have the names they had: the model only asks while `anOnFoot()` (`tools/town/inverloch_names_on_foot.py`, **lost in a rebuild from source, so run it again after one**). Street names, the names over people's heads, and the fade indoors (`hush`) weren't touched.
+- `node --test tools/test-inverloch-foot-names.mjs`
