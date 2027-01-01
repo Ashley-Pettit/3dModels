@@ -115,11 +115,12 @@ export const STOPS = [
       E(7.4, "Now we're in the plane, coming in over the bowls club. In summer you can have a go at barefoot bowls down there, and they'll lend you the bowls."),
       E(8.1, "There's The Glade, and the main street running up the hill. Inverloch started out as a port, then people began coming here for their holidays.", { on: [1, .4] })],
     acts: [{ air: [640, -70, -1.5708, 60, 45] }, { fly: [[420, -150, 62], [213, -190, 60], [60, -215, 62], [-60, -300, 66], [-180, -360, 70], [-330, -480, 76], [-420, -600, 84]], v: 45, most: 36, over: 60, hold: true, see: [[.1, .4, 213, -200], [.4, .7, 20, -190], [.7, 1, -190, -372]] }] },
+  // (all of it from the lookout: along the walkway, right up to the rail at the front, where the town stops you, and down at the rock from there, then over a bit more, to its foot, for what's said about the beach: any further and a phone held up has the card over the top of it. Ash, 1 January 2027: "don't go down close to the rock. Just go forward a little on the lookout and look down at it. Make sure you walk right up to the barrier")
   { id: "eagles", n: "Eagles Nest", at: [-5184.4, 3678.8, -2.6, .02], say: [
       S(9.7, "This is Eagles Nest. Australia's first dinosaur bone was found here in 1903. It was a claw, and the man who found it was out looking for coal."),
       S(6.7, "This lookout is new. It was finished in 2026. If you're lucky, you might see a whale from up here."),
-      S(7.1, "There are stairs down to the beach. At low tide you can explore the rocks. Just check the tide and the swell before you go.", { on: [4, 0] })],
-    acts: [{ walk: [[-5180.4, 3685.6], [-5176.4, 3692], [-5172.4, 3697]], v: 2.6, pitch: -.05 }, { stay: 5, pitch: -.12 }, { stay: 6, till: 2, turn: 1.2, pitch: -.06 }, { cut: [-5079, 3754, 2.54, .06] }, { walk: [[-5083, 3760], [-5087, 3768], [-5090, 3774]], v: 3.4, see: [[0, 1.1, -5107, 3795, 9]] }, { stay: 2.5, see: [-5107, 3795, 9] }] },
+      S(7.1, "There are stairs down to the beach. At low tide you can explore the rocks. Just check the tide and the swell before you go.", { on: [2, 0] })],
+    acts: [{ walk: [[-5180.4, 3685.6], [-5176.4, 3692], [-5173.2, 3697.8], [-5172.05, 3699.95]], v: 2.6, pitch: -.05, see: [[.6, 1.1, -5107, 3795, 9]] }, { stay: 5, till: 2, see: [-5107, 3795, 9] }, { stay: 8, see: [-5107, 3795, 0] }] },
   // (Ash, 1 January 2027: "Add day/night to the tour")
   { id: "night", night: true, n: "Inverloch at night", when: T => !!T.night, at: [-275, -440, 0, .5], say: [
       E(6.3, "It's lovely after dark, too. On New Year's Eve, there are fireworks here, over the Recreation Reserve."),
