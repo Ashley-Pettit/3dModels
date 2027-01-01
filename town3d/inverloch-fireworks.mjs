@@ -6,20 +6,27 @@
 // Light: one piece, one draw and no picture. Every spark is worked out on the graphics chip from where its shell burst and how long ago, so all that's sent in a frame is a few numbers.
 // The show goes by the clock, so everybody in town sees the same one. No listeners, no timers, nothing fetched and nothing on the page. A burst is never less than SPACE seconds after the last: no fast flashing.
 export const WHEN = [Date.parse("2026-12-31T22:00:00+11:00"), Date.parse("2027-01-01T01:00:00+11:00")], NEWYEAR = [Date.parse("2027-01-01T00:00:00+11:00"), Date.parse("2027-01-01T00:00:00+10:00")];
+// Moorooka has it as well (Ash, 1 January 2027: "Move this also to moorooka, day night ... fireworks over the Central part of town"): over, in installFireworks, is where. MOO: Moorooka Square and Moorooka Central, about 110 m from where you start
 export const DAY = 12 * 60, NIGHT = 23 * 60, FALL = 12, MOON = 2;      // (minutes of the town's sun, the seconds it takes to get dark, or light again, and how much brighter than its own night)
 export const SHELLS = 9, RISE = 1.7, LIFE = 3.7, SPACE = .6; // (each goes up for RISE seconds and burns for LIFE; one bursts every SPACE at most)
+export const MOO = [-168, -345];
 const ROUND = SHELLS * SPACE, OVAL = [-275.2, -559.3], HUES = [[1, .22, .16], [1, .62, .2], [.3, 1, .42], [.28, .62, 1], [.86, .36, 1], [1, .42, .68], [.92, .95, 1], [.3, .95, .95]], GOLD = [1, .68, .28];
 export const on = now => now >= WHEN[0] && now < WHEN[1];
-const ease = k => k * k * (3 - 2 * k), rnd = (a, b) => { let n = Math.imul(a + 11, 374761393) ^ Math.imul(b + 7, 668265263); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+// the town's minute for how far it's got, 0 to 1. It looks like midday till after 6 pm and it's all night by 9, so nearly all of the time goes on what's between: by an even clock a 2 minute sunset was 70 seconds of nothing, then 16 of dusk
+const PATH = [[0, DAY], [.22, 1100], [.5, 1170], [.9, 1262], [1, NIGHT]];
+export const clock = k => { let i = 1; while (i < PATH.length - 1 && k > PATH[i][0]) i++; const [a, m] = PATH[i - 1], [b, n] = PATH[i]; return m + (n - m) * Math.max(0, Math.min(1, (k - a) / (b - a))); };
+// how dark that is, 0 to 1
+export const gloom = minute => Math.max(0, Math.min(1, (minute - 1180) / 82));
+const rnd = (a, b) => { let n = Math.imul(a + 11, 374761393) ^ Math.imul(b + 7, 668265263); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 // every shell for a while either side of the New Year (both of them), and the last quarter minute of every second minute. About half the rest of the time, so it comes and goes
 export const busy = now => NEWYEAR.some(t => now > t - 2e4 && now < t + 9e4) || now % 12e4 > 105e3;
 
 // (all: every shell, whatever the time: the guided tour's, which is only there a quarter of a minute)
 // one shell at a moment: null, or [x, y above the ground, z, seconds since it went up, colour, second colour, kind, how big]
 // kinds: 0 a ball, 1 a gold willow that hangs, 2 a ring, 3 a ball inside another
-export function shell(i, now, all = false) { const t = now / 1000 - i * SPACE, n = Math.floor(t / ROUND), age = t - n * ROUND, k = n % 1e6 * SHELLS + i, r = j => rnd(k, j); if (!all && r(0) > .55 && !busy(now - age * 1000)) return null;
+export function shell(i, now, all = false, over = OVAL) { const t = now / 1000 - i * SPACE, n = Math.floor(t / ROUND), age = t - n * ROUND, k = n % 1e6 * SHELLS + i, r = j => rnd(k, j); if (!all && r(0) > .55 && !busy(now - age * 1000)) return null;
   const a = r(1) * Math.PI * 2, d = 12 + 38 * r(2), kind = r(3) < .4 ? 0 : r(3) < .62 ? 1 : r(3) < .78 ? 2 : 3, hue = Math.floor(r(4) * HUES.length);
-  return [OVAL[0] + Math.cos(a) * d, 104 + 60 * r(5), OVAL[1] + Math.sin(a) * d, age, kind === 1 ? GOLD : HUES[hue], HUES[(hue + 1 + Math.floor(r(6) * (HUES.length - 1))) % HUES.length], kind, .8 + .45 * r(7)]; }
+  return [over[0] + Math.cos(a) * d, 104 + 60 * r(5), over[1] + Math.sin(a) * d, age, kind === 1 ? GOLD : HUES[hue], HUES[(hue + 1 + Math.floor(r(6) * (HUES.length - 1))) % HUES.length], kind, .8 + .45 * r(7)]; }
 
 // the sparks: four corners each. position is the way it flies, normal is [its shell, a number of its own, which spark it is from 0 to 1], uv the corner
 export function sparks(each) { const N = SHELLS * each, positions = new Float32Array(N * 12), normals = new Float32Array(N * 12), uvs = new Float32Array(N * 8), indices = new Uint16Array(N * 6), G = Math.PI * (3 - Math.sqrt(5));
@@ -67,21 +74,22 @@ void main() {
 }`;
 
 // always: the show's on whatever the time (?fireworks=1). held: is there a thumb on a stick. loading: is the loading screen still up, when it can be dark at once
-export function installFireworks(T, m, { always = false, small = false, held = () => false, loading = () => false } = {}) {
-  let Shader = null, sky = null; m.insides?.()?.scene?.traverse(o => { if (!Shader && o.material?.isShaderMaterial) Shader = o.material.constructor; if (!sky && o.isHemisphereLight) sky = o; }); if (!Shader) return null;
-  const F = { dead: false, dark: 0, mesh: null }, four = () => new Float32Array(SHELLS * 4), at = four().fill(-1), one = four(), two = four(), ground = m.groundAt(...OVAL) || 0;
-  const s = sparks(small ? 110 : 190), own = m.addParts([{ ...s, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], unlit: true, noShade: true, onMesh: d => { const old = d.material; d.name = "fireworks"; d.castShadow = d.receiveShadow = false; d.frustumCulled = false; d.renderOrder = 20;
+export function installFireworks(T, m, { always = false, small = false, held = () => false, loading = () => false, over = OVAL, scene = () => m.insides?.()?.scene } = {}) {
+  // (Moorooka can change to a second copy of itself, for its graphics: then it's that one's sky)
+  let Shader = null, sky = null, had = null; const look = () => { const s = scene(); if (!s || s === had) return; had = s; sky = null; set = null; s.traverse(o => { if (!Shader && o.material?.isShaderMaterial) Shader = o.material.constructor; if (!sky && o.isHemisphereLight) sky = o; }); };
+  let was = 0, to = 0, minute = DAY, set = null, plain = 0, asked = always, fall = FALL, full = false; look(); if (!Shader) return null;
+  const F = { dead: false, dark: 0, mesh: null }, four = () => new Float32Array(SHELLS * 4), at = four().fill(-1), one = four(), two = four(), ground = m.groundAt(...over) || 0;
+  const s = sparks(small ? 110 : 190), own = m.addParts([{ ...s, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], unlit: true, noShade: true, live: true, onMesh: d => { const old = d.material; if (d.geometry) (d.geometry.userData ||= {}).keepArrays = true; d.name = "fireworks"; d.castShadow = d.receiveShadow = false; d.frustumCulled = false; d.renderOrder = 20;
     d.material = new Shader({ uniforms: { uAt: { value: at }, uOne: { value: one }, uTwo: { value: two }, uGround: { value: ground } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, blending: 2, side: 2, toneMapped: false }); old.dispose?.(); F.mesh = d; } }]);
-  let was = 0, to = 0, minute = DAY, set = null, plain = 0, asked = always, fall = FALL, full = false;
   // night or day, as somebody's asked for it, over this many seconds. 0: at once, for behind something. all: every shell
   F.set = (night, secs = FALL, all = false) => { asked = !!night; fall = secs; full = all; };
   // the shells for this frame, and the minute of the day the town's sun should be at. It starts to change only with no thumb on a stick
   F.frame = (now = Date.now()) => { const dt = was ? Math.min(.5, Math.max(0, (now - was) / 1000)) : 0, want = asked || on(now) ? 1 : 0; was = now; if (F.dead) return DAY; if (want !== to && !held()) to = want;
     F.dark = loading() || !(fall > 0) ? to : Math.max(0, Math.min(1, F.dark + (to ? dt : -dt) / fall));
-    for (let i = 0; i < SHELLS; i++) { const q = F.dark > .85 ? shell(i, now, full) : null; if (!q) { at[i * 4 + 3] = -1; continue; } at[i * 4] = q[0]; at[i * 4 + 1] = ground + q[1]; at[i * 4 + 2] = q[2]; at[i * 4 + 3] = q[3]; one.set(q[4], i * 4); one[i * 4 + 3] = q[6]; two.set(q[5], i * 4); two[i * 4 + 3] = q[7]; }
-    return minute = DAY + (NIGHT - DAY) * ease(F.dark); };
+    for (let i = 0; i < SHELLS; i++) { const q = F.dark > .85 ? shell(i, now, full, over) : null; if (!q) { at[i * 4 + 3] = -1; continue; } at[i * 4] = q[0]; at[i * 4 + 1] = ground + q[1]; at[i * 4 + 2] = q[2]; at[i * 4 + 3] = q[3]; one.set(q[4], i * 4); one[i * 4 + 3] = q[6]; two.set(q[5], i * 4); two[i * 4 + 3] = q[7]; }
+    return minute = Math.round(clock(F.dark) * 4) / 4; };  // (a quarter of a minute at a time: over a slow sunset the sun isn't moved in every picture)
   // (once the sun's been set: a brighter moonlit sky than the town's own night, so you can still see where you're walking)
-  F.light = () => { if (F.dead || !sky) return; if (minute !== set) { set = minute; plain = sky.intensity; } sky.intensity = plain * (1 + MOON * F.dark); };
+  F.light = () => { if (F.dead) return; look(); if (!sky) return; if (minute !== set) { set = minute; plain = sky.intensity; } sky.intensity = plain * (1 + MOON * gloom(minute)); };
   F.dispose = () => { F.dead = true; if (sky && set !== null) sky.intensity = plain; try { own?.remove?.(); } catch {} };
   return F;
 }
