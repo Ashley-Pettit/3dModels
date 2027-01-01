@@ -79,7 +79,7 @@ export function installFireworks(T, m, { always = false, small = false, held = (
   F.frame = (now = Date.now()) => { const dt = was ? Math.min(.5, Math.max(0, (now - was) / 1000)) : 0, want = asked || on(now) ? 1 : 0; was = now; if (F.dead) return DAY; if (want !== to && !held()) to = want;
     F.dark = loading() || !(fall > 0) ? to : Math.max(0, Math.min(1, F.dark + (to ? dt : -dt) / fall));
     for (let i = 0; i < SHELLS; i++) { const q = F.dark > .85 ? shell(i, now, full) : null; if (!q) { at[i * 4 + 3] = -1; continue; } at[i * 4] = q[0]; at[i * 4 + 1] = ground + q[1]; at[i * 4 + 2] = q[2]; at[i * 4 + 3] = q[3]; one.set(q[4], i * 4); one[i * 4 + 3] = q[6]; two.set(q[5], i * 4); two[i * 4 + 3] = q[7]; }
-    return minute = DAY + (NIGHT - DAY) * ease(F.dark); };
+    return minute = Math.round((DAY + (NIGHT - DAY) * ease(F.dark)) * 2) / 2; };  // (half a minute at a time: over a slow sunset the sun isn't moved in every picture)
   // (once the sun's been set: a brighter moonlit sky than the town's own night, so you can still see where you're walking)
   F.light = () => { if (F.dead || !sky) return; if (minute !== set) { set = minute; plain = sky.intensity; } sky.intensity = plain * (1 + MOON * F.dark); };
   F.dispose = () => { F.dead = true; if (sky && set !== null) sky.intensity = plain; try { own?.remove?.(); } catch {} };
