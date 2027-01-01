@@ -4940,7 +4940,8 @@ Ash said "yes go" to the Lions Den next, from the same batch of his dad's photos
 - **Where it comes from:** Rod's 15 photos of 18 December 2026. The sheds and 14 of the cameras were solved for together (about 110 points, most within 3 pixels of
   1400), so sizes are good to 10 or 15 cm. The long shed came out 22.5 by 6.9 m, and OpenStreetMap has 22.4 by 6.8 (ODbL). The new shed isn't on the map, so its
   size and place are from the photos alone. The photos aren't in the repo.
-- **The lettering** has the words on the real boards in plain type. The Lions' emblem is a plain gold and blue disc, the hotel's a plain oval, and phone numbers,
+- **The lettering** has the words on the real boards in plain type. The Lions' emblem on its four boards is the real one (`lions-international.webp`, cut out of the picture Ash
+  sent on 1 January 2027: "Add to replace with authority given"), or a plain gold and blue disc if that doesn't load. The hotel's is a plain oval, and phone numbers,
   email and web addresses and the contact's name are left out.
 - **Estimated:** how far the gravel goes to the east and south, the fence west of the long shed, and anything on the roofs, which his photos barely show.
 - **Colours:** the walls are drawn lighter and warmer than the paint, because the town's light takes a dark colour down to navy.
