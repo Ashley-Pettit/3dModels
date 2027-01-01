@@ -46,3 +46,9 @@ test("the signs carry no phone number, email or web address", () => {
   const s = read("town3d/inverloch-lions-den.mjs"), draw = s.slice(s.indexOf("DRAW: {"), s.indexOf("{ const S = 1024")); assert.ok(draw.length > 2000);
   for (const [, words] of draw.matchAll(/\["([^"]+)", \.\d/g)) assert.doesNotMatch(words, /\d{4}|\.com|\.au|[a-z]@[a-z]/i);
 });
+
+test("the Lions' emblem is the real one, loaded before the signs are drawn", () => {
+  const s = read("town3d/inverloch-lions-den.mjs"), [, file] = s.match(/new URL\("([\w-]+\.webp)\?v=\d+", base\)/), b = readFileSync(new URL("../town3d/" + file, import.meta.url));
+  assert.equal(b.toString("latin1", 8, 12), "WEBP"); assert.ok(b.length < 60000, `${b.length} bytes`);
+  assert.match(read("app.html"), /inverloch-lions-den\.mjs\?v=\d+"[^\n]*await asset\.load\(\)/);
+});
