@@ -1,0 +1,19 @@
+{
+  "for": "admin",
+  "inv": [
+    "Choose day or night for everyone",
+    "Open Settings, Admin, Day or night, and pick how the town opens for everyone. Anyone can still change it for themselves at the top of Settings, until they next open the town",
+    -275,
+    -440,
+    0,
+    0.5
+  ],
+  "moo": [
+    "Choose day or night for everyone",
+    "Open Settings, Admin, Day or night, and pick how the town opens for everyone. Anyone can still change it for themselves at the top of Settings, until they next open the town",
+    -223.6,
+    -451.8,
+    -0.48,
+    0.45
+  ]
+}
