@@ -6,10 +6,11 @@
 // that climbs 15 cm for every metre towards the lawn, cut by a plane that leans out over the lawn and another that leans out over the back. The outlines come within three or four pixels of 1,600 in all
 // eight, so it's good to about 10 cm. How big it is hangs on the aerial.
 // Guesses: the panel over the stage where no photo sees it, the far side of the ramp's landing, the two arches inside the iron near the top.
-// Not here: the club's badge (a plain one hangs there), what the notices say, and the paint on the back wall.
+// The badge on the back wall is the Lions' real emblem since 1 January 2027 (lions-emblem.mjs: Ash, with their authority), or a plain one if it didn't load. Not here: what the notices say, and the paint on the back wall.
 //
 // u: metres across the stage, east from its middle; v: metres towards the lawn from half way between the feet. Heights are over the stage's top.
 import { line, four, inside } from "./inverloch-kit.mjs?v=15";
+import { draw as lionsEmblem } from "./lions-emblem.mjs?v=1";
 
 const X = 17.304, Z = -178.007, A = .241, C = Math.cos(A), S = Math.sin(A);
 export const at = (u, v) => [X + C * u - S * v, Z - S * u - C * v], uv = (x, z) => [(x - X) * C - (z - Z) * S, -(x - X) * S - (z - Z) * C];
@@ -34,7 +35,7 @@ export const gone = () => false, clearings = [{ latLon: [[-38.6353608, 145.73012
 
 const TUBE = 0xd9dacb, STEEL = 0xb4b8b4, CONC = 0x8f8e88, DARK = 0x525255, CREAM = 0xd6d3c4;
 export const art = {
-  badge: [.7, .7, 72, (g, w, h) => { const c = (r, hex) => { g.fillStyle = hex; g.beginPath(); g.arc(w / 2, h / 2, w * r, 0, 6.3); g.fill(); }; c(.49, "#c9c3ad"); c(.45, "#23355c"); c(.33, "#c8a445"); c(.27, "#23355c"); }, true, 1],
+  badge: [.7, .7, 190, (g, w, h) => { if (lionsEmblem(g, w / 2, h / 2, w * .99)) return; const c = (r, hex) => { g.fillStyle = hex; g.beginPath(); g.arc(w / 2, h / 2, w * r, 0, 6.3); g.fill(); }; c(.49, "#c9c3ad"); c(.45, "#23355c"); c(.33, "#c8a445"); c(.27, "#23355c"); }, true, 1],
 };
 
 export function build(K) {
