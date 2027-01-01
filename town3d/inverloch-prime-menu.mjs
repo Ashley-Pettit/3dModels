@@ -114,13 +114,15 @@ export function toFun(T, f, fly) { if (busy(T)) return false; const F = fly?.();
 
 // ---- the button tour: each step flashes a real button and says what it does. `at`: what to flash; `key`: its key on a computer; `panel`: the Go to box is open for it
 const see = e => e && !e.hidden && e.getClientRects().length ? e : null, by = id => see(document.getElementById(id)), how = k => see(document.querySelector(`.bs-gps-box [data-how="${k}"]`));
+// (Go to's way there with the car at the wheel: it's Drive Me with Use mouse, where Autodrive is a button in the car. bsDriveMe in app.html)
+const driveMe = touch => !touch && globalThis.document?.body.classList.contains("bsgmap") ? "Drive Me" : "Autodrive";
 export const steps = touch => [
   ...(touch ? [{ n: "Move", t: "Push it with your left thumb to walk. The further you push, the faster you go. Drag anywhere else on the screen to look around.", at: () => see(document.querySelectorAll(".bs-joy")[0]) }]
     : [{ n: "Your keys", t: "W, A, S and D walk you about, and Space jumps. This box changes to suit whatever you're in.", at: () => by("bsKeys") }, !globalThis.document?.body.classList.contains("bsgmap") ? { n: "Your mouse", t: "Right click swaps the mouse between looking around and being a pointer for the menus.", at: () => by("bsLockBtn") } : { n: "Your mouse", t: "Click where you want to walk. Hold the button and drag to look around.", at: () => by("bsKeys") }]),
   { n: "On foot and Sky view", key: "F", t: "Sky view lifts you up over the whole town. On foot puts you back down where you were.", at: () => by("bsTownMode") },
   { n: "Go to", key: "I", t: "This is your GPS. Type an address or a shop, or pick a popular place. You can get there three ways.", at: () => by("bsGpsBtn") },
   { n: "You drive", t: "You take the wheel, and a line along the road shows you the way.", at: () => how("you"), panel: true },
-  { n: "Autodrive", t: "The car drives itself there, so you can sit back and look around. Steer whenever you like to take over, then press Autodrive to hand it back.", at: () => how("auto"), panel: true },
+  { n: driveMe(touch), t: `The car drives itself there, so you can sit back and look around. Take the wheel whenever you like, then press ${driveMe(touch)} to hand it back.`, at: () => how("auto"), panel: true },
   { n: "Jump", t: "Skips the trip. You're there straight away.", at: () => how("jump"), panel: true },
   { n: "Street names", key: "N", t: "Shows the street names, or hides them.", at: () => by("bsNamesBtn") },
   { n: "Tide", key: "K", t: "Brings the tide in and out. Try it down at the inlet.", at: () => by("bsTideBtn") },
