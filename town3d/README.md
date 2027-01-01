@@ -11114,13 +11114,31 @@ Ash: "In the drone if I click follow I want me able to click a player name anywh
 - **The names are what you click:** the one over somebody's head, or the one pinned to the edge of the screen with how far off they are, which everybody in town has already. Press Follow and they're all outlined in white, gold under the mouse. A click right on a name is that person, then the
   corners round people, then a near miss of a name (`C.dronePick`, `selName`, `T.peers.whoAt`). The names still take no touches of their own, so none can take a thumb: the view asks, as it does for Join and Come to me. An admin's bots go by their names too, while they're drawn.
 - **On a phone** the drone's buttons are over the right-hand edge, so while you choose, the names there come in to the left of them (`rim`). They're back at the edge when you've picked.
-- **There in 1.4 s at most** (`DRONE_TRACK.rush`, `trkDash`): more than 40 m off, it flies the first 120 m and the last, up and over the roofs, and skips what's between at full speed, so nothing on the way is loaded or drawn. What's there loads as it does after Go to, which is the same jump.
+- **There in about two seconds** (`DRONE_TRACK.rush`, `trkDash`; how long is by how far, next): more than 40 m off, it flies the first 120 m and the last, up and over the roofs, and skips what's between at full speed, so nothing on the way is loaded or drawn. What's there loads as it does after Go to, which is the same jump.
   It comes down 8 m from them (13 from a car) where it can see them, on the side it came from if there's a clear spot there.
 - **Then it follows as usual,** but it keeps up with whoever's here with you in anything: a car on boost or a plane was faster than it. It goes 120 m up at most, as it does when you fly it.
 - **If they** go to another part of town, it goes after them. Get in with somebody: it follows who's driving. Go indoors: it stays over the roof. Leave, or go up to Sky view: it says it's lost them after a second and hovers. Somebody in Sky view, or riding in somebody else's car, has no name to click.
 - **Somebody flying a drone** has two names: Dan's drone is the drone, and Dan, at the remote, is Dan.
 - **Escape Artist** isn't changed. Nobody in a game can fly the drone, and everyone in town could already see who the escape artist is, which way and how far.
 - `node --test tools/test-inverloch-drone.mjs`. In the built Inverloch, with made-up people: 20 m to 4.2 km off, on foot, in a car at 209 km/h, in a plane at 324 km/h, leaving, jumping across town and going up to Sky view, at 1280x720, 390x664 and 844x390. **Not tried on an iPhone, or with two real people.**
+
+### The drone goes to somebody by how near they are (Inverloch and Moorooka, 1 January 2027)
+
+Ash: "The drone when it zips to a person in close proximity is a bit too fast. It should set speed based on proximitey". It was quickest in time to the nearest: somebody 41 m off took 0.8 s, up and over at 220 km/h, where somebody 39 m off took 1.7 s at 80. Now the nearer they are, the slower it goes, with no jump in between:
+
+| How far off | Was, at its fastest | Is | There in |
+| --- | --- | --- | --- |
+| 20 m | 31 km/h | 18 km/h | 1.9 s |
+| 30 m | 68 km/h | 40 km/h | 2.1 s |
+| 41 m | 217 km/h | 81 km/h | 2.2 s |
+| 60 m | 321 km/h | 132 km/h | 2.1 s |
+| 100 m | 501 km/h | 253 km/h | 2.0 s |
+| 240 m and on | 900 km/h | the same | 1.4 s, the same |
+
+- **To change it:** the 2.2 (seconds, to somebody 40 m off) in `DRONE_TRACK.secs`, and the 1.6 in `DRONE_TRACK.pace` for anybody nearer than that (bigger is slower in both). Far off is as quick as Ash asked for the day before ("very quickly").
+- The view comes round to them in step with it, so it's slower for somebody close as well. `pace` only holds till it's first got to them, or you push a stick: after that it keeps up as it did, and a car or a plane isn't lost for it.
+- The guided tour's drone flies a line of its own, not to a person, so it isn't changed.
+- It's sums in what each frame did already: no listener, timer, fetch or page change, and the sticks' code isn't touched. `node --test tools/test-inverloch-drone.mjs`.
 
 ## The drone: one each, you at the remote, and names and the logo on its photos (Inverloch and Moorooka, 29 December 2026)
 
@@ -12173,7 +12191,9 @@ lookout, shops, glade, etc... All the things I can get in. Occasionally fly, occ
   top buttons on a phone held up, clear of the sticks and Chat.
 - **`inverloch-tour-stops.mjs`** has the stops, their words and the ways between them: 23, about nine and a half minutes. **`inverloch-tour.mjs`** runs them. A stop is a list of `walk`, `stay`, `cut`, `ride`, `drive`, `steer`, `fly`, `drone` and `air`, written out at `DO`. `when` leaves a stop out: the carnival while it's packed away, The Inlet if it isn't there, and Escape Artist with Games off.
 - **It's about the real Inverloch** (Ash, 31 December 2026: "Research Inverloch first so you can include Inverloch facts, things residents can do, when things were built, other useful facts you'd find on a tour", and of the arcade "focused too much on the detail in the model"). The same feedback took out Rescue 31, the skate park, The Caves and the house to walk into, moved the drone
-  to right after the helicopter, put one of the clock's eight pictures in with who painted it, took the plane over the bowls club and the middle of town, went further at Eagles Nest and down onto the beach there, and gave the end its words.
+  to right after the helicopter, put one of the clock's eight pictures in with who painted it, took the plane over the bowls club and the middle of town, went further at Eagles Nest, and gave the end its words.
+- **Eagles Nest is all from the lookout** (Ash, 1 January 2027: "don't go down close to the rock. Just go forward a little on the lookout and look down at it. Make sure you walk right up to the barrier"): along the walkway, over the deck and up to the rail at the front, as near as the town lets you stand, with the view coming down onto the rock as you get there.
+  It used to stop 3.5 m short of the rail, then cut to the beach beside the rock. What's said is the same, so nothing was recorded again.
 - **The surf club to the wreck is one drive:** out of the club's shed in the black buggy, round past the kiosk, down through the dune and along the sand to the Amazon with no jump, and on along the beach till the next one. A stop with `on: true` carries on in what the one before was driving (`*ride`), and gets in it itself if you came by Next.
 - **It shows you how things are done** (Ash: "Alternate between the car driving and showing how the controls work - go to, autodrive ... You can open screens to show how people do things whilst car is driving"). A line's `show` puts something up while it's said (`SHOW`): `goto` opens the real Go to box, types a place in and lights up the ways to get there one by one, or the list of games; `art` opens
   an artwork's own card; `keys` has the list of keys on a computer, or lights up a phone's Up and Down; `light` rings a button in yellow. It's only shown: `G.show` in `townGps` picks nothing, asks for nothing online and keeps nothing. Touch the box and it's yours, and the tour waits. Pause, Next and Stop take it down, and nothing's put up or taken down while a thumb's on a stick.
