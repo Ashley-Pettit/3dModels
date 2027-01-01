@@ -11867,7 +11867,7 @@ Ash: "The escape artist should always spawn near a car. Escape artist remove tow
 
 - **The final escape** (`fin` in `story`, `g.last`, `finale`). When the time's up, whoever has it gets one place to get to: a landmark 280 to 750 m off (`pickExit`), or out of town a bit of road about as far. The first thing to happen ends the game: they make it (+10, `RULES.escape`) or they're caught (-2, `RULES.nabbed`). It's in the game's list like everything else (`["perk", id, t, "escape"]`, or an ordinary
   catch after the time), so every phone works it out the same, late or lost words and all, and whoever's caught stays the escape artist for the last second of it.
-- **Our calls, not his:** there are 90 seconds to do it (`RULES.final`), so a game can't go on for ever, and it's nothing either way if they run out. Only the escape artist's told where, or the police would be there first; the police hear that it's on. Nothing else scores by then: no points for time, gloats, bonus points or landmarks, and a dodge or a decoy only gets them out of it. Whoever catches them gets nothing for it.
+- **Our calls, not his:** there are 90 seconds to do it (`RULES.final`), so a game can't go on for ever, and it's nothing either way if they run out. The police hear that it's on (and since 1 January 2027, where to: see "the police see where they're heading", at the end of these notes). Nothing else scores by then: no points for time, gloats, bonus points or landmarks, and a dodge or a decoy only gets them out of it. Whoever catches them gets nothing for it.
 - **They got away** (`getaway`, `flight` in `escape-winners.mjs`): a golden helicopter lifts off with them and goes off over the roofs as two police cars pull up too late, 5.8 s, on every phone, and then the winners fly in as usual. It's seen from the ground near where they were, or near you if that's over 260 m away. A tap goes straight on to the winners. Caught, it's straight to the winners. How it went is under the title and on the results.
 - **A bot on the run makes for somewhere too** (`to` in `escape-bot.mjs`), in a car if there's one about. Run through the real streets from ten of the starts, on foot and in a car, 19 of 20 made it in time with somebody a street behind.
 - **It's never called early in the last minute**, however far in front somebody is, so there's always a final escape to see. Before that it still is, but with 10 more to be won it's rarer still (`settled`).
@@ -12337,3 +12337,18 @@ everything else on the ground; flying is as it was, but for the view.
 - **The view follows by itself** (Ash: "in use mouse the camera should auto follow unless the user is trying to override"): half a second after you let go of it, it goes back behind the car, a plane or the helicopter. Before, once you'd turned it, it stayed.
 - **Tried** in the built town, headless, with real mouse events: pointed along a path through Inverloch's streets at 45 km/h on average, with two corners in it, the car kept 0.18 m from it on average, and 0.7 m for 95% of the way. In the sums it was tuned by, at the same hand, it kept 0.6 m in a lane change and 0.7 m round a corner, where the old steering kept 1.0 and 1.5. **Not tried with a real hand on a mouse, or on a trackpad.**
 - No touch or pointer listener, timer under a thumb, fetch or page change on a phone. `node --test tools/test-explore-mouse-drive.mjs`.
+
+## Escape Artist: the police see where they're heading (1 January 2027)
+
+Ash: "in escape artist, show the cops where the escape artist is triyng to get it". Till then only the escape artist knew, which had been our call, not his.
+
+- **Both kinds of place:** a landmark (+5 and gold) while the game's on, and the final escape once the time's up. That it's both is our reading.
+- **What the police see:** the escape artist's own green light and ring over the place, and under the pink arrow a line with its name, a small green arrow to it and how far off it is from them ("Heading for the jetty · 320 m"). A landmark's in the news as well, and the final escape's in big words ("Stop Tom getting to the jetty").
+  The line stays up while there are decoys about, when the pink arrow goes: it says nothing about which of the four is real.
+- **The escape artist's told they know,** on the card before a game and as the final escape starts.
+- **How it gets there:** a word of its own, `["to", id, n, x, z, exit]`, under 60 characters, as the place changes and every 2 s (`g.aimAt`, `g.aim`), so a lost word or somebody coming in late puts itself right. `n` is the place's number in `LANDMARKS`, so **a new landmark goes on the end**, and nobody's phone can put words of its own on
+  anybody's screen. It counts only for whoever has it now, and for 8 s after it was last said.
+- **A bot** has nowhere to be till its final escape, as before, so with a bot on the run that's the first the police see of it. Bots who are police don't use it.
+- **With an older copy** on the escape artist's phone, the police are told it's the final escape two seconds later, without the place.
+- Request air support is 27 px lower, always, so the new line has room over it.
+- `node --test tools/test-inverloch-escape-ending.mjs`. Seen in Chrome at phone sizes (320 x 568 to 844 x 390) and on a computer, with bots. **Not tried on an iPhone, or with two real phones.**
