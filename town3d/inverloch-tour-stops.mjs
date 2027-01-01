@@ -12,6 +12,8 @@
 // The stop waits for its last line, but have it moving till then, not standing about. tools/test-inverloch-tour-voice.mjs checks there's a recording for each, as long as it says. Change the words here and they've to be recorded again.
 // along the beach at the water's edge, whatever the tide's doing (the town's is the real one): each place is as far out as it says, or as far back up the sand as it has to be to have no more than 30 cm of water under it. In half a metre a buggy turns into the rescue boat
 const shore = points => T => { const wet = (T.model.waterLevel?.() ?? 0) - .3; return points.map(([x, z]) => { let k = z; while (k > z - 70 && T.model.groundAt(x, k) < wet) k -= 1; return [x, k]; }); };
+// the surf club's own way down to the beach, from its shed: the middle of the concrete out the front, between the bins and the kiosk, and along the track
+const TRACK = [[-2423.3, 1027.4], [-2428, 1026.7], [-2433, 1026.9], [-2437.5, 1028], [-2441, 1028.5], [-2448, 1028.7], [-2451.8, 1030.6], [-2452.7, 1034.5], [-2454.6, 1040.5], [-2459.5, 1044], [-2470, 1045.2], [-2485, 1049], [-2496, 1054.5], [-2502, 1061], [-2505.5, 1071], [-2508, 1084], [-2512, 1100], [-2520, 1122], [-2534, 1146]];
 const E = (secs, words, more) => ({ by: "E", secs, words, ...more }), S = (secs, words, more) => ({ by: "S", secs, words, ...more });
 export const STOPS = [
   { id: "signs", n: "Welcome to Inverloch", at: [-98.8, -350.7, 0, .02], say: [
@@ -101,7 +103,9 @@ export const STOPS = [
       S(11.3, "The dune in front of the club was rebuilt in 2026. The government calls it the state's largest dune reconstruction. If you go in for a swim, stay between the red and yellow flags.", { on: [3, .05] }),
       S(8.2, "By 2024 the club had about 900 members. 260 of them were nippers, the kids learning to be lifesavers."),
       E(10.4, "Keep an eye out for a shipwreck along here. The Amazon was built in Jersey in 1855. She left Melbourne in December 1863, on her way to Mauritius.")],
-    acts: [{ stay: 11.5, till: 1, see: [-2430, 1034, 3] }, { walk: [[-2431.6, 1022.4], [-2428.4, 1026.4], [-2424.6, 1027.6]], v: 2.6, see: [[0, 1.1, -2422.4, 1032.6, .9]] }, { ride: "Surf club: the black buggy" }, { steer: [[-2423.2, 1026.6], [-2432, 1026.6], [-2437, 1023.3], [-2450.4, 1023.2], [-2454.8, 1026.4], [-2454, 1050], [-2453.4, 1100], [-2456, 1132], [-2480, 1152]], v: 12, most: 40, thru: true, cam: [[0, 0]] }, { steer: shore([[-2540, 1173], [-2620, 1194], [-2680, 1199], [-2760, 1208], [-2830, 1228], [-2872, 1254]]), v: 20, most: 50, thru: true, cam: [[0, 0], [3, .5, .03, 1.2], [10, .1, 0, 1.1], [17, .5, .03, 1.2]] }] },
+    // (Ash, 1 January 2027: "retake the life saving scene. Walk to the buggy a bit faster, Make the buggy not run into a parked car. Follow the footpath. Drive about 15% faster.": off just before the first line's done; then along the concrete
+    // in front of the club, round the kiosk, down the sandy track inside its fence, as people walk it (inverloch-walks.json), and out on the sand where that ends. It used to cut through the car park's bays, the bins and the fenced dune)
+    acts: [{ stay: 11, see: [-2430, 1034, 3] }, { walk: [[-2431.6, 1022.4], [-2428.4, 1026.4], [-2424.6, 1027.6]], v: 3.4, see: [[0, 1.1, -2422.4, 1032.6, .9]] }, { ride: "Surf club: the black buggy" }, { steer: TRACK, v: 13.8, most: 40, thru: true, cam: [[0, 0], [1.5, -.35, .03, .7], [5, 0]] }, { steer: shore([[-2572, 1178], [-2620, 1194], [-2680, 1199], [-2760, 1208], [-2830, 1228], [-2872, 1254]]), v: 24, most: 50, thru: true, cam: [[0, 0], [3, .5, .03, 1.2], [10, .1, 0, 1.1], [17, .5, .03, 1.2]] }] },
   { id: "amazon", on: true, n: "The wreck of the Amazon", at: [-2850, 1216, .9, -.06], say: [
       S(6.8, "The wreck of the Amazon. A hurricane drove her ashore here in 1863, and everyone got off alive."),
       S(7.5, "In real life, she's mostly under the sand. She's protected by law, so if you find a piece of her, leave it where it is.")],
