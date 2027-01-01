@@ -1,0 +1,15 @@
+// Turn left and Turn right on the left and right arrow keys, with Use mouse (Ash, 1 January 2027: "Use the arrow keys <- -> typically bottom right of keyboard"): node --test tools/test-explore-arrow-turns.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), a = app.indexOf("    const ezNone = () =>"), code = app.slice(a, app.indexOf("    ezGo.onclick = e =>", a)); assert.ok(a > 0);
+const drive = ({ mouse = true, v = 0, keys = [], cls = [], tour = null, boss = "", veh = "car" } = {}) => vm.runInNewContext(`const C = { bossKind: () => boss }, T = { roadsAll: [1], tour }, F = { keys: new Set(keys), stick: { x: 0, y: 0 } }, car = { v }, names = new Set(cls), document = { body: { classList: { contains: c => names.has(c) } } }, gmDesk = () => mouse, autoPin = () => {}, ezShow = () => {}, toast = () => {};
+  let held = null, auto = null; const cruise = turn => { auto = { cruise: true, turn, done: false }; return true; }; ${code} ({ C, car, F, get auto() { return auto; } })`, { mouse, v, keys, cls, tour, boss, veh, performance });
+
+test("the buttons say the arrow keys", () => { assert.ok(app.includes('"bs-ez-l", "◀ Turn left", "←"]')); assert.ok(app.includes('"bs-ez-r", "Turn right ▶", "→"]')); });
+test("standing still, or with the car driving itself, an arrow asks for the turn. Held, it asks once. Pressed again, never mind", () => { const W = drive(); assert.equal(W.C.arrowTurn(1, false), true); assert.equal(W.auto.turn, 1); W.car.v = 11; assert.equal(W.C.arrowTurn(1, true), true, "used up, or it would take the wheel back"); assert.equal(W.auto.turn, 1); assert.equal(W.C.arrowTurn(-1, false), true); assert.equal(W.auto.turn, -1); W.C.arrowTurn(-1, false); assert.equal(W.auto.turn, 0); assert.equal(W.auto.done, false); });
+test("driving it yourself, they steer", () => { for (const o of [{ v: 5 }, { v: -3 }, { keys: ["KeyW"] }, { keys: ["ArrowUp"] }]) { const W = drive(o); assert.equal(W.C.arrowTurn(1, false), false); assert.equal(W.auto, null); } const W = drive({ v: 11 }); W.C.autoGo(); W.C.autoGo(); assert.equal(W.C.arrowTurn(1, false), false, "pulling up after Stop"); assert.equal(drive().C.arrowTurn(1, true), false, "still held from steering"); });
+test("and with WASD, in a race, a game, the fight, on the tour, or in something that isn't a car", () => { for (const o of [{ mouse: false }, { cls: ["bsracing"] }, { cls: ["bstag"] }, { boss: "rod" }, { tour: { on: true, paused: false } }, { veh: "plane" }]) { const W = drive(o); assert.equal(W.C.arrowTurn(1, false), false, JSON.stringify(o)); assert.equal(W.auto, null); } assert.equal(drive({ tour: { on: true, paused: true } }).C.arrowTurn(1, false), true); });
+test("it's asked before the key counts as steering", () => { const i = app.indexOf("BS.town.car.arrowTurn?.("), j = app.indexOf("F.keys.add(e.code); if (/^(Space|Arrow)/"); assert.ok(i > 0 && j > i && j - i < 400); });

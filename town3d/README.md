@@ -2723,6 +2723,8 @@ Now, in `app.html` (all three towns):
   and the next right. Three buttons under Get out carry the same keys with Google Maps controls (the mouse is free to click them
   there); with the gamer's controls the keys work too and are listed bottom left. G was free in a car (it is the possum's Plant only
   while you're the possum), and the comma and full stop keys did nothing.
+  Since 1 January 2027 the two turns are **the left and right arrow keys** with Use mouse, and their buttons say so (Ash: "Use the arrow keys <- -> typically bottom right of keyboard"). Only while the car's driving itself or standing still (`C.arrowTurn`): driving it yourself, and in a race,
+  a game or on the tour, they steer as ever. < and > still work, and are what the list says with WASD, where the arrows only steer.
 - **How it drives.** The streets are the traffic's list (`T.roadsAll`: nothing is fetched). `autoNet` joins up the streets within 700 m
   into a network the first time (7 to 11 ms in the test browser), with loose street ends joined to the street they stop short of (within 8 m always; up to
   35 m only where the end points at what it would join and no building is between, which is how Logan's missing roundabouts are
