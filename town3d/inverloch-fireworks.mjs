@@ -1,7 +1,7 @@
 // New Year's Eve: the town goes dark and there are fireworks over the footy oval.
 // Ash, 31 December 2026: "During 10pm-12pm tonight, render fireworks over the oval, set dark". He's in Brisbane and the town's an hour ahead, so it's on for both:
 // 10 pm to 1 am by Inverloch's clock, 9 pm to midnight by his. Any other day it isn't fetched at all (app.html), and the town's at midday as always.
-// To see it at any time, put ?fireworks=1 on the town's address.
+// To see it at any time, put ?fireworks=1 on the town's address. Since 1 January 2027 it's also what Night is, in Settings, and on the guided tour (Ash: "Add a toggle in settings at the top for day or night. For night just use the existing fireworks scene"): set, below.
 //
 // Light: one piece, one draw and no picture. Every spark is worked out on the graphics chip from where its shell burst and how long ago, so all that's sent in a frame is a few numbers.
 // The show goes by the clock, so everybody in town sees the same one. No listeners, no timers, nothing fetched and nothing on the page. A burst is never less than SPACE seconds after the last: no fast flashing.
@@ -71,10 +71,12 @@ export function installFireworks(T, m, { always = false, small = false, held = (
   const F = { dead: false, dark: 0, mesh: null }, four = () => new Float32Array(SHELLS * 4), at = four().fill(-1), one = four(), two = four(), ground = m.groundAt(...OVAL) || 0;
   const s = sparks(small ? 110 : 190), own = m.addParts([{ ...s, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], unlit: true, noShade: true, onMesh: d => { const old = d.material; d.name = "fireworks"; d.castShadow = d.receiveShadow = false; d.frustumCulled = false; d.renderOrder = 20;
     d.material = new Shader({ uniforms: { uAt: { value: at }, uOne: { value: one }, uTwo: { value: two }, uGround: { value: ground } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, blending: 2, side: 2, toneMapped: false }); old.dispose?.(); F.mesh = d; } }]);
-  let was = 0, to = 0, minute = DAY, set = null, plain = 0;
+  let was = 0, to = 0, minute = DAY, set = null, plain = 0, asked = always, fall = FALL;
+  // night or day, as somebody's asked for it, over this many seconds. 0: at once, for behind something
+  F.set = (night, secs = FALL) => { asked = !!night; fall = secs; };
   // the shells for this frame, and the minute of the day the town's sun should be at. It starts to change only with no thumb on a stick
-  F.frame = (now = Date.now()) => { const dt = was ? Math.min(.5, Math.max(0, (now - was) / 1000)) : 0, want = always || on(now) ? 1 : 0; was = now; if (F.dead) return DAY; if (want !== to && !held()) to = want;
-    F.dark = loading() ? to : Math.max(0, Math.min(1, F.dark + (to ? dt : -dt) / FALL));
+  F.frame = (now = Date.now()) => { const dt = was ? Math.min(.5, Math.max(0, (now - was) / 1000)) : 0, want = asked || on(now) ? 1 : 0; was = now; if (F.dead) return DAY; if (want !== to && !held()) to = want;
+    F.dark = loading() || !(fall > 0) ? to : Math.max(0, Math.min(1, F.dark + (to ? dt : -dt) / fall));
     for (let i = 0; i < SHELLS; i++) { const q = F.dark > .85 ? shell(i, now) : null; if (!q) { at[i * 4 + 3] = -1; continue; } at[i * 4] = q[0]; at[i * 4 + 1] = ground + q[1]; at[i * 4 + 2] = q[2]; at[i * 4 + 3] = q[3]; one.set(q[4], i * 4); one[i * 4 + 3] = q[6]; two.set(q[5], i * 4); two[i * 4 + 3] = q[7]; }
     return minute = DAY + (NIGHT - DAY) * ease(F.dark); };
   // (once the sun's been set: a brighter moonlit sky than the town's own night, so you can still see where you're walking)
