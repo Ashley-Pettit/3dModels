@@ -7,13 +7,12 @@ const app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const cut = (from, to) => { const i = app.indexOf(from); assert.ok(i >= 0, from); const j = app.indexOf(to, i + from.length); assert.ok(j > i, to); return app.slice(i, j); };
 const body = cut("  const TOWN_QANTY = {", "  // what you're told about the Qantassaurus"), size = +/size: ([\d.]+)/.exec(body)[1];
 
-test("drawn life size: about 1.8 m from beak to tail tip and 1 m tall", () => {
-  // the shape's own ends, in its own units: the tail tip and the beak, and the top of the head
-  const tail = Math.min(...[...cut("const tail = townGeo()", "const parts = [").matchAll(/\[(-?[\d.]+), [\d.]+, [\d.]+, [\d.]+\]/g)].map(m => +m[1])), root = +/tail: \[0, [\d.]+, (-?[\d.]+)\]/.exec(body)[1];
-  const beak = 1.5 + 0.06, top = 1.9 + 0.2; assert.ok(body.includes("body.egg([0, 1.72, 1.5], 0.07, 0.06, 0.06, BEAK")); assert.ok(body.includes("[1.08, 1.9, 0.19, 0.2]"));
-  const long = (beak - (tail + root)) * size, tall = top * size;
-  assert.ok(Math.abs(long - 1.8) < 0.06, `${long.toFixed(2)} m long`); assert.ok(Math.abs(tall - 1) < 0.06, `${tall.toFixed(2)} m tall`);
-});
+// what's drawn, built for real: each part about its own joint, put where it goes
+const line = from => cut(from, "\n"), SHAPE = new Function(`${line("  const townLin = hex")}\n${line("  const townMix = ")}\n${cut("  function townGeo()", "  // the potato:")}\n${body}\nreturn { Q: TOWN_QANTY, parts: townQantyParts(), one: townQantyParts(true) };`)();
+const ends = L => { const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const [q, at] of L) for (let i = 0; i < q.positions.length; i++) { const k = i % 3, v = (q.positions[i] + (at ? at[k] : 0)) * SHAPE.Q.size; lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); } return [lo, hi]; };
+test("about 1.9 m from beak to tail tip and 1.1 m tall, with his feet on the ground", () => { const Q = SHAPE.Q; for (const L of [SHAPE.parts.map((q, i) => [q, [null, Q.hipL, Q.hipR, Q.tail][i]]), SHAPE.one.map(q => [q])]) { const [lo, hi] = ends(L), long = hi[2] - lo[2], tall = hi[1];
+  assert.ok(Math.abs(long - 1.9) < 0.04, `${long.toFixed(2)} m long`); assert.ok(Math.abs(tall - 1.1) < 0.02, `${tall.toFixed(2)} m tall`); assert.ok(lo[1] > -0.005 && lo[1] < 0.01, `feet at ${lo[1].toFixed(3)}`); assert.ok(Math.abs(lo[0] + hi[0]) < 0.002, "the same both sides"); } });
+test("light enough for a phone, and every point's a real one", () => { assert.ok(SHAPE.parts.tris < 9000, String(SHAPE.parts.tris)); assert.equal(SHAPE.parts.length, 4); for (const q of [...SHAPE.parts, ...SHAPE.one]) { assert.ok(q.positions.every(Number.isFinite) && q.colors.every(v => v >= 0 && v <= 1.3)); assert.ok(Math.max(...q.indices) < q.positions.length / 3); } });
 test("no saddle, reins or rider, and nothing left that drives him", () => {
   assert.doesNotMatch(body, /saddle on its back|LEATHER|rider/); assert.doesNotMatch(app, /\bdino: (true|!!)|\.dino\b|Ride the Qantassaurus|qantyStep|qantyIdle/);
 });
