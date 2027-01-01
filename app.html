@@ -12996,10 +12996,11 @@ const handle = async (m, post) => {
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
             // press play unlock the mouse if I'm on standard controls"). Asked before full screen, which uses up the click (and again once
             // full screen is on, in case going full screen let it go)
-            F.lookAfterFs = desk && !F.userLocked && !F.simple; if (F.lookAfterFs) grab();  // (not with Use mouse, where it's always a pointer)
+            // (somebody new to Inverloch gets the guided tour first, unless they've picked a place or Sky view themselves: S.first, in invTourFor. The mouse stays a pointer for it, to press its buttons, and the tutorial comes after)
+            const tut = !!tutC?.checked && !tutL.hidden, tour = needName && needTut && !picked && sv === "explore" && !!BS.town?.tourFor?.first?.(() => { if (tut) F.on?.tutorial?.(); });
+            F.lookAfterFs = desk && !F.userLocked && !F.simple && !tour; if (F.lookAfterFs) grab();  // (not with Use mouse, where it's always a pointer)
             if (fsC) keepFull(fsC.checked); if (fsC?.checked && !fsEl()) goFull(true); else F.lookAfterFs = false;
-            const tut = tutC?.checked && !tutL.hidden;
-            if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
+            if (tut && !tour) setTimeout(() => F.on?.tutorial?.(), 500);
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.noValidate = true; card.onsubmit = e => { e.preventDefault(); play(); };  // (the name's check is play's own message, not the browser's)
           wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
@@ -33233,7 +33234,13 @@ const handle = async (m, post) => {
     const S = invWho(T, { layer: "inverloch-tour", key: "an3d-inv-tour", first: "off", follow: on => { if (on && T.car && !T.tour) S.load().then(L => { if (!L || S.dead || T.tour || BS.town !== T) return;
       try { T.tour = L[0].installTour(T, { stops: L[1].STOPS, fly: () => BS.fly, here: () => BS.town === T && T.on, toast, talking, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>' }); T.tour?.allow(S.shown()); } catch (e) { T.tour = null; console.warn("Inverloch: the guided tour could not be added", e); } });
       T.tour?.allow(on); } }, admin);
-    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=13", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=10", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
+    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=14", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=11", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
+    // Somebody here for the first time is shown round straight away (Ash, 1 January 2027: "When people open Inverloch for the first time, auto start the tour"). S.first is asked by the welcome card's Start, and says if it will. Not if they don't get the tour, or came by a link to a spot, a friend or a game.
+    // The town's ready by then and the tour's files nearly always are. If not, it starts once they're in, with no thumb down, but not after 12 seconds, or once they've gone off by themselves. after: what was to happen on Start (the controls tutorial), once the tour's over
+    const linked = /[?&](at|go|to|place|jump|join|race|rex|escape)=/i.test(location.search) || !/^(#explore(-[a-z]+)?)?$/i.test(location.hash), frame = S.frame; let fresh = null;
+    S.first = after => { if (linked || !S.shown()) return false; fresh = { after, t: performance.now(), at: null, on: false }; return true; };
+    S.frame = () => { frame(); const q = fresh, F = BS.fly; if (!q || !F) return; const over = () => { fresh = null; q.after?.(); }; if (q.on) { if (!T.tour?.on) over(); return; } if (F.joys?.some(j => j.held()) || F.touches?.size || T.tween) return;
+      q.at ||= [F.pos.x, F.pos.z]; if (!S.shown() || !T.walk || T.car?.in || performance.now() - q.t > 12000 || Math.hypot(F.pos.x - q.at[0], F.pos.z - q.at[1]) > 3) return over(); if (!T.tour) return; T.tour.start(); q.on = T.tour.on; if (!q.on) over(); };
     return S; }
   // Day or night in Inverloch and, since later that day, Moorooka ("Move this also to moorooka, day night. Night for next 24 hrs, fireworks over the Central part of town"). Not in Logan, which has no night (Ash, 1 January 2027: "Add a toggle in settings at the top for day or night. For night just use the existing fireworks scene"): T.night. It's New Year's Eve's dark and fireworks (inverloch-fireworks.mjs),
   // only fetched once it's wanted, and only for whoever's asked: nobody else's town changes. The sun takes DUSK seconds to go down ("The transition to night is to fast. Make it happen over 2 mins") and DAWN to come back. It's day as you open the town,
