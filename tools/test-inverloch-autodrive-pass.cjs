@@ -44,7 +44,7 @@ const driver = new Script([
   section("        const boosting = boost && !brake", "        // (the golden car has its own boost"),
   section("        if (boosting) { charge =", "        const K = (car.gold"),
   `   const K = car.bus ? .7 : 1, gc = false,
-       slide = false, VREV = 6.05, SHAPE = car.bus ? BUS : CAR, vboost = 210 / 3.6,
+       slide = false, ptr = null, VREV = 6.05, SHAPE = car.bus ? BUS : CAR, vboost = 210 / 3.6,
        vmax = R.carTop / 3.6 * K;`,
   section("        if (go > 0.05) v +=", "        if (bump > 1.5)"),
   `  return { bump, target: route.dTgt, routeEnd: route.cz.at(-1) };

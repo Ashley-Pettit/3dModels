@@ -8,7 +8,7 @@ const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), from 
 const keys = app.slice(from("    const ezNone = () =>"), from("    ezGo.onclick = e =>")), rules = app.slice(from("    C.tagRules = (on, high = 0) =>"), from("    // you're the police, in a car that isn't your police car"));
 // a car, with the code for the three keys and for a game starting and ending
 const drive = (kind = "car", touch = false) => { const W = vm.runInNewContext(`const C = {}, T = { roadsAll: [1] }, names = new Set(), log = [], document = { body: { classList: { contains: c => names.has(c) } } }, touch = ${touch};
-  let veh = "car", car = {}, held = null, auto = null, keysKind = "${kind}"; const autoPin = () => {}, ezShow = () => {}, toast = s => log.push(s), autoEnd = () => { auto = null; }, showKeys = k => log.push("keys " + k), cruise = turn => { auto = { cruise: true, turn, done: false }; return true; };
+  let veh = "car", car = {}, held = null, auto = null, keysKind = "${kind}"; const autoPin = () => {}, ezShow = () => {}, gmDesk = () => false, toast = s => log.push(s), autoEnd = () => { auto = null; }, showKeys = k => log.push("keys " + k), cruise = turn => { auto = { cruise: true, turn, done: false }; return true; };
   ${keys} ${rules} ({ C, names, log, get auto() { return auto; } })`); return W; };
 
 test("the three buttons are hidden by the game's own name on the page, as they are in a race, and by nothing else new", () => {

@@ -2719,7 +2719,8 @@ Now, in `app.html` (all three towns):
   (`F.stick`), so it takes the wheel back from Drive for me and Autodrive like the stick does. A hold starts after 0.18 s or 6 px of
   movement, so a quick click still drives you to the spot. While driving this way the mouse doesn't look round (the view follows the
   car). Mouse events only (`F.mouseCar`, `mdGo`, `mdSteer`); touch is unchanged.
-- **Drive for me (G)**: the car sets off along the street it is on and follows it; G again stops it. **< and >** ask for the next left
+  Since 1 January 2027 the buttons are only the pedals, and the car heads for the spot you point at with none held: "With Use mouse, point to steer", at the end.
+- **Drive for me (G)** (Autodrive's On since 1 January 2027, with Use mouse): the car sets off along the street it is on and follows it; G again stops it. **< and >** ask for the next left
   and the next right. Three buttons under Get out carry the same keys with Google Maps controls (the mouse is free to click them
   there); with the gamer's controls the keys work too and are listed bottom left. G was free in a car (it is the possum's Plant only
   while you're the possum), and the comma and full stop keys did nothing.
@@ -10730,7 +10731,7 @@ Not the view swinging round behind you as you walk, and not what a click does. I
 - **Moving the mouse only moves the pointer.** `F.simple` is Use mouse on a computer now (it was Google Earth style's), and the view never takes the mouse over with it: no lock on a click, a walking key, Start or a menu closing, no right click to swap, and no box saying which it's doing.
   This undoes 3 December's "change it so the mouse does lock like the wasd mode does", for Use mouse only. **WASD is as it was.**
 - **Hold and drag to look round.** The view keeps still for the first 6 px, so a click doesn't nudge it. In a car, holding the button still drives and both buttons still look, except while it's driving itself or you've a driving key down (`F.dragLooks`): then a drag looks round, where it took the wheel off you.
-  A plane is aimed only while the button's held. It used to follow the mouse with nothing held.
+  A plane is aimed only while the button's held. It used to follow the mouse with nothing held. (A car goes the other way since 1 January 2027: it's steered with nothing held. "With Use mouse, point to steer", at the end.)
 - **The cursor says which:** an open hand over the view, closed while you drag, a finger over something a click opens, gets into or walks up to (`F.on.hand`, `F.on.over`), and the crosshair in what the mouse drives. It's worked out 8 times a second at most, about 1 ms, and only when something has moved.
 - **`over` in the modules** (for sale signs, claimed houses, landmarks, Prime's signs, bins, artworks, Linda) is a click's own test without the doing: it opens, shuts and presses nothing. Something new to click needs one too, or the hand stays open over it.
 
@@ -12184,7 +12185,7 @@ Ash, with a picture of the three: "Hide these 3 btns during escape artist".
   done, or you've left it. A phone never had them.
 - **Their keys** (G, < and >) do nothing in a game (`ezNone`), so G can't start the car driving itself. With WASD they had no buttons, only two lines in the list of controls, and those go too. The game's own keys are 1, 2, 3, V, F and R.
 - **A car that's driving itself stops** as the game starts (`C.tagRules`).
-- **What stays:** a click on the road in Simple still drives you there, as it did, and any driving key takes the wheel back. The game's own Autodrive isn't this one (`escape-powers.mjs`).
+- **What stays:** a click on the road in Simple still drives you there, as it did, and any driving key takes the wheel back. The game's own Autodrive isn't this one (`escape-powers.mjs`). (Not since 1 January 2027: Autodrive's Off in a game, so a click there is only a tap on the pedal.)
 - `node --test tools/test-inverloch-escape-drive-for-me.mjs`. No listener, timer or fetch, and nothing changes on a phone.
 
 ## Inverloch: a guided tour (30 December 2026)
@@ -12317,3 +12318,21 @@ Ash: "On foot I often see black and white labels that I cant actually get to. Pl
 - **What counts as in the way:** anything in the walls' grid at least 2.2 m wide and 4 m long, taken as 4.5 m high. Not a stall, a shed, a fence, a car or a tree. Bush doesn't either: you can walk through most of it, and a lot of it isn't in the grid. One name's looked at in each frame, and it goes at the second look that can't see it, so it doesn't blink as a corner goes past.
 - **Sky view, cars, planes, the drone and the animals** have the names they had: the model only asks while `anOnFoot()` (`tools/town/inverloch_names_on_foot.py`, **lost in a rebuild from source, so run it again after one**). Street names, the names over people's heads, and the fade indoors (`hush`) weren't touched.
 - `node --test tools/test-inverloch-foot-names.mjs`
+
+## All three towns: with Use mouse, point to steer (on a computer, 1 January 2027)
+
+Ash, of driving in Escape Artist: "left click accelerates which is good however i cant turn without accelerating". Then, of a plan to put that right: "Make this update, In everything not just escape artist. Only affect 'Use mouse' controls not wasd and not mobile". Cars, buses and
+everything else on the ground; flying is as it was, but for the view.
+
+- **No button needed to steer.** The car heads for the spot on the road under the mouse: far ahead for a small correction, close for a tight turn. Let go and it rolls on, still turning. It took a button held before, so you couldn't turn without going faster or braking, and how far it turned went by how far out the mouse was, not by
+  where you were pointing. `townMouseAim` finds the spot and the bend that goes from the car through it, and `steer` gives the wheel as much as that bend takes at this speed (on the handbrake, the nose round to the spot and no further).
+  Up at the sky, or a long way off, it's the spot two seconds ahead, that way. And at speed it takes nothing nearer than it can steer for (`near`: a second and a half at 100 km/h), or the mouse resting half way up the screen had the car wandering 3 m either side of its lane at 100 km/h.
+- **Left goes, right brakes and then reverses** (`F.stick.y` only). Both held, and a drag, still looks round. The keys still drive: from the first one it's theirs, and the mouse's again as you press a button.
+- **Scroll up is Boost, scroll down the Handbrake** (`C.wheel`): each notch is a bit more of it, and the other way ends it. Shift and Space still do them.
+- **Autodrive is On, On click or Off**, in the row under the car's own buttons, and **G goes round the three** (`ezMode`, `ezSet`). On follows the street (it was Drive for me). On click is how it opens: a click on a spot drives you there. Off: a click never sets it off, so the pedals answer at once, with no 0.18 s wait to see if it was a click, and a quick tap is always the same small nudge,
+  about half a metre (`F.tap`). Off is kept in the browser (`an3d-autodrive`). On isn't: take the wheel and it's back to the one before. In Escape Artist it's Off, and yours again after.
+- **It flashes each time a click sets the car off** (Ash: "to indicate they can turn it off"). Once you've held the left button to drive three times, a note goes up over it as well: "If you don't like Autodrive, you can turn it off here." Its cross puts it away for good; left alone it goes after 12 seconds and isn't back for an hour (`an3d-autodrive-note`).
+- **Go to's Autodrive is Drive Me** with Use mouse, so the two aren't mixed up (`bsDriveMe`). On a phone and with WASD there's no Autodrive button in the car, so it's still Autodrive there, as it's called in the guided tour. G stops it.
+- **The view follows by itself** (Ash: "in use mouse the camera should auto follow unless the user is trying to override"): half a second after you let go of it, it goes back behind the car, a plane or the helicopter. Before, once you'd turned it, it stayed.
+- **Tried** in the built town, headless, with real mouse events: pointed along a path through Inverloch's streets at 45 km/h on average, with two corners in it, the car kept 0.18 m from it on average, and 0.7 m for 95% of the way. In the sums it was tuned by, at the same hand, it kept 0.6 m in a lane change and 0.7 m round a corner, where the old steering kept 1.0 and 1.5. **Not tried with a real hand on a mouse, or on a trackpad.**
+- No touch or pointer listener, timer under a thumb, fetch or page change on a phone. `node --test tools/test-explore-mouse-drive.mjs`.
