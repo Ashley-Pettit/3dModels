@@ -114,8 +114,8 @@ export function toFun(T, f, fly) { if (busy(T)) return false; const F = fly?.();
 
 // ---- the button tour: each step flashes a real button and says what it does. `at`: what to flash; `key`: its key on a computer; `panel`: the Go to box is open for it
 const see = e => e && !e.hidden && e.getClientRects().length ? e : null, by = id => see(document.getElementById(id)), how = k => see(document.querySelector(`.bs-gps-box [data-how="${k}"]`));
-// (Go to's way there with the car at the wheel: it's Drive Me with Use mouse, where Autodrive is a button in the car. bsDriveMe in app.html)
-const driveMe = touch => !touch && globalThis.document?.body.classList.contains("bsgmap") ? "Drive Me" : "Autodrive";
+// (Go to's way there with the car at the wheel: Drive Me, but Autodrive still with WASD on a computer. bsDriveMe in app.html)
+const driveMe = touch => touch || globalThis.document?.body.classList.contains("bsgmap") ? "Drive Me" : "Autodrive";
 export const steps = touch => [
   ...(touch ? [{ n: "Move", t: "Push it with your left thumb to walk. The further you push, the faster you go. Drag anywhere else on the screen to look around.", at: () => see(document.querySelectorAll(".bs-joy")[0]) }]
     : [{ n: "Your keys", t: "W, A, S and D walk you about, and Space jumps. This box changes to suit whatever you're in.", at: () => by("bsKeys") }, !globalThis.document?.body.classList.contains("bsgmap") ? { n: "Your mouse", t: "Right click swaps the mouse between looking around and being a pointer for the menus.", at: () => by("bsLockBtn") } : { n: "Your mouse", t: "Click where you want to walk. Hold the button and drag to look around.", at: () => by("bsKeys") }]),
