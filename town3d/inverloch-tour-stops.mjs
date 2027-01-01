@@ -1,7 +1,7 @@
 // The stops on the guided tour of Inverloch Prime (inverloch-tour.mjs runs them). Only the best looking parts of town, the places you can walk into and the things you can get into: every one was watched from the tour's own view before it went in.
 //
 // Each: id; n: its name; at: where you start, [x, z, which way you face, up or down], and where Next and Resume can put you;
-// on: true if it carries straight on from the stop before, with no jump; when: (T) => is there anything to see there just now; acts: what happens (the words for them are in inverloch-tour.mjs, DO);
+// on: true if it carries straight on from the stop before, with no jump; night: true if it's dark there (T.night, in app.html: it's day again, or whatever you'd picked, at the next one); when: (T) => is there anything to see there just now; acts: what happens (the words for them are in inverloch-tour.mjs, DO);
 // say: what Emma (E) and Stuart (S) tell you there, a line at a time: how many seconds it takes, the words as they were recorded, and if it needs it { at: how long after you see the place (0.35), or after the line before (0.45);
 // on: [which act, how far through it, 0 to 1], if it waits for that; when: (T) => only if; show: what it shows you as it's said (SHOW, in inverloch-tour.mjs) }. Its recording is voice/tour/<id>.mp3 for the first, <id>2.mp3 for the second and so on, and its words are on the card.
 //
@@ -16,7 +16,7 @@ const E = (secs, words, more) => ({ by: "E", secs, words, ...more }), S = (secs,
 export const STOPS = [
   { id: "signs", n: "Welcome to Inverloch", at: [-98.8, -350.7, 0, .02], say: [
       E(7.5, "Welcome to Inverloch! Sit back and enjoy the ride. Look around as you go, and pause or stop whenever you like."),
-      S(9.5, "About six and a half thousand people live here, where Anderson Inlet meets Bass Strait. The Bunurong people have cared for this coast for thousands of years.")],
+      S(9.0, "About seven thousand people live here, where Anderson Inlet meets Bass Strait. The Bunurong people have cared for this coast for thousands of years.")],
     acts: [{ stay: 6.5, see: [-97.5, -366, 2.2] }, { walk: [[-99.8, -352.6], [-105, -353.8], [-112, -354.4], [-118.6, -355.6], [-122, -359], [-123.4, -362.5]], v: 2.9, see: [[0, .3, -108, -358, 2.4]], thru: true }] },
   { id: "arcade", on: true, n: "The arcade", at: [-123.2, -361.6, .15, 0], say: [
       E(4.4, "This arcade is a handy short cut, from the main street through to the supermarket."),
@@ -43,7 +43,7 @@ export const STOPS = [
       S(8.6, "Then pick how you'll get there. Drive it yourself and follow the line. Let Autodrive take you, like it is now. Or jump straight there.", { show: ["goto", [[2, "how", "you"], [4.4, "how", "auto"], [6.9, "how", "jump"]]] }),
       E(11.5, "On the corner down here is the Esplanade Hotel, or the Espy. It was first licensed in 1896. That one burned down in 1934, and this one took its place.", { on: [1, .3] }),
       S(7.0, "If you want the wheel, push the stick or press a driving key, and it's yours. The tour waits until you press Resume."),
-      E(6.3, "On census night in 2011, about half the houses in town were empty. They're mostly holiday homes.")],
+      E(9.8, "At the 2021 census, about forty per cent of the homes here were empty, as so many are holiday homes. The town swells over summer, and on long weekends.")],
     // (from a quarter of the way down A'Beckett Street to 20 m short of the roundabout by the BP: the last spot is its give way line)
     acts: [{ ride: [-340.3, -375.8], put: [-341.7, -373.4, 1.44, 0, 8] },
       // (40 km/h, easing off well before the zebra by the clock and giving way there, then stopping at the stop sign at the end before the left into Williams Street. by: the line it takes round that corner, in its own lane and clear of the painted island)
@@ -54,9 +54,10 @@ export const STOPS = [
     acts: [{ stay: 1.6 }, { walk: [[8, -272.45], [8.8, -273.4], [9.75, -273.9], [10.08, -274.6], [10.25, -275.5], [11.6, -275.5], [13.7, -275.8], [14.6, -277.2], [14.4, -279.6]], v: 2.5, see: [[.52, 1.1, 10.6, -281.4, 1.4]] }, { stay: 2.2, turn: -.5 }] },
   { id: "glade", n: "The Glade", at: [-13, -202.6, -1.45, 0], say: [
       E(6.8, "This is The Glade. The Soundshell was a Lions Club project, and it opened in November 2021."),
-      E(8.9, "On the last Sunday of the month, the Lions run a farmers' market here, from nine until one. Everything's grown or made in Gippsland, and you can bring the dog."),
+      E(9.0, "On the last Sunday of each month, the Lions run a farmers' market here, from eight until one. Everything's grown or made in Gippsland, and you can bring the dog."),
+      E(4.4, "Over the summer holidays, there are twilight markets with music on Wednesdays, too."),
       E(8.2, "There's another market on the third Saturday. And if you feel like a walk, the foreshore track is five kilometres there and back, with views over the inlet.")],
-    acts: [{ walk: [[-4, -202.4], [14, -202], [31, -201.4], [40.5, -198.5], [40, -191]], v: 3, see: [[.8, 1.1, 17, -181, 3]] }, { stay: 5.5, see: [17, -181, 3] }] },
+    acts: [{ walk: [[-4, -202.4], [14, -202], [31, -201.4], [40.5, -198.5], [40, -191]], v: 3, see: [[.8, 1.1, 17, -181, 3]] }, { stay: 8.5, see: [17, -181, 3] }] },
   { id: "ripple", n: "The Ripple and the Rocket Shed", at: [133, -193.5, 1.9, .03], say: [
       S(8.1, "The Ripple brought people and freight to Inverloch by sea for about 40 years. The rockets in that shed fired a line out to ships in trouble."),
       S(6.5, "This one's a replica. It was paid for with grants, donations, raffles and even a billy cart derby.")],
@@ -115,6 +116,11 @@ export const STOPS = [
       S(6.7, "This lookout is new. It was finished in 2026. If you're lucky, you might see a whale from up here."),
       S(7.1, "There are stairs down to the beach. At low tide you can explore the rocks. Just check the tide and the swell before you go.", { on: [4, 0] })],
     acts: [{ walk: [[-5180.4, 3685.6], [-5176.4, 3692], [-5172.4, 3697]], v: 2.6, pitch: -.05 }, { stay: 5, pitch: -.12 }, { stay: 6, till: 2, turn: 1.2, pitch: -.06 }, { cut: [-5079, 3754, 2.54, .06] }, { walk: [[-5083, 3760], [-5087, 3768], [-5090, 3774]], v: 3.4, see: [[0, 1.1, -5107, 3795, 9]] }, { stay: 2.5, see: [-5107, 3795, 9] }] },
+  // (Ash, 1 January 2027: "Add day/night to the tour")
+  { id: "night", night: true, n: "Inverloch at night", when: T => !!T.night, at: [-275, -440, 0, .5], say: [
+      E(6.3, "It's lovely after dark, too. On New Year's Eve, there are fireworks here, over the Recreation Reserve."),
+      S(5.1, "You can swap between day and night yourself. Just open Settings, and it's right at the top.", { show: ["light", "#bsMeBtn"] })],
+    acts: [{ stay: 14, see: [-275, -559, 72] }] },
   { id: "games", n: "There are games, too", when: T => T.gamesOn !== false, at: [-214, -645, .71, .03], say: [
       S(8.2, "There are games, too. This is where Escape Artist starts. One of you is on the run, and everyone else is the police!"),
       S(3.9, "If you'd like a game, press Go to, then Games.", { show: ["goto", [[.9, "light"], [1.9, "open"], [2.8, "games"]]] })],
