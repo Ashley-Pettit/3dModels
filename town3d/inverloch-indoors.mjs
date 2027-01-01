@@ -15,6 +15,9 @@ import * as hubIn from "./inverloch-hub-inside.mjs?v=9";
 import * as arcade from "./inverloch-arcade.mjs?v=4";
 import * as scott from "./inverloch-scott-arcade.mjs?v=7";
 import { PUB } from "./inverloch-inlet-inside.mjs?v=2";
+import * as top from "./inverloch-abeckett-top.mjs?v=12";
+import * as surf from "./inverloch-surf-club.mjs?v=9";
+import * as mitre from "./inverloch-mitre10.mjs?v=6";   // (these three: the same ?v= as in inverloch-rods-list.mjs and app.html, or a browser fetches them twice)
 
 export const PAST = 1.5, BACK = 1.3, FLOOR_FROM = 1.8, FLOOR_TO = 6;   // how far through a doorway you stop, how far from a wall, and how far through one the floor's a spot of its own
 // how far a swipe turns you in there, of what it does outside (Ash, 30 December 2026: "When inside a building, the swipe pivot on mobile ... Increase by amount 20% from current"). It was the same as outside. A finger's only: app.html's pointermove
@@ -49,6 +52,14 @@ export const places = ({ to }) => { const house = { leave: "Leave house", house:
     // (The Inlet, the pub: in at the cafe's door, under its porch, or the main ones. Ash, 30 December 2026: "i want to be able to walk inside the inlet hotel and get a beer")
     { ...PUB, rooms: rects(PUB.rooms), doors: PUB.doors.map(d => gap(...d)) },
   ].map(P => { for (const d of P.doors) { const [a0, b0] = d.p, [a1, b1] = d.q, L = Math.hypot(a1 - a0, b1 - b0); Object.assign(d, { c: [(a0 + a1) / 2, (b0 + b1) / 2], half: L / 2, t: [(a1 - a0) / L, (b1 - b0) / L] }); d.n = [d.t[1], -d.t[0]]; if (!P.region) d.out = [1, -1].some(s => !roomOf(P, d.c[0] + d.n[0] * s * .6, d.c[1] + d.n[1] * s * .6)); } return P; }); };
+// The other buildings you can walk into: nothing about getting round them changes, only the names out in the town go (ROOFED, below). In each one's own metres: [from, to, from, to]. Mitre 10's drive-through, the surf club's garage
+// and the corner at the back of it, and the fire station's engine bays. (Ash, 1 January 2027: "if inside a building, don't show locations, as the black and white things". These are all there were: every spot in town with a roof over it
+// and walls round it was looked at that day. A verandah, a picnic shelter or a carport is still outside)
+export const ROOFED = [
+  { id: "mitre10", at: mitre.at, from: mitre.uv, rooms: [[mitre.SHED.u0, mitre.SHED.u2, ...mitre.DOOR.slice(0, 2)]] },
+  { id: "surf-club", at: surf.at, from: surf.uv, rooms: [[surf.IN.u0, surf.IN.u1, surf.IN.v0, surf.IN.v1], [surf.IN.u2, surf.IN.u0, surf.IN.v2, surf.IN.v1]] },
+  { id: "fire-station", at: top.at, from: top.uv, rooms: [top.STATION.bays] },
+];
 // the room at a spot (a, b), or null. `k`: how far outside one still counts
 export const roomOf = (P, a, b, k = .12) => P.rooms.find(({ r }) => a > r[0] - k && a < r[1] + k && b > r[2] - k && b < r[3] + k) || null;
 // the doorway a line of sight goes through first, from (a, b) y over the floor: { d, t: how far, side: which side of it you're on }, or null
@@ -75,6 +86,8 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false,
   const bounds = new Map(L.map(P => { const xs = P.rooms.flatMap(({ r }) => [[r[0], r[2]], [r[0], r[3]], [r[1], r[2]], [r[1], r[3]]].map(q => P.at(...q))); return [P, [Math.min(...xs.map(q => q[0])), Math.max(...xs.map(q => q[0])), Math.min(...xs.map(q => q[1])), Math.max(...xs.map(q => q[1]))]]; }));
   const by = (x, z, k) => L.filter(P => { const b = bounds.get(P); return x > b[0] - k && x < b[1] + k && z > b[2] - k && z < b[3] + k; });
   Q.where = (x, z, k = .12) => { for (const P of by(x, z, 1)) { const R = roomOf(P, ...P.from(x, z), k); if (R) return { P, room: R.n }; } return null; };
+  // under a roof there's no seeing the town from: any of the seven, or one of the others. `k` as for where, 1 m at most
+  Q.under = (x, z, k = .12) => !!Q.where(x, z, k) || ROOFED.some(P => { const [a, b] = P.from(x, z); return P.rooms.some(r => a > r[0] - k && a < r[1] + k && b > r[2] - k && b < r[3] + k); });
   // the way there round what's in the way: the houses have their own, and these use the same finder, on the town's own walls. Made once, as you first go in, with nothing touching the screen
   const plan = P => P.plan ||= homes.planner(P, (a, b, r) => { const [x, z] = P.at(a, b); return Math.max(0, T.invStatic?.depth(x, z, 0, 0, r + .16) || 0); });
   const way = (P, x0, z0, x1, z1) => P.house ? T.openHouse?.way(x0, z0, x1, z1) : plan(P).route(...P.from(x0, z0), ...P.from(x1, z1))?.map(q => P.at(...q));
@@ -97,11 +110,11 @@ export function installIndoors(T, m, { root, fly, to, floor, menu = () => false,
     const via = way(P, F.pos.x, F.pos.z, x, z); if (!via?.length) return false; F.goTo = { x, z, via, look: [lx, lz], last: [F.pos.x, F.pos.z], stuck: 0 }; return true; };
   out.onclick = () => { out.blur(); Q.leave(); };
   const show = w => { Q.on = w; document.body.classList.toggle("bsindoor", !!w); if (!w) return; if (room.textContent !== w.room) room.textContent = w.room; if (name.textContent !== w.P.n) name.textContent = w.P.n; if (out.textContent !== w.P.leave) out.textContent = w.P.leave; };
-  // the names of what's out in the town ("Primary School", and "The Hub" from inside The Hub) showed through the walls, so they fade out while you're in a room. It's one number on the one box they're all in, once going in and once coming
-  // out: that moves nothing on the page, so it needn't wait for a finger to lift
+  // the names of what's out in the town ("Primary School", and "The Hub" from inside The Hub) showed through the walls, so they fade out while you're in there. It's one number on the one box they're all in, once going in and once coming
+  // out: that moves nothing on the page, so it needn't wait for a finger to lift. Once they've gone you have to be a metre clear of every room before they're back: between two rooms, or in a thick doorway, they came up for a moment
   let hushed = false; const hush = on => { if (on === hushed) return; const L = names(); if (!L) return; hushed = on; L.style.transition = "opacity .2s"; L.style.opacity = on ? "0" : ""; };
   // (in a doorway you're still in the room you came from. Two looks the same before it changes, and never with a finger down or a menu open)
-  let n = 0, was = "", next = 0; Q.frame = () => { const now = performance.now(); if (Q.dead || (++n % 10 && now < next)) return; next = now + 170; const F = fly(); if (!F) return; const at = T.walk && F.walk && !F.drive && !T.tween, w = at ? Q.where(F.pos.x, F.pos.z) || (Q.on && Q.where(F.pos.x, F.pos.z, .7) ? Q.on : null) : null, key = w ? w.P.id + w.room : ""; if (key !== was) { was = key; return; } hush(!!w);
+  let n = 0, was = "", next = 0; Q.frame = () => { const now = performance.now(); if (Q.dead || (++n % 10 && now < next)) return; next = now + 170; const F = fly(); if (!F) return; const at = T.walk && F.walk && !F.drive && !T.tween, w = at ? Q.where(F.pos.x, F.pos.z) || (Q.on && Q.where(F.pos.x, F.pos.z, .7) ? Q.on : null) : null, key = w ? w.P.id + w.room : ""; hush(!!at && Q.under(F.pos.x, F.pos.z, hushed ? 1 : .12)); if (key !== was) { was = key; return; }
     if (key === (Q.on ? Q.on.P.id + Q.on.room : "") || F.touches?.size || F.joys?.some(j => j.held()) || menu()) return; if (w && !w.P.house) plan(w.P).planned(); show(w); };
   // The Hub or the arcade you're in, or null (a doorway counts, and so do the walls between its rooms). Asked several times a frame, so nothing's made
   const halls = L.filter(P => !P.house); Q.hall = (x, z) => { if (Q.dead) return null; for (const P of halls) { const b = bounds.get(P); if (x < b[0] - .3 || x > b[1] + .3 || z < b[2] - .3 || z > b[3] + .3) continue; const [u, w] = P.from(x, z); if (roomOf(P, u, w, .3)) return P; } return null; };

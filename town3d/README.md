@@ -10811,6 +10811,13 @@ Good to know:
 
 **The names out in the town (30 December 2026).** "Primary School", and "The Hub" from inside The Hub, showed through the walls (Ash's list of known issues). They fade while you're in a room of any of the six buildings, and come back as you leave, or go up to Sky view (`hush`). A doorway counts as the room you came from.
 
+On 1 January 2027 Ash said "if inside a building, don't show locations, as the black and white things". So they go in every building you can walk into, not only the ones with rooms:
+
+- **The rest of them** (`ROOFED`): Mitre 10's drive-through, the surf club's garage and the fire station. Only the names go: you walk and turn as you do outside, and there's no room's name in the corner. To add one, put its rooms there in its own metres.
+- **How they were found:** every spot in town with a roof over it and walls round it that you can walk to, off the built town's own shapes and walls, then looked at one by one. A verandah, a picnic shelter, a carport or the undercover parking at 10 A'Beckett Street is still outside. 1 Albatross Drive's garage has no way in.
+- **No flash between rooms** (`Q.under`): with a thumb on the stick they could come up for a moment in a thick doorway, or in a gap the rooms don't cover. Once they've gone, you have to be a metre clear of every room before they're back.
+- Sky view, outdoors and people's names ("Pharmacist", "Tap to chat") are as they were. Street names never showed in there.
+
 ## Explore: the plane's a scenic flights one (all three towns, 29 December 2026)
 
 Ash: "Let's go with a scenic flights plane instead" (of a flying doctor one, a few minutes earlier). Same plane, new paint, in `townPlaneParts` (`app.html`, `TOUR`), for yours and everyone else's. The golden plane and the police's are the same to the last triangle.
