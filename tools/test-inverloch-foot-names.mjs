@@ -62,4 +62,6 @@ test("each frame looks at one name, and one you can see is there within a few", 
 
 test("it stands on a deck where there is one, and nothing's fetched, timed, drawn or listened for", () => {
   const names = footNames({ trace: () => null, ground: () => -1, deck: () => 3 }), [x, z] = SPOTS.jetty; for (let i = 0; i < 12; i++) names(eye(x, z + 20)); assert.equal(names(eye(x, z + 20))({ id: "jetty" }).y, 3 + UP);
-  assert.doesNotMatch(SRC, /fetch\(|setTimeout|setInterval|addEventListener|requestAnimationFrame|document\./); assert.match(app, /insiding, naming, packing \}\)\]/); assert.match(app, /insideAsset, namesAsset, packAsset\]\) =>/); });
+  assert.doesNotMatch(SRC, /fetch\(|setTimeout|setInterval|addEventListener|requestAnimationFrame|document\./);
+  // (the town waits for it with its other files, and it's the same place along in what it waits for as in what it gets: one out, and each file after it is taken for the next)
+  const [, want, got] = app.match(/T\.stall\.pieces\(\{ ([^{}]+) \}\)\]\)\.then\(\(\[lib, ([^\]]+)\]\) =>/); assert.ok(want.split(", ").includes("naming")); assert.equal(got.split(", ").length, want.split(", ").length); assert.equal(got.split(", ").indexOf("namesAsset"), want.split(", ").indexOf("naming")); });
