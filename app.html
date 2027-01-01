@@ -76304,27 +76304,33 @@ ${q}`); };
   // view through the pointer (townRayAt). Back come a: how far round to the spot is from the way the car's pointing (right is more than 0), and k: how tight a bend goes from here through it, 1 over its radius. The same bend does for backing up to a
   // spot behind you. Up at the sky, or a long way off, it's the spot two seconds ahead, that way. And no nearer than `near`, which grows with the speed: with the mouse resting half way up the screen the spot's only 7 m ahead, and at 100 km/h a
   // car that went for it wandered 3 m either side of its lane (0.5 m like this, and it was 0.5 by the old steering too). soft: half a metre either side of dead ahead it turns less than it should, so a hand that isn't quite still doesn't wag the nose
-  function townMouseAim(R, car, ground) {
-    const v = Math.abs(car.v), near = Math.max(3, v * Math.min(1.7, 0.4 + 0.04 * v)), far = Math.max(near, bsClamp(2 * v, 16, 60)), flat = Math.hypot(R.dx, R.dz) || 1e-6, end = (far + Math.hypot(R.x - car.x, R.z - car.z)) / flat;
-    const under = t => R.y + R.dy * t <= ground(R.x + R.dx * t, R.z + R.dz * t); let t = end;
-    for (let a = 0.5, b = a; b < end; a = b) { b = Math.min(end, a + Math.max(0.8, a * 0.1)); if (under(b)) { for (let i = 0; i < 7; i++) { const c = (a + b) / 2; if (under(c)) b = c; else a = c; } t = b; break; } }
-    const x = R.x + R.dx * t - car.x, z = R.z + R.dz * t - car.z, s = z * Math.sin(car.h) - x * Math.cos(car.h), f = x * Math.sin(car.h) + z * Math.cos(car.h), d = Math.hypot(f, s);
-    if (!(d > 0.01)) return { a: 0, k: 0 };
-    return { a: Math.atan2(s, f), k: 2 * s / d / bsClamp(d, near, far) * Math.min(1, Math.abs(s) / 0.5) }; }
-  // Use mouse, with the left button held: how fast to go for the spot the mouse is on (Ash, 1 January 2027, picking it from a list: "Point close to go slow, point far to go fast", with the car easing off for a tight bend). About 45 km/h for a spot 7 m ahead, 60 at 11 m
-  // (the mouse resting half way up the screen), 75 at 15 m, and from 30 m on there's no limit but the car's own. A spot to the side or behind is as near as it is across. And never faster than 80% of what the car can take the bend that goes through it at. L: how much of the wheel that bend takes, and u: the speed at
-  // which the car has lost half of what it can steer, each as `steer` has them. fade: how fast it loses it. In metres a second; Infinity: flat out
-  const PACE_LOW = 3, PACE_FAR = 30;
-  function townMousePace(R, car, ground, wheel) {
-    const flat = Math.hypot(R.dx, R.dz) || 1e-6, end = (60 + Math.hypot(R.x - car.x, R.z - car.z)) / flat, under = t => R.y + R.dy * t <= ground(R.x + R.dx * t, R.z + R.dz * t); let t = end;
-    if (R.dy < 0.3) for (let a = 0.5, b = a; b < end; a = b) { b = Math.min(end, a + Math.max(0.8, a * 0.1)); if (under(b)) { for (let i = 0; i < 6; i++) { const c = (a + b) / 2; if (under(c)) b = c; else a = c; } t = b; break; } }
-    const x = R.x + R.dx * t - car.x, z = R.z + R.dz * t - car.z, s = Math.abs(z * Math.sin(car.h) - x * Math.cos(car.h)), f = x * Math.sin(car.h) + z * Math.cos(car.h), d = Math.hypot(Math.max(0, f), s);
+  function townMouseSpot(R, car, ground, far) {  // where that is: metres ahead of the car and to its right, no further off than far
+    const flat = Math.hypot(R.dx, R.dz) || 1e-6, end = (far + Math.hypot(R.x - car.x, R.z - car.z)) / flat, under = t => R.y + R.dy * t <= ground(R.x + R.dx * t, R.z + R.dz * t); let t = end;
+    if (R.dy < 0.3) for (let a = 0.5, b = a; b < end; a = b) { b = Math.min(end, a + Math.max(0.8, a * 0.1)); if (under(b)) { for (let i = 0; i < 7; i++) { const c = (a + b) / 2; if (under(c)) b = c; else a = c; } t = b; break; } }
+    const x = R.x + R.dx * t - car.x, z = R.z + R.dz * t - car.z; return [x * Math.sin(car.h) + z * Math.cos(car.h), z * Math.sin(car.h) - x * Math.cos(car.h)]; }
+  // how far the spot is from the car's tail and the strip straight behind it, as wide as the car: 0 in it, and half as much again to the side as ahead, so there isn't much between braking and turning. size: half its width, and half its length (as townTrafficBodies has them)
+  const townMouseGap = (f, s, [w, l]) => Math.hypot(Math.max(0, f + 0.6 * l), 1.5 * Math.max(0, Math.abs(s) - w));
+  function townMouseAim(R, car, ground, size = townTrafficBodies.car) {
+    const v = Math.abs(car.v), near = Math.max(3, v * Math.min(1.7, 0.4 + 0.04 * v)), far = Math.max(near, bsClamp(2 * v, 16, 60)), [f, s] = townMouseSpot(R, car, ground, far), d = Math.hypot(f, s), gap = townMouseGap(f, s, size);
+    if (!(d > 0.01)) return { a: 0, k: 0, gap };
+    return { a: Math.atan2(s, f), k: 2 * s / d / bsClamp(d, near, far) * Math.min(1, Math.abs(s) / 0.5), gap }; }
+  // Use mouse, with the left button held: how fast to go for the spot the mouse is on, in one piece all round the car (Ash, 1 January 2027, picking it from a list: "Point close to go slow, point far to go fast". Then the next morning: "perhaps the mouse behind the car should be brake?" and "we'd
+  // also need to reconsider the whole mouse zone with how accel works"). It goes by how far the spot is from the car's tail (townMouseGap):
+  // - ahead: from 30 m on there's no limit but the car's own. 75 km/h at 15 m, 60 at 11 m (the mouse resting half way up the screen), 45 at 7 m, and under 25 on the car itself
+  // - straight behind, as wide as the car: 0, so it brakes, and stays stopped
+  // - to the side, and behind to one side: a tight turn, at 16 km/h at most where the car can't get round any faster, and slower the nearer the spot is to the car
+  // And never faster than 80% of what the car can take the bend that goes through the spot at. L: how much of the wheel that bend takes, and u: the speed at which the car has lost half of what it can steer, each as `steer` has them. fade: how fast it loses it. In metres a second; Infinity: flat out
+  const PACE_TURN = 4.5, PACE_FAR = 30;
+  function townMousePace(R, car, ground, wheel, size = townTrafficBodies.car) {
+    const [f, s0] = townMouseSpot(R, car, ground, 60), s = Math.abs(s0), g = townMouseGap(f, s, size), far = PACE_FAR + 0.6 * size[1];
     const { L, u, fade } = wheel(2 * s / Math.max(0.01, f * f + s * s) * Math.min(1, s / 0.5)), bend = L >= 0.55 ? 0 : 0.8 * u * Math.sqrt((0.55 / Math.max(1e-6, L) - 1) / fade);
-    return Math.max(PACE_LOW, Math.min(d >= PACE_FAR ? Infinity : 120 / 3.6 * (d / PACE_FAR) ** 0.7, bend)); }
+    return Math.min(g >= far ? Infinity : 120 / 3.6 * (g / far) ** 0.74, Math.max(PACE_TURN, bend)); }
+  // and the pedal that takes: [how much (1: all of it, less than 0: the brake), whether it's holding it still]. It pulls away as gently as the spot is close, from half to all of it, and eases off as it gets there. A little over the speed it only rolls. Straight behind, it's as hard a brake as the right button
+  function townMousePedal(v, to) { if (to < 0.3 && v > -1) return v < 1 ? [0, true] : [-1, false]; const e = to - v; return [e > 0 ? Math.min(1, e / 1.5) * Math.min(1, 0.45 + to / 22) : e > -0.8 ? 0 : Math.max(-1, (e + 0.8) / 3.75), false]; }
   // backing up with it: how much of the wheel brings the nose round to the spot (Ash, the same day, the same list: "Reverse towards where you point ... the nose would come round to the mouse"). It swung away from it, as a real car's does. All of it from 35 degrees out, easing off as it
   // comes round. tail: the wheel that backs the car through the spot, which it still does for one behind you (the bottom of the screen): from 100 degrees round the one turns into the other
   function townMouseBack(a, tail) { const r = Math.abs(a), w = bsClamp((r - 1.75) / 0.55, 0, 1), nose = -bsClamp(a * Math.min(1, r / 0.15) / 0.6, -1, 1); return nose * (1 - w) + tail * w; }
-  // is the mouse on somebody? Within 2.2 m of the line through it, and no more than 60 m off. L: everybody else here (T.peers.list)
+  // is the mouse on somebody? Within 2.2 m of the line through it, and no more than 75 m off. L: everybody else here (T.peers.list)
   function townMouseOn(R, L) { return L.some(q => { if (q.high) return false; const x = q.x - R.x, y = q.y + 0.7 - R.y, z = q.z - R.z, a = x * R.dx + y * R.dy + z * R.dz; return a > 0 && a < 75 && Math.hypot(x - R.dx * a, y - R.dy * a, z - R.dz * a) < 2.2; }); }
   function townRayAt(m, F, sx, sy, fov0 = 50) {
     const r0 = $("bsTown").getBoundingClientRect(), w = r0.width, h = r0.height; if (!w || !h || !m) return null;
@@ -79651,6 +79657,7 @@ ${q}`); };
     // whether something fits there: points along and across it (metres from its middle) clear of buildings, and out of deep water
     const CAR = [[2.1, 0.8], [2.1, -0.8], [-2.1, 0.8], [-2.1, -0.8], [0, 0]], TRUCK = [[3.4, 1.05], [3.4, -1.05], [-3.3, 1.05], [-3.3, -1.05], [0, 0], [1.6, 1.05], [-1.6, 1.05], [1.6, -1.05], [-1.6, -1.05]], PLANE = [[2.7, 0], [0, 0], [-4.2, 0], [0.2, 5.2], [0.2, -5.2]], BUS = [[5.4, 1.2], [5.4, -1.2], [-5.4, 1.2], [-5.4, -1.2], [2.7, 1.2], [2.7, -1.2], [0, 0], [-2.7, 1.2], [-2.7, -1.2]], MOTO = [[0.95, 0.3], [0.95, -0.3], [-0.95, 0.3], [-0.95, -0.3], [0, 0]];
     // (the surf club's vehicles aren't a car's size: the same points for each, and which of townTrafficBodies it is)
+    const mouseSize = () => car.ses || car.fire ? [1.12, 3.45] : townTrafficBodies[car.bus ? "bus" : car.moto ? "moto" : car.U?.body ? car.unit : "car"];  // (Use mouse: what you're driving, half as wide and half as long, for where its tail is: townMouseGap)
     const UNIT_PTS = {}, unitPts = o => { const b = o?.unit && townTrafficBodies[o.unit]; return b ? UNIT_PTS[o.unit] ||= Object.assign([[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 0]].map(([l, w]) => [l * b[1] * 0.94, w * b[0] * 0.85]), { body: b }) : null; };
     const fits = (pts, x, z, h) => { const s = Math.sin(h), c = Math.cos(h);
       const roadActor = pts === CAR || pts === BUS || pts === TRUCK || pts === MOTO || !!pts.body;
@@ -80320,7 +80327,7 @@ ${q}`); };
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     // driving with Use mouse on a computer (1 January 2027): the mouse first, and the keys in a line at the end
-    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: the further ahead you point, the faster"], [["Right"], "Hold to brake, then reverse"], [["Scroll \u2191"], "Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["Left", "Right"], "Hold both and drag to look around"], [["W", "A", "S", "D"], "Drive with the keys instead"]];
+    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: point far ahead for fast, close for slow, and straight behind the car to brake"], [["Right"], "Hold to brake, then reverse"], [["Scroll \u2191"], "Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["Left", "Right"], "Hold both and drag to look around"], [["W", "A", "S", "D"], "Drive with the keys instead"]];
     // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
     const KEYS_FLY = k => [[["Hold left"], k === "heli" ? "Fly where you point, down to land" : "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "plane" ? "Come down and land" : "Drag to pivot"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, or down to land"],
       [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
@@ -82646,7 +82653,7 @@ ${q}`); };
         // where you're looking. How much of the wheel that is comes further down, once it's known how the car turns at this speed. Never on a phone or with WASD
         if (F.mdOn) F.byKeys = false; else if (has("KeyW", "KeyS", "KeyA", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight")) F.byKeys = true;
         let ptr = null; F.aimX = 0; if (F.simple && !auto && !F.byKeys && !has("KeyA", "KeyD", "ArrowLeft", "ArrowRight") && !(F.numbTil > performance.now()) && !(T.tour?.on && !T.tour.paused) && (F.mdOn || Math.abs(off[0]) < 0.35)) {
-          const p = F.pointAt(), R = p && townRayAt(m, F, p[0], p[1], 60); if (R) { ptr = townMouseAim(R, car, ground); ptr.R = R; str = F.aimX = bsClamp(ptr.a / 0.6, -1, 1); } }
+          const p = F.pointAt(), R = p && townRayAt(m, F, p[0], p[1], 60); if (R) { ptr = townMouseAim(R, car, ground, mouseSize()); ptr.R = R; str = F.aimX = bsClamp(ptr.a / 0.6, -1, 1); } }
         dodgeStep();
         if (C.wait) { thr = 0; boost = false; car.v = 0; car.teamTil = 0; }  // on a race's grid: held still until Go (you can still look round)
         // the race's knock-backs (raceFx): the EMP spins you round on the spot, the magnet lifts you up and spins you, then double
@@ -82711,9 +82718,11 @@ ${q}`); };
             if (f >= 0.5 && !Tk.pop) { Tk.pop = true; gPop(car.x, car.y + 1.5, car.z); snd.whoosh(); } }  // a firework at the top
           if (f >= 1) { if (Tk.jump && !fits(CAR, car.x, car.z, car.h)) toRoad(car.x, car.z, 8);  /* (down on a house) */ car.trick = null; car.hop = 0; car.roll = 0; car.spinY = 0; snd.thud(0.8);
             if (Tk.spin && !Tk.hit) { car.teamTil = performance.now() + (Tk.gold ? 3000 : 1600); car.teamK = Tk.gold ? 2 : 1; fxBurst(car, Tk.gold); if (Tk.gold) gBurst(car, 3, 14, 0.2); snd.whoosh(); } } }  // (a bus: seven tenths of a car's speed and push, and a long way between its axles)  // the golden car: a fifth more top speed, push and boost
-        // Use mouse, the left button held: as fast as the spot it's on is far (car.pace, worked out below), so it eases off, and brakes if it has to, for a spot that's close or a tight bend. Boost is flat out, and so are the keys, a passenger's push and the handbrake
+        // Use mouse, the left button held: as fast as the spot it's on is far (car.pace, worked out below), so it eases off, and brakes if it has to, for a spot that's close or a tight bend, and straight behind the car it brakes to a stop. Boost is flat out, and so are the keys, a passenger's push and the handbrake
         const paced = !!ptr && F.mdOn && go > 0.05 && !boosting && !teamOn && !brake && !has("KeyW", "ArrowUp");
-        if (paced && car.pace != null) { const e = car.pace - v; go *= e > 0 ? Math.min(1, e / 1.5) : e > -0.8 ? 0 : Math.max(-1, (e + 0.8) / 3.75); if (go < -0.15) car.brk = true; }
+        let load = thr;  // (how hard the engine sounds as if it's working)
+        if (paced && car.pace != null) { const [p, still] = townMousePedal(v, car.pace); go *= p; if (still) v -= Math.sign(v) * Math.min(Math.abs(v), 6 * dt); if (go < -0.15 || still) car.brk = true; load = car.load = (car.load || 0) + (Math.max(0, go) - (car.load || 0)) * Math.min(1, dt * 6); }
+        else if (tap > 0 && ptr && !ptr.gap && !F.mdOn) go = 0;  // (a quick tap there isn't a nudge forwards)
         // the handbrake is not much of a brake (Ash, 14 November 2026: "unrealistic where it only slightly slows the car but
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
         const slide = brake && Math.abs(v) > 3;
@@ -82729,10 +82738,10 @@ ${q}`); };
         const KS = K / (C.tagPull || 1), lock = 0.55 / (1 + (Math.abs(v) / (8 * KS * (C.gripK || 1))) ** 2 * (car.U ? Math.min(1, KS) ** 2 : 1) * (R.lockFade ?? 1.2));
         const axle = car.bus ? 6.4 : 2.6, bend = (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : car.moto ? MB.turn : car.U?.turn || 1) * (car.striped ? 1.2 : 1);  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
         if (ptr) str = slide ? bsClamp(ptr.a / 0.25, -1, 1) * Math.sign(v) : bsClamp(Math.atan(ptr.k * axle / bend) / lock, -1, 1);  // (as much of the wheel as that bend takes. On the handbrake: the nose round to the spot, and no further)
-        if (ptr && !slide && (v < -0.1 || v < 0.5 && go < -0.05)) str = townMouseBack(ptr.a, str);  // (backing up, or about to)
-        // (the speed it's after, for the next frame. It comes and goes over a sixth of a second, so a hand that isn't quite still isn't felt. In Escape Artist and a race, pointing at anybody else in it is flat out too: a car you're chasing is always close)
-        if (ptr && paced) { let to = townMousePace(ptr.R, car, ground, k => ({ L: Math.atan(k * axle / bend), u: 8 * KS * (C.gripK || 1) / (car.U ? Math.min(1, KS) : 1), fade: R.lockFade ?? 1.2 })); if (to < vmax && (C.tagOn || T.race?.active?.()) && townMouseOn(ptr.R, T.peers?.list?.() || [])) to = Infinity;
-          to = Math.min(to, vmax + 3); car.pace = car.pace == null ? to : car.pace + (to - car.pace) * Math.min(1, dt * 6); } else car.pace = null;
+        if (ptr && !slide) str = v < -0.1 || v < 0.5 && go < -0.05 ? townMouseBack(ptr.a, str) : str * Math.min(1, ptr.gap / 1.2);  // (backing up, or about to. Otherwise, straight behind the car the wheels are straight: it's the brake there, and at speed a mouse a little to one side of the middle would have swerved it)
+        // (the speed it's after, for the next frame. It comes and goes over a sixth of a second, so a hand that isn't quite still isn't felt. In Escape Artist and a race, pointing at anybody else in it, ahead of you, is flat out too: a car you're chasing is always close. Somebody right behind you isn't in the way of the brake)
+        if (ptr && paced) { let to = townMousePace(ptr.R, car, ground, k => ({ L: Math.atan(k * axle / bend), u: 8 * KS * (C.gripK || 1) / (car.U ? Math.min(1, KS) : 1), fade: R.lockFade ?? 1.2 }), mouseSize()); if (to < vmax && Math.abs(ptr.a) < 1.3 && (C.tagOn || T.race?.active?.()) && townMouseOn(ptr.R, T.peers?.list?.() || [])) to = Infinity;
+          to = Math.min(to, vmax + 3); car.pace = car.pace == null ? to : car.pace + (to - car.pace) * Math.min(1, dt * (to < 0.3 ? 18 : 6)); } else car.pace = null;
         car.steer += (str * lock - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes (and by the speed itself for a slow one, or a boat on its trolley hardly turned at 40 km/h)
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => C.tagWall?.(car.x, car.z, car.h, x, z, h) ? 0 : T.traffic?.travel?.(car.bus ? "bus" : car.moto ? "moto" : car.U?.body ? car.unit : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;  // (tagWall: another police car in the way, in Escape Artist)
@@ -82854,9 +82863,9 @@ ${q}`); };
           signal = townIndicatorFlash(car, side, now);
         }
         if (MB) T.motoKit.balance(car.moto, car, { v: car.v, steer: car.steer, str, turn: R.carTurn / 100, slide, boost: boosting && !back && !car.boat && !bump, top: vTop * K, dt });  // (leaning into the bend, and the front wheel up on Boost)
-        sit(dt, signal); unTick(now, thr, bump > 0 && !brake);
+        sit(dt, signal); unTick(now, paced && car.pace < 2 ? 0 : thr, bump > 0 && !brake);  // (held still, or at a crawl, by where the mouse is: not stuck)
         const a = Math.abs(car.v), G = [0, 7, 14, 21, 30, 44, 60], g = Math.max(0, G.findIndex(q => a < q) - 1), top = G[g + 1] ?? 60;  // the engine rises through each gear and drops into the next
-        snd.set(0.18 + 0.82 * bsClamp((a - G[g]) / (top - G[g]), 0, 1), Math.abs(thr) > 0.05 && !brake ? 0.35 + 0.65 * Math.abs(thr) : 0.08, a, boosting || teamOn, slide ? 1 : Math.min(1, Math.abs(wrap(car.h - car.dir)) * 2.5));
+        snd.set(0.18 + 0.82 * bsClamp((a - G[g]) / (top - G[g]), 0, 1), Math.abs(load) > 0.05 && !brake ? 0.35 + 0.65 * Math.abs(load) : 0.08, a, boosting || teamOn, slide ? 1 : Math.min(1, Math.abs(wrap(car.h - car.dir)) * 2.5));
         showRing(boosting || charge < 0.999, boosting);
         if (camBack && a > 2) camBack = Math.max(0, camBack - dt * 2.6);  // (off the line, it glides in to the usual view in a couple of seconds)
         o = car; D = (car.bus ? 15 : car.ses ? 11 : car.fire ? 11.5 : car.van ? 8.5 : car.hotrod ? 7.5 + rodBack() : MB ? 5.2 : car.U?.cam || 7.5) + Math.min(5, a / 9) + camBack;  /* (the SES boat and truck: 7 to 9 m long, so further back) */  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
@@ -83551,6 +83560,8 @@ ${q}`); };
     C.autoStop = () => { if (auto && !auto.done) { auto.done = true; ezShow(); } };  // (the GPS cancelled, or there: it brakes to a stop, a skid if it's hooning)
     // a click on the view while driving, with Google Maps controls: the ground under the mouse (or just short of the building there)
     C.clickDrive = (sx, sy, tap = false) => { if (veh !== "car" || !car || held || !(tap || gmDesk()) || (!tap && ezMode() === "off")) return false;
+      // (behind the car is the brake with Use mouse: a quick click there, up to 1.3 m to either side as the view's still swinging round after it in a turn, stops Autodrive, or takes a little off your speed. It set off round the block for a spot 3 m behind it)
+      if (!tap) { const R = townRayAt(m, F, sx, sy, 60), q = R && townMouseSpot(R, car, ground, 60), size = mouseSize(); if (q && q[0] < -0.6 * size[1] && q[0] > -size[1] - 6 && townMouseGap(q[0], q[1], size) < 2) { if (C.autoOn()) C.autoStop(); else wheelSet(0, performance.now() + 350); return true; } }
       const hit = townClickAt(m, F, sx, sy, 700, true); if (!hit || !inside(hit.x, hit.z)) return false;
       if (!C.driveTo(hit.x, hit.z)) return false; if (!tap) ezFlash(); return true; };
     // Drive for me: off along the street the car is on, the way it points. The way ahead is laid out a little at a time (cruiseOn)
