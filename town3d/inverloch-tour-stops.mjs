@@ -46,11 +46,11 @@ export const STOPS = [
       E(11.5, "On the corner down here is the Esplanade Hotel, or the Espy. It was first licensed in 1896. That one burned down in 1934, and this one took its place.", { on: [1, .3] }),
       S(7.0, "If you want the wheel, push the stick or press a driving key, and it's yours. The tour waits until you press Resume."),
       E(9.8, "At the 2021 census, about forty per cent of the homes here were empty, as so many are holiday homes. The town swells over summer, and on long weekends.")],
-    // (from a quarter of the way down A'Beckett Street to 20 m short of the roundabout by the BP: the last spot is its give way line)
+    // (from a quarter of the way down A'Beckett Street towards the roundabout by the BP, whose give way line is the last spot. It ends just after the last line's said (Ash, 1 January 2027: "Slightly shorten the car part of the tour. So it ends just after the speech ends"), which is part way down Williams Street, and never nearer the roundabout than 20 m)
     acts: [{ ride: [-340.3, -375.8], put: [-341.7, -373.4, 1.44, 0, 8] },
       // (40 km/h, easing off well before the zebra by the clock and giving way there, then stopping at the stop sign at the end before the left into Williams Street. by: the line it takes round that corner, in its own lane and clear of the painted island)
       { drive: [-15.6, -597], law: 40 / 3.6, give: [[-160.2, -350.8, 7.5, "people", -156.4, -349, 7, { ease: 1.3 }], [-60, -337.4, 4.2, "cars", -56, -334, 7, { stop: 1.5, short: 3.6 }]],
-        by: [[-73, -339.5], [-69, -338.95], [-65.5, -338.45], [-62.5, -337.95], [-60, -337.45], [-57.6, -336.5], [-55.4, -336.5], [-53.6, -337.7], [-52.5, -340], [-51.7, -342.9], [-50.7, -346]], over: 22, most: 120, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
+        by: [[-73, -339.5], [-69, -338.95], [-65.5, -338.45], [-62.5, -337.95], [-60, -337.45], [-57.6, -336.5], [-55.4, -336.5], [-53.6, -337.7], [-52.5, -340], [-51.7, -342.9], [-50.7, -346]], over: 22, said: .8, most: 120, cam: [[0, 0], [2, .4, .03, 1.1], [7.5, 0, 0, 1.05]] }] },
   { id: "inlet", n: "The Inlet", when: T => !!T.pub, at: [5.4, -269.5, -.74, .02], say: [
       E(5.0, "The pub on The Esplanade is open, with the cricket on over the bar. Come in and have a look around.")],
     acts: [{ stay: 1.6 }, { walk: [[8, -272.45], [8.8, -273.4], [9.75, -273.9], [10.08, -274.6], [10.25, -275.5], [11.6, -275.5], [13.7, -275.8], [14.6, -277.2], [14.4, -279.6]], v: 2.5, see: [[.52, 1.1, 10.6, -281.4, 1.4]] }, { stay: 2.2, turn: -.5 }] },
@@ -69,7 +69,7 @@ export const STOPS = [
       S(7.7, "You can fish here. People catch salmon, perch and whiting. But please be respectful of the boats, as they need to come and go."),
       S(7.2, "That's Point Smythe across the water. Henry and George Smythe mapped this coast in the 1840s, and it has their name.", { on: [0, .72] })],
     acts: [{ walk: [[344.8, -146], [347.6, -136.5], [351.6, -124], [354, -118], [360, -113.8], [370, -114.9], [382, -116.4]], v: 3, see: [[.74, 1.1, 372, -30, 2.4]] }, { stay: 3, see: [366, -30, 2.4] }] },
-  { id: "dinosaur", n: "The Qantassaurus", at: [-71.4, -280.6, 2.4, -.08], say: [
+  { id: "dinosaur", n: "The Qantassaurus", title: "The Qantassaurus (a real dinosaur)", at: [-71.4, -280.6, 2.4, -.08], say: [
       E(6.0, "Meet the Qantassaurus! His kind has only ever been found at Flat Rocks, just along the coast."),
       E(8.3, "He's named after Qantas, to thank the airline for its help with a dinosaur exhibition. He was about 1.8 metres long, and a metre tall."),
       E(8.7, "This is the Bunurong Environment Centre. Its shell museum has more than 6,000 shells, and there are fossils here from the digs along the coast.")],
