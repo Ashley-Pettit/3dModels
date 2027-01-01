@@ -67,7 +67,7 @@ export const STOPS = [
       S(7.7, "You can fish here. People catch salmon, perch and whiting. But please be respectful of the boats, as they need to come and go."),
       S(7.2, "That's Point Smythe across the water. Henry and George Smythe mapped this coast in the 1840s, and it has their name.", { on: [0, .72] })],
     acts: [{ walk: [[344.8, -146], [347.6, -136.5], [351.6, -124], [354, -118], [360, -113.8], [370, -114.9], [382, -116.4]], v: 3, see: [[.74, 1.1, 372, -30, 2.4]] }, { stay: 3, see: [366, -30, 2.4] }] },
-  { id: "dinosaur", n: "The Qantassaurus", at: [-71.4, -280.6, 2.4, -.08], say: [
+  { id: "dinosaur", n: "The Qantassaurus", title: "The Qantassaurus (a real dinosaur)", at: [-71.4, -280.6, 2.4, -.08], say: [
       E(6.0, "Meet the Qantassaurus! His kind has only ever been found at Flat Rocks, just along the coast."),
       E(8.3, "He's named after Qantas, to thank the airline for its help with a dinosaur exhibition. He was about 1.8 metres long, and a metre tall."),
       E(8.7, "This is the Bunurong Environment Centre. Its shell museum has more than 6,000 shells, and there are fossils here from the digs along the coast.")],

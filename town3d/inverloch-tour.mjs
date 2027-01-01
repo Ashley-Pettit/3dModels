@@ -206,7 +206,7 @@ export function installTour(T, { stops: ALL, fly, here, toast, icon, talking }) 
 
   function* act(a) { for (const k in DO) if (a[k] != null) return yield* DO[k](a); }
   function* play(from) { let ok = false;
-    for (i = from; i < stops.length; i++) { S = stops[i]; if (!(S.on && ok)) { if (!(yield* jump(S.at, S.n))) return end(); } ok = true;
+    for (i = from; i < stops.length; i++) { S = stops[i]; if (!(S.on && ok)) { if (!(yield* jump(S.at, S.title || S.n))) return end(); } ok = true;
       // (what it starts in is got into, and put where it goes, before you see anything)
       for (const [k, a] of S.acts.entries()) { if (k || !(a.put || a.air)) arrive(); far = [k, 0]; if ((yield* act(a)) === false) { ok = false; break; } } arrive(); if (ok) yield* finish(); }
     end("That's the tour. The town's yours now: press Go to for anywhere you'd like to see again."); }
