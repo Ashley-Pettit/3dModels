@@ -12332,7 +12332,7 @@ everything else on the ground; flying is as it was, but for the view.
 - **Where you point is how fast, in one piece all round the car** (`townMousePace`, by `townMouseGap`: how far the spot is from the car's tail and the strip straight behind it). Left was all or nothing: 40 km/h after 3 seconds, 70 after 6. Of five ideas Ash said "Do 1+2" that night, so close is slow and far is fast. The next morning: "perhaps the mouse behind the car should be
   brake?", then "we'd also need to reconsider the whole mouse zone with how accel works". With left held:
   - *Ahead:* from 30 m on, whatever the car can do. 75 km/h at 15 m, 60 at 11 m (the mouse half way up the screen), 45 at 7 m.
-  - *On the car itself:* 25 down to nothing, from its roof to its tail lights. It used to be 11 all over it.
+  - *On the car itself:* 25 down to nothing, from its back window to its tail lights. It was never under 11.
   - *Straight behind, as wide as the car:* the brake, as hard as the right button's, to a stop. It stays stopped with the left button still held, never backs up, and goes again as soon as you point ahead. The wheels are straight there (`gap / 1.2` in `steer`), or a mouse a little to one side would swerve it at speed. It used to go round in circles.
   - *Behind and to one side, or beside it:* a tight turn at up to 16 km/h (`PACE_TURN`; it was 11), half way round in about 2 seconds, in 6 m from a standstill. There's about 90 cm of ground between braking and that (the 1.5 in `townMouseGap`).
   - *How hard it pulls away* goes with it (`townMousePedal`): half to two thirds of the pedal for a spot close by, all of it from about 45 km/h's worth on.
