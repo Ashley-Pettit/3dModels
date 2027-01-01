@@ -13,7 +13,8 @@ export const MOO = [-168, -345];
 const ROUND = SHELLS * SPACE, OVAL = [-275.2, -559.3], HUES = [[1, .22, .16], [1, .62, .2], [.3, 1, .42], [.28, .62, 1], [.86, .36, 1], [1, .42, .68], [.92, .95, 1], [.3, .95, .95]], GOLD = [1, .68, .28];
 export const on = now => now >= WHEN[0] && now < WHEN[1];
 // the town's minute for how far it's got, 0 to 1. It looks like midday till after 6 pm and it's all night by 9, so nearly all of the time goes on what's between: by an even clock a 2 minute sunset was 70 seconds of nothing, then 16 of dusk
-const PATH = [[0, DAY], [.22, 1100], [.5, 1170], [.9, 1262], [1, NIGHT]];
+// (Ash, later: "Fast forward the first 30 seconds". So what was the first 30 of 120 seconds goes by in 5, and the other 90 are as they were: 95 in all)
+const PATH = [[0, DAY], [5 / 95, 1107.5], [35 / 95, 1170], [83 / 95, 1262], [1, NIGHT]];
 export const clock = k => { let i = 1; while (i < PATH.length - 1 && k > PATH[i][0]) i++; const [a, m] = PATH[i - 1], [b, n] = PATH[i]; return m + (n - m) * Math.max(0, Math.min(1, (k - a) / (b - a))); };
 // how dark that is, 0 to 1
 export const gloom = minute => Math.max(0, Math.min(1, (minute - 1180) / 82));
