@@ -21483,7 +21483,7 @@ const handle = async (m, post) => {
     const chatting = inv ? import(new URL("inverloch-linda.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // Pete, riding the coast road between Flat Rocks and Eagles Nest (Ash, 31 December 2026: "Add Pete as a cyclist who rides around eagles nest"). The town doesn't wait for it
     const cycling = inv && cfg.wider ? import(new URL("inverloch-pete.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Pete could not be loaded", error); return null; }) : null;
-    // New Year's Eve, dark with fireworks over the footy oval (Ash, 31 December 2026: "During 10pm-12pm tonight, render fireworks over the oval, set dark"). Only fetched that day, with ?fireworks=1, or once somebody wants it to be night (invNight)
+    // New Year's Eve, dark with fireworks over the footy oval (Ash, 31 December 2026: "During 10pm-12pm tonight, render fireworks over the oval, set dark"). Only fetched that day, with ?fireworks=1, or once somebody wants it to be night (townNight)
     const nyeAlways = inv && /[?&]fireworks=1\b/.test(location.search), nye = nyeAlways || inv && Date.now() > Date.parse("2026-12-31T08:00:00+11:00") && Date.now() < Date.parse("2027-01-01T01:00:00+11:00");
     // the guide behind the counter in The Hub's visitor centre, talked to the same way (Ash, 29 December 2026: "a person i can talk to about inverloch, she should offer to take me to their website outside of the game")
     const guiding = inv ? import(new URL("inverloch-visitor-guide.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the visitor centre's guide could not be loaded", error); return null; }) : null;
@@ -21793,6 +21793,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
         if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
+        if (cfg.place === "moo" && m.addParts) T.night = townNight(T, m, { base: new URL(TOWN3D, document.baseURI), over: "MOO" });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T), share: townShareUrl } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); T.players.say = (s, ms) => { if (!T.car?.tagOn) toast(s, ms, true); }; T.players.ask = (s, ms) => { if (!T.car?.tagOn) toast(s, ms, true); };  /* (Escape Artist has no Engine stop button) */ T.players.tell = d => T.peers?.oval?.(d); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // (the umpire: where you're standing and looking, and whether you're in the middle of a game of your own, when they leave you be)
@@ -24070,7 +24071,7 @@ const handle = async (m, post) => {
         if (willAsset && m.addParts) try { T.williams = willAsset.installWilliams(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), windows: BS.W?.invShopWin?.map?.image, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Williams Street's shops could not be added", e); }
         // (the flags, once every building's said where its own goes)
         if (flying && m.addParts) flying.then(asset => { const flags = T.flags; T.flags = null; if (!asset || !flags || BS.town !== T) return; try { T.flying = asset.installFlags(T, m, { flags, small: BS_PASSIVE }); } catch (error) { console.warn("Inverloch: the flags could not be hung", error); } });
-        if (inv && m.insides && m.addParts) T.night = invNight(T, m, { base: new URL(cfg.assets, document.baseURI), always: nyeAlways, now: nye });
+        if (inv && m.insides && m.addParts) T.night = townNight(T, m, { base: new URL(TOWN3D, document.baseURI), always: nyeAlways, now: nye });
         // (the agents' windows, once every building's said where its own is)
         if (letting && m.addParts) letting.then(asset => { const windows = T.agentWindows; T.agentWindows = null; if (!asset || !windows || BS.town !== T) return; try { T.agents = asset.installAgentWindows(T, m, { root: $("bsFly") || box, fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, windows }); T.agentsFor?.follow(); } catch (error) { console.warn("Inverloch: the agents' windows could not be filled", error); } });
         if (crossAsset && m.addParts) try { T.junction = crossAsset.installJunction(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the junction outside the bakery could not be finished", e); }
@@ -33233,17 +33234,17 @@ const handle = async (m, post) => {
       T.tour?.allow(on); } }, admin);
     S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=13", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=10", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
     return S; }
-  // Day or night in Inverloch (Ash, 1 January 2027: "Add a toggle in settings at the top for day or night. For night just use the existing fireworks scene"): T.night. It's New Year's Eve's dark and fireworks (inverloch-fireworks.mjs),
+  // Day or night in Inverloch and, since later that day, Moorooka ("Move this also to moorooka, day night. Night for next 24 hrs, fireworks over the Central part of town"). Not in Logan, which has no night (Ash, 1 January 2027: "Add a toggle in settings at the top for day or night. For night just use the existing fireworks scene"): T.night. It's New Year's Eve's dark and fireworks (inverloch-fireworks.mjs),
   // only fetched once it's wanted, and only for whoever's asked: nobody else's town changes. The sun takes DUSK seconds to go down ("The transition to night is to fast. Make it happen over 2 mins") and DAWN to come back. It's day as you open the town,
-  // but for a day from when he said "Make the default night for the next 24 hrs" it's night (INV_NIGHT: from, till), till you pick Day. To have it again, change the two times.
+  // but for a day from when he said "Make the default night for the next 24 hrs" it's night (NIGHT_DAY: from, till), till you pick Day. To have it again, change the two times.
   // set: what you've picked in Settings. tour: the guided tour's: true at a stop that's at night, false at the others (unless Night's what you picked), null once it's over. It's put in the town, and the sun only starts to move, with no thumb on a stick
-  const INV_NIGHT = [Date.parse("2027-01-01T11:00:00+10:00"), Date.parse("2027-01-02T11:30:00+10:00")], DUSK = 120, DAWN = 3;
-  function invNight(T, m, { base, always = false, now = false, at = Date.now() }) { const held = () => !!BS.fly?.joys?.some(j => j.held()), dark = at >= INV_NIGHT[0] && at < INV_NIGHT[1]; let asking = null, asset = null, touring = null, picked = false;
+  const NIGHT_DAY = [Date.parse("2027-01-01T11:00:00+10:00"), Date.parse("2027-01-02T11:30:00+10:00")], DUSK = 120, DAWN = 3;
+  function townNight(T, m, { base, over, always = false, now = false, at = Date.now() }) { const held = () => !!BS.fly?.joys?.some(j => j.held()), dark = at >= NIGHT_DAY[0] && at < NIGHT_DAY[1]; let asking = null, asset = null, touring = null, picked = false;
     const want = () => touring === null ? N.on : touring || picked && N.on, go = secs => T.fireworks?.set(want(), secs ?? (want() ? DUSK : DAWN), touring === true);
-    const N = { on: always || dark, load: () => asking ||= import(new URL("inverloch-fireworks.mjs?v=3", base)).then(a => { asset = a; return a; }).catch(e => { console.warn("Inverloch: night could not be loaded", e); asking = null; return null; }),
+    const N = { on: always || dark, load: () => asking ||= import(new URL("inverloch-fireworks.mjs?v=4", base)).then(a => { asset = a; return a; }).catch(e => { console.warn("Inverloch: night could not be loaded", e); asking = null; return null; }),
       set: on => { N.on = !!on; picked = true; if (!on && BS.exTimeSet) { BS.exTimeSet = false; try { localStorage.removeItem("an3d-time"); } catch {} } go(); return on ? N.load() : Promise.resolve(true); },
       tour: (on, secs) => { if (touring === on) return; touring = on; go(secs); if (on) N.load(); },
-      frame: () => { if (!asset || T.fireworks || (held() && !exLoad)) return; const a = asset; asset = null; try { T.fireworks = a.installFireworks(T, m, { always, small: BS_PASSIVE, held, loading: () => !!exLoad }); go(touring ? 0 : undefined); } catch (e) { console.warn("Inverloch: night could not be set up", e); } } };
+      frame: () => { if (!asset || T.fireworks || (held() && !exLoad)) return; const a = asset; asset = null; try { T.fireworks = a.installFireworks(T, m, { always, small: BS_PASSIVE, held, loading: () => !!exLoad, over: over && a[over], scene: () => m.insides?.()?.scene || window.anScene }); go(touring ? 0 : undefined); } catch (e) { console.warn("Inverloch: night could not be set up", e); } } };
     if (now || dark) N.load(); return N; }
   function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();
@@ -85497,7 +85498,7 @@ ${q}`); };
     // that carried on underneath, could give the real time of day)
     // Not in Logan, even an admin's own time: Logan has no night and no weather (Ash, 13 December 2026: "Remove weather effects including
     // nighttime in Logan")
-    T.night?.frame(); const late = T.fireworks?.frame() ?? 12 * 60, own = BS.exTimeSet && T.cfg?.place !== "logan" && late === 12 * 60; m.setMinutes(own ? bsMins(BS.view.ms) : late); if (!own) T.fireworks?.light();  // (Inverloch's night, and New Year's Eve's: invNight and inverloch-fireworks.mjs)
+    T.night?.frame(); const late = T.fireworks?.frame() ?? 12 * 60, own = BS.exTimeSet && T.cfg?.place !== "logan" && late === 12 * 60; m.setMinutes(own ? bsMins(BS.view.ms) : late); if (!own) T.fireworks?.light();  // (Inverloch's night, and New Year's Eve's: townNight and inverloch-fireworks.mjs)
     T.streets?.update();
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
