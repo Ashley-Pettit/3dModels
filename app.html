@@ -33237,9 +33237,9 @@ const handle = async (m, post) => {
   // only fetched once it's wanted, and only for whoever's asked: nobody else's town changes. It's always day as you open the town. set: what you've picked in Settings. tour: the guided tour's own, at a stop that's at night. It's put in the town, and the sun only starts to move, with no thumb on a stick
   function invNight(T, m, { base, always = false, now = false }) { const held = () => !!BS.fly?.joys?.some(j => j.held()); let asking = null, asset = null, touring = false;
     const N = { on: always, load: () => asking ||= import(new URL("inverloch-fireworks.mjs?v=2", base)).then(a => { asset = a; return a; }).catch(e => { console.warn("Inverloch: night could not be loaded", e); asking = null; return null; }),
-      set: on => { N.on = !!on; if (!on && BS.exTimeSet) { BS.exTimeSet = false; try { localStorage.removeItem("an3d-time"); } catch {} } T.fireworks?.set(N.on || touring, 3); return N.load(); },
-      tour: (on, secs = 3) => { if (touring === on) return; touring = on; T.fireworks?.set(N.on || on, secs); if (on) N.load(); },
-      frame: () => { if (!asset || T.fireworks || (held() && !exLoad)) return; const a = asset; asset = null; try { T.fireworks = a.installFireworks(T, m, { always, small: BS_PASSIVE, held, loading: () => !!exLoad }); T.fireworks?.set(N.on || touring, touring ? 0 : 3); } catch (e) { console.warn("Inverloch: night could not be set up", e); } } };
+      set: on => { N.on = !!on; if (!on && BS.exTimeSet) { BS.exTimeSet = false; try { localStorage.removeItem("an3d-time"); } catch {} } T.fireworks?.set(N.on || touring, 3, touring); return N.load(); },
+      tour: (on, secs = 3) => { if (touring === on) return; touring = on; T.fireworks?.set(N.on || on, secs, on); if (on) N.load(); },
+      frame: () => { if (!asset || T.fireworks || (held() && !exLoad)) return; const a = asset; asset = null; try { T.fireworks = a.installFireworks(T, m, { always, small: BS_PASSIVE, held, loading: () => !!exLoad }); T.fireworks?.set(N.on || touring, touring ? 0 : 3, touring); } catch (e) { console.warn("Inverloch: night could not be set up", e); } } };
     if (now) N.load(); return N; }
   function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();

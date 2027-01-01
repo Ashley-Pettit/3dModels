@@ -117,10 +117,10 @@ export const STOPS = [
       S(7.1, "There are stairs down to the beach. At low tide you can explore the rocks. Just check the tide and the swell before you go.", { on: [4, 0] })],
     acts: [{ walk: [[-5180.4, 3685.6], [-5176.4, 3692], [-5172.4, 3697]], v: 2.6, pitch: -.05 }, { stay: 5, pitch: -.12 }, { stay: 6, till: 2, turn: 1.2, pitch: -.06 }, { cut: [-5079, 3754, 2.54, .06] }, { walk: [[-5083, 3760], [-5087, 3768], [-5090, 3774]], v: 3.4, see: [[0, 1.1, -5107, 3795, 9]] }, { stay: 2.5, see: [-5107, 3795, 9] }] },
   // (Ash, 1 January 2027: "Add day/night to the tour")
-  { id: "night", night: true, n: "Inverloch at night", when: T => !!T.night, at: [-154.3, -515.3, 1.22, .45], say: [
+  { id: "night", night: true, n: "Inverloch at night", when: T => !!T.night, at: [-275, -440, 0, .5], say: [
       E(6.3, "It's lovely after dark, too. On New Year's Eve, there are fireworks here, over the Recreation Reserve."),
       S(5.1, "You can swap between day and night yourself. Just open Settings, and it's right at the top.", { show: ["light", "#bsMeBtn"] })],
-    acts: [{ stay: 14, see: [-275, -559, 84] }] },
+    acts: [{ stay: 14, see: [-275, -559, 72] }] },
   { id: "games", n: "There are games, too", when: T => T.gamesOn !== false, at: [-214, -645, .71, .03], say: [
       S(8.2, "There are games, too. This is where Escape Artist starts. One of you is on the run, and everyone else is the police!"),
       S(3.9, "If you'd like a game, press Go to, then Games.", { show: ["goto", [[.9, "light"], [1.9, "open"], [2.8, "games"]]] })],

@@ -14,9 +14,10 @@ const ease = k => k * k * (3 - 2 * k), rnd = (a, b) => { let n = Math.imul(a + 1
 // every shell for a while either side of the New Year (both of them), and the last quarter minute of every second minute. About half the rest of the time, so it comes and goes
 export const busy = now => NEWYEAR.some(t => now > t - 2e4 && now < t + 9e4) || now % 12e4 > 105e3;
 
+// (all: every shell, whatever the time: the guided tour's, which is only there a quarter of a minute)
 // one shell at a moment: null, or [x, y above the ground, z, seconds since it went up, colour, second colour, kind, how big]
 // kinds: 0 a ball, 1 a gold willow that hangs, 2 a ring, 3 a ball inside another
-export function shell(i, now) { const t = now / 1000 - i * SPACE, n = Math.floor(t / ROUND), age = t - n * ROUND, k = n % 1e6 * SHELLS + i, r = j => rnd(k, j); if (r(0) > .55 && !busy(now - age * 1000)) return null;
+export function shell(i, now, all = false) { const t = now / 1000 - i * SPACE, n = Math.floor(t / ROUND), age = t - n * ROUND, k = n % 1e6 * SHELLS + i, r = j => rnd(k, j); if (!all && r(0) > .55 && !busy(now - age * 1000)) return null;
   const a = r(1) * Math.PI * 2, d = 12 + 38 * r(2), kind = r(3) < .4 ? 0 : r(3) < .62 ? 1 : r(3) < .78 ? 2 : 3, hue = Math.floor(r(4) * HUES.length);
   return [OVAL[0] + Math.cos(a) * d, 104 + 60 * r(5), OVAL[1] + Math.sin(a) * d, age, kind === 1 ? GOLD : HUES[hue], HUES[(hue + 1 + Math.floor(r(6) * (HUES.length - 1))) % HUES.length], kind, .8 + .45 * r(7)]; }
 
@@ -71,13 +72,13 @@ export function installFireworks(T, m, { always = false, small = false, held = (
   const F = { dead: false, dark: 0, mesh: null }, four = () => new Float32Array(SHELLS * 4), at = four().fill(-1), one = four(), two = four(), ground = m.groundAt(...OVAL) || 0;
   const s = sparks(small ? 110 : 190), own = m.addParts([{ ...s, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], unlit: true, noShade: true, onMesh: d => { const old = d.material; d.name = "fireworks"; d.castShadow = d.receiveShadow = false; d.frustumCulled = false; d.renderOrder = 20;
     d.material = new Shader({ uniforms: { uAt: { value: at }, uOne: { value: one }, uTwo: { value: two }, uGround: { value: ground } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, blending: 2, side: 2, toneMapped: false }); old.dispose?.(); F.mesh = d; } }]);
-  let was = 0, to = 0, minute = DAY, set = null, plain = 0, asked = always, fall = FALL;
-  // night or day, as somebody's asked for it, over this many seconds. 0: at once, for behind something
-  F.set = (night, secs = FALL) => { asked = !!night; fall = secs; };
+  let was = 0, to = 0, minute = DAY, set = null, plain = 0, asked = always, fall = FALL, full = false;
+  // night or day, as somebody's asked for it, over this many seconds. 0: at once, for behind something. all: every shell
+  F.set = (night, secs = FALL, all = false) => { asked = !!night; fall = secs; full = all; };
   // the shells for this frame, and the minute of the day the town's sun should be at. It starts to change only with no thumb on a stick
   F.frame = (now = Date.now()) => { const dt = was ? Math.min(.5, Math.max(0, (now - was) / 1000)) : 0, want = asked || on(now) ? 1 : 0; was = now; if (F.dead) return DAY; if (want !== to && !held()) to = want;
     F.dark = loading() || !(fall > 0) ? to : Math.max(0, Math.min(1, F.dark + (to ? dt : -dt) / fall));
-    for (let i = 0; i < SHELLS; i++) { const q = F.dark > .85 ? shell(i, now) : null; if (!q) { at[i * 4 + 3] = -1; continue; } at[i * 4] = q[0]; at[i * 4 + 1] = ground + q[1]; at[i * 4 + 2] = q[2]; at[i * 4 + 3] = q[3]; one.set(q[4], i * 4); one[i * 4 + 3] = q[6]; two.set(q[5], i * 4); two[i * 4 + 3] = q[7]; }
+    for (let i = 0; i < SHELLS; i++) { const q = F.dark > .85 ? shell(i, now, full) : null; if (!q) { at[i * 4 + 3] = -1; continue; } at[i * 4] = q[0]; at[i * 4 + 1] = ground + q[1]; at[i * 4 + 2] = q[2]; at[i * 4 + 3] = q[3]; one.set(q[4], i * 4); one[i * 4 + 3] = q[6]; two.set(q[5], i * 4); two[i * 4 + 3] = q[7]; }
     return minute = DAY + (NIGHT - DAY) * ease(F.dark); };
   // (once the sun's been set: a brighter moonlit sky than the town's own night, so you can still see where you're walking)
   F.light = () => { if (F.dead || !sky) return; if (minute !== set) { set = minute; plain = sky.intensity; } sky.intensity = plain * (1 + MOON * F.dark); };
