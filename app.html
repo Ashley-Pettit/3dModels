@@ -33224,7 +33224,7 @@ const handle = async (m, post) => {
     const S = invWho(T, { layer: "inverloch-tour", key: "an3d-inv-tour", first: "off", follow: on => { if (on && T.car && !T.tour) S.load().then(L => { if (!L || S.dead || T.tour || BS.town !== T) return;
       try { T.tour = L[0].installTour(T, { stops: L[1].STOPS, fly: () => BS.fly, here: () => BS.town === T && T.on, toast, talking, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>' }); T.tour?.allow(S.shown()); } catch (e) { T.tour = null; console.warn("Inverloch: the guided tour could not be added", e); } });
       T.tour?.allow(on); } }, admin);
-    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=10", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=9", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
+    S.load = () => asking ||= Promise.all([import(new URL("inverloch-tour.mjs?v=11", new URL(TOWN3D, document.baseURI))), import(new URL("inverloch-tour-stops.mjs?v=9", new URL(TOWN3D, document.baseURI)))]).catch(e => { console.warn("Inverloch: the guided tour could not be loaded", e); asking = null; return null; });
     return S; }
   function invWho(T, { layer, key: KEY, first, follow }, admin = adminOn) {
     const S = { who: first, at: 0, rows: [], dead: false }, API = EDITS_API + layer, had = new Set();
