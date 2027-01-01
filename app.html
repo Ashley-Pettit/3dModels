@@ -12998,7 +12998,7 @@ const handle = async (m, post) => {
             // full screen is on, in case going full screen let it go)
             // (somebody new to Inverloch gets the guided tour first, unless they've picked a place or Sky view themselves: S.first, in invTourFor. The mouse stays a pointer for it, to press its buttons, and the tutorial comes after)
             const tut = !!tutC?.checked && !tutL.hidden, tour = needName && needTut && !picked && sv === "explore" && !!BS.town?.tourFor?.first?.(() => { if (tut) F.on?.tutorial?.(); });
-            F.lookAfterFs = desk && !F.userLocked && !F.simple && !tour; if (F.lookAfterFs) grab();  // (not with Use mouse, where it's always a pointer)
+            F.lookAfterFs = desk && !tour && !F.userLocked && !F.simple; if (F.lookAfterFs) grab();  // (not with Use mouse, where it's always a pointer)
             if (fsC) keepFull(fsC.checked); if (fsC?.checked && !fsEl()) goFull(true); else F.lookAfterFs = false;
             if (tut && !tour) setTimeout(() => F.on?.tutorial?.(), 500);
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
