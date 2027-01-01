@@ -1,5 +1,5 @@
 {
-  "inv": ["Drive for me keeps to its lane", "On a wide street a car driving itself went along the edge of the road, over the bike lane's line or by the parked cars. It keeps to the middle of its lane now, as the traffic does. Get in a car on Williams Street and press Drive for me", -40.6, -452.4, 3.36, -0.12],
-  "logan": ["Drive for me keeps to its lane", "On a wide street a car driving itself went along the edge of the road. It keeps to the middle of its lane now, as the traffic does. Get in a car and press Drive for me", 5754.2, -13194.7, 0.292, -0.05],
-  "moo": ["Drive for me keeps to its lane", "On a wide street a car driving itself went along the edge of the road, by the parked cars. It keeps to the middle of its lane now, as the traffic does. Get in a car and press Drive for me", -168.7, -278.9, 0.265, -0.05]
+  "inv": ["Autodrive keeps to its lane", "On a wide street a car driving itself went along the edge of the road, over the bike lane's line or by the parked cars. It keeps to the middle of its lane now, as the traffic does. Get in a car on Williams Street and press G", -40.6, -452.4, 3.36, -0.12],
+  "logan": ["Autodrive keeps to its lane", "On a wide street a car driving itself went along the edge of the road. It keeps to the middle of its lane now, as the traffic does. Get in a car and press G", 5754.2, -13194.7, 0.292, -0.05],
+  "moo": ["Autodrive keeps to its lane", "On a wide street a car driving itself went along the edge of the road, by the parked cars. It keeps to the middle of its lane now, as the traffic does. Get in a car and press G", -168.7, -278.9, 0.265, -0.05]
 }
