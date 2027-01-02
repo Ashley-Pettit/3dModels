@@ -1,5 +1,5 @@
 // Inverloch, to hear: the footy, the netball, the kids at the skate park, the scouts' fire, bowls clicking on the greens, halyards tinkling at the yacht club, cups at the café tables and sparrows
-// in a few big trees
+// in a few big trees. Closer in, the Qantassaurus, water dripping in The Caves, the jetty timbers and frogs at Ayr Creek.
 // (Ash, 25 December 2026: "Add subtle noises around Inverloch relevant to surroundings, like netball, footy, stake park. Keep it lightweight and not loud.")
 //
 // As with the beach (inverloch-beach-sound.mjs), it's all made as it plays, out of the two seconds of hiss the game already has: no files, nothing to download or decode. The games are heard as
@@ -16,7 +16,12 @@ export const GREENS = [[193, -165.7], [232.7, -177.4]], MASTS = [89.1, -162.1], 
 export const LEVEL = 2.2;
 // how much of a sound is left this far off: all of it beside you, half at `near`, nothing at `far`
 export const left = (d, near, far) => (1 - smooth(far * .55, far, d)) / (1 + d / near);
-export const REACH = { footy: [16, 170], umpire: [45, 260], netball: [9, 85], skate: [6, 46], fire: [3.5, 26], bowls: [10, 75], masts: [10, 80], cups: [5, 30], birds: [11, 60] };
+export const REACH = { footy: [16, 170], umpire: [45, 260], netball: [9, 85], skate: [6, 46], fire: [3.5, 26], bowls: [10, 75], masts: [10, 80], cups: [5, 30], birds: [11, 60],
+  qanty: [8, 28], drip: [4, 12], creak: [7, 25], frog: [10, 40] };
+
+// Just inside the four mouths, on the outer arm and among the reeds upstream of the footbridge.
+// Kept here so hearing them doesn't load any of the scenery modules.
+export const DRIPS = [[-4379, 2871], [-4354, 2871], [-4320, 2828], [-4317, 2793]], JETTY = [373, -115.5], AYR = [-1362, -496];
 
 // the sounds, on a running audio context (or an offline one, to listen to them apart from the game). `more`: another town's own (moorooka-town-sound.mjs), made out of the same few things
 export const makeTown = ({ a, out, hiss }, rnd = Math.random, more = null) => {
@@ -30,6 +35,41 @@ export const makeTown = ({ a, out, hiss }, rnd = Math.random, more = null) => {
   const puff = (to, t, len, type, hz, q, loud, up = .002) => { const n = a.createBufferSource(), g = gain(0); n.buffer = hiss; n.playbackRate.value = .8 + rnd() * .4; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + up); g.gain.exponentialRampToValueAtTime(loud * .002, t + up + len); wire(n, filter(type, hz, q), g, to); n.start(t, rnd() * 1.5, up + len + .05); };
   const note = (to, t, len, from, end, loud, type = "sine", up = .003) => { const o = a.createOscillator(), g = gain(0); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(end, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + up); g.gain.exponentialRampToValueAtTime(loud * .002, t + up + len); wire(o, g, to); o.start(t); o.stop(t + up + len + .03); return o; };
   const S = {
+    // An imagined little breathy trill, sometimes with a short answering cluck.
+    qanty(to, t) {
+      const hz = 275 + rnd() * 85, len = .31 + rnd() * .1, rise = 1.34 + rnd() * .42;
+      puff(to, t, .26, "bandpass", hz * 2.8, 1.3, .64, .065);
+      for (const k of [1, 2]) {
+        const base = hz * k, o = note(to, t, len, base, base * .78, k === 1 ? .5 : .17, "triangle", .075);
+        o.frequency.linearRampToValueAtTime(base * rise, t + .086);
+        o.frequency.linearRampToValueAtTime(base * 1.1, t + .16);
+        o.frequency.linearRampToValueAtTime(base * 1.24, t + .19);
+      }
+      if (rnd() < .45) note(to, t + len, .15, hz * 1.17, hz * .7, .21, "triangle", .02);
+    },
+    drip(to, t) {
+      const hz = 930 + rnd() * 850;
+      puff(to, t, .025, "bandpass", 2100, .7, .58);
+      note(to, t, .074, hz, hz * 1.8, .42);
+      note(to, t + .062, .18, hz, hz * 1.8, .095, "sine", .008);
+    },
+    creak(to, t) {
+      const hz = 340 + rnd() * 115;
+      puff(to, t, .29, "bandpass", hz * 1.6, 1.9, .76, .06);
+      for (let i = 0; i < 4; i++) {
+        const f = hz * (1 + .09 * i + .16 * rnd()), at = t + .033 * i + .011 * i * i;
+        note(to, at, .135, f, f * .82, .18 - .028 * i, "triangle", .012);
+        if (i) puff(to, at, .06, "bandpass", f * 2.4, 1.6, .54 - .05 * i);
+      }
+    },
+    frog(to, t) {
+      const hz = 540 + rnd() * 150;
+      for (let i = 0; i < 4; i++) {
+        const at = t + .04 * i;
+        note(to, at, .074, hz, hz * .68, .38 - .05 * i, "triangle", .009);
+        puff(to, at, .056, "bandpass", hz * 1.8, 3, .45);
+      }
+    },
     kick(to, t) { note(to, t, .15, 128 + rnd() * 24, 58, .9); puff(to, t, .035, "lowpass", 1100, .5, .6); },
     mark(to, t) { puff(to, t, .05, "bandpass", 900 + rnd() * 300, .7, .8); note(to, t, .05, 210, 120, .3); },
     pat(to, t) { puff(to, t, .035, "bandpass", 1300 + rnd() * 500, .8, .7); note(to, t, .04, 300, 190, .25); },
@@ -70,6 +110,17 @@ export function townSounds(T, m, { fly, minutes = () => 720 }) {
   const say = (name, loud, w, ...more) => { if (loud * w.k < .0012) return; N.say(name, loud * w.k, w.pan, w.d, ...more); P.heard++; };
   // now and then: true each time it comes round, between a and b seconds after the last
   const every = (key, t, a, b) => { if (due[key] == null) { due[key] = t + Math.random() * b; return false; } if (t < due[key]) return false; due[key] = t + a + Math.random() * (b - a); return true; };
+  // One clock per sound, including one shared by all four caves. Only start the
+  // short first wait within earshot, then keep the longer gap even if you leave.
+  const nearby = (name, x, z, t, loud, a, b) => {
+    const far = REACH[name][1];
+    if (t < due[name] || Math.abs(x - F.pos.x) >= far || Math.abs(z - F.pos.z) >= far) return;
+    const w = from(x, z, name);
+    if (w.k < .08) return;
+    if (due[name] == null) { due[name] = t + 2 + Math.random() * 3; return; }
+    say(name, loud, w);
+    due[name] = t + a + Math.random() * (b - a);
+  };
   P.frame = () => { if (P.dead || ++n % 3) return; F = fly(); const S = P.on ? T.snd?.live?.() : null; if (!F || !S) return;
     if (!N || N.a !== S.a) { if (F.joys?.some(j => j.held())) return; N?.stop(); N = makeTown(S); was = null; }  // (made once, between thumbs; after that it's a few short notes at a time)
     const t = S.a.currentTime, dt = Math.min(.2, Math.max(.001, t - last)), p = F.pos, day = minutes(); last = t; high = Math.max(0, p.y - m.groundAt(p.x, p.z) - 3);  // (0 on foot)
@@ -93,6 +144,11 @@ export function townSounds(T, m, { fly, minutes = () => 720 }) {
     if (day > 420 && day < 1290) TABLES.forEach(([x, z], i) => { if (every("cups" + i, t, 2.5, 12)) say("cup", .02 + Math.random() * .025, from(x + (Math.random() - .5) * 5, z + (Math.random() - .5) * 3, "cups")); });
     if (every("masts", t, .5, 7)) { const w = from(MASTS[0], MASTS[1], "masts"); if (w.k > .02) say("ping", .028 + Math.random() * .025, w); }
     if (day > 345 && day < 1200) TREES.forEach(([x, z], i) => { if (every("tree" + i, t, 3, 14)) say("chirp", .026 + Math.random() * .022, from(x + (Math.random() - .5) * 14, z + (Math.random() - .5) * 14, "birds")); });
+    const pet = T.qanty?.pet;
+    if (pet) nearby("qanty", pet.x, pet.z, t, .105, 22, 45);
+    if (p.x < -4250) for (const [x, z] of DRIPS) nearby("drip", x, z, t, .085, 5, 14);
+    nearby("creak", JETTY[0], JETTY[1], t, .078, 12, 29);
+    if (day >= 1200 || day < 345) nearby("frog", AYR[0], AYR[1], t, .066, 8, 21);
     was = now; N.bed(t, bed); };
   // (Settings, Town sounds: kept on the device)
   P.set = on => { P.on = !!on; try { localStorage.setItem("an3d-inv-sounds", on ? "1" : "0"); } catch {} if (!on) { N?.stop(); N = null; } };

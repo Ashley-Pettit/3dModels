@@ -21445,7 +21445,7 @@ const handle = async (m, post) => {
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=13", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
-    const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
+    const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
       : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
