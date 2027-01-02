@@ -80337,7 +80337,7 @@ ${q}`); };
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     // driving with Use mouse on a computer (1 January 2027): the mouse first, and the keys in a line at the end
-    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: far ahead is fast, close is slow, and behind the car brakes, then reverses"], [["Right"], "Handbrake"], [["Scroll \u2191"], "A bit of Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["W", "A", "S", "D"], "Drive with the keys instead"]];
+    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: far ahead is fast, close is slow, and behind the car brakes, then reverses"], [["Right"], "Handbrake"], [["Scroll \u2191"], "A bit of Boost"], [["Scroll \u2193"], "Brake, then reverse"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["W", "A", "S", "D"], "Drive with the keys instead"]];
     // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
     const KEYS_FLY = k => [[["Hold left"], k === "heli" ? "Fly where you point, down to land" : "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "plane" ? "Come down and land" : "Drag to pivot"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, or down to land"],
       [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
@@ -82629,6 +82629,7 @@ ${q}`); };
       // (in a plane the up and down arrows work the nose, not the power: see below)
       let tap = 0; if (F.tap) { if (veh === "car") tap = F.tap[0]; if (performance.now() >= F.tap[1]) F.tap = null; }
       let fly = veh === "plane", thr = bsClamp((has("KeyW") || (!fly && has("ArrowUp")) ? 1 : 0) - (has("KeyS") || (!fly && has("ArrowDown")) ? 1 : 0) + F.stick.y + tap, -1, 1), str = bsClamp((has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + F.stick.x, -1, 1);
+      if (F.brake && veh === "car") thr = -1;  // (scrolled down with Use mouse, C.wheel: as S is, so it brakes and then backs up. Here, before a race's grid, its knock-backs and its Autodrive have their say. Ash, 2 January 2027: "Scroll down also reverse". It only braked for its first day)
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
       powersTick(dt); gunTick();
@@ -82677,8 +82678,9 @@ ${q}`); };
         // (no handbrake in the SES boat: Ash, 3 December 2026, "Make ses boast 20% slower. Remove handbreak". S still slows it)
         const sesBoat = !!(car.ses && car.boat); if (handBtn.hidden !== sesBoat) handBtn.hidden = sesBoat;
         let v = car.v; const brake = (!sesBoat && (has("Space") || !!F.hand)) || aHand;
-        // (scrolled down with Use mouse, C.wheel: the brake, as hard as the right button's, but it stops there and never backs up. Ash, 1 January 2027: "take handbrake off scrollwheel ... Replace this with brake")
-        if (F.brake || sesBoat && F.hand) { thr = 0; boost = false; v -= Math.sign(v) * Math.min(Math.abs(v), 11 * dt); }  // (and the right button in the SES boat, which has no handbrake)
+        // (scrolled down: no boost, and of a burst that stops it one notch at most is left to back up with, so a hard stop isn't followed by a second of reverse you didn't ask for. Each notch after that is more of it)
+        if (F.brake && thr < 0) { boost = false; if (v > 0.2 && v <= 0.2 + 11 * dt) whDown = Math.min(whDown, performance.now() + 350); }
+        else if (sesBoat && F.hand) { thr = 0; boost = false; v -= Math.sign(v) * Math.min(Math.abs(v), 11 * dt); }  // (the right button in the SES boat, which has no handbrake: the brake)
         // the boost runs on a charge: about four seconds' worth, back in ten. Run right out, it waits until a fifth is back
         // Boost goes at full push forward whatever the stick says, unless the stick is pulled back (its lower half): then it boosts
         // backwards (Ash, 15 November 2026: "If I hit boost without the control forward still go at max forward accel, unless the
@@ -84500,7 +84502,7 @@ ${q}`); };
     const handBtn = $("bsHandBtn"), pull = on => e => { F.hand = on && (veh === "car" || veh === "possum" || veh === "pigeon" || veh === "animal"); handBtn.classList.toggle("on", !!F.hand); e.preventDefault(); };
     const handPress = { pointerdown: pull(true), pointerup: pull(false), pointercancel: pull(false), pointerleave: pull(false), contextmenu: e => e.preventDefault() };
     Object.entries(handPress).forEach(([k, f]) => handBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
-    // Use mouse, in a car (F.on.wheel): each notch up is a fifth of a second more Boost, a twentieth of a full charge, and a second and a half at most (it was 0.6 s, then 0.45 for each one more, up to four, and a smooth wheel's part of a notch counted as a whole one. Ash, 2 January 2027: "scroll currently uses too much of my boost in one go"), and each one down a third of a second more brake (about 14 km/h off), a second and a half at most. The other way ends it. Up presses the
+    // Use mouse, in a car (F.on.wheel): each notch up is a fifth of a second more Boost, a twentieth of a full charge, and a second and a half at most (it was 0.6 s, then 0.45 for each one more, up to four, and a smooth wheel's part of a notch counted as a whole one. Ash, 2 January 2027: "scroll currently uses too much of my boost in one go"), and each one down a third of a second more brake (about 14 km/h off), then reverse, a second and a half at most. The other way ends it. Up presses the
     // button, so whatever goes by that goes by this (Ash, 1 January 2027). Down was the Handbrake for its first evening, till Ash had it swapped for the brake; that's Space, or its button. A trackpad's little ones add up to a notch
     let whAt = 0, whSum = 0, whUp = 0, whDown = 0; const wheelSet = (up, down) => { if (!!whUp !== !!up) { F.boost = !!up; boostBtn.classList.toggle("on", !!up); } F.brake = !!down; whUp = up; whDown = down; };
     const wheelOff = () => { if (!whUp && !whDown) return; const now = performance.now(); if (now > (whUp || whDown) || veh !== "car") wheelSet(0, 0); };
