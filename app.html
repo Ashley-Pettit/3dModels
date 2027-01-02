@@ -12583,10 +12583,10 @@ const handle = async (m, post) => {
           // a car you still drive as you hold it)
           if (e.button === 0 && BS.town?.car?.rexClick?.(e.clientX, e.clientY, document.pointerLockElement === canvas)) F.drag.fire = true;
           // driving a car with only the mouse (Google Maps style on a computer; Ash, 23 November 2026: "I want a person on desktop to be able
-          // to control a car using only the mouse"): hold the left button to go, and the right one to brake, then reverse. The steering's its own since 1 January 2027: the car heads for the spot the mouse is on, no button
+          // to control a car using only the mouse"): hold the left button to go, and the right one for the Handbrake (since 2 January 2027; it was brake, then reverse). The steering's its own since 1 January 2027: the car heads for the spot the mouse is on, no button
           // needed (F.pointAt, townMouseAim). A quick click still drives you to the spot (clickDrive), unless Autodrive's Off: then the buttons are the pedals straight away, with no wait to see if it's a click, so a tap is a nudge
           // (but while it drives itself, or you're driving with the keys, a drag looks round, as it does everywhere else: it used to take the wheel off you)
-          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") { if (BS.town.car.ezMode?.() === "off") mdGo(D); else F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, 180); } else if ((k === "drone" || k === "heli") && e.button === 2) { D.pivot = true; canvas.style.cursor = "grabbing"; } else mdGo(D); }
+          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") { if (BS.town.car.ezMode?.() === "off" && e.button === 0) mdGo(D); else F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, e.button === 2 ? 70 : 180); } else if ((k === "drone" || k === "heli") && e.button === 2) { D.pivot = true; canvas.style.cursor = "grabbing"; } else mdGo(D); }
             // (and on foot the same: held, you walk, the mouse left or right of the middle turning you; the right button walks you back; a
             // quick click walks you to the spot)
             // (Simple on foot now: the mouse looks round only while a button is held and dragged, and a quick left click walks you to the
@@ -12602,7 +12602,9 @@ const handle = async (m, post) => {
         if (e.pointerType === "mouse") { const D = F.drag; F.mx = e.clientX; F.my = e.clientY;
           // (both buttons held: the view pivots round what you're in, as the mouse does with WASD, and the pedals let go. Ash, 3 December 2026,
           // "allow me to hold both mouse keys to pivot my camera just like on wasd")
-          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; if (flies(D.car)) flyStop(); } }
+          // (in a car they're two pedals, left to go and right the Handbrake, so the second one pressed while the first's held is the other pedal. Looking round takes both pressed together, within a quarter of a second. 2 January 2027)
+          if (D?.car === "car" && !D.both && (D.two || (e.buttons & 3) === 3 && D.on && performance.now() - D.t > 250)) { D.two = true; D.x = e.clientX; D.y = e.clientY; mdSteer(D, e.buttons & 3); return; }
+          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; mdHand(false); if (flies(D.car)) flyStop(); } }
             if (e.buttons & 3) look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); D.x = e.clientX; D.y = e.clientY; return; }
           // (the drone's and the helicopter's right button: it hovers and turns on the spot as you drag, the view with it, so the left button then goes the way you've turned it. Ash, 29 December 2026: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot")
           if (D?.pivot) { const was = F.yaw; look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); F.turnBy = (F.turnBy || 0) + F.yaw - was; F.yaw = was; D.x = e.clientX; D.y = e.clientY; return; }
@@ -12619,7 +12621,7 @@ const handle = async (m, post) => {
         if (D?.fire) BS.town?.car?.rexFire?.(false);
         // (a quick right click, the mouse free, in the choppa against Mumma: a barrel roll to that side of the screen)
         if (D && !D.car && e.pointerType === "mouse" && D.b === 2 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 400) BS.town?.car?.rexRoll?.(e.clientX);
-        if (D?.car) { clearTimeout(F.mdT); if (D.on) { if (D.car === "car" && performance.now() - D.t < 130) F.tap = [F.stick.y, D.t + 130];  /* (a quick tap on a pedal, with Autodrive off: always the same small nudge, however quick) */ F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; F.vert = 0; } if (flies(D.car)) flyStop(); return; } }
+        if (D?.car) { clearTimeout(F.mdT); mdHand(false); if (D.on) { if (D.car === "car" && performance.now() - D.t < 130) F.tap = [F.stick.y, D.t + 130];  /* (a quick tap on a pedal, with Autodrive off: always the same small nudge, however quick) */ F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; F.vert = 0; } if (flies(D.car)) flyStop(); return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick. The same for a what's on calendar, a for sale sign you're close to, an artwork: who made it, and last a house's front door: claim it, or from 10 m any wall of it: have it done like the real one)
@@ -12680,7 +12682,9 @@ const handle = async (m, post) => {
       F.stick.x = x; F.stick.y = wings ? (land ? -1 : 1) : land ? 0 : 1 - 0.6 * x * x; F.vert = !land ? y : wings ? Math.min(0, y) : -1; };  // (the helicopter and the drone ease off for a tight turn)
     const mdAim = x => { F.stick.x = mdAxis(x - innerWidth / 2, innerWidth * 0.25); };
     const mdGo = D => { D.on = true; F.mdOn = true; if (D.car === "car" && D.b === 0) F.goes = (F.goes || 0) + 1; canvas.style.cursor = "crosshair"; if (D.car === "possum" && D.b === 2) F.boost = true; mdSteer(D); };
-    const mdSteer = D => { if (flies(D.car)) return flySteer(D); if (D.car !== "car") mdAim(D.x ?? D.sx); F.stick.y = D.car === "possum" ? (D.b === 2 ? 0 : 1) : D.b === 2 ? -1 : 1; };  // (a car: the pedals only)
+    // (a car: the pedals only. Left goes, and right is the Handbrake since 2 January 2027, Ash: "move handbrake to right click". It braked and then reversed; the brake's on the wheel and behind the car now, and so is backing up. held: 1 left, 2 right, 3 both)
+    const mdHand = on => { if (!!F.mdHb === on) return; F.mdHb = F.hand = on; $("bsHandBtn")?.classList.toggle("on", on); };
+    const mdSteer = (D, held = D.b === 2 ? 2 : 1) => { if (flies(D.car)) return flySteer(D); if (D.car === "car") { F.stick.y = held & 1; mdHand(!!(held & 2)); return; } mdAim(D.x ?? D.sx); F.stick.y = D.car === "possum" ? (D.b === 2 ? 0 : 1) : D.b === 2 ? -1 : 1; };
     F.mouseRide = () => { if (!desk || document.pointerLockElement === canvas || !BS.town?.car?.in || !document.body.classList.contains("bsgmap") || !document.body.classList.contains("bsdrive") || /\bbs(ride|held)\b/.test(document.body.className) || BS.town?.admin?.tool) return null;
       let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return BS.town.car.bossKind?.() ? null : "heli";  // (in the boss fight the left button fires)
       return k === "animal" ? "possum" : k === "car" || k === "plane" || k === "drone" || k === "possum" ? k : null; };  // (the animals go by the mouse as the possum does: the left button to go, the right one to jump)
@@ -12821,7 +12825,7 @@ const handle = async (m, post) => {
       if (e.ctrlKey) { F.zoomAcc = (F.zoomAcc || 0) + e.deltaY * (e.deltaMode === 1 ? 33 : 1); if (Math.abs(F.zoomAcc) >= 60) { F.zoom(F.zoomAcc < 0 ? 1 : -1); F.zoomAcc = 0; } return; }
       F.wheelN++;
       const rides = F.simple ? F.mouseRide?.() : null, lift = rides === "heli" || rides === "drone", [fw, bk] = lift ? ["Space", "KeyC"] : ["KeyW", "KeyS"];  // (Use mouse, in the helicopter or the drone: up and down)
-      // (in a car: up is Boost, down the Handbrake. Ash, 1 January 2027: "Move boost to scroll up", "Use handbrake to scrolldown")
+      // (in a car: up is Boost, down the brake: C.wheel. Ash, 1 January 2027: "Move boost to scroll up", and of the Handbrake, which was down for an evening, "Replace this with brake")
       if (rides === "car") { T.car.wheel?.(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)); return; }
       const code = e.deltaY < 0 ? fw : bk, other = code === fw ? bk : fw;
       if (!F.held.has(other)) F.keys.delete(other); F.keys.add(code); clearTimeout(F.wheelT);
@@ -71207,7 +71211,7 @@ float anNoise(vec2 p) {
       route = { pts: lp, at, turns, dest, i: 0, on: false, car: !!T.car?.in, t0: performance.now() }; draw(lp, dest);
       if (dest.auto && T.car?.in && T.car.drivePath?.(lp, { hoon: true })) dest.was = true;
       if (dest.auto && dest.was && !dest.told) { dest.told = true;
-        toast(matchMedia("(pointer: coarse)").matches ? "Drive Me: hold on! Touch the Drive stick to take the wheel back." : bsUseMouse() ? "Drive Me: hold on! Hold the right button, or press a driving key, to take the wheel back." : "Autodrive: hold on! Any driving key takes the wheel back.", 4000); } card.hidden = !!dest.ses; hudT = 0; document.getElementById("bsGpsBtn")?.setAttribute("aria-pressed", "true"); G.frame(true); };
+        toast(matchMedia("(pointer: coarse)").matches ? "Drive Me: hold on! Touch the Drive stick to take the wheel back." : bsUseMouse() ? "Drive Me: hold on! Scroll down, or press a driving key, to take the wheel back." : "Autodrive: hold on! Any driving key takes the wheel back.", 4000); } card.hidden = !!dest.ses; hudT = 0; document.getElementById("bsGpsBtn")?.setAttribute("aria-pressed", "true"); G.frame(true); };
     // (a phone's keyboard comes up over the bottom of the page: the box ends where it starts, so the last of the list isn't behind it. Only while the box is open)
     const vv = window.visualViewport, fit = () => { const h = vv.offsetTop + vv.height; if (h < innerHeight - 80) boxEl.style.setProperty("--gps-h", Math.round(h) + "px"); else boxEl.style.removeProperty("--gps-h"); }, fitOn = on => { for (const k of ["resize", "scroll"]) vv?.[on ? "addEventListener" : "removeEventListener"](k, fit, { passive: true }); };
     G.open = tab => { if (dead) return; boxEl.hidden = false; if (vv) { fit(); fitOn(true); } gamesTab(false); howShow(); inp.value = ""; show(suggestions()); budget = 24;
@@ -76310,23 +76314,28 @@ ${q}`); };
     const x = R.x + R.dx * t - car.x, z = R.z + R.dz * t - car.z; return [x * Math.sin(car.h) + z * Math.cos(car.h), z * Math.sin(car.h) - x * Math.cos(car.h)]; }
   // how far the spot is from the car's tail and the strip straight behind it, as wide as the car: 0 in it, and half as much again to the side as ahead, so there isn't much between braking and turning. size: half its width, and half its length (as townTrafficBodies has them)
   const townMouseGap = (f, s, [w, l]) => Math.hypot(Math.max(0, f + 0.6 * l), 1.5 * Math.max(0, Math.abs(s) - w));
+  // is the spot behind the car, for backing up? rear: how far behind its tail it is (less than 0: not behind it). As wide as the car and 40 cm each side, and a metre wider each side for each metre further back, so there's still room beside it for a tight turn from a standstill
+  const townMouseBehind = (rear, s, [w]) => rear > 0 && Math.abs(s) < w + 0.4 + rear;
   function townMouseAim(R, car, ground, size = townTrafficBodies.car) {
-    const v = Math.abs(car.v), near = Math.max(3, v * Math.min(1.7, 0.4 + 0.04 * v)), far = Math.max(near, bsClamp(2 * v, 16, 60)), [f, s] = townMouseSpot(R, car, ground, far), d = Math.hypot(f, s), gap = townMouseGap(f, s, size);
-    if (!(d > 0.01)) return { a: 0, k: 0, gap };
-    return { a: Math.atan2(s, f), k: 2 * s / d / bsClamp(d, near, far) * Math.min(1, Math.abs(s) / 0.5), gap }; }
+    const v = Math.abs(car.v), near = Math.max(3, v * Math.min(1.7, 0.4 + 0.04 * v)), far = Math.max(near, bsClamp(2 * v, 16, 60)), [f, s] = townMouseSpot(R, car, ground, far), d = Math.hypot(f, s), gap = townMouseGap(f, s, size), rear = -f - 0.6 * size[1], behind = townMouseBehind(rear, s, size);
+    if (!(d > 0.01)) return { a: 0, k: 0, gap, rear, behind };
+    return { a: Math.atan2(s, f), k: 2 * s / d / bsClamp(d, near, far) * Math.min(1, Math.abs(s) / 0.5), gap, rear, behind }; }
   // Use mouse, with the left button held: how fast to go for the spot the mouse is on, in one piece all round the car (Ash, 1 January 2027, picking it from a list: "Point close to go slow, point far to go fast". Then the next morning: "perhaps the mouse behind the car should be brake?" and "we'd
   // also need to reconsider the whole mouse zone with how accel works"). It goes by how far the spot is from the car's tail (townMouseGap):
-  // - ahead: from 30 m on there's no limit but the car's own. 75 km/h at 15 m, 60 at 11 m (the mouse resting half way up the screen), 45 at 7 m, and under 25 on the car itself
-  // - straight behind, as wide as the car: 0, so it brakes, and stays stopped
+  // - ahead: from 20 m on there's no limit but the car's own (it was 30 till Ash, 2 January: "drop 30 to 20m for top accel"). 94 km/h at 15 m, 73 at 11 m (the mouse resting half way up the screen), 51 at 7 m, and about 25 at the front of the car, down to nothing at its tail
+  // - straight behind, as wide as the car: 0, so it brakes, and stays stopped. Pressed there while it's standing still, it backs up instead (townMouseRev)
   // - to the side, and behind to one side: a tight turn, at 16 km/h at most where the car can't get round any faster, and slower the nearer the spot is to the car
   // And never faster than 80% of what the car can take the bend that goes through the spot at. L: how much of the wheel that bend takes, and u: the speed at which the car has lost half of what it can steer, each as `steer` has them. fade: how fast it loses it. In metres a second; Infinity: flat out
-  const PACE_TURN = 4.5, PACE_FAR = 30;
+  const PACE_TURN = 4.5, PACE_FAR = 20;
   function townMousePace(R, car, ground, wheel, size = townTrafficBodies.car) {
     const [f, s0] = townMouseSpot(R, car, ground, 60), s = Math.abs(s0), g = townMouseGap(f, s, size), far = PACE_FAR + 0.6 * size[1];
     const { L, u, fade } = wheel(2 * s / Math.max(0.01, f * f + s * s) * Math.min(1, s / 0.5)), bend = L >= 0.55 ? 0 : 0.8 * u * Math.sqrt((0.55 / Math.max(1e-6, L) - 1) / fade);
-    return Math.min(g >= far ? Infinity : 120 / 3.6 * (g / far) ** 0.74, Math.max(PACE_TURN, bend)); }
+    return Math.min(g >= far ? Infinity : 120 / 3.6 * (g / far) ** 0.9, Math.max(PACE_TURN, bend)); }
+  // backing up, as a speed less than 0: the left button pressed behind the car while it's standing still (Ash, 2 January 2027: "if im stationary, clicking behind the car should reverse"). Slowly for a spot by its tail, and as fast as it reverses from 3 m behind that
+  const townMouseRev = rear => -Math.min(6, 1 + 1.7 * Math.max(0, rear));
   // and the pedal that takes: [how much (1: all of it, less than 0: the brake), whether it's holding it still]. It pulls away as gently as the spot is close, from half to all of it, and eases off as it gets there. A little over the speed it only rolls. Straight behind, it's as hard a brake as the right button
-  function townMousePedal(v, to) { if (to < 0.3 && v > -1) return v < 1 ? [0, true] : [-1, false]; const e = to - v; return [e > 0 ? Math.min(1, e / 1.5) * Math.min(1, 0.45 + to / 22) : e > -0.8 ? 0 : Math.max(-1, (e + 0.8) / 3.75), false]; }
+  function townMousePedal(v, to) { if (to < -0.3) { const e = v - to; return [e > 0 ? -Math.min(1, e / 0.7) : e > -0.6 ? 0 : 0.3, false]; }  // (backing up)
+    if (to < 0.3 && v > -1) return v < 1 ? [0, true] : [-1, false]; const e = to - v; return [e > 0 ? Math.min(1, e / 1.5) * Math.min(1, 0.45 + to / 22) : e > -0.8 ? 0 : Math.max(-1, (e + 0.8) / 3.75), false]; }
   // backing up with it: how much of the wheel brings the nose round to the spot (Ash, the same day, the same list: "Reverse towards where you point ... the nose would come round to the mouse"). It swung away from it, as a real car's does. All of it from 35 degrees out, easing off as it
   // comes round. tail: the wheel that backs the car through the spot, which it still does for one behind you (the bottom of the screen): from 100 degrees round the one turns into the other
   function townMouseBack(a, tail) { const r = Math.abs(a), w = bsClamp((r - 1.75) / 0.55, 0, 1), nose = -bsClamp(a * Math.min(1, r / 0.15) / 0.6, -1, 1); return nose * (1 - w) + tail * w; }
@@ -80327,7 +80336,7 @@ ${q}`); };
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     // driving with Use mouse on a computer (1 January 2027): the mouse first, and the keys in a line at the end
-    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: point far ahead for fast, close for slow, and straight behind the car to brake"], [["Right"], "Hold to brake, then reverse"], [["Scroll \u2191"], "Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["Left", "Right"], "Hold both and drag to look around"], [["W", "A", "S", "D"], "Drive with the keys instead"]];
+    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: far ahead is fast, close is slow, and behind the car brakes. Stopped, press behind it to reverse"], [["Right"], "Handbrake"], [["Scroll \u2191"], "A bit of Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["Left", "Right"], "Press both together and drag to look around"], [["W", "A", "S", "D"], "Drive with the keys instead"]];
     // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
     const KEYS_FLY = k => [[["Hold left"], k === "heli" ? "Fly where you point, down to land" : "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "plane" ? "Come down and land" : "Drag to pivot"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, or down to land"],
       [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
@@ -82668,7 +82677,7 @@ ${q}`); };
         const sesBoat = !!(car.ses && car.boat); if (handBtn.hidden !== sesBoat) handBtn.hidden = sesBoat;
         let v = car.v; const brake = (!sesBoat && (has("Space") || !!F.hand)) || aHand;
         // (scrolled down with Use mouse, C.wheel: the brake, as hard as the right button's, but it stops there and never backs up. Ash, 1 January 2027: "take handbrake off scrollwheel ... Replace this with brake")
-        if (F.brake) { thr = 0; boost = false; v -= Math.sign(v) * Math.min(Math.abs(v), 11 * dt); }
+        if (F.brake || sesBoat && F.hand) { thr = 0; boost = false; v -= Math.sign(v) * Math.min(Math.abs(v), 11 * dt); }  // (and the right button in the SES boat, which has no handbrake)
         // the boost runs on a charge: about four seconds' worth, back in ten. Run right out, it waits until a fifth is back
         // Boost goes at full push forward whatever the stick says, unless the stick is pulled back (its lower half): then it boosts
         // backwards (Ash, 15 November 2026: "If I hit boost without the control forward still go at max forward accel, unless the
@@ -82718,11 +82727,15 @@ ${q}`); };
             if (f >= 0.5 && !Tk.pop) { Tk.pop = true; gPop(car.x, car.y + 1.5, car.z); snd.whoosh(); } }  // a firework at the top
           if (f >= 1) { if (Tk.jump && !fits(CAR, car.x, car.z, car.h)) toRoad(car.x, car.z, 8);  /* (down on a house) */ car.trick = null; car.hop = 0; car.roll = 0; car.spinY = 0; snd.thud(0.8);
             if (Tk.spin && !Tk.hit) { car.teamTil = performance.now() + (Tk.gold ? 3000 : 1600); car.teamK = Tk.gold ? 2 : 1; fxBurst(car, Tk.gold); if (Tk.gold) gBurst(car, 3, 14, 0.2); snd.whoosh(); } } }  // (a bus: seven tenths of a car's speed and push, and a long way between its axles)  // the golden car: a fifth more top speed, push and boost
+        // Use mouse, the left button pressed behind the car while it's standing still: it backs up (car.rev), till it's going forwards again. Held since before it stopped, it isn't a new press, so it stays stopped. Worked out once, as it goes down
+        if (!(F.mdOn && F.stick.y > 0.05)) { car.press = false; if (v > -0.1) car.rev = false; } else if (ptr && !car.press) { car.press = true; if (car.rev = v < 1 && ptr.behind) car.pace = 0; }
+        if (v > 1) car.rev = false;
         // Use mouse, the left button held: as fast as the spot it's on is far (car.pace, worked out below), so it eases off, and brakes if it has to, for a spot that's close or a tight bend, and straight behind the car it brakes to a stop. Boost is flat out, and so are the keys, a passenger's push and the handbrake
         const paced = !!ptr && F.mdOn && go > 0.05 && !boosting && !teamOn && !brake && !has("KeyW", "ArrowUp");
         let load = thr;  // (how hard the engine sounds as if it's working)
-        if (paced && car.pace != null) { const [p, still] = townMousePedal(v, car.pace); go *= p; if (still) v -= Math.sign(v) * Math.min(Math.abs(v), 6 * dt); if (go < -0.15 || still) car.brk = true; load = car.load = (car.load || 0) + (Math.max(0, go) - (car.load || 0)) * Math.min(1, dt * 6); }
-        else if (tap > 0 && ptr && !ptr.gap && !F.mdOn) go = 0;  // (a quick tap there isn't a nudge forwards)
+        if (paced && car.pace != null) { const [p, still] = townMousePedal(v, car.pace); go *= p; if (still) v -= Math.sign(v) * Math.min(Math.abs(v), 6 * dt); if (go < -0.15 || still) car.brk = true; load = car.load = (car.load || 0) + (Math.max(0, car.rev && v < 0.5 ? -go : go) - (car.load || 0)) * Math.min(1, dt * 6); }
+        else if (tap > 0 && ptr && !F.mdOn && v < 1 && ptr.behind) { go = -1; F.tap = [-1, performance.now() + 300]; }  // (a quick tap behind it: a small nudge back)
+        else if (ptr && (tap > 0 && !F.mdOn && !ptr.gap || brake && F.mdOn && (!ptr.gap || car.rev))) go = 0;  // (rolling, it isn't a nudge forwards, and on the handbrake it isn't a push)
         // the handbrake is not much of a brake (Ash, 14 November 2026: "unrealistic where it only slightly slows the car but
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
         const slide = brake && Math.abs(v) > 3;
@@ -82738,9 +82751,9 @@ ${q}`); };
         const KS = K / (C.tagPull || 1), lock = 0.55 / (1 + (Math.abs(v) / (8 * KS * (C.gripK || 1))) ** 2 * (car.U ? Math.min(1, KS) ** 2 : 1) * (R.lockFade ?? 1.2));
         const axle = car.bus ? 6.4 : 2.6, bend = (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : car.moto ? MB.turn : car.U?.turn || 1) * (car.striped ? 1.2 : 1);  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
         if (ptr) str = slide ? bsClamp(ptr.a / 0.25, -1, 1) * Math.sign(v) : bsClamp(Math.atan(ptr.k * axle / bend) / lock, -1, 1);  // (as much of the wheel as that bend takes. On the handbrake: the nose round to the spot, and no further)
-        if (ptr && !slide) str = v < -0.1 || v < 0.5 && go < -0.05 ? townMouseBack(ptr.a, str) : str * Math.min(1, ptr.gap / 1.2);  // (backing up, or about to. Otherwise, straight behind the car the wheels are straight: it's the brake there, and at speed a mouse a little to one side of the middle would have swerved it)
+        if (ptr && !slide) str = car.rev && ptr.rear > 0 && v < 0.5 ? str : v < -0.1 || v < 0.5 && go < -0.05 ? townMouseBack(ptr.a, str) : str * Math.min(1, ptr.gap / 1.2);  // (backed up by the mouse, its tail goes for the spot. Rolling back any other way, the nose comes round to it. Otherwise, straight behind the car the wheels are straight: it's the brake there, and at speed a mouse a little to one side of the middle would have swerved it)
         // (the speed it's after, for the next frame. It comes and goes over a sixth of a second, so a hand that isn't quite still isn't felt. In Escape Artist and a race, pointing at anybody else in it, ahead of you, is flat out too: a car you're chasing is always close. Somebody right behind you isn't in the way of the brake)
-        if (ptr && paced) { let to = townMousePace(ptr.R, car, ground, k => ({ L: Math.atan(k * axle / bend), u: 8 * KS * (C.gripK || 1) / (car.U ? Math.min(1, KS) : 1), fade: R.lockFade ?? 1.2 }), mouseSize()); if (to < vmax && Math.abs(ptr.a) < 1.3 && (C.tagOn || T.race?.active?.()) && townMouseOn(ptr.R, T.peers?.list?.() || [])) to = Infinity;
+        if (ptr && paced) { let to = car.rev && ptr.rear > 0 ? townMouseRev(ptr.rear) : townMousePace(ptr.R, car, ground, k => ({ L: Math.atan(k * axle / bend), u: 8 * KS * (C.gripK || 1) / (car.U ? Math.min(1, KS) : 1), fade: R.lockFade ?? 1.2 }), mouseSize()); if (to < vmax && Math.abs(ptr.a) < 1.3 && (C.tagOn || T.race?.active?.()) && townMouseOn(ptr.R, T.peers?.list?.() || [])) to = Infinity;
           to = Math.min(to, vmax + 3); car.pace = car.pace == null ? to : car.pace + (to - car.pace) * Math.min(1, dt * (to < 0.3 ? 18 : 6)); } else car.pace = null;
         car.steer += (str * lock - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes (and by the speed itself for a slow one, or a boat on its trolley hardly turned at 40 km/h)
         car.v = v; let bump = 0;
@@ -82863,7 +82876,7 @@ ${q}`); };
           signal = townIndicatorFlash(car, side, now);
         }
         if (MB) T.motoKit.balance(car.moto, car, { v: car.v, steer: car.steer, str, turn: R.carTurn / 100, slide, boost: boosting && !back && !car.boat && !bump, top: vTop * K, dt });  // (leaning into the bend, and the front wheel up on Boost)
-        sit(dt, signal); unTick(now, paced && car.pace < 2 ? 0 : thr, bump > 0 && !brake);  // (held still, or at a crawl, by where the mouse is: not stuck)
+        sit(dt, signal); unTick(now, paced && car.pace < 2 ? car.pace < -0.3 ? -1 : 0 : thr, bump > 0 && !brake);  // (held still, or at a crawl, by where the mouse is: not stuck. Backing up, it can be)
         const a = Math.abs(car.v), G = [0, 7, 14, 21, 30, 44, 60], g = Math.max(0, G.findIndex(q => a < q) - 1), top = G[g + 1] ?? 60;  // the engine rises through each gear and drops into the next
         snd.set(0.18 + 0.82 * bsClamp((a - G[g]) / (top - G[g]), 0, 1), Math.abs(load) > 0.05 && !brake ? 0.35 + 0.65 * Math.abs(load) : 0.08, a, boosting || teamOn, slide ? 1 : Math.min(1, Math.abs(wrap(car.h - car.dir)) * 2.5));
         showRing(boosting || charge < 0.999, boosting);
@@ -83560,8 +83573,9 @@ ${q}`); };
     C.autoStop = () => { if (auto && !auto.done) { auto.done = true; ezShow(); } };  // (the GPS cancelled, or there: it brakes to a stop, a skid if it's hooning)
     // a click on the view while driving, with Google Maps controls: the ground under the mouse (or just short of the building there)
     C.clickDrive = (sx, sy, tap = false) => { if (veh !== "car" || !car || held || !(tap || gmDesk()) || (!tap && ezMode() === "off")) return false;
-      // (behind the car is the brake with Use mouse: a quick click there, up to 1.3 m to either side as the view's still swinging round after it in a turn, stops Autodrive, or takes a little off your speed. It set off round the block for a spot 3 m behind it)
-      if (!tap) { const R = townRayAt(m, F, sx, sy, 60), q = R && townMouseSpot(R, car, ground, 60), size = mouseSize(); if (q && q[0] < -0.6 * size[1] && q[0] > -size[1] - 6 && townMouseGap(q[0], q[1], size) < 2) { if (C.autoOn()) C.autoStop(); else wheelSet(0, performance.now() + 350); return true; } }
+      // (behind the car is the brake with Use mouse: a quick click there, up to 1.3 m to either side as the view's still swinging round after it in a turn, stops Autodrive, or takes a little off your speed. It set off round the block for a spot 3 m behind it. Standing still, it's a small nudge back)
+      if (!tap) { const R = townRayAt(m, F, sx, sy, 60), q = R && townMouseSpot(R, car, ground, 60), size = mouseSize(); if (q && q[0] > -size[1] - 6 && Math.abs(car.v) < 1 && !C.autoOn() && townMouseBehind(-q[0] - 0.6 * size[1], q[1], size)) { F.tap = [-1, performance.now() + 300]; return true; }
+        if (q && q[0] < -0.6 * size[1] && q[0] > -size[1] - 6 && townMouseGap(q[0], q[1], size) < 2) { if (C.autoOn()) C.autoStop(); else wheelSet(0, performance.now() + 350); return true; } }
       const hit = townClickAt(m, F, sx, sy, 700, true); if (!hit || !inside(hit.x, hit.z)) return false;
       if (!C.driveTo(hit.x, hit.z)) return false; if (!tap) ezFlash(); return true; };
     // Drive for me: off along the street the car is on, the way it points. The way ahead is laid out a little at a time (cruiseOn)
@@ -83610,16 +83624,16 @@ ${q}`); };
     // (none of the three in Escape Artist, where their buttons aren't there: Ash, 31 December 2026, "Hide these 3 btns during escape artist". bstag: the winners are still up)
     const ezNone = () => !!C.tagOn || document.body.classList.contains("bstag");
     // With Use mouse, Autodrive is On, On click or Off, and G goes round the three (Ash, 1 January 2027: "So Autodrive has On / On click / Off", "The Hotkey Should rotate through 3 options"). On: it follows the street, as Drive for me did. On click: a click on a
-    // spot drives you there, as it always has. Off: a click never sets it off, so a quick tap of the left button is a nudge. It opens on On click, so the first G drives and the next stops it, as they did. On isn't kept: take the wheel and it's back to
-    // the one you had before. Off is, in this browser. In Escape Artist it's Off ("Escape artist - Set autodrive to off"), and yours again after. With WASD G is Drive for me and Stop, as it was
-    const EZ_KEEP = "an3d-autodrive", EZ_NOTE = "an3d-autodrive-note"; let ezRest = "click", ezNoteT = 0; try { if (localStorage.getItem(EZ_KEEP) === "off") ezRest = "off"; } catch {}
+    // spot drives you there, as it always has. Off: a click never sets it off, so a quick tap of the left button is a nudge. It opens on Off since 2 January (Ash: "autodrive default to off"; it was On click for its first day), and G goes Off, On, On click, so the first G still drives and the next stops it. On isn't kept: take the wheel and it's back to
+    // the one you had before. On click is, in this browser. In Escape Artist it's Off ("Escape artist - Set autodrive to off"), and yours again after. With WASD G is Drive for me and Stop, as it was
+    const EZ_KEEP = "an3d-autodrive", EZ_NOTE = "an3d-autodrive-note"; let ezRest = "off", ezNoteT = 0; try { if (localStorage.getItem(EZ_KEEP) === "click") ezRest = "click"; } catch {}
     const ezMode = C.ezMode = () => ezNone() ? "off" : auto?.cruise && !auto.done ? "on" : ezRest;
     C.ezOff = () => !!C.tagOn || ezRest === "off";  // (for the list of controls, which is redrawn as a game ends, with its winners still up)
     const ezStop = () => { if (auto && !auto.done) { auto.done = true; autoPin(null); } };
     const ezSet = (to, key) => { if (veh !== "car" || !car || held || ezNone()) return; ezHush();
       if (to === "on") { if (ezMode() === "on") return; if (!T.roadsAll) { toast("The streets are still loading. Try again in a moment.", 2600); return; } if (cruise(0)) return ezShow();
-        if (!key) { toast("There's no street near enough to follow. Drive onto a street first.", 3400); return; } to = "off"; toast("There's no street near enough to follow, so Autodrive is off.", 3400); }  // (or G could never get past On to Off)
-      if (ezRest !== to) { ezRest = to; try { to === "off" ? localStorage.setItem(EZ_KEEP, "off") : localStorage.removeItem(EZ_KEEP); } catch {} C.keysRedraw?.(); }
+        if (!key) { toast("There's no street near enough to follow. Drive onto a street first.", 3400); return; } to = "click"; toast("There's no street near enough to follow. Autodrive is on On click: click a spot and the car drives there.", 3400); }  // (or G could never get past On)
+      if (ezRest !== to) { ezRest = to; try { to === "click" ? localStorage.setItem(EZ_KEEP, "click") : localStorage.removeItem(EZ_KEEP); } catch {} C.keysRedraw?.(); }
       if (to === "off" || !auto?.click) ezStop(); ezShow(); };
     // every click that sets it off flashes the three, to say where it's turned off (Ash, 1 January 2027: "flash the autodrive every time the user clicks a spot, to indicate they can turn it off"). And once you've held the left button to drive three times
     // or more, a small note over them says so as well: its cross puts it away for good, in this browser. Left alone it goes after 12 seconds, and it's an hour till the next ("If the user presses X add to browser storage to never show again. If message times out put on 1 hr cd")
@@ -83627,7 +83641,7 @@ ${q}`); };
     const ezFlash = () => { ezGo.classList.remove("flash"); void ezGo.offsetWidth; ezGo.classList.add("flash"); if ((F.goes || 0) < 3 || ezNote.classList.contains("show") || !ezGo.getClientRects().length) return;
       let v = null; try { v = localStorage.getItem(EZ_NOTE); } catch {} if (v === "x" || +v > Date.now()) return; const hour = () => ezLater(Date.now() + 3600000); hour(); ezGo.closest(".bs-ridebar")?.append(ezNote); ezNote.classList.add("show"); ezNoteT = setTimeout(() => { hour(); ezHush(); }, 12000); };
     C.autoGo = () => { if (veh !== "car" || !car || held) return false; if (ezNone()) return true;
-      if (gmDesk()) { if (auto && !auto.done && !auto.cruise && !auto.click) { ezStop(); ezShow(); } else ezSet({ click: "on", on: "off", off: "click" }[ezMode()], true); return true; }  // (Drive Me has the wheel: G stops that, as it did)
+      if (gmDesk()) { if (auto && !auto.done && !auto.cruise && !auto.click) { ezStop(); ezShow(); } else ezSet({ off: "on", on: "click", click: "off" }[ezMode()], true); return true; }  // (Drive Me has the wheel: G stops that, as it did)
       if (auto && !auto.done) { auto.done = true; autoPin(null); ezShow(); return true; }
       if (!T.roadsAll) { toast("The streets are still loading. Try again in a moment.", 2600); return true; }
       if (!cruise(0)) toast("There's no street near enough to follow. Drive onto a street first.", 3400); return true; };
@@ -84484,12 +84498,12 @@ ${q}`); };
     const handBtn = $("bsHandBtn"), pull = on => e => { F.hand = on && (veh === "car" || veh === "possum" || veh === "pigeon" || veh === "animal"); handBtn.classList.toggle("on", !!F.hand); e.preventDefault(); };
     const handPress = { pointerdown: pull(true), pointerup: pull(false), pointercancel: pull(false), pointerleave: pull(false), contextmenu: e => e.preventDefault() };
     Object.entries(handPress).forEach(([k, f]) => handBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
-    // Use mouse, in a car (F.on.wheel): each notch up is a bit under half a second more Boost, four seconds at most, and each one down a third of a second more brake (about 14 km/h off), a second and a half at most. The other way ends it. Up presses the
+    // Use mouse, in a car (F.on.wheel): each notch up is a fifth of a second more Boost, a twentieth of a full charge, and a second and a half at most (it was 0.6 s, then 0.45 for each one more, up to four, and a smooth wheel's part of a notch counted as a whole one. Ash, 2 January 2027: "scroll currently uses too much of my boost in one go"), and each one down a third of a second more brake (about 14 km/h off), a second and a half at most. The other way ends it. Up presses the
     // button, so whatever goes by that goes by this (Ash, 1 January 2027). Down was the Handbrake for its first evening, till Ash had it swapped for the brake; that's Space, or its button. A trackpad's little ones add up to a notch
     let whAt = 0, whSum = 0, whUp = 0, whDown = 0; const wheelSet = (up, down) => { if (!!whUp !== !!up) { F.boost = !!up; boostBtn.classList.toggle("on", !!up); } F.brake = !!down; whUp = up; whDown = down; };
     const wheelOff = () => { if (!whUp && !whDown) return; const now = performance.now(); if (now > (whUp || whDown) || veh !== "car") wheelSet(0, 0); };
-    C.wheel = d => { const now = performance.now(); if (veh !== "car" || !car || !d) return; if (now - whAt > 300 || d * whSum < 0) whSum = 0; whAt = now; whSum += d; if (Math.abs(whSum) < 30) return; const n = bsClamp(Math.round(Math.abs(whSum) / 100), 1, 3), up = whSum < 0; whSum = 0;
-      if (up) wheelSet(Math.min(now + 4000, Math.max(whUp, now + 150) + 450 * n), 0); else wheelSet(0, Math.min(now + 1500, Math.max(whDown, now) + 350 * n)); };
+    C.wheel = d => { const now = performance.now(); if (veh !== "car" || !car || !d) return; if (now - whAt > 300 || d * whSum < 0) whSum = 0; whAt = now; whSum += d; if (Math.abs(whSum) < 30) return; const k = Math.abs(whSum) / 100, n = bsClamp(Math.round(k), 1, 3), up = whSum < 0; whSum = 0;
+      if (up) wheelSet(Math.min(now + 1500, Math.max(whUp, now) + 200 * (k < 0.55 ? k : n)), 0); else wheelSet(0, Math.min(now + 1500, Math.max(whDown, now) + 350 * n)); };
     // the possum plants things (Ash, 15 November 2026: "also plant trees or bushes or flowers"): Plant (or G) opens four choices; what
     // it plants goes in just in front of it, into your own map edits (a construction worker can Send or Save them as usual)
     const plantBtn = document.createElement("button"), plantMenu = document.createElement("div");
