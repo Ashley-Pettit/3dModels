@@ -676,6 +676,7 @@ has broken three times. Before any change that touches Explore's input, loading 
   `globalThis.anFootNames` to null in `app.html` first** (the names then show as they did).
 - **1 January 2027: Escape Artist's police see where the escape artist's heading** (Inverloch, only in a game of it: `watch` in `town3d/escape-powers.mjs`, `.aim` in `escape-artist.mjs`). The sticks' code isn't touched, and there's no listener, timer or fetch. New in play: a line under the pink arrow, always laid out and only shown or not, and the two green lights the game had already,
   moved for the police as well. One word of under 60 characters between phones every 2 s. **Not confirmed on his iPhone yet: if a stick drops only as the police in Escape Artist, take the `watch(g, p)` call out first.**
+- **2 January 2027: the view starts behind the car as you get in, by itself** (all three towns: `off` in `C.enter`). The sticks' code isn't touched, and no listener, timer, fetch or page change is new: two numbers that were the way you'd been looking are 0 and 0, set as Get in is pressed. **Not confirmed on his iPhone yet.** It can't let go of a stick.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
