@@ -21,7 +21,7 @@ test("the bend it takes goes through the spot you point at: left, right, near an
 test("a hand that isn't quite still doesn't wag the nose, and dead ahead is straight on", () => { assert.equal(look(20, 0).k + 0, 0); near(look(14, .1).k, .2 * 2 * .1 / 196, 1e-5, "a tenth of a metre out: a fifth of the turn"); near(look(14, 1).k, 2 / 197, 1e-4, "a metre out: all of it"); });
 test("at speed nothing nearer than it can steer for, and up at the sky it's straight for it", () => {
   const v = 100 / 3.6, near7 = look(7, .8, v); near(near7.k, 2 * Math.sin(near7.a) / (v * (.4 + .04 * v)), .0005, "the spot 7 m ahead, at 100 km/h, is taken as one 42 m ahead");
-  const sky = aim({ x: 0, y: 3, z: -7, dx: -.5, dy: .3, dz: 1 }, { x: 0, z: 0, h: 0, v }, () => 0); assert.ok(sky.a > 0 && Number.isFinite(sky.k) && sky.k > 0 && sky.k < .03); assert.deepEqual(aim({ x: 0, y: 5, z: 0, dx: 0, dy: -1, dz: 0 }, { x: 0, z: 0, h: 0, v: 0 }, () => 0), { a: 0, k: 0, gap: .6 * 2.22, rear: -.6 * 2.22, behind: false }, "straight down on the car"); });
+  const sky = aim({ x: 0, y: 3, z: -7, dx: -.5, dy: .3, dz: 1 }, { x: 0, z: 0, h: 0, v }, () => 0); assert.ok(sky.a > 0 && Number.isFinite(sky.k) && sky.k > 0 && sky.k < .03); assert.deepEqual(aim({ x: 0, y: 5, z: 0, dx: 0, dy: -1, dz: 0 }, { x: 0, z: 0, h: 0, v: 0 }, () => 0), { a: 0, k: 0, gap: .6 * 2.22, rear: -.6 * 2.22, behind: false, side: 0 }, "straight down on the car"); });
 test("it finds the spot on a hill, up or down", () => { for (const g of [.12, -.12]) { const q = look(13, 4, 5, (x, z) => z * g); assert.ok(miss(q.k, 13, 4) < .3, `a hill of ${g}`); } });
 test("every car's own way of turning is allowed for: as much of the wheel as that bend takes, and the turn that comes of it is that bend", () => {
   const src = line("        const axle = car.bus ? 6.4"), str = line("        if (ptr) str = slide"); assert.ok(line("          let h = car.h - (slide").includes("(car.v / axle) * Math.tan(car.steer) * bend"));
@@ -135,35 +135,72 @@ test("Inverloch uses 100 ms of Boost per notch, with the same queue limit and fr
   for (const place of ["moo", "logan"]) assert.equal(burst([-100], 20, place), 200);
 });
 
-test("only active driver Boost turns 25% faster in Inverloch, including partial mouse turns", () => {
-  const turn = new Function("bsClamp", `return ({ place = "inv", boost = false, brake = false, charge = 1, spent = false, auto = null, v = 15, k = .02, ptr = { k } } = {}) => {
-    const car = { v, h: 0 }, C = {}, R = { carTurn: 200 }, gc = false, thr = 1, slide = false, lock = .1, st = 1 / 60;
-    let str = 1;
-    ${line("        const boosting = boost && !brake")}
-    ${line("        const axle = car.bus ? 6.4")}
-    ${line("        if (ptr) str = slide")}
-    car.steer = str * lock;
-    ${line("        const boostTurn = ")}
-    ${line("          let h = car.h - (slide")}
-    return h;
-  }`)(clamp);
-  for (const input of [{}, { k: -.02 }, { k: .6 }, { ptr: null }, { v: -10 }]) {
-    const normal = turn(input);
+// Use the actual mouse aim, lock, steering response and heading step. Hold speed constant to compare the same bend.
+const headingStep = new Function("bsClamp", "townMouseBack", `return (car, { place = "inv", boost = false, brake = false, charge = 1, spent = false,
+  auto = null, ptr = null, input = 1, dt = 1/60, fade = 1.2, snap = 7 } = {}) => {
+  const v = car.v, C = {}, K = 1, R = { carTurn: 200, lockFade: fade, steerSnap: snap }, gc = false, thr = Math.sign(v), go = thr, slide = false, st = dt;
+  let str = input;
+  ${line("        const boosting = boost && !brake")}
+  ${cut("        const KS = K /", "        // (the speed it's after, for the next frame.")}
+  ${cut("        car.steer += (str * lock", "        car.v = v; let bump")}
+  ${line("          let h = car.h - (slide")}
+  const rate = (car.h - h) / dt;
+  car.h = h;
+  return rate;
+}`)(clamp, back);
+const turningCar = (v, input = {}) => {
+  const car = { v, h: 0, steer: 0 };
+  for (let i = 0; i < 300; i++) headingStep(car, input);
+  car.h = 0;
+  return car;
+};
+test("another 25% over the previous Boost on a settled bend, including partial mouse turns and reverse", () => {
+  for (const v of [15, 100 / 3.6, -10]) for (const input of [{}, { input: -.4 }, { ptr: look(12, 2, v) }, { ptr: look(7, -15, v) }]) {
+    const car = turningCar(v, input), normal = headingStep({ ...car }, input);
     assert.notEqual(normal, 0);
-    near(turn({ ...input, boost: true }), normal * 1.25, 1e-12);
-    for (const off of [{ boost: false }, { brake: true }, { charge: 0 }, { spent: true }, { auto: {} }, { place: "moo" }, { place: "logan" }])
-      assert.equal(turn({ ...input, boost: true, ...off }), normal);
+    near(headingStep(car, { ...input, boost: true }), normal * 1.25 * 1.25, 1e-10);
   }
 });
-test("turning returns to normal as soon as the wheel burst ends", () => {
-  const W = wheel();
-  const rate = new Function("boost", `const place = "inv", auto = null, brake = false, charge = 1, spent = false, thr = 1;
-    ${line("        const boosting = boost && !brake")}
-    ${line("        const boostTurn = ")}
-    return boostTurn;`);
-  W.C.wheel(-100);
-  assert.equal(rate(W.after(99)[0]), 1.25);
-  assert.equal(rate(W.after(2)[0]), 1);
+test("speed still cuts normal lock, but cannot shrink the extra turn past road speed", () => {
+  for (const mouse of [false, true]) {
+    const rates = [120, 160, 210].map(kmh => {
+      const input = mouse ? { ptr: look(7, 15, kmh / 3.6) } : {};
+      const car = turningCar(kmh / 3.6, input), normal = headingStep({ ...car }, input);
+      const boosted = headingStep(car, { ...input, boost: true });
+      return [normal, boosted - normal].map(r => r * 180 / Math.PI);
+    });
+    near(rates[0][0], 37, .1);
+    near(rates[2][0], 21.82, .1);
+    for (const [, extra] of rates) near(extra, 20.82, .02);
+  }
+});
+test("a single wheel tap turns immediately, leaves normal steering alone and ends on the next unboosted frame", () => {
+  for (const hz of [30, 60, 120]) {
+    const v = 100 / 3.6, car = { v, h: 0, steer: 0 }, other = { ...car }, W = wheel(), dt = 1 / hz, ptr = look(7, 15, v);
+    W.C.wheel(-100);
+    W.t -= 500 * dt;
+    for (let frame = 0; frame < hz / 10 + 3; frame++) {
+      const boost = W.after(1000 * dt)[0], rate = headingStep(car, { boost, dt, ptr }), normal = headingStep(other, { dt, ptr });
+      if (frame < hz / 10) assert.ok(rate - normal > .42, "the bonus is there in full from the first tick");
+      else near(rate, normal, 1e-12);
+      assert.equal(car.steer, other.steer);
+    }
+    near((other.h - car.h) * 180 / Math.PI, 2.45, .01);
+  }
+});
+test("no extra turn at rest, without steering, with a blocked or empty Boost, on Autodrive or in other towns", () => {
+  for (const options of [{ brake: true }, { charge: 0 }, { spent: true }, { auto: {} }, { place: "moo" }, { place: "logan" },
+    { input: 0 }, { ptr: look(15, 0) }, { ptr: look(-3, .4) }]) {
+    const car = turningCar(25);
+    assert.equal(headingStep({ ...car }, { boost: true, ...options }), headingStep(car, options));
+  }
+  assert.equal(headingStep({ v: 0, steer: 0, h: 0 }, { boost: true }), 0);
+});
+test("a deliberate mouse turn gets an immediate bonus even with strong steering limits, without amplifying a tiny twitch", () => {
+  const v = 210 / 3.6, rate = (s, boost) => headingStep({ v, steer: 0, h: 0 }, { ptr: look(7, s, v), boost, fade: 3, snap: .1 });
+  assert.ok(rate(12, true) - rate(12, false) > .36);
+  assert.ok(rate(.05, true) < .003);
+  near(rate(-12, true), -rate(12, true), 1e-10);
 });
 test("a notch down is the brake and then reverse, and ends Boost. Never the Handbrake, which is Space", () => { assert.ok(!/F\.hand/.test(cut("    let whAt = 0,", "    // the possum plants things"))); assert.match(app, /\$\("bsHandBtn"\)\.dataset\.key = "Space"; \}/); const W = wheel(); W.C.wheel(-300); assert.deepEqual(W.after(50), [true, false]); W.C.wheel(100); assert.deepEqual(W.after(50), [false, true]); assert.deepEqual(W.after(500), [false, false]); W.C.wheel(100); W.C.wheel(-100); assert.deepEqual(W.after(10), [true, false]); });
 test("a trackpad's small steps add up, and a stray one does nothing", () => { const W = wheel(); W.C.wheel(-4); assert.deepEqual(W.after(10), [false, false]); for (let i = 0; i < 12; i++) { W.C.wheel(-5); W.t += 16; } assert.deepEqual(W.after(10), [true, false]); });

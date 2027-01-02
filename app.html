@@ -76319,8 +76319,11 @@ ${q}`); };
   const townMouseBehind = (rear, s, [w]) => rear > 0 && Math.abs(s) < w + 0.4 + rear;
   function townMouseAim(R, car, ground, size = townTrafficBodies.car) {
     const v = Math.abs(car.v), near = Math.max(3, v * Math.min(1.7, 0.4 + 0.04 * v)), far = Math.max(near, bsClamp(2 * v, 16, 60)), [f, s] = townMouseSpot(R, car, ground, far), d = Math.hypot(f, s), gap = townMouseGap(f, s, size), rear = -f - 0.6 * size[1], behind = townMouseBehind(rear, s, size);
-    if (!(d > 0.01)) return { a: 0, k: 0, gap, rear, behind };
-    return { a: Math.atan2(s, f), k: 2 * s / d / bsClamp(d, near, far) * Math.min(1, Math.abs(s) / 0.5), gap, rear, behind }; }
+    if (!(d > 0.01)) return { a: 0, k: 0, gap, rear, behind, side: 0 };
+    const soft = Math.min(1, Math.abs(s) / 0.5);
+    // How far to the side you pointed, before the high-speed look-ahead. Keep the quiet centre and the brake strip for Boost too.
+    const side = Math.min(1, 2 * Math.abs(s) / d) * soft * Math.min(1, gap / 1.2);
+    return { a: Math.atan2(s, f), k: 2 * s / d / bsClamp(d, near, far) * soft, gap, rear, behind, side }; }
   // Use mouse, with the left button held: how fast to go for the spot the mouse is on, in one piece all round the car (Ash, 1 January 2027, picking it from a list: "Point close to go slow, point far to go fast". Then the next morning: "perhaps the mouse behind the car should be brake?" and "we'd
   // also need to reconsider the whole mouse zone with how accel works"). It goes by how far the spot is from the car's tail (townMouseGap):
   // - ahead: from 20 m on there's no limit but the car's own (it was 30 till Ash, 2 January: "drop 30 to 20m for top accel"). 94 km/h at 15 m, 73 at 11 m (the mouse resting half way up the screen), 51 at 7 m, and about 25 at the front of the car, down to nothing at its tail
@@ -82760,8 +82763,16 @@ ${q}`); };
         if (ptr && paced) { let to = car.rev && ptr.rear > 0 ? townMouseRev(ptr.rear) : townMousePace(ptr.R, car, ground, k => ({ L: Math.atan(k * axle / bend), u: 8 * KS * (C.gripK || 1) / (car.U ? Math.min(1, KS) : 1), fade: R.lockFade ?? 1.2 }), mouseSize()); if (to < vmax && Math.abs(ptr.a) < 1.3 && (C.tagOn || T.race?.active?.()) && townMouseOn(ptr.R, T.peers?.list?.() || [])) to = Infinity;
           to = Math.min(to, vmax + 3); car.pace = car.pace == null ? to : car.pace + (to - car.pace) * Math.min(1, dt * (to < 0.3 ? 18 : 6)); } else car.pace = null;
         car.steer += (str * lock - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes (and by the speed itself for a slow one, or a boat on its trolley hardly turned at 40 km/h)
-        // Apply this to the turn itself. Changing bend would make mouse aim compensate, and changing car.steer would linger after Boost.
-        const boostTurn = boosting && place === "inv" && !auto ? 1.25 : 1;
+        // Keep normal steering (including its easing) untouched. Give only the driver's active Boost an immediate extra turn,
+        // even on a 100 ms wheel tap. Two successive 25% increases give 56.25% extra at steady steering.
+        let boostYaw = 0;
+        if (boosting && place === "inv" && !auto && str) {
+          const speed = Math.abs(v), input = Math.abs(str), demand = ptr && v > 0 ? Math.max(input, ptr.side) : input;
+          // At 120 km/h a standard car at full lock has speed * tan(lock) = 0.84 m/s. Keep that much response in the bonus
+          // at high speed, independent of lock fade and mouse look-ahead. Scale it down to zero at a standstill.
+          const direct = demand * Math.min(0.84, speed * 0.55);
+          boostYaw = Math.sign(v * str) * (1.25 * 1.25 - 1) * Math.max(speed * Math.tan(input * lock), direct) * bend / axle;
+        }
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => C.tagWall?.(car.x, car.z, car.h, x, z, h) ? 0 : T.traffic?.travel?.(car.bus ? "bus" : car.moto ? "moto" : car.U?.body ? car.unit : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;  // (tagWall: another police car in the way, in Escape Artist)
         // (Inverloch's own contact model, where a head-on hit stopped the car dead, is off: every town bounces softly off walls as Moorooka
@@ -82796,7 +82807,7 @@ ${q}`); };
             if (inside(x, z) && fits(SHAPE, x, z, h)) { car.x = x; car.z = z; } car.h = h; car.dir = Fp.d0;
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
-          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / axle) * Math.tan(car.steer) * bend * boostTurn) * st;
+          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / axle) * Math.tan(car.steer) * bend + boostYaw) * st;
           if (car.knocked) { h += car.knocked * st; car.knocked *= Math.max(0, 1 - 6 * st); if (Math.abs(car.knocked) < 0.02) car.knocked = 0; }  // (turned by a hit off centre, till its tyres have it again)
           let d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
