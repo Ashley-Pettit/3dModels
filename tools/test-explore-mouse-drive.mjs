@@ -109,13 +109,66 @@ test("left alone the note goes by itself, and isn't back for an hour", () => { c
 test("its cross puts it away for good, in this browser", () => { const W = ride(); W.F.goes = 3; W.ezFlash(); W.ezHush(true); assert.ok(!W.note()); const V = ride({ kept: W.kept }); V.F.goes = 9; V.clock.t += 1e11; V.ezFlash(); assert.ok(V.flash() && !V.note()); assert.match(app, /x\.onclick = e => \{ e\.stopPropagation\(\); ezHush\(true\); \};/); });
 
 // ---- the wheel
-const wheel = () => { const W = { t: 1000, F: {} }, btn = { classList: { toggle() {} } }; Object.assign(W, new Function("F", "performance", "boostBtn", "bsClamp", `const C = {}, veh = "car", car = {}; ${cut("    let whAt = 0,", "    C.wheel = d =>")}${cut("    C.wheel = d =>", "else wheelSet(0, Math")}${cut("else wheelSet(0, Math", "\n")} return { C, wheelOff };`)(W.F, { now: () => W.t }, btn, clamp)); W.after = ms => { W.t += ms; W.wheelOff(); return [!!W.F.boost, !!W.F.brake]; }; return W; };
-test("a notch up is a fifth of a second of Boost, more is longer, and it stops by itself", () => { const W = wheel(), burst = (steps, gap = 20) => { const t = W.t; for (const d of steps) { W.C.wheel(d); W.t += gap; } let on = 0; W.t = t; for (let i = 0; i < 400; i++) if (W.after(10)[0]) on += 10; return on; };
-  near(burst([-100]), 200, 11, "one notch, ms"); near(burst([-120]), 200, 11, "Windows' notch"); near(burst([-67]), 200, 11, "a notch with the screen scaled up"); near(burst([-100, -100, -100]), 600, 50, "three"); assert.ok(burst(Array(40).fill(-100)) <= 2400, "however many: a second and a half from the last"); near(burst([-20, -20, -20, -20, -20], 8), 200, 50, "a smooth wheel's one notch, in five parts, isn't five"); });
+const wheelCode = cut("    let whAt = 0,", "    // the possum plants things");
+const wheel = (place = "inv") => {
+  const W = { t: 1000, F: {} }, btn = { classList: { toggle() {} } };
+  Object.assign(W, new Function("F", "performance", "boostBtn", "bsClamp", "place",
+    `const C = {}, veh = "car", car = {}; ${wheelCode} return { C, wheelOff };`)(W.F, { now: () => W.t }, btn, clamp, place));
+  W.after = ms => { W.t += ms; W.wheelOff(); return [!!W.F.boost, !!W.F.brake]; };
+  return W;
+};
+test("Inverloch uses 100 ms of Boost per notch, with the same queue limit and fractional trackpad steps", () => {
+  const burst = (steps, gap = 20, place = "inv") => {
+    const W = wheel(place);
+    let on = 0;
+    for (let t = 0; t < steps.length * gap + 1600; t++) {
+      if (t % gap === 0 && t / gap < steps.length) W.C.wheel(steps[t / gap]);
+      if (W.after(1)[0]) on++;
+    }
+    return on;
+  };
+  for (const delta of [-67, -100, -120]) assert.equal(burst([delta]), 100);
+  assert.equal(burst([-100, -100, -100]), 300);
+  assert.equal(burst([-300]), 300);
+  assert.equal(burst(Array(40).fill(-100)), 39 * 20 + 1500);
+  assert.equal(burst([-20, -20, -20, -20, -20], 8), 80, "two 40 px steps, 20 px still waiting");
+  for (const place of ["moo", "logan"]) assert.equal(burst([-100], 20, place), 200);
+});
+
+test("only active driver Boost turns 25% faster in Inverloch, including partial mouse turns", () => {
+  const turn = new Function("bsClamp", `return ({ place = "inv", boost = false, brake = false, charge = 1, spent = false, auto = null, v = 15, k = .02, ptr = { k } } = {}) => {
+    const car = { v, h: 0 }, C = {}, R = { carTurn: 200 }, gc = false, thr = 1, slide = false, lock = .1, st = 1 / 60;
+    let str = 1;
+    ${line("        const boosting = boost && !brake")}
+    ${line("        const axle = car.bus ? 6.4")}
+    ${line("        if (ptr) str = slide")}
+    car.steer = str * lock;
+    ${line("        const boostTurn = ")}
+    ${line("          let h = car.h - (slide")}
+    return h;
+  }`)(clamp);
+  for (const input of [{}, { k: -.02 }, { k: .6 }, { ptr: null }, { v: -10 }]) {
+    const normal = turn(input);
+    assert.notEqual(normal, 0);
+    near(turn({ ...input, boost: true }), normal * 1.25, 1e-12);
+    for (const off of [{ boost: false }, { brake: true }, { charge: 0 }, { spent: true }, { auto: {} }, { place: "moo" }, { place: "logan" }])
+      assert.equal(turn({ ...input, boost: true, ...off }), normal);
+  }
+});
+test("turning returns to normal as soon as the wheel burst ends", () => {
+  const W = wheel();
+  const rate = new Function("boost", `const place = "inv", auto = null, brake = false, charge = 1, spent = false, thr = 1;
+    ${line("        const boosting = boost && !brake")}
+    ${line("        const boostTurn = ")}
+    return boostTurn;`);
+  W.C.wheel(-100);
+  assert.equal(rate(W.after(99)[0]), 1.25);
+  assert.equal(rate(W.after(2)[0]), 1);
+});
 test("a notch down is the brake and then reverse, and ends Boost. Never the Handbrake, which is Space", () => { assert.ok(!/F\.hand/.test(cut("    let whAt = 0,", "    // the possum plants things"))); assert.match(app, /\$\("bsHandBtn"\)\.dataset\.key = "Space"; \}/); const W = wheel(); W.C.wheel(-300); assert.deepEqual(W.after(50), [true, false]); W.C.wheel(100); assert.deepEqual(W.after(50), [false, true]); assert.deepEqual(W.after(500), [false, false]); W.C.wheel(100); W.C.wheel(-100); assert.deepEqual(W.after(10), [true, false]); });
 test("a trackpad's small steps add up, and a stray one does nothing", () => { const W = wheel(); W.C.wheel(-4); assert.deepEqual(W.after(10), [false, false]); for (let i = 0; i < 12; i++) { W.C.wheel(-5); W.t += 16; } assert.deepEqual(W.after(10), [true, false]); });
 // (the wheel's own clock, the line that makes it a pedal, and steer's own brake and reverse)
-const scrolled = (v, notches, secs, { gap = 60, wait = false } = {}) => { const W = { t: 1000, F: {} }, btn = { classList: { toggle() {} } }, run = new Function("F", "performance", "boostBtn", "bsClamp", "dt", `const C = {}, VREV = 22 / 3.6, sesBoat = false; let veh = "car", car = {}; ${cut("    let whAt = 0,", "    C.wheel = d =>")}${cut("    C.wheel = d =>", "else wheelSet(0, Math")}${cut("else wheelSet(0, Math", "\n")}
+const scrolled = (v, notches, secs, { gap = 60, wait = false } = {}) => { const W = { t: 1000, F: {} }, btn = { classList: { toggle() {} } }, run = new Function("F", "performance", "boostBtn", "bsClamp", "dt", `const C = {}, VREV = 22 / 3.6, sesBoat = false, place = "inv"; let veh = "car", car = {}; ${wheelCode}
   const step = v => { wheelOff(); let thr = 1, boost = true; ${line("      if (F.brake && veh === \"car\") thr = -1;")}\n if (${wait}) { thr = 0; v = 0; } ${line("        if (F.brake && thr < 0) {")}\n const go = F.brake ? thr : 0; if (go < -0.05) v += (v > 0.2 ? -11 : -3 * (1 + Math.min(0, v) / VREV)) * -go * dt; else v -= Math.sign(v) * Math.min(Math.abs(v), (0.6 + Math.abs(v) * 0.08) * dt); return [v, boost]; }; return { C, step };`)(W.F, { now: () => W.t }, btn, clamp, 1 / 60);
   let x = 0, sent = 0, low = 0, back = 0; for (let i = 0; i < secs * 60; i++) { while (sent < notches && W.t - 1000 >= sent * gap) { run.C.wheel(100); sent++; } const was = v; let b; [v, b] = run.step(v); if (W.F.brake && !wait) assert.equal(b, false, "no boost"); x += v / 60; if (v < 0) back -= v / 60; low = Math.min(low, v); W.t += 1000 / 60; } return { v: v * 3.6, x, low: low * 3.6, back }; };
 test("scrolled down it brakes, whatever the left button's doing, and takes the wheel back from Autodrive", () => { near(50 - scrolled(50 / 3.6, 1, .36).v, 13.9, 2, "a notch, in km/h"); assert.ok(scrolled(50 / 3.6, 2, 1).v > 15, "two don't stop it"); assert.match(app, /\|\| has\("Space"\) \|\| F\.hand \|\| F\.brake\)\) autoEnd\(\);/); });
