@@ -82760,6 +82760,8 @@ ${q}`); };
         if (ptr && paced) { let to = car.rev && ptr.rear > 0 ? townMouseRev(ptr.rear) : townMousePace(ptr.R, car, ground, k => ({ L: Math.atan(k * axle / bend), u: 8 * KS * (C.gripK || 1) / (car.U ? Math.min(1, KS) : 1), fade: R.lockFade ?? 1.2 }), mouseSize()); if (to < vmax && Math.abs(ptr.a) < 1.3 && (C.tagOn || T.race?.active?.()) && townMouseOn(ptr.R, T.peers?.list?.() || [])) to = Infinity;
           to = Math.min(to, vmax + 3); car.pace = car.pace == null ? to : car.pace + (to - car.pace) * Math.min(1, dt * (to < 0.3 ? 18 : 6)); } else car.pace = null;
         car.steer += (str * lock - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes (and by the speed itself for a slow one, or a boat on its trolley hardly turned at 40 km/h)
+        // Apply this to the turn itself. Changing bend would make mouse aim compensate, and changing car.steer would linger after Boost.
+        const boostTurn = boosting && place === "inv" && !auto ? 1.25 : 1;
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => C.tagWall?.(car.x, car.z, car.h, x, z, h) ? 0 : T.traffic?.travel?.(car.bus ? "bus" : car.moto ? "moto" : car.U?.body ? car.unit : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;  // (tagWall: another police car in the way, in Escape Artist)
         // (Inverloch's own contact model, where a head-on hit stopped the car dead, is off: every town bounces softly off walls as Moorooka
@@ -82794,7 +82796,7 @@ ${q}`); };
             if (inside(x, z) && fits(SHAPE, x, z, h)) { car.x = x; car.z = z; } car.h = h; car.dir = Fp.d0;
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
-          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / axle) * Math.tan(car.steer) * bend) * st;
+          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / axle) * Math.tan(car.steer) * bend * boostTurn) * st;
           if (car.knocked) { h += car.knocked * st; car.knocked *= Math.max(0, 1 - 6 * st); if (Math.abs(car.knocked) < 0.02) car.knocked = 0; }  // (turned by a hit off centre, till its tyres have it again)
           let d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
@@ -84500,12 +84502,12 @@ ${q}`); };
     const handBtn = $("bsHandBtn"), pull = on => e => { F.hand = on && (veh === "car" || veh === "possum" || veh === "pigeon" || veh === "animal"); handBtn.classList.toggle("on", !!F.hand); e.preventDefault(); };
     const handPress = { pointerdown: pull(true), pointerup: pull(false), pointercancel: pull(false), pointerleave: pull(false), contextmenu: e => e.preventDefault() };
     Object.entries(handPress).forEach(([k, f]) => handBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
-    // Use mouse, in a car (F.on.wheel): each notch up is a fifth of a second more Boost, a twentieth of a full charge, and a second and a half at most (it was 0.6 s, then 0.45 for each one more, up to four, and a smooth wheel's part of a notch counted as a whole one. Ash, 2 January 2027: "scroll currently uses too much of my boost in one go"), and each one down a third of a second more brake (about 14 km/h off), then reverse, a second and a half at most. The other way ends it. Up presses the
-    // button, so whatever goes by that goes by this (Ash, 1 January 2027). Down was the Handbrake for its first evening, till Ash had it swapped for the brake; that's Space, or its button. A trackpad's little ones add up to a notch
+    // Use mouse in a car. Each notch up holds Boost for 100 ms in Inverloch (2.5% of a standard charge), 200 ms elsewhere.
+    // Down brakes for 350 ms per notch, then reverses. Small trackpad steps add up. Changing direction cancels the other pedal.
     let whAt = 0, whSum = 0, whUp = 0, whDown = 0; const wheelSet = (up, down) => { if (!!whUp !== !!up) { F.boost = !!up; boostBtn.classList.toggle("on", !!up); } F.brake = !!down; whUp = up; whDown = down; };
     const wheelOff = () => { if (!whUp && !whDown) return; const now = performance.now(); if (now > (whUp || whDown) || veh !== "car") wheelSet(0, 0); };
     C.wheel = d => { const now = performance.now(); if (veh !== "car" || !car || !d) return; if (now - whAt > 300 || d * whSum < 0) whSum = 0; whAt = now; whSum += d; if (Math.abs(whSum) < 30) return; const k = Math.abs(whSum) / 100, n = bsClamp(Math.round(k), 1, 3), up = whSum < 0; whSum = 0;
-      if (up) wheelSet(Math.min(now + 1500, Math.max(whUp, now) + 200 * (k < 0.55 ? k : n)), 0); else wheelSet(0, Math.min(now + 1500, Math.max(whDown, now) + 350 * n)); };
+      if (up) wheelSet(Math.min(now + 1500, Math.max(whUp, now) + (place === "inv" ? 100 : 200) * (k < 0.55 ? k : n)), 0); else wheelSet(0, Math.min(now + 1500, Math.max(whDown, now) + 350 * n)); };
     // the possum plants things (Ash, 15 November 2026: "also plant trees or bushes or flowers"): Plant (or G) opens four choices; what
     // it plants goes in just in front of it, into your own map edits (a construction worker can Send or Save them as usual)
     const plantBtn = document.createElement("button"), plantMenu = document.createElement("div");
