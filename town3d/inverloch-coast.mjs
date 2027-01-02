@@ -16,8 +16,49 @@ export const SPIRES = [
   [[4.6, -8.6, .2, 5.8, 3.6], [6.4, -8.6, .3, 4.5, 2.8], [7.8, -8.4, .4, 3.3, 2.1], [9, -8.5, .4, 2.4, 1.6], [10, -8.8, .3, 1.7, 1.3], [10.8, -8.7, .3, .9, .7], [11.1, -8.7, .3, .2, .2]]];
 // the foot of the cliffs round The Caves, west to east then north (the sea on the right), and the caves in them: near [x, z], how wide and high (metres)
 export const FOOT = [[-4396, 2866.5], [-4384, 2867.5], [-4370, 2868], [-4356, 2867.5], [-4343, 2867], [-4334, 2862], [-4328.5, 2852], [-4325, 2841], [-4324, 2829], [-4324.5, 2817], [-4322.5, 2805], [-4321, 2791], [-4321, 2778], [-4323, 2766]];
-export const CAVES = [{ at: [-4379, 2868], w: 6.4, h: 3.5 }, { at: [-4354, 2867], w: 9, h: 4.6 }, { at: [-4324, 2828], w: 7.6, h: 4.1 }, { at: [-4321, 2793], w: 5.6, h: 3.1 }];
+// The four profiles are estimates. Row is the bed above the opening, lean and
+// crown shape its arch, and reach is the overhang beyond the normal cliff face.
+export const CAVES = [
+  { at: [-4379, 2868], w: 6.4, h: 3.5, row: 9, lean: -.19, crown: .69, reach: 1.05 },
+  { at: [-4354, 2867], w: 9, h: 4.6, row: 11, lean: .12, crown: .87, reach: .7 },
+  { at: [-4324, 2828], w: 7.6, h: 4.1, row: 10, lean: -.09, crown: .72, reach: 2.05 },
+  { at: [-4321, 2793], w: 5.6, h: 3.1, row: 9, lean: .21, crown: 1.15, reach: .95 }
+];
 export const SIGNS = [{ at: [-4322, 2650], from: [-4300, 2615], text: ["THE CAVES"] }, { at: [-6352, 3930], from: [-6385, 3950], text: ["SHACK BAY"] }];
+
+// Fine bedding, fracture lines and pits on one small repeating tile. The ledges and
+// wet line are in the mesh, so they follow the coast even when the tile fades out.
+function sandstone() {
+  const tile = document.createElement("canvas");
+  tile.width = 256; tile.height = 128;
+  const g = tile.getContext("2d"), pixels = g.createImageData(256, 128);
+  let seed = 742;
+  const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 | 0) >>> 0) / 4294967296;
+  const bed = Array.from({ length: 128 }, () => 205 + 40 * rand());
+  for (const y of [4, 8, 26, 39, 42, 63, 78, 83, 86, 116]) {
+    bed[y] = 129 + 39 * rand(); bed[y + 1] = 254;
+  }
+  for (let x = 0; x < 256; x++) {
+    const phase = x * Math.PI / 128, bend = 2 * Math.sin(phase) + .8 * Math.sin(phase * 3) + .35 * Math.sin(phase * 8);
+    for (let y = 0; y < 128; y++) {
+      const h = y + bend + (rand() - .5) * .95, j = Math.floor(h), i = (y * 256 + x) * 4;
+      const v = bed[j & 127] * (1 - h + j) + bed[(j + 1) & 127] * (h - j) + (rand() - .5) * 46;
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = v; pixels.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(pixels, 0, 0);
+  for (let k = 0; k < 82; k++) {
+    const x = rand() * 256, y = rand() * 128;
+    for (let j = 0; j < 7; j++) {
+      const u = x + rand() * 19, v = y + rand() * 7, r = .43 + rand() ** 4 * 1.75;
+      for (const lip of [1, 0]) {
+        g.fillStyle = lip ? "rgba(255,255,255,.6)" : "rgba(53,45,39,.39)";
+        g.beginPath(); g.ellipse(u, v + lip * .8, r * 1.55, r, -.12, 0, Math.PI * 2); g.fill();
+      }
+    }
+  }
+  return tile;
+}
 
 export function installCoast(THREE, m, { grid } = {}) {
   let seed = 1903; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
@@ -52,43 +93,175 @@ export function installCoast(THREE, m, { grid } = {}) {
     for (let i = 0; i < 13; i++) { const row = V.filter(v => v[0][1] > base + 4.6 * VEX && v[0][1] < base + 7.1 * VEX), v = row[Math.floor(rnd() * row.length)], q = v[Math.floor(rnd() * v.length)], r = .5 + rnd() * .55; lump(S, q[0], q[1] + r * .2, q[2], r * 1.15, r * .7, r, rgb(GREENS[Math.floor(rnd() * 4)], .95)); }
     made(S); const ring = []; for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), f = 1 / Math.pow(Math.abs(c) ** 2.7 + Math.abs(s) ** 2.7, 1 / 2.7); ring.push(nest(c * 23.2 * f, s * 8.6 * f)); } grid?.polygon(ring); }
 
-  // ---- The Caves: the foot of the cliff as the sea has cut it, a rough wall of beds with hollows in it that you can step into. It stands out from the
-  // slope the ground has there (the LiDAR's is 5 m to a point: no overhangs, no holes) and runs back into it along the top
-  { const S = sheet(), BUFF = rgb(0xcdb083), TAN = rgb(0xb08f60), BROWN = rgb(0x8a6c48), WETROCK = rgb(0x6a5540), STEP = .85, ROWS = 15, OUT = 5.6;
+  // ---- The Caves. Keep the surveyed slope underfoot. A continuous strip from the
+  // cliff into each hollow replaces the separate rim over a stair-stepped cutout.
+  {
+    const S = sheet(), OUT = 6.1, STEP = 1.35;
+    const slate = rgb(0x504d48), silt = rgb(0x988978), pale = rgb(0xe0d6be), ochre = rgb(0xc78f5f);
     let far = 0; const seg = FOOT.slice(1).map((b, i) => { const a = FOOT[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = { a, l, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], from: far }; far += l; return q; });
     const raw = d => { const q = seg.find(q => d <= q.from + q.l) || seg[seg.length - 1], t = d - q.from; return [q.a[0] + q.u[0] * t, q.a[1] + q.u[1] * t]; };
     const N = Math.round(far / STEP), line = Array.from({ length: N + 1 }, (_, i) => { const d = far * i / N, p = [0, 0]; for (let k = -3; k <= 3; k++) { const q = raw(Math.max(0, Math.min(far, d + k * 2))); p[0] += q[0] / 7; p[1] += q[1] / 7; } return { d, x: p[0], z: p[1] }; });
     line.forEach((q, i) => { const a = line[Math.max(0, i - 2)], b = line[Math.min(N, i + 2)], l = Math.hypot(b.x - a.x, b.z - a.z); q.n = [-(b.z - a.z) / l, (b.x - a.x) / l]; });
     const near = d => { const f = Math.max(0, Math.min(N, d / far * N)), i = Math.min(N - 1, f | 0), t = f - i, a = line[i], b = line[i + 1], n = [a.n[0] + (b.n[0] - a.n[0]) * t, a.n[1] + (b.n[1] - a.n[1]) * t]; return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, n }; };
     // (the platform's height in front of the wall, evened out over 14 m: the wall and its hollows stand on that)
-    const floor = line.map(q => ground(q.x + q.n[0] * (OUT + .5), q.z + q.n[1] * (OUT + .5))), foots = floor.map((_, i) => { let t = 0, n = 0; for (let k = -8; k <= 8; k++) if (floor[i + k] !== undefined) { t += floor[i + k]; n++; } return t / n - .12; });
+    const floor = line.map(q => ground(q.x + q.n[0] * (OUT + .5), q.z + q.n[1] * (OUT + .5))), foots = floor.map((_, i) => { let t = 0, n = 0; for (let k = -5; k <= 5; k++) if (floor[i + k] !== undefined) { t += floor[i + k]; n++; } return t / n - .12; });
     const foot = d => { const f = Math.max(0, Math.min(N, d / far * N)), i = Math.min(N - 1, f | 0); return foots[i] + (foots[i + 1] - foots[i]) * (f - i); };
-    const tall = d => (5.6 + 4.2 * noise(d * .07, 2, 5) + 1.1 * noise(d * .4, 7, 1)) * Math.min(1, .12 + d / 9, .12 + (far - d) / 9);
-    const face = (d, y) => OUT * Math.min(1, .15 + d / 10, .15 + (far - d) / 10) + 2.6 * (noise(d * .13, y * .22, 3) - .5) + 1.1 * (noise(d * .5, y * .9, 8) - .5) + .8 * (noise(1, y * 1.5 + d * .012, 4) - .5) - .8 * Math.exp(-y * y / 1.6) - y * .13;
+    // Heights in metres, projection from the face and daylight on each bed.
+    // Closely spaced pairs give a sharp lip over a recessed, darker band.
+    const beds = [
+      [-1.4, .45, .58], [.38, .18, .8], [.99, -.33, .62], [1.17, .19, 1.03],
+      [1.63, .08, .94], [2.38, -.4, .71], [2.57, .17, 1.07], [3.55, .05, 1],
+      [4.24, -.32, .77], [4.48, .14, 1.06], [5.35, .02, 1], [6.18, -.34, .79],
+      [6.44, .12, 1.04], [7.4, .1, 1], [8.7, -.25, .9]
+    ];
+    const last = beds.length - 1;
     const put = (d, y, o) => { const q = near(d); return [q.x + q.n[0] * o, foot(d) + y * VEX, q.z + q.n[1] * o]; };
-    const skin = (d, y) => { const bed = noise(2, y * .75 + d * .01, 6), thin = noise(d * .12, y * 2.6, 1), worn = noise(d * .55, y * .4, 9), c = mix(mix(BROWN, TAN, clamp(bed * 2 - .35)), BUFF, clamp(worn * 1.5 - .4)); return mix(c, WETROCK, clamp(1 - y / 1.3) * .85).map(v => v * (.78 + .34 * thin)); };
-    const caves = CAVES.map(c => ({ ...c, d: line.reduce((b, q) => Math.hypot(q.x - c.at[0], q.z - c.at[1]) < Math.hypot(b.x - c.at[0], b.z - c.at[1]) ? q : b).d }));
-    const inCave = (d, y, k = 1) => caves.some(c => { const a = Math.abs(d - c.d) / (c.w / 2 * k), b = y / (c.h * k); return a ** 2.3 + Math.max(0, b) ** 2.3 < 1; });
-    const at = line.map(q => { const H = tall(q.d); return Array.from({ length: ROWS + 1 }, (_, k) => { const y = -.5 + (H + .5) * k / ROWS; return { d: q.d, y, p: put(q.d, y, face(q.d, y)), c: skin(q.d, y) }; }); });
-    for (let i = 0; i < N; i++) for (let k = 0; k < ROWS; k++) { const a = at[i][k], b = at[i + 1][k], c = at[i + 1][k + 1], d = at[i][k + 1]; if (inCave((a.d + b.d) / 2, (a.y + b.y + c.y + d.y) / 4)) continue; if ((i + k) % 2) { tri(S, a.p, b.p, c.p, a.c, b.c, c.c); tri(S, a.p, c.p, d.p, a.c, c.c, d.c); } else { tri(S, a.p, b.p, d.p, a.c, b.c, d.c); tri(S, b.p, c.p, d.p, b.c, c.c, d.c); } }
-    // the top, back to where the slope comes up to it: scree and scrub
-    const cap = line.map((q, i) => { const t = at[i][ROWS], o0 = face(q.d, t.y), rows = [t.p]; let o = o0; while (o > o0 - 22 && ground(q.x + q.n[0] * o, q.z + q.n[1] * o) < t.p[1]) o -= .5; const e = [q.x + q.n[0] * (o - .6), 0, q.z + q.n[1] * (o - .6)]; e[1] = ground(e[0], e[2]) - .12; for (const f of [.33, .66]) { const p = [0, 1, 2].map(j => t.p[j] + (e[j] - t.p[j]) * f); p[1] += (noise(q.d * .5, f * 5, 2) - .35) * 1.3; rows.push(p); } rows.push(e); return rows; });
-    const green = (d, f) => mix(skin(d, 7), rgb(noise(d * .3, f * 3, 4) > .5 ? 0x66794a : 0x7d8656), clamp(noise(d * .22, f * 2 + 9, 1) * 2.2 - .45) * Math.min(1, f + .35));
-    for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) { const f = [k / 3, (k + 1) / 3], D = [line[i].d, line[i + 1].d]; tri(S, cap[i][k], cap[i + 1][k], cap[i + 1][k + 1], green(D[0], f[0]), green(D[1], f[0]), green(D[1], f[1])); tri(S, cap[i][k], cap[i + 1][k + 1], cap[i][k + 1], green(D[0], f[0]), green(D[1], f[1]), green(D[0], f[1])); }
-    // each hollow: a worn lip over the wall's cut edge, then in, darker as it goes
-    for (const c of caves) { const n = 30, ring = (k, o, jag) => Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * i / n, C = Math.cos(a), s = Math.sin(a), X = Math.sign(C) * Math.abs(C) ** .87 * c.w / 2 * k, Y = s ** .87 * c.h * k, f = 1 + jag * (noise(X * .9 + c.d, Y * 1.1, (o.on ?? o) * .7 + 20) - .5), d = c.d + X * f, y = i === 0 || i === n ? -.4 : Y * f; return { p: put(d, y, typeof o === "number" ? o : face(d, y) + o.on), d, y }; });
-      const mid = face(c.d, c.h + .4), R = [[1.34, { on: -.35 }, .1, 1], [1.17, { on: .16 }, .16, .96], [1.0, { on: .02 }, .2, .74], [.95, mid - 1.1, .24, .34], [.86, mid - 2.4, .26, .12], [.72, mid - 3.8, .26, .035]].map(([k, o, jag, v]) => ({ r: ring(k, o, jag), v }));
-      for (let q = 0; q + 1 < R.length; q++) for (let i = 0; i < n; i++) { const A = R[q], B = R[q + 1], t = (w, v) => skin(w.d, w.y).map(x => x * v), a = A.r[i], b = A.r[i + 1], e = B.r[i + 1], g = B.r[i]; tri(S, a.p, b.p, e.p, t(a, A.v), t(b, A.v), t(e, B.v)); tri(S, a.p, e.p, g.p, t(a, A.v), t(e, B.v), t(g, B.v)); }
-      // (the sand that's washed in, in the dark)
-      { const W = 8, D = 7, o0 = mid + .35, o1 = mid - 4, V = Array.from({ length: D + 1 }, (_, j) => Array.from({ length: W + 1 }, (_, i) => { const o = o0 + (o1 - o0) * j / D, p = put(c.d + (i / W - .5) * c.w * 1.04, 0, o); return [p[0], ground(p[0], p[2]) + .07, p[2]]; })), t = j => mix(rgb(0xb09c78), rgb(0x17130f), clamp((j / D) * 1.5)).map(v => v * .95);
-        for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { tri(S, V[j][i], V[j][i + 1], V[j + 1][i + 1], t(j), t(j), t(j + 1)); tri(S, V[j][i], V[j + 1][i + 1], V[j + 1][i], t(j), t(j + 1), t(j + 1)); } }
-      grid?.polygon([[-.62, mid - 3.3], [.62, mid - 3.3], [.62, mid - 5], [-.62, mid - 5]].map(([k, o]) => { const p = put(c.d + k * c.w, 1, o); return [p[0], p[2]]; }));  // (its back wall)
-      const back = R[R.length - 1].r; for (let i = 1; i < n; i++) tri(S, back[0].p, back[i].p, back[i + 1].p, rgb(0x0a0807)); }
-    // you can't walk through the wall, except into a hollow
-    let run = []; const shut = () => { if (run.length > 1) for (let i = 0; i + 1 < run.length; i += 3) { const a = run[i], b = run[Math.min(i + 3, run.length - 1)], w = q => { const p = put(q, 1, face(q, 1)), e = put(q, 1, 0); return [[p[0], p[2]], [e[0], e[2]]]; }, [p, q] = [w(a), w(b)]; grid?.polygon([p[0], q[0], q[1], p[1]]); } run = []; };
-    for (const q of line) inCave(q.d, .6, .96) ? shut() : run.push(q.d); shut();
-    for (let i = 0; i < 46; i++) { const d = 4 + rnd() * (far - 8), o = face(d, .3) + .5 + rnd() * rnd() * 9, r = .25 + rnd() * rnd() * 1.1; if (inCave(d, .5, .9) && o < OUT + 3) continue; const p = put(d, 0, o); lump(S, p[0], ground(p[0], p[2]) + r * .2, p[2], r * 1.3, r * .8, r, mix(WETROCK, TAN, rnd() * .8)); }
-    made(S); }
+    const face = (d, y) => OUT + 2.3 * (noise(d * .13, y * .18, 3) - .5)
+      + 1.46 * (noise(d * .58, y * .68, 8) - .5) - .08 * y;
+    const skin = (d, y, k) => {
+      const sand = mix(silt, pale, clamp(noise(d * .23, y * .51, 9) * 1.65 - .19));
+      const dry = mix(sand, ochre, clamp(2.4 * noise(d * .47, y * .76, 4) - 1.53));
+      return mix(dry, slate, clamp(1.6 - y + .4 * noise(d, 1, 7))).map(v => v * k);
+    };
+    const point = (p, c, u, v) => ({ p, c, uv: [u / 7, v / 2.8] });
+    const facet = (a, b, c) => { tri(S, a.p, b.p, c.p, a.c, b.c, c.c); S.U.push(...a.uv, ...b.uv, ...c.uv); };
+    const panel = (a, b, c, d) => { facet(a, b, c); facet(a, c, d); };
+    const cliff = line.map(({ d }) => {
+      const taper = Math.min(1, .1 + Math.min(d, far - d) / 10);
+      const top = 7.3 + 3.5 * noise(d * .07, 2, 5) + noise(d * .52, 7, 9);
+      return beds.map(([h, offset, k]) => {
+        const y = h < 0 ? h : taper * (h + (top - 8.7) * clamp((h - 6.44) / 2.26)
+          + .42 * Math.sin(d * .12) + .51 * (noise(d * .31, h * .4, 2) - .5));
+        const ledge = clamp(noise(d * .24, h * .56, 6) * 2.6 - .58);
+        const o = (face(d, y) + offset * 1.47 * ledge) * taper;
+        return { ...point(put(d, y, o), skin(d, y, 1 + (k - 1) * ledge), d, y + .07 * Math.sin(d * 1.8) + .05 * o), o };
+      });
+    });
+    const caves = CAVES.map(c => {
+      const d = line.reduce((a, b) => Math.hypot(b.x - c.at[0], b.z - c.at[1]) < Math.hypot(a.x - c.at[0], a.z - c.at[1]) ? b : a).d;
+      const mid = Math.round(d * N / far), span = Math.ceil((c.w / 2 + 1.45) * N / far);
+      return { ...c, d, left: mid - span, right: mid + span };
+    });
+
+    for (let i = 0; i < N; i++) {
+      const cut = caves.find(c => c.left <= i && i < c.right);
+      for (let j = cut?.row ?? 0; j < last; j++)
+        panel(cliff[i][j], cliff[i + 1][j], cliff[i + 1][j + 1], cliff[i][j + 1]);
+    }
+    // Return the crest to the hillside, with a broken fringe of scrub.
+    const cap = line.map(({ d }, i) => {
+      const a = cliff[i][last];
+      let o = a.o;
+      const land = o => { const [x, , z] = put(d, 0, o); return ground(x, z); };
+      while (o > a.o - 22 && land(o) < a.p[1]) o -= .5;
+      const b = put(d, 0, o - .6); b[1] = land(o - .6) - .18;
+      const bush = mix(rgb(0x647049), rgb(0x9b9b6b), noise(d * .42, 1, 3));
+      const p = mix(a.p, b, .44); p[1] += noise(d * .7, 5, 1) - .35;
+      return [a, point(p, mix(a.c, bush, noise(d * .23, 1, 6)), d, 10), point(b, bush, d, 13)];
+    });
+    for (let i = 0; i < N; i++) for (let j = 0; j < 2; j++)
+      panel(cap[i][j], cap[i + 1][j], cap[i + 1][j + 1], cap[i][j + 1]);
+
+    const xz = v => [v.p[0], v.p[2]];
+    const block = (...points) => grid?.polygon(points.map(xz));
+    for (const c of caves) {
+      const { left, right, row, d, w, h, reach } = c;
+      // Trace the three exposed edges of the cut itself, then loft the very
+      // same vertices down to an asymmetric arch and back into the rock.
+      const edge = [...cliff[left].slice(0, row), ...cliff.slice(left, right + 1).map(a => a[row]),
+        ...cliff[right].slice(0, row).reverse()];
+      const n = edge.length - 1;
+      const rim = edge.map((_, i) => {
+        const side = Math.min(i, n - i), s = i < n / 2 ? -1 : 1;
+        const a = side < row ? .88 * beds[side][0] / beds[row][0] : .88 + (side - row) * (Math.PI - 1.76) / (right - left);
+        const t = side ? Math.sin(a) ** c.crown : 0, x = side ? s * Math.cos(a) ** .81 : s;
+        const chip = noise(d + i * 1.7, 4, 3) - .5;
+        const u = d + w / 2 * (x * (1 + chip * .14) + c.lean * t);
+        const y = side ? h * t * (1 + chip * .078 + .085 * x) : -1.35;
+        const ledge = side < row ? beds[side][1] : 0;
+        return { u, y, o: .7 * face(u, y) + .3 * OUT + .39 * chip + ledge, x };
+      });
+      const ring = (depth, scale, shade) => rim.map(({ u, y, o, x }, i) => {
+        const chip = (noise(i * 1.3, depth * 2, d) - .5) * Math.min(1, Math.abs(depth));
+        const q = d + (u - d) * scale + chip * .31, z = y * scale + chip * .25;
+        // Extend the overhang on the steep eastern approach. Keep the back
+        // fixed where the rising ground still leaves enough headroom.
+        const out = (o - OUT + reach) * clamp(1 - depth / 4.6) + OUT - depth + chip * .46;
+        return point(put(q, z, out), skin(q, z, shade * (1 + .34 * chip)), q + depth * x, z + depth * (1 - Math.abs(x)) * .85);
+      });
+      const rings = [edge, ring(-.19, 1.12, .99), ring(0, 1, .73), ring(.9, .95, .23), ring(2.55, .9, .045), ring(4.6, .78, .001)];
+      for (let j = 1; j < rings.length; j++) {
+        const a = rings[j - 1], b = rings[j];
+        for (let i = 0; i < n; i++) panel(a[i], b[i], b[i + 1], a[i + 1]);
+      }
+      // Close across the chamber in beds. A fan to the centre catches
+      // specular light in spokes even in the darkest part of the cave.
+      const back = rings.at(-1);
+      for (let i = 0; i < n / 2 - 1; i++) panel(back[i], back[n - i], back[n - i - 1], back[i + 1]);
+      facet(back[n / 2 - 1], back[n / 2 + 1], back[n / 2]);
+
+      // A shadow following the terrain. Fade it into the rock platform at the entrance.
+      const sand = Array.from({ length: 9 }, (_, j) => Array.from({ length: 9 }, (_, i) => {
+        const q = d + (i - 4) / 8 * w * (1.19 - .026 * j), o = OUT + reach + 1.2 - j * (6.5 + reach) / 8;
+        const p = put(q, 0, o); p[1] = ground(p[0], p[2]) + (j ? .08 + .16 * clamp((j - 4) / 2) : -.09);
+        const light = clamp(1 - j / 5.7 - Math.abs(i - 4) * .08);
+        return point(p, mix(rgb(0x080808), rgb(0xd1c2a7), light ** 2.5), q, o);
+      }));
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++)
+        panel(sand[j][i], sand[j][i + 1], sand[j + 1][i + 1], sand[j + 1][i]);
+
+      // Carry both jambs to the back. Use the actual rim so the visitor can't
+      // slip through the tapered sides or walk through the dark end.
+      for (const k of [0, n]) {
+        const outer = cliff[k ? right : left][1], a = rings[2][k ? n - 1 : 1], b = back[k];
+        const heel = { p: put(k ? line[right].d : line[left].d, 0, 0) };
+        block(outer, a, rings[4][k ? n - 1 : 1], b, heel);
+      }
+      block(back[0], back[n], { p: put(d + w / 2, 0, -.3) }, { p: put(d - w / 2, 0, -.3) });
+    }
+    for (let i = 0; i < N;) {
+      const cut = caves.find(c => i === c.left);
+      if (cut) { i = cut.right; continue; }
+      const j = Math.min(i + 2, caves.find(c => c.left > i)?.left ?? N);
+      block(cliff[i][1], cliff[j][1], { p: put(line[j].d, 0, 0) }, { p: put(line[i].d, 0, 0) });
+      i = j;
+    }
+
+    // Broad, broken rock shelves with rusty fallen blocks at the feet of the
+    // arches. Leave the approach through the middle of each opening clear.
+    const slab = (d, o, r, height, colour) => {
+      const p = put(d, 0, o), base = ground(p[0], p[2]), tilt = (rnd() - .5) * .32, twist = rnd() * Math.PI;
+      const rim = Array.from({ length: 6 }, (_, i) => {
+        const a = i * Math.PI / 3, u = Math.cos(a) * r * (.78 + rnd() * .42), v = Math.sin(a) * r * (.45 + rnd() * .37);
+        const x = p[0] + u * Math.cos(twist) - v * Math.sin(twist), z = p[2] + v * Math.cos(twist) + u * Math.sin(twist);
+        const y = base + height * (.55 + .33 * rnd()) + u * tilt;
+        const root = 1.06 + .45 * rnd(), X = p[0] + (x - p[0]) * root, Z = p[2] + (z - p[2]) * root;
+        return [point([x, y, z], colour, x, z), point([X, ground(X, Z) - .34, Z], slate, X, Z)];
+      });
+      const top = point([p[0] + r * .2, base + height, p[2]], colour, p[0], p[2]);
+      for (let i = 0; i < 6; i++) {
+        const [a, b] = rim[i], [c, e] = rim[(i + 1) % 6];
+        // Project the strata along each broken edge instead of stretching the top.
+        const side = (v, u) => point(v.p, v.c, u, v.p[1]), l = Math.hypot(a.p[0] - c.p[0], a.p[2] - c.p[2]);
+        panel(side(a, d), side(c, d + l), side(e, d + l), side(b, d));
+        facet(top, c, a);
+      }
+    };
+    for (const c of caves) for (const s of [-1, 1]) {
+      const d = c.d + s * (c.w / 2 + .8);
+      slab(d - s * 1.27, OUT + c.reach - .5, .93, .47, mix(slate, silt, .38));
+      slab(d, OUT + c.reach + 1.3, 1.2 + rnd() * .78, .6 + rnd() * .6, mix(ochre, silt, rnd()));
+      slab(d - s * .8, OUT + c.reach + 2.6, .48 + rnd() * .57, .27 + rnd() * .32, silt);
+      for (let i = 0; i < 3; i++) slab(d - s * rnd() * 1.9, OUT + c.reach + 2.1 + rnd() * 2.1, .14 + rnd() * .35, .14 + rnd() * .19, i ? slate : ochre);
+    }
+    for (let i = 0; i < 39; i++) {
+      const d = 4 + rnd() * (far - 8);
+      if (caves.some(c => Math.abs(c.d - d) < c.w * .69)) continue;
+      const r = .55 + rnd() ** 2 * 2.2;
+      slab(d, OUT + rnd() * 9, r, .18 + .26 * r, mix(slate, silt, rnd()));
+    }
+    made(S, { map: sandstone() });
+  }
 
   // ---- a routed timber sign at each car park (plain words: nobody's badge)
   { const S = sheet(), wood = sheet(), W = 1024, H = 128 * SIGNS.length, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
