@@ -83632,7 +83632,7 @@ ${q}`); };
     const ezStop = () => { if (auto && !auto.done) { auto.done = true; autoPin(null); } };
     const ezSet = (to, key) => { if (veh !== "car" || !car || held || ezNone()) return; ezHush();
       if (to === "on") { if (ezMode() === "on") return; if (!T.roadsAll) { toast("The streets are still loading. Try again in a moment.", 2600); return; } if (cruise(0)) return ezShow();
-        if (!key) { toast("There's no street near enough to follow. Drive onto a street first.", 3400); return; } to = "click"; toast("There's no street near enough to follow. Autodrive is on On click: click a spot and the car drives there.", 3400); }  // (or G could never get past On)
+        if (!key) { toast("There's no street near enough to follow. Drive onto a street first.", 3400); return; } to = "click"; toast("There's no street near enough to follow, so Autodrive is set to On click: click a spot and the car drives there.", 3400); }  // (or G could never get past On)
       if (ezRest !== to) { ezRest = to; try { to === "click" ? localStorage.setItem(EZ_KEEP, "click") : localStorage.removeItem(EZ_KEEP); } catch {} C.keysRedraw?.(); }
       if (to === "off" || !auto?.click) ezStop(); ezShow(); };
     // every click that sets it off flashes the three, to say where it's turned off (Ash, 1 January 2027: "flash the autodrive every time the user clicks a spot, to indicate they can turn it off"). And once you've held the left button to drive three times
