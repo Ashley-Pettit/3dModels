@@ -12586,7 +12586,7 @@ const handle = async (m, post) => {
           // to control a car using only the mouse"): hold the left button to go, and the right one for the Handbrake (since 2 January 2027; it was brake, then reverse). The steering's its own since 1 January 2027: the car heads for the spot the mouse is on, no button
           // needed (F.pointAt, townMouseAim). A quick click still drives you to the spot (clickDrive), unless Autodrive's Off: then the buttons are the pedals straight away, with no wait to see if it's a click, so a tap is a nudge
           // (but while it drives itself, or you're driving with the keys, a drag looks round, as it does everywhere else: it used to take the wheel off you)
-          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") { if (BS.town.car.ezMode?.() === "off" && e.button === 0) mdGo(D); else F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, e.button === 2 ? 70 : 180); } else if ((k === "drone" || k === "heli") && e.button === 2) { D.pivot = true; canvas.style.cursor = "grabbing"; } else mdGo(D); }
+          if (F.lockClickAt !== e.timeStamp) { const k = e.button === 0 && F.dragLooks?.() ? null : F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") { if (e.button === 2 || BS.town.car.ezMode?.() === "off") mdGo(D); else F.mdT = setTimeout(() => { if (F.drag === D) mdGo(D); }, 180); } else if ((k === "drone" || k === "heli") && e.button === 2) { D.pivot = true; canvas.style.cursor = "grabbing"; } else mdGo(D); }
             // (and on foot the same: held, you walk, the mouse left or right of the middle turning you; the right button walks you back; a
             // quick click walks you to the spot)
             // (Simple on foot now: the mouse looks round only while a button is held and dragged, and a quick left click walks you to the
@@ -12600,11 +12600,12 @@ const handle = async (m, post) => {
         F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now() }); tip.classList.add("dim"); },
       pointermove: e => {
         if (e.pointerType === "mouse") { const D = F.drag; F.mx = e.clientX; F.my = e.clientY;
-          // (both buttons held: the view pivots round what you're in, as the mouse does with WASD, and the pedals let go. Ash, 3 December 2026,
-          // "allow me to hold both mouse keys to pivot my camera just like on wasd")
-          // (in a car they're two pedals, left to go and right the Handbrake, so the second one pressed while the first's held is the other pedal. Looking round takes both pressed together, within a quarter of a second. 2 January 2027)
-          if (D?.car === "car" && !D.both && (D.two || (e.buttons & 3) === 3 && D.on && performance.now() - D.t > 250)) { D.two = true; D.x = e.clientX; D.y = e.clientY; mdSteer(D, e.buttons & 3); return; }
-          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; mdHand(false); if (flies(D.car)) flyStop(); } }
+          // (in a car they're two pedals, left to go and right the Handbrake, whichever's pressed first. Both held never looks round: Ash, 2 January 2027, "Remvoe both btns look around". A left drag that was looking round, as it does while the car drives itself
+          // or a driving key's down, is driving too from when the right button joins it)
+          if (D && (e.buttons & 3) === 3 && !D.car && F.mouseCar()) { D.car = "car"; D.far = false; }
+          if (D?.car === "car" && (D.two || (e.buttons & 3) === 3)) { D.two = true; D.x = e.clientX; D.y = e.clientY; clearTimeout(F.mdT); if (!D.on) mdGo(D); mdSteer(D, e.buttons & 3); return; }
+          // (flying, or as an animal, both buttons held: the view pivots round what you're in, as the mouse does with WASD, and it lets go of the flying. Ash, 3 December 2026, "allow me to hold both mouse keys to pivot my camera just like on wasd")
+          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; if (flies(D.car)) flyStop(); } }
             if (e.buttons & 3) look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); D.x = e.clientX; D.y = e.clientY; return; }
           // (the drone's and the helicopter's right button: it hovers and turns on the spot as you drag, the view with it, so the left button then goes the way you've turned it. Ash, 29 December 2026: "drone right click shouldnt go down, instead make that pivot", then "helicopter remove right click goes down, make pivot")
           if (D?.pivot) { const was = F.yaw; look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); F.turnBy = (F.turnBy || 0) + F.yaw - was; F.yaw = was; D.x = e.clientX; D.y = e.clientY; return; }
@@ -12690,7 +12691,7 @@ const handle = async (m, post) => {
       return k === "animal" ? "possum" : k === "car" || k === "plane" || k === "drone" || k === "possum" ? k : null; };  // (the animals go by the mouse as the possum does: the left button to go, the right one to jump)
     F.mouseCar = () => F.mouseRide() === "car";
     // where the mouse is pointing, for the car to steer for (townCar's steer), or null when it isn't to: over a button or off the page, or looking round with a button held
-    F.pointAt = () => { const D = F.drag; return F.mx == null || F.mouseRide() !== "car" || (D ? !D.car || D.both : !canvas.matches(":hover")) ? null : [F.mx, F.my]; };
+    F.pointAt = () => { const D = F.drag; return F.mx == null || F.mouseRide() !== "car" || (D ? !D.car : !canvas.matches(":hover")) ? null : [F.mx, F.my]; };
     // while it drives itself (Autodrive), or with a driving key down, dragging looks round rather than driving
     F.dragLooks = () => !!BS.town?.car?.selfOn?.() || ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].some(c => F.held?.has(c));
     // Use mouse: the pointer shows what the mouse will do. An open hand: drag to look round. Closed: you are. A finger: a click there does something other than walk you to that spot. In something the mouse drives, the
@@ -76323,7 +76324,7 @@ ${q}`); };
   // Use mouse, with the left button held: how fast to go for the spot the mouse is on, in one piece all round the car (Ash, 1 January 2027, picking it from a list: "Point close to go slow, point far to go fast". Then the next morning: "perhaps the mouse behind the car should be brake?" and "we'd
   // also need to reconsider the whole mouse zone with how accel works"). It goes by how far the spot is from the car's tail (townMouseGap):
   // - ahead: from 20 m on there's no limit but the car's own (it was 30 till Ash, 2 January: "drop 30 to 20m for top accel"). 94 km/h at 15 m, 73 at 11 m (the mouse resting half way up the screen), 51 at 7 m, and about 25 at the front of the car, down to nothing at its tail
-  // - straight behind, as wide as the car: 0, so it brakes, and stays stopped. Pressed there while it's standing still, it backs up instead (townMouseRev)
+  // - straight behind, as wide as the car: 0, so it brakes, and once it's all but stopped it backs up (townMouseRev)
   // - to the side, and behind to one side: a tight turn, at 16 km/h at most where the car can't get round any faster, and slower the nearer the spot is to the car
   // And never faster than 80% of what the car can take the bend that goes through the spot at. L: how much of the wheel that bend takes, and u: the speed at which the car has lost half of what it can steer, each as `steer` has them. fade: how fast it loses it. In metres a second; Infinity: flat out
   const PACE_TURN = 4.5, PACE_FAR = 20;
@@ -80336,7 +80337,7 @@ ${q}`); };
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     // driving with Use mouse on a computer (1 January 2027): the mouse first, and the keys in a line at the end
-    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: far ahead is fast, close is slow, and behind the car brakes. Stopped, press behind it to reverse"], [["Right"], "Handbrake"], [["Scroll \u2191"], "A bit of Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["Left", "Right"], "Press both together and drag to look around"], [["W", "A", "S", "D"], "Drive with the keys instead"]];
+    const KEYS_MOUSE = () => [[["Mouse"], "Steers: the car heads for where you point"], [["Left"], "Hold to go: far ahead is fast, close is slow, and behind the car brakes, then reverses"], [["Right"], "Handbrake"], [["Scroll \u2191"], "A bit of Boost"], [["Scroll \u2193"], "Brake"], ...(C.ezOff() ? [] : [[["Click"], "The road, and the car drives you there"]]), [["W", "A", "S", "D"], "Drive with the keys instead"]];
     // what flies, with Use mouse on a computer: one list for all three (flySteer. Ash, 29 December 2026). Boost where it has one, and the boss fight keeps the old list, as the left button fires there
     const KEYS_FLY = k => [[["Hold left"], k === "heli" ? "Fly where you point, down to land" : "Fly where you point"], [["Let go"], k === "plane" ? "Fly on, straight and level" : "Hover"], [["Hold right"], k === "plane" ? "Come down and land" : "Drag to pivot"], [["Scroll"], k === "plane" ? "Faster, slower" : "Up, or down to land"],
       [["Hold both"], "Drag to look around"], ...(KEYS_FEW[k] || []).filter(q => q[0][0] === "Shift"), [["W", "A", "S", "D"], "The keys work too"]];
@@ -82727,14 +82728,15 @@ ${q}`); };
             if (f >= 0.5 && !Tk.pop) { Tk.pop = true; gPop(car.x, car.y + 1.5, car.z); snd.whoosh(); } }  // a firework at the top
           if (f >= 1) { if (Tk.jump && !fits(CAR, car.x, car.z, car.h)) toRoad(car.x, car.z, 8);  /* (down on a house) */ car.trick = null; car.hop = 0; car.roll = 0; car.spinY = 0; snd.thud(0.8);
             if (Tk.spin && !Tk.hit) { car.teamTil = performance.now() + (Tk.gold ? 3000 : 1600); car.teamK = Tk.gold ? 2 : 1; fxBurst(car, Tk.gold); if (Tk.gold) gBurst(car, 3, 14, 0.2); snd.whoosh(); } } }  // (a bus: seven tenths of a car's speed and push, and a long way between its axles)  // the golden car: a fifth more top speed, push and boost
-        // Use mouse, the left button pressed behind the car while it's standing still: it backs up (car.rev), till it's going forwards again. Held since before it stopped, it isn't a new press, so it stays stopped. Worked out once, as it goes down
-        if (!(F.mdOn && F.stick.y > 0.05)) { car.press = false; if (v > -0.1) car.rev = false; } else if (ptr && !car.press) { car.press = true; if (car.rev = v < 1 && ptr.behind) car.pace = 0; }
-        if (v > 1) car.rev = false;
+        // Use mouse, the left button held behind the car: under 9 km/h it stops and backs up (car.rev), till it's going forwards again. Braked down to there by this same press or not, as S does (Ash, 2 January 2027: "if brake caused my car to stop, start reversing". For its first hour it took a new press, and
+        // one that came before the car had all but stopped did nothing). Not under 1: a little to one side of straight behind it crawled on for a second or two first. A tight turn for a spot beside it is at 16
+        if (!(F.mdOn && F.stick.y > 0.05)) { if (v > -0.1) car.rev = false; } else if (ptr?.behind && v < 2.5 && !car.rev) { car.rev = true; car.pace = Math.min(car.pace || 0, 0); }
+        if (v > 2.5 || v > 0.5 && !ptr?.behind) car.rev = false;
         // Use mouse, the left button held: as fast as the spot it's on is far (car.pace, worked out below), so it eases off, and brakes if it has to, for a spot that's close or a tight bend, and straight behind the car it brakes to a stop. Boost is flat out, and so are the keys, a passenger's push and the handbrake
         const paced = !!ptr && F.mdOn && go > 0.05 && !boosting && !teamOn && !brake && !has("KeyW", "ArrowUp");
         let load = thr;  // (how hard the engine sounds as if it's working)
         if (paced && car.pace != null) { const [p, still] = townMousePedal(v, car.pace); go *= p; if (still) v -= Math.sign(v) * Math.min(Math.abs(v), 6 * dt); if (go < -0.15 || still) car.brk = true; load = car.load = (car.load || 0) + (Math.max(0, car.rev && v < 0.5 ? -go : go) - (car.load || 0)) * Math.min(1, dt * 6); }
-        else if (tap > 0 && ptr && !F.mdOn && v < 1 && ptr.behind) { go = -1; F.tap = [-1, performance.now() + 300]; }  // (a quick tap behind it: a small nudge back)
+        else if (tap > 0 && ptr && !F.mdOn && v < 2.5 && ptr.behind) { go = -1; F.tap = [-1, performance.now() + 300]; }  // (a quick tap behind it: a small nudge back)
         else if (ptr && (tap > 0 && !F.mdOn && !ptr.gap || brake && F.mdOn && (!ptr.gap || car.rev))) go = 0;  // (rolling, it isn't a nudge forwards, and on the handbrake it isn't a push)
         // the handbrake is not much of a brake (Ash, 14 November 2026: "unrealistic where it only slightly slows the car but
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
