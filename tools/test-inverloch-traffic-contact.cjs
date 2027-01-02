@@ -37,7 +37,7 @@ async function world(place="inv", model={}, roads=[-100,0,100].map(x=>({cls:0,pt
     P.cars.push(C); return C;
   }
   function drive(car, v, dt=.1) {
-    const locals={T,car,v,dt,bump:0,auto:null,mine:true,slide:false,st:dt,gc:false,axle:2.6,bend:1,boostTurn:1,R:{carTurn:100},C:{starTil:0},
+    const locals={T,car,v,dt,bump:0,auto:null,mine:true,slide:false,st:dt,gc:false,axle:2.6,bend:1,boostYaw:0,R:{carTurn:100},C:{starTil:0},
       SHAPE:[],inside:()=>true,fits:()=>true,wrap:n=>Math.atan2(Math.sin(n),Math.cos(n)),snd:{thud(){}},
       shoveHit:()=>false,knock:{on:false}};  // (nothing here can be pushed: this is what's left once it can't. Pushing: test-inverloch-pushed-cars.mjs)
     Object.assign(ctx,locals); vm.runInContext("{"+normalDrive+"}",ctx); return car;
